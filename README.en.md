@@ -51,7 +51,7 @@ Run `pnpm runtime:prepare` if an execution task needs missing images. Use `--dim
 - **Calibration and reliability.** Inspect confidence calibration, missing measurements, and usage evidence. Go reasoning runs in its own experimental workspace.
 - **Reports and migration.** Export an offline-verifiable public summary, and use PDF where the renderer is configured. Local migration tests covered preserved history, saved configurations, and entry-point rollback.
 
-[Release draft](docs/release-v0.3.0-draft.md#english-summary) · [Changelog](CHANGELOG.md)
+[Release draft](docs/release-v0.3.0-draft.md#english-summary) · [Changelog](CHANGELOG.md) · [Installing optional resources](docs/install-optional-resources-v0.3.md#english)
 
 ## Reading scores and upgrading
 

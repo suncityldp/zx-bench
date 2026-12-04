@@ -51,7 +51,7 @@ pnpm runtime:prepare --check
 - **增加校准和可靠性诊断。** 查看置信度与正确率的对应关系、不同条件下的缺测以及用量来源。围棋推理作为独立实验工作台。
 - **报告和迁移。** 支持可离线核验的公开汇总导出，以及配置了渲染环境时的 PDF。已在本地副本演练历史报告、配置、评测结果迁移和入口回退。
 
-[完整功能与修复清单](docs/release-v0.3.0-draft.md) · [变更日志](CHANGELOG.md)
+[完整功能与修复清单](docs/release-v0.3.0-draft.md) · [变更日志](CHANGELOG.md) · [可选资源安装](docs/install-optional-resources-v0.3.md)
 
 ## 怎样读分数
 
