@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CalibrationCandidate, CalibrationEvent, CalibrationReview, CalibrationRecord, Scenario } from '@zxbench/types';
 import { calibrationSplit, summarizeCalibration, validateReviewTransition, sampleCalibrationCandidates } from './calibration.js';
 import { analyzeRubricQuality } from './rubricQA.js';
+import { buildCalibrationPartition } from './calibrationPartition.js';
 
 const candidate = (id = 'one'): CalibrationCandidate => ({ id, runId: 'r', resultId: id, attemptIndex: 0, modelId: 'm', modelName: 'mock',
   scenario: { id: 'IF-1', dimension: 'instruction_following', difficulty: 'easy', tier: 'public_dev' } as Scenario,
@@ -45,7 +46,13 @@ describe('human calibration governance', () => {
     const s = candidate().scenario;
     expect(calibrationSplit(s, 'seed')).toBe(calibrationSplit({ ...s, scenarioVersion: 'v2' }, 'seed'));
     expect(calibrationSplit(s, 'seed')).not.toBe('blind_holdout');
-    expect(calibrationSplit({ ...s, tier: 'blind_holdout' }, 'seed')).toBe('blind_holdout');
+    const unverified = { ...s, tier: 'blind_holdout' as const };
+    expect(calibrationSplit(unverified, 'seed')).toBe('development');
+    const attested = { ...unverified, requirements: { calibrationFamily: { exposure: 'unexposed', exposureEvidence: 'Synthetic attestation' } } } as Scenario;
+    expect(calibrationSplit(attested, 'seed')).toBe('blind_holdout');
+    expect(buildCalibrationPartition([attested], 'seed', [], [], false).entries[0]).toMatchObject({
+      split: 'development', reasons: ['historical_exposure_ledger_unavailable'],
+    });
   });
   it('reproduces stratified sampling regardless of input order', () => {
     const cs = Array.from({ length: 20 }, (_, i) => ({ ...candidate(String(i)), modelId: i % 2 ? 'model1' : 'model2' }));

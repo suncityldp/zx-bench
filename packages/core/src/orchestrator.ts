@@ -49,6 +49,7 @@ import { createHash } from 'node:crypto';
 import { buildOutputMetadata } from '@zxbench/utils';
 import { runTieredJudge, runJudgeEnsemble, computeJudgeScore, type JudgeOptions } from './judge/index.js';
 import { getEvaluator } from './evaluators/index.js';
+import { isolatedCodeRepairUnavailable } from './evaluators/codeRepair.js';
 import { applySemanticFinalReview, reviewSemanticFinalAnswer } from './evaluators/semanticFinalAnswer.js';
 import { MEANING_REVIEW_POLICY, runMeaningReview } from './evaluators/semanticMeaningReview.js';
 import { prepareStructuredContract } from './evaluators/structuredContract.js';
@@ -61,6 +62,7 @@ import { attachEvaluationAudit } from './audit.js';
 import { snapshotHash } from './contracts/pack.js';
 import { isDockerAvailable } from './execution/containerRunner.js';
 import { dockerNotReadyError } from './execution/dockerReadiness.js';
+import { scenarioImageContracts, assertScenarioImagesReady } from './execution/imagePreflight.js';
 import { assertNoKnownScenarioDefects } from './contracts/knownDefects.js';
 
 export interface OrchestrateOptions extends GenerationTraceOptions {
@@ -361,10 +363,11 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   // Do not spend inference tokens on a known-ungradable runtime contract.
   // Saved answers still use the normal replay path and remain preserved.
   const evaluator = getEvaluator(scenario.grader, scenario.graderVersion);
-  if (!evaluator) throw new Error(`GRADING_UNAVAILABLE: No evaluator found for ${scenario.grader}@${scenario.graderVersion}`);
-  let executionUnavailable = evaluator.preflight?.(scenario) ?? null;
+  const legacyProgramContract = scenario.grader === 'code_repair' && ['3.5.0', '3.6.0', '3.7.0', '3.8.0', '3.9.0', '4.0.0', '4.1.0', '4.2.0', '4.3.0', '4.4.0', '4.5.0', '4.6.0', '4.7.0', '4.8.0', '4.9.0', '4.10.0', '4.11.0', '4.12.0', '4.13.0', '4.14.0'].includes(scenario.graderVersion);
+  let executionUnavailable = evaluator?.preflight?.(scenario)
+    ?? (legacyProgramContract ? isolatedCodeRepairUnavailable(scenario) : null);
   let executionPreflight: OutputMetadata['executionPreflight'];
-  if (!executionUnavailable && !options.savedCandidate && evaluator.executionPreflight) {
+  if (!executionUnavailable && !options.savedCandidate && evaluator?.executionPreflight) {
     try {
       executionPreflight = await evaluator.executionPreflight(scenario);
       if (!executionPreflight.available) executionUnavailable = executionPreflight.evidence.join('；');
@@ -394,11 +397,14 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     startedAt, finishedAt: new Date().toISOString(),
   });
   if (executionUnavailable && !options.savedCandidate) return unavailableResult(executionUnavailable);
+  if (!evaluator) throw new Error(`GRADING_UNAVAILABLE: No evaluator found for ${scenario.grader}@${scenario.graderVersion}`);
 
   // ===== Stage 2: 调用模型（推理模型可能 reasoning token 溢出） =====
-  if (!options.savedCandidate && (scenario.dimension === 'program' || scenario.grader === 'sandbox')) {
+  const requiredImages = options.savedCandidate ? [] : scenarioImageContracts(scenario.requirements);
+  if (!options.savedCandidate && (scenario.dimension === 'program' || scenario.grader === 'sandbox' || requiredImages.length)) {
     onProgress?.('docker_preflight');
     if (!(await isDockerAvailable())) throw dockerNotReadyError();
+    await assertScenarioImagesReady(requiredImages);
   }
   onProgress?.(options.savedCandidate ? 'replaying_saved_answer' : 'calling_model');
 
@@ -596,7 +602,8 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
 
   // 约束开启时：finish_reason=length 且内容为空 → 思考/输出超限，直接中断判分
   // （模型把预算全花在思考上、无有效答案——不再升级预算让无底洞思考继续）
-  if (!hasExecutionTrace && !options.savedCandidate && constraintsActive && modelResponse.finishReason === 'length') {
+  if (!hasExecutionTrace && !options.savedCandidate && constraintsActive && modelResponse.finishReason === 'length'
+    && scenario.grader !== 'structured_contract') {
     const hasContent = modelResponse.content && modelResponse.content.trim().length > 0;
     if (!hasContent) {
       console.warn(`[orchestrator] Constraints active, empty output with finish_reason=length for ${scenario.id} — marking reasoning limit exceeded`);
@@ -685,6 +692,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
         retryChainExhausted: attemptedTokenBudgets.length > TOKEN_RETRY_BUDGETS.length,
         retryBudgets: attemptedTokenBudgets.slice(1),
         inferenceMs: modelResponse.latencyMs,
+        candidateGenerated: !options.savedCandidate,
         ...(modelResponse.agentLoop ? { agentLoopTrace: modelResponse.agentLoop } : {}),
         ...(modelResponse.executionWorld ? { executionWorldTrace: modelResponse.executionWorld } : {}),
         ...(modelResponse.shellLoop ? { shellExecutionTrace: modelResponse.shellLoop } : {}),
@@ -742,6 +750,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   if (environmentQualification) outputMetadata.environmentQualification = environmentQualification;
   if (executionPreflight) outputMetadata.executionPreflight = executionPreflight;
   outputMetadata.inputTokens = modelResponse.usage.inputTokens;
+  outputMetadata.candidateGenerated = !options.savedCandidate;
   outputMetadata.generationDiagnostics ??= modelResponse.generationDiagnostics;
   const loopTrace = (modelResponse.executionWorld ?? modelResponse.shellLoop) as
     { terminationReason?: string; turnErrors?: string[]; errors?: string[] } | undefined;

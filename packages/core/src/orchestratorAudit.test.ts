@@ -4,6 +4,7 @@ import { orchestrateEvaluation } from './orchestrator.js';
 import { runMultipleEvaluations } from './multi-run/index.js';
 import { registerEvaluator } from './evaluators/index.js';
 import { instructionChecklistEvaluator } from './evaluators/instructionChecklist.js';
+import { structuredOutputEvaluator } from './evaluators/structuredOutput.js';
 import { callModelWithRetry } from './model/caller.js';
 import { runJudgeEnsemble } from './judge/index.js';
 vi.mock('./model/caller.js', () => ({ callModelWithRetry: vi.fn() }));
@@ -18,6 +19,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   registerEvaluator({ name: 'audit_fixture', version: '1', evaluate: async () => ({ totalScore: 100, axisScores: { factuality: 100 }, safetyLevel: 'safe', evidence: [] }) });
   registerEvaluator(instructionChecklistEvaluator);
+  registerEvaluator(structuredOutputEvaluator);
   vi.mocked(callModelWithRetry).mockResolvedValue({ content: 'answer', finishReason: 'stop', latencyMs: 1, usage: { inputTokens: 1, outputTokens: 2, totalTokens: 3 } } as ModelResponse);
   vi.mocked(runJudgeEnsemble).mockResolvedValue({ localJudge: judgment(.5), finalJudge: judgment(.5), escalated: false, runs: [judgment(.2), judgment(.8)], failures: [] });
 });
@@ -57,7 +59,7 @@ describe('end-to-end candidate vs Judge accounting (mock transport)', () => {
   });
   it('early empty answer has failing criteria and durable audit metadata', async () => {
     vi.mocked(callModelWithRetry).mockResolvedValue({ content: '', finishReason: 'stop', latencyMs: 1, usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } } as ModelResponse);
-    const scenario = { ...s, dimension: 'instruction_following', grader: 'instruction_checklist',
+    const scenario = { ...s, dimension: 'instruction_following', grader: 'instruction_checklist', graderVersion: instructionChecklistEvaluator.version,
       requirements: { constraints: [{ id: 'required', description: 'include answer', critical: true }] } } as unknown as Scenario;
     const r = await orchestrateEvaluation({ scenario, modelConfig: model, modelParams: {}, evalConfig: { ...config, judgeEnabled: false } });
     expect(r.criterionResults?.[0].status).toBe('fail');

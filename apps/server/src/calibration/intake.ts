@@ -9,8 +9,15 @@ import { replayInstructionCriteria } from './replay.js';
 const SEED = CALIBRATION_FAMILY_SEED;
 // Repository-visible tasks cannot be certified as newly blind merely by editing their tier.
 const repositoryIds = () => (JSON.parse(readFileSync(new URL('../../../../data/scenarios/benchmark.json',import.meta.url),'utf8')) as Scenario[]).map(s=>s.id);
-function historicalFamilies():CalibrationFamilyHistory[]{
-  const ledger=JSON.parse(readFileSync(new URL('../../../../data/calibration/legacy-family-exposure-20261020.json',import.meta.url),'utf8'));
+function historicalFamilies(): CalibrationFamilyHistory[] | undefined {
+  let source: string;
+  try {
+    source = readFileSync(new URL('../../../../data/calibration/legacy-family-exposure-20261020.json', import.meta.url), 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+    throw error;
+  }
+  const ledger = JSON.parse(source);
   const {hash,...content}=ledger;
   if(ledger.schemaVersion!==1||snapshotHash(content)!==hash)throw Error('Historical family exposure ledger integrity failed');
   return ledger.families;
@@ -66,7 +73,8 @@ export async function collectRunCandidates(prisma: PrismaClient, runId: string, 
     }
   }
   if(!candidates.length)return candidates;
-  const partition=buildCalibrationPartition([...scenarios.values()],SEED,repositoryIds(),historicalFamilies());
+  const history = historicalFamilies();
+  const partition=buildCalibrationPartition([...scenarios.values()],SEED,repositoryIds(),history,history !== undefined);
   return candidates.map(c=>assignCalibrationFamily(c,partition));
 }
 
@@ -76,7 +84,10 @@ export async function intakeRuns(prisma: PrismaClient, store: CalibrationStore, 
   for (const id of [...new Set(runIds)]) candidates.push(...await collectRunCandidates(prisma, id, includeControls));
   const stored=store.listAll().map(r=>r.candidate);
   const catalog=(await prisma.scenarioDefinition.findMany()).map(decodeScenario);
-  const partition=buildCalibrationPartition([...catalog,...stored.map(c=>c.scenario),...candidates.map(c=>c.scenario)],SEED,repositoryIds(),historicalFamilies());
+  const partitionInputs = [...catalog,...stored.map(c=>c.scenario),...candidates.map(c=>c.scenario)];
+  if (!partitionInputs.length) throw new Error('Selected runs contain no calibration candidates or task definitions');
+  const history = historicalFamilies();
+  const partition=buildCalibrationPartition(partitionInputs,SEED,repositoryIds(),history,history !== undefined);
   const selected = sampleCalibrationCandidates(candidates.map(c=>assignCalibrationFamily(c,partition)), count, SEED);
   let inserted = 0;
   let replayUnavailable = 0;

@@ -19,8 +19,8 @@ export function reviewAnswerFields(answer: string, fields: MathAnswerField[], co
     const start=f.positions[0],valueStart=start+f.matches[0].label.length;
     const nextKnown=starts.find(x=>x>start)??text.length;
     // A malformed later field must not erase a correct earlier field. A comma
-    // followed by a text label ends this numeric field even if that label is unknown.
-    const nextUnknown=text.slice(valueStart).search(/,[A-Za-z\u4e00-\u9fff]/);
+    // followed by an assignment label ends this field. Lists such as A,B stay intact.
+    const nextUnknown=text.slice(valueStart).search(/,[A-Za-z\u4e00-\u9fff][A-Za-z0-9_\u4e00-\u9fff]*[:=]/);
     const end=Math.min(nextKnown===text.length?text.length:nextKnown-1,nextUnknown<0?text.length:valueStart+nextUnknown);
     return text.slice(valueStart,end);
   });

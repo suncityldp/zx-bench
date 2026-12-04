@@ -24,7 +24,7 @@ export function calibrationFamilyKeys(s: Scenario): string[] {
 }
 
 export function buildCalibrationPartition(scenarios: readonly Scenario[], seed = CALIBRATION_FAMILY_SEED,
-  repositoryScenarioIds: readonly string[] = [], history:readonly CalibrationFamilyHistory[] = []): CalibrationPartition {
+  repositoryScenarioIds: readonly string[] = [], history:readonly CalibrationFamilyHistory[] = [], historyAvailable = true): CalibrationPartition {
   if (!string(seed) || !scenarios.length) throw Error('Family partition requires scenarios and a fixed seed');
   const parent = new Map<string, string>();
   const find = (k: string): string => { const p = parent.get(k); if (!p) { parent.set(k, k); return k; } if (p === k) return k; const root = find(p); parent.set(k, root); return root; };
@@ -55,7 +55,8 @@ export function buildCalibrationPartition(scenarios: readonly Scenario[], seed =
     let split:CalibrationCandidate['split'];
     if(exposure==='development'){split='development';reasons.push('declared_development_exposure');}
     else if(members.some(s=>s.tier==='blind_holdout')){
-      if(exposure==='attested_unexposed'&&members.every(s=>s.tier==='blind_holdout')&&!observed.some(h=>h.splits.some(s=>s!=='blind_holdout')))split='blind_holdout';
+      if(!historyAvailable){split='development';reasons.push('historical_exposure_ledger_unavailable');}
+      else if(exposure==='attested_unexposed'&&members.every(s=>s.tier==='blind_holdout')&&!observed.some(h=>h.splits.some(s=>s!=='blind_holdout')))split='blind_holdout';
       else {split='development';reasons.push('holdout_not_verified_or_family_exposed');}
     }else if(observed.some(h=>h.splits.includes('calibration'))){split='calibration';reasons.push('prior_calibration_assignment');}
     else if(members.some(s=>s.tier==='private_validation')){split='calibration';reasons.push('private_validation_family');}
@@ -66,7 +67,7 @@ export function buildCalibrationPartition(scenarios: readonly Scenario[], seed =
   }
   entries.sort((a,b)=>a.scenarioId.localeCompare(b.scenarioId,'en'));
   const content={schemaVersion:1 as const,policy:'family-v1' as const,seed,
-    inputHash:snapshotHash({scenarios:rows.map(snapshotHash).sort(),repositoryScenarioIds:[...repository].sort(),history:history.map(snapshotHash).sort()}),entries};
+    inputHash:snapshotHash({scenarios:rows.map(snapshotHash).sort(),repositoryScenarioIds:[...repository].sort(),history:history.map(snapshotHash).sort(),...(historyAvailable?{}:{historyAvailable:false})}),entries};
   return {...content,hash:snapshotHash(content)};
 }
 

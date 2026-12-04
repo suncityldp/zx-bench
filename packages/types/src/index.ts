@@ -368,6 +368,8 @@ export interface TokenUsage {
 export type { CalibrationSplit, CalibrationPartition, CalibrationPartitionEntry, CalibrationFamilyHistory, ReviewState, ReviewCriterion, CalibrationCandidate, CalibrationReview, CalibrationEvent, CandidateReviewSummary, CalibrationRecord } from './calibration.js';
 
 export interface OutputMetadata {
+  /** True when this evaluation generated the answer, false for saved-answer replay. */
+  candidateGenerated?: boolean;
   executionPreflight?: { available: boolean; status: string; contractHash: string; evidence: string[] };
   /** Original project qualification evidence; absent means not qualified by this contract. */
   environmentQualification?: unknown;

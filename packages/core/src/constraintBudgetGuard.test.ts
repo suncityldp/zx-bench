@@ -67,19 +67,20 @@ async function captureRequest(constraints: Parameters<typeof callModel>[0]['cons
 
 afterEach(() => { vi.restoreAllMocks(); });
 
-describe('题级 token 上限对运行级预算的影响（引擎契约）', () => {
+describe('固定总输出预算的历史兼容', () => {
+  const legacyBudget: ModelParams = { outputLimitPolicy: 'legacy-fixed', maxTokens: RUN_LEVEL_MAX_TOKENS };
   it('没有 token 约束时，实发 max_tokens 就是运行级 maxTokens', async () => {
-    const { maxTokens } = await captureRequest(undefined, { maxTokens: RUN_LEVEL_MAX_TOKENS });
+    const { maxTokens } = await captureRequest(undefined, legacyBudget);
     expect(maxTokens).toBe(RUN_LEVEL_MAX_TOKENS);
   });
 
   it('只限制思考 token 时保留运行级总预算供最终答案使用', async () => {
-    const { maxTokens } = await captureRequest({ maxReasoningTokens: 98000 }, { maxTokens: RUN_LEVEL_MAX_TOKENS });
+    const { maxTokens } = await captureRequest({ maxReasoningTokens: 98000 }, legacyBudget);
     expect(maxTokens).toBe(RUN_LEVEL_MAX_TOKENS);
   });
 
   it('题级只给 maxAnswerTokens 时，它会（静默地）顶掉运行级 maxTokens', async () => {
-    const { maxTokens } = await captureRequest({ maxAnswerTokens: 1024 }, { maxTokens: RUN_LEVEL_MAX_TOKENS });
+    const { maxTokens } = await captureRequest({ maxAnswerTokens: 1024 }, legacyBudget);
     // 正是 DE-CN-047 恒 0 分的原因：想给「答案」留 1024，实际把**全部**预算压到 1024，
     // 而推理模型的 reasoning 会先把这 1024 吃掉，content 永远为空。
     expect(maxTokens).toBe(1024);
@@ -87,24 +88,30 @@ describe('题级 token 上限对运行级预算的影响（引擎契约）', () 
   });
 
   it('reasoning 与 answer 之和高于运行上限时，仍由运行级 maxTokens 封顶', async () => {
-    const { maxTokens } = await captureRequest({ maxReasoningTokens: 393216, maxAnswerTokens: 393216 }, { maxTokens: RUN_LEVEL_MAX_TOKENS });
+    const { maxTokens } = await captureRequest({ maxReasoningTokens: 393216, maxAnswerTokens: 393216 }, legacyBudget);
     expect(maxTokens).toBe(RUN_LEVEL_MAX_TOKENS);
   });
 
   it('maxTotalTokens 低于运行上限时会收紧实发预算', async () => {
-    const { maxTokens } = await captureRequest({ maxTotalTokens: 50000, maxAnswerTokens: 1024 }, { maxTokens: RUN_LEVEL_MAX_TOKENS });
+    const { maxTokens } = await captureRequest({ maxTotalTokens: 50000, maxAnswerTokens: 1024 }, legacyBudget);
     expect(maxTokens).toBe(50000);
   });
 
   it('maxTotalTokens 高于运行上限时不能扩张实发预算', async () => {
-    const { maxTokens } = await captureRequest({ maxTotalTokens: 393216 }, { maxTokens: RUN_LEVEL_MAX_TOKENS });
+    const { maxTokens } = await captureRequest({ maxTotalTokens: 393216 }, legacyBudget);
     expect(maxTokens).toBe(RUN_LEVEL_MAX_TOKENS);
   });
 
   it('题级上限非空时，旧口径软指令会被拼进 prompt（这也是那次 1024 的出处）', async () => {
-    const { prompt } = await captureRequest({ maxAnswerTokens: 1024 }, { maxTokens: RUN_LEVEL_MAX_TOKENS });
+    const { prompt } = await captureRequest({ maxAnswerTokens: 1024 }, legacyBudget);
     expect(prompt).toContain('最终答案必须控制在 1024 个 token');
   });
+});
+
+it('默认策略独立保留思考限制，不发送固定总输出上限', async () => {
+  const result = await captureRequest({ maxReasoningTokens: 98000, maxAnswerTokens: 1024 }, { maxTokens: RUN_LEVEL_MAX_TOKENS });
+  expect(result.maxTokens).toBeUndefined();
+  expect(result.prompt).toContain('最终答案必须控制在 1024 个 token');
 });
 
 describe('题库 token 上限数据守卫', () => {

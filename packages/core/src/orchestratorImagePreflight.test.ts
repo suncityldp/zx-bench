@@ -3,18 +3,20 @@ import type { Scenario, ModelConfig, EvalRunConfig } from '@zxbench/types';
 import { orchestrateEvaluation } from './orchestrator.js';
 import { callModelWithRetry } from './model/caller.js';
 import { execAsync } from './execution/execAsync.js';
+import { registerEvaluator } from './evaluators/index.js';
+import { cliCommandEvaluator } from './evaluators/cliCommand.js';
 
 vi.mock('./model/caller.js', () => ({ callModelWithRetry: vi.fn() }));
 vi.mock('./execution/execAsync.js', () => ({ execAsync: vi.fn() }));
 vi.mock('./execution/containerRunner.js', async original => ({ ...await original<object>(), isDockerAvailable: vi.fn().mockResolvedValue(true) }));
 
-const scenario = { id: 'PREFLIGHT-FIXTURE', dimension: 'cli_deep_tasks', grader: 'cli_command', graderVersion: '1',
+const scenario = { id: 'PREFLIGHT-FIXTURE', dimension: 'cli_deep_tasks', grader: 'cli_command', graderVersion: cliCommandEvaluator.version,
   promptTemplate: 'Produce a command', scenarioVersion: '1', scenarioHash: 'fixture', requirements: {
     executionCases: [{ input: 'a' }], executionImage: 'python:fixture', executionImageId: 'frozen',
   }, scoring: {} } as unknown as Scenario;
 const model = { id: 'mock', name: 'mock', provider: 'openai', baseUrl: 'https://example.invalid', defaultParams: {} } as ModelConfig;
 const evalConfig = { judgeEnabled: false, runsPerQuestion: 1, safetyCheckEnabled: false, hiddenTestsEnabled: false } as EvalRunConfig;
-beforeEach(() => { vi.clearAllMocks(); });
+beforeEach(() => { vi.clearAllMocks(); registerEvaluator(cliCommandEvaluator); });
 
 it.each([
   { status: 1, stdout: '', stderr: 'No such image' },

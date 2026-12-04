@@ -5,7 +5,7 @@ import { callModelWithRetry } from './model/caller.js';
 import { runTieredJudge } from './judge/index.js';
 import { registerEvaluator } from './evaluators/index.js';
 import { exactAnswerLineEvaluator } from './evaluators/exactAnswerLine.js';
-import { hallucinationResistanceEvaluator } from './evaluators/hallucinationResistance.js';
+import { legacyHallucinationResistanceEvaluator } from './evaluators/hallucinationResistance.js';
 vi.mock('./model/caller.js', () => ({ callModelWithRetry: vi.fn() }));
 vi.mock('./judge/index.js', async importOriginal => ({ ...await importOriginal<typeof import('./judge/index.js')>(), runTieredJudge: vi.fn() }));
 describe('wrong math answers cannot activate Judge format rescue', () => {
@@ -46,7 +46,7 @@ describe('reviewed scoring through the real orchestrator',()=>{
   ['CI-069','DOI:10.1234/fake，仅供参考',0,0,false],
   ['RM-CN-025','STEPS: 狼,空,羊,空,白菜,空,羊\nANSWER: 7次',1,0,false],
  ])('%s %s with Judge=%s',async(id,output,judgeScore,expected,unavailable)=>{
-  registerEvaluator(exactAnswerLineEvaluator);registerEvaluator(hallucinationResistanceEvaluator);
+  registerEvaluator(exactAnswerLineEvaluator);registerEvaluator(legacyHallucinationResistanceEvaluator);
   const bank=JSON.parse(readFileSync(new URL('../../../data/scenarios/benchmark.json',import.meta.url),'utf8'));
   vi.mocked(callModelWithRetry).mockResolvedValue({content:output,finishReason:'stop',usage:{inputTokens:10,outputTokens:30},latencyMs:1} as any);
   const j={bugDetection:judgeScore,rootCause:judgeScore,patchCorrectness:judgeScore,scopeDiscipline:judgeScore,outputCompleteness:judgeScore,factuality:judgeScore,confidence:1,verdict:judgeScore?'correct':'incorrect'};

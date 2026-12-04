@@ -1,3 +1,4 @@
+import { inspectContainerState } from './inspectContainerState.js';
 // ============================================================
 // 容器执行后端（Phase 2）：用 Docker 隔离执行不可信代码。
 // 替代 host fork + new AsyncFunction（安全缺陷：候选代码可提前
@@ -135,6 +136,10 @@ export interface ContainerRunResult {
   observedImageId?: string;
   /** Trusted control-plane observation, never derived from candidate stdout/stderr. */
   infrastructureError?: string;
+  inspectQueryFailure?: boolean;
+  executionError?: boolean;
+  inspectDiagnostics?: Omit<Awaited<ReturnType<typeof inspectContainerState>>, 'result' | 'stateError' | 'observedImageId'>;
+  infrastructureEvidence?: { stage: 'inspect'; runStatus: number | null; inspectStatus: number | null; reason: 'not-started' | 'invalid-state' | 'image-identity-mismatch'; dockerError: DockerErrorCategory; untrustedRunDiagnostic: DockerErrorCategory };
   outputLimitExceeded?: boolean;
   success: boolean;
   stdout: string;
@@ -421,6 +426,27 @@ async function buildLocalImage(image: string, dockerfile: string): Promise<boole
 }
 
 /** 确保镜像就绪：本地缓存 → 内置自建 → docker pull */
+export function resolveContainerImage(image: string): string {
+  return Object.prototype.hasOwnProperty.call(LOCAL_IMAGE_RECOVERY_ALIASES, image)
+    ? LOCAL_IMAGE_RECOVERY_ALIASES[image] : image;
+}
+
+// Fixed vocabulary: retain useful daemon diagnostics without credentials, paths,
+// container names or arbitrary candidate-controlled text.
+type DockerErrorCategory = 'mount-error' | 'access-denied' | 'container-missing' | 'daemon-connection' | 'other-docker-error' | 'no-docker-error';
+
+function diagnosticStatus(status: unknown): number | null {
+  return typeof status === 'number' && Number.isSafeInteger(status) ? status : null;
+}
+
+export function dockerErrorCategory(text: string): DockerErrorCategory {
+  if (/mount|bind source/i.test(text)) return 'mount-error';
+  if (/permission denied|access is denied/i.test(text)) return 'access-denied';
+  if (/no such (object|container)/i.test(text)) return 'container-missing';
+  if (/connect|daemon|pipe/i.test(text)) return 'daemon-connection';
+  return text ? 'other-docker-error' : 'no-docker-error';
+}
+
 async function ensureImage(image: string): Promise<void> {
   const inspect = await execAsync('docker', ['image', 'inspect', image], { timeout: 15000 });
   if (inspect.status === 0) return;
@@ -442,8 +468,9 @@ async function ensureImage(image: string): Promise<void> {
  * 这样缺失的私有基础镜像会在开跑前恢复，而不会消耗模型生成后才失败。
  */
 export async function ensureContainerImage(image: string): Promise<void> {
-  await ensureImage(image);
-  const inspect = await execAsync('docker', ['image', 'inspect', image], { timeout: 15_000 });
+  const runtimeImage = resolveContainerImage(image);
+  await ensureImage(runtimeImage);
+  const inspect = await execAsync('docker', ['image', 'inspect', runtimeImage], { timeout: 15_000 });
   if (inspect.status !== 0) {
     throw new Error(`Required container image is unavailable after recovery: ${image}`);
   }
@@ -458,7 +485,7 @@ export async function runInContainer(options: ContainerRunOptions): Promise<Cont
     seccompUnconfined = false, env = {}, mounts = [],
     readOnlyRoot = false, localImageOnly = false, maxOutputBytes = 8 * 1024 * 1024, tmpfsSizeMb = 32, tmpfsExec = false,
   } = options;
-  const runtimeImage = LOCAL_IMAGE_RECOVERY_ALIASES[image] ?? image;
+  const runtimeImage = resolveContainerImage(image);
   if(!Number.isInteger(tmpfsSizeMb)||tmpfsSizeMb<16||tmpfsSizeMb>512)throw new Error('tmpfsSizeMb must be an integer from 16 to 512');
 
   const startedAt = Date.now();
@@ -530,6 +557,7 @@ export async function runInContainer(options: ContainerRunOptions): Promise<Cont
     args.push(imageId, ...command);
     if (T) console.log('[CT] docker run 开始: ' + args.join(' ').slice(0, 220));
 
+    const controlDeadline = performance.now() + timeoutMs + 5000 + Math.min(8000, timeoutMs);
     const res = await execAsync('docker', args, { timeout: timeoutMs + 5000, maxBuffer: maxOutputBytes });
     if (T) console.log('[CT] docker run 返回 status=' + res.status + ' err=' + (res.error && res.error.code));
 
@@ -541,21 +569,34 @@ export async function runInContainer(options: ContainerRunOptions): Promise<Cont
     const daemonLost = exitCode !== 0 && !(await probeDockerDaemon());
     let infrastructureError = daemonLost ? 'Docker daemon unavailable' : undefined;
     let observedImageId: string | undefined;
-    // Inspect daemon-owned state, not text printed by the candidate. A candidate
-    // can exit(125) or print "Docker unavailable" without making itself unmeasured.
+    let inspectQueryFailure = false;
+    let inspectDiagnostics: ContainerRunResult['inspectDiagnostics'];
+    let infrastructureEvidence: ContainerRunResult['infrastructureEvidence'];
     if (!daemonLost && !timedOut && res.error?.code !== 'ENOBUFS') {
-      const inspected = await execAsync('docker', ['inspect', '--format', '{"state":{{json .State}},"imageId":{{json .Image}}}', containerName], { timeout: 8000 });
-      try {
-        const control = JSON.parse(inspected.stdout), state = control.state;
-        observedImageId = control.imageId;
-        if (inspected.status !== 0 || state.Error || !state.StartedAt || state.StartedAt.startsWith('0001-')) {
-          infrastructureError = 'Container did not start successfully';
-        } else if (observedImageId !== imageId) infrastructureError = 'Container image identity mismatch';
-      } catch { infrastructureError = 'Container control-plane state unavailable'; }
+      const budget = Math.min(8000, timeoutMs, Math.max(0, controlDeadline - performance.now()));
+      const checked = await inspectContainerState(containerName, budget, undefined, imageId);
+      const { result, stateError, observedImageId: observed, ...diagnostics } = checked;
+      observedImageId = observed;
+      inspectDiagnostics = diagnostics;
+      if (!checked.available) {
+        inspectQueryFailure = checked.kind !== 'state-conflict' && checked.kind !== 'image-identity-mismatch';
+        infrastructureError = checked.kind === 'image-identity-mismatch' ? 'Container image identity mismatch'
+          : inspectQueryFailure ? 'Container control-plane state unavailable' : 'Container did not start successfully';
+        infrastructureEvidence = {
+          stage: 'inspect', runStatus: diagnosticStatus(res.status), inspectStatus: diagnosticStatus(result.status),
+          reason: inspectQueryFailure ? 'invalid-state' : checked.kind === 'image-identity-mismatch' ? 'image-identity-mismatch' : 'not-started',
+          dockerError: dockerErrorCategory(stateError ?? result.stderr),
+          untrustedRunDiagnostic: dockerErrorCategory(res.stderr),
+        };
+      }
     }
     return {
       success: exitCode === 0 && !res.error && !infrastructureError,
       infrastructureError,
+      infrastructureEvidence,
+      inspectDiagnostics,
+      inspectQueryFailure,
+      executionError: !!res.error,
       outputLimitExceeded: res.error?.code === 'ENOBUFS',
       containerName,
       requestedImage: image,

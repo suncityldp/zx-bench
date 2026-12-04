@@ -17,7 +17,7 @@ import { bugFindingEvaluator } from './bugFinding.js';
 import { codeRepairEvaluator } from './codeRepair.js';
 import { projectRepairEvaluator } from './projectRepair.js';
 import { exactAnswerLineEvaluator } from './exactAnswerLine.js';
-import { hallucinationResistanceEvaluator } from './hallucinationResistance.js';
+import { hallucinationResistanceEvaluator, legacyHallucinationResistanceEvaluator } from './hallucinationResistance.js';
 import { sandboxEvaluator } from './sandbox.js';
 import { prExecutableEvidenceEvaluator } from './prExecutableEvidence.js';
 import { challengeSupplementEvaluator } from './challengeSupplement.js';
@@ -112,7 +112,7 @@ describe('P0: scenario identity and evaluator version are fail-closed', () => {
       bugFindingEvaluator, codeRepairEvaluator, projectRepairEvaluator, structuredOutputEvaluator,
       dataExtractionEvaluator, exactAnswerLineEvaluator, instructionChecklistEvaluator,
       canaryAuthorityEvaluator, toolCallTraceEvaluator, agentTraceEvaluator, cliCommandEvaluator,
-      hallucinationResistanceEvaluator, sandboxEvaluator, llmJudgeEvaluator, prExecutableEvidenceEvaluator,
+      hallucinationResistanceEvaluator, legacyHallucinationResistanceEvaluator, sandboxEvaluator, llmJudgeEvaluator, prExecutableEvidenceEvaluator,
       challengeSupplementEvaluator,
       agentLoopTraceEvaluator, structuredContractEvaluator, structuredContractV2Evaluator, structuredContractV3Evaluator, structuredContractV4Evaluator,
       ultraBatchPartEvaluator, ultraProofPartEvaluator,
