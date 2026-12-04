@@ -2,6 +2,25 @@
 
 All notable changes to ZxBench are documented here.
 
+## [Unreleased] — v0.3 candidate
+
+### Added
+
+- Frozen inference and scoring lineage, governed reuse and rescoring, and explicit measurement states.
+- Native multi-turn engineering execution with captured deliverables and separate grading.
+- Office file scoring and a versioned composite leaderboard that retains the historical scoring view.
+- Calibration and reliability diagnostics, a separate Go workspace, and offline-verifiable aggregate exports.
+
+### Fixed
+
+- Do not count a captured artifact as a valid model grade when the native trajectory was interrupted by an upstream infrastructure failure.
+- Reuse Responses API continuations only for an unchanged history.
+- Keep the runtime output policy separate from internal scheduling placeholders.
+- Use frozen denominators and preserve complete assessments when displaying latest comparable results.
+- Support fractional scores while preserving historical answers and original scoring records.
+
+See the [v0.3 release draft](docs/release-v0.3.0-draft.md) for local validation and the remaining public packaging work.
+
 ## [0.2.13] — 2026-10-28
 
 - Contain inference relay faults and preserve runtime monitoring evidence.
