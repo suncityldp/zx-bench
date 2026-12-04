@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
 
 const root=fs.realpathSync(fileURLToPath(new URL('../',import.meta.url)));
 const within=(base,file)=>{
@@ -18,4 +19,25 @@ export function runtimeResource(input){
   const resolved=fs.realpathSync(ancestor);
   if(resolved!==root&&!within(root,resolved))throw Error('RUNTIME_RESOURCE_OUTSIDE_WORKSPACE');
   return file;
+}
+
+export function localBenchmarkWorkspace(){
+  const configured=process.env.ZXBENCH_LOCAL_BENCHMARK_ROOT?.trim();
+  return configured?path.resolve(configured):undefined;
+}
+
+// Local registries are operator-supplied. They keep their original read-only
+// file bindings. Callers verify the bound bytes before using them.
+export function boundRuntimeResource(ref){
+  if(localBenchmarkWorkspace() && path.isAbsolute(ref.path) && /^[a-f0-9]{64}$/.test(ref.sha256))
+    return fs.realpathSync(ref.path);
+  return runtimeResource(ref.path);
+}
+
+export function runtimeOutput(input){
+  if(localBenchmarkWorkspace() && path.isAbsolute(input) && !within(root,path.resolve(input))){
+    const key=createHash('sha256').update(path.resolve(input)).digest('hex').slice(0,20);
+    return runtimeResource(path.join('logs','local-benchmark',key));
+  }
+  return runtimeResource(input);
 }

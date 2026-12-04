@@ -2,7 +2,7 @@
 
 Benchmark local and API models on your own machine. Run the same tasks across models and inspect their answers, token usage, and scoring evidence.
 
-**v0.3.0-rc.1 pre-release** · [简体中文](README.md) · [Release downloads](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.0-rc.1)
+**v0.3.0-rc.2 corrected pre-release** · [简体中文](README.md) · [Release downloads](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.0-rc.2)
 
 ## What’s new in v0.3
 
@@ -14,7 +14,7 @@ Benchmark local and API models on your own machine. Run the same tasks across mo
 | **Scoring and reports** | Rescore saved answers, review changes, or start a fresh attempt. Export verifiable result summaries or render a PDF report. |
 | **Inference and reliability** | Inspect the sent request, generation budget, stop reason, and token source. Use calibration views to compare confidence with real accuracy. |
 
-The main benchmark contains **980 execution instances**. Select individual scenarios, dimensions, or the full suite.
+The main benchmark has **973 questions**. Program remains at **150 questions**, with 60 engineering tasks replacing 60 earlier questions. The **60 Go questions** run and score separately.
 
 ## Fixes
 
@@ -28,7 +28,7 @@ The main benchmark contains **980 execution instances**. Select individual scena
 
 Install Git, Node.js 22.13 or later, and pnpm 11.21. Run a Docker Linux engine for execution tasks.
 
-    git clone --branch v0.3.0-rc.1 https://github.com/suncityldp/zx-bench.git
+    git clone --branch v0.3.0-rc.2 https://github.com/suncityldp/zx-bench.git
     cd zx-bench
     pnpm install --frozen-lockfile
     pnpm setup:env
@@ -41,6 +41,8 @@ From a second terminal in the repository, run `pnpm bank:sync`. Open <http://127
 - **Docker:** Run `pnpm runtime:prepare`. For the new Program tasks, also run `pnpm runtime:program`.
 - **Go:** Open Go from the sidebar. Full coverage requires Python 3.12 and KataGo. Run `python scripts/prepare-go-engine.py` on Windows. On other platforms, install KataGo OpenCL and set `ZXBENCH_GO_ENGINE_EXE`, then run `python3 scripts/prepare-go-engine.py`.
 - **Office:** Follow [the optional resources guide](docs/install-optional-resources-v0.3.md#english) for an existing Office workspace.
+
+The public build ships runtime resources for 575 questions. That includes 139 Program questions and all 60 engineering replacements. The other 398 use the original local benchmark workspace. See [local benchmark material](docs/install-optional-resources-v0.3.md#english) for configuration.
 
 For an upgrade, back up SQLite and `apps/server/.env`. Migrate a database copy and open a historical report before switching the service over.
 

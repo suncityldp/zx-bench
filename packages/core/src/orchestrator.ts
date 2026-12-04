@@ -331,9 +331,12 @@ export async function orchestrateEvaluation(options: OrchestrateOptions): Promis
 }
 
 async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioResult> {
-  if(['source11_native_register','qualified_native_artifact'].includes(options.scenario.grader))return runSource11Native(options);
-  if(['selected_complete_json','selected_complete_program','selected_complete_structured'].includes(options.scenario.grader))return runQualifiedJson(options);
   const { scenario, modelConfig, modelParams: suppliedModelParams, evalConfig, judgeOptions, systemPrompt, onProgress, constraints } = options;
+  const needsLocalMaterial = (scenario.requirements as { requiresLocalMaterial?:boolean } | undefined)?.requiresLocalMaterial===true;
+  if(!needsLocalMaterial){
+    if(['source11_native_register','qualified_native_artifact'].includes(scenario.grader))return runSource11Native(options);
+    if(['selected_complete_json','selected_complete_program','selected_complete_structured'].includes(scenario.grader))return runQualifiedJson(options);
+  }
   const generationTrace: GenerationTraceOptions = { traceDirectory: options.traceDirectory,
     onRequestBody: options.onRequestBody,
     traceContext: { ...options.traceContext, scenarioId: scenario.id, role: 'candidate' },
@@ -397,6 +400,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     scoreHistory: [], verdictHistory: [], evidence: [(reason.startsWith('program_operational_revision:') ? 'GRADING_UNAVAILABLE: ' : 'EXECUTION_VERIFIER_UNAVAILABLE: ') + reason],
     startedAt, finishedAt: new Date().toISOString(),
   });
+  if (needsLocalMaterial) return unavailableResult('此题需要配置原版授权题目和评分资源');
   if (executionUnavailable && !options.savedCandidate) return unavailableResult(executionUnavailable);
   if (!evaluator) throw new Error(`GRADING_UNAVAILABLE: No evaluator found for ${scenario.grader}@${scenario.graderVersion}`);
 

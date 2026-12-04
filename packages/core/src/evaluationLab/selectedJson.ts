@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {runtimeResource} from '../../../../scripts/runtime-resource.mjs';
+import {boundRuntimeResource,localBenchmarkWorkspace,runtimeOutput} from '../../../../scripts/runtime-resource.mjs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
@@ -19,14 +19,15 @@ interface Binding {
  requiredArtifacts:FileRef[];graderCommand:string[];graderResultFile:string;outputRoot:string;answerFormat?:'python'|'structured';structuredFormat?:'json'|'csv'|'xml'|'text'|'toml';normalScoredState?:string;semanticReviewCaseId?:string;completeResponseRequired?:boolean;gradingCoverage?:'whole_source'|'component_only';reviewStatus?:string;
 }
 const root=fileURLToPath(new URL('../../../../',import.meta.url));
-const bindingPath=path.join(root,'data/execution/selected-json.json');
+const selectedBinding=()=>path.join(localBenchmarkWorkspace()??root,'data/execution/selected-json.json');
 const digest=(value:Buffer|string)=>createHash('sha256').update(value).digest('hex');
 const read=(p:string)=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
 const save=(p:string,value:unknown)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(value,null,2)+'\n',{flag:'wx'});};
 function checked(ref:FileRef){
- const bytes=fs.readFileSync(runtimeResource(ref.path));if(digest(bytes)!==ref.sha256)throw Error('SELECTED_JSON_BOUND_FILE_CHANGED: '+ref.path);return bytes;
+ const bytes=fs.readFileSync(boundRuntimeResource(ref));if(digest(bytes)!==ref.sha256)throw Error('SELECTED_JSON_BOUND_FILE_CHANGED: '+ref.path);return bytes;
 }
 function selected(sourceId:string){
+ const bindingPath=selectedBinding();
  const bytes=fs.readFileSync(bindingPath),binding=(JSON.parse(bytes.toString('utf8')).sources as Binding[]).find(x=>x.sourceId===sourceId);
  if(!binding)return undefined;
  for(const ref of [binding.messages,binding.publicInput,binding.qualification,binding.sourceScope,...binding.publicInputs,...binding.requiredArtifacts])checked(ref);
@@ -48,6 +49,7 @@ function requiredConfig(config:EvalRunConfig){
 }
 export function selectQualifiedJsonPack(config:EvalRunConfig,dimensionIds?:string[]){
  const ids=config.scenarioIds??[];
+ const bindingPath=selectedBinding();
  if(!ids.length||!fs.existsSync(bindingPath))return undefined;
  const rows=read(bindingPath).sources as Binding[];
  if(!rows.some(x=>ids.includes(x.sourceId)))return undefined;
@@ -181,7 +183,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  const frozen=(scenario.requirements as any)[requirement];
  if(frozen.binding.sha256!==bindingRef.sha256||frozen.messagesHash!==snapshotHash(messages)||scenario.scenarioHash!==hashScenarioShort(scenario))throw Error('SELECTED_JSON_FROZEN_SCENARIO_CHANGED');
  if(options.savedCandidate)throw Error('SELECTED_JSON_REPLAY_REQUIRES_SAVED_PHYSICAL_DELIVERY');
- const params=selectedCloudModelParams(modelConfig,options.modelParams,2400000),directory=runtimeResource(binding.outputRoot);
+ const params=selectedCloudModelParams(modelConfig,options.modelParams,2400000),directory=runtimeOutput(binding.outputRoot);
  fs.mkdirSync(directory,{recursive:true});const out=fs.mkdtempSync(path.join(directory,'run-'));fs.mkdirSync(path.join(out,'temp'));
  const started=Date.now(),startedAt=new Date(started).toISOString(),responses:ModelResponse[]=[];let response:ModelResponse|undefined,failure:string|null=null,graded:any=null,attempts=0;
  const userTurns=binding.dialogueUserTurns?.map(turn=>checked(turn).toString('utf8'))??[String(messages[0].content)];

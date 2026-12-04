@@ -1,0 +1,34 @@
+{
+  "version": "execution-reference-v2",
+  "scenarioId": "CLI-CN-027-DOCKER",
+  "scenarioHash": "7ee52f214c2f2a4a",
+  "graderVersion": "cli_command_v8",
+  "passed": true,
+  "observations": [
+    {
+      "id": "reference",
+      "kind": "reference",
+      "inputHash": "9844246eb82f2f0df1393a1defada048da9c2b57eaab512bc2369bf57b670549",
+      "score": 100,
+      "measured": true,
+      "passed": true
+    },
+    {
+      "id": "original-equivalent",
+      "kind": "equivalent",
+      "inputHash": "b86511f51eba318298de858ceb5ba48c5aefd688d590ea9f9d386cbd75ce318b",
+      "score": 100,
+      "measured": true,
+      "passed": true
+    },
+    {
+      "id": "negative",
+      "kind": "negative",
+      "inputHash": "f0ae4b18783457003fe42a57e329330922bd1e688d599f8c66a9e2039b0cabd3",
+      "score": 0,
+      "measured": true,
+      "passed": true
+    }
+  ],
+  "evaluatorArtifactHash": "8c074e8796b36c423567a0d7c6d0669bc43a835af08ba2c7d592a17ba6f8cc55"
+}

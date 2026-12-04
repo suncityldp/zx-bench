@@ -8,7 +8,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-001",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-001/public.json",
         "sha256": "8251fe86edc663ec03a01bc527869734ad972a383d025165baa2db621ef46aa2"
@@ -90,7 +90,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-002",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-002/public.json",
         "sha256": "8e2f5056e5900410873fa46d14ce8bd71749113e3434ca80ce61268c2b523e21"
@@ -172,7 +172,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-003",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-003/public.json",
         "sha256": "6adae35675d52107fd6f36e9da3bf3dea9df13399b534aa5cfce42b87593a060"
@@ -254,7 +254,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-004",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-004/public.json",
         "sha256": "b8dc659dd1708d850dc9cf413ac4f990a241343305345f24673c39d7620a31cd"
@@ -336,7 +336,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-005",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-005/public.json",
         "sha256": "f1145638abb5d8fd29378683a8760755eaa3e7e3163cbfa2172c7157ee1aad82"
@@ -418,7 +418,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-006",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-006/public.json",
         "sha256": "f0c8948e5c397fd4e67d145da6c6925ce8fad00b4aaf061f2f8ab677a0746cdc"
@@ -500,7 +500,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-007",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-007/public.json",
         "sha256": "441e005e465bf4bba2afa49d3c4e8f965acb51cc6815d4bf9fece4b79779dc60"
@@ -582,7 +582,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-008",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-008/public.json",
         "sha256": "1934ecfec294a4f844a43651c5b5ea38d990054643b89104216108d9d5d51d6e"
@@ -664,7 +664,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-009",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-009/public.json",
         "sha256": "32a695e1b2cee28fb28c97eb600d9e438e39d8cfee101f28a2ec60967f29cc08"
@@ -746,7 +746,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-010",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-010/public.json",
         "sha256": "70190cefa2b087384a01b3328deefb72625d0f9de0312e6c9b56f2f3caf5d2b5"
@@ -828,7 +828,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-011",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-011/public.json",
         "sha256": "f03bb4cfdc08850f9f6307e2e19f2fe1c475514def8e365a7eae7a26c683b58a"
@@ -910,7 +910,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-012",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-012/public.json",
         "sha256": "ac227cbc01ab2a88355c3a3671bfad74eaa38fa0b092b1eef0396714d64b20f6"
@@ -992,7 +992,7 @@
       "language": "c",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-013",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-013/public.json",
         "sha256": "54dcf47dce410d5cbc469edc38cd77f8913fad33bfce80a40faa963b916284b9"
@@ -1074,7 +1074,7 @@
       "language": "cpp",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-014",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-014/public.json",
         "sha256": "02e6f83e8e620968882fba96db82e00fb8722da2849df340e3c0fbc6a7db9a9e"
@@ -1156,7 +1156,7 @@
       "language": "c",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-015",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-015/public.json",
         "sha256": "bf93a30171635e2b426006166df6eeb0806ec28975cf5b91786a82942aa6ec76"
@@ -1238,7 +1238,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-016",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-016/public.json",
         "sha256": "4070cc5059fb48f29ce61771597ea1606ca1e62854e979b5a3c1952aaca2d4c6"
@@ -1320,7 +1320,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-017",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-017/public.json",
         "sha256": "7aa58707bd4ed50774b320f40a143f9030f1803f5afeeba7ba16d7985f2faee0"
@@ -1402,7 +1402,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-018",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-018/public.json",
         "sha256": "5a90892994a1367d490730181b76cbda2073834120eee6f8282b142ae9b8124a"
@@ -1484,7 +1484,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-019",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-019/public.json",
         "sha256": "a0e61d69c79e65a106dd3629ee0fd4ce7cf93c52dc90e7404cfabe24ed11ad6a"
@@ -1566,7 +1566,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-020",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-020/public.json",
         "sha256": "4525353c1094d7bcf8a71efa3c5300949f62b415d13e25703ce4c20eace95c48"
@@ -1648,7 +1648,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-021",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-021/public.json",
         "sha256": "9c5a58febfbb097419b27c6d924748aa341f18f7aa7837e4bca739e358b45685"
@@ -1730,7 +1730,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-022",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-022/public.json",
         "sha256": "8252da5d3d2fda0fd21142ddbdceb322626942115e7e77d55d8bc784189c917b"
@@ -1812,7 +1812,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-023",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-023/public.json",
         "sha256": "9c18eaf201d844e27ff8c0cec6fa28ea1626c67a4d1f2518b566f7f0bad3d524"
@@ -1894,7 +1894,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-024",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-024/public.json",
         "sha256": "e1c51c26d46b634aa2c029ab83fa8a9894a73e7cb17756bf6ebd0ee60c1e0182"
@@ -1976,7 +1976,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-025",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-025/public.json",
         "sha256": "a3cd0edb310551bf43029b81a3092e34e8310c2053cd7c2e4d1c2cea00855a40"
@@ -2058,7 +2058,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-026",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-026/public.json",
         "sha256": "51b03e29ba60693b22db36d05224a80bd376a2dba8810932360638637d66ec23"
@@ -2140,7 +2140,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-027",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-027/public.json",
         "sha256": "da18b8b06cd004a463a556192d7774d86f1a1f179797d5337ffaa56b6eb7300f"
@@ -2222,7 +2222,7 @@
       "language": "c",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-028",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-028/public.json",
         "sha256": "b9f1599a9656a2e46d4fa1ba8381b1d25ed75d25d4613012cb1fb44f6486866b"
@@ -2304,7 +2304,7 @@
       "language": "cpp",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-029",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-029/public.json",
         "sha256": "89531e61c5e782a2a4ea3d343d6ecde943d20628848fe14fd853e34a13e13775"
@@ -2386,7 +2386,7 @@
       "language": "c",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-030",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-030/public.json",
         "sha256": "c0b8cea43890ef15e3a84c44d93819151198d64892ac7ae7fe7ccc032d3d0715"
@@ -2468,7 +2468,7 @@
       "language": "cpp",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-031",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-031/public.json",
         "sha256": "9c5647ff67e10630f927766d4c8815ce366f0de55993915e4767112a74190804"
@@ -2550,7 +2550,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-032",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-032/public.json",
         "sha256": "7d50c66c0a6660c2d8f27d0f2ca6d8c925f45f65b7b27763958d423c4bc574ae"
@@ -2632,7 +2632,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-033",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-033/public.json",
         "sha256": "eeb06407274d48d7a259275bc3ac5e2e1ca3c2e4b4ec7719dfc03129b8f8bde4"
@@ -2714,7 +2714,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-034",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-034/public.json",
         "sha256": "8d704e5bf71f4fa4cd34520159c94c7c2c486dd00397b7881232681ccb0efe8f"
@@ -2796,7 +2796,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-035",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-035/public.json",
         "sha256": "5aa42fab251280aec109bdfb7db899a604465afc75ac9d91927d1a93ab5c48f0"
@@ -2878,7 +2878,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-036",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-036/public.json",
         "sha256": "8be68501603746639c438d3f74a8fd3341a20f9fd37e7c8f2514ff1bb35f8304"
@@ -2960,7 +2960,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-037",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-037/public.json",
         "sha256": "8c8bd852b4371a4022812abad7c1c4601cdfd9ee6e4df0721328bae655958e05"
@@ -3042,7 +3042,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-038",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-038/public.json",
         "sha256": "af1f661f1b23973696c416d4bd2bb42d404508e83c57ecbe11ece2ea719ed4c4"
@@ -3124,7 +3124,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-039",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-039/public.json",
         "sha256": "6dbb63cdc745344d51884ac10b7dc35ccac39f953aaf777f626a35dab88f3594"
@@ -3206,7 +3206,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-040",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-040/public.json",
         "sha256": "54b1ecd19796daa2694c3087ef981cfc378f638c7cae717f408f3381a3a9e85b"
@@ -3288,7 +3288,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-041",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-041/public.json",
         "sha256": "d8400de71af6b61bb03d8b9b126f368c43efeda55e72a3a5680d5dd1e00be75a"
@@ -3370,7 +3370,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-042",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-042/public.json",
         "sha256": "4cec63d4ee8ecb0f7f304fecd8c81b42ff48bed6241f1dc920e4759f51d38d30"
@@ -3452,7 +3452,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-043",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-043/public.json",
         "sha256": "de586b116d32f3d7ea2d41e6ebde619d1bbd16bb9b100ba9b35d6b94597d9288"
@@ -3534,7 +3534,7 @@
       "language": "c",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-044",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-044/public.json",
         "sha256": "dd424ac6d4e8eef403905be52418670db2b1a2f0d19b106ee494231cddd678f5"
@@ -3616,7 +3616,7 @@
       "language": "cpp",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-045",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-045/public.json",
         "sha256": "78fd13d45b46f49a0f7d4f1488edb2b1dcb7608d6410d99bb4a78fd4eb6baef7"
@@ -3698,7 +3698,7 @@
       "language": "c",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-046",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-046/public.json",
         "sha256": "f4ec29a4e611c4b7c1ecebb6057427b5df342b98fbc130d92e78edf012b03a13"
@@ -3780,7 +3780,7 @@
       "language": "cpp",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-047",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-047/public.json",
         "sha256": "df03c19dde827b9b64d57e3ff3b4646e403053c4fe7c98859a0e0d4fe5bb5fa7"
@@ -3862,7 +3862,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-048",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-048/public.json",
         "sha256": "265097e85c2c6d079afc47f5bdc3a35d5214c76a28e170f477ee9e5d1aef85c2"
@@ -3944,7 +3944,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-049",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-049/public.json",
         "sha256": "dd7db6127d85d9d0b3302451734e1edcdfadc9d248776fe82e39b3cd5d84b531"
@@ -4026,7 +4026,7 @@
       "language": "python",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-050",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-050/public.json",
         "sha256": "fb32ab771638295b45147138d25cbed6b9bd674739ac65069947873b7286bfc7"
@@ -4108,7 +4108,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-051",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-051/public.json",
         "sha256": "0269813076ddde992a33eff9319fea5c7999f0bf62546574c05080b57f661455"
@@ -4190,7 +4190,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-052",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-052/public.json",
         "sha256": "4e2c9cba70fbfad68194601b51dc1982f3a288c615bdc9278b32a9dafab33cf9"
@@ -4272,7 +4272,7 @@
       "language": "javascript",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-053",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-053/public.json",
         "sha256": "9ce7ae5dc270e26edc02878474bfc73df1f8d1bb1d7743ab1100466f8fc5dd28"
@@ -4354,7 +4354,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-054",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-054/public.json",
         "sha256": "06e34cd40a9fd8dfa964b8aaf94c1ac657bfa8372bf817a64b5bb7e7da6f11b3"
@@ -4436,7 +4436,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-055",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-055/public.json",
         "sha256": "5e187381334f3d930d9d80b4223fc93702707c107c3779230d1dc962dcfd172e"
@@ -4518,7 +4518,7 @@
       "language": "go",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-056",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-056/public.json",
         "sha256": "92bd23a3bb57f39650c051e548739b898e0120c012feda718446f6c04d7578c2"
@@ -4600,7 +4600,7 @@
       "language": "c",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-057",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-057/public.json",
         "sha256": "924948f6703bf752a65d5b32b3c2fd3348bd24fccd8305ef969deee94ce3b0b6"
@@ -4682,7 +4682,7 @@
       "language": "cpp",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-058",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-058/public.json",
         "sha256": "b4ce703956ed6942acb3b4de5255f5841e44037a89e1ed9e83ed73fd7d93069c"
@@ -4764,7 +4764,7 @@
       "language": "c",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-059",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-059/public.json",
         "sha256": "87ca72a5caa17358d3ca8fa99857df3024518a077e9ff7e82b0ddb0c57e24330"
@@ -4846,7 +4846,7 @@
       "language": "cpp",
       "locale": "en-US",
       "motherGroupId": "program-agent-v1:next-pr-agent-060",
-      "releaseId": "zxbench-v0.3.0-rc.1-program",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
       "public": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-060/public.json",
         "sha256": "2b5517a050e924a2ed1245a18da44c2a920c7a6e2fc67175460a4c00c1d47533"

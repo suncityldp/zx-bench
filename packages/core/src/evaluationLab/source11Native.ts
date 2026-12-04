@@ -3,7 +3,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {runtimeResource} from '../../../../scripts/runtime-resource.mjs';
+import {boundRuntimeResource,localBenchmarkWorkspace,runtimeOutput} from '../../../../scripts/runtime-resource.mjs';
 import type {Scenario,ScenarioResult,EvalRunConfig,ModelConfig,ModelParams,ModelChatMessage,ModelResponse,ModelToolDefinition} from '@zxbench/types';
 import type {OrchestrateOptions} from '../orchestrator.js';
 import {callModel} from '../model/caller.js';
@@ -12,11 +12,12 @@ import {hashScenarioShort} from '../contracts/canonicalize.js';
 
 const ID='NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001';
 const root=fileURLToPath(new URL('../../../../',import.meta.url));
-const bindingPath=path.join(root,'data/execution/source11-native.json');
 const builtinProgramPath=path.join(root,'data/execution/program-native-artifacts.json');
-const optionalRegistryPath=path.join(root,'data/execution/native-artifacts.json');
-const nativeRegistries=[builtinProgramPath,optionalRegistryPath];
+const source11Binding=()=>path.join(localBenchmarkWorkspace()??root,'data/execution/source11-native.json');
 function nativeRegistryFor(id:string):string|undefined {
+ const local=localBenchmarkWorkspace();
+ const optionalRegistryPath=path.join(local??root,'data/execution/native-artifacts.json');
+ const nativeRegistries=local?[optionalRegistryPath,builtinProgramPath]:[builtinProgramPath,optionalRegistryPath];
  return nativeRegistries.find(file=>fs.existsSync(file)&&read(file).sources.some((entry:{sourceId:string})=>entry.sourceId===id));
 }
 const read=(p:string)=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
@@ -63,25 +64,25 @@ export function isSource11InfraFailure(termination:string,failure:string|null):b
 }
 export {selectedCloudModelParams as source11ModelParams};
 function checked(ref:{path:string;sha256:string}){
- const bytes=fs.readFileSync(runtimeResource(ref.path));if(digest(bytes)!==ref.sha256)throw Error('SOURCE11_BOUND_FILE_CHANGED: '+ref.path);return bytes;
+ const bytes=fs.readFileSync(boundRuntimeResource(ref));if(digest(bytes)!==ref.sha256)throw Error('SOURCE11_BOUND_FILE_CHANGED: '+ref.path);return bytes;
 }
 function source(id=ID){
- const file=id===ID?bindingPath:nativeRegistryFor(id);
+ const file=id===ID?source11Binding():nativeRegistryFor(id);
  if(!file)throw Error('QUALIFIED_NATIVE_SOURCE_NOT_INSTALLED: '+id);
  const bytes=fs.readFileSync(file),data=JSON.parse(bytes.toString('utf8'));
  const binding=id===ID?data:data.sources.find((item:{sourceId:string})=>item.sourceId===id);
  for(const ref of [binding.public,binding.artifactContract,binding.runtime,binding.qualification,...binding.candidateVisible,...binding.requiredArtifacts])checked(ref);
- return {binding,bindingRef:{path:path.relative(root,file).replaceAll(path.sep,'/'),sha256:digest(bytes)},pub:JSON.parse(checked(binding.public).toString('utf8')),
+ return {binding,bindingRef:{path:localBenchmarkWorkspace()?file:path.relative(root,file).replaceAll(path.sep,'/'),sha256:digest(bytes)},pub:JSON.parse(checked(binding.public).toString('utf8')),
   contract:JSON.parse(checked(binding.artifactContract).toString('utf8'))};
 }
 export async function selectSource11Pack(config:EvalRunConfig,dimensionIds?:string[]){
  const ids=config.scenarioIds??[];
  if(!ids.length)return undefined;
- const id=ids.find(id=>id===ID?fs.existsSync(bindingPath):nativeRegistryFor(id));if(!id)return undefined;
+ const id=ids.find(id=>id===ID?fs.existsSync(source11Binding()):nativeRegistryFor(id));if(!id)return undefined;
  nativeConfig(config);if(ids.length!==1)throw Error('QUALIFIED_NATIVE_SINGLE_SOURCE_SELECTION_REQUIRED');
  const {binding,bindingRef,pub,contract}=source(id),isSource11=id===ID;
  if(dimensionIds&&(dimensionIds.length!==1||dimensionIds[0]!==binding.dimension))throw Error('QUALIFIED_NATIVE_DIMENSION_MISMATCH');
- const runtime=await import(pathToFileURL(runtimeResource(binding.runtime.path)).href),tools=runtime.definitions(binding.worldArm) as ModelToolDefinition[];
+ const runtime=await import(pathToFileURL(boundRuntimeResource(binding.runtime)).href),tools=runtime.definitions(binding.worldArm) as ModelToolDefinition[];
  const sourceScope=binding.originalOrdinal?'original120:'+binding.originalOrdinal:binding.experimentId??binding.releaseId;
  const formallyReleased=binding.formalAdoption===true;
  const scenario={id,dimension:binding.dimension,category:isSource11?'native_signed_archive_register':'qualified_native_physical_artifact',difficulty:'adversarial',language:binding.language??(binding.artifactKind==='svg_file'?'svg':'json'),locale:binding.locale??'zh-CN',status:'valid',tier:'public_dev',
@@ -134,9 +135,9 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
  if(options.savedCandidate)throw Error('SOURCE11_NATIVE_ARTIFACT_REPLAY_REQUIRES_ITS_SAVED_PHYSICAL_DELIVERY');
  selectedCloudModelParams(modelConfig,options.modelParams,allowance);
  const isDeepSeek=modelConfig.name==='deepseek-flash';
- const directory=runtimeResource(binding.outputRoot);
+ const directory=runtimeOutput(binding.outputRoot);
  fs.mkdirSync(directory,{recursive:true});const out=fs.mkdtempSync(path.join(directory,'run-'));fs.mkdirSync(path.join(out,'temp'));
- const started=Date.now(),startedAt=new Date(started).toISOString(),world=startWorld(out,runtimeResource(bindingRef.path),scenario.id);
+ const started=Date.now(),startedAt=new Date(started).toISOString(),world=startWorld(out,boundRuntimeResource(bindingRef),scenario.id);
  let trajectoryStarted=started;
  const messages:ModelChatMessage[]=[{role:'user',content:scenario.promptTemplate}],responses:ModelResponse[]=[];
  const toolEvents:{sequence:number;tool:string;ok:boolean|null;errorClass:string|null}[]=[];

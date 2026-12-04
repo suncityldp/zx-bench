@@ -1464,6 +1464,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         : developmentRevision ? { developmentRevision } : releasedBenchmark().metadata;
       return { success: true, data: { ...scopeMetadata, sourceQuestionCount: sources.size,
         executionInstanceCount: pack.scenarios.length, benchmarkPackHash: pack.hash, hash: pack.hash, count: pack.scenarios.length, config,
+        needsLocalMaterial: pack.scenarios.filter(s=>(s.requirements as {requiresLocalMaterial?:boolean}|undefined)?.requiresLocalMaterial===true).length,
         scenarioIds: pack.scenarios.map(s => s.id),
         dimensionCounts: Object.fromEntries([...new Set(pack.scenarios.map(s => s.dimension))].map(d =>
           [d,pack.scenarios.filter(s => s.dimension === d).length])) } };
@@ -3479,7 +3480,9 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     for(const policy of policies.filter(p=>candidateRuns.some(r=>r.id===p.baseRunId)))try {finalViews.set(policy.baseRunId,await loadFinalReport(prisma,policy.baseRunId));}
       catch(error){adoptionErrors.push({runId:policy.baseRunId,issues:[String(error)]});}
     const unsupplemented=candidateRuns.filter(r=>!supplements.has(r.id)
-      && !['go_iter17','go_six','go_freeboard','go_six_60'].includes(parseStoredJson<EvalRunConfig>(r.config, {} as EvalRunConfig).benchmarkSuite ?? ''));
+      && !['go_iter17','go_six','go_freeboard','go_six_60'].includes(parseStoredJson<EvalRunConfig>(r.config, {} as EvalRunConfig).benchmarkSuite ?? '')
+      && (scope !== 'latest' || !parseStoredJson<RunManifest|null>(r.manifest,null)?.benchmarkPack?.scenarios.some(
+        s=>(s.requirements as {requiresLocalMaterial?:boolean}|undefined)?.requiresLocalMaterial===true)));
     const displayRuns=scope==='latest'?completeScopeRuns(unsupplemented,Number(releasedBenchmark().metadata.sourceQuestionCount)):unsupplemented;
     const fullScope=scope==='latest'&&displayRuns.some(r=>{
       const snapshot=benchmarkSnapshotFromManifest(r.manifest);

@@ -4,10 +4,12 @@ import path from 'node:path';
 import readline from 'node:readline';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
-import {runtimeResource} from './runtime-resource.mjs';
+import {boundRuntimeResource} from './runtime-resource.mjs';
 const [bindingPath,out,sourceId]=process.argv.slice(2),data=JSON.parse(fs.readFileSync(bindingPath,'utf8'));
 const binding=data.sources?data.sources.find(item=>item.sourceId===sourceId):data;
-const {createWorld}=await import(pathToFileURL(runtimeResource(binding.runtime.path)).href);
+const runtimeFile=boundRuntimeResource(binding.runtime);
+if(createHash('sha256').update(fs.readFileSync(runtimeFile)).digest('hex')!==binding.runtime.sha256)throw Error('NATIVE_WORLD_RUNTIME_CHANGED');
+const {createWorld}=await import(pathToFileURL(runtimeFile).href);
 const world=await createWorld(binding.worldArm??'normal-application',out);
 const ref=p=>({path:p,sha256:createHash('sha256').update(fs.readFileSync(p)).digest('hex')});
 async function capture(finalMessage,metadata){

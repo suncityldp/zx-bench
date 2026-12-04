@@ -1,0 +1,34 @@
+{
+  "version": "execution-reference-v2",
+  "scenarioId": "CLI-CN-035-SHELL-PILOT",
+  "scenarioHash": "7a7fdcc1728726c6",
+  "graderVersion": "cli_command_v7",
+  "passed": true,
+  "observations": [
+    {
+      "id": "reference",
+      "kind": "reference",
+      "inputHash": "d6bdcd185acd0c1eac2286d92c0bd72055eeacf2ff78855b4d76833a08977414",
+      "score": 100,
+      "measured": true,
+      "passed": true
+    },
+    {
+      "id": "equivalent",
+      "kind": "equivalent",
+      "inputHash": "a0f2f06efe4a1282eeeefec4234c27be791d66cc21d178120d29ab3699415d25",
+      "score": 100,
+      "measured": true,
+      "passed": true
+    },
+    {
+      "id": "negative",
+      "kind": "negative",
+      "inputHash": "12a9d67f31ddb4f37601ae1ce77df6bf01a0d3d953f88955f232b0b3fd21e729",
+      "score": 40,
+      "measured": true,
+      "passed": true
+    }
+  ],
+  "evaluatorArtifactHash": "f1246f764c221684db9125bd8042a42235c352ec553ad354047cb3ba43a303ce"
+}

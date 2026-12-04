@@ -16,7 +16,11 @@
 
 ## Program
 
-60 道新工程题的任务、运行器和评分资源随源码发布。启动 Docker Linux 引擎，运行 `pnpm runtime:program` 拉取 Python、Node.js、Go 和 C++ 镜像，再从「新建评测」选择 Program。
+60 道替换进来的工程题随源码发布。启动 Docker Linux 引擎，运行 `pnpm runtime:program` 准备 Python、Node.js、Go 和 C/C++ 镜像，再从「新建评测」选择 Program。
+
+## 本机题包
+
+公开版带有 973 道题的目录，附带 575 道题所需的运行资源。其余 398 道依赖原版题包与评分环境，其中 29 道带有禁止再分发标记。已有完整题包时，将 `apps/server/.env` 中的 `ZXBENCH_LOCAL_BENCHMARK_ROOT` 指向原版工作区根目录，该目录包含 `data/scenarios` 和 `data/execution`。保留原评分资源所在路径，重启服务后运行 `pnpm bank:sync`。缺少本机资源的题按缺测记录。
 
 ## English
 
@@ -24,6 +28,8 @@ The 60 Go tasks ship with the source and are available from **Go** in the sideba
 
 For Office, copy `OFFICE_STORAGE.example.json` to `OFFICE_STORAGE.json`, set `officeDataRoot`, and install the corresponding manifest under `data/office/`. Place the authorized task and grading assets at the paths identified in the manifest.
 
-Program ships all 60 new engineering scenarios. Start Docker in Linux container mode and run `pnpm runtime:program` before running them.
+Program has 150 questions, which include all 60 engineering replacements. Start Docker in Linux container mode and run `pnpm runtime:program` before running them.
+
+To enable the 398 cases that rely on existing local material, set `ZXBENCH_LOCAL_BENCHMARK_ROOT` in `apps/server/.env` to the original benchmark workspace containing `data/scenarios` and `data/execution`. Keep its referenced scoring resources at their original paths. Restart the server and run `pnpm bank:sync`. The application records cases with absent local material as unmeasured. Twenty-nine cases are marked against public redistribution.
 
 See the [deployment instructions](../README.en.md#deploy) for the base application.

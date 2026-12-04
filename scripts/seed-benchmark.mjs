@@ -2,6 +2,8 @@
 // Usage: node scripts/seed-benchmark.mjs [--check | --reset]
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
 import { loadBenchmarkImportScope } from './benchmark-import-scope.mjs';
 
 export async function seedBenchmark({ scenarios, base, reset = false, checkOnly = false, fetchImpl = fetch, log = console }) {
@@ -41,7 +43,22 @@ export async function seedBenchmark({ scenarios, base, reset = false, checkOnly 
 export async function main(args = process.argv.slice(2)) {
   if (args.some(arg => !['--reset', '--check'].includes(arg))) throw new Error('Usage: node scripts/seed-benchmark.mjs [--check | --reset]');
   const root = fileURLToPath(new URL('../', import.meta.url));
-  const { scenarios } = loadBenchmarkImportScope(path.join(root, 'data/scenarios'));
+  const envFile = path.join(root,'apps/server/.env');
+  const local = process.env.ZXBENCH_LOCAL_BENCHMARK_ROOT ?? (existsSync(envFile)
+    ? parseEnv(readFileSync(envFile,'utf8')).ZXBENCH_LOCAL_BENCHMARK_ROOT : undefined);
+  const publicDirectory = path.join(root,'data/scenarios');
+  let { scenarios } = loadBenchmarkImportScope(publicDirectory);
+  if(local?.trim()){
+    const scope=JSON.parse(readFileSync(path.join(publicDirectory,'released-execution-ids.json'),'utf8'));
+    const full=JSON.parse(readFileSync(path.join(local,'data/scenarios/benchmark.json'),'utf8'));
+    const byId=new Map(full.map(scenario=>[scenario.id,scenario]));
+    scenarios=scope.ids.map(id=>{
+      const scenario=byId.get(id);
+      if(!scenario || scenario.scenarioHash!==scope.localScenarioHashes[id])
+        throw Error('本机题库与当前 973 道发行题不一致：'+id);
+      return scenario;
+    });
+  }
   const result = await seedBenchmark({ scenarios, base: process.env.BASE_URL || 'http://localhost:3001', reset: args.includes('--reset'), checkOnly: args.includes('--check') });
   return result.fail || result.missing.length || result.drifted.length ? 1 : 0;
 }

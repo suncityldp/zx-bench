@@ -297,7 +297,7 @@ export default function EvalCreate() {
               setJudgeEnabled(false);
               form.setFieldsValue({evaluationMode:'development',runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false});
             }else{form.setFieldValue('evaluationMode','official');}}} options={[
-              { value: 'default', label: 'v0.3 综合评测 · 980 个执行实例，含 60 道 Program 工程题' },
+              { value: 'default', label: 'v0.3 综合评测 · 973 道题' },
               { value: 'anchor-66', label: '跨家族锚点抽检 · 66 题（11 维 × 6 题分层代表集）' },
               { value: 'migration-189', label: '九模型迁移部分：189 道来源题、306 个执行实例' },
               { value: 'reviewed-tree-public', label: '已审核开发题：两道树编辑题（仅保存暂停快照）' },

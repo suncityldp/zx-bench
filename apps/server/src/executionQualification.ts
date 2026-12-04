@@ -4,7 +4,7 @@ import {assertExecutionQualification,snapshotHash} from '@zxbench/core';
 /** Verify qualified CLI v7/v8 execution receipts against the frozen qualified-release-cli runtime bundle when present. */
 export function verifyReleasedExecutionQualifications(scenarios:Scenario[]) {
   const artifactHashes = new Map<string, string>();
-  const frozenBase = new URL('../../../packages/core/dist/qualified-release-cli/', import.meta.url);
+  const frozenBase = new URL('../../../data/execution/qualified-release-cli/', import.meta.url);
   const distBase = new URL('../../../packages/core/dist/', import.meta.url);
   const files = ['evaluators/cliCommand.js','evaluators/fileComparison.js','evaluators/requiredExecution.js','execution/sessionRunner.js','execution/execTrace.py'];
   for(const s of scenarios){

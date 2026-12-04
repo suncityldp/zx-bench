@@ -1,15 +1,20 @@
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 import type { Scenario, EvalRunConfig, BenchmarkPack } from '@zxbench/types';
 import { checkScenarioEligibility, createBenchmarkPack } from '@zxbench/core';
+import { localBenchmarkWorkspace } from '../../../scripts/runtime-resource.mjs';
 import { verifyReleasedExecutionQualifications } from './executionQualification.js';
 
-const catalogUrl = new URL('../../../data/scenarios/benchmark.json', import.meta.url);
+const publicCatalogUrl = new URL('../../../data/scenarios/benchmark.json', import.meta.url);
 const metadataUrl = new URL('../../../data/scenarios/benchmark-release.json', import.meta.url);
 let cache: { stamp: string; scopeUrl:URL|undefined; scopeStamp:number|undefined; byId: Map<string, Scenario>; metadata: Record<string, unknown> } | undefined;
 
 export function releasedBenchmark() {
-  const stamp = `${fs.statSync(catalogUrl).mtimeMs}:${fs.statSync(metadataUrl).mtimeMs}`;
+  const local = localBenchmarkWorkspace();
+  const catalogUrl = local ? pathToFileURL(path.join(local,'data/scenarios/benchmark.json')) : publicCatalogUrl;
+  const stamp = `${catalogUrl.href}:${fs.statSync(catalogUrl).mtimeMs}:${fs.statSync(metadataUrl).mtimeMs}`;
   if (cache?.stamp === stamp && (!cache.scopeUrl || fs.statSync(cache.scopeUrl).mtimeMs===cache.scopeStamp)) return cache;
   const allScenarios = JSON.parse(fs.readFileSync(catalogUrl, 'utf8')) as Scenario[];
   const metadata = JSON.parse(fs.readFileSync(metadataUrl, 'utf8')) as Record<string, unknown>;
@@ -17,12 +22,15 @@ export function releasedBenchmark() {
   const scopeUrl=scope?new URL(scope.path,metadataUrl):undefined;
   const scopeBytes=scopeUrl?fs.readFileSync(scopeUrl):undefined;
   if(scope && scopeBytes && createHash('sha256').update(scopeBytes).digest('hex')!==scope.sha256)throw Error('Released execution scope changed');
-  const ids=scopeBytes?JSON.parse(scopeBytes.toString('utf8')).ids as string[]:allScenarios.map(s=>s.id);
+  const scopeData=scopeBytes?JSON.parse(scopeBytes.toString('utf8')) as {ids:string[];localScenarioHashes?:Record<string,string>}:undefined;
+  const ids=scopeData?.ids??allScenarios.map(s=>s.id);
   const allById=new Map(allScenarios.map(s=>[s.id,s]));
   if(allById.size!==allScenarios.length)throw Error('Duplicate scenario definition');
   const scenarios=ids.map(id=>{
     const scenario=allById.get(id);
     if(!scenario)throw Error('Released execution definition missing: '+id);
+    if(local && scopeData?.localScenarioHashes?.[id]!==scenario.scenarioHash)
+      throw Error('Local catalogue does not match the published 973-question release: '+id);
     return scenario;
   });
   const byId = new Map(scenarios.map(s => [s.id, s]));

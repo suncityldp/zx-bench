@@ -2,3 +2,5 @@ data/execution/program-engineering/** text eol=lf
 data/execution/program-native-artifacts.json text eol=lf
 scripts/go-freeboard.py text eol=lf
 data/pilots/dsr-go-v1/six60-pack.json text eol=lf
+data/scenarios/released-execution-ids.json text eol=lf
+data/execution/qualified-release-cli/** text eol=lf

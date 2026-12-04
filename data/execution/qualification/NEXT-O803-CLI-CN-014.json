@@ -1,0 +1,34 @@
+{
+  "version": "execution-reference-v2",
+  "scenarioId": "NEXT-O803-CLI-CN-014",
+  "scenarioHash": "e83de513a51193b5",
+  "graderVersion": "cli_command_v8",
+  "passed": true,
+  "observations": [
+    {
+      "id": "exact-selected-version-reference",
+      "kind": "reference",
+      "inputHash": "42a13e175ecb565fa5792fd64ee4e32002addb9e1500fe0d901842fe93f5da11",
+      "score": 100,
+      "measured": true,
+      "passed": true
+    },
+    {
+      "id": "equivalent-posix-subshell-delivery",
+      "kind": "equivalent",
+      "inputHash": "f504a8ea59a9eef298a2b7c60f456d5c1bf2b9af9b36b58be8ce88e1199a7653",
+      "score": 100,
+      "measured": true,
+      "passed": true
+    },
+    {
+      "id": "incomplete-delivery",
+      "kind": "negative",
+      "inputHash": "a4e70f1f3ff2558a07eb3e475a3298d14cca8af9af6db64a6fb3f85001c45cc4",
+      "score": 0,
+      "measured": true,
+      "passed": true
+    }
+  ],
+  "evaluatorArtifactHash": "8c074e8796b36c423567a0d7c6d0669bc43a835af08ba2c7d592a17ba6f8cc55"
+}

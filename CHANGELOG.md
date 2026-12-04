@@ -2,6 +2,11 @@
 
 All notable changes to ZxBench are documented here.
 
+## [0.3.0-rc.2] — 2026-12-05
+
+- Restore the 973-question benchmark. Program has 150 questions, including 60 engineering replacements. The 60-question Go benchmark is separate.
+- Support loading the existing local benchmark workspace for cases that rely on its grading material. The public build ships runtime resources for 575 questions.
+
 ## [0.3.0-rc.1] — 2026-12-04
 
 ### Added
@@ -9,7 +14,7 @@ All notable changes to ZxBench are documented here.
 - Frozen inference and scoring lineage, governed reuse and rescoring, and explicit measurement states.
 - 60 Program engineering tasks across Python, Node.js, Go and C++, with multi-turn Docker execution and grading of captured project files.
 - Office file scoring and a versioned composite leaderboard that retains the historical scoring view.
-- A standalone 60-task Go benchmark with six dimension scores. The main benchmark has 980 execution instances.
+- A standalone 60-task Go benchmark with six dimension scores.
 - Calibration and reliability diagnostics, and offline-verifiable aggregate exports.
 
 ### Fixed
@@ -20,7 +25,7 @@ All notable changes to ZxBench are documented here.
 - Use frozen denominators and preserve complete assessments when displaying latest comparable results.
 - Support fractional scores while preserving historical answers and original scoring records.
 
-See the [release notes](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.0-rc.1) and [deployment instructions](README.md#部署).
+See the [corrected release notes](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.0-rc.2) and [deployment instructions](README.md#部署).
 
 ## [0.2.13] — 2026-10-28
 
