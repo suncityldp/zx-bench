@@ -17,6 +17,7 @@ export function summarizeCriteria(criteria: CriterionResult[] = []) {
 export function attachEvaluationAudit(result: ScenarioResult, attempts?: ScenarioResult[]): ScenarioResult {
   return { ...result, outputMetadata: { ...result.outputMetadata, evaluationAudit: {
     version: 1, scenarioHash: result.scenarioHash,
+    lineage:result.lineage,
     axisCoverage: result.axisCoverage,
     runtimeEvaluation: result.runtimeEvaluation,
     graderVersion: result.graderVersion,

@@ -6,14 +6,14 @@
 //   新：一个场景 = 多次模型调用；模型发出的工具调用会被**真实执行**，
 //       结果（含策略拒绝）**回灌**给模型，模型必须据此调整后续行为。
 //
-// 协议用「文本 + 转录」而不是原生 tool_calls：
-//   - caller.ts 目前只拼 system+user 两条消息，且从不发送 tools 参数；
-//   - 转录式对本地后端（LM Studio / ninfer）与各家 API 都成立，不引入协议差异。
-//   这样多轮闭环可以在**不改动 wire 格式**的前提下落地，风险最小。
+// 新运行支持原生 tools/tool_calls 和真实 tool 消息；旧冻结运行保留 CALL/SAY 转录。
+// 协议纠错消耗原有轮次、时间及 token 预算，不将正文里的模拟调用当成执行。
 // ============================================================
 
-import type { EvalConstraints, ModelConfig, ModelParams, ModelResponse, TokenUsage } from '@zxbench/types';
+import type { EvalConstraints, ModelConfig, ModelParams, ModelResponse, TokenUsage, ToolProtocol, ModelChatMessage, ModelToolCall } from '@zxbench/types';
+import {nativeToolName,hasTextToolInvocation,nativeToolCatalog,nativeTextProtocolError,nativeAssistantMessage} from '../execution/toolProtocol.js';
 import { callModelWithRetry } from '../model/caller.js';
+import { combineGenerationResponses, isHardGenerationTimeout, type GenerationError, type GenerationTraceOptions } from '../model/generationDiagnostics.js';
 import { DockerRetailRuntime } from '../execution/retailDocker.js';
 import {
   RETAIL_POLICY,
@@ -50,6 +50,9 @@ export interface AgentCallRecord {
 }
 
 export interface AgentTurnRecord {
+  interrupted?: boolean;
+  reasoningContent?: string;
+  usage?: TokenUsage;
   turn: number;
   userMessage: string;
   assistantRaw: string;
@@ -57,6 +60,13 @@ export interface AgentTurnRecord {
 }
 
 export interface AgentLoopTrace {
+  toolProtocol?:ToolProtocol;
+  terminationReason?:string;
+  protocolAttempts?:Array<{turn:number;error:string;correctionOffered:boolean}>;
+  firstPassProtocolValid?:boolean;
+  protocolRecovered?:boolean;
+  stateChanged?:boolean;
+  events?:AgentCallRecord[];
   imageId?: string;
   initialState?: RetailState;
   turns: AgentTurnRecord[];
@@ -172,7 +182,9 @@ function validToolArgs(spec: ToolSpec, args: Record<string, unknown>): boolean {
   });
 }
 
-export interface RunAgentLoopOptions {
+export interface RunAgentLoopOptions extends GenerationTraceOptions {
+  toolProtocol?:ToolProtocol;
+  protocolCorrectionRetries?:number;
   config: AgentLoopConfig;
   task: string;
   modelConfig: ModelConfig;
@@ -191,7 +203,17 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
   const tools = config.tools?.length
     ? RETAIL_TOOLS.filter((t) => config.tools?.includes(t.name))
     : RETAIL_TOOLS;
-  const systemPrompt = buildAgentSystemPrompt(policy, tools);
+  const native=options.toolProtocol==='native';
+  let systemPrompt = native?buildAgentSystemPrompt(policy, tools).replace(PROTOCOL,
+    '使用API提供的原生函数工具调用执行操作；通过tool消息读取真实结果；最终答复直接写入content。题面旧CALL/SAY表示操作示例，不能在正文中模拟调用。'):buildAgentSystemPrompt(policy, tools);
+  const definitions=tools.map(t=>({type:'function' as const,function:{name:nativeToolName(t.name),description:t.description,
+    parameters:{type:'object',properties:Object.fromEntries(t.params.map(p=>[p.name,{type:p.type,description:p.description}])),
+      required:t.params.filter(p=>p.required).map(p=>p.name),additionalProperties:false}}}));
+  if(native)systemPrompt+='\n'+nativeToolCatalog(definitions);
+  const messages:ModelChatMessage[]=[{role:'user',content:task}];
+  const attempts:NonNullable<AgentLoopTrace['protocolAttempts']>=[];
+  const corrections=Math.max(0,Math.min(1,options.protocolCorrectionRetries??0));
+  let terminationReason='turn_limit';
 
   const docker = config.backend === 'docker'
     // The session remains alive while the model thinks, as in the general tool world.
@@ -204,6 +226,7 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
   const usage = emptyUsage();
   let truncated = false;
   let lastResponse: ModelResponse | null = null;
+  const generations: ModelResponse[] = [];
   const transcript: string[] = [];
 
   const maxTurns = Math.max(1, config.maxTurns);
@@ -220,31 +243,71 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
     let response: ModelResponse;
     try {
       response = await callModelWithRetry({
+        traceDirectory: options.traceDirectory, traceContext: options.traceContext,
+        taskTimeBudget: options.taskTimeBudget,
+        onGenerationDiagnostic: options.onGenerationDiagnostic,
         config: modelConfig,
         params: { ...(options.modelParams ?? modelConfig.defaultParams), maxTokens,
           hardTimeoutMs: Math.max(1, hardTimeoutMs - (Date.now() - startedAt)) },
         constraints: options.constraints,
         systemPrompt,
         userPrompt,
+        ...(native?{messages:structuredClone(messages),tools:definitions}:{}),
         signal: options.signal,
         stream: true,
       });
     } catch (err) {
+      if (options.signal?.aborted) throw err;
+      const partial = (err as GenerationError).partialResponse;
+      if (partial) {
+        generations.push(partial);
+        turns.push({ turn: turnNo, userMessage: pendingUser, assistantRaw: partial.content,
+          reasoningContent: partial.reasoningContent, usage: partial.usage, calls: [], interrupted: true });
+      }
       const message = err instanceof Error ? err.message : String(err);
       // 首轮就超时 → 交给编排器既有的 limit 路径处理；后续轮超时 → 停止闭环、按已完成轨迹判分
-      if (turnNo === 1) throw err;
-      turnErrors.push(`TURN_${turnNo}_${/timed out|timeout/i.test(message) ? 'TIMEOUT' : 'ERROR'}: ${message}`);
+      if (turnNo === 1 && !isHardGenerationTimeout(err)) throw err;
+      turnErrors.push(`TURN_${turnNo}_${isHardGenerationTimeout(err) ? 'TIMEOUT' : 'ERROR'}: ${message}`);
+      terminationReason=isHardGenerationTimeout(err)?'timeout':'model_error';
       break;
     }
 
     lastResponse = response;
+    generations.push(response);
     addUsage(usage, response.usage ?? emptyUsage());
     if (response.finishReason === 'length') truncated = true;
 
     const assistantRaw = response.content ?? '';
     let parsedCalls: ReturnType<typeof parseToolCalls> = [];
-    try { parsedCalls = parseToolCalls(assistantRaw, config.backend === 'docker'); }
-    catch (error) { turnErrors.push(`TURN_${turnNo}_PROTOCOL_ERROR: ${error instanceof Error ? error.message : String(error)}`); }
+    let protocolError:string|undefined;
+    try {
+      if(native) {
+        if(response.toolCallError)throw Error(response.toolCallError);
+        const seen=new Set<string>();
+        parsedCalls=(response.toolCalls??[]).map((call:ModelToolCall)=>{
+          const spec=tools.find(t=>nativeToolName(t.name)===call.function?.name);
+          if(!call.id||seen.has(call.id)||call.type!=='function'||!spec)throw Error('INVALID_NATIVE_TOOL_CALL');
+          seen.add(call.id);const args=JSON.parse(call.function.arguments);
+          if(!args||typeof args!=='object'||Array.isArray(args)||!validToolArgs(spec,args))throw Error('INVALID_NATIVE_TOOL_ARGS');
+          return {tool:spec.name,args};
+        });
+        if(!parsedCalls.length&&(hasTextToolInvocation(assistantRaw)||response.finishReason==='tool_calls'))throw Error(nativeTextProtocolError(assistantRaw,definitions));
+      } else {
+        parsedCalls=parseToolCalls(assistantRaw,config.backend==='docker');
+        if(options.toolProtocol&&hasTextToolInvocation(assistantRaw)&&!parsedCalls.length)throw Error('CALL_SAY_REQUIRED');
+      }
+    } catch (error) { protocolError=String(error); }
+    if(truncated){turns.push({turn:turnNo,userMessage:pendingUser,assistantRaw,calls:[],usage:response.usage});terminationReason='truncated';break;}
+    if(protocolError) {
+      const offered=attempts.length<corrections&&turnNo<maxTurns&&Date.now()-startedAt<hardTimeoutMs;
+      attempts.push({turn:turnNo,error:protocolError,correctionOffered:offered});
+      turns.push({turn:turnNo,userMessage:pendingUser,assistantRaw,calls:[],usage:response.usage});
+      if(!offered){turnErrors.push(`TURN_${turnNo}_PROTOCOL_ERROR: ${protocolError}`);terminationReason='protocol_error';break;}
+      pendingUser=`协议错误：${protocolError}。本轮没有执行工具。${native?'请使用提供的原生函数工具；不得在正文模拟XML/CALL；最终答复直接输出正文。\n'+nativeToolCatalog(definitions):'请使用CALL <工具名> {JSON}或SAY <答复>。'}`;
+      if(native)messages.push(nativeAssistantMessage({...response,content:assistantRaw||'[无效工具调用]',toolCalls:undefined},modelConfig),{role:'user',content:pendingUser});
+      else transcript.push(`[助手] ${assistantRaw}`,`[协议错误] ${pendingUser}`);
+      continue;
+    }
     const calls: AgentCallRecord[] = [];
     for (const call of parsedCalls) {
       const spec = tools.find((tool) => tool.name === call.tool);
@@ -265,6 +328,10 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
       });
     }
     turns.push({ turn: turnNo, userMessage: pendingUser, assistantRaw, calls });
+    if(native) {
+      messages.push(nativeAssistantMessage(response,modelConfig));
+      calls.forEach((c,index)=>messages.push({role:'tool',tool_call_id:response.toolCalls![index].id,content:JSON.stringify(c.result)}));
+    }
 
     // 记录到转录（工具结果真实回灌）
     transcript.push(`[轮 ${turnNo} 用户] ${pendingUser}`);
@@ -277,14 +344,16 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
     const nextScripted = config.userScript[turnNo - 1];
     if (nextScripted !== undefined) {
       pendingUser = nextScripted;
+      if(native)messages.push({role:'user',content:pendingUser});
       continue;
     }
-    if (calls.length === 0) break;
+    if (calls.length === 0) {terminationReason=assistantRaw.trim()?'completed':'no_action';break;}
     if (turnNo === maxTurns) break;
     pendingUser = '（系统）如需继续操作请继续调用工具；若已完成，请用 SAY 给出最终答复。';
   }
 
-  const finalMessage = extractFinalMessage(turns);
+  const finalMessage = turns.at(-1)?.interrupted || terminationReason==='protocol_error'||terminationReason==='truncated' ? ''
+    :native?terminationReason==='completed'?turns.at(-1)?.assistantRaw.trim()??'':'':extractFinalMessage(turns);
   const finalState = docker ? docker.snapshot() : state;
   const trace: AgentLoopTrace = {
     imageId: docker?.imageId,
@@ -296,14 +365,19 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
     truncated,
     turnErrors,
     elapsedMs: Date.now() - startedAt,
+    toolProtocol:options.toolProtocol??'call-say',terminationReason,protocolAttempts:attempts,
+    firstPassProtocolValid:!attempts.length,protocolRecovered:attempts.length>0&&terminationReason==='completed',
+    stateChanged:JSON.stringify(initialState)!==JSON.stringify(finalState),events:turns.flatMap(t=>t.calls),
   };
 
   const base = lastResponse;
+  const aggregate = generations.length ? combineGenerationResponses(generations) : undefined;
   const response: ModelResponse = {
     content: finalMessage,
-    reasoningContent: base?.reasoningContent,
+    generationDiagnostics: aggregate?.generationDiagnostics,
+    reasoningContent: aggregate?.reasoningContent,
     finishReason: turnErrors.length > 0 ? 'unknown' : (base?.finishReason ?? 'stop'),
-    usage,
+    usage: aggregate?.usage ?? usage,
     latencyMs: trace.elapsedMs ?? 0,
     ttftMs: base?.ttftMs,
     generationMs: base?.generationMs,

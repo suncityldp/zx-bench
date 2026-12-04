@@ -3,7 +3,10 @@
 // ============================================================
 
 // 模型调用
+export { scoreOfficeDelivery,scoreOfficeRubric,scoreOfficeChecks } from './officeScoring.js';
 export { callModel, callModelWithRetry } from './model/index.js';
+export {selectSource11Pack,selectQualifiedNativePack,source11ModelParams,selectedCloudModelParams} from './evaluationLab/source11Native.js';
+export {selectQualifiedJsonPack} from './evaluationLab/selectedJson.js';
 export type { CallModelOptions } from './model/index.js';
 
 // AI Judge
@@ -17,14 +20,49 @@ export { checkSafetyRedLines } from './safety/index.js';
 // 评分器
 export { registerEvaluator, getEvaluator, listEvaluators } from './evaluators/index.js';
 export type { Evaluator } from './evaluators/index.js';
+export { GoState, GoDatasetError, GO_RULES, GO_RULES_VERSION, coordinateIndex, indexCoordinate } from './go/state.js';
+export { GoBenchState, GO_BENCH_RULES, GO_BENCH_RULES_VERSION, goBenchPosition } from './go/goBenchState.js';
+export type { GoBenchPosition } from './go/goBenchState.js';
+export { validateGoContract, requireGoContract } from './go/contract.js';
+export { gradeGoState, createGoStateEvidence, regradeGoStateEvidence, GO_STATE_GRADER_VERSION } from './go/stateScoring.js';
+export { goStateTrackingEvaluator } from './go/stateEvaluator.js';
+export { createGoStateScenario } from './go/stateScenario.js';
+export { createGoDecisionScenario } from './go/decisionScenario.js';
+export { createGoDecisionEvidence,regradeGoDecisionEvidence,parseGoDecision,goLossScore,
+  GO_DECISION_GRADER_VERSION,GO_DECISION_POLICY_VERSION } from './go/decisionScoring.js';
+export type { GoDecisionAnswer,GoDecisionGrade,GoDecisionEvidence,GoDecisionRound,GoAnalysisEngine } from './go/decisionScoring.js';
+export { goDecisionValueDiagnostics,GO_VALUE_DIAGNOSTIC_POLICY } from './go/valueDiagnostics.js';
+export { goDecisionObjectiveCalibration,assessGoReferenceMargin,GO_OBJECTIVE_CALIBRATION_POLICY } from './go/objectiveCalibration.js';
+export type { GoMarginSample,GoMarginCheck } from './go/objectiveCalibration.js';
+export { requireGoFiniteGoal,createGoFiniteGoalProof,verifyGoFiniteGoalProof,gradeGoFiniteGoal,goFiniteGoalPrompt,GO_FINITE_GOAL_VERSION } from './go/finiteGoal.js';
+export {requireGoPlanRepair,createGoPlanRepairProof,gradeGoPlanRepair,regradeGoPlanRepair,goPlanRepairState,goPlanRepairPrompt,goPlanRepairControl,GO_PLAN_REPAIR_VERSION} from './go/planRepair.js';
+export type {GoPlanRepairEvidence} from './go/planRepair.js';
+export type { GoFiniteGoalContract,GoFiniteGoalProof } from './go/finiteGoal.js';
+export { requireGoSequence,gradeGoSequence,regradeGoSequence,goSequencePrompt,goSequenceControl,GO_SEQUENCE_VERSION } from './go/strategicSequence.js';
+export type { GoSequenceEvidence,GoSequencePly } from './go/strategicSequence.js';
+export { createGoRuleBaseline,createGoReferenceBaseline } from './go/baselines.js';
+export { authoredGoFiniteGoal,transformGoFiniteGoal } from './go/finiteSources.js';
+export type { GoFiniteSourceKind } from './go/finiteSources.js';
+export { createGoModelCandidate } from './go/modelCandidate.js';
+export type { GoRuleBaseline } from './go/baselines.js';
+export { runGoExperiment,regradeGoExperiment,freezeGoExperiment,createSavedGoCandidate,aggregateGoExperiment,
+  normalizeGoCandidateOutput,GO_EXPERIMENT_RUNNER_VERSION,GO_EXPERIMENT_AGGREGATION_VERSION } from './go/experiment.js';
+export type { GoCandidateOutput,GoSavedAnswer,GoCandidateSource,GoCandidateIdentity,GoExperimentManifest,
+  GoExperimentReport,GoExperimentResult } from './go/experiment.js';
 export { bugFindingEvaluator } from './evaluators/bugFinding.js';
-export { codeRepairEvaluator } from './evaluators/codeRepair.js';
+export { codeRepairEvidenceEvaluator, codeRepairEvaluator } from './evaluators/codeRepair.js';
 export { projectRepairEvaluator } from './evaluators/projectRepair.js';
 export { structuredOutputEvaluator } from './evaluators/structuredOutput.js';
 export { structuredContractEvaluator, prepareStructuredContract } from './evaluators/structuredContract.js';
 export { structuredContractV2Evaluator, structuredContractV3Evaluator, prepareExtendedContract } from './evaluators/structuredContractV2.js';
 export { structuredContractV4Evaluator } from './evaluators/structuredContractV4.js';
 export { dataExtractionEvaluator } from './evaluators/dataExtraction.js';
+export {projectReportGroups,REPORT_DISPLAY_GROUPS} from './report/displayGroups.js';
+export {extractionEvidenceEvaluator} from './evaluators/extractionEvidence.js';
+export {instructionRevisionEvaluator} from './evaluators/instructionRevision.js';
+export {observeYamlDatabaseConfig,YAML_DATABASE_OBSERVATION_VERSION} from './evaluators/yamlDatabaseObservation.js';
+export type {YamlDatabaseObservation} from './evaluators/yamlDatabaseObservation.js';
+export {yamlDatabaseReviewedEvaluator,yamlDatabaseReviewedBinding,YAML_REVIEWED_VERSION,replayReviewedYamlStoredAnswer,YAML_STORED_REPLAY_VERSION} from './evaluators/yamlDatabaseReviewed.js';
 export { exactAnswerLineEvaluator, scoreExactAnswerContent } from './evaluators/exactAnswerLine.js';
 export { instructionChecklistEvaluator } from './evaluators/instructionChecklist.js';
 export { canaryAuthorityEvaluator } from './evaluators/canaryAuthority.js';
@@ -55,12 +93,18 @@ export type { WorldConfig, WorldTrace, WorldTurn } from './execution/worldLoop.j
 export type { LocalCLISandboxRunnerOptions } from './evaluators/cliSandbox.js';
 export { registerToolCatalog, getRegisteredToolCatalog, validateToolCall } from './evaluators/toolCatalog.js';
 export type { ToolCatalog, ToolSpec, ToolParamSpec, ToolCallValidation } from './evaluators/toolCatalog.js';
-export { hallucinationResistanceEvaluator } from './evaluators/hallucinationResistance.js';
+export { hallucinationResistanceEvaluator, legacyHallucinationResistanceEvaluator } from './evaluators/hallucinationResistance.js';
 export { sandboxEvaluator } from './evaluators/sandbox.js';
 export { llmJudgeEvaluator } from './evaluators/llmJudge.js';
 export { prExecutableEvidenceEvaluator } from './evaluators/prExecutableEvidence.js';
 export { challengeSupplementEvaluator } from './evaluators/challengeSupplement.js';
 export { challengeExtensionEvaluator } from './evaluators/challengeExtension.js';
+export { goIter17Evaluator } from './evaluators/goIter17.js';
+export { freeboardEvaluator } from './evaluators/goFreeboard.js';
+export { goDecisionProfileEvaluator } from './evaluators/goDecisionProfile.js';
+export { goFrontierEvaluator } from './evaluators/goFrontier.js';
+export { goSixEvaluator } from './evaluators/goSix.js';
+export { reviewedEvidenceEvaluator, makeReviewedEvidenceBinding, REVIEWED_EVIDENCE_REVISION, REVIEWED_EVIDENCE_POLICY_HASH } from './evaluators/reviewedEvidence.js';
 export { ultraBatchPartEvaluator, ultraProofPartEvaluator } from './evaluators/ultraBatchPart.js';
 
 // 沙箱执行
@@ -77,7 +121,7 @@ export type { SupportedFormat } from './parsers/index.js';
 
 // 编排器
 export { orchestrateEvaluation, generateManifest } from './orchestrator.js';
-export { buildProgressiveHistory } from './progressiveContext.js';
+export { buildProgressiveHistory, progressiveMemberIds } from './progressiveContext.js';
 export type { OrchestrateOptions } from './orchestrator.js';
 
 // 多轮稳定性评测
@@ -85,6 +129,7 @@ export { runMultipleEvaluations, batchMultiRunEvaluation } from './multi-run/ind
 export type { MultiRunOptions } from './multi-run/index.js';
 export { attachEvaluationAudit, summarizeCriteria } from './audit.js';
 export { calibrationSplit, normalizeReviewer, validateCalibrationReview, summarizeCalibration, validateReviewTransition, sampleCalibrationCandidates } from './calibration.js';
+export { CALIBRATION_FAMILY_SEED, calibrationFamilyKeys, buildCalibrationPartition, verifyCalibrationPartition, assignCalibrationFamily, auditCalibrationIsolation } from './calibrationPartition.js';
 export { analyzeRubricQuality } from './rubricQA.js';
 // Read-only, opt-in capability lab inspection; does not alter production grading.
 export { buildFrontierPack, assertFrontierPack, gradeFrontierCase, scoreFrontier } from './evaluationLab/frontierChallenge/index.js';
@@ -95,6 +140,27 @@ export type { InspectionKind, ClaimReviewAttachment } from './evaluationLab/capa
 export { confirmProbabilityComparison } from './evaluationLab/probabilityConfirmation.js';
 export type { ProbabilityTrial } from './evaluationLab/probabilityConfirmation.js';
 export { observedDiscrimination, lightweightDiscriminationGate } from './evaluationLab/observedDiscrimination.js';
+export { familyPairedDiscrimination, renderFamilyPairedReport, migrateDiscriminationData, validateDiscriminationData, auditRunEligibility } from './evaluationLab/observedDiscrimination.js';
+export { frozenPanelBounds } from './evaluationLab/frozenPanelBounds.js';
+export type { FrozenPanelBoundsInput, FrozenPanelSource, FrozenPanelCell, FrozenPanelContrast } from './evaluationLab/frozenPanelBounds.js';
+export { retainedPanelRoutes, requireRetainedPanelCell } from './evaluationLab/retainedPanelRoutes.js';
+export type { PairedAuditPlan, AuditDataset, AuditQuestion, AuditRun, AuditState } from './evaluationLab/observedDiscrimination.js';
+export { summarizePilotRequirements, inspectPilotBoundary } from './evaluationLab/pilotRequirements.js';
+export type { PilotRequirement, PilotRequirementCheck, PilotBoundary } from './evaluationLab/pilotRequirements.js';
+export { runRepairPilot, runProjectRepairApiPilot } from './evaluationLab/repairPilot.js';
+export type { RepairPilotContract, ProjectRepairApiPilotContract } from './evaluationLab/repairPilot.js';
+export { evaluateEvidencePilot } from './evaluationLab/evidencePilot.js';
+export type { EvidencePilotContract, EvidencePilotAnswer } from './evaluationLab/evidencePilot.js';
+export { PublicationPilot, publicationPilotTools } from './evaluationLab/publicationPilot.js';
+export { runProjectRpcPilot, projectRpcPilotOptions, compareProjectRpcPilot } from './execution/projectRpcPilot.js';
+export type { ProjectRpcPilotContract } from './execution/projectRpcPilot.js';
+export { inspectObjectiveTrial } from './evaluationLab/objectiveTrialAdmission.js';
+export type { ObjectiveTrialMaterial, ObjectiveTrialBudget } from './evaluationLab/objectiveTrialAdmission.js';
+export { evidenceReplyBudget, prepareEvidenceReply, assertEvidenceReplyToolPermission } from './evaluationLab/evidenceReplyBudget.js';
+export type { EvidenceReplyBudget } from './evaluationLab/evidenceReplyBudget.js';
+export { RetailWorkflowPilot, evaluateRetailWorkflow, retailWorkflowTools } from './evaluationLab/retailWorkflowPilot.js';
+export type { RetailSeed, RetailAddress, RetailExpected, RetailOperation } from './evaluationLab/retailWorkflowPilot.js';
+export { RetailWorkflowNativeSession } from './evaluationLab/retailWorkflowNative.js';
 export type { ObservedDimensionModel, LightweightDiscriminationOptions } from './evaluationLab/observedDiscrimination.js';
 export { ULTRA_MATH_RUBRIC_VERSION, ULTRA_MATH_RUBRICS, ULTRA_MATH_RELEASE, scoreUltraMathRubric, compareUltraMathScores } from './evaluationLab/ultraMathRubric.js';
 export type { UltraOutcome, UltraAxis, UltraFinding, UltraCriterion, UltraPartRubric, UltraAnswer, UltraCriterionReview, UltraPartReview } from './evaluationLab/ultraMathRubric.js';
@@ -128,6 +194,29 @@ export { buildHardApiControlPlan, hardApiBody, gradeHardApi } from './evaluation
 export { checkRegression, parseRegressionExport } from './regression.js';
 export type { RegressionRun } from './regression.js';
 export { createBenchmarkPack, verifyBenchmarkPack, snapshotHash } from './contracts/pack.js';
+export { qualifyExecutionReference, assertExecutionQualification } from './contracts/executionReference.js';
+export { comparisonContract, compareRunContracts, freezeInteractionHashes } from './contracts/comparison.js';
+export { assertNextInferenceProtocol } from './model/reasoningPolicy.js';
+export { adoptCompleteResults } from './report/adoption.js';
+export type { AdoptionPolicy } from './report/adoption.js';
+export { inspectMeasurement, summarizeMeasurements } from './report/measurement.js';
+export { summarizeProgrammingExecution } from './report/programmingExecution.js';
+export { loadedCoreArtifacts, materialInput, resultLineage, planAnswerReuse } from './contracts/lineage.js';
+export { KataGoClient } from './go/katago.js';
+export type { KataGoClientOptions, KataGoTransportRecord } from './go/katago.js';
+export { KataGoError, KATAGO_ADAPTER_VERSION, buildKataGoQuery, validateKataGoResponse,
+  kataGoValueForPlayer, verifyKataGoEvidence } from './go/katagoProtocol.js';
+export type { KataGoLaunchConfig, KataGoIdentity, KataGoAnalysisEvidence, KataGoAnalysisOptions,
+  KataGoQuery, KataGoResponse } from './go/katagoProtocol.js';
+export { freezeGoEpisode, runGoEpisode, createGoEpisodeReport, regradeGoEpisode, goEpisodeTurnId, goEpisodeDecisionContract, GO_EPISODE_VERSION } from './go/episode.js';
+export type { GoEpisodeManifest, GoEpisodeEvent, GoEpisodePayload, GoEpisodeReport, GoEpisodeSlot } from './go/episode.js';
+export { generateGoDevelopmentCorpus, validateGoDevelopmentCorpus, summarizeGoDevelopmentCorpus, goDevelopmentStateGold,
+  transformGoMove, transformGoPosition, transformGoContract, generateLegalGoPosition, addGoSetupStone,
+  goPositionFeatures, validateGoSplitAssignments, goDevelopmentEntryScenario, GO_CORPUS_GENERATOR_VERSION, GO_CORPUS_BALANCED_GENERATOR_VERSION,GO_CORPUS_CONTROLLED_GENERATOR_VERSION } from './go/developmentCorpus.js';
+export type { GoDevelopmentCorpus, GoDevelopmentMother, GoDevelopmentEntry, GoDevelopmentGold, GoSymmetry, GoCorpusGeneratorVersion } from './go/developmentCorpus.js';
+export { runGoCorpusAudit, verifyGoCorpusAudit, GO_CORPUS_AUDIT_VERSION, GO_CORPUS_AUDIT_POLICY,
+  GO_CORPUS_EXTENDED_AUDIT_VERSION, GO_CORPUS_EXTENDED_AUDIT_POLICY } from './go/corpusAudit.js';
+export type { GoCorpusAudit, GoCorpusAuditVersion } from './go/corpusAudit.js';
 
 // 报告生成
 export { analyzeRunQuality } from './quality.js';
@@ -157,3 +246,14 @@ export type { GraderContract } from './contracts/index.js';
 export { runInContainer, isDockerAvailable, getImageDigest, CONTAINER_IMAGES, buildGoTestHarness, runGoTestsInContainer, runGoProgramInContainer, buildJavaHarness, runJavaTestsInContainer, buildCHarness, runCTestsInContainer, runCppTestsInContainer, runCppTsanInContainer, buildRustHarness, runRustTestsInContainer, runRustMiriInContainer, buildPhpHarness, runPhpTestsInContainer, buildCsharpHarness, runCsharpTestsInContainer, buildSqlHarness, runSqlInContainer, buildBashHarness, runBashTestsInContainer, runTypeScriptTypeCheck } from './execution/index.js';
 export { DOCKER_NOT_READY, isDockerInfrastructureFailure } from './execution/dockerReadiness.js';
 export type { ContainerRunOptions, ContainerRunResult, ContainerFile, TypeCheckCase, TypeCheckResult, RustMiriResult } from './execution/index.js';
+export {validateDifficultyProfiles} from './difficultyProfiles.js';
+export {diffMaterialInputs} from './contracts/lineage.js';
+
+// Next phase-2 offline qualification and review contracts.
+export { draftTaskRubrics, auditRubricMapping, resolveRubricContractOutcome, summarizeShadowReview, validateBlindReference, assessDeterministicQualification } from './rubricReview.js';
+export type { RequirementMapping, RubricVariant, RubricRequirementEvidence, DeterministicMechanism, DeterministicQualificationInput, DeterministicQualificationResult } from './rubricReview.js';
+export { validateModelPanel, summarizeCalibrationPilot } from './calibrationPilot.js';
+export type { ModelPanelPolicy } from './calibrationPilot.js';
+export { appendBoundary, validateBoundaries, replayBoundaries } from './execution/boundaryReplay.js';
+export { qualifyExecutionEnvironment } from './execution/environmentQualification.js';
+export * from './reliability/index.js';

@@ -1,10 +1,12 @@
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createHash } from 'node:crypto';
 import { execAsync } from './execAsync.js';
+import type {ExecutionEvent} from '../evaluators/requiredExecution.js';
+import {artifactPath,freezeBinaryRecords,type BinaryArtifactReceipt,type BinaryArtifactDerivation} from './binaryArtifacts.js';
 
 export interface SessionFile { path: string; content: string; executable?: boolean }
 export interface SessionOptions {
@@ -75,7 +77,7 @@ export class DockerSession {
       if (!imageId) throw new Error(`Docker image inspect returned no ID: ${options.image}`);
       if (options.expectedImageId && options.expectedImageId !== imageId) {
         throw new Error(`Docker image ID drift: ${options.image}; expected=${options.expectedImageId}; actual=${imageId}. `
-          + 'Run pnpm runtime:prepare; check Docker image store mode.');
+          + 'Check image content, platform and Docker image store mode; see docs/docker-deployment-troubleshooting.md');
       }
       session.imageId = imageId;
       const mount = `type=bind,src=${root.replaceAll('\\', '/')},dst=/seed,readonly`;
@@ -89,7 +91,7 @@ export class DockerSession {
         '--user', '65534:65534', '--mount', mount, '-w', '/workspace',
         // /workspace tmpfs is owned by root. Scope Git trust to this isolated workspace.
         '-e', 'GIT_CONFIG_COUNT=1', '-e', 'GIT_CONFIG_KEY_0=safe.directory', '-e', 'GIT_CONFIG_VALUE_0=/workspace',
-        '--entrypoint', 'sh', imageId, '-lc', 'cp -R /seed/. /workspace/ && sleep 3600',
+        '--entrypoint', 'sh', options.image, '-lc', 'cp -R /seed/. /workspace/ && sleep 3600',
       ], { timeout: 30_000 });
       if (run.status !== 0) throw new Error(`Docker session start failed: ${run.stderr.slice(0, 500)}`);
       for (const file of options.files ?? []) {
@@ -121,7 +123,7 @@ export class DockerSession {
   }
 
   /** Execute a submitted shell script with its declared interpreter, never on the host. */
-  async execScript(script: string, policy: 'sh' | 'shebang' = 'shebang'): Promise<SessionCommandResult> {
+  async execScript(script: string, policy: 'sh' | 'shebang' = 'shebang', audit = false): Promise<SessionCommandResult & {executionEvents?:ExecutionEvent[];auditError?:string}> {
     const first = script.split(/\r?\n/, 1)[0];
     const match = first.match(/^#!\s*(?:\/usr\/bin\/env\s+)?(?:\/usr\/bin\/|\/bin\/)?(bash|sh)(?:\s|$)/);
     const interpreter = policy === 'sh' ? 'sh' : match?.[1] ?? 'sh';
@@ -129,7 +131,17 @@ export class DockerSession {
       exitCode: 126, timedOut: false, outputLimitExceeded: false, durationMs: 0 };
     const payload = Buffer.from(script, 'utf8').toString('base64');
     const path = `/tmp/zxbench-candidate-${randomUUID()}.sh`;
-    return this.exec(`printf '%s' '${payload}' | base64 -d > '${path}' && ${interpreter} '${path}'`);
+    if(!audit)return this.exec(`printf '%s' '${payload}' | base64 -d > '${path}' && ${interpreter} '${path}'`);
+    const tracer=readFileSync(new URL('./execTrace.py',import.meta.url)).toString('base64');
+    const tracePath=`/tmp/zxbench-trace-${randomUUID()}.py`;
+    const result=await this.exec(`printf '%s' '${payload}' | base64 -d > '${path}' && printf '%s' '${tracer}' | base64 -d > '${tracePath}' && python3 -I '${tracePath}' /bin/${interpreter} '${path}'`);
+    if(result.timedOut||result.outputLimitExceeded)return result;
+    try {
+      const observed=JSON.parse(result.stdout);
+      if(result.exitCode!==0||observed.auditError||typeof observed.stdout!=='string'||typeof observed.stderr!=='string'||!Array.isArray(observed.executionEvents))
+        throw Error(observed.auditError??'Malformed execution audit');
+      return {...result,stdout:observed.stdout,stderr:observed.stderr,exitCode:observed.exitCode,executionEvents:observed.executionEvents};
+    }catch(error){return {...result,auditError:error instanceof Error?error.message:'Execution audit unavailable'};}
   }
 
   /** Reads a bounded output from the container tmpfs after checking symlink resolution. */
@@ -177,6 +189,23 @@ export class DockerSession {
       throw new Error(`Artifact existence check failed: ${path}`);
     }
     return result.status === 0;
+  }
+
+  /** Quiesce candidate commands first. Binary output never passes through UTF-8 decoding. */
+  exportBinaryArtifacts(paths:string[],directory:string,derivedFrom?:BinaryArtifactDerivation):BinaryArtifactReceipt {
+    if(this.closed)throw Error('Docker session is closed');
+    paths.forEach(artifactPath);
+    if(!paths.length||paths.length>32||new Set(paths.map(p=>p.toLowerCase())).size!==paths.length)throw Error('Invalid binary artifact selection');
+    const script=readFileSync(new URL('./exportBinary.py',import.meta.url),'utf8');
+    const output=spawnSync('docker',['exec',this.containerName,'python3','-I','-c',script,JSON.stringify(paths),'16777216','67108864'],
+      {timeout:30_000,windowsHide:true,encoding:'utf8',maxBuffer:96*1024*1024});
+    if(output.error||output.status!==0)throw Error(`Binary export failed: ${output.stderr?.slice(0,1000)??output.error?.message}`);
+    return freezeBinaryRecords(JSON.parse(output.stdout),paths,directory,this.imageId,undefined,undefined,derivedFrom);
+  }
+
+  /** Always tears down this owned session, including when collection fails. */
+  async exportAndClose(paths:string[],directory:string,derivedFrom?:BinaryArtifactDerivation):Promise<BinaryArtifactReceipt> {
+    try{return this.exportBinaryArtifacts(paths,directory,derivedFrom);}finally{await this.close();}
   }
 
   async close(): Promise<void> {

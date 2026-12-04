@@ -3,7 +3,7 @@ import {snapshotHash} from '../contracts/pack.js';
 export const CHALLENGE_VERSION='capability-challenge-2026-09-10-v1.3.0';
 export type Value=null|boolean|number|string|string[];
 export interface EvidenceAnswer {value:Value;status:'determined'|'insufficient'|'conflict';sources:string[]}
-export interface EvidenceField {id:string;question:string;expected:EvidenceAnswer;sourceAlternatives?:string[][];allowedSources?:string[]}
+export interface EvidenceField {id:string;question:string;expected:EvidenceAnswer;sourceAlternatives?:string[][];allowedSources?:string[];statusAlternatives?:EvidenceAnswer['status'][]}
 export interface EvidenceCase {id:string;dimension:'hallucination_resistance';family:string;title:string;documents:Record<string,string>;fields:EvidenceField[];citationPolicy?:'sufficiency-relevance-v2'}
 export interface MathCase {id:string;dimension:'reasoning_math';family:string;title:string;task:string;data:unknown;reference:Record<string,unknown>}
 export type ChallengeCase=EvidenceCase|MathCase;

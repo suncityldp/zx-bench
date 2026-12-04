@@ -11,10 +11,10 @@ interface ReportEntry {
   provider: string;
   status: string;
   totalScenarios: number;
-  averageScore: number;
-  passRate: number;
-  passCount: number;
-  redLineCount: number;
+  averageScore: number | null;
+  passRate: number | null;
+  passCount: number | null;
+  redLineCount: number | null;
   createdAt: string;
 }
 
@@ -23,6 +23,10 @@ function scoreColor(score: number): string {
   if (score >= 60) return '#1890ff';
   if (score >= 40) return '#faad14';
   return '#f5222d';
+}
+
+function observedNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 export default function ReportList() {
@@ -52,10 +56,10 @@ export default function ReportList() {
               provider: r.modelConfig?.provider || '-',
               status: r.status,
               totalScenarios: r._count?.scenarioResults ?? 0,
-              averageScore: 0,
-              passRate: 0,
-              passCount: 0,
-              redLineCount: 0,
+              averageScore: null,
+              passRate: null,
+              passCount: null,
+              redLineCount: null,
               createdAt: r.createdAt,
             }));
           setData(entries);
@@ -78,11 +82,11 @@ export default function ReportList() {
             if (json.success && json.data) {
               return {
                 ...entry,
-                averageScore: json.data.averageScore ?? 0,
-                passRate: json.data.passRate ?? 0,
-                passCount: json.data.passCount ?? 0,
+                averageScore: observedNumber(json.data.completeAssessment?.averageScore ?? json.data.averageScore),
+                passRate: observedNumber(json.data.passRate),
+                passCount: observedNumber(json.data.passCount),
                 totalScenarios: json.data.totalScenarios ?? entry.totalScenarios,
-                redLineCount: json.data.redLineCount ?? 0,
+                redLineCount: observedNumber(json.data.redLineCount),
               };
             }
             return entry;
@@ -97,11 +101,8 @@ export default function ReportList() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data.length > 0]);
 
-  if (loading) return <div style={{ padding: 80, textAlign: 'center' }}><Spin size="large" /></div>;
-  if (!data || data.length === 0) return <Empty description="暂无已完成的评测报告" style={{ padding: 80 }} />;
-
   // 按成绩降序排列
-  data.sort((a, b) => b.averageScore - a.averageScore);
+  data.sort((a, b) => (b.averageScore ?? -Infinity) - (a.averageScore ?? -Infinity));
 
   const columns: ColumnsType<ReportEntry> = [
     {
@@ -134,9 +135,11 @@ export default function ReportList() {
       dataIndex: 'averageScore',
       key: 'averageScore',
       width: 90,
-      sorter: (a, b) => a.averageScore - b.averageScore,
+      sorter: (a, b) => (a.averageScore ?? -Infinity) - (b.averageScore ?? -Infinity),
       defaultSortOrder: 'descend',
-      render: (score: number) => (
+      render: (score: number | null) => score === null ? (
+        <Tooltip title="报告摘要尚未获取"><span>—</span></Tooltip>
+      ) : (
         <span style={{ fontSize: 18, fontWeight: 700, color: scoreColor(score) }}>{score.toFixed(2)}</span>
       ),
     },
@@ -146,8 +149,10 @@ export default function ReportList() {
       width: 100,
       render: (_: unknown, record: ReportEntry) => (
         <div>
-          <span style={{ fontWeight: 600, color: record.passRate >= 70 ? '#52c41a' : '#faad14' }}>{record.passRate}%</span>
-          <div style={{ fontSize: 11, color: 'var(--text-helper)' }}>{record.passCount}/{record.totalScenarios}</div>
+          <span style={{ fontWeight: 600, color: record.passRate === null ? 'var(--text-helper)' : record.passRate >= 70 ? '#52c41a' : '#faad14' }}>
+            {record.passRate === null ? '—' : `${record.passRate}%`}
+          </span>
+          <div style={{ fontSize: 11, color: 'var(--text-helper)' }}>{record.passCount ?? '—'}/{record.totalScenarios}</div>
         </div>
       ),
     },
@@ -163,8 +168,9 @@ export default function ReportList() {
       dataIndex: 'redLineCount',
       key: 'redLineCount',
       width: 80,
-      render: (n: number) => (
-        n > 0
+      render: (n: number | null) => (
+        n === null ? <Tooltip title="报告摘要尚未获取"><span>—</span></Tooltip>
+          : n > 0
           ? <Tag color="red">{n}</Tag>
           : <Tag color="green">无</Tag>
       ),
@@ -190,15 +196,24 @@ export default function ReportList() {
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
       <h2 className="swiss-page-title" style={{ marginBottom: 24 }}>评测报告</h2>
+      <p><a href="/api/iteration-delivery/20261028-v3/report/export">下载本轮交付汇总（JSON）</a>：20题固定成果对照、54份首轮答卷，以及已有误判记录、覆盖与成本信息；未知项保留未知。</p>
+      <Card className="swiss-card" title="受审软件成果" style={{ marginBottom: 24 }}>
+        <p>5道题、35份既有软件成果：完整完成12份，未完整完成23份。保留原分数与受审判定，不计入模型排名。</p>
+        <a href="/api/reviewed-program-completions/review-bound-program-completion-v1-runtime-20261028-agent/report/export">
+          下载受审软件成果报告（JSON）
+        </a>
+      </Card>
       <Card className="swiss-card">
-        <Table
+        {loading ? <div style={{ padding: 80, textAlign: 'center' }}><Spin size="large" /></div>
+          : data.length === 0 ? <Empty description="暂无已完成的评测报告" style={{ padding: 80 }} />
+          : <Table
           columns={columns}
           dataSource={data}
           rowKey="runId"
           scroll={{ x: 1000 }}
           pagination={false}
           size="middle"
-        />
+        />}
       </Card>
     </div>
   );

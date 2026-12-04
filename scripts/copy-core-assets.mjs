@@ -16,11 +16,18 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const coreRoot = join(repoRoot, 'packages', 'core');
+// Explicit output directory keeps isolated builds and assets on the same J-drive target.
+const outputRoot = process.argv[2] ? resolve(process.argv[2]) : join(coreRoot, 'dist');
 
 /** 运行时代码通过 readFileSync 读取的资源（相对 packages/core） */
 const RUNTIME_ASSETS = [
+  'src/execution/execTrace.py',
+  'src/execution/exportBinary.py',
+  'src/go/contract.schema.json',
   'src/evaluators/structuredFormats.py',
+  'src/evaluators/yamlDatabaseObservation.py',
   'src/evaluators/generatedSchema.py',
+  'src/evaluators/generatedXsd.py',
   'src/evaluators/structuredSvg.mjs',
   'src/evaluationLab/examExpansion/math-candidates.json',
 ];
@@ -29,7 +36,7 @@ let copied = 0;
 const missing = [];
 for (const rel of RUNTIME_ASSETS) {
   const from = join(coreRoot, rel);
-  const to = join(coreRoot, rel.replace(/^src\//, 'dist/'));
+  const to = join(outputRoot, rel.replace(/^src\//, ''));
   if (!existsSync(from)) { missing.push(rel); continue; }
   mkdirSync(dirname(to), { recursive: true });
   copyFileSync(from, to);

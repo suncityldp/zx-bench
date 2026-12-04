@@ -31,6 +31,34 @@ export interface GraderContract {
 }
 
 export const GRADER_CONTRACTS: Record<string, GraderContract> = {
+  qualified_native_artifact: {
+    grader:'qualified_native_artifact',version:'qualified_native_artifact_v1',dimension:['reasoning_math','structured_output','data_extraction'],
+    consumedFields:['nativeSource'],declaredFields:['nativeSource'],requiredFields:['nativeSource'],capabilities:{},
+  },
+  selected_complete_json: {
+    grader:'selected_complete_json',version:'selected_complete_json_v1',dimension:['data_extraction','hallucination_resistance','reasoning_math'],
+    consumedFields:['selectedJson'],declaredFields:['selectedJson'],requiredFields:['selectedJson'],capabilities:{},
+  },
+  selected_complete_program: {
+    grader:'selected_complete_program',version:'selected_complete_program_v1',dimension:['reasoning_math','structured_output'],
+    consumedFields:['selectedProgram'],declaredFields:['selectedProgram'],requiredFields:['selectedProgram'],capabilities:{},
+  },
+  selected_complete_structured: {
+    grader:'selected_complete_structured',version:'selected_complete_structured_v1',dimension:['hallucination_resistance','data_extraction','instruction_following','structured_output'],
+    consumedFields:['selectedStructured'],declaredFields:['selectedStructured'],requiredFields:['selectedStructured'],capabilities:{},
+  },
+  source11_native_register: {
+    grader:'source11_native_register',version:'source11_native_register_v1',dimension:'data_extraction',
+    consumedFields:['source11'],declaredFields:['source11'],requiredFields:['source11'],capabilities:{},
+  },
+  go_move_selection: {
+    grader:'go_move_selection',version:'go_move_selection_v1',dimension:'dynamic_strategic_reasoning',
+    consumedFields:['go'],declaredFields:['go','developmentShadow'],requiredFields:['go'],capabilities:{},
+  },
+  go_state_tracking: {
+    grader: 'go_state_tracking', version: 'go_state_tracking_v1', dimension: 'dynamic_strategic_reasoning',
+    consumedFields: ['go'], declaredFields: ['go', 'developmentShadow'], requiredFields: ['go'], capabilities: {},
+  },
   structured_contract: {
     grader:'structured_contract', version:'structured_contract_v4', compatibleVersions:['structured_contract_v1','structured_contract_v2','structured_contract_v3'], dimension:'structured_output',
     consumedFields:['format','dialect','schema','contentSchema','assertions','references','formatAssertions','family','output_policy','generatedSchema','svg','oracleSet','oracleRef','oracleHash','sourceGroup','challengeFamily'],
@@ -97,6 +125,24 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
     consumedFields: ['constraints'],
     declaredFields: ['constraints'],
     requiredFields: ['constraints'],
+    capabilities: {},
+  },
+  instruction_revision_transcript: {
+    grader: 'instruction_revision_transcript',
+    version: 'instruction_revision_v1',
+    dimension: 'instruction_following',
+    consumedFields: ['revision'],
+    declaredFields: ['revision', 'developmentShadow'],
+    requiredFields: ['revision'],
+    capabilities: {},
+  },
+  json_evidence_fields: {
+    grader: 'json_evidence_fields',
+    version: 'json_evidence_v1',
+    dimension: 'data_extraction',
+    consumedFields: ['evidenceContract'],
+    declaredFields: ['evidenceContract', 'developmentShadow'],
+    requiredFields: ['evidenceContract'],
     capabilities: {},
   },
 
@@ -191,10 +237,11 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
   // 会回灌给模型，评分对象是**完整多轮轨迹**（含终态）而不是单轮文本。
   agent_loop_trace: {
     grader: 'agent_loop_trace',
-    version: 'agent_loop_v1',
+    version: 'agent_loop_v4',
+    compatibleVersions: ['agent_loop_v1','agent_loop_v2','agent_loop_v3'],
     dimension: 'agent_loop',
-    consumedFields: ['agentLoop', 'agentLoopAssert'],
-    declaredFields: ['agentLoop', 'agentLoopAssert', 'developmentShadow'],
+    consumedFields: ['agentLoop', 'agentLoopAssert', 'executionWorld'],
+    declaredFields: ['agentLoop', 'agentLoopAssert', 'executionWorld', 'developmentShadow'],
     requiredFields: [],
     capabilities: { supportedResponseModes: ['live_execution'] },
   },
@@ -202,16 +249,16 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
   // ---- CLI 深度任务：cli_command（含 6 道 requiresSandbox 实地调查题） ----
   cli_command: {
     grader: 'cli_command',
-    version: 'cli_command_v6',
-    compatibleVersions: ['cli_command_v1', 'cli_command_v2', 'cli_command_v4', 'cli_command_v5'],
+    version: 'cli_command_v8',
+    compatibleVersions: ['cli_command_v1', 'cli_command_v2', 'cli_command_v4', 'cli_command_v5', 'cli_command_v6','cli_command_v7'],
     dimension: 'cli_deep_tasks',
     consumedFields: [
       'requiredCommands', 'requiredFlags', 'pipelineTokens', 'targetKeywords', 'safetyTokens',
-      'requiresSandbox', 'workspace', 'endStatePatterns', 'executionCases', 'executionImage', 'executionImageId', 'executionShell', 'executionCheckpointRubric',
+      'requiresSandbox', 'workspace', 'endStatePatterns', 'executionCases', 'executionImage', 'executionImageId', 'executionShell', 'executionCheckpointRubric','executionInterpreter',
     ],
     declaredFields: [
       'requiredCommands', 'requiredFlags', 'pipelineTokens', 'targetKeywords', 'safetyTokens',
-      'requiresSandbox', 'workspace', 'endStatePatterns', 'disciplineCapPatterns', 'explore', 'answer', 'executionCases', 'executionImage', 'executionImageId', 'executionShell', 'developmentShadow', 'executionCheckpointRubric',
+      'requiresSandbox', 'workspace', 'endStatePatterns', 'disciplineCapPatterns', 'explore', 'answer', 'executionCases', 'executionImage', 'executionImageId', 'executionShell', 'developmentShadow', 'executionCheckpointRubric','executionInterpreter',
     ],
     requiredFields: [],
     capabilities: { supportedResponseModes: ['live_execution'] },
@@ -221,11 +268,11 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
   // ---- 编程修复：code_repair（版本化隔离执行契约，不接受候选自报测试通过） ----
   code_repair: {
     grader: 'code_repair',
-    version: '4.15.0',
-    compatibleVersions: ['4.14.0'],
+    version: '4.15.2',
+    compatibleVersions: ['4.14.0', '4.15.0', '4.15.1'],
     dimension: 'program',
-    consumedFields: ['functionName', 'initialCode', 'hiddenTests', 'explanationKeywords', 'isCorrectCodeTrap', 'fixture', 'isolatedJson', 'isolatedJavaJson', 'isolatedCsharpJson', 'isolatedGoJson', 'isolatedPhpJson', 'isolatedPythonJson', 'isolatedJavascriptJson', 'quickJsObservation', 'submissionContract'],
-    declaredFields: ['functionName', 'initialCode', 'hiddenTests', 'explanationKeywords', 'isCorrectCodeTrap', 'fixture', 'referenceSolution', 'isolatedJson', 'isolatedJavaJson', 'isolatedCsharpJson', 'isolatedGoJson', 'isolatedPhpJson', 'isolatedPythonJson', 'isolatedJavascriptJson', 'quickJsObservation', 'submissionContract', 'programRevision'],
+    consumedFields: ['functionName', 'initialCode', 'hiddenTests', 'explanationKeywords', 'isCorrectCodeTrap', 'fixture', 'isolatedJson', 'isolatedJavaJson', 'isolatedCsharpJson', 'isolatedGoJson', 'isolatedPhpJson', 'isolatedPythonJson', 'isolatedJavascriptJson', 'quickJsObservation', 'submissionContract', 'programOperationalRevision'],
+    declaredFields: ['functionName', 'initialCode', 'hiddenTests', 'explanationKeywords', 'isCorrectCodeTrap', 'fixture', 'referenceSolution', 'isolatedJson', 'isolatedJavaJson', 'isolatedCsharpJson', 'isolatedGoJson', 'isolatedPhpJson', 'isolatedPythonJson', 'isolatedJavascriptJson', 'quickJsObservation', 'submissionContract', 'programRevision', 'programOperationalRevision'],
     requiredFields: [],
     capabilities: {
       supportedLanguages: ['javascript', 'typescript', 'python', 'go', 'java', 'c', 'cpp', 'csharp', 'rust', 'php', 'sql', 'bash', 'markdown'],
@@ -305,6 +352,13 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
     requiredFields: ['challengeId', 'sourcePackVersion', 'sourcePackHash', 'releaseVersion'],
     capabilities: { supportedLanguages: ['json'], executableLanguages: ['json'] },
   },
+  reviewed_evidence_v1: {
+    grader: 'reviewed_evidence_v1', version: '1.0.0', dimension: 'hallucination_resistance',
+    consumedFields: ['challengeId', 'sourcePackVersion', 'sourcePackHash', 'reviewedEvidenceRevision'],
+    declaredFields: ['challengeId', 'sourcePackVersion', 'sourcePackHash', 'reviewedEvidenceRevision', 'releaseVersion', 'developmentShadow'],
+    requiredFields: ['challengeId', 'sourcePackVersion', 'sourcePackHash', 'reviewedEvidenceRevision'],
+    capabilities: { supportedLanguages: ['json'], executableLanguages: ['json'] },
+  },
   challenge_extension: {
     grader: 'challenge_extension', version: '1.1.0', compatibleVersions: ['1.0.0'],
     dimension: ['hallucination_resistance', 'reasoning_math'],
@@ -316,8 +370,8 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
   ultra_batch_part: {
     grader: 'ultra_batch_part', version: '1.1.0', compatibleVersions: ['1.0.0'],
     dimension: ['data_extraction', 'hallucination_resistance', 'reasoning_math'],
-    consumedFields: ['groupId', 'partNumber', 'points', 'hardSeconds', 'questionHash', 'sourcePackVersion'],
-    declaredFields: ['groupId', 'partNumber', 'points', 'hardSeconds', 'questionHash', 'sourcePackVersion'],
+    consumedFields: ['groupId', 'partNumber', 'points', 'hardSeconds', 'questionHash', 'sourcePackVersion', 'reviewedMathStage', 'reviewedTemporal', 'reviewedCitationRule'],
+    declaredFields: ['groupId', 'partNumber', 'points', 'hardSeconds', 'questionHash', 'sourcePackVersion', 'reviewedMathStage', 'reviewedTemporal', 'reviewedCitationRule'],
     requiredFields: ['groupId', 'partNumber', 'points', 'hardSeconds', 'questionHash', 'sourcePackVersion'],
     capabilities: { supportedLanguages: ['json'], executableLanguages: ['json'] },
   },

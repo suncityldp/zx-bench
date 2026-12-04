@@ -52,7 +52,7 @@ const leaves=(value:unknown,path='$',out=new Map<string,unknown>())=>{
   if(value!==null&&typeof value==='object'){const entries=Object.entries(value as Record<string,unknown>);if(entries.length===0)out.set(path,{});else entries.forEach(([k,v])=>leaves(v,`${path}.${k}`,out));return out;}
   out.set(path,value);return out;
 };
-function gradeExact(expected:JsonValue,answer:unknown,points:number){
+export function gradeExact(expected:JsonValue,answer:unknown,points:number){
   const gold=leaves(expected),submitted=leaves(answer),same=(a:unknown,b:unknown)=>Object.is(a,b)||JSON.stringify(a)===JSON.stringify(b);
   const correct=[...gold].filter(([k,v])=>submitted.has(k)&&same(submitted.get(k),v)).length;
   const denominator=gold.size+submitted.size,fieldF1=denominator?2*correct/denominator:1;

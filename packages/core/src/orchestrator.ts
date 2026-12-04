@@ -1,3 +1,8 @@
+import { qualifyExecutionEnvironment, type EnvironmentContract } from './execution/environmentQualification.js';
+import {runSource11Native} from './evaluationLab/source11Native.js';
+import {runQualifiedJson} from './evaluationLab/selectedJson.js';
+import { resolveReasoningPrompt } from './model/reasoningPolicy.js';
+import { resultLineage, loadedCoreArtifacts } from './contracts/lineage.js';
 // ============================================================
 // 评测编排器 — 核心流程（GPT5.6 P1-1: 11 步重组）
 // 1. 固化运行配置与题目版本
@@ -30,8 +35,14 @@ import type {
   VisibleRationaleMode,
 } from '@zxbench/types';
 import { callModelWithRetry } from './model/caller.js';
+import { runFreeboard } from './evaluators/goFreeboard.js';
+import { goRequest } from './evaluators/goRequest.js';
+import { runDecisionProfile, type DecisionReference } from './evaluators/goDecisionProfile.js';
+import { runFrontierReview, type FrontierReference } from './evaluators/goFrontier.js';
+import { runGoRepair } from './evaluators/goSix.js';
+import { combineGenerationResponses, isHardGenerationTimeout, type GenerationError, type GenerationTraceOptions } from './model/generationDiagnostics.js';
 import { runAgentLoop, type AgentLoopConfig } from './agentLoop/loop.js';
-import { runWorldLoop, verifiedWorldFinalMessage, normalizeWorldFinalTrace, type WorldConfig, type WorldTrace } from './execution/worldLoop.js';
+import { runWorldLoop, extractWorldFinalMessage, normalizeWorldFinalTrace, type WorldConfig, type WorldTrace } from './execution/worldLoop.js';
 import { runShellLoop, type ShellConfig } from './execution/shellLoop.js';
 import { executionTimeoutMs } from './execution/budget.js';
 import { createHash } from 'node:crypto';
@@ -50,10 +61,10 @@ import { attachEvaluationAudit } from './audit.js';
 import { snapshotHash } from './contracts/pack.js';
 import { isDockerAvailable } from './execution/containerRunner.js';
 import { dockerNotReadyError } from './execution/dockerReadiness.js';
-import { scenarioImageContracts, assertScenarioImagesReady } from './execution/imagePreflight.js';
 import { assertNoKnownScenarioDefects } from './contracts/knownDefects.js';
 
-export interface OrchestrateOptions {
+export interface OrchestrateOptions extends GenerationTraceOptions {
+  generationId?:string;
   scenario: Scenario;
   modelConfig: ModelConfig;
   modelParams: ModelParams;
@@ -69,6 +80,8 @@ export interface OrchestrateOptions {
   constraints?: EvalConstraints;
   /** Offline candidate replay: never calls the tested model, even for empty/limited output. */
   savedCandidate?: { response: ModelResponse; metadata: OutputMetadata };
+  /** Forward-only continuation of an unasked source-owned interaction, with the original deadline. */
+  sourceOwnPrefixContinuation?: {path:string;sha256:string};
 }
 
 /** 解析题目级 + 运行级合并后的生效约束 */
@@ -104,6 +117,7 @@ export function resolveVisibleRationale(
 export function resolveConstraints(
   scenario: Scenario,
   runConstraints?: EvalConstraints,
+  reasoningPolicy?: EvalRunConfig['reasoningPolicy'],
 ): EvalConstraints {
   const c: EvalConstraints = { ...(runConstraints || {}) };
   // I3（2026-08-31）：program 维度 answerFirst 默认开启——推理模型在 maxTokens 耗尽时
@@ -120,21 +134,16 @@ export function resolveConstraints(
     c.visibleRationale ?? 'auto',
   );
   if (scenario.maxAnswerTokens != null) c.maxAnswerTokens = scenario.maxAnswerTokens;
-  if (scenario.maxReasoningTokens != null) c.maxReasoningTokens = scenario.maxReasoningTokens;
+  if (reasoningPolicy === 'legacy-dimension-no-think-v1') {
+    if (scenario.maxReasoningTokens != null) c.maxReasoningTokens = scenario.maxReasoningTokens;
+  } else {
+    // Authored task budgets must not silently replace the user's independent thinking budget.
+    c.maxReasoningTokens = runConstraints?.maxReasoningTokens ?? 98000;
+  }
+  if (runConstraints?.minimumReasoningTokens != null) {
+    c.maxReasoningTokens = Math.max(c.maxReasoningTokens ?? 0, runConstraints.minimumReasoningTokens);
+  }
   return c;
-}
-
-/** 反拖尾 prompt 指令（小范围验证）：Qwen3 系列用 /no_think 减少思考拖尾。
- *  这是 chat template 指令，写在 user prompt 开头；对 deepseek 等 API 模型无害（不认识会忽略）。
- *  当前仅对 structured_output 维度启用，验证后决定是否扩展。 */
-const NO_THINK_DIMENSIONS = new Set(['structured_output']);
-
-/** 按维度在 user prompt 前注入 /no_think（仅本地 Qwen3 等模型生效） */
-function resolveUserPrompt(dimension: string, modelConfig: ModelConfig, promptTemplate: string): string {
-  if (!NO_THINK_DIMENSIONS.has(dimension)) return promptTemplate;
-  const isLocal = /localhost|127\.0\.0\.1/.test(modelConfig.baseUrl);
-  if (!isLocal) return promptTemplate;
-  return '/no_think\n' + promptTemplate;
 }
 
 /** 是否存在约束项（任一 token 上限或时间上限开启即视为激活） */
@@ -155,7 +164,7 @@ function buildLimitExceededResult(
   startedAt: string,
   finishedAt: string,
   onLimit?: 'fail' | 'degrade' | 'flag',
-  detail?: { inputTokens?: number; outputTokens?: number; reasoningContent?: string; maxTokens?: number },
+  detail?: { inputTokens?: number; outputTokens?: number; reasoningContent?: string; maxTokens?: number; response?: ModelResponse },
 ): ScenarioResult {
   const evidence = [reason];
   const humanReviewRequired = onLimit === 'flag';
@@ -168,16 +177,21 @@ function buildLimitExceededResult(
     // 此前这里只写裸版本号（"1.0.0"），使 evaluationAudit.graderVersion 与落库的
     // graderVersion 列在早退样本上格式不一致（实测 09-15 run 15/309 行）。
     graderVersion: `${scenario.grader}@${scenario.graderVersion}`,
-    modelOutput: '',
-    reasoningContent: detail?.reasoningContent,
+    modelOutput: detail?.response?.content ?? '',
+    reasoningContent: detail?.response?.reasoningContent ?? detail?.reasoningContent,
     outputMetadata: {
-      finishReason: 'length',
+      generationDiagnostics: detail?.response?.generationDiagnostics,
+      tokenUsageSource: detail?.response?.usage.source,
+      reasoningTokens: detail?.response?.usage.reasoningTokens,
+      inferenceMs: detail?.response?.latencyMs,
+      ttftMs: detail?.response?.ttftMs,
+      finishReason: detail?.response?.finishReason ?? 'length',
       truncated: true,
       containsCodeBlock: false,
       containsFinalConclusion: false,
-      outputLength: 0,
-      outputTokens: detail?.outputTokens ?? 0,
-      inputTokens: detail?.inputTokens ?? 0,
+      outputLength: detail?.response?.content.length ?? 0,
+      outputTokens: detail?.response?.usage.outputTokens ?? detail?.outputTokens ?? 0,
+      inputTokens: detail?.response?.usage.inputTokens ?? detail?.inputTokens ?? 0,
       // 预算必须回传真实值：此前恒为 0，与同一行 evidence 里自述的 maxTokens=98192 自相矛盾，
       // 也让"预算耗尽"无法与"请求预算本身为 0"区分，成本/预算追溯失真。
       maxTokens: detail?.maxTokens ?? 0,
@@ -206,7 +220,6 @@ function buildLimitExceededResult(
   };
 }
 
-import { isolatedCodeRepairUnavailable } from './evaluators/codeRepair.js';
 
 /**
  * 运行级约束的可机械核验部分 → criterionResults（F4，2026-09-16）。
@@ -285,7 +298,12 @@ export async function orchestrateEvaluation(options: OrchestrateOptions): Promis
       status: 'fail', critical: c.critical === true, source: 'rule', evidence: 'No candidate answer' }));
   }
   // Keep evaluator checks and runtime checks together so strict pass includes both.
-  const runtimeCriteria = buildConstraintCriteria(resolveConstraints(options.scenario, options.constraints), result);
+  const runtimeConstraints = resolveConstraints(options.scenario, options.constraints, options.evalConfig.reasoningPolicy);
+  const scenarioSeconds = Number((options.scenario.requirements as unknown as Record<string, unknown>)?.hardSeconds);
+  if (!options.savedCandidate && runtimeConstraints.hardTimeLimitMs != null && Number.isFinite(scenarioSeconds) && scenarioSeconds > 0) {
+    runtimeConstraints.hardTimeLimitMs = Math.min(runtimeConstraints.hardTimeLimitMs, scenarioSeconds * 1000);
+  }
+  const runtimeCriteria = buildConstraintCriteria(runtimeConstraints, result);
   if (runtimeCriteria.length > 0) result.criterionResults = [...(result.criterionResults ?? []), ...runtimeCriteria];
   if (options.scenario.grader === 'structured_contract' && !result.environmentError) {
     if (!result.structuredContractMetrics) {
@@ -302,12 +320,23 @@ export async function orchestrateEvaluation(options: OrchestrateOptions): Promis
       result.scoreHistory = [0];
     }
   }
+  result.lineage=resultLineage(result,options.scenario,options.modelConfig.id,!!options.savedCandidate,options.savedCandidate?.metadata.evaluationAudit?.lineage,options.generationId,
+    {systemPrompt:options.systemPrompt,priorMessages:options.priorMessages,modelParams:options.modelParams,
+      constraints:resolveConstraints(options.scenario,options.constraints,options.evalConfig.reasoningPolicy),
+      toolProtocol:options.evalConfig.toolProtocol,reasoningPolicy:options.evalConfig.reasoningPolicy,inferenceProtocolVersion:options.evalConfig.inferenceProtocolVersion});
   return attachEvaluationAudit(result);
 }
 
 async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioResult> {
+  if(['source11_native_register','qualified_native_artifact'].includes(options.scenario.grader))return runSource11Native(options);
+  if(['selected_complete_json','selected_complete_program','selected_complete_structured'].includes(options.scenario.grader))return runQualifiedJson(options);
   const { scenario, modelConfig, modelParams: suppliedModelParams, evalConfig, judgeOptions, systemPrompt, onProgress, constraints } = options;
+  const generationTrace: GenerationTraceOptions = { traceDirectory: options.traceDirectory,
+    onRequestBody: options.onRequestBody,
+    traceContext: { ...options.traceContext, scenarioId: scenario.id, role: 'candidate' },
+    onGenerationDiagnostic: options.onGenerationDiagnostic };
   const modelParams = { ...suppliedModelParams };
+  if(evalConfig.candidatePlan)modelParams.retryCount=0;
   // These contracts measure direct generation. Saved provider defaults must not
   // silently turn a development run into a constrained-decoding experiment.
   if (scenario.grader === 'structured_contract') {
@@ -331,33 +360,50 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
 
   // Do not spend inference tokens on a known-ungradable runtime contract.
   // Saved answers still use the normal replay path and remain preserved.
-  const executionUnavailable = scenario.grader === 'code_repair' && ['3.5.0', '3.6.0', '3.7.0', '3.8.0', '3.9.0', '4.0.0', '4.1.0', '4.2.0', '4.3.0', '4.4.0', '4.5.0', '4.6.0', '4.7.0', '4.8.0', '4.9.0', '4.10.0', '4.11.0', '4.12.0', '4.13.0', '4.14.0'].includes(scenario.graderVersion)
-    ? isolatedCodeRepairUnavailable(scenario) : null;
-  if (executionUnavailable && !options.savedCandidate) return {
+  const evaluator = getEvaluator(scenario.grader, scenario.graderVersion);
+  if (!evaluator) throw new Error(`GRADING_UNAVAILABLE: No evaluator found for ${scenario.grader}@${scenario.graderVersion}`);
+  let executionUnavailable = evaluator.preflight?.(scenario) ?? null;
+  let executionPreflight: OutputMetadata['executionPreflight'];
+  if (!executionUnavailable && !options.savedCandidate && evaluator.executionPreflight) {
+    try {
+      executionPreflight = await evaluator.executionPreflight(scenario);
+      if (!executionPreflight.available) executionUnavailable = executionPreflight.evidence.join('；');
+    } catch (error) { executionUnavailable = `Original project preflight failed before inference: ${String(error)}`; }
+  }
+
+  let environmentQualification: Awaited<ReturnType<typeof qualifyExecutionEnvironment>> | undefined;
+  const environmentContract = (scenario.requirements as unknown as Record<string, unknown>)?.executionEnvironment as EnvironmentContract | undefined;
+  if (!executionUnavailable && !options.savedCandidate && environmentContract) {
+    try {
+      environmentQualification = await qualifyExecutionEnvironment(environmentContract);
+      if (environmentQualification.status !== 'qualified') executionUnavailable = 'Original project environment qualification failed';
+    } catch (error) { executionUnavailable = `Environment qualification unavailable: ${String(error)}`; }
+  }
+  const unavailableResult = (reason: string): ScenarioResult => ({
     scenarioId: scenario.id, scenarioVersion: scenario.scenarioVersion, scenarioHash: scenario.scenarioHash,
-    dimension: scenario.dimension, graderVersion: `code_repair@${scenario.graderVersion}`, modelOutput: '',
+    dimension: scenario.dimension, graderVersion: `${scenario.grader}@${scenario.graderVersion}`, modelOutput: '',
     outputMetadata: { finishReason: 'unknown', truncated: false, containsCodeBlock: false,
       containsFinalConclusion: false, outputLength: 0, outputTokens: 0, inputTokens: 0,
+      environmentQualification, executionPreflight,
       incomplete: false, inferenceMs: 0, maxTokens: modelParams.maxTokens ?? 8192 },
     totalScore: 0, deterministicScore: 0, axisCoverage: 0, axisScores: {},
     axisEvidence: { compilation: 'unmeasured', test_pass: 'unmeasured' },
-    environmentError: true, humanReviewRequired: true, humanReviewNotes: executionUnavailable + '；未调用模型，不计能力分。',
+    environmentError: !reason.startsWith('program_operational_revision:'), humanReviewRequired: true, humanReviewNotes: reason + '；未调用模型，不计能力分。',
     formatParseSuccess: false, safetyLevel: 'safe', escalated: false, runCount: 0,
-    scoreHistory: [], verdictHistory: [], evidence: ['EXECUTION_VERIFIER_UNAVAILABLE: ' + executionUnavailable],
+    scoreHistory: [], verdictHistory: [], evidence: [(reason.startsWith('program_operational_revision:') ? 'GRADING_UNAVAILABLE: ' : 'EXECUTION_VERIFIER_UNAVAILABLE: ') + reason],
     startedAt, finishedAt: new Date().toISOString(),
-  };
+  });
+  if (executionUnavailable && !options.savedCandidate) return unavailableResult(executionUnavailable);
 
   // ===== Stage 2: 调用模型（推理模型可能 reasoning token 溢出） =====
-  const requiredImages = scenarioImageContracts(scenario.requirements);
-  if (!options.savedCandidate && (scenario.dimension === 'program' || scenario.grader === 'sandbox' || requiredImages.length)) {
+  if (!options.savedCandidate && (scenario.dimension === 'program' || scenario.grader === 'sandbox')) {
     onProgress?.('docker_preflight');
     if (!(await isDockerAvailable())) throw dockerNotReadyError();
-    await assertScenarioImagesReady(requiredImages);
   }
   onProgress?.(options.savedCandidate ? 'replaying_saved_answer' : 'calling_model');
 
   // 合并题目级 + 运行级约束（反拖尾：防止模型无限思考）
-  const effectiveConstraints = resolveConstraints(scenario, constraints);
+  const effectiveConstraints = resolveConstraints(scenario, constraints, evalConfig.reasoningPolicy);
   // The scorer must honor the same answer-placement contract that was injected
   // into the candidate prompt. In particular, run-level answerFirst overrides a
   // scenario prompt that normally requires the answer on the final line.
@@ -380,7 +426,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   // ===== Stage 1.5: 沙箱工作区探查（requiresSandbox 实地调查题） =====
   // 物化题述工作区（文件树/git 仓库）→ 执行探查 → 生成真实转录注入 prompt，
   // 模型基于真实数据推理作答（端口优先级/环境变量覆盖/git 作者去重等）
-  let userPrompt = resolveUserPrompt(scenario.dimension, modelConfig, scenario.promptTemplate);
+  let userPrompt = resolveReasoningPrompt(scenario.dimension, modelConfig, scenario.promptTemplate, evalConfig.reasoningPolicy);
   let sandboxEvaluation: RuntimeEvaluation | undefined;
   let sandboxSummary: string | null = null;
   const scenarioRequirements = (scenario.requirements ?? {}) as Record<string, unknown>;
@@ -393,6 +439,9 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     : undefined;
   const loopHardTimeoutMs = executionTimeoutMs(scenarioRequirements.hardSeconds,
     effectiveConstraints, { ...modelConfig.defaultParams, ...modelParams });
+  generationTrace.taskTimeBudget = { scenarioLimitMs: scenarioHardTimeoutMs ?? null,
+    declaredRunLimitMs: constraints?.hardTimeLimitMs ?? null, effectiveTaskLimitMs: loopHardTimeoutMs };
+
 
   // ===== Stage 1.55: 多文件仓库题（project_repair）——注入仓库文件内容 =====
   // P4 事故修复：AG 系列新题的 promptTemplate 是通用英文模板（不内嵌源码），而
@@ -429,7 +478,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     } catch (sandboxErr) {
       const msg = sandboxErr instanceof Error ? sandboxErr.message : String(sandboxErr);
       console.warn(`[orchestrator] Sandbox prepare failed for ${scenario.id}: ${msg}`);
-      sandboxSummary = `SANDBOX_PREPARE_FAILED: ${scenario.id} — ${msg}`;
+      return unavailableResult(`SANDBOX_PREPARE_FAILED: ${scenario.id} — ${msg}`);
     }
   }
 
@@ -441,6 +490,8 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   if (agentLoopConfig && !options.savedCandidate) {
     onProgress?.('agent_loop');
     const loopResult = await runAgentLoop({
+      ...generationTrace,
+      toolProtocol:evalConfig.toolProtocol,protocolCorrectionRetries:evalConfig.protocolCorrectionRetries,
       config: agentLoopConfig,
       task: scenario.promptTemplate,
       modelConfig,
@@ -460,6 +511,9 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   } else if (scenarioRequirements.executionWorld && !options.savedCandidate) {
     onProgress?.('execution_world');
     const worldResult = await runWorldLoop({
+      ...generationTrace,
+      ...(evalConfig.toolProtocol ? {toolProtocol:evalConfig.toolProtocol,
+        protocolCorrectionRetries:evalConfig.protocolCorrectionRetries??1} : {}),
       config: scenarioRequirements.executionWorld as WorldConfig,
       task: scenario.promptTemplate,
       modelConfig,
@@ -472,13 +526,27 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     modelResponse = worldResult.response;
   } else if (scenarioRequirements.executionShell && !options.savedCandidate) {
     onProgress?.('execution_shell');
-    modelResponse = await runShellLoop({ config: scenarioRequirements.executionShell as ShellConfig,
+    modelResponse = await runShellLoop({ ...generationTrace, toolProtocol:evalConfig.toolProtocol,
+      protocolCorrectionRetries:evalConfig.protocolCorrectionRetries,config: scenarioRequirements.executionShell as ShellConfig,
       task: scenario.promptTemplate, modelConfig, modelParams, constraints: effectiveConstraints,
       maxTokens: effectiveMaxTokens,
       hardTimeoutMs: loopHardTimeoutMs, signal: options.signal });
   } else {
     try {
-      modelResponse = options.savedCandidate ? options.savedCandidate.response : await callModelWithRetry({
+      const repair = scenario.grader === 'go_six' && scenario.category === 'go_six_repair';
+      const generate = scenario.grader==='go_freeboard'
+        ? (request: Parameters<typeof callModelWithRetry>[0]) => runFreeboard(request,scenario,loopHardTimeoutMs)
+        : scenario.grader === 'go_six' && scenario.graderVersion === '3.0.0'
+        ? (request: Parameters<typeof callModelWithRetry>[0]) => runDecisionProfile(request, scenario.expectedAnswer as DecisionReference, loopHardTimeoutMs)
+        : repair && scenario.graderVersion==='2.0.0'
+        ? (request: Parameters<typeof callModelWithRetry>[0]) => runFrontierReview({...request,userPrompt:scenario.promptTemplate},scenario.expectedAnswer as FrontierReference,loopHardTimeoutMs)
+        : repair
+        ? (request: Parameters<typeof callModelWithRetry>[0]) => runGoRepair({...request,userPrompt:scenario.promptTemplate}, scenario.expectedAnswer as Parameters<typeof runGoRepair>[1], loopHardTimeoutMs)
+        : evalConfig.benchmarkSuite==='go_six'
+        ? (request: Parameters<typeof callModelWithRetry>[0]) => goRequest(request,[{role:'user',content:scenario.promptTemplate}],loopHardTimeoutMs)
+        : callModelWithRetry;
+      modelResponse = options.savedCandidate ? options.savedCandidate.response : await generate({
+        ...generationTrace,
         config: modelConfig,
         params: { ...modelParams, maxTokens: effectiveMaxTokens, hardTimeoutMs: scenarioHardTimeoutMs },
         systemPrompt,
@@ -494,7 +562,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       if (options.signal?.aborted) throw err;
       // 思考/时间超限 → 中断并判分（不抛异常，快速推进队列）
       const msg = err instanceof Error ? err.message : String(err);
-      const isTimeout = (err as Error)?.name === 'AbortError' || /timed out|timeout/i.test(msg);
+      const isTimeout = isHardGenerationTimeout(err);
       if (isTimeout) {
         console.warn(`[orchestrator] ${msg} for scenario ${scenario.id} — marking reasoning limit exceeded`);
         return buildLimitExceededResult(
@@ -503,7 +571,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
           startedAt,
           new Date().toISOString(),
           onLimit,
-          { maxTokens: effectiveMaxTokens },
+          { maxTokens: effectiveMaxTokens, response: (err as GenerationError).partialResponse },
         );
       }
       throw err; // 其他错误照常抛出
@@ -519,7 +587,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     const trace=normalizeWorldFinalTrace({...storedTrace,
       answerFirstRequested:storedTrace.answerFirstRequested??effectiveConstraints.answerFirst===true});
     if (trace.turns?.length) {
-      const finalMessage = verifiedWorldFinalMessage(trace);
+      const finalMessage = trace.toolProtocol === 'native' ? trace.finalMessage : trace.turns.at(-1)?.interrupted ? '' : extractWorldFinalMessage(trace.turns.at(-1)?.assistantRaw ?? '',trace.answerFirstRequested);
       modelResponse = { ...modelResponse, content: finalMessage, executionWorld: { ...trace, finalMessage } };
     }
   }
@@ -539,6 +607,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
         new Date().toISOString(),
         onLimit,
         {
+          response: modelResponse,
           inputTokens: modelResponse.usage.inputTokens,
           outputTokens: modelResponse.usage.outputTokens,
           reasoningContent: modelResponse.reasoningContent,
@@ -548,7 +617,8 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     }
   }
 
-  if (!hasExecutionTrace && !options.savedCandidate && !constraintsActive && scenario.grader !== 'structured_contract') {
+  if (!hasExecutionTrace && !options.savedCandidate && !evalConfig.candidatePlan && !constraintsActive && scenario.grader !== 'structured_contract') {
+    const generatedAttempts = [modelResponse];
     for (let retryAttempt = 0; retryAttempt < TOKEN_RETRY_BUDGETS.length; retryAttempt++) {
       const hasContent = modelResponse.content && modelResponse.content.trim().length > 0;
       if (hasContent) break;
@@ -561,7 +631,8 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
         `[orchestrator] Reasoning model empty output (attempt ${retryAttempt + 1}), ` +
         `upgrading maxTokens ${effectiveMaxTokens} for ${scenario.id}`
       );
-      modelResponse = await callModelWithRetry({
+      try { modelResponse = await callModelWithRetry({
+        ...generationTrace,
         config: modelConfig,
         params: { ...modelParams, maxTokens: effectiveMaxTokens, hardTimeoutMs: scenarioHardTimeoutMs },
         systemPrompt,
@@ -570,8 +641,14 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
         signal: options.signal,
         constraints: effectiveConstraints,
         stream: true,
-      });
+      }); } catch (error) {
+        const err = error as GenerationError;
+        if (err.partialResponse) err.partialResponse = combineGenerationResponses([...generatedAttempts, err.partialResponse]);
+        throw error;
+      }
+      generatedAttempts.push(modelResponse);
     }
+    modelResponse = combineGenerationResponses(generatedAttempts);
   }
 
   // ===== Stage 2b: 空响应检测 — 模型返回空内容视为失败 =====
@@ -593,6 +670,9 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       modelOutput: '',
       reasoningContent: modelResponse.reasoningContent,
       outputMetadata: {
+        generationDiagnostics: modelResponse.generationDiagnostics,
+        tokenUsageSource: modelResponse.usage.source,
+        reasoningTokens: modelResponse.usage.reasoningTokens,
         finishReason: modelResponse.finishReason,
         truncated: false,
         containsCodeBlock: false,
@@ -605,7 +685,6 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
         retryChainExhausted: attemptedTokenBudgets.length > TOKEN_RETRY_BUDGETS.length,
         retryBudgets: attemptedTokenBudgets.slice(1),
         inferenceMs: modelResponse.latencyMs,
-        candidateGenerated: !options.savedCandidate,
         ...(modelResponse.agentLoop ? { agentLoopTrace: modelResponse.agentLoop } : {}),
         ...(modelResponse.executionWorld ? { executionWorldTrace: modelResponse.executionWorld } : {}),
         ...(modelResponse.shellLoop ? { shellExecutionTrace: modelResponse.shellLoop } : {}),
@@ -649,9 +728,21 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     modelResponse.usage.outputTokens,
   );
   // Keep measured generation metadata, but recompute parsing and execution evidence.
-  if (options.savedCandidate?.metadata) outputMetadata = { ...structuredClone(options.savedCandidate.metadata), ...outputMetadata };
+  if (options.savedCandidate?.metadata) {
+    const saved=structuredClone(options.savedCandidate.metadata);
+    outputMetadata = { ...saved, ...outputMetadata,
+      // Parsing is recomputed; stored generation limitations cannot be erased
+      // by a reconstructed response envelope that merely says stop.
+      finishReason:saved.finishReason??outputMetadata.finishReason,
+      truncated:saved.truncated===true||outputMetadata.truncated,
+      incomplete:saved.incomplete===true||outputMetadata.incomplete,
+      incompleteReasons:[...new Set([...(saved.incompleteReasons??[]),...(outputMetadata.incompleteReasons??[])])],
+    };
+  }
+  if (environmentQualification) outputMetadata.environmentQualification = environmentQualification;
+  if (executionPreflight) outputMetadata.executionPreflight = executionPreflight;
   outputMetadata.inputTokens = modelResponse.usage.inputTokens;
-  outputMetadata.candidateGenerated = !options.savedCandidate;
+  outputMetadata.generationDiagnostics ??= modelResponse.generationDiagnostics;
   const loopTrace = (modelResponse.executionWorld ?? modelResponse.shellLoop) as
     { terminationReason?: string; turnErrors?: string[]; errors?: string[] } | undefined;
   if (loopTrace) {
@@ -683,12 +774,11 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   }
   outputMetadata.reasoningTokens = modelResponse.usage.reasoningTokens ?? outputMetadata.reasoningTokens;
   outputMetadata.tokenUsageSource = modelResponse.usage.source ?? outputMetadata.tokenUsageSource;
-  // Candidate request/loop elapsed time includes network, prefill and loop tools.
-  outputMetadata.inferenceMs = options.savedCandidate ? (outputMetadata.inferenceMs ?? modelResponse.latencyMs) : modelResponse.latencyMs;
+  // 存储 LLM 纯推理耗时（caller.ts 中 latencyMs = fetch 发起到响应解析完成）
+  outputMetadata.inferenceMs = modelResponse.latencyMs;
   // 流式调用时的精确计时数据
-  outputMetadata.tokenSpeed = modelResponse.tokensPerSecond ?? outputMetadata.tokenSpeed;
-  outputMetadata.generationMs = modelResponse.generationMs ?? outputMetadata.generationMs;
-  outputMetadata.ttftMs = modelResponse.ttftMs ?? outputMetadata.ttftMs;
+  outputMetadata.tokenSpeed = modelResponse.tokensPerSecond;
+  outputMetadata.ttftMs = modelResponse.ttftMs;
   // 尝试提取 LM Studio 原生 timing 数据（不同版本字段名可能不同）
   const rawData = modelResponse.raw as Record<string, unknown> | undefined;
   const stats = rawData?.stats as Record<string, number> | undefined;
@@ -718,11 +808,15 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
 
   // ===== Stage 7: 确定性评分（评分器） =====
   onProgress?.('deterministic_scoring');
-  const evaluator = getEvaluator(scenario.grader, scenario.graderVersion);
   let result: Partial<ScenarioResult>;
 
   if (evaluator) {
     result = await evaluator.evaluate(evaluationScenario, modelResponse.content, outputMetadata, modelResponse);
+    const toolTrace = (outputMetadata.executionWorldTrace ?? outputMetadata.shellExecutionTrace ?? outputMetadata.agentLoopTrace) as {terminationReason?: string} | undefined;
+    if (toolTrace && ['protocol_error', 'turn_limit'].includes(toolTrace.terminationReason ?? '')) {
+      const marker = `TOOL_EXECUTION_TERMINATION: ${toolTrace.terminationReason}`;
+      result.evidence = [...new Set([...(result.evidence ?? []), marker])];
+    }
     // 沙箱探查摘要（存在则置顶，便于审计）
     if (sandboxSummary) {
       result.evidence = [sandboxSummary, ...(result.evidence || [])];
@@ -730,7 +824,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   } else {
     throw new Error(`GRADING_UNAVAILABLE: No evaluator found for ${scenario.grader}@${scenario.graderVersion}`);
   }
-  if (scenario.grader === 'structured_contract') formatParseSuccess = result.formatParseSuccess ?? false;
+  if (['structured_contract','go_iter17','go_six','go_freeboard'].includes(scenario.grader)) formatParseSuccess = result.formatParseSuccess ?? false;
 
   // 检测代码块提取失败（模型有代码但未使用 Markdown 格式）
   const codeExtractionFailed = result.codeExtractionFailed === true
@@ -811,13 +905,12 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   }
   if (scenarioRequirements.executionShell) weights = { deterministic: 1, judge: 0 };
 
-  if (evaluator?.name === 'code_repair' && ['3.5.0', '3.6.0', '3.7.0', '3.8.0', '3.9.0', '4.0.0', '4.1.0', '4.2.0', '4.3.0', '4.4.0', '4.5.0', '4.6.0', '4.7.0', '4.8.0', '4.9.0', '4.10.0', '4.11.0', '4.12.0', '4.13.0', '4.14.0'].includes(evaluator.version)) {
+  // Authority belongs to the resolved implementation, including compatible aliases.
+  // Updating a version must never silently give a text Judge control over execution facts.
+  if (evaluator.scoringAuthority === 'deterministic') {
     weights = { deterministic: 1, judge: 0 };
-  }
-  // Evidence-carrying PR tasks are completely decided by trusted replay.
-  // A Judge would add cost and nondeterminism without scoring authority.
-  if (evaluator?.name === 'pr_executable_evidence') {
-    weights = { deterministic: 1, judge: 0 };
+    result.evidence = [...(result.evidence ?? []),
+      `SCORING_AUTHORITY: deterministic; evaluator=${evaluator.name}@${evaluator.version}; requested=${scenario.grader}@${scenario.graderVersion}`];
   }
 
   // 当 judge 权重为 0 时，跳过 Judge 调用（节省 API 成本和时间）
@@ -1057,7 +1150,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     evidence: result.evidence || [],
     // A deterministic PR failure is a measured model failure, not human work.
     humanReviewRequired: result.humanReviewRequired === true || escalated
-      || ((result.totalScore ?? 0) < 30 && evaluator?.name !== 'pr_executable_evidence'
+      || ((result.totalScore ?? 0) < 30 && evaluator?.scoringAuthority !== 'deterministic' && evaluator?.name !== 'pr_executable_evidence'
         && evaluator?.name !== 'structured_contract'),
     humanReviewNotes: result.humanReviewNotes,
     codeExtractionFailed,
@@ -1073,6 +1166,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     if (postGenErr instanceof Error) {
       (postGenErr as Error & { partialModelOutput?: string; partialReasoningContent?: string }).partialModelOutput = modelResponse.content;
       (postGenErr as Error & { partialReasoningContent?: string }).partialReasoningContent = modelResponse.reasoningContent;
+      (postGenErr as GenerationError).partialResponse = modelResponse;
     }
     throw postGenErr;
   }
@@ -1088,6 +1182,7 @@ export function generateManifest(
 ): RunManifest {
   return {
     runId,
+    artifactIdentity:loadedCoreArtifacts(),
     timestamp: new Date().toISOString(),
     timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     dataset: {
@@ -1097,7 +1192,7 @@ export function generateManifest(
     },
     scorers: {
       version: evalConfig.semanticMeaningReviewPolicy === MEANING_REVIEW_POLICY
-        ? 'scorer-2026-10-07-bounded-meaning-v2' : 'scorer-2026-10-01-workflow-checkpoints-v1',
+        ? 'scorer-2026-10-07-bounded-meaning-v2' : 'scorer-2026-10-07-native-contract-v2',
       configHash: snapshotHash(evalConfig),
     },
     models: [{
@@ -1140,6 +1235,12 @@ export function generateManifest(
       judgeModelConfigId: evalConfig.judgeModelConfigId ?? null,
       semanticFinalReviewEnabled: evalConfig.semanticFinalReviewEnabled,
       semanticMeaningReviewPolicy: evalConfig.semanticMeaningReviewPolicy,
+      toolProtocol: evalConfig.toolProtocol ?? 'call-say',
+      protocolCorrectionRetries: evalConfig.protocolCorrectionRetries ?? 0,
+      inferenceProtocolVersion:evalConfig.inferenceProtocolVersion,
+      reasoningPolicy:evalConfig.reasoningPolicy,
+      candidatePlan:evalConfig.candidatePlan,
+      parallelism: evalConfig.parallelism,
     },
   };
 }

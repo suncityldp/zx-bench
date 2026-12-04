@@ -1,0 +1,293 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {computeDifficultyWeightedDimAvgs,scoreOfficeDelivery,scoreOfficeRubric,scoreOfficeChecks} from '@zxbench/core';
+import type {OfficeDecision,OfficeWorkflowRun} from '@zxbench/types';
+import {officeProfile} from '../officeComposite.js';
+
+const storage = new URL('../../../../OFFICE_STORAGE.json',import.meta.url);
+// The source verifier already matched the workbooks by business keys before checking each citation.
+function citationName(name:string){
+  return name.replace(/^citation_(research_points|factor_mentions|risk_disclosures)_.+_(summary_text|superseded_source|direction|horizon|evidence_text|risk_text)_(present|source_document|section_or_table|snippet_anchor|all_fields)$/s,
+    'citation_$1_$2_$3');
+}
+async function checkedJSON(file:string|URL, expected:string) {
+  const bytes=await fs.readFile(file);
+  if(createHash('sha256').update(bytes).digest('hex')!==expected) throw Error('Office evidence hash mismatch');
+  return JSON.parse(bytes.toString('utf8'));
+}
+
+export type FileSuite = 'v1'|'v2'|'formal'|'formal-1.1'|'formal-1.1.1';
+type ReleaseCase = {id:string; title:string; directory:string; manifestSha256:string; difficulty:string;verifierImageId:string;
+  calibration?:Record<string,number>;split?:'historical'|'holdout'|'development';rubric:{sha256:string; possible:number; file:string}};
+type FileRelease = {version:string; cases:ReleaseCase[]; frequencyFile:string;frequencySha256:string; calibrationRuns:Record<string,string>;packetParentSha256?:string;
+  calibrationSummary:{paired:number; anchors:number; challenge:number}; separateCases:{id:string;title:string;reason:string}[]};
+
+export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWorkflowRun>, suite:FileSuite='v1', compositeEvidence=false) {
+  let config;
+  try { config=JSON.parse(await fs.readFile(storage,'utf8')); }
+  catch(error) { if((error as NodeJS.ErrnoException).code==='ENOENT')return null; throw error; }
+  config.officeDataRoot=path.resolve(fileURLToPath(new URL('../../../../',import.meta.url)),config.officeDataRoot);
+  const modern=suite!=='v1';
+  let release:FileRelease|undefined, releaseHash:string|undefined;
+  const expanded=suite==='formal-1.1'||suite==='formal-1.1.1';
+  let firstResponses:Record<string,string>|undefined;
+  if(suite==='formal'||expanded){
+    let bytes:Buffer;
+    try{bytes=await fs.readFile(new URL('../../../../data/office/'+(expanded?'file-release-'+suite.slice(7)+'.json':'file-release.json'),import.meta.url));}
+    catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return null;throw error;}
+    releaseHash=createHash('sha256').update(bytes).digest('hex');
+    release=JSON.parse(bytes.toString('utf8'));
+    if(expanded){
+      try{
+        const first=JSON.parse(await fs.readFile(new URL('../../../../data/office/file-baseline-'+suite.slice(7)+'.json',import.meta.url),'utf8'));
+        if(first.releaseSha256!==releaseHash)throw Error('Office baseline belongs to another release');
+        firstResponses=first.runs;
+      }catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
+    }
+  }
+  const registries=modern?['file-expansion.json','file-formulas.json']:['workflow-registry.json','file-cases.json'];
+  const catalogs=release?[release]:await Promise.all(registries.map(async name=>
+    JSON.parse(await fs.readFile(new URL('../../../../data/office/'+name,import.meta.url),'utf8'))));
+  const registered:{id:string;title:string}[]=catalogs.flatMap(c=>c.cases.map((s:{id:string;title:string})=>({id:s.id,title:s.title})));
+  const root=path.join(config.officeDataRoot,'runs');
+  const rubrics=release?Object.fromEntries(release.cases.map(c=>[c.id,c.rubric])):suite==='v2'?JSON.parse(await fs.readFile(new URL('../../../../data/office/file-rubrics.json',import.meta.url),'utf8')):{};
+  const difficulty=new Map<string,string>(suite==='v2'?Object.entries(JSON.parse(await fs.readFile(new URL('../../../../data/office/file-source-difficulty.json',import.meta.url),'utf8'))):[]);
+  if(suite==='v2'){
+    for(const c of catalogs[1].cases){
+      rubrics[c.id]={...c.rubric,file:path.join(c.directory,'private','rubric.json')};
+      difficulty.set(c.id,c.difficulty);
+    }
+  }
+  const cases=registered.filter(task=>suite==='v1'||Boolean(rubrics[task.id]));
+  const heldCases=registered.filter(task=>!cases.includes(task));
+  if(release)for(const c of release.cases)difficulty.set(c.id,c.difficulty);
+  const frequencyFile=new URL('../../../../data/office/task-frequency.json',import.meta.url);
+  const frequencyEvidence=release?await checkedJSON(path.join(config.officeDataRoot,release.frequencyFile),release.frequencySha256):modern?JSON.parse(await fs.readFile(frequencyFile,'utf8')):null;
+  const reportCases=cases.map(task=>{
+    if(!frequencyEvidence)return task;
+    const taskId=frequencyEvidence.bindings[task.id];
+    const activity=frequencyEvidence.tasks[taskId];
+    const frozen=release?.cases.find(c=>c.id===task.id);
+    return {...task,difficulty:difficulty.get(task.id),calibration:frozen?.calibration,split:frozen?.split,
+      difficultySource:expanded&&frozen?.split!=='historical'?'preregistered':release?'paired-calibration':task.id.startsWith('OFF-XL')?'provisional':'upstream',
+      frequency:{taskId,occupation:activity.occupation,soc:activity.soc,statement:activity.task,date:activity.date,
+        n:activity.categories['5'].N,moreThanWeeklyOrHigherPct:activity.moreThanWeeklyOrHigherPct}};
+  });
+  const dirs=await fs.readdir(root,{withFileTypes:true}).catch((error:NodeJS.ErrnoException)=>{
+    if(error.code==='ENOENT')return [];
+    throw error;
+  });
+  const runs: any[]=[];
+  for(const dir of dirs.filter(d=>d.isDirectory() && /^file-\d{8}T\d{6}-[a-f0-9]{8}$/.test(d.name)).sort((a,b)=>a.name.localeCompare(b.name))){
+    const base=path.join(root,dir.name);
+    let record;
+    try {record=JSON.parse(await fs.readFile(path.join(base,'execution.json'),'utf8'));}
+    catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;
+      if(!release)runs.push({id:dir.name,status:'without-final-record',score:null});continue;}
+    if(!cases.some(task=>task.id===record.caseId))continue;
+    if(suite==='v2'&&record.fileReleaseSha256)continue;
+    if(record.timeLimitSha256){
+      const proof=await checkedJSON(path.join(base,'task-time-limit.json'),record.timeLimitSha256);
+      if(proof.fileRun!==dir.name||proof.requestId!==record.modelRequestId||!['hard_timeout','file_tool_deadline'].includes(proof.stopSource)||
+        proof.httpStatus!==200||proof.limitMs!==2400000||proof.elapsedMs<proof.limitMs-1000||
+        !/^(qwen|deepseek)-file-[a-zA-Z0-9]+$/.test(proof.requestId))throw Error('Invalid office deadline evidence');
+      const reqDir=path.join(config.officeDataRoot,proof.requestId);
+      const request=await checkedJSON(path.join(reqDir,'request.json'),proof.requestSha256);
+      await checkedJSON(path.join(reqDir,'failure.json'),proof.failureSha256);
+      if(proof.inspectionEvidenceSha256)await checkedJSON(path.join(reqDir,'inspection-timeout.json'),proof.inspectionEvidenceSha256);
+      if(request.caseId!==record.caseId||request.name.replaceAll('.','_')!==record.product||request.imageId!==record.imageId)
+        throw Error('Office timeout and request identity differ');
+    }
+    if(record.invalidToolCallSha256){
+      const proof=await checkedJSON(path.join(base,'invalid-tool-call.json'),record.invalidToolCallSha256);
+      if(proof.fileRun!==dir.name||proof.requestId!==record.modelRequestId||proof.httpStatus!==200||proof.stopSource!=='provider'||
+        proof.providerFinishReason!=='tool_calls'||!proof.invalidToolCallIds?.length||!/^(qwen|deepseek)-file-[a-zA-Z0-9]+$/.test(proof.requestId)||
+        !/^turn-\d+(?:-(?:rate|stream)-retry-\d+)?\/[\da-f-]+\.jsonl$/.test(proof.trace))throw Error('Invalid office tool failure evidence');
+      const reqDir=path.join(config.officeDataRoot,proof.requestId);
+      const request=await checkedJSON(path.join(reqDir,'request.json'),proof.requestSha256);
+      await checkedJSON(path.join(reqDir,'failure.json'),proof.failureSha256);
+      const trace=await fs.readFile(path.join(reqDir,proof.trace));
+      if(createHash('sha256').update(trace).digest('hex')!==proof.traceSha256||request.caseId!==record.caseId||
+        request.name.replaceAll('.','_')!==record.product||request.imageId!==record.imageId)throw Error('Office tool failure and request identity differ');
+    }
+    let cohort:string|undefined;
+    if(release){
+      const calibrationHash=release.calibrationRuns[dir.name];
+      if(calibrationHash){await checkedJSON(path.join(base,'execution.json'),calibrationHash);cohort=expanded?'pairedBaseline':'calibration';}
+      else if((record.fileReleaseSha256===releaseHash||
+        (firstResponses?.[dir.name]&&release.packetParentSha256&&record.fileReleaseSha256===release.packetParentSha256))&&record.provenance==='candidate'){
+        if(record.manifestSha256!==release.cases.find(c=>c.id===record.caseId)?.manifestSha256)throw Error('Office execution packet differs from release');
+        if(firstResponses?.[dir.name]){
+          await checkedJSON(path.join(base,'execution.json'),firstResponses[dir.name]);
+          if(!record.modelRequestId)throw Error('Missing measured office model request');
+          cohort='pairedBaseline';
+        }else cohort=record.modelRequestId?'formal':'submitted';
+      }
+      else continue;
+    }
+    if(record.receiptSha256) {
+      const receipt=await checkedJSON(path.join(base,'receipt','office-receipt.json'),record.receiptSha256);
+      if(receipt.runIdentity.attempt!==dir.name || receipt.runIdentity.caseId!==record.caseId || receipt.runIdentity.product!==record.product)
+        throw Error('Office run identity mismatch');
+      if(record.fileReleaseSha256&&release&&receipt.runIdentity.mode!=='file-benchmark')throw Error('Office receipt is outside the file release');
+    }
+    let items:{requirementId:string;decision:OfficeDecision}[]=[];
+    let rubric;
+    if(record.evaluationSha256){
+      const first=await checkedJSON(path.join(base,'first-evaluation.json'),record.evaluationSha256);
+      if(first.trustedReceiptSha256!==record.receiptSha256)throw Error('Office evaluation receipt mismatch');
+      if(release&&first.verifierImageId!==release.cases.find(c=>c.id===record.caseId)?.verifierImageId)throw Error('Office verifier differs from release');
+      items=first.requirements.map((r:{id:string;decision:OfficeDecision})=>({requirementId:r.id,decision:r.decision}));
+      if(modern){
+        const source=await checkedJSON(path.join(base,'source-evaluation.json'),first.sourceResultSha256);
+        if(expanded&&source.panel){
+          for(const provider of ['deepseek','qwen']){
+            const proof=source.panel[provider];
+            if(!proof||!new RegExp('^panel-'+provider+'-[a-f0-9]+/verdicts\\.json$').test(proof.file))throw Error('Invalid office reviewer receipt');
+            await checkedJSON(path.join(base,proof.file),proof.sha256);
+          }
+        }
+        const valid=items.find(item=>item.requirementId==='public-inputs')?.decision==='pass'
+          && !(source.preflight_checks??[]).some((check:{passed:boolean})=>check.passed!==true);
+        const spec=rubrics[record.caseId];
+        if(spec){
+          const contract=await checkedJSON(path.join(config.officeDataRoot,spec.file??path.join('formal-development-v2','rubrics',record.caseId+'.json')),spec.sha256);
+          if(release&&contract.manifestSha256!==release.cases.find(c=>c.id===record.caseId)?.manifestSha256)throw Error('Office release rubric belongs to another packet');
+          rubric=scoreOfficeChecks(contract,source.checks,Boolean(source.scoring?.output_gate_failures?.length),valid,
+            contract.citationRowIds==='submission-defined'?citationName:undefined);
+        } else rubric=scoreOfficeRubric(0,1,false);
+      } else if(record.managedRunId){
+        const reviewed=await getReview(record.managedRunId);
+        if(reviewed.receiptSha256!==record.receiptSha256||reviewed.evaluationSha256!==record.evaluationSha256)
+          throw Error('Office review binding mismatch');
+        if(reviewed.acceptanceSummary)items=reviewed.acceptanceSummary.requirements;
+      }
+    } else if(record.decision==='fail'){
+      items=[{requirementId:'required-delivery',decision:'fail'}];
+      if(modern)rubric=scoreOfficeRubric(0,rubrics[record.caseId]?.possible??1,Boolean(rubrics[record.caseId]));
+    }
+    let measurementIssue:string|undefined,replayRequestId:string|undefined;
+    if(modern){
+      let amendment;
+      try{amendment=JSON.parse(await fs.readFile(path.join(base,'measurement-amendment.json'),'utf8'));}
+      catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
+      if(amendment){
+        await checkedJSON(path.join(base,'execution.json'),amendment.executionSha256);
+        if(!/^(qwen|deepseek)-file-[a-zA-Z0-9]+$/.test(amendment.requestId))throw Error('Invalid office request identity');
+        const requestDir=path.join(config.officeDataRoot,amendment.requestId);
+        await checkedJSON(path.join(requestDir,'response.json'),amendment.responseSha256);
+        const link=JSON.parse(await fs.readFile(path.join(requestDir,'execution-link.json'),'utf8'));
+        if(path.basename(String(link.stdout).trim())!==dir.name)throw Error('Office measurement amendment belongs to another execution');
+        measurementIssue=amendment.reason;
+        rubric=scoreOfficeRubric(0,rubrics[record.caseId].possible,false);
+      }
+      let replay;
+      try{replay=JSON.parse(await fs.readFile(path.join(base,'adapter-replay.json'),'utf8'));}
+      catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
+      if(replay){
+        if(!/^file-\d{8}T\d{6}-[a-f0-9]{8}$/.test(replay.originalRun)||!/^(qwen|deepseek)-file-[A-Za-z0-9]+$/.test(replay.requestId)||
+            replay.candidateSha256!==record.candidateSha256)throw Error('Invalid office adapter replay');
+        const original=await checkedJSON(path.join(root,replay.originalRun,'execution.json'),replay.originalExecutionSha256);
+        const correction=JSON.parse(await fs.readFile(path.join(root,replay.originalRun,'measurement-amendment.json'),'utf8'));
+        if(original.caseId!==record.caseId||original.product!==record.product||correction.requestId!==replay.requestId||
+            correction.responseSha256!==replay.responseSha256)throw Error('Office adapter replay identity mismatch');
+        await checkedJSON(path.join(config.officeDataRoot,replay.requestId,'response.json'),replay.responseSha256);
+        replayRequestId=replay.requestId;
+      }
+    }
+    let profile:string|undefined;
+    const requestId=replayRequestId??record.modelRequestId;
+    if(compositeEvidence && requestId && /^(qwen|deepseek)-file-[a-zA-Z0-9]+$/.test(requestId)){
+      try {
+        const requestDirectory=path.join(config.officeDataRoot,requestId);
+        const request=JSON.parse(await fs.readFile(path.join(requestDirectory,'request.json'),'utf8'));
+        const link=JSON.parse(await fs.readFile(path.join(requestDirectory,'execution-link.json'),'utf8'));
+        const linkedRun=path.basename(String(link.stdout).trim());
+        if(link.status===0 && (linkedRun===dir.name||replayRequestId)
+          && request.caseId===record.caseId && request.name?.replaceAll('.','_')===record.product
+          && request.imageId===record.imageId && typeof request.baseUrl==='string')
+          profile=officeProfile(request.name,request.baseUrl);
+      } catch(error) {
+        if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;
+      }
+    }
+    runs.push({id:dir.name,caseId:record.caseId,product:record.product,cohort,measurementIssue,replayRequestId,profile,provenance:record.provenance??'unclassified',imageId:record.imageId,receiptSha256:record.receiptSha256,
+      evaluationSha256:record.evaluationSha256,reviewRunId:record.managedRunId,firstDecision:record.decision,reason:record.reason,
+      delivered:Boolean(record.receiptSha256),timeLimited:Boolean(record.timeLimitSha256),invalidToolCall:Boolean(record.invalidToolCallSha256),
+      score:rubric??scoreOfficeDelivery(items)});
+  }
+  // A repeated task keeps one case weight. Do not publish a complete score from a selected subset.
+  const groups=new Map<string, typeof runs>();
+  for(const run of runs){
+    if(run.provenance!=='candidate')continue;
+    const key=JSON.stringify([run.product,run.imageId,run.cohort]);
+    const rows=groups.get(key)??[];
+    rows.push(run);
+    groups.set(key,rows);
+  }
+  const modelScores=[...groups.values()].map(group=>{
+    let deliveredCases=0;
+    let timeoutCases=0;
+    const deliveredResults:{scenarioId:string;dimension:string;totalScore:number}[]=[];
+    const results=cases.flatMap(task=>{
+      const attempts=group.filter(r=>r.caseId===task.id&&!r.measurementIssue);
+      if(!attempts.length || attempts.some(r=>r.score?.totalScore==null))return [];
+      const average=attempts.reduce((sum,r)=>sum+r.score!.totalScore!,0)/attempts.length;
+      const deliveredAttempts=attempts.filter(r=>r.delivered);
+      if(deliveredAttempts.length){
+        deliveredCases+=1;
+        const deliveredAvg=deliveredAttempts.reduce((sum,r)=>sum+r.score!.totalScore!,0)/deliveredAttempts.length;
+        deliveredResults.push({scenarioId:task.id,dimension:'office',totalScore:deliveredAvg});
+      }
+      if(attempts.every(r=>r.timeLimited))timeoutCases+=1;
+      return [{scenarioId:task.id,dimension:'office',totalScore:average}];
+    });
+    const score=computeDifficultyWeightedDimAvgs(results,difficulty).get('office')??null;
+    const deliveredQualityScore=computeDifficultyWeightedDimAvgs(deliveredResults,difficulty).get('office')??null;
+    const deliveryRate=results.length?Number((deliveredCases/results.length).toFixed(4)):null;
+    const measured=group.filter(run=>!run.measurementIssue);
+    const profileSet=new Set(measured.map(run=>run.profile));
+    const verifiedProfile=compositeEvidence&&profileSet.size===1?measured[0]?.profile:undefined;
+    return {product:group[0].product,imageId:group[0].imageId,cohort:group[0].cohort,attempts:group.length,measuredCases:results.length,verifiedProfile,
+      requiredCases:cases.length,deliveredCases,timeoutCases,deliveryRate,deliveredQualityScore,
+      measuredSubsetScore:score,officeScore:results.length===cases.length?score:null};
+  });
+  const modelRequests: any[]=[];
+  for(const item of await fs.readdir(config.officeDataRoot,{withFileTypes:true})){
+    if(!item.isDirectory()||!/^(qwen|deepseek)-file-[a-zA-Z0-9]+$/.test(item.name))continue;
+    const directory=path.join(config.officeDataRoot,item.name);
+    const names=await fs.readdir(directory);
+    if(!names.includes('request.json'))continue;
+    const request=JSON.parse(await fs.readFile(path.join(directory,'request.json'),'utf8'));
+    if(!cases.some(task=>task.id===request.caseId))continue;
+    const failure=names.includes('failure.json')?JSON.parse(await fs.readFile(path.join(directory,'failure.json'),'utf8')):null;
+    const linked=names.includes('execution-link.json')?JSON.parse(await fs.readFile(path.join(directory,'execution-link.json'),'utf8')):null;
+    const limit=names.includes('task-time-limit.json')?JSON.parse(await fs.readFile(path.join(directory,'task-time-limit.json'),'utf8')):null;
+    const invalidCall=names.includes('invalid-tool-call.json')?JSON.parse(await fs.readFile(path.join(directory,'invalid-tool-call.json'),'utf8')):null;
+    const fileRun=linked?.status===0?path.basename(String(linked.stdout).trim()):limit?.fileRun??invalidCall?.fileRun??null;
+    const record=fileRun?runs.find(run=>run.id===fileRun):undefined;
+    const replay=runs.find(run=>run.replayRequestId===item.name);
+    if(release&&!record&&!replay&&request.fileReleaseSha256!==releaseHash)continue;
+    modelRequests.push({id:item.name,caseId:request.caseId,model:request.name,
+      state:replay?'adapter_replay':record?.measurementIssue?'invalid_measurement':limit&&record?'model_time_limit':invalidCall&&record?'invalid_tool_call':failure?'execution_error':record?.receiptSha256?'delivered':record?.reason==='no deliverable produced'?'no_deliverable':names.includes('response.json')?'response_received':'no_final_record',
+      httpStatus:failure?Number(String(failure.message).match(/Model API error (\d{3})/)?.[1])||null:null,
+      fileRun,replayedFileRun:replay?.id});
+  }
+  const baselineScores=new Map<string,Record<string,number>>();
+  for(const r of runs){
+    if(r.cohort!=='pairedBaseline'||!r.caseId||r.measurementIssue||r.score?.totalScore==null)continue;
+    const scores=baselineScores.get(r.caseId)??{};
+    scores[r.product]=r.score.totalScore;
+    baselineScores.set(r.caseId,scores);
+  }
+  const displayedCases=expanded?reportCases.map(task=>({...task,calibration:baselineScores.get(task.id)})):reportCases;
+  return {dimension:'office',suite,heldCases,formalEligible:Boolean(release),includedInOverallScore:false,releaseHash,
+    release:release&&{version:release.version,sha256:releaseHash,separateCases:release.separateCases,
+      ...(expanded?{originalPoolCalibration:release.calibrationSummary,
+        retainedCases:release.cases.filter(c=>c.split==='historical').length,
+        newCases:release.cases.filter(c=>c.split!=='historical').length,
+        heldOutCases:release.cases.filter(c=>c.split==='holdout').length}:{calibrationSummary:release.calibrationSummary})},
+    weighting:expanded?'Historical bands for 1.0. Preregistered bands for 30 additions. ZXBench easy=1, medium=1.5, hard=2.':release?'Frozen paired difficulty bands; ZXBench easy=1, medium=1.5, hard=2.':suite==='v2'?'ZXBench difficulty weights; WorkBuddy source labels and provisional medium for SpreadsheetBench refresh tasks. Repeated valid measurements are averaged within case.':'Equal case weights for the development suite; repeated measurements averaged within case.',cases:displayedCases,modelScores,runs,modelRequests};
+}

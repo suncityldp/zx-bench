@@ -5,6 +5,7 @@ import { snapshotHash } from '../../contracts/pack.js';
 import { committedItems, quoteLongIntegerLiterals, type ExamSubmission, type ExamAnswer } from '../examPaper/index.js';
 import { parseExactExpression } from '../frontierChallenge/annihilatingMaps.js';
 import { verifyLinearOptimization, type LinearOptimization } from '../linearOptimizationCertificate.js';
+import { verifyRingTemplateCertificate, type RingTemplateProblem } from './ringTemplateCertificate.js';
 import { exactKeys, rational, add, mul, type Rational } from '../challengeTypes.js';
 
 type FlowProblem = { n: number; edges: number[][] };
@@ -14,7 +15,8 @@ export type Item = { key: string; points: number; kind: 'exact'; expected: unkno
   | { key: string; points: number; kind: 'lp'; problem: LinearOptimization; reference: unknown }
   | { key: string; points: number; kind: 'flow'; problem: FlowProblem; reference: unknown }
   | { key: string; points: number; kind: 'assignment'; problem: AssignmentProblem; reference: unknown }
-  | { key: string; points: number; kind: 'moment'; problem: MomentProblem; reference: unknown };
+  | { key: string; points: number; kind: 'moment'; problem: MomentProblem; reference: unknown }
+  | { key: string; points: number; kind: 'ring-template'; problem: RingTemplateProblem; reference: unknown };
 type Group = { id: string; family: string; title: string; stem: string; capstoneChange: string; difficultyRisk: string; parts: { task: string; items: Item[] }[] };
 export type Submission = ExamSubmission;
 // 用 readFileSync 而非 `import ... with { type: 'json' }`（2026-09-16）：
@@ -90,6 +92,7 @@ export function exactAnswer(expected: unknown, answer: unknown): boolean {
 export function validCertificate(item: Exclude<Item, { kind: 'exact' }>, answer: unknown): boolean {
   try {
     if (item.kind === 'lp') return verifyLinearOptimization(item.problem, normalizeCertificate(answer)).pass;
+    if (item.kind === 'ring-template') return verifyRingTemplateCertificate(item.problem, answer);
     if (item.kind === 'flow') {
       if (!exactKeys(answer, ['flow', 'cut', 'value'])) return false;
       const { n, edges } = item.problem, f = integers(answer.flow, edges.length), value = parseExactExpression(answer.value);
@@ -174,6 +177,17 @@ export function gradeReviewedMathPart(part: ExamPaper['parts'][number], output: 
   if(!text||text.length>2_000_000)return {...original,contentEarned:original.earned,protocolValid:original.rejectedRecords===0&&!original.incompleteTail};
   let combined:unknown;
   try{combined=JSON.parse(quoteLongIntegerLiterals(text));}catch{return {...original,contentEarned:original.earned,protocolValid:original.rejectedRecords===0&&!original.incompleteTail};}
+  if(combined&&typeof combined==='object'&&!Array.isArray(combined)) {
+    const obj=combined as Record<string,unknown>,extra=Object.keys(obj).filter(k=>!part.items.some(i=>i.key===k));
+    // One redundant, agreeing item list cannot hide the complete top-level
+    // answers. Keep only content credit (90%); conflicting duplicates fail closed.
+    if(extra.length===1&&extra[0]==='items'&&Array.isArray(obj.items)&&obj.items.length>0
+      &&obj.items.every((row:any)=>row&&typeof row==='object'&&!Array.isArray(row)
+        &&Object.keys(row).length===2&&typeof row.item==='string'&&Object.hasOwn(row,'answer')
+        &&part.items.some(i=>i.key===row.item)&&Object.hasOwn(obj,row.item)
+        &&JSON.stringify(row.answer)===JSON.stringify(obj[row.item])))
+      combined=Object.fromEntries(Object.entries(obj).filter(([k])=>k!=='items'));
+  }
   if(!combined||typeof combined!=='object'||Array.isArray(combined)
     ||!Object.keys(combined).length||Object.keys(combined).some(k=>!part.items.some(i=>i.key===k)))
     return {...original,contentEarned:original.earned,protocolValid:original.rejectedRecords===0&&!original.incompleteTail};

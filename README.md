@@ -6,7 +6,7 @@
 
 ZxBench 用于在自己的机器上评测本地和 API 模型。你可以选择模型、维度或题号，运行确定性检查、Docker 任务及需要的 Judge 评审，再用冻结题包、答卷和评分依据复核结果。
 
-**公开稳定版：[v0.2.13](https://github.com/suncityldp/zx-bench/releases/tag/v0.2.13)。** 本文同时介绍拟发布的 **v0.3 系列**。新版功能已在本地集成包中验证，GitHub 安装目前请使用稳定标签。[查看新版功能、修复与发布条件](docs/release-v0.3.0-draft.md)
+**公开稳定版：[v0.2.13](https://github.com/suncityldp/zx-bench/releases/tag/v0.2.13)。** 本文同时介绍拟发布的 **v0.3 系列**。新版已有本地集成记录，公开预发行候选仍在验收。GitHub 安装请使用稳定标签。[查看新版功能、修复与发布条件](docs/release-v0.3.0-draft.md)
 
 ## 用它做什么
 

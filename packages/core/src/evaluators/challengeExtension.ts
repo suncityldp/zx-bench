@@ -6,6 +6,7 @@ import { verifyAdaptiveProbability } from '../evaluationLab/adaptiveProbability.
 import { gradeMc2004Revision } from '../evaluationLab/challengeMathRevision.js';
 import { certificateDiagnostic } from '../evaluationLab/certificateDiagnostic.js';
 import { parseAnswer } from '../evaluationLab/methodsV2/verify.js';
+import {evaluateReviewedSelectiveProbability} from './reviewedSelectiveProbability.js';
 
 let frozen: ReturnType<typeof buildChallengeExtension> | undefined;
 function unavailable(message: string): Partial<ScenarioResult> {
@@ -17,6 +18,7 @@ function unavailable(message: string): Partial<ScenarioResult> {
 export const challengeExtensionEvaluator: Evaluator = {
   name: 'challenge_extension', version: '1.1.0', compatibleVersions: ['1.0.0'],
   async evaluate(scenario, output, metadata) {
+    if(scenario.requirements && Object.prototype.hasOwnProperty.call(scenario.requirements,'reviewedSelectiveProbability')) return evaluateReviewedSelectiveProbability(scenario,output,metadata);
     const pack = frozen ??= buildChallengeExtension();
     const requirements = scenario.requirements as unknown as Record<string, unknown>;
     const item = pack.cases.find(c => c.id === scenario.id);

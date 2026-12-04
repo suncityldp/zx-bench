@@ -6,7 +6,7 @@
 
 ZxBench runs evaluations for local and API-hosted models on your machine. Select a model, dimension, or task, then review the frozen benchmark, recorded answer, and scoring evidence after the run. Supported paths include deterministic checks, Docker execution, and optional model judging.
 
-**Public stable release: [v0.2.13](https://github.com/suncityldp/zx-bench/releases/tag/v0.2.13).** This README also previews the proposed **v0.3 series**. The next version has been integrated and tested locally. Use the stable tag for a GitHub installation today. [Candidate changes and release requirements](docs/release-v0.3.0-draft.md#english-summary)
+**Public stable release: [v0.2.13](https://github.com/suncityldp/zx-bench/releases/tag/v0.2.13).** This README also previews the proposed **v0.3 series**. The next version is running locally and the public preview is still undergoing release tests. Use the stable tag for a GitHub installation today. [Candidate changes and release requirements](docs/release-v0.3.0-draft.md#english-summary)
 
 ## What you can do
 

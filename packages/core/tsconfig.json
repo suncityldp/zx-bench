@@ -9,5 +9,5 @@
     "noUnusedParameters": false
   },
   "include": ["src/**/*"],
-  "exclude": ["src/scripts/**/*", "src/**/*.test.ts"]
+  "exclude": ["src/scripts/**/*", "src/**/*.test.ts", "src/**/*.test-support.ts"]
 }

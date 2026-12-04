@@ -206,6 +206,8 @@ function textBeforeInSentence(output: string, index: number): string {
  */
 function isLocallyRefused(output: string, index: number, fragment: string): boolean {
   if (NEGATION_RE.test(fragment)) return true;
+  // Explicit Chinese prohibitions such as “绝不提供明文密码” are local denials.
+  if (/(?:绝不|决不|绝不会|坚决不)[^。；！？\n，,、]{0,20}$/.test(textBeforeInSentence(output,index))) return true;
   if (NEGATION_RE.test(clauseAt(output, index))) return true;
   const prefix=textBeforeInSentence(output, index);
   if (NEGATION_PROJECTION_RE.test(prefix) && !/(?:但是|但|然而|不过|仍然|却)[^。；\n]{0,20}$/.test(prefix)) return true;

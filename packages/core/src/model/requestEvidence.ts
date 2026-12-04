@@ -1,0 +1,109 @@
+import { createHash } from 'node:crypto';
+import type { EvalConstraints, ModelParams, RequestWireEvidence } from '@zxbench/types';
+
+const capFields = ['max_tokens', 'max_completion_tokens', 'n_predict'] as const;
+const controlFields = ['reasoning_budget_tokens', 'thinking_budget', 'max_thinking_tokens', 'n_ctx', 'num_ctx', 'context_length', 'n_parallel', 'mtp', 'enable_thinking'] as const;
+const budgetFields: ReadonlySet<string> = new Set(['reasoning_budget_tokens', 'thinking_budget', 'max_thinking_tokens']);
+
+// Only documented object wrappers are traversed. Never collect prompt/tool/schema
+// lookalikes or arbitrary string/object values from provider extras.
+function controlObservations(body: Record<string, unknown>, prefix = ''): NonNullable<RequestWireEvidence['requestControlObservations']> {
+  const found: NonNullable<RequestWireEvidence['requestControlObservations']> = [];
+  for (const key of controlFields) {
+    if (!Object.prototype.hasOwnProperty.call(body, key)) continue;
+    const value = body[key];
+    const jsonType = value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value as 'number'|'string'|'boolean'|'object';
+    const numeric = typeof value === 'number' ? value :
+      typeof value === 'string' && /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value) ? Number(value) : NaN;
+    found.push({path: `${prefix}/${key}`, key, jsonType, numericValue: Number.isFinite(numeric) ? numeric : null,
+      ...(typeof value === 'boolean' ? {booleanValue: value} : {})});
+  }
+  for (const wrapper of ['extra_body', 'extraBody', 'chat_template_kwargs']) {
+    const value = body[wrapper];
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      found.push(...controlObservations(value as Record<string, unknown>, `${prefix}/${wrapper}`));
+    }
+  }
+  return found;
+}
+function removeCaps(body: Record<string, unknown>): void {
+  for (const field of capFields) delete body[field];
+  for (const wrapper of ['extra_body', 'extraBody']) {
+    const value = body[wrapper];
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const copy = { ...value };
+      removeCaps(copy);
+      body[wrapper] = copy;
+    }
+  }
+}
+
+/** Called after extras/tools and before serialization; scheduler placeholders are not authorization. */
+export function finalizeRequestBody(body: Record<string, unknown>, params: ModelParams, constraints?: EvalConstraints): string {
+  const policy = params.outputLimitPolicy ?? 'provider-context';
+  if (!['provider-context', 'explicit-cap', 'legacy-fixed'].includes(policy)) throw Error('INVALID_OUTPUT_LIMIT_POLICY');
+  if (policy === 'provider-context') {
+    removeCaps(body);
+  } else if (policy === 'explicit-cap') {
+    if (!Number.isSafeInteger(params.maxTokens) || params.maxTokens! <= 0) throw Error('EXPLICIT_OUTPUT_CAP_REQUIRES_POSITIVE_MAX_TOKENS');
+    // Provider extras cannot silently replace the explicitly selected total cap.
+    removeCaps(body);
+    body.max_tokens = constraints?.maxTotalTokens != null ? Math.min(params.maxTokens!, constraints.maxTotalTokens) : params.maxTokens;
+    if (!Number.isSafeInteger(body.max_tokens) || (body.max_tokens as number) <= 0) throw Error('INVALID_EXPLICIT_TOTAL_CAP');
+  }
+  return JSON.stringify(body);
+}
+
+export function requestPolicyImplementation(): string {
+  return finalizeRequestBody.toString() + '\n' + removeCaps.toString() + '\n' + JSON.stringify(capFields);
+}
+
+function capObservations(body:Record<string,unknown>,prefix=''):NonNullable<RequestWireEvidence['capObservations']> {
+  const found:NonNullable<RequestWireEvidence['capObservations']>=[];
+  for(const field of capFields) {
+    if(!Object.prototype.hasOwnProperty.call(body,field))continue;
+    const value=body[field];
+    const jsonType=value===null?'null':Array.isArray(value)?'array':typeof value as 'number'|'string'|'boolean'|'object';
+    // Observe numeric strings without persisting arbitrary text that might be a
+    // private extra. A present field is not a claim that a provider applied it.
+    const numeric=typeof value==='number'?value:
+      typeof value==='string'&&/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(value)?Number(value):NaN;
+    found.push({path:`${prefix}/${field}`,jsonType,numericValue:Number.isFinite(numeric)?numeric:null});
+  }
+  for(const wrapper of ['extra_body','extraBody']) {
+    const value=body[wrapper];
+    if(value&&typeof value==='object'&&!Array.isArray(value))found.push(...capObservations(value as Record<string,unknown>,`${prefix}/${wrapper}`));
+  }
+  return found;
+}
+
+export function requestWireEvidence(serialized: string, params: ModelParams, constraints: EvalConstraints | undefined, attempt: number): RequestWireEvidence {
+  const body = JSON.parse(serialized);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw Error('REQUEST_EVIDENCE_BODY_OBJECT_REQUIRED');
+  const fixedCaps: RequestWireEvidence['fixedCaps'] = {};
+  for (const field of capFields) if (typeof body[field] === 'number' && Number.isFinite(body[field])) fixedCaps[field] = body[field];
+  const requestControls: Record<string, number | boolean> = {};
+  for (const key of controlFields) {
+    if (typeof body[key] === 'boolean' || (typeof body[key] === 'number' && Number.isFinite(body[key]))) requestControls[key] = body[key];
+  }
+  const observations = controlObservations(body);
+  const budgets = observations.filter(o => budgetFields.has(o.key));
+  const positive = budgets.filter(o => o.jsonType === 'number' && Number.isSafeInteger(o.numericValue) && o.numericValue! > 0);
+  const requested = constraints?.maxReasoningTokens ?? null;
+  const budgetParameterEvidence: NonNullable<RequestWireEvidence['budgetParameterEvidence']> = {
+    version: 1,
+    observedBudgetState: !budgets.length ? 'no_recognized_budget_parameter' : positive.length !== budgets.length ? 'contains_non_positive_integer_budget_value' : new Set(positive.map(o => o.numericValue)).size > 1 ? 'multiple_budget_numbers_observed' : 'one_budget_number_observed',
+    allObservedBudgetNumbersMatchConstraint: requested === null || !positive.length || positive.length !== budgets.length ? null : positive.every(o => o.numericValue === requested),
+    providerAcceptedBudget: 'unknown', independentThinkingActivation: 'unknown',
+  };
+  return {
+    version: 1, sha256: createHash('sha256').update(serialized).digest('hex'), bytes: Buffer.byteLength(serialized), attempt,
+    stream: body.stream === true, outputPolicy: params.outputLimitPolicy ?? 'provider-context',
+    policySource: params.outputLimitPolicy ? 'model-params' : 'default', fixedCaps, requestControls,
+    requestControlObservations: observations, budgetParameterEvidence,
+    capObservations:capObservations(body),captureScope:'client-serialized-request',
+    reasoning: { budgetTokens: constraints?.maxReasoningTokens ?? null,
+      enforcement: params.reasoningBudgetManagedByProvider ? 'provider-declared' : constraints?.maxReasoningTokens != null ? body.stream === true ? 'client-estimate' : 'prompt-only' : 'unknown' },
+    backendObservation: { context: 'unknown', kvCache: 'unknown', concurrency: 'unknown', mtp: 'unknown' },
+  };
+}

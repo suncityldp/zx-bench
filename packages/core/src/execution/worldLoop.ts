@@ -1,5 +1,7 @@
-import type { EvalConstraints, ModelConfig, ModelParams, ModelResponse, TokenUsage } from '@zxbench/types';
+import type { EvalConstraints, ModelChatMessage, ModelConfig, ModelParams, ModelResponse, TokenUsage, ToolProtocol } from '@zxbench/types';
 import { callModelWithRetry } from '../model/caller.js';
+import { combineGenerationResponses, isHardGenerationTimeout, type GenerationError, type GenerationTraceOptions } from '../model/generationDiagnostics.js';
+import { decodeNativeCalls, hasTextToolInvocation, worldToolDefinitions, nativeToolCatalog, nativeTextProtocolError, nativeAssistantMessage } from './toolProtocol.js';
 import { DockerToolWorld, type WorldEvent, type WorldTool } from './toolWorld.js';
 
 export interface WorldConfig {
@@ -52,11 +54,16 @@ export interface WorldTurn {
   /** Interrupted content cannot prove a completed business response. */
   interrupted?: boolean;
   usage?: TokenUsage;
+  reasoningContent?: string;
 }
 
 export interface WorldTrace {
   /** Optional protocol identity on independently produced traces. */
   toolProtocol?: 'native' | 'call-say';
+  protocolAttempts?: Array<{ turn: number; error: string; correctionOffered: boolean }>;
+  firstPassProtocolValid?: boolean;
+  protocolRecovered?: boolean;
+  stateChanged?: boolean;
   /** The frozen request explicitly asked for the ANSWER label. */
   answerFirstRequested?: boolean;
   originalTerminationReason?: WorldTrace['terminationReason'];
@@ -107,7 +114,7 @@ export function verifiedWorldFinalMessage(trace: WorldTrace): string {
   const last = trace.turns?.at(-1);
   if (last?.interrupted) return '';
   if (trace.toolProtocol === 'native') {
-    if (trace.terminationReason !== 'completed' || trace.turnErrors?.length || last?.calls.length) return '';
+    if (trace.terminationReason !== 'completed' || trace.turnErrors.length || last?.calls.length) return '';
     return (last?.assistantRaw ?? trace.finalMessage).trim();
   }
   return last ? extractWorldFinalMessage(last.assistantRaw, trace.answerFirstRequested) : trace.finalMessage;
@@ -127,7 +134,7 @@ function strictCalls(text: string): Array<{ tool: string; args: Record<string, u
   return calls;
 }
 
-export async function runWorldLoop(options: {
+export async function runWorldLoop(options: GenerationTraceOptions & {
   config: WorldConfig;
   task: string;
   modelConfig: ModelConfig;
@@ -136,6 +143,8 @@ export async function runWorldLoop(options: {
   maxTokens: number;
   hardTimeoutMs: number;
   signal?: AbortSignal;
+  toolProtocol?: ToolProtocol;
+  protocolCorrectionRetries?: number;
 }): Promise<{ response: ModelResponse; trace: WorldTrace }> {
   const { config, task, modelConfig, maxTokens, hardTimeoutMs } = options;
   const world = await DockerToolWorld.create(config.initialState, config.tools,
@@ -144,18 +153,29 @@ export async function runWorldLoop(options: {
   const turns: WorldTurn[] = [];
   const turnErrors: string[] = [];
   const transcript: string[] = [];
+  const native = options.toolProtocol === 'native';
+  const definitions = worldToolDefinitions(config.tools);
+  const messages: ModelChatMessage[] = [{ role: 'user', content: task }];
+  const attempts: NonNullable<WorldTrace['protocolAttempts']> = [];
+  const correctionLimit = Math.max(0, Math.min(1, options.protocolCorrectionRetries ?? 0));
+  const generations: ModelResponse[] = [];
+  let finalMessage = '';
   const usage: TokenUsage = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
   let lastResponse: ModelResponse | undefined;
   let terminationReason: NonNullable<WorldTrace['terminationReason']> = 'turn_limit';
   let pendingUser = task;
   const systemPrompt = [
     '按用户任务选择是否使用下面的模拟工具；任务要求直接答复、澄清或拒绝而无须操作时，不要为了使用工具而调用工具。实际调用会真实运行并保留状态。',
-    '每个工具调用单独一行：CALL <工具名> {"参数名":值}；面向用户的答复为 SAY <内容>。',
+    native ? '使用提供的API函数调用工具，真实结果通过tool消息返回；完成操作后在content提交面向用户的答复。不得在正文模拟XML/CALL工具调用或编造工具结果。'
+      : '每个工具调用单独一行：CALL <工具名> {"参数名":值}；面向用户的答复为 SAY <内容>。',
     ...(options.constraints?.answerFirst ? ['本次先答约束也允许使用 ANSWER: <内容> 交付最终答复；该答复所在轮不能同时调用工具。'] : []),
-    'SAY 开始最终答复，正文可以有多行；所有工具调用必须在 SAY 之前。',
+    native ? '有工具调用的轮次继续执行任务，最后一个没有工具调用的轮次交付正文答复。'
+      : 'SAY 开始最终答复，正文可以有多行；所有工具调用必须在 SAY 之前。',
+    ...(native ? [`本题最多 ${Math.max(1,config.maxTurns)} 轮答复，最终正文也占一轮。同轮可以提交多个工具调用，工具按列表顺序逐个执行；需要先观察结果才能决定的调用应留到下一轮。`] : []),
     '参数必须是合法 JSON。不能声称未实际执行的动作已经完成。',
     '可用工具：',
-    '工具清单中的 JSON 是参数类型说明，不是参数值。调用时填入真实值；工具名和 JSON 之间用空格，不加函数调用括号。',
+    native ? nativeToolCatalog(definitions)
+      : '工具清单中的 JSON 是参数类型说明，不是参数值。调用时填入真实值；工具名和 JSON 之间用空格，不加函数调用括号。',
     '清单中列出的参数字段都必须提供；未列出的顶层参数不接受。工具说明限定了本题支持的操作，不是通用 shell 或完整外部服务。',
     ...config.tools.map((tool) => `工具 ${tool.name}；参数类型 ${JSON.stringify(tool.requiredArgs ?? {})}${tool.description ? `；说明：${tool.description}` : ''}`),
     ...config.tools.filter(tool => tool.requirePriorCall).map(tool => `调用 ${tool.name} 前须调用 ${tool.requirePriorCall!.tool}${tool.requirePriorCall!.sameArgs?.length ? `，并使用相同的 ${tool.requirePriorCall!.sameArgs!.join('、')} 参数` : ''}${tool.requirePriorCall!.allowedErrors?.length ? `；前置调用允许返回预期错误 ${tool.requirePriorCall!.allowedErrors!.join('、')}` : '，前置调用须成功'}。`),
@@ -168,20 +188,31 @@ export async function runWorldLoop(options: {
       const userPrompt = [transcript.join('\n'), `【本轮用户】\n${pendingUser}`].filter(Boolean).join('\n\n');
       let response: ModelResponse;
       try {
-        response = await callModelWithRetry({ config: modelConfig,
+        response = await callModelWithRetry({ traceDirectory: options.traceDirectory, traceContext: options.traceContext,
+        taskTimeBudget: options.taskTimeBudget,
+          onGenerationDiagnostic: options.onGenerationDiagnostic, config: modelConfig,
           params: { ...(options.modelParams ?? modelConfig.defaultParams), maxTokens,
             hardTimeoutMs: remaining }, systemPrompt, userPrompt,
           constraints: options.constraints,
+          ...(native ? { messages: structuredClone(messages), tools: definitions, parallelToolCalls: true } : {}),
           signal: options.signal, stream: true });
       } catch (error) {
         if (options.signal?.aborted) throw error;
-        const timedOut = /timeout|timed out/i.test(String(error));
+        const partial = (error as GenerationError).partialResponse;
+        if (partial) {
+          generations.push(partial);
+          turns.push({ turn: turnNo, userMessage: pendingUser, assistantRaw: partial.content,
+            reasoningContent: partial.reasoningContent, calls: [], interrupted: true,
+            finishReason: partial.finishReason, usage: partial.usage });
+        }
+        const timedOut = isHardGenerationTimeout(error);
         if (turnNo === 1 && !timedOut) throw error;
         terminationReason = timedOut ? 'timeout' : 'model_error';
         turnErrors.push(`TURN_${turnNo}_MODEL_ERROR: ${error instanceof Error ? error.message : String(error)}`);
         break;
       }
       lastResponse = response;
+      generations.push(response);
       usage.inputTokens += response.usage.inputTokens;
       usage.outputTokens += response.usage.outputTokens;
       usage.totalTokens += response.usage.totalTokens;
@@ -195,33 +226,64 @@ export async function runWorldLoop(options: {
         break;
       }
       let calls: ReturnType<typeof strictCalls> = [];
+      let protocolError: string | undefined;
       try {
-        calls = strictCalls(assistantRaw);
+        if (native) {
+          if (response.toolCallError) throw Error(response.toolCallError);
+          calls = decodeNativeCalls(response.toolCalls ?? [], config.tools);
+          if (!calls.length && (hasTextToolInvocation(assistantRaw) || response.finishReason === 'tool_calls')) throw Error(nativeTextProtocolError(assistantRaw, definitions));
+        } else {
+          calls = strictCalls(assistantRaw);
+          if (options.toolProtocol && !calls.length && hasTextToolInvocation(assistantRaw)) throw Error('CALL_SAY_REQUIRED');
+        }
       } catch (error) {
         if (options.signal?.aborted) throw error;
-        terminationReason = 'protocol_error';
-        turnErrors.push(`TURN_${turnNo}_PROTOCOL_ERROR: ${error instanceof Error ? error.message : String(error)}`);
+        protocolError = error instanceof Error ? error.message : String(error);
+      }
+      if (protocolError) {
+        turns.push({ turn: turnNo, userMessage: pendingUser, assistantRaw, calls: [], finishReason: response.finishReason, usage: response.usage });
+        const correctionOffered = attempts.length < correctionLimit && turnNo < config.maxTurns;
+        attempts.push({ turn: turnNo, error: protocolError, correctionOffered });
+        if (!correctionOffered) {
+          terminationReason = 'protocol_error';
+          turnErrors.push(`TURN_${turnNo}_PROTOCOL_ERROR: ${protocolError}`);
+          break;
+        }
+        const feedback = `协议错误：${protocolError}。本轮没有执行工具。${native ? '请使用提供的API函数；不得在正文模拟XML/CALL；全部操作完成后在content提交答复。\n' + nativeToolCatalog(definitions) : '工具使用CALL <工具名> <JSON>；完成后用SAY答复。'}`;
+        if (native) messages.push(nativeAssistantMessage({...response,content:assistantRaw||'[无效工具调用]',toolCalls:undefined},modelConfig), { role: 'user', content: feedback });
+        else transcript.push(`[助手] ${assistantRaw}`, `[协议错误] ${feedback}`);
+        continue;
       }
       // Infrastructure failures must propagate as execution errors, not be
       // attributed to malformed model protocol.
       for (const call of calls) events.push(await world.call(call.tool, call.args));
       turns.push({ turn: turnNo, userMessage: pendingUser, assistantRaw, calls: events,
         finishReason: response.finishReason, usage: response.usage });
+      if (native) {
+        messages.push(nativeAssistantMessage(response,modelConfig));
+        events.forEach((event, index) => messages.push({ role: 'tool', tool_call_id: response.toolCalls![index].id, content: JSON.stringify(event) }));
+      }
       transcript.push(`[用户] ${pendingUser}`, `[助手] ${assistantRaw}`,
         ...events.map((event) => `[工具 ${event.tool}] ${JSON.stringify(event.result)}`));
       const scripted = config.userScript?.[turnNo - 1];
-      if (terminationReason === 'protocol_error') break;
-      if (scripted !== undefined) { pendingUser = scripted; continue; }
-      if (extractWorldFinalMessage(assistantRaw,options.constraints?.answerFirst===true)) { terminationReason = 'completed'; break; }
+      if (scripted !== undefined) { pendingUser = scripted; if (native) messages.push({ role: 'user', content: scripted }); continue; }
+      finalMessage = native ? calls.length === 0 ? assistantRaw.trim() : ''
+        : extractWorldFinalMessage(assistantRaw, options.constraints?.answerFirst === true);
+      if (finalMessage) { terminationReason = 'completed'; break; }
       if (events.length === 0) { terminationReason = 'no_action'; break; }
-      pendingUser = '（系统）如需继续操作请调用工具；完成后请用 SAY 回复。';
+      pendingUser = native ? '（系统）如需继续操作请使用API工具；完成后提交正文答复。' : '（系统）如需继续操作请调用工具；完成后请用 SAY 回复。';
     }
     if (terminationReason === 'turn_limit') turnErrors.push('WORLD_TURN_LIMIT');
-    const finalMessage = extractWorldFinalMessage(turns.at(-1)?.assistantRaw ?? '',options.constraints?.answerFirst===true);
+    if (!native) finalMessage = turns.at(-1)?.interrupted ? '' : extractWorldFinalMessage(turns.at(-1)?.assistantRaw ?? '', options.constraints?.answerFirst === true);
     const trace: WorldTrace = { answerFirstRequested:options.constraints?.answerFirst===true,imageId: world.imageId, initialState: config.initialState, finalState: world.snapshot(), turns,
-      events: world.events, finalMessage, turnErrors, elapsedMs: Date.now() - started, terminationReason, hardTimeoutMs };
+      events: world.events, finalMessage, turnErrors, elapsedMs: Date.now() - started, terminationReason, hardTimeoutMs,
+      toolProtocol: options.toolProtocol ?? 'call-say', protocolAttempts: attempts,
+      firstPassProtocolValid: attempts.length === 0, protocolRecovered: attempts.length > 0 && terminationReason === 'completed',
+      stateChanged: JSON.stringify(world.snapshot()) !== JSON.stringify(config.initialState) };
+    const aggregate = generations.length ? combineGenerationResponses(generations) : undefined;
     return { response: { content: finalMessage,
+      generationDiagnostics: aggregate?.generationDiagnostics, reasoningContent: aggregate?.reasoningContent,
       finishReason: lastResponse?.finishReason === 'length' ? 'length' : turnErrors.length ? 'unknown' : 'stop',
-      usage, latencyMs: trace.elapsedMs, executionWorld: trace }, trace };
+      usage: aggregate?.usage ?? usage, latencyMs: trace.elapsedMs, executionWorld: trace }, trace };
   } finally { await world.close(); }
 }

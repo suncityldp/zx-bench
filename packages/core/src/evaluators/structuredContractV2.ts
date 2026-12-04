@@ -1,9 +1,11 @@
 import {spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {createRequire} from 'node:module';
 import type {Evaluator} from './index.js';
 import type {ScenarioResult,CriterionResult} from '@zxbench/types';
 import {prepareStructuredContract,structuredContractEvaluator,type StructuredContractRequirements} from './structuredContract.js';
+import {requireStructuredPython} from './structuredPythonRuntime.js';
 // @ts-ignore Local runtime asset copied with the build; never contains model code.
 import {renderStructuredSvg} from './structuredSvg.mjs';
 
@@ -34,13 +36,11 @@ export function prepareExtendedContract(req:ExtendedContract){
   check(req.schema);check(req.contentSchema);Object.values(req.references??{}).forEach(check);
   if(req.generatedSchema && (req.format!=='json'||!req.generatedSchema.cases.length||req.generatedSchema.cases.some(c=>typeof c.valid!=='boolean')))throw Error('Invalid generated-schema cases');
   if(req.generatedSchema){
-    const r=spawnSync(process.env.ZXBENCH_PYTHON??'python',['-c','import importlib.metadata; assert importlib.metadata.version("jsonschema")=="4.26.0"'],{timeout:5000,windowsHide:true});
-    if(r.status!==0)throw Error('Pinned python-jsonschema 4.26.0 runtime unavailable');
+    requireStructuredPython('jsonschema');
   }
   if(req.format==='svg'&&(!req.svg||!existsSync(chrome)))throw Error('SVG contract or Chromium unavailable');
   if(['csv','xml','toml','yaml'].includes(req.format)){
-    const result=spawnSync(process.env.ZXBENCH_PYTHON??'python',['-c',`import csv,tomllib,xml.etree.ElementTree${req.format==='yaml'?',yaml;assert yaml.__version__=="6.0.3"':''}`],{timeout:5000,windowsHide:true});
-    if(result.status!==0)throw Error('Python 3.11+ format runtime unavailable');
+    requireStructuredPython(req.format==='yaml'?'yaml':'formats');
   }
 }
 const schemaWorker=String.raw`
@@ -62,7 +62,7 @@ export const structuredContractV2Evaluator:Evaluator={name:'structured_contract'
   if(output.length>131072)syntaxError='Response exceeds published 128 KiB character limit';
   try{
     if(!syntaxError&&['csv','xml','toml','yaml'].includes(req.format)){
-      const r=spawnSync(process.env.ZXBENCH_PYTHON??'python',[fileURLToPath(new URL('./structuredFormats.py',import.meta.url))],
+      const r=spawnSync(requireStructuredPython(req.format==='yaml'?'yaml':'formats').executable,[fileURLToPath(new URL('./structuredFormats.py',import.meta.url))],
         {input:JSON.stringify({format:req.format,text:output}),encoding:'utf8',timeout:3000,maxBuffer:1024*1024,windowsHide:true});
       if(r.error||r.status!==0)return unavailable(r.error??r.stderr);
       const parsed=JSON.parse(r.stdout);if(parsed.ok)normalized=JSON.stringify(parsed.value);else syntaxError=parsed.error;
@@ -84,11 +84,30 @@ export const structuredContractV2Evaluator:Evaluator={name:'structured_contract'
     let compiled=false,passed=false,detail='Invalid raw JSON';
     if(metrics.syntaxValid){
       const python=scenario.graderVersion==='structured_contract_v3';
-      const run=spawnSync(python?(process.env.ZXBENCH_PYTHON??'python'):process.execPath,python?[fileURLToPath(new URL('./generatedSchema.py',import.meta.url))]:['--max-old-space-size=128','-e',schemaWorker,fileURLToPath(new URL('../../package.json',import.meta.url))],
+      // A verified build can live outside the source package. Resolve the actual
+      // validator rather than inventing a sibling package.json in that build.
+      let anchor='';
+      try{if(!python)anchor=typeof import.meta.resolve==='function'
+        ?fileURLToPath(import.meta.resolve('ajv/package.json'))
+        :createRequire(import.meta.url).resolve('ajv/package.json');}
+      catch(error){return unavailable(error);}
+      const run=spawnSync(python?requireStructuredPython('jsonschema').executable:process.execPath,python?[fileURLToPath(new URL('./generatedSchema.py',import.meta.url))]:['--max-old-space-size=128','-e',schemaWorker,anchor],
         {input:JSON.stringify({schema:JSON.parse(output),cases:req.generatedSchema.cases,dialect:req.dialect}),encoding:'utf8',timeout:3000,maxBuffer:512*1024,windowsHide:true});
       if(run.error && !['ETIMEDOUT','ENOBUFS'].includes((run.error as NodeJS.ErrnoException).code??''))return unavailable(run.error);
-      if(run.status===0){const r=JSON.parse(run.stdout);compiled=r.compiled;passed=compiled&&r.results.every((x:{valid:boolean;expected:boolean})=>x.valid===x.expected);detail=compiled?`${r.results.filter((x:{valid:boolean;expected:boolean})=>x.valid===x.expected).length}/${r.results.length} behavioral cases accepted/rejected correctly`:r.error;}
-      else detail='Generated schema exceeded bounded compilation/validation runtime';
+      if(run.status===0){
+        let r;
+        try{
+          r=JSON.parse(run.stdout);
+          if(typeof r.compiled!=='boolean'||r.compiled&&(!Array.isArray(r.results)
+            ||r.results.length!==req.generatedSchema.cases.length
+            ||r.results.some((x:{valid:boolean;expected:boolean},i:number)=>typeof x.valid!=='boolean'
+              ||x.expected!==req.generatedSchema!.cases[i].valid)))throw Error('Invalid generated-schema worker response');
+        }catch(error){return unavailable(error);}
+        compiled=r.compiled;passed=compiled&&r.results.every((x:{valid:boolean;expected:boolean})=>x.valid===x.expected);
+        detail=compiled?`${r.results.filter((x:{valid:boolean;expected:boolean})=>x.valid===x.expected).length}/${r.results.length} behavioral cases accepted/rejected correctly`:String(r.error??'Invalid candidate schema');
+      }
+      else if(run.error&&['ETIMEDOUT','ENOBUFS'].includes((run.error as NodeJS.ErrnoException).code??''))detail='Generated schema exceeded bounded compilation/validation runtime';
+      else return unavailable(`Generated-schema worker unavailable: exit=${run.status}; signal=${run.signal}; ${String(run.stderr).slice(0,2000)}`);
       if(python)metrics.validator='python-jsonschema@4.26.0 (generated schema); ajv@8.20.0 (outer contract)';
     }
     extra('generated_schema','Generated schema compiles under the declared dialect',compiled,detail);

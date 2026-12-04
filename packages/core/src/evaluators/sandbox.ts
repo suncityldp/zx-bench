@@ -18,10 +18,10 @@ interface SandboxRequirements {
 }
 
 /** 从模型输出提取 SQL（优先代码块，否则整段） */
-function extractSql(output: string): string {
+export function extractSql(output: string): string {
   const fence = output.match(/```(?:sql|postgresql|plpgsql)?\s*\n([\s\S]*?)```/i);
   if (fence) return fence[1].trim();
-  return output.trim();
+  return output.trim().replace(/^(?:ANSWER|答案)\s*[:：]\s*\r?\n/i,'').trim();
 }
 
 /** 去除 SQL 注释（行注释与块注释），供静态约束检查用 */

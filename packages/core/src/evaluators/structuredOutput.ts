@@ -40,8 +40,18 @@ import {
   type SupportedFormat,
 } from '../parsers/index.js';
 import { evaluateStructuredTextContract } from './structuredTextContracts.js';
+import { evaluateGeneratedXsd, type GeneratedXsdContract } from './generatedXsd.js';
+import { evaluateGeneratedClass, type GeneratedClassContract } from './generatedClass.js';
+import { evaluateGeneratedHtml, type GeneratedHtmlContract } from './generatedHtml.js';
+import { evaluateGeneratedXml, type GeneratedXmlContract } from './generatedXml.js';
+import {evaluateReviewedMysqlSchema} from './reviewedMysqlSchema.js';
+import {evaluateReviewedPostgresRestock} from './reviewedPostgresRestock.js';
 
 type Requirements = {
+  generatedXml?: GeneratedXmlContract;
+  generatedHtml?: GeneratedHtmlContract;
+  generatedClass?: GeneratedClassContract;
+  generatedXsd?: GeneratedXsdContract;
   format?: SupportedFormat;
   requiredFields?: string[];
   crossFieldRules?: string[];
@@ -89,11 +99,17 @@ export const structuredOutputEvaluator: Evaluator = {
     _metadata: OutputMetadata,
     _modelResponse: ModelResponse,
   ): Promise<Partial<ScenarioResult>> {
+    if(scenario.requirements && Object.prototype.hasOwnProperty.call(scenario.requirements,'reviewedPostgresRestock')) return evaluateReviewedPostgresRestock(scenario,modelOutput,_metadata);
+    if(scenario.requirements && Object.prototype.hasOwnProperty.call(scenario.requirements,'reviewedMysqlSchema')) return evaluateReviewedMysqlSchema(scenario,modelOutput,_metadata);
     const axisScores: Record<string, number> = {};
     const axisEvidence: Record<string, AxisEvidence> = {};
     const criterionResults: CriterionResult[] = [];
     const evidence: string[] = [];
     const requirements = readRequirements(scenario);
+    if (requirements.generatedXml) return evaluateGeneratedXml(modelOutput, requirements.generatedXml);
+    if (requirements.generatedHtml) return evaluateGeneratedHtml(modelOutput, requirements.generatedHtml);
+    if (requirements.generatedXsd) return evaluateGeneratedXsd(modelOutput, requirements.generatedXsd);
+    if (requirements.generatedClass) return evaluateGeneratedClass(modelOutput, requirements.generatedClass);
     const format = detectFormat(scenario, requirements);
     const declaredSchema = readSchema(scenario, requirements);
     const weights = readAxisWeights(requirements) ?? DEFAULT_AXIS_WEIGHTS;

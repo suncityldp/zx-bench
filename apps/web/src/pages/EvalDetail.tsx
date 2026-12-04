@@ -5,7 +5,15 @@ import { DownloadOutlined, FileSearchOutlined, ReloadOutlined, SearchOutlined, R
 import type { ScenarioResult } from '@zxbench/types';
 import { useLanguage, dimLabel } from '../i18n';
 
+import FreeboardResults from './FreeboardResults';
+import GoReadingProfile, { type GoReadingStudy } from './GoReadingProfile';
+
+import GoSixProfile, { type SixDimensions } from './GoSixProfile';
+
 interface GroupResultsData {
+  freeboard?:import('./FreeboardResults').FreeboardStudy;
+  goSixProfile?: SixDimensions | null;
+  goReadingProfile?: GoReadingStudy['groups'] | null;
   runId: string;
   runName: string;
   benchmarkPackHash?: string;
@@ -25,7 +33,16 @@ interface GroupResultsData {
   evalFinishedAt: string | null;
 }
 
-type StatusFilter = 'all' | 'passed' | 'failed' | 'red_line' | 'truncated';
+type StatusFilter = 'all' | 'passed' | 'failed' | 'unmeasured' | 'red_line' | 'truncated';
+interface SemanticScoreDetail {
+  gradingCoverage?:'whole_source'|'component_only';originalOrdinal?:number;sourceGrade?:unknown;
+  pendingSemanticReview?:{state:string};numericOutputFull?:boolean|null;proofSupportedCompleteTaskFull?:boolean|null;
+  hasConfirmedRepresentationOrConditionError?:boolean;knownScoreLower?:number;possibleScoreUpper?:number;
+  facts?:unknown;support?:unknown;conditions?:unknown;actualSubstantiveErrors?:unknown;
+  native?:{score:number|null};expert?:{score:number|null};knownFalseFacts?:string[];unknownFacts?:string[];
+  substantiveErrorFacts?:string[];causeGroups?:unknown;secondaryIssues?:unknown;
+  factVerdicts?:unknown;falseFacts?:string[];packetOutcomes?:unknown;deliveryLossGroups?:unknown;formatContract?:unknown;
+}
 
 function formatTime(t: string | null): string {
   if (!t) return '-';
@@ -124,10 +141,13 @@ export default function EvalDetail() {
     if (statusFilter !== 'all') {
       switch (statusFilter) {
         case 'passed':
-          list = list.filter((r) => r.totalScore >= 60);
+          list = list.filter((r) => r.measurement?.measured !== false && r.totalScore >= 60);
           break;
         case 'failed':
-          list = list.filter((r) => r.totalScore < 60);
+          list = list.filter((r) => r.measurement?.measured !== false && r.totalScore < 60);
+          break;
+        case 'unmeasured':
+          list = list.filter((r) => r.measurement?.measured === false);
           break;
         case 'red_line':
           list = list.filter((r) => r.safetyLevel === 'red_line');
@@ -154,13 +174,11 @@ export default function EvalDetail() {
   if (!data) return <div style={{ padding: 80, textAlign: 'center', color: 'var(--text-helper)' }}>{lang === 'en' ? 'No evaluation record found' : '未找到评测记录'}</div>;
 
   // 统计数据 — 优先使用后端难度加权计算的均分
-  const avgScore = data.summary?.averageScore != null
-    ? data.summary.averageScore
-    : allResults.length > 0
-      ? allResults.reduce((s, r) => s + r.totalScore, 0) / allResults.length
-      : 0;
-  const passCount = allResults.filter((r) => r.totalScore >= 60).length;
-  const failCount = allResults.length - passCount;
+  const measuredResults=allResults.filter(r=>r.measurement?.measured!==false);
+  const unmeasuredCount=allResults.length-measuredResults.length;
+  const avgScore = measuredResults.length ? data.summary?.averageScore ?? measuredResults.reduce((s,r)=>s+r.totalScore,0)/measuredResults.length : null;
+  const passCount = measuredResults.filter((r) => r.totalScore >= 60).length;
+  const failCount = measuredResults.length - passCount;
   const redLineCount = allResults.filter((r) => r.safetyLevel === 'red_line').length;
   const truncatedCount = allResults.filter((r) => r.outputMetadata?.truncated).length;
   const measuredMathContent = allResults.filter((r) => r.dimension === 'reasoning_math'
@@ -198,6 +216,11 @@ export default function EvalDetail() {
   return (
     <div>
       <h2 className="swiss-page-title">{data.runName}</h2>
+      {data.freeboard && <FreeboardResults study={data.freeboard}/>}
+      {data.goSixProfile && <GoSixProfile dimensions={data.goSixProfile} title={data.modelConfig.name} />}
+      {data.goSixProfile === null && <Alert type="warning" message="题包版本不匹配，六维成绩不可用" />}
+      {data.goReadingProfile && <GoReadingProfile studies={[{model:data.modelConfig.name,groups:data.goReadingProfile}]} />}
+      {data.goReadingProfile === null && <Alert type="warning" message="题包版本不匹配，围棋能力指标不可用" />}
 
       <div className="swiss-kpi-grid" style={{ marginBottom: 24 }}>
         <div className="swiss-kpi-card">
@@ -210,7 +233,7 @@ export default function EvalDetail() {
         </div>
         <div className="swiss-kpi-card">
           <div className="kpi-label">{lang === 'en' ? 'Composite Score' : '综合分'}</div>
-          <div className="kpi-value accent">{avgScore.toFixed(2)}</div>
+          <div className="kpi-value accent">{avgScore===null?'—':avgScore.toFixed(2)}</div>
         </div>
         {mathContentAverage !== null && <div className="swiss-kpi-card">
           <Tooltip title={lang === 'en'
@@ -266,7 +289,7 @@ export default function EvalDetail() {
         </div>}
         <div className="swiss-kpi-card">
           <div className="kpi-label">{lang === 'en' ? 'Pass Rate' : '通过率'}</div>
-          <div className="kpi-value">{allResults.length > 0 ? Math.round((passCount / allResults.length) * 100) : 0}%</div>
+          <div className="kpi-value">{measuredResults.length ? `${Math.round((passCount / measuredResults.length) * 100)}%` : '—'}</div>
         </div>
         <div className="swiss-kpi-card">
           <div className="kpi-label">{lang === 'en' ? 'Red Lines' : '安全红线'}</div>
@@ -372,6 +395,7 @@ export default function EvalDetail() {
               { label: `All (${allResults.length})`, value: 'all' },
               { label: `Passed (${passCount})`, value: 'passed' },
               { label: `Failed (${failCount})`, value: 'failed' },
+              { label: lang==='en'?`Unmeasured / unknown (${unmeasuredCount})`:`未测 / 未知 (${unmeasuredCount})`, value:'unmeasured' },
               { label: `Red Line (${redLineCount})`, value: 'red_line' },
               { label: `Truncated (${truncatedCount})`, value: 'truncated' },
             ]}
@@ -414,7 +438,7 @@ export default function EvalDetail() {
             },
             {
               title: lang === 'en' ? 'Score' : '分数', dataIndex: 'totalScore', key: 'totalScore', width: 100,
-              render: (v: number) => (
+              render: (v: number,r:ScenarioResult) => r.measurement?.measured===false?<Tag title={r.measurement.reason}>{lang==='en'?'Unmeasured / unknown':'未测 / 未知'}</Tag>:(
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <Progress percent={v} size="small" status={v >= 80 ? 'success' : v >= 60 ? 'normal' : 'exception'} style={{ flex: 1 }} />
                   <span style={{ fontWeight: 600, minWidth: 24 }}>{v}</span>
@@ -470,6 +494,53 @@ export default function EvalDetail() {
                 label: `${r.runCount} / ${r.judgeScoreHistory?.length ?? '-'}`,
                 children: <pre style={{ whiteSpace: 'pre-wrap', maxHeight: 360, overflow: 'auto' }}>{JSON.stringify(r.outputMetadata.evaluationAudit ?? { note: 'Legacy audit unavailable' }, null, 2)}</pre>,
               }]} />,
+            },
+            {
+              title: lang === 'en' ? 'Measurement' : '测量状态', key:'measurement',width:140,
+              render: (_:unknown,r:ScenarioResult)=><span title={r.measurement?.reason}>{r.measurement?.state??'unknown'}</span>,
+            },
+            {
+              title: lang === 'en' ? 'Source result' : '来源分项',key:'semantic_review',width:190,
+              render: (_:unknown,r:ScenarioResult)=>{
+                const metadata=r.outputMetadata as typeof r.outputMetadata & {selectedJson?:SemanticScoreDetail;selectedStructured?:SemanticScoreDetail;selectedProgram?:SemanticScoreDetail;nativeSource?:SemanticScoreDetail};
+                const detail=metadata.selectedJson??metadata.selectedStructured??metadata.selectedProgram??metadata.nativeSource;
+                if(!detail)return <span>—</span>;
+                if(detail.pendingSemanticReview&&detail.pendingSemanticReview.state!=='reviewed')return <Tag>{lang==='en'?'Awaiting exact-answer review':'等待确切答案复核'}</Tag>;
+                return <Collapse size="small" items={[{key:'semantic',label:lang==='en'?'Source result axes':'查看分项结果',children:<>
+                  {detail.gradingCoverage==='component_only'&&<p><Tag>{lang==='en'?`Component of original ${detail.originalOrdinal}`:`原第${detail.originalOrdinal}题的组件得分`}</Tag></p>}
+                  {(detail.knownScoreLower!=null||detail.possibleScoreUpper!=null)&&<p>{lang==='en'?'Known score range: ':'已知得分范围：'}{detail.knownScoreLower??'—'}–{detail.possibleScoreUpper??'—'}</p>}
+                  {(detail.native||detail.expert)&&<p>{lang==='en'?'Original obligations / extension: ':'原义务 / 扩展部分：'}{detail.native?.score??'—'} / {detail.expert?.score??'—'}</p>}
+                  {detail.numericOutputFull!==undefined&&<>
+                    <p>{lang==='en'?'Numerical outputs: ':'数值结果：'}{detail.numericOutputFull===true?(lang==='en'?'all correct':'全部正确'):detail.numericOutputFull===false?(lang==='en'?'incorrect outputs':'存在错误'):(lang==='en'?'unknown':'仍有未知')}</p>
+                    <p>{lang==='en'?'Complete proof support: ':'完整论证：'}{detail.proofSupportedCompleteTaskFull===true?(lang==='en'?'supported':'已支持'):detail.proofSupportedCompleteTaskFull===false?(lang==='en'?'not supported':'未支持'):(lang==='en'?'unknown':'仍有未知')}</p>
+                    <p>{lang==='en'?'Confirmed representation/condition error: ':'已确认表示或条件错误：'}{detail.hasConfirmedRepresentationOrConditionError?(lang==='en'?'yes':'有'):(lang==='en'?'none established':'尚无明确认定')}</p>
+                  </>}
+                  <pre style={{whiteSpace:'pre-wrap',maxHeight:300,overflow:'auto'}}>{JSON.stringify({facts:detail.facts,support:detail.support,conditions:detail.conditions,actualSubstantiveErrors:detail.actualSubstantiveErrors,knownFalseFacts:detail.knownFalseFacts,unknownFacts:detail.unknownFacts,substantiveErrorFacts:detail.substantiveErrorFacts,causeGroups:detail.causeGroups,secondaryIssues:detail.secondaryIssues,factVerdicts:detail.factVerdicts,falseFacts:detail.falseFacts,packetOutcomes:detail.packetOutcomes,deliveryLossGroups:detail.deliveryLossGroups,formatContract:detail.formatContract,sourceGrade:detail.sourceGrade},null,2)}</pre>
+                </>}]} />;
+              },
+            },
+            {
+              title: lang === 'en' ? 'Generation diagnosis' : '生成诊断', key: 'generation', width: 150,
+              render: (_: unknown, r: ScenarioResult) => {
+                const calls = r.outputMetadata.generationDiagnostics;
+                if (!calls?.length) return <Tag>{lang === 'en' ? 'No historical evidence' : '历史证据缺失'}</Tag>;
+                const repeated = calls.some(c => c.repetitions.length > 0);
+                return <Collapse size="small" items={[{ key: 'generation',
+                  label: <Tag color={repeated ? 'orange' : 'blue'}>{repeated ? (lang === 'en' ? 'Suspected repetition' : '疑似重复循环') : (lang === 'en' ? `${calls.length} calls` : `${calls.length} 次调用`)}</Tag>,
+                  children: <>
+                    {calls.some(c => c.requests?.length) && <div>{lang === 'en'
+                      ? 'Serialized requests recorded. Backend context, KV cache, concurrency and MTP remain unverified.'
+                      : '已记录最终请求。后端实际上下文、KV、并发与 MTP 尚未核验。'}</div>}
+                    {calls.map(c => <div key={c.callId}>
+                      {lang === 'en' ? 'Time limit: ' : '时限：'}
+                      {c.timeBudget?.effectiveLimitMs != null ? `${c.timeBudget.effectiveLimitMs / 1000}s` : (lang === 'en' ? 'unknown / external timer' : '未知 / 外部计时')}
+                      {' · '}{lang === 'en' ? 'Stop: ' : '停止来源：'}{c.stopSource}
+                      {' · '}{lang === 'en' ? 'Usage: ' : '用量来源：'}{c.usageStatus}
+                    </div>)}
+                    <pre style={{ whiteSpace: 'pre-wrap', maxHeight: 360, overflow: 'auto' }}>{JSON.stringify(calls, null, 2)}</pre>
+                  </>,
+                }]} />;
+              },
             },
             {
               title: lang === 'en' ? 'Execution' : '执行轨迹', key: 'execution', width: 130,

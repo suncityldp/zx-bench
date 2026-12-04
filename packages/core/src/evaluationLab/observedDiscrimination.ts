@@ -1,3 +1,9 @@
+// Versioned audit extension; the original descriptive screen and its defaults remain unchanged.
+export { familyPairedDiscrimination, renderFamilyPairedReport } from './familyPairedDiscrimination.js';
+export { migrateDiscriminationData, validateDiscriminationData, auditRunEligibility } from './discriminationContract.js';
+export type { PairedAuditPlan } from './familyPairedDiscrimination.js';
+export type { AuditDataset, AuditQuestion, AuditRun, AuditState } from './discriminationContract.js';
+
 export interface ObservedDimensionModel {
   modelId:string;
   modelFamily:string;

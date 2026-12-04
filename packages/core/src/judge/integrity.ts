@@ -1,10 +1,16 @@
-import type { JudgeInput, JudgeResult } from '@zxbench/types';
+import type { JudgeInput, JudgeResult, ModelConfig, EvalConstraints } from '@zxbench/types';
 import { snapshotHash } from '../contracts/pack.js';
+import { resolveJudgeOutputProtocol, type JudgeOutputProtocol } from './prompts.js';
 
 export const JUDGE_AUDIT_VERSION = 'judge_lineage_v1';
-export function judgeProvenance(input: JudgeInput, system: string, user: string, response: string, judgeModel: string): NonNullable<JudgeResult['provenance']>[number] {
-  return { policyVersion: JUDGE_AUDIT_VERSION, candidateHash: snapshotHash({ raw: input.rawModelOutput ?? null, structured: input.candidateAnswer }),
-    inputHash: snapshotHash(input), promptHash: snapshotHash({ system, user }), responseHash: snapshotHash(response), judgeModel };
+export function judgeConfigurationHash(model: ModelConfig, params: unknown, constraints: EvalConstraints | undefined, outputProtocol?: JudgeOutputProtocol): string {
+  return snapshotHash({ protocol: resolveJudgeOutputProtocol(outputProtocol), model: { id: model.id, name: model.name, provider: model.provider, baseUrl: model.baseUrl }, params, constraints });
+}
+export function judgeProvenance(input: JudgeInput, system: string, user: string, response: string, judgeModel: string, outputProtocol?: JudgeOutputProtocol, configurationHash?: string): NonNullable<JudgeResult['provenance']>[number] {
+  const protocol = resolveJudgeOutputProtocol(outputProtocol);
+  return { policyVersion: protocol === 'legacy_compact_v1' ? JUDGE_AUDIT_VERSION : `${JUDGE_AUDIT_VERSION}:${protocol}`, candidateHash: snapshotHash({ raw: input.rawModelOutput ?? null, structured: input.candidateAnswer }),
+    inputHash: snapshotHash(input), promptHash: snapshotHash({ system, user }), responseHash: snapshotHash(response), judgeModel,
+    ...(protocol === 'judge_json_unbounded_v1' && configurationHash ? { configurationHash } : {}) };
 }
 
 /** Verifies citation existence, NOT whether the cited claim is semantically wrong. */

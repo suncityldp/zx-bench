@@ -1,6 +1,28 @@
 import type { CriterionResult, OutputMetadata, Scenario } from './index.js';
 
 export type CalibrationSplit = 'development' | 'calibration' | 'blind_holdout';
+export interface CalibrationPartitionEntry {
+  scenarioId: string;
+  scenarioContentHashes: string[];
+  familyId: string;
+  familyKeys: string[];
+  split: CalibrationSplit;
+  exposure: 'public' | 'repository_visible' | 'development' | 'attested_unexposed' | 'unknown';
+  reasons: string[];
+}
+export interface CalibrationPartition {
+  schemaVersion: 1;
+  policy: 'family-v1';
+  seed: string;
+  inputHash: string;
+  entries: CalibrationPartitionEntry[];
+  hash: string;
+}
+export interface CalibrationFamilyHistory {
+  familyKeys: string[];
+  splits: CalibrationSplit[];
+  evidenceRef: string;
+}
 export type ReviewState = 'unreviewed' | 'in_review' | 'agreed' | 'disputed' | 'adjudicated' | 'excluded' | 'needs_context';
 export interface ReviewCriterion { id: string; description: string; critical: boolean }
 export interface CalibrationCandidate {
@@ -17,7 +39,9 @@ export interface CalibrationCandidate {
   reasoningContent?: string;
   outputMetadata?: OutputMetadata;
   snapshotOrigin: 'run_manifest' | 'current_definition';
-  observedScore: number;
+  /** Null means no numeric score was observed (for example a tier-only Judge).
+   * It is not a zero score and does not relax review/export requirements. */
+  observedScore: number | null;
   failureTypes: string[];
   environmentError: boolean;
   criteria: ReviewCriterion[];
@@ -29,6 +53,11 @@ export interface CalibrationCandidate {
   split: CalibrationSplit;
   splitSeed: string;
   leakageGroup: string;
+  familyId?: string;
+  familyKeys?: string[];
+  splitPolicyVersion?: 'family-v1';
+  partitionHash?: string;
+  exposure?: CalibrationPartitionEntry['exposure'];
   collectedAt: string;
 }
 export interface CalibrationReview {

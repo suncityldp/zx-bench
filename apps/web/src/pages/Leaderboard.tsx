@@ -1,4 +1,3 @@
-import type { CandidateMetrics } from '../../../../packages/utils/src/candidateMetrics';
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Table, Tag, Spin, Card, Empty, Tooltip, Segmented, Alert } from 'antd';
@@ -6,6 +5,7 @@ import { TrophyOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import ScoreFormulaTooltip from '../components/ScoreFormulaTooltip';
 import { useLanguage, dimLabel } from '../i18n';
+import { generationConfigDisplay } from '../utils/generationConfigDisplay';
 
 /** 维度 key 的规范展示顺序（展示标签统一走 i18n 的 dimLabel） */
 const DIMENSION_LABELS: Record<string, string> = {
@@ -18,6 +18,8 @@ const DIMENSION_LABELS: Record<string, string> = {
   instruction_following: '指令遵循',
   tool_cli_workflow: '工具/CLI/工作流',
   agent_loop: '多轮工具闭环',
+  agent_execution: '智能体任务执行',
+  office: '办公文件交付',
   hallucination_resistance: '幻觉抵抗',
   structured_output: '结构化输出',
 };
@@ -25,12 +27,14 @@ const DIMENSION_LABELS: Record<string, string> = {
 interface DimensionScore {
   avg: number;
   count: number;
-  passRate: number;
+  passRate: number | null;
   redLine: number;
 }
 
-interface LeaderboardEntry extends CandidateMetrics {
-  costScope: string;
+interface LeaderboardEntry {
+  comparison?:{cohort:string|null;rank:number|null;status:string;missing:string[];warnings?:string[]};
+  measurement?:{byState:Record<string,number>;measured:number;expected:number};
+  componentScores?:Record<string,DimensionScore>;
   modelId: string;
   modelName: string;
   provider: string;
@@ -64,7 +68,7 @@ function rankStyle(rank: number): { color: string; fontSize: number; fontWeight:
   return { color: 'var(--text-secondary)', fontSize: 16, fontWeight: 400 };
 }
 
-export default function Leaderboard() {
+export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean}) {
   const navigate = useNavigate();
   const location = useLocation();
   const { lang } = useLanguage();
@@ -72,12 +76,12 @@ export default function Leaderboard() {
   const [excludedRunCount, setExcludedRunCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [rankBy, setRankBy] = useState<string>('overall');
-  const [scope, setScope] = useState<'latest' | 'best'>('latest');
+  const [scope, setScope] = useState<'latest' | 'best' | 'office-composite-v1'>(officeEnabled?'office-composite-v1':'latest');
 
   const fetchData = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const res = await fetch(`/api/leaderboard?scope=${scope}`);
+      const res = await fetch(scope === 'office-composite-v1' ? '/api/leaderboard?scoring=office-composite-v1' : `/api/leaderboard?scope=${scope}`);
       const json = await res.json();
       if (json.success) {
         setData(json.data);
@@ -99,10 +103,10 @@ export default function Leaderboard() {
   }, [location.key, scope, fetchData]);
 
   if (loading) return <div style={{ padding: 80, textAlign: 'center' }}><Spin size="large" /></div>;
-  const referenceWarning = excludedRunCount > 0 ? <Alert showIcon type="warning" style={{ marginBottom: 16 }}
+  const referenceWarning = excludedRunCount > 0 && scope !== 'office-composite-v1' ? <Alert showIcon type="warning" style={{ marginBottom: 16 }}
     message={lang === 'en' ? `${excludedRunCount} runs excluded after reference-answer review` : `${excludedRunCount} 轮评测因旧版答案或争议题暂不纳入榜单`}
     description={lang === 'en' ? 'Original results remain in history. Rerun with the revised math dataset before comparing scores.' : '原始结果保留在评测历史中。请更新推理题库后重新评测，再参与分数比较。'} /> : null;
-  if (!data || data.length === 0) return <div>{referenceWarning}<Empty description={lang === 'en' ? 'No eligible completed evaluations yet' : '暂无可纳入榜单的已完成评测'} style={{ padding: 80 }} /></div>;
+
 
   // ===== 按维度排名：过滤出该维度有成绩的模型，并按维度均分排序 =====
   const isDimMode = rankBy !== 'overall';
@@ -115,28 +119,34 @@ export default function Leaderboard() {
   /** 当前排名模式下的主分数（维度模式=维度均分，总览模式=加权综合分） */
   const mainScore = (e: LeaderboardEntry): number =>
     isDimMode ? (e.dimensionScores[rankBy]?.avg ?? 0) : e.averageScore;
-  const mainPassRate = (e: LeaderboardEntry): number =>
-    isDimMode ? (e.dimensionScores[rankBy]?.passRate ?? 0) : e.passRate;
+  const mainPassRate = (e: LeaderboardEntry): number | null =>
+    isDimMode ? (e.dimensionScores[rankBy]?.passRate ?? null) : e.passRate;
 
   // 排名切换选项：总览 + 实际有数据的维度
   const dimsPresent = Array.from(new Set(data.flatMap((e) => Object.keys(e.dimensionScores || {}).filter((d) => (e.dimensionScores[d]?.count ?? 0) > 0))));
+  const agentDetails = (entry: LeaderboardEntry) => entry.componentScores &&
+    Object.entries(entry.componentScores).map(([key, value]) => dimLabel(key, lang) + ' ' + value.avg.toFixed(2)).join(' · ');
   const rankOptions = [
     { value: 'overall', label: lang === 'en' ? 'Overview' : '总览' },
-    ...Object.keys(DIMENSION_LABELS).filter((d) => dimsPresent.includes(d)).map((d) => ({ value: d, label: dimLabel(d, lang) })),
+    ...Object.keys(DIMENSION_LABELS).filter((d) => dimsPresent.includes(d)).map((d) => ({ value: d, label: d === 'office' ? (lang === 'en' ? 'Office deliverables' : '办公文件交付') : d === 'agent_execution' ? (lang === 'en' ? 'Agent execution' : '智能体任务执行') : dimLabel(d, lang) })),
   ];
 
   const columns: ColumnsType<LeaderboardEntry> = [
-    { title: '候选吞吐 / 计时覆盖', key: 'candidateThroughput', width: 160, render: (_, r) => <Tooltip title={r.costScope === 'stitched-selected-results' ? 'best 为跨运行挑选的结果拼接成本，不是真实单次运行成本。耗时含网络/prefill/工具。' : '最新运行的题级统计；耗时含网络/prefill/工具，非纯推理。'}>{r.candidateTokensPerSecond?.toFixed(1) ?? '-'} t/s · {((r.timingCoverage ?? 0) * 100).toFixed(0)}%</Tooltip> },
+    {title:lang==='en'?'Measurement':'测量状态',key:'measurement',width:170,render:(_:unknown,r:LeaderboardEntry)=>r.measurement
+      ? <span title={JSON.stringify(r.measurement.byState)}>有效 {r.measurement.measured}/{r.measurement.expected} · 无效提交 {r.measurement.byState.invalid_submission??0}</span>
+      : <span>unknown</span>},
+
     {
       title: lang === 'en' ? 'Rank' : '排名',
       key: 'rank',
       width: 80,
       fixed: 'left',
-      render: (_: unknown, _record: LeaderboardEntry, index: number) => (
-        <div style={rankStyle(index + 1)}>
-          {index + 1 <= 3 ? <TrophyOutlined /> : null} {index + 1}
-        </div>
-      ),
+      render: (_: unknown, record: LeaderboardEntry) => {
+        const peers=ranked.filter(e=>e.comparison?.cohort&&e.comparison.cohort===record.comparison?.cohort);
+        const rank=record.comparison?.rank==null?null:peers.indexOf(record)+1;
+        return rank?<Tooltip title={`同条件组 ${record.comparison?.cohort?.slice(0,8)}；${peers.length}个模型`}><span style={rankStyle(rank)}>{rank}</span></Tooltip>
+          :<Tooltip title={`条件不可直接比较：${[...(record.comparison?.missing??[]),...(record.comparison?.warnings??[])].join('、')||'跨运行择优或缺测'}`}><Tag>参考</Tag></Tooltip>;
+      },
     },
     {
       title: lang === 'en' ? 'Model Name' : '模型名称',
@@ -163,7 +173,7 @@ export default function Leaderboard() {
     },
     {
       title: (
-        <Tooltip title={lang === 'en' ? 'Eval config: maxTokens sets the per-question generation budget (too-small budgets penalize reasoning models via truncated chains); truncation rate is the share of outputs truncated. Compare models under comparable configs.' : '评测配置：maxTokens 决定单题生成预算（推理模型过小会因思考链截断被压低分数）；截断率为输出被截断的结果占比。不同模型应使用可比配置再比较排名'}>
+        <Tooltip title={generationConfigDisplay(undefined,undefined,lang).disclosure}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             {lang === 'en' ? 'Eval Config' : '评测配置'}
             <InfoCircleOutlined style={{ fontSize: 12, color: 'var(--text-helper)' }} />
@@ -171,18 +181,16 @@ export default function Leaderboard() {
         </Tooltip>
       ),
       key: 'config',
-      width: 150,
+      width: 190,
       render: (_: unknown, record: LeaderboardEntry) => {
-        const mt = record.maxTokens ?? 8192;
-        const trunc = record.truncationRate ?? 0;
+        const display = generationConfigDisplay(record.maxTokens,record.truncationRate,lang);
         return (
-          <div>
+          <div title={display.disclosure}>
             <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
-              maxTokens: {mt >= 32768 ? `${mt / 1024}K` : mt}
-              {record.reasoningModel && mt < 16384 && <span style={{ color: '#f5222d', marginLeft: 4 }}>⚠{lang === 'en' ? 'insufficient' : '不足'}</span>}
+              {display.label}: {display.configuredValue}
             </div>
-            <div style={{ fontSize: 12, color: trunc > 30 ? '#f5222d' : 'var(--text-helper)' }}>
-              {lang === 'en' ? 'Truncation: ' : '截断率: '}{trunc}%
+            <div style={{ fontSize: 12, color: display.truncationRate != null && display.truncationRate > 30 ? '#f5222d' : 'var(--text-helper)' }}>
+              {lang === 'en' ? 'Truncation: ' : '截断率: '}{display.truncationValue}
             </div>
           </div>
         );
@@ -214,9 +222,10 @@ export default function Leaderboard() {
       title: lang === 'en' ? 'Pass Rate' : '通过率',
       key: 'passRate',
       width: 110,
-      sorter: (a, b) => mainPassRate(a) - mainPassRate(b),
+      sorter: (a, b) => (mainPassRate(a) ?? -1) - (mainPassRate(b) ?? -1),
       render: (_: unknown, record: LeaderboardEntry) => {
         const pr = mainPassRate(record);
+        if (pr === null) return '—';
         return (
           <div>
             <span style={{ fontWeight: 600, color: pr >= 70 ? '#52c41a' : '#faad14' }}>{pr}%</span>
@@ -251,7 +260,8 @@ export default function Leaderboard() {
   ];
 
   // 前三名奖牌卡片
-  const top3 = ranked.slice(0, 3);
+  const rankedCohorts=new Set(ranked.map(e=>e.comparison?.cohort).filter(Boolean));
+  const top3 = rankedCohorts.size===1?ranked.filter(e=>e.comparison?.rank!=null).slice(0, 3):[];
   const medalColors = ['#faad14', '#bfbfbf', '#d48806'];
   const medalLabels = lang === 'en' ? ['Champion', 'Runner-up', 'Third Place'] : ['冠军', '亚军', '季军'];
 
@@ -260,7 +270,7 @@ export default function Leaderboard() {
       {referenceWarning}
       <h2 className="swiss-page-title" style={{ marginBottom: 16, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
         {lang === 'en' ? 'Model Leaderboard' : '模型排行榜'}
-        <ScoreFormulaTooltip placement="bottom" icon={true} />
+        {scope === 'office-composite-v1' ? <Tooltip title={lang === 'en' ? '92% original capabilities + 8% Office. Agent workflow and tool loop combine 8:3.' : '原能力占 92%，办公占 8%。工作流和工具闭环按 8∶3 合成。'}><InfoCircleOutlined /></Tooltip> : <ScoreFormulaTooltip placement="bottom" icon={true} />}
       </h2>
 
       {/* 分数口径：最新 run（默认）或跨 run 最优 */}
@@ -268,11 +278,12 @@ export default function Leaderboard() {
         <span style={{ fontSize: 13, color: 'var(--text-secondary)', marginRight: 8 }}>{lang === 'en' ? 'Score basis: ' : '分数口径：'}</span>
         <Segmented
           options={[
-            { value: 'latest', label: lang === 'en' ? 'Latest run' : '最新 run' },
+            ...(officeEnabled?[{ value: 'office-composite-v1', label: lang === 'en' ? 'New composite' : '新版综合榜' }]:[]),
+            { value: 'latest', label: lang === 'en' ? 'Historical scoring' : '原版计分' },
             { value: 'best', label: lang === 'en' ? 'Best across runs' : '跨 run 最优' },
           ]}
           value={scope}
-          onChange={(v) => setScope(v as 'latest' | 'best')}
+          onChange={(v) => { setRankBy('overall'); setScope(v as typeof scope); }}
         />
       </div>
 
@@ -287,13 +298,16 @@ export default function Leaderboard() {
         <div style={{ fontSize: 12, color: 'var(--text-helper)', marginTop: 8 }}>
           {isDimMode
             ? (lang === 'en'
-              ? `Ranked by difficulty-weighted average score on the ${dimLabel(rankBy, lang)} dimension; only models with scores in this dimension are counted`
-              : `按「${dimLabel(rankBy, lang)}」维度的难度加权均分排名，仅统计在该维度有成绩的模型`)
+              ? `Ordered by complete scores on ${dimLabel(rankBy, lang)}; ranks only within identical frozen conditions`
+              : `按「${dimLabel(rankBy, lang)}」完整成绩排序；仅在相同冻结条件内排名`)
             : (scope === 'best'
               ? (lang === 'en' ? 'Ranked by best composite score across runs (dimension weights: see score formula)' : '按跨 run 最优的加权综合分排名（各维度权重见分数公式）')
-              : (lang === 'en' ? 'Ranked by composite score of the latest run (dimension weights: see score formula)' : '按最新一次 run 的加权综合分排名（各维度权重见分数公式）'))}
+              : (lang === 'en' ? 'Complete fixed-denominator scores; ranks only within identical frozen conditions. Historical runs are references.' : '展示完整评测的固定分母综合分；仅在相同冻结条件内排名，历史运行标为参考。'))}
         </div>
       </div>
+
+      {scope === 'office-composite-v1' && data.length === 0 &&
+        <Empty description={lang === 'en' ? 'No models with both verified complete benchmark and Office scores' : '暂没有同时具备完整新版评测与办公成绩的模型'} />}
 
       {/* Top 3 Cards */}
       {top3.length > 0 && (
@@ -317,10 +331,10 @@ export default function Leaderboard() {
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 700, margin: '4px 0' }}>{entry.modelName}</div>
                 <div style={{ fontSize: 40, fontWeight: 800, color: scoreColor(mainScore(entry)) }}>
-                  {mainScore(entry).toFixed(2)}
+                  <span title={rankBy === 'agent_execution' ? agentDetails(entry) : undefined}>{mainScore(entry).toFixed(2)}</span>
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
-                  {lang === 'en' ? 'Pass rate' : '通过率'} {mainPassRate(entry)}%
+                  {mainPassRate(entry) === null ? '' : (lang === 'en' ? 'Pass rate ' : '通过率 ') + mainPassRate(entry) + '%'}
                 </div>
               </div>
             </Card>

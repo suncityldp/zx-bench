@@ -4,6 +4,7 @@ import { worldCapabilityFailure } from './scoring.js';
 
 import { referenceAnswerWarnings } from './referenceAnswerReview.js';
 import { extractPrimaryCommand } from './evaluators/cliCommand.js';
+import {inspectMeasurement} from './report/measurement.js';
 /** Diagnose saved rows, not stale in-memory attempts or display metadata. */
 export interface QualityRow {
   scenarioId?: string;
@@ -99,7 +100,9 @@ export function analyzeRunQuality(results: QualityRow[], totalScenarios: number)
   // Progressive batch parts are intentionally deterministic-only; a zero is a
   // measured wrong answer, not evidence that grading failed to participate.
   const zeroDet = valid.filter(r => r.deterministicScore === 0 && r.judgeScore === null
+    && inspectMeasurement({...r,scenarioId:r.scenarioId??'unknown'}).state!=='invalid_submission'
     && !r.graderVersion?.startsWith('ultra_batch_part@')
+    && !r.graderVersion?.startsWith('go_iter17@') && !r.graderVersion?.startsWith('go_six@') && !r.graderVersion?.startsWith('go_freeboard@')
     && !r.graderVersion?.startsWith('structured_contract@'));
   const partialRepeats = valid.filter(r => {
     try { return (JSON.parse(r.evidence || '[]') as string[]).some(e => e.startsWith('CANDIDATE_REPEATS_PARTIAL:')); }

@@ -35,6 +35,14 @@
 | 更新程序后，SQLite 仍可能持有旧目录或旧评分引用 | 运行包、发布目录及库中定义按冻结 ID 和内容哈希核对；同步使用增量更新，历史记录留存。 |
 | 将新契约套到旧答卷会隐去原来的运行条件 | 保留旧题包、答卷和原分；兼容视图、补评和从头重测分别留下依据。 |
 
+## v0.3.0-rc.1 验收进展
+
+候选源码已在隔离目录完成锁文件安装和构建。公开稳定题库的 920 个执行实例与 SQLite 记录逐一匹配，服务可完成全量选题预检。本地模拟模型完成一题评测并生成报告。缺少办公或围棋资源时，相应界面显示待安装状态，接口返回明确的资源缺失状态。
+
+SQLite 演练使用公开 v0.2.13 数据结构及合成记录。升级后保留样本的模型、作答和原分，支持分数小数；以旧版程序和迁移前备份回滚后，同一份历史报告仍可打开。三列评分字段从整数迁移到小数会触发 Prisma 确认。升级流程需先在数据库副本上检查历史记录，再切换服务。
+
+两版本在同一环境跑过完整回归。稳定版的回归通过，候选版仍有容器故障归因、旧评分合同、校准和输出协议等用例需要解决。办公、围棋和原生执行资源仍须完成分发审核与安装验收。
+
 ## 发布前仍需完成
 
 本机迁移验收覆盖了历史报告、全量选题预检、受控模型的评测与报告流程，以及从旧入口回退再切回新版。公开发布仍需要一套能在干净机器运行的安装包。建议先准备 **v0.3.0-rc.1**，通过以下检查后再发 **v0.3.0**：
@@ -50,4 +58,4 @@ v0.3 草案介绍软件功能和本地验收结果。新版综合榜尚无同时
 
 The proposed v0.3 series adds traceable inference and scoring revisions, a fixed-denominator assessment view, multi-turn engineering execution with captured deliverables, Office scoring, reliability and calibration diagnostics, a separate Go workspace, and offline-verifiable aggregate exports. The new composite combines Agent Workflow and Tool Loop at an internal 8:3 ratio, assigns 8% to Office, and retains the previous scoring view for history.
 
-Fixes cover invalid grades after upstream failures, stale Responses continuation state, output-budget serialization, incomplete runs displacing complete results, and fractional-score storage. A local migration and rollback were exercised with a controlled evaluation. A portable install, clean-environment tests, and a reviewable source-to-build release are still required. For the public stable version, use the [v0.2.13 deployment guide](deploy-v0.2.13.en.md).
+Fixes cover invalid grades after upstream failures, stale Responses continuation state, output-budget serialization, incomplete runs displacing complete results, and fractional-score storage. The local candidate built against the 920-instance public baseline, completed a one-question run using a local mock provider, and retained the sample historical report across a SQLite upgrade and rollback. Publication still requires a passing regression suite and verified distribution of optional runtime assets. For the public stable version, use the [v0.2.13 deployment guide](deploy-v0.2.13.en.md).

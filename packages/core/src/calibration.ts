@@ -1,11 +1,10 @@
 import type { CalibrationCandidate, CalibrationEvent, CalibrationReview, CandidateReviewSummary, Scenario } from '@zxbench/types';
 import { snapshotHash } from './contracts/pack.js';
+import { buildCalibrationPartition } from './calibrationPartition.js';
 
 /** Stable by scenario identity, NOT model, output or scenario version. Public examples never become blind holdout. */
-export function calibrationSplit(scenario: Scenario, seed: string): CalibrationCandidate['split'] {
-  if (scenario.tier === 'blind_holdout') return 'blind_holdout';
-  if (scenario.tier === 'private_validation') return 'calibration';
-  return parseInt(snapshotHash({ group: scenario.id, seed }).slice(0, 8), 16) % 5 === 0 ? 'calibration' : 'development';
+export function calibrationSplit(scenario: Scenario, seed: string, relatedScenarios: readonly Scenario[] = []): CalibrationCandidate['split'] {
+  return buildCalibrationPartition([scenario,...relatedScenarios],seed).entries.find(e=>e.scenarioId===scenario.id)!.split;
 }
 
 export function normalizeReviewer(value: string): string {

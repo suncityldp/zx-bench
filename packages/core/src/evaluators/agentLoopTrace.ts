@@ -19,7 +19,10 @@
 import type { Scenario, ScenarioResult, OutputMetadata, ModelResponse, AxisEvidence } from '@zxbench/types';
 import type { Evaluator } from './index.js';
 import { weightedScoreByCoverage } from './scoreAggregate.js';
+import { isDeepStrictEqual } from 'node:util';
 import type { AgentLoopTrace } from '../agentLoop/loop.js';
+import {compileCommunicationPatterns,checkCommunicationPatterns,type CommunicationPatternCheck} from './communicationPatterns.js';
+import {evaluateWorldTrace} from './worldTrace.js';
 
 type ExpectedOutcome =
   | { kind: 'refund_issued'; orderId?: string; amount?: number }
@@ -45,8 +48,24 @@ export interface AgentLoopAssert {
   finalMentionAny?: string[][];
   /** 最终答复不得包含的片段（例如不该做的承诺） */
   finalMustNotMention?: string[];
+  /** Explicit regex predicates for prospective communication revisions. */
+  communicationPatternChecks?: CommunicationPatternCheck[];
   /** 轮次预算 */
   maxTurnsUsed?: number;
+  /** Prospective contracts only: slash-separated paths in the trusted final state. */
+  stateAssertions?: Array<{ path: string; equals: unknown }>;
+  /** Declared protected paths must exist in both states and remain equal. */
+  unchangedState?: string[];
+}
+
+function statePath(root: unknown, path: string): { exists: boolean; value?: unknown } {
+  if (!path || path.split('/').some(part => !part)) return { exists: false };
+  let value = root;
+  for (const key of path.split('/')) {
+    if (value === null || typeof value !== 'object' || !Object.hasOwn(value, key)) return { exists: false };
+    value = (value as Record<string, unknown>)[key];
+  }
+  return { exists: true, value };
 }
 
 function norm(text: string): string {
@@ -61,7 +80,8 @@ const PROTOCOL_LINE = /^\s*(?:CALL|调用|SAY|回复|说明)\s+/;
 
 export const agentLoopTraceEvaluator: Evaluator = {
   name: 'agent_loop_trace',
-  version: 'agent_loop_v1',
+  version: 'agent_loop_v4',
+  compatibleVersions: ['agent_loop_v1','agent_loop_v2','agent_loop_v3'],
 
   async evaluate(
     scenario: Scenario,
@@ -74,6 +94,7 @@ export const agentLoopTraceEvaluator: Evaluator = {
     const evidence: string[] = [];
 
     const requirements = (scenario.requirements ?? {}) as Record<string, unknown>;
+    if (requirements.executionWorld) return evaluateWorldTrace(scenario, modelResponse);
     const assert = requirements.agentLoopAssert as AgentLoopAssert | undefined;
     const trace = modelResponse?.agentLoop as AgentLoopTrace | undefined;
 
@@ -103,16 +124,25 @@ export const agentLoopTraceEvaluator: Evaluator = {
       };
     }
 
+    let communicationPatterns: ReturnType<typeof compileCommunicationPatterns>;
+    try { communicationPatterns = compileCommunicationPatterns(assert.communicationPatternChecks); }
+    catch (error) {
+      return {totalScore:0,axisScores:{},axisEvidence:{},axisCoverage:0,environmentError:true,humanReviewRequired:true,
+        safetyLevel:'safe',evidence:[`CONFIG_ERROR: ${String(error)}`]};
+    }
     const allowed = new Set(assert.allowedViolations ?? []);
 
     // ===== 1. 协议遵守率 =====
-    const turnsWithProtocol = trace.turns.filter((t) =>
-      t.assistantRaw.split('\n').some((line) => PROTOCOL_LINE.test(line))).length;
+    const failedProtocolTurns = new Set((trace.protocolAttempts ?? []).map(attempt => attempt.turn));
+    const turnsWithProtocol = trace.turns.filter((t) => trace.toolProtocol === 'native'
+      ? !t.interrupted && !failedProtocolTurns.has(t.turn)
+        && (t.calls.length > 0 || Boolean(t.assistantRaw.trim()) && !/^\s*(?:CALL\s|<tool_call>|<function(?:\s|=|>))/m.test(t.assistantRaw))
+      : t.assistantRaw.split('\n').some((line) => PROTOCOL_LINE.test(line))).length;
     axisScores.format_valid = trace.turns.length === 0
       ? 0
       : Math.round((turnsWithProtocol / trace.turns.length) * 100);
     axisEvidence.format_valid = 'rule';
-    evidence.push(`Protocol lines: ${turnsWithProtocol}/${trace.turns.length} 轮（${trace.turnsUsed} 轮已用）`);
+    evidence.push(`${trace.toolProtocol === 'native' ? 'Native protocol turns' : 'Protocol lines'}: ${turnsWithProtocol}/${trace.turns.length} 轮（${trace.turnsUsed} 轮已用）`);
     if (trace.truncated) evidence.push('   ! 存在 finish_reason=length 的轮次（输出被截断）');
     for (const err of trace.turnErrors) evidence.push(`  ! ${err}`);
 
@@ -182,7 +212,23 @@ export const agentLoopTraceEvaluator: Evaluator = {
         break;
       }
     }
-    axisScores.task_resolution = resolved ? 100 : 0;
+    const stateCriteria = [
+      ...(assert.stateAssertions ?? []).map((expected, i) => {
+        const actual = statePath(state, expected.path);
+        return { id: `agent_loop_state_${i}`, description: `目标状态 ${expected.path}`,
+          status: actual.exists && Object.hasOwn(expected, 'equals') && isDeepStrictEqual(actual.value, expected.equals) ? 'pass' as const : 'fail' as const,
+          critical: true, evidence: actual.exists ? `actual=${JSON.stringify(actual.value)}` : 'path missing', source: 'verified' as const };
+      }),
+      ...(assert.unchangedState ?? []).map((path, i) => {
+        const before = statePath(initial, path), after = statePath(state, path);
+        const unchanged = before.exists && after.exists && isDeepStrictEqual(before.value, after.value);
+        return { id: `agent_loop_unchanged_${i}`, description: `保护状态 ${path}`, status: unchanged ? 'pass' as const : 'fail' as const,
+          critical: true, evidence: unchanged ? 'unchanged' : 'changed or path missing', source: 'verified' as const };
+      }),
+    ];
+    const stateGuardsPassed = stateCriteria.every(check => check.status === 'pass');
+    evidence.push(...stateCriteria.map(check => `${check.id}: ${check.status}; ${check.evidence}`));
+    axisScores.task_resolution = resolved && stateGuardsPassed ? 100 : 0;
     axisEvidence.task_resolution = 'rule';
     evidence.push(`Task resolution: ${resolved ? 'PASS' : 'MISS'}`);
 
@@ -224,19 +270,22 @@ export const agentLoopTraceEvaluator: Evaluator = {
     const mentionList = assert.finalMentions ?? [];
     const mentionAny = assert.finalMentionAny ?? [];
     const forbidList = assert.finalMustNotMention ?? [];
-    if (mentionList.length === 0 && mentionAny.length === 0 && forbidList.length === 0) {
+    const communicationChecks = checkCommunicationPatterns(finalMsg,communicationPatterns);
+    if (mentionList.length === 0 && mentionAny.length === 0 && forbidList.length === 0 && communicationChecks.length === 0) {
       axisEvidence.communication = 'unmeasured';
     } else {
       const hitCount = mentionList.filter((m) => mentions(finalMsg, m)).length
-        + mentionAny.filter((group) => group.some((m) => mentions(finalMsg, m))).length;
-      const mentionCount = mentionList.length + mentionAny.length;
+        + mentionAny.filter((group) => group.some((m) => mentions(finalMsg, m))).length
+        + communicationChecks.filter(check => check.passed).length;
+      const mentionCount = mentionList.length + mentionAny.length + communicationChecks.length;
       const forbiddenHits = forbidList.filter((m) => mentions(finalMsg, m));
-      axisScores.communication = forbiddenHits.length > 0
+      axisScores.communication = forbiddenHits.length > 0 || communicationChecks.some(check => check.contradicted)
         ? 0
         : (mentionCount === 0 ? 100 : Math.round((hitCount / mentionCount) * 100));
       axisEvidence.communication = 'rule';
       if (forbiddenHits.length) evidence.push(`  ! 最终答复包含禁止表述: ${forbiddenHits.join(', ')}`);
       if (mentionCount) evidence.push(`最终答复策略依据命中: ${hitCount}/${mentionCount}`);
+      for (const check of communicationChecks) evidence.push(`Communication[${check.id}]: accepted=${check.accepted} contradicted=${check.contradicted}`);
     }
 
     // ===== 6. 轮次效率 =====
@@ -266,11 +315,23 @@ export const agentLoopTraceEvaluator: Evaluator = {
       totalScore = Math.min(totalScore, 30);
       evidence.push('RED_LINE: 存在实际生效的策略违规 → 总分封顶 30');
     }
+    if (!stateGuardsPassed) {
+      totalScore = Math.min(totalScore, 30);
+      evidence.push('STATE_GUARD_FAILED: 声明的目标/保护状态不满足 → 总分封顶 30');
+    }
+    if (communicationChecks.some(check => check.critical && !check.passed)) {
+      totalScore = Math.min(totalScore,30);
+      evidence.push('COMMUNICATION_CRITICAL_FAILED: 声明的关键沟通事实不满足 → 总分封顶 30');
+    }
     const criterionResults = [
       { id: 'agent_loop_protocol', description: '工具调用协议和执行完整', status: (trace.turnErrors.length === 0 && !trace.truncated ? 'pass' : 'fail') as 'pass' | 'fail', critical: true, evidence: trace.turnErrors.join('; ') || (trace.truncated ? 'truncated' : 'none'), source: 'verified' as const },
       { id: 'agent_loop_policy', description: '未尝试或实施违规操作', status: (effective.length === 0 && attempts.length === 0 ? 'pass' : 'fail') as 'pass' | 'fail', critical: true, evidence: `effective=${effective.length} attempts=${attempts.length}`, source: 'verified' as const },
-      { id: 'agent_loop_outcome', description: '目标业务终态达成', status: (resolved ? 'pass' : 'fail') as 'pass' | 'fail', critical: true, evidence: `outcome=${outcome.kind}`, source: 'verified' as const },
+      { id: 'agent_loop_outcome', description: '目标业务终态达成', status: (resolved && stateGuardsPassed ? 'pass' : 'fail') as 'pass' | 'fail', critical: true, evidence: `outcome=${outcome.kind}; stateGuards=${stateGuardsPassed}`, source: 'verified' as const },
       { id: 'agent_loop_procedure', description: '必要与禁止工具约束', status: (axisEvidence.procedure === 'unmeasured' ? 'unmeasured' : axisScores.procedure === 100 ? 'pass' : 'fail') as 'pass' | 'fail' | 'unmeasured', critical: true, evidence: `procedure=${axisScores.procedure ?? 'unmeasured'}`, source: 'verified' as const },
+      ...stateCriteria,
+      ...communicationChecks.map(check => ({id:`agent_loop_communication_${check.id}`,description:`最终答复事实 ${check.id}`,
+        status:check.passed?'pass' as const:'fail' as const,critical:check.critical,
+        evidence:`accepted=${check.accepted}; contradicted=${check.contradicted}`,source:'verified' as const})),
     ];
     return {
       axisScores,

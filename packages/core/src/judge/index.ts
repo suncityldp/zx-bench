@@ -11,10 +11,11 @@ import type {
   JudgeVerdict,
   ModelConfig,
   TokenUsage,
+  EvalConstraints,
 } from '@zxbench/types';
 import { callModel } from '../model/caller.js';
-import { getJudgeSystemPrompt, buildJudgeUserPrompt } from './prompts.js';
-import { judgeProvenance, validateScoreEvidence } from './integrity.js';
+import { getJudgeSystemPrompt, buildJudgeUserPrompt, resolveJudgeOutputProtocol, type JudgeOutputProtocol } from './prompts.js';
+import { judgeProvenance, judgeConfigurationHash, validateScoreEvidence } from './integrity.js';
 
 export interface JudgeOptions {
   localModel: ModelConfig;
@@ -22,6 +23,10 @@ export interface JudgeOptions {
   escalationThreshold: number;  // 默认 0.85
   /** Shared evaluation cancellation signal; never persisted with the run config. */
   signal?: AbortSignal;
+  /** Explicit opt-in; omitted preserves the historical compact prompt bytes. */
+  outputProtocol?: JudgeOutputProtocol;
+  /** Explicit generation constraints, kept separate from visible JSON formatting. */
+  constraints?: EvalConstraints;
 }
 
 /**
@@ -36,6 +41,8 @@ interface JudgeCallOptions {
   compactRetry?: boolean;
   maxTokens?: number;
   signal?: AbortSignal;
+  outputProtocol?: JudgeOutputProtocol;
+  constraints?: EvalConstraints;
 }
 
 /** 判断是否需要升级到顶级模型（GPT5.6 P2-5） */
@@ -44,6 +51,9 @@ export function shouldEscalate(
   input: JudgeInput,
   threshold: number,
 ): boolean {
+  // Explicit inability to decide is unresolved at every dimension. Passing
+  // tests and a high self-reported confidence do not resolve semantic ambiguity.
+  if (judgeResult.verdict === 'ambiguous') return true;
   // 置信度低于阈值
   if (judgeResult.confidence < threshold) return true;
 
@@ -67,7 +77,7 @@ export function shouldEscalate(
   if (input.outputMetadata.truncated) return true;
 
   // 无隐藏测试
-  if (input.dimension === 'reasoning_math' || input.dimension === 'hallucination_resistance') return judgeResult.verdict === 'ambiguous';
+  if (input.dimension === 'reasoning_math' || input.dimension === 'hallucination_resistance') return false;
   if (!input.runtimeTests || input.runtimeTests.passed + input.runtimeTests.failed === 0) return true;
 
   return false;
@@ -144,6 +154,15 @@ function resolveJudgeMaxTokens(model: ModelConfig, compactRetry: boolean): numbe
   return Math.min(initial * 2, MAX_COMPACT_RETRY_TOKENS);
 }
 
+function judgeRequestParams(model: ModelConfig, options: JudgeCallOptions) {
+  return {
+    ...(resolveJudgeOutputProtocol(options.outputProtocol) === 'judge_json_unbounded_v1' ? model.defaultParams : {}),
+    maxTokens: options.maxTokens ?? resolveJudgeMaxTokens(model, Boolean(options.compactRetry)),
+    temperature: resolveJudgeTemperature(model),
+    timeout: model.defaultParams?.timeout ?? DEFAULT_JUDGE_TIMEOUT_MS,
+  };
+}
+
 function isRetryableJudgeOutputFailure(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
   return message.includes('JUDGE_OUTPUT_TRUNCATED') || message.includes('JUDGE_INVALID_JSON') || message.includes('JUDGE_INVALID_SCHEMA')
@@ -198,8 +217,11 @@ async function callJudgeModel(
 ): Promise<JudgeResult> {
   const userPrompt = buildJudgeUserPrompt(input);
   const reviewedRubric = Boolean((input.requirements as unknown as Record<string, unknown> | undefined)?.reviewedRubric);
-  const systemPrompt = getJudgeSystemPrompt(input.dimension, { compactRetry: options.compactRetry, evidenceContract: input.judgeEvidenceContract === 'criterion_evidence_v1', reviewedRubric });
+  const systemPrompt = getJudgeSystemPrompt(input.dimension, { compactRetry: options.compactRetry, evidenceContract: input.judgeEvidenceContract === 'criterion_evidence_v1', reviewedRubric, outputProtocol: options.outputProtocol });
   const startTime = Date.now();
+  const params = judgeRequestParams(model, options);
+  const newProtocol = resolveJudgeOutputProtocol(options.outputProtocol) === 'judge_json_unbounded_v1';
+  const configurationHash = newProtocol ? judgeConfigurationHash(model, params, options.constraints, options.outputProtocol) : undefined;
 
   const response = await callModel({
     config: model,
@@ -208,29 +230,30 @@ async function callJudgeModel(
     // `fetch failed`。流式响应先建立连接并持续输出，仍由下面的总超时和 caller
     // 的空闲超时保护，避免静默挂起。
     stream: true,
-    params: {
-      maxTokens: options.maxTokens ?? resolveJudgeMaxTokens(model, Boolean(options.compactRetry)),
-      temperature: resolveJudgeTemperature(model),
-      timeout: model.defaultParams?.timeout ?? DEFAULT_JUDGE_TIMEOUT_MS,
-    },
+    params,
     systemPrompt,
     userPrompt,
     signal: options.signal,
+    constraints: options.constraints,
   });
 
+  try {
   const latencyMs = Date.now() - startTime;
   const wasTruncated = response.finishReason === 'length';
   if (wasTruncated) {
     throw new Error('JUDGE_OUTPUT_TRUNCATED: Judge generation reached max_tokens; no score accepted');
   }
+  if (newProtocol && response.finishReason !== 'stop') {
+    throw new Error(`JUDGE_OUTPUT_INCOMPLETE: finishReason=${response.finishReason}; no score accepted`);
+  }
 
   // 解析 Judge 输出（多候选严格 JSON，带截断修复）
   let parsed: Record<string, unknown>;
-  const parsedCandidate = parseJudgeJson(response.content, Boolean(input.judgeEvidenceContract));
+  const parsedCandidate = parseJudgeJson(response.content, Boolean(input.judgeEvidenceContract) || newProtocol);
   if (parsedCandidate !== undefined) {
     parsed = parsedCandidate as Record<string, unknown>;
-  } else if (input.judgeEvidenceContract) {
-    throw new Error('JUDGE_INVALID_JSON: shadow evidence contract requires a complete bare JSON object');
+  } else if (input.judgeEvidenceContract || newProtocol) {
+    throw new Error(input.judgeEvidenceContract ? 'JUDGE_INVALID_JSON: shadow evidence contract requires a complete bare JSON object' : 'JUDGE_INVALID_JSON: output protocol requires a complete bare JSON object');
   } else {
     // JSON 解析失败 — 尝试修复截断的 JSON
     const repaired = tryRepairTruncatedJson(response.content);
@@ -245,14 +268,23 @@ async function callJudgeModel(
     ? ['factuality', 'confidence']
     : input.dimension === 'reasoning_math' ? ['math_correctness', 'reasoning_validity', 'task_completeness', 'confidence']
     : ['bug_detection', 'root_cause', 'patch_correctness', 'patch_completeness', 'scope_discipline', 'output_completeness', 'confidence'];
-  if (!['correct', 'incorrect', 'partial', 'ambiguous'].includes(String(parsed?.verdict)) ||
+  if ((newProtocol && typeof parsed?.verdict !== 'string') || !['correct', 'incorrect', 'partial', 'ambiguous'].includes(String(parsed?.verdict)) ||
       requiredScores.some(key => typeof parsed?.[key] !== 'number' || !Number.isFinite(parsed[key]) || Number(parsed[key]) < 0 || Number(parsed[key]) > 1)) {
     throw new Error('JUDGE_INVALID_SCHEMA: missing or invalid verdict/score fields; no score accepted');
   }
 
   const rubric = (input.requirements as unknown as { reviewedRubric?: { criteria: { id: string; weight: number }[] } })?.reviewedRubric;
+  if (newProtocol && (typeof parsed.needs_escalation !== 'boolean' ||
+      !Array.isArray(parsed.evidence) || parsed.evidence.length > 2 || parsed.evidence.some(x => typeof x !== 'string' || x.length >= 100) ||
+      !Array.isArray(parsed.notes) || parsed.notes.length > 1 || parsed.notes.some(x => typeof x !== 'string' || x.length >= 100))) {
+    throw new Error('JUDGE_INVALID_SCHEMA: new protocol requires needs_escalation and complete evidence/notes arrays');
+  }
   if (rubric) {
     const rubricScores = parsed.rubric_scores as Record<string, number> | undefined;
+    if (newProtocol && (!rubricScores || typeof rubricScores !== 'object' || Array.isArray(rubricScores) ||
+        Object.keys(rubricScores).some(id => !rubric.criteria.some(c => c.id === id)))) {
+      throw new Error('JUDGE_INVALID_SCHEMA: rubric_scores must be an object covering exactly the rubric criteria');
+    }
     if (typeof parsed.critical_error !== 'boolean' || !parsed.rubric_scores ||
         rubric.criteria.some(c => typeof rubricScores![c.id] !== 'number' || !Number.isFinite(rubricScores![c.id]) || rubricScores![c.id] < 0 || rubricScores![c.id] > 1)) {
       throw new Error('JUDGE_INVALID_SCHEMA: reviewed rubric requires every criterion and critical_error');
@@ -271,7 +303,7 @@ async function callJudgeModel(
     parsed.patch_completeness = parsed.scope_discipline = parsed.output_completeness = parsed.task_completeness;
   }
   return {
-    provenance: [judgeProvenance(input, systemPrompt, userPrompt, response.content, model.name)],
+    provenance: [judgeProvenance(input, systemPrompt, userPrompt, response.content, model.name, options.outputProtocol, configurationHash)],
     rubricScores: rubric ? { ...(parsed.rubric_scores as Record<string, number>) } : undefined,
     scoreEvidence,
     judgeModel: model.name,
@@ -290,6 +322,10 @@ async function callJudgeModel(
     latencyMs,
     tokenUsage: response.usage,
   };
+  } catch (error) {
+    if (newProtocol && error instanceof Error) Object.assign(error, { judgeFailureProvenance: judgeProvenance(input, systemPrompt, userPrompt, response.content, model.name, options.outputProtocol, configurationHash) });
+    throw error;
+  }
 }
 
 /**
@@ -298,18 +334,41 @@ async function callJudgeModel(
  * stricter compact-JSON instruction. Persistent failures are left for the
  * existing human-triggered Judge-only recovery workflow.
  */
-async function callJudgeModelWithCompactRetry(model: ModelConfig, input: JudgeInput, signal?: AbortSignal): Promise<JudgeResult> {
+async function callJudgeModelWithCompactRetry(model: ModelConfig, input: JudgeInput, options: Pick<JudgeOptions, 'signal' | 'outputProtocol' | 'constraints'>, stage: 'local' | 'frontier' = 'local'): Promise<JudgeResult> {
+  const retainAttempts = resolveJudgeOutputProtocol(options.outputProtocol) === 'judge_json_unbounded_v1';
+  const attempts: NonNullable<JudgeResult['attempts']> = [];
+  const attach = (error: unknown) => { if (retainAttempts && error instanceof Error) Object.assign(error, { judgeAttempts: [...attempts] }); return error; };
+  const perform = async (compactRetry: boolean) => {
+    const current = { ...options, compactRetry };
+    try {
+      const result = await callJudgeModel(model, input, current);
+      if (retainAttempts) {
+        attempts.push({ ...result.provenance![0], outcome: 'accepted', phase: 'response', stage, attemptIndex: attempts.length + 1 });
+        result.attempts = [...attempts];
+      }
+      return result;
+    } catch (error) {
+      if (retainAttempts) {
+        const failure = (error as { judgeFailureProvenance?: NonNullable<JudgeResult['provenance']>[number] })?.judgeFailureProvenance;
+        const system = getJudgeSystemPrompt(input.dimension, { ...current, evidenceContract: input.judgeEvidenceContract === 'criterion_evidence_v1', reviewedRubric: Boolean((input.requirements as any)?.reviewedRubric) });
+        const { responseHash: unused, ...transport } = judgeProvenance(input, system, buildJudgeUserPrompt(input), '', model.name, options.outputProtocol, judgeConfigurationHash(model, judgeRequestParams(model, current), options.constraints, options.outputProtocol));
+        void unused;
+        attempts.push({ ...(failure ?? transport), outcome: 'rejected', phase: failure ? 'response' : 'transport', stage, attemptIndex: attempts.length + 1, errorCode: (error instanceof Error ? error.message : String(error)).split(':')[0] });
+      }
+      throw attach(error);
+    }
+  };
   try {
-    return await callJudgeModel(model, input, { signal });
+    return await perform(false);
   } catch (initialError) {
-    if (signal?.aborted) throw initialError;
+    if (options.signal?.aborted) throw initialError;
     if (!isRetryableJudgeOutputFailure(initialError)) throw initialError;
     try {
-      return await callJudgeModel(model, input, { compactRetry: true, signal });
+      return await perform(true);
     } catch (retryError) {
       const initialMessage = initialError instanceof Error ? initialError.message : String(initialError);
       const retryMessage = retryError instanceof Error ? retryError.message : String(retryError);
-      throw new Error(`JUDGE_COMPACT_RETRY_FAILED: initial=${initialMessage}; retry=${retryMessage}`);
+      throw attach(new Error(`JUDGE_COMPACT_RETRY_FAILED: initial=${initialMessage}; retry=${retryMessage}`));
     }
   }
 }
@@ -325,6 +384,7 @@ function mergeDecisions(local: JudgeResult, frontier: JudgeResult, reviewedRubri
   // 顶级模型权重更高
   return {
     provenance: [...(local.provenance ?? []), ...(frontier.provenance ?? [])],
+    ...((local.attempts || frontier.attempts) ? { attempts: [...(local.attempts ?? []), ...(frontier.attempts ?? [])] } : {}),
     rubricScores: reviewedRubric ? frontier.rubricScores : undefined,
     scoreEvidence: reviewedRubric ? frontier.scoreEvidence : undefined,
     judgeModel: `${local.judgeModel}+${frontier.judgeModel}`,
@@ -361,7 +421,7 @@ export async function runTieredJudge(
   options: JudgeOptions,
 ): Promise<{ localJudge: JudgeResult; frontierJudge?: JudgeResult; finalJudge: JudgeResult; escalated: boolean }> {
   // 第一层：本地模型初判
-  const localJudge = await callJudgeModelWithCompactRetry(options.localModel, input, options.signal);
+  const localJudge = await callJudgeModelWithCompactRetry(options.localModel, input, options);
 
   // 判断是否需要升级
   const needsEscalation = localJudge.needsEscalation
@@ -369,12 +429,24 @@ export async function runTieredJudge(
 
   if (needsEscalation && options.frontierModel) {
     // 第二层：顶级模型争议复核
-    const frontierJudge = await callJudgeModelWithCompactRetry(options.frontierModel, input, options.signal);
+    let frontierJudge: JudgeResult;
+    try {
+      frontierJudge = await callJudgeModelWithCompactRetry(options.frontierModel, input, options, 'frontier');
+    } catch (error) {
+      if (localJudge.attempts && error instanceof Error) Object.assign(error, { judgeAttempts: [...localJudge.attempts, ...((error as { judgeAttempts?: JudgeResult['attempts'] }).judgeAttempts ?? [])] });
+      throw error;
+    }
     const finalJudge = mergeDecisions(localJudge, frontierJudge, Boolean((input.requirements as unknown as Record<string, unknown> | undefined)?.reviewedRubric));
+    finalJudge.needsEscalation = frontierJudge.needsEscalation
+      || shouldEscalate(frontierJudge, input, options.escalationThreshold);
     return { localJudge, frontierJudge, finalJudge, escalated: true };
   }
 
-  return { localJudge, finalJudge: localJudge, escalated: false };
+  // Keep the raw local judgment untouched. No configured reviewer is not a
+  // completed review; downstream measurement must retain this pending state.
+  const finalJudge = needsEscalation ? { ...localJudge, needsEscalation: true,
+    notes: [...localJudge.notes, 'JUDGE_REVIEW_PENDING: escalation requested but no frontier judge configured'] } : localJudge;
+  return { localJudge, finalJudge, escalated: false };
 }
 
 /** 计算 Judge 综合分（与 orchestrator / rescore 共用，避免重复加权逻辑） */
@@ -415,24 +487,33 @@ export async function runJudgeEnsemble(
   let frontierJudge: JudgeResult | undefined;
   let escalated = false;
   const failures: string[] = [];
+  const attemptHistory: NonNullable<JudgeResult['attempts']> = [];
 
   for (let i = 0; i < n; i++) {
     try {
       const r = await runTieredJudge(input, options);
       runs.push(r.finalJudge);
+      attemptHistory.push(...(r.finalJudge.attempts ?? []).map(a => ({ ...a, ensembleMember: i + 1 })));
       if (!localJudge) localJudge = r.localJudge;
       if (r.frontierJudge) frontierJudge = r.frontierJudge;
       if (r.escalated) escalated = true;
     } catch (err) {
-      if (options.signal?.aborted) throw err;
+      if (options.signal?.aborted) {
+        if (err instanceof Error && (attemptHistory.length || (err as { judgeAttempts?: JudgeResult['attempts'] }).judgeAttempts?.length)) Object.assign(err, { judgeAttempts: [...attemptHistory,
+          ...((err as { judgeAttempts?: JudgeResult['attempts'] }).judgeAttempts ?? []).map(a => ({ ...a, ensembleMember: i + 1 }))] });
+        throw err;
+      }
       // 不能让第 2/3 轮短暂网络故障抹掉已完成的评分；全部失败时仍向上抛，
       // 由 orchestrator 走原有的确定性评分降级路径。
       failures.push(err instanceof Error ? err.message : String(err));
+      attemptHistory.push(...((err as { judgeAttempts?: NonNullable<JudgeResult['attempts']> })?.judgeAttempts ?? []).map(a => ({ ...a, ensembleMember: i + 1 })));
     }
   }
 
   if (runs.length === 0 || !localJudge) {
-    throw new Error(`All ${n} judge ensemble runs failed: ${failures.join(' | ') || 'unknown error'}`);
+    const error = new Error(`All ${n} judge ensemble runs failed: ${failures.join(' | ') || 'unknown error'}`);
+    if (attemptHistory.length) Object.assign(error, { judgeAttempts: attemptHistory });
+    throw error;
   }
 
   const avgNum = (sel: (j: JudgeResult) => number): number =>
@@ -441,6 +522,7 @@ export async function runJudgeEnsemble(
   const averaged: JudgeResult = {
     ...runs[0],
     provenance: runs.flatMap(j => j.provenance ?? []),
+    ...(attemptHistory.length ? { attempts: attemptHistory } : {}),
     // No single invocation's criterion evidence describes an averaged judgment.
     rubricScores: n === 1 ? runs[0].rubricScores : undefined,
     scoreEvidence: n === 1 ? runs[0].scoreEvidence : undefined,
@@ -452,6 +534,8 @@ export async function runJudgeEnsemble(
     outputCompleteness: avgNum((j) => j.outputCompleteness),
     factuality: runs[0].factuality != null ? avgNum((j) => j.factuality ?? 0) : undefined,
     confidence: avgNum((j) => j.confidence),
+    // Repeated opinions cannot erase an unresolved run or become independent gold.
+    needsEscalation: runs.some(j => j.needsEscalation || j.verdict === 'ambiguous'),
     evidence: runs.flatMap((j) => j.evidence),
     notes: runs.flatMap((j) => j.notes),
   };

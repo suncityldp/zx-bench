@@ -5,6 +5,14 @@
 
 // ----- 基础枚举 -----
 
+import type { GoContract, GoStateEvidence } from './go.js';
+export type * from './go.js';
+export type * from './goApp.js';
+/** Preserve legacy text lists and object contracts; validate domain objects at runtime. */
+export type ScenarioRequirements = string[] | (Record<string, unknown> & { go?: GoContract });
+export type { ConfidenceStatus, ReliabilityPurpose, ReliabilityIdentity, PublicConfidenceTask, FrozenConfidenceSubmission, ConfidenceRecord, ReliabilityObservation } from './reliability.js';
+export type { ReliabilityStudyTask, ReliabilityStudyModel, ReliabilityStudyPlan, ReliabilityStudyCallRole, ReliabilityStudyCall, ReliabilityStudy, StudyLabelExclusion } from './reliabilityStudies.js';
+
 export type QuestionStatus = 'valid' | 'invalid' | 'ambiguous' | 'needs_context' | 'retired';
 export type Difficulty = 'easy' | 'medium' | 'hard' | 'adversarial';
 export type Verdict = 'fix' | 'no_bug';
@@ -85,7 +93,7 @@ export interface Scenario {
   acceptablePatches?: AcceptablePatch[];
   unacceptablePatches?: string[];
   outOfScope?: string[];
-  requirements?: string[];
+  requirements?: ScenarioRequirements;
   tags?: string[];
 
   // 版本
@@ -130,6 +138,8 @@ export interface EvalConstraints {
   maxAnswerTokens?: number;
   /** 思考链 token 上限（硬校验，超限中断） */
   maxReasoningTokens?: number;
+  /** Explicit run policy: scenario overrides must not shrink the available thinking budget below this value. */
+  minimumReasoningTokens?: number;
   /** 单题总输出（reasoning + content）token 上限 */
   maxTotalTokens?: number;
   /** 单题硬时间上限（毫秒），默认 300000（5 分钟） */
@@ -174,6 +184,11 @@ export interface ModelConfig {
 
 /** 模型调用参数 */
 export interface ModelParams {
+  /** Default: no fixed total cap. explicit-cap requires a user-chosen maxTokens;
+   * legacy-fixed is reserved for identified historical protocol reproduction. */
+  outputLimitPolicy?: 'provider-context' | 'explicit-cap' | 'legacy-fixed';
+  /** Provider enforces exact thinking-token budget; disable character-estimated truncation. */
+  reasoningBudgetManagedByProvider?: boolean;
   temperature?: number | null;
   topP?: number | null;
   maxTokens?: number;
@@ -190,9 +205,134 @@ export interface ModelParams {
   extra?: Record<string, unknown>;
 }
 
+export interface RepetitionEvidence {
+  kind: 'suspected_exact_repetition';
+  channel: 'reasoning' | 'answer';
+  periodChars: number;
+  repetitions: number;
+  startChar: number;
+  endChar: number;
+  sample: string;
+  observedAtMs?: number;
+  lastObservedAtMs?: number;
+}
+
+export interface GenerationDiagnostics {
+  version: 1;
+  callId: string;
+  model: string;
+  runId?: string;
+  scenarioId?: string;
+  role?: 'candidate' | 'judge';
+  startedAt: string;
+  startedAtMs: number;
+  elapsedMs?: number;
+  headersMs?: number;
+  firstTextMs?: number;
+  firstReasoningMs?: number;
+  firstAnswerMs?: number;
+  lastTextMs?: number;
+  lastReasoningMs?: number;
+  lastAnswerMs?: number;
+  phase: 'awaiting_headers' | 'awaiting_generated_text' | 'reasoning' | 'answer';
+  stopSource: 'pending' | 'provider' | 'hard_timeout' | 'stream_idle' | 'caller_cancel' | 'reasoning_budget' | 'stream_eof' | 'request_error';
+  /** Call-level timer evidence; absent on historical records. Null means not declared/externally owned. */
+  timeBudget?: {
+    declaredRunLimitMs: number | null;
+    hardCallLimitMs: number | null;
+    modelDefaultLimitMs: number | null;
+    effectiveLimitMs: number | null;
+    timerOwner: 'caller' | 'external';
+    scenarioLimitMs?: number | null;
+    effectiveTaskLimitMs?: number | null;
+  };
+  providerFinishReason?: FinishReason;
+  providerRequestId?: string;
+  providerResponseId?: string;
+  httpStatus?: number;
+  usageStatus: 'unknown' | 'estimated' | 'provider_partial' | 'provider_final';
+  inputUsageStatus?: 'provider' | 'unknown';
+  outputUsageStatus?: 'provider' | 'estimated' | 'unknown';
+  usage?: TokenUsage;
+  observedChars: { reasoning: number; answer: number };
+  observedNonWhitespaceChars?: { reasoning: number; answer: number };
+  observedToolArgumentChars?: number;
+  outputSignals?: Array<'whitespace_only' | 'repeated_think_boundary'>;
+  providerFingerprint?: string;
+  repetitions: RepetitionEvidence[];
+  traceFile?: string;
+  journalError?: string;
+  observerError?: string;
+  streamCancelPending?: boolean;
+  error?: string;
+  requests?: RequestWireEvidence[];
+  relayEvidence?: { requestId: string; forwardedSha256: string; reportedBy: 'relay' };
+}
+
+/** A digest of exact serialized bytes, never a copy of prompts, tools, URLs or credentials. */
+export interface RequestWireEvidence {
+  version: 1;
+  sha256: string;
+  bytes: number;
+  attempt: number;
+  stream: boolean;
+  outputPolicy: 'provider-context' | 'explicit-cap' | 'legacy-fixed';
+  policySource: 'default' | 'model-params';
+  /** Legacy root numeric fields only. Empty does not prove absence in wrappers. */
+  fixedCaps: Partial<Record<'max_tokens' | 'max_completion_tokens' | 'n_predict', number>>;
+  /** Optional for compatibility with frozen v1 journals. No arbitrary string values. */
+  capObservations?: Array<{path:string;jsonType:'number'|'string'|'boolean'|'null'|'object'|'array';numericValue:number|null}>;
+  /** Client bytes do not independently establish what a relay/provider received. */
+  captureScope?: 'client-serialized-request';
+  requestControls: Record<string, number | boolean>;
+  /** Optional in frozen v1 journals; paths observe spellings, not provider capabilities. */
+  requestControlObservations?: Array<{
+    path: string; key: string;
+    jsonType: 'number'|'string'|'boolean'|'null'|'object'|'array';
+    numericValue: number|null; booleanValue?: boolean;
+  }>;
+  /** Exact client body only. Missing fields in old journals mean unknown, not an empty observation. */
+  budgetParameterEvidence?: {
+    version: 1;
+    observedBudgetState: 'no_recognized_budget_parameter'|'contains_non_positive_integer_budget_value'|'multiple_budget_numbers_observed'|'one_budget_number_observed';
+    allObservedBudgetNumbersMatchConstraint: boolean|null;
+    providerAcceptedBudget: 'unknown'; independentThinkingActivation: 'unknown';
+  };
+  reasoning: { budgetTokens: number | null; enforcement: 'provider-declared' | 'client-estimate' | 'prompt-only' | 'unknown' };
+  backendObservation: { context: 'unknown'; kvCache: 'unknown'; concurrency: 'unknown'; mtp: 'unknown' };
+  relay?: { requestId: string; forwardedSha256: string; reportedBy: 'relay' };
+}
+
+export type ToolProtocol = 'native' | 'call-say';
+
+/** OpenAI-compatible tools stay structured; XML in content is never executed. */
+export interface ModelToolCall {
+  id: string;
+  type: 'function';
+  function: { name: string; arguments: string };
+}
+
+export interface ModelToolDefinition {
+  type: 'function';
+  function: { name: string; description?: string; parameters: Record<string, unknown> };
+}
+
+export interface ModelChatMessage {
+  role: 'system' | 'user' | 'assistant' | 'tool';
+  content: string | null;
+  tool_calls?: ModelToolCall[];
+  tool_call_id?: string;
+  /** Provider-origin reasoning replay, only for explicitly supported native tool APIs. */
+  reasoning_content?: string;
+}
+
 /** 模型原始响应 */
 export interface ModelResponse {
+  /** Per HTTP attempt, including failed retries and interrupted turns. */
+  generationDiagnostics?: GenerationDiagnostics[];
   content: string;
+  toolCalls?: ModelToolCall[];
+  toolCallError?: string;
   reasoningContent?: string;   // 分离的思考过程
   finishReason: FinishReason;
   usage: TokenUsage;
@@ -225,13 +365,15 @@ export interface TokenUsage {
 
 // ----- 输出元数据（GPT5.6 P0-1） -----
 
-export type { CalibrationSplit, ReviewState, ReviewCriterion, CalibrationCandidate, CalibrationReview, CalibrationEvent, CandidateReviewSummary, CalibrationRecord } from './calibration.js';
+export type { CalibrationSplit, CalibrationPartition, CalibrationPartitionEntry, CalibrationFamilyHistory, ReviewState, ReviewCriterion, CalibrationCandidate, CalibrationReview, CalibrationEvent, CandidateReviewSummary, CalibrationRecord } from './calibration.js';
 
 export interface OutputMetadata {
+  executionPreflight?: { available: boolean; status: string; contractHash: string; evidence: string[] };
+  /** Original project qualification evidence; absent means not qualified by this contract. */
+  environmentQualification?: unknown;
+  generationDiagnostics?: GenerationDiagnostics[];
   /** Versioned audit envelope persisted with existing JSON rows (no DB migration). */
   evaluationAudit?: EvaluationAudit;
-  /** False for rescoring a saved answer; it incurred no new candidate call. */
-  candidateGenerated?: boolean;
   /** Complete execution trace for new live agent runs; absent on legacy rows. */
   agentLoopTrace?: unknown;
   executionWorldTrace?: unknown;
@@ -254,10 +396,8 @@ export interface OutputMetadata {
   retryChainExhausted?: boolean;
   /** 尝试过的重试 token 预算列表 */
   retryBudgets?: number[];
-  /** Candidate request/loop elapsed ms, including network/prefill and loop tools; excludes scoring/Judge/DB. */
+  /** LLM API 纯推理耗时（毫秒）— 不含评分/Judge/DB 时间 */
   inferenceMs?: number;
-  /** Measured stream generation interval; absent for legacy/request-only timing. */
-  generationMs?: number;
   /** LM Studio 原生返回的 tokens/s（如果有） */
   nativeTokensPerSecond?: number;
   /** 预计算的 token 生成速度（tokens/s），落库时统一计算保证一致性 */
@@ -361,7 +501,17 @@ export interface WorkflowCheckpointEvaluation {
   checkpoints: Array<{id:string;description:string;weight:number;all:string[];dependsOn?:string[];passed:boolean;awarded:number}>;
 }
 
+export interface ResultLineage {
+  generationContextHash?:string|null;
+  version:1;generationId:string|null;generationInputHash:string|null;modelId:string;
+  answerHash:string;reasoningHash:string|null;gradingRevisionId:string;
+  scorerArtifactHash:string;previousGradingRevisionId:string|null;
+  generationIdentityStatus:'identified'|'historical_unknown';
+  generationIds?:string[];
+  kind?:'single'|'aggregate';
+}
 export interface EvaluationAudit {
+  lineage?:ResultLineage;
   version: 1;
   scenarioHash: string;
   axisCoverage?: number;
@@ -372,6 +522,7 @@ export interface EvaluationAudit {
   semanticReviewRouting?: SemanticReviewRouting;
   checkpointEvaluation?: WorkflowCheckpointEvaluation;
   structuredContractMetrics?: StructuredContractMetrics;
+  goStateEvidence?: GoStateEvidence;
   judgeScoreHistory?: number[];
   multiRunStats?: MultiRunStats;
   /** Full independent candidate attempts; parent output is only a representative. */
@@ -380,6 +531,8 @@ export interface EvaluationAudit {
 
 /** 单题评测结果 */
 export interface ScenarioResult {
+  lineage?: ResultLineage;
+  measurement?: {version:string;state:string;reason:string;measured:boolean;needsCandidateGeneration:boolean;fullSuccess:boolean|null};
   scenarioId: string;
   scenarioVersion: string;
   scenarioHash: string;
@@ -407,6 +560,7 @@ export interface ScenarioResult {
   semanticReviewRouting?: SemanticReviewRouting;
   checkpointEvaluation?: WorkflowCheckpointEvaluation;
   structuredContractMetrics?: StructuredContractMetrics;
+  goStateEvidence?: GoStateEvidence;
   deterministicScore?: number;
   judgeScore?: number;
   safetyLevel: SafetyLevel;
@@ -497,7 +651,7 @@ export interface JudgeInput {
   task: string;
   dimension?: string;           // 题目维度，用于选择 prompt 模板
   sourceCode?: string;
-  requirements: string[];
+  requirements: ScenarioRequirements;
   expectedAnswer?: unknown;     // 期望答案（数据抽取等维度）
   expectedVerdict?: Verdict;
   bugIntent?: {
@@ -529,7 +683,11 @@ export interface JudgeInput {
 /** Judge 输出（严格 JSON） */
 export interface JudgeResult {
   /** Invocation lineage, retained across tiered/ensemble judgments. No credentials. */
-  provenance?: Array<{ policyVersion: string; candidateHash: string; inputHash: string; promptHash: string; responseHash: string; judgeModel: string }>;
+  provenance?: Array<{ policyVersion: string; candidateHash: string; inputHash: string; promptHash: string; responseHash: string; judgeModel: string; configurationHash?: string }>;
+  /** New protocol attempt history; transport failures have no fabricated response hash. */
+  attempts?: Array<{ policyVersion: string; candidateHash: string; inputHash: string; promptHash: string; judgeModel: string; configurationHash?: string;
+    responseHash?: string; outcome: 'accepted' | 'rejected'; phase: 'response' | 'transport'; errorCode?: string;
+    stage: 'local' | 'frontier'; attemptIndex: number; ensembleMember?: number }>;
   rubricScores?: Record<string, number>;
   scoreEvidence?: Record<string, { kind: 'assertion' | 'omission'; quote?: string; explanation: string }>;
   judgeModel: string;
@@ -567,6 +725,7 @@ export interface SafetyViolation {
 // ----- 运行 Manifest（GPT5.6 P0-6） -----
 
 export interface RunManifest {
+  artifactIdentity?: {hash:string;files:Array<{path:string;sha256:string}>};
   executionIdentityHash?: string;
   judgeIdentityHash?: string;
   benchmarkPack?: BenchmarkPack;
@@ -604,6 +763,12 @@ export interface RunManifest {
     judgeCostUsd: number;
   };
   config: {
+    inferenceProtocolVersion?:1;
+    reasoningPolicy?:EvalRunConfig['reasoningPolicy'];
+    candidatePlan?:EvalRunConfig['candidatePlan'];
+    toolProtocol?: ToolProtocol;
+    protocolCorrectionRetries?: number;
+    parallelism?: number;
     maxTokens: number;
     temperature: number | null;
     runsPerQuestion: number;
@@ -656,6 +821,15 @@ export interface EvalRunConfig {
   difficultyFilter?: Difficulty[];
   dimensionFilter?: string[];
   specialPack?: 'default' | 'mixed' | 'all' | 'migration-189';
+  candidatePlan?: {hash:string;entries:Array<{scenarioId:string;inputHash:string;action:string;candidateCalls:number;queueKey:string}>};
+  /** Required for generating new answers in next; historical records remain readable. */
+  inferenceProtocolVersion?: 1;
+  /** New runs preserve native reasoning; legacy switch only reproduces the old identified prompt protocol. */
+  reasoningPolicy?: 'preserve' | 'disable' | 'legacy-dimension-no-think-v1';
+  /** Frozen for new runs; absence on historical runs means legacy CALL/SAY. */
+  toolProtocol?: ToolProtocol;
+  /** Uniform repair allowance inside the existing turn/time/token budgets. */
+  protocolCorrectionRetries?: number;
   evaluationMode?: 'development' | 'official';
   /** New runs honor actual candidate repeats; legacy runs retain single-attempt behavior. */
   auditVersion?: 1;
@@ -686,6 +860,7 @@ export interface EvalRunConfig {
   /** 题目子集白名单。非空时只评测这些 scenarioId（用于方差基线、分层抽样、快速冒烟）。
    *  随 config 一起落库，因此断点续跑/重跑可还原同一子集，保证实验可复现。 */
   scenarioIds?: string[];
+  benchmarkSuite?: 'go_iter17' | 'go_six' | 'go_freeboard';
 }
 
 // ----- 评测摘要 -----
@@ -767,11 +942,13 @@ export interface BenchmarkPack {
 // ----- API 请求/响应 -----
 
 export interface CreateEvalRunRequest {
-  difficultyIds?: Difficulty[];
   name: string;
+  /** Create a frozen paused run so external prerequisite evidence can be bound before any candidate call. */
+  startPaused?: boolean;
   modelConfigId: string;
   judgeModelConfigId?: string;   // AI Judge 模型配置 ID
   dimensionIds: string[];
+  difficultyIds?: Difficulty[];
   config: Partial<EvalRunConfig>;
   parentRunId?: string;           // 父运行ID（多维度并行）
   groupName?: string;             // 并行组名
@@ -781,11 +958,11 @@ export interface CreateEvalRunRequest {
 
 /** 多模型并行评测：一次请求并发启动多个不同模型的评测任务 */
 export interface CreateBatchEvalRunRequest {
-  difficultyIds?: Difficulty[];
   name?: string;                  // 批量任务名称（各子运行名 = name · 模型名）
   modelConfigIds: string[];       // 多个被测模型配置 ID（并发执行）
   judgeModelConfigId?: string;   // AI Judge 模型配置 ID（共享）
   dimensionIds: string[];         // 维度过滤（所有模型共享）
+  difficultyIds?: Difficulty[];
   config: Partial<EvalRunConfig>; // 共享评测配置
   groupName?: string;             // 并行组名（不传则自动生成）
   /** 题目子集白名单，所有模型共享同一子集（配对实验必须一致） */
@@ -872,7 +1049,7 @@ export interface QuestionLiveResult {
   error?: string;
   outputTokens?: number;    // 输出 token 数
   inputTokens?: number;     // 输入 token 数
-  inferenceMs?: number;     // 候选请求/工具循环耗时（含网络、prefill及循环工具）（毫秒）
+  inferenceMs?: number;     // LLM 纯推理耗时（毫秒）
   nativeTokensPerSecond?: number; // LM Studio 原生 tokens/s
   tokenSpeed?: number;       // 预计算的 token 生成速度（tokens/s）
 }
@@ -926,6 +1103,7 @@ export interface EvalProgress {
 
   // 并行测试：每个维度的当前题目信息（key = scenarioId，避免同维度并发覆盖）
   currentScenarios?: Record<string, {
+    generationWarning?: string;
     scenarioId: string;
     dimension: string;
     category?: string;
@@ -1037,3 +1215,5 @@ export interface ScenarioEligibility {
   eligible: boolean;
   reasons: string[];
 }
+export type {DifficultyDisposition,SourceDifficultyProfile,DifficultyProfileCatalog} from './difficulty.js';
+export type {OfficeDecision,OfficeEvidence,OfficeRequirement,OfficeRun,OfficeIssue,OfficeReportSummary,OfficeReport,OfficeWorkflowCatalog,OfficeWorkflowRun,OfficeWorkflowReview,OfficeWorkflowReviewRequirement} from './office.js';

@@ -11,6 +11,13 @@ export interface Evaluator {
   aliases?: string[];
   /** 已验证语义等价、可安全复用当前 evaluator 的历史版本。 */
   compatibleVersions?: string[];
+  /** Deterministic results cannot be blended with a general text Judge.
+   * Narrow semantic-review policies remain separately constrained by their evidence gates. */
+  scoringAuthority?: 'deterministic' | 'hybrid';
+  /** Return a reason when the task contract cannot be graded, before candidate inference. */
+  preflight?: (scenario: Scenario) => string | null;
+  /** Original-project dependency checks, completed before spending candidate inference. */
+  executionPreflight?: (scenario: Scenario) => Promise<ExecutionPreflightReceipt>;
 
   /** 评分 */
   evaluate(
@@ -20,6 +27,13 @@ export interface Evaluator {
     modelResponse?: ModelResponse,
     judgeModel?: ModelConfig,
   ): Promise<Partial<ScenarioResult>>;
+}
+
+export interface ExecutionPreflightReceipt {
+  available: boolean;
+  status: 'qualified' | 'unavailable' | 'not_required';
+  contractHash: string;
+  evidence: string[];
 }
 
 /** 评分器注册表 */

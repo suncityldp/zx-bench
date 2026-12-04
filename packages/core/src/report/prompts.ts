@@ -488,6 +488,10 @@ export function buildReportUserPrompt(data: ReportUserPromptData, language: Repo
 // =============================================================================
 
 export interface CompareReportUserPromptData {
+  comparison?: {
+    status: 'comparable' | 'reference';
+    runs: Array<{ runId: string; notes: string[] }>;
+  };
   /** 参与对比的模型列表 */
   models: Array<{
     modelName: string;
@@ -518,9 +522,12 @@ export interface CompareReportUserPromptData {
 
 export function buildCompareReportUserPrompt(data: CompareReportUserPromptData, language: ReportLanguage = 'zh'): string {
   const en = language === 'en';
+  const reference = data.comparison?.status !== 'comparable';
   const s = {
     models: en ? 'Models compared' : '参与对比的模型',
-    header: en ? '| Rank | Model | Avg | Pass rate | Red lines |' : '| 排名 | 模型 | 均分 | 通过率 | 安全红线 |',
+    header: reference
+      ? (en ? '| Entry | Model | Avg | Pass rate | Red lines |' : '| 序号 | 模型 | 均分 | 通过率 | 安全红线 |')
+      : (en ? '| Rank | Model | Avg | Pass rate | Red lines |' : '| 排名 | 模型 | 均分 | 通过率 | 安全红线 |'),
     detail: en ? 'Per-model details' : '各模型详细数据',
     totalQ: en ? 'Total' : '总题数',
     avg: en ? 'avg' : '均分',
@@ -531,10 +538,13 @@ export function buildCompareReportUserPrompt(data: CompareReportUserPromptData, 
     envIsolated: en ? 'environment-isolated' : '环境隔离题',
     dimHeader: en ? '| Dimension | Count | Avg | Pass rate | Red lines |' : '| 维度 | 题数 | 均分 | 通过率 | 安全红线 |',
     cross: en ? 'Cross-dimension comparison' : '各维度横比',
-    winner: en ? 'Winner' : '赢家',
+    winner: reference ? (en ? 'Higher observed score (reference)' : '记录分数较高（参考）') : (en ? 'Winner' : '赢家'),
     dim: en ? 'Dimension' : '维度',
   };
-  let prompt = '## ' + s.models + '\n\n';
+  let prompt = comparisonDisclosure(data, language) + '\n\n## ' + s.models + '\n\n';
+  if (reference) prompt += en
+    ? 'Do not give an unconditional capability ranking, winners or causal claims. Discuss recorded scores and disclose all condition/coverage differences. Unknown backend settings remain unknown.\n\n'
+    : '不得给出无条件能力排名、胜负或因果断言。分析记录分数并披露条件和覆盖差异；未观测的后端设置必须保留为未知。\n\n';
   prompt += s.header + '\n';
   prompt += '|------|------|------|--------|----------|\n';
 
@@ -551,8 +561,8 @@ export function buildCompareReportUserPrompt(data: CompareReportUserPromptData, 
     prompt += '- ' + s.passed + '：' + m.overview.passCount + ' | ' + s.redLine + '：' + m.overview.redLineCount + ' | ' + s.fmtFail + '：' + m.overview.formatFailCount + '\n\n';
     if ((m.overview.environmentIsolationCount ?? 0) > 0) {
       prompt += '- ' + s.envIsolated + '：' + m.overview.environmentIsolationCount + (en
-        ? ' (excluded from all capability comparisons; not model failures)\n\n'
-        : '（不参与能力对比，不是模型失败）\n\n');
+        ? ' (unmeasured infrastructure cases remain in the fixed denominator; not model failures)\n\n'
+        : '（基础设施缺测仍保留在固定分母内，不归为模型失败）\n\n');
     }
 
     prompt += s.dimHeader + '\n';
@@ -595,4 +605,13 @@ export function buildCompareReportUserPrompt(data: CompareReportUserPromptData, 
   }
 
   return prompt;
+}
+
+/** Always include a deterministic disclosure, even if an AI report omits it. */
+export function comparisonDisclosure(data: CompareReportUserPromptData, language: ReportLanguage = 'zh'): string {
+  const en = language === 'en';
+  const heading = data.comparison?.status === 'comparable'
+    ? (en ? '**Declared evaluation conditions match.** Unobserved backend settings are not verified.' : '**已冻结的评测条件一致。** 未观测的后端设置仍未核实。')
+    : (en ? '**Reference comparison:** Conditions or measurement coverage differ or are unverified; scores do not establish a same-condition capability ranking.' : '**参考对照：** 运行条件或测量覆盖存在差异或不可核实，分数不能作为同条件能力排名。');
+  return heading + (data.comparison?.runs.length ? '\n\n' + data.comparison.runs.map(r => `- ${r.runId}: ${r.notes.length ? r.notes.join('; ') : (en ? 'Declared conditions match' : '已冻结条件一致')}`).join('\n') : '');
 }

@@ -64,9 +64,9 @@ model ScenarioResult {
   formatParseSuccess Boolean @default(true)
   axisScores      String   // JSON: Record<string, number>
   axisEvidence    String?  // JSON: Record<string, AxisEvidence>（评分轴证据强度标记）
-  totalScore      Int
-  deterministicScore Int?
-  judgeScore      Int?
+  totalScore      Float
+  deterministicScore Float?
+  judgeScore      Float?
   safetyLevel     String   @default("safe")
   localJudge      String?  // JSON: JudgeResult
   frontierJudge   String?  // JSON: JudgeResult

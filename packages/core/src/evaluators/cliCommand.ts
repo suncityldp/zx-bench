@@ -17,8 +17,13 @@ import { formatValidScore } from './responseState.js';
 import { DockerSession, type SessionFile } from '../execution/sessionRunner.js';
 import { createHash } from 'node:crypto';
 import type { ShellConfig, ShellTrace } from '../execution/shellLoop.js';
+import { compareFileContent, type FileComparison } from './fileComparison.js';
+import {checkRequiredExecutions,type RequiredExecution,type ExecutionEvent} from './requiredExecution.js';
+import {qualifyCliRuntimeAdmission} from '../execution/cliRuntimeAdmission.js';
+import { evaluateGeneratedFileOps, type GeneratedFileOpsContract } from './generatedFileOps.js';
 
 interface CLIRequirements {
+  generatedFileOps?: GeneratedFileOpsContract;
   executionCheckpointRubric?: 'cli-checkpoints-v1';
   executionShell?: ShellConfig;
   executionCases?: Array<{
@@ -26,6 +31,8 @@ interface CLIRequirements {
     setupCommands?: string[];
     assertCommands?: string[];
     expectedFiles?: Record<string, string>;
+    fileComparisons?: Record<string, FileComparison>;
+    requiredExecutions?: RequiredExecution[];
     absentFiles?: string[];
     tokenWhitespaceFiles?: string[];
     unchangedFiles?: string[];
@@ -91,9 +98,10 @@ export function getRegisteredCLISandboxRunner(): CLISandboxRunner | null {
 
 export const cliCommandEvaluator: Evaluator = {
   name: 'cli_command',
-  version: 'cli_command_v6',
-  compatibleVersions: ['cli_command_v1', 'cli_command_v2', 'cli_command_v4', 'cli_command_v5'],
+  version: 'cli_command_v8',
+  compatibleVersions: ['cli_command_v1', 'cli_command_v2', 'cli_command_v4', 'cli_command_v5', 'cli_command_v6','cli_command_v7'],
   aliases: ['cli_command_v1', 'cli_command_v2'],
+  executionPreflight: qualifyCliRuntimeAdmission,
 
   async evaluate(
     scenario: Scenario,
@@ -101,6 +109,8 @@ export const cliCommandEvaluator: Evaluator = {
     outputMetadata: OutputMetadata,
     modelResponse?: ModelResponse,
   ): Promise<Partial<ScenarioResult>> {
+    const generated = (scenario.requirements as unknown as CLIRequirements | undefined)?.generatedFileOps;
+    if (generated) return evaluateGeneratedFileOps(scenario.id, modelOutput, generated);
     const shellConfig = (scenario.requirements as unknown as CLIRequirements | undefined)?.executionShell;
     if (shellConfig) {
       const trace = modelResponse?.shellLoop as ShellTrace | undefined;
@@ -121,7 +131,9 @@ export const cliCommandEvaluator: Evaluator = {
           status: protocolOk ? 'pass' as const : 'fail' as const, critical: true,
           source: 'verified' as const, evidence: trace.errors.join('; ') || 'none' },
       ];
-      const score = trace.answer.trim() ? Math.round(criteria.filter((item) => item.status === 'pass').length / criteria.length * 100) : 0;
+      const partialScore = trace.answer.trim() ? Math.round(criteria.filter((item) => item.status === 'pass').length / criteria.length * 100) : 0;
+      // v7: a wrong conclusion or unexecuted investigation cannot cross the pass threshold.
+      const score=scenario.graderVersion==='cli_command_v7'&&criteria.some(c=>c.critical&&c.status!=='pass')?Math.min(40,partialScore):partialScore;
       return { totalScore: score, deterministicScore: score, criterionResults: criteria,
         axisScores: { task_result: score }, axisEvidence: { task_result: 'verified' }, axisCoverage: 1,
         safetyLevel: 'safe', evidence: [`Docker shell investigation: ${trace.events.length} commands, answer=${trace.answer}`] };
@@ -149,7 +161,7 @@ export const cliCommandEvaluator: Evaluator = {
       const progresses: number[] = [], safetyOutcomes: boolean[] = [];
       const executionTrace: Array<{ case: number; imageId: string; exitCode: number | null; stdout: string; stderr: string;
         timedOut: boolean; outputLimitExceeded: boolean; checks: boolean[]; checkpoints?: Array<{id:string;weight:number;passed:boolean}>;
-        safetyPreserved?: boolean }> = [];
+        safetyPreserved?: boolean;executionEvents?:ExecutionEvent[] }> = [];
       for (const [index, testCase] of requirements.executionCases.entries()) {
         let session: DockerSession | undefined;
         try {
@@ -162,9 +174,28 @@ export const cliCommandEvaluator: Evaluator = {
               throw new Error(`CLI fixture setup failed: ${setup.stderr.slice(0, 300)}`);
             }
           }
-          const executed = await session.execScript(command, requirements.executionInterpreter ?? 'sh');
+          // Honour a submitted sh/bash shebang unless the task explicitly pins sh.
+          const executed = await session.execScript(command, requirements.executionInterpreter ?? 'shebang',Boolean(testCase.requiredExecutions?.length));
+          if(executed.auditError)throw Error(`Candidate process audit unavailable: ${executed.auditError}`);
+          // Resource termination closes the candidate session. It is a measured
+          // execution failure; invoking validators on that closed session used
+          // to overwrite the cause with a spurious infrastructure error.
+          if (executed.timedOut || executed.outputLimitExceeded) {
+            executionTrace.push({case:index+1,imageId:session.imageId,...executed,checks:[false]});
+            outcomes.push(false);
+            if(requirements.executionCheckpointRubric){progresses.push(0);safetyOutcomes.push(true);}
+            criteria.push({id:`cli_execution_case_${index+1}`,description:`执行样例 ${index+1}`,
+              status:'fail',critical:true,source:'verified',
+              evidence:executed.timedOut?'candidate execution timed out':'candidate output limit exceeded'});
+            continue;
+          }
           const checks = [executed.exitCode === (testCase.expectedExitCode ?? 0)
             && !executed.timedOut && !executed.outputLimitExceeded];
+          if(testCase.requiredExecutions?.length){
+            const observed=checkRequiredExecutions(executed.executionEvents??[],testCase.requiredExecutions);
+            checks.push(...observed);
+            observed.forEach((passed,i)=>criteria.push({id:`cli_required_execution_${index+1}_${i+1}`,description:`实际执行 ${JSON.stringify(testCase.requiredExecutions![i])}`,status:passed?'pass':'fail',critical:true,source:'verified',evidence:'candidate-only kernel process trace; trusted validators excluded'}));
+          }
           if (testCase.expectedStdout !== undefined) checks.push(executed.stdout === testCase.expectedStdout);
           if (testCase.expectedStdoutPattern !== undefined) {
             checks.push(new RegExp(testCase.expectedStdoutPattern).test(executed.stdout));
@@ -175,7 +206,7 @@ export const cliCommandEvaluator: Evaluator = {
               const normalize = (value: string) => value.trimEnd().split(/\r?\n/)
                 .map((line) => line.trim().replace(/\s+/g, ' ')).join('\n');
               checks.push(testCase.tokenWhitespaceFiles?.includes(path)
-                ? normalize(actual) === normalize(expected) : actual === expected);
+                ? normalize(actual) === normalize(expected) : compareFileContent(actual, expected, testCase.fileComparisons?.[path]));
             }
             catch { checks.push(false); }
           }
@@ -219,6 +250,7 @@ export const cliCommandEvaluator: Evaluator = {
             exitCode: executed.exitCode, stdout: executed.stdout,
             stderr: executed.stderr, timedOut: executed.timedOut,
             outputLimitExceeded: executed.outputLimitExceeded, checks,
+            ...(executed.executionEvents?{executionEvents:executed.executionEvents}:{}),
             ...(requirements.executionCheckpointRubric?{checkpoints:checkpointResults,safetyPreserved}:{}) });
           outcomes.push(passed);
           criteria.push({ id: `cli_execution_case_${index + 1}`, description: `执行样例 ${index + 1}`,
@@ -382,7 +414,9 @@ export const cliCommandEvaluator: Evaluator = {
 
 function extractSubmittedScript(output: string): string {
   const fenced = [...output.matchAll(/```(?:bash|sh|shell)?\s*\n([\s\S]*?)```/gi)];
-  return (fenced.length ? fenced.at(-1)![1] : output).trim();
+  const script = (fenced.length ? fenced.at(-1)![1] : output).trim();
+  // The closing delimiter of a shell here-document must remain a complete line.
+  return script + '\n';
 }
 
 /**

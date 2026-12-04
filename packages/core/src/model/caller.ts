@@ -1,42 +1,283 @@
+import { resolveCallTimeBudget } from './timeBudget.js';
+import { finalizeRequestBody, requestPolicyImplementation } from './requestEvidence.js';
 // ============================================================
 // 模型调用模块 — OpenAI API 兼容
 // 支持 reasoning_content 分离（DeepSeek-R1、QwQ 等）
 // 支持流式调用获取精确 TTFT 和生成速度
 // ============================================================
 
-import type { ModelConfig, ModelParams, ModelResponse, TokenUsage, FinishReason, EvalConstraints } from '@zxbench/types';
+import type { ModelConfig, ModelParams, ModelResponse, TokenUsage, FinishReason, EvalConstraints, ModelChatMessage, ModelToolDefinition, ModelToolCall } from '@zxbench/types';
+import { GenerationRecorder, combineGenerationResponses, type GenerationError, type GenerationTraceOptions } from './generationDiagnostics.js';
 
-export interface CallModelOptions {
+export interface CallModelOptions extends GenerationTraceOptions {
   config: ModelConfig;
   params: ModelParams;
   systemPrompt?: string;
   userPrompt: string;
   /** Prior user/assistant turns for a progressive exam; final userPrompt follows them. */
-  priorMessages?: Array<{ role: 'user' | 'assistant'; content: string }>;
+  priorMessages?: ModelChatMessage[];
+  /** Complete conversation after the system prompt, including actual tool results. */
+  messages?: ModelChatMessage[];
+  tools?: ModelToolDefinition[];
+  /** Permit one response to contain multiple tool calls; the owning runner decides execution order. */
+  parallelToolCalls?: boolean;
+  /** Complete source-owned native conversation; do not append generic prompt advice. */
+  exactNativeMessages?: boolean;
+  /** Match source-owned HTTP header/body waits to the remaining trajectory allowance. */
+  httpTimeoutMs?: number;
   signal?: AbortSignal;
   /** 思考/输出约束（反拖尾）：注入 prompt 软约束 + 预算硬限制 */
   constraints?: EvalConstraints;
   /** 启用流式调用以获取精确的 TTFT（首 token 延迟）和生成速度（默认 false，保持向后兼容） */
   stream?: boolean;
+  /** Disable the compatibility fallback when the owning runner requires exactly one request. */
+  retryUnsupportedStreamOptions?: boolean;
+  /** Streaming runner owns cancellation and an activity watchdog; never overrides eval constraints. */
+  externalTimeout?: boolean;
+  /** Generated text activity only; payload text remains private to the response. */
+  onGenerationProgress?: (progress:{channel:'reasoning'|'answer';chars:number})=>void;
 }
 
-/** 调用模型（OpenAI Chat Completions API 兼容） */
+/** 调用模型（OpenAI Chat Completions / Responses API 兼容） */
 export async function callModel(options: CallModelOptions): Promise<ModelResponse> {
   options.signal?.throwIfAborted();
-  if (options.stream) {
-    return callModelStreaming(options);
+  if(options.externalTimeout&&(!options.stream||options.constraints?.hardTimeLimitMs!=null))throw Error('MODEL_EXTERNAL_TIMEOUT_REQUIRES_UNCONSTRAINED_STREAM');
+  const recorder = new GenerationRecorder(options.config.name, options);
+  recorder.timeBudget(resolveCallTimeBudget(options.constraints, options.params, options.externalTimeout));
+  try {
+    const response = shouldUseOpenAIResponsesApi(options)
+      ? await callModelOpenAIResponses(options, recorder)
+      : options.stream ? await callModelStreaming(options, recorder) : await callModelNonStreaming(options, recorder);
+    return recorder.finish(response, (response.raw as { reasoningHardCapped?: boolean })?.reasoningHardCapped
+      ? 'reasoning_budget' : response.finishReason === 'unknown' ? 'stream_eof' : 'provider');
+  } catch (error) {
+    const err: GenerationError = error instanceof Error ? error : new Error(String(error));
+    const stopSource = options.signal?.aborted ? 'caller_cancel' : err.stopSource ?? 'request_error';
+    const partial = recorder.finish(recorder.partial(), stopSource, error);
+    // Avoid duplicating huge generated text when generic loggers inspect the error.
+    Object.defineProperties(err, {
+      partialResponse: { value: partial, writable: true, configurable: true },
+      partialModelOutput: { value: partial.content, writable: true, configurable: true },
+      partialReasoningContent: { value: partial.reasoningContent, writable: true, configurable: true },
+    });
+    throw err;
   }
-  return callModelNonStreaming(options);
+}
+
+function requestDispatcher(timeoutMs:number|undefined,url:string){
+  if(timeoutMs==null)return undefined;
+  // Reuse the qualified cloud transport; AbortSignal owns the whole deadline.
+  new Request(url);
+  return {dispatch(options:any,handler:any){
+    return (globalThis as any)[Symbol.for('undici.globalDispatcher.2')].dispatch({...options,headersTimeout:timeoutMs,bodyTimeout:timeoutMs},handler);
+  }};
+}
+
+// ========== OpenAI Responses API 兼容（gpt-6.1-terra / gpt-6.2-* 等工具+推理模型） ==========
+
+export function shouldUseOpenAIResponsesApi(options: Pick<CallModelOptions, 'config' | 'params' | 'tools'>): boolean {
+  const explicit = options.params.extra?.apiProtocol;
+  if (explicit === 'responses') return true;
+  if (explicit === 'chat_completions') return false;
+  const base = String(options.config.baseUrl || '').replace(/\/$/, '');
+  const isOpenAIDirect = /^https:\/\/api\.openai\.com(?:\/v1)?$/i.test(base);
+  const needsResponsesForTools = Boolean(options.tools?.length) && /^gpt-(?:5\.6|6(?:\.\d+)?)-(?:terra|sol|astra|luna)/i.test(options.config.name);
+  return isOpenAIDirect && needsResponsesForTools;
+}
+
+export function buildOpenAIResponsesPayload(
+  options: CallModelOptions,
+  messages: ModelChatMessage[],
+): Record<string, unknown> {
+  const instructionsParts: string[] = [];
+  const input: Array<Record<string, unknown>> = [];
+  const previousResponseId = options.params.extra?.previous_response_id;
+  const continuing = typeof previousResponseId === 'string' && previousResponseId.length > 0;
+  let previousAssistant = -1;
+  if (continuing) {
+    for (let i = 0; i < messages.length; i++) if (messages[i].role === 'assistant') previousAssistant = i;
+  }
+  for (let i = 0; i < messages.length; i++) {
+    const m = messages[i];
+    if (m.role === 'system') {
+      if (m.content) instructionsParts.push(m.content);
+      continue;
+    }
+    if (continuing && i <= previousAssistant) continue;
+    if (m.role === 'user') {
+      input.push({ role: 'user', content: m.content });
+      continue;
+    }
+    if (m.role === 'assistant') {
+      if (m.content) {
+        input.push({ role: 'assistant', content: m.content });
+      }
+      if (Array.isArray(m.tool_calls)) {
+        for (const tc of m.tool_calls) {
+          input.push({
+            type: 'function_call',
+            call_id: tc.id,
+            name: tc.function.name,
+            arguments: tc.function.arguments,
+          });
+        }
+      }
+      continue;
+    }
+    if (m.role === 'tool') {
+      input.push({
+        type: 'function_call_output',
+        call_id: m.tool_call_id,
+        output: m.content,
+      });
+    }
+  }
+
+  const body: Record<string, unknown> = {
+    model: options.config.name,
+    input,
+  };
+  if (continuing) body.previous_response_id = previousResponseId;
+  if (instructionsParts.length > 0) {
+    body.instructions = instructionsParts.join('\n\n');
+  }
+  const extraEffort = options.params.extra?.reasoning_effort;
+  const effort = typeof extraEffort === 'string' && extraEffort.trim() ? extraEffort.trim() : 'high';
+  body.reasoning = { effort };
+
+  if (options.tools?.length) {
+    body.tools = options.tools.map((t) => ({
+      type: 'function',
+      name: t.function.name,
+      description: t.function.description,
+      parameters: t.function.parameters,
+    }));
+    body.parallel_tool_calls = options.parallelToolCalls === true;
+  }
+  const policy = options.params.outputLimitPolicy ?? 'provider-context';
+  if (policy === 'explicit-cap' && Number.isSafeInteger(options.params.maxTokens) && options.params.maxTokens! > 0) {
+    body.max_output_tokens = options.constraints?.maxTotalTokens != null
+      ? Math.min(options.params.maxTokens!, options.constraints.maxTotalTokens)
+      : options.params.maxTokens;
+  }
+  return body;
+}
+
+export function parseOpenAIResponsesResult(data: Record<string, unknown>, latencyMs: number): ModelResponse {
+  const outputItems = Array.isArray(data.output) ? (data.output as Array<Record<string, unknown>>) : [];
+  const textParts: string[] = [];
+  const reasoningParts: string[] = [];
+  const toolCalls: ModelToolCall[] = [];
+
+  for (const item of outputItems) {
+    if (item.type === 'message' && Array.isArray(item.content)) {
+      for (const part of item.content as Array<Record<string, unknown>>) {
+        if ((part.type === 'output_text' || part.type === 'text') && typeof part.text === 'string') {
+          textParts.push(part.text);
+        }
+      }
+    } else if (item.type === 'function_call' && typeof item.name === 'string') {
+      toolCalls.push({
+        id: String(item.call_id ?? item.id ?? `call_${toolCalls.length + 1}`),
+        type: 'function',
+        function: {
+          name: item.name,
+          arguments: typeof item.arguments === 'string' ? item.arguments : JSON.stringify(item.arguments ?? {}),
+        },
+      });
+    } else if (item.type === 'reasoning' && Array.isArray(item.summary)) {
+      for (const s of item.summary as Array<Record<string, unknown>>) {
+        if (typeof s.text === 'string') reasoningParts.push(s.text);
+      }
+    }
+  }
+
+  const content = textParts.join('') || (typeof data.output_text === 'string' ? data.output_text : '');
+  const u = (data.usage ?? {}) as {
+    input_tokens?: number;
+    output_tokens?: number;
+    total_tokens?: number;
+    output_tokens_details?: { reasoning_tokens?: number };
+  };
+  const inputTokens = u.input_tokens ?? 0;
+  const outputTokens = u.output_tokens ?? 0;
+  const usage: TokenUsage = {
+    inputTokens,
+    outputTokens,
+    totalTokens: u.total_tokens ?? (inputTokens + outputTokens),
+    reasoningTokens: u.output_tokens_details?.reasoning_tokens,
+    source: typeof u.input_tokens === 'number' || typeof u.output_tokens === 'number' ? 'provider' : undefined,
+  };
+  const status = String(data.status ?? '');
+  const finishReason: FinishReason = toolCalls.length > 0
+    ? 'tool_calls'
+    : status === 'incomplete'
+      ? 'length'
+      : status === 'completed'
+        ? 'stop'
+        : 'unknown';
+
+  return {
+    content,
+    ...(toolCalls.length ? { toolCalls } : {}),
+    reasoningContent: reasoningParts.length ? reasoningParts.join('\n') : undefined,
+    finishReason,
+    usage,
+    latencyMs,
+    raw: data,
+  };
+}
+
+async function callModelOpenAIResponses(options: CallModelOptions, recorder: GenerationRecorder): Promise<ModelResponse> {
+  const { config, params, systemPrompt, userPrompt, signal, constraints } = options;
+  const startTime = Date.now();
+  const { controller, timeoutId, timeoutMs, cleanup } = buildTimeout(constraints, params, signal);
+  const { messages } = buildMessages(config, params, systemPrompt, userPrompt, constraints, options.priorMessages, options.messages, options.exactNativeMessages);
+  const body = buildOpenAIResponsesPayload(options, messages);
+
+  const url = `${config.baseUrl.replace(/\/$/, '')}/responses`;
+  const headers = buildHeaders(config);
+  const dispatcher = requestDispatcher(options.httpTimeoutMs, url);
+
+  try {
+    const serialized = JSON.stringify(body);
+    const response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: recorder.request(serialized, params, constraints),
+      signal: controller.signal,
+      ...(dispatcher ? { dispatcher } : {}),
+    });
+    recorder.headers(response);
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Model API error ${response.status}: ${errorText}`);
+    }
+    const data = await response.json() as Record<string, unknown>;
+    const latencyMs = Date.now() - startTime;
+    const parsed = parseOpenAIResponsesResult(data, latencyMs);
+    recorder.updateUsage(parsed.usage);
+    recorder.providerId(data.id);
+    if (parsed.toolCalls?.length) recorder.observeTools(parsed.toolCalls);
+    if (parsed.reasoningContent) recorder.observe('reasoning', parsed.reasoningContent);
+    if (parsed.content) recorder.observe('answer', parsed.content);
+    return parsed;
+  } catch (err) {
+    return wrapTimeoutError(err, timeoutMs);
+  } finally {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
+    cleanup();
+  }
 }
 
 // ========== 非流式调用（保留兼容） ==========
 
-async function callModelNonStreaming(options: CallModelOptions): Promise<ModelResponse> {
+async function callModelNonStreaming(options: CallModelOptions, recorder: GenerationRecorder): Promise<ModelResponse> {
   const { config, params, systemPrompt, userPrompt, signal, constraints } = options;
   const startTime = Date.now();
 
-  const { controller, timeoutId, timeoutMs, cleanup } = buildTimeout(constraints, params, signal);
-  const { messages, defaultMaxTokens } = buildMessages(config, params, systemPrompt, userPrompt, constraints, options.priorMessages);
+  const { controller, timeoutId, timeoutMs,cleanup } = buildTimeout(constraints, params, signal);
+  const { messages, defaultMaxTokens } = buildMessages(config, params, systemPrompt, userPrompt, constraints, options.priorMessages, options.messages,options.exactNativeMessages);
 
   const body: Record<string, unknown> = {
     model: config.name,
@@ -46,18 +287,21 @@ async function callModelNonStreaming(options: CallModelOptions): Promise<ModelRe
   };
 
   fillExtraParams(body, params);
+  fillTools(body, options, messages, defaultMaxTokens);
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
   const headers = buildHeaders(config);
+  const dispatcher=requestDispatcher(options.httpTimeoutMs,url);
 
   try {
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify(body),
-      signal: controller.signal,
+      body: recorder.request(finalizeRequestBody(body, params, constraints), params, constraints),
+      signal: controller.signal,...(dispatcher?{dispatcher}:{}),
     });
 
+    recorder.headers(response);
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(`Model API error ${response.status}: ${errorText}`);
@@ -66,8 +310,18 @@ async function callModelNonStreaming(options: CallModelOptions): Promise<ModelRe
     const data = await response.json() as Record<string, unknown>;
     const latencyMs = Date.now() - startTime;
 
-    return parseNonStreamingResponse(data, latencyMs);
+    const parsed = parseNonStreamingResponse(data, latencyMs);
+    recorder.measureUsage(data);
+    recorder.updateUsage(parsed.usage);
+    recorder.providerId(data.id);
+    recorder.providerFingerprint(data.system_fingerprint);
+    if(parsed.toolCalls?.length)recorder.observeTools(parsed.toolCalls);
+    if (parsed.reasoningContent) recorder.observe('reasoning', parsed.reasoningContent);
+    if (parsed.content) recorder.observe('answer', parsed.content);
+    if (!recorder.outputMeasured) parsed.usage = recorder.partial().usage;
+    return parsed;
   } catch (err) {
+    if (controller.signal.aborted && !signal?.aborted && err instanceof Error) Object.assign(err, { stopSource: 'hard_timeout' });
     throw wrapTimeoutError(err, timeoutMs);
   } finally {
     clearTimeout(timeoutId);
@@ -77,12 +331,12 @@ async function callModelNonStreaming(options: CallModelOptions): Promise<ModelRe
 
 // ========== 流式调用（精确 TTFT + 生成速度） ==========
 
-async function callModelStreaming(options: CallModelOptions): Promise<ModelResponse> {
+async function callModelStreaming(options: CallModelOptions, recorder: GenerationRecorder): Promise<ModelResponse> {
   const { config, params, systemPrompt, userPrompt, signal, constraints } = options;
   const requestStartTime = Date.now();
 
-  const { controller, timeoutId, timeoutMs, cleanup } = buildTimeout(constraints, params, signal);
-  const { messages, defaultMaxTokens } = buildMessages(config, params, systemPrompt, userPrompt, constraints, options.priorMessages);
+  const { controller, timeoutId, timeoutMs,cleanup } = buildTimeout(constraints, params, signal,options.externalTimeout);
+  const { messages, defaultMaxTokens } = buildMessages(config, params, systemPrompt, userPrompt, constraints, options.priorMessages, options.messages,options.exactNativeMessages);
 
   const body: Record<string, unknown> = {
     model: config.name,
@@ -93,32 +347,36 @@ async function callModelStreaming(options: CallModelOptions): Promise<ModelRespo
   };
 
   fillExtraParams(body, params);
+  fillTools(body, options, messages, defaultMaxTokens);
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
   const headers = buildHeaders(config);
+  const dispatcher=requestDispatcher(options.httpTimeoutMs,url);
 
   try {
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: JSON.stringify(body),
-      signal: controller.signal,
+      body: recorder.request(finalizeRequestBody(body, params, constraints), params, constraints),
+      signal: controller.signal,...(dispatcher?{dispatcher}:{}),
     });
 
+    recorder.headers(response);
     if (!response.ok) {
       const errorText = await response.text();
       // 如果不支持 stream_options，回退到不带 stream_options 的流式
-      if (response.status === 400 && errorText.includes('stream_options')) {
+      if (options.retryUnsupportedStreamOptions!==false && response.status === 400 && errorText.includes('stream_options')) {
         console.warn(`[caller] Provider doesn't support stream_options, retrying without it`);
         const body2 = { ...body };
         delete (body2 as Record<string, unknown>).stream_options;
-        return await fetchAndParseStream(url, headers, body2, controller.signal, requestStartTime, timeoutMs, constraints?.maxReasoningTokens);
+        return await fetchAndParseStream(url, headers, JSON.parse(finalizeRequestBody(body2, params, constraints)), controller.signal, requestStartTime, timeoutMs, params.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher);
       }
       throw new Error(`Model API error ${response.status}: ${errorText}`);
     }
 
-    return await parseStreamResponse(response, requestStartTime, timeoutMs, constraints?.maxReasoningTokens, controller.signal);
+    return await parseStreamResponse(response, requestStartTime, timeoutMs, controller.signal, params.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder);
   } catch (err) {
+    if (controller.signal.aborted && !signal?.aborted && err instanceof Error) Object.assign(err, { stopSource: 'hard_timeout' });
     throw wrapTimeoutError(err, timeoutMs);
   } finally {
     clearTimeout(timeoutId);
@@ -134,17 +392,21 @@ async function fetchAndParseStream(
   requestStartTime: number,
   timeoutMs: number,
   maxReasoningTokens?: number,
+  onProgress?:CallModelOptions['onGenerationProgress'],
+  recorder?: GenerationRecorder,
+  dispatcher?:ReturnType<typeof requestDispatcher>,
 ): Promise<ModelResponse> {
   const response = await fetch(url, {
     method: 'POST',
     headers,
-    body: JSON.stringify(body),
-    signal,
+    body: recorder ? recorder.request(JSON.stringify(body)) : JSON.stringify(body),
+    signal,...(dispatcher?{dispatcher}:{}),
   });
+  recorder?.headers(response);
   if (!response.ok) {
     throw new Error(`Model API error ${response.status}: ${await response.text()}`);
   }
-  return parseStreamResponse(response, requestStartTime, timeoutMs, maxReasoningTokens, signal);
+  return parseStreamResponse(response, requestStartTime, timeoutMs, signal, maxReasoningTokens,onProgress,recorder);
 }
 
 /**
@@ -155,16 +417,17 @@ async function readWithIdleTimeout(
   reader: ReadableStreamDefaultReader<Uint8Array>,
   idleMs: number,
   requestStartTime: number,
-  signal?: AbortSignal,
+  signal: AbortSignal,
 ): Promise<{ done: boolean; value?: Uint8Array }> {
-  signal?.throwIfAborted();
-  let timer: ReturnType<typeof setTimeout> | null = null;
+  signal.throwIfAborted();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   let abort: (() => void) | undefined;
   const cancelled = new Promise<never>((_, reject) => {
-    abort = () => reject(signal?.reason ?? new DOMException('Model request cancelled', 'AbortError'));
-    signal?.addEventListener('abort', abort, { once: true });
+    abort = () => reject(signal.reason);
+    signal.addEventListener('abort', abort, { once: true });
   });
   const idle = new Promise<never>((_, reject) => {
+    if (!Number.isFinite(idleMs)) return;
     timer = setTimeout(() => {
       reject(Object.assign(new Error(
         `Model stream idle for ${idleMs}ms (elapsed ${Date.now() - requestStartTime}ms) — 后端已连接但停止推送`,
@@ -174,8 +437,8 @@ async function readWithIdleTimeout(
   try {
     return await Promise.race([reader.read(), idle, cancelled]);
   } finally {
-    if (timer) clearTimeout(timer);
-    if (abort) signal?.removeEventListener('abort', abort);
+    clearTimeout(timer);
+    if (abort) signal.removeEventListener('abort', abort);
   }
 }
 
@@ -183,8 +446,10 @@ async function parseStreamResponse(
   response: Response,
   requestStartTime: number,
   timeoutMs: number,
+  requestSignal: AbortSignal,
   maxReasoningTokens?: number,
-  requestSignal?: AbortSignal,
+  onProgress?:CallModelOptions['onGenerationProgress'],
+  recorder?: GenerationRecorder,
 ): Promise<ModelResponse> {
   if (!response.body) {
     throw new Error('Streaming response has no body');
@@ -197,7 +462,7 @@ async function parseStreamResponse(
   // 排障时表现为「无任何输出的静默挂起」，极易被误判为死循环。
   // 补一个空闲上限，让 stall 尽快显性化为可诊断的错误。
   // 取值：给推理模型留出充分的思考停顿，同时不超过整体硬超时。
-  const idleMs = Math.max(30_000, Math.min(timeoutMs, 180_000));
+  const idleMs = timeoutMs===Infinity?Infinity:Math.max(30_000, Math.min(timeoutMs, 180_000));
   if (process.env.ZXB_CALLER_TRACE) {
     console.error(`[caller] parseStreamResponse timeoutMs=${timeoutMs} idleMs=${idleMs}`);
   }
@@ -213,6 +478,8 @@ async function parseStreamResponse(
   let firstTokenTime = 0;
   let lastTokenTime = 0;
   let buffer = '';
+  const toolParts = new Map<number, ModelToolCall>();
+  let toolCallError: string | undefined;
   // I3（2026-08-31）：maxReasoningTokens 硬截断标志。
   // 此前该约束只是 prompt 软提示，模型完全无视（实测限 8192 实际耗 58192，7.1 倍），
   // 思考耗尽全部 maxTokens 后 content 为空 → orchestrator 判 REASONING_TOKEN_BUDGET 0 分。
@@ -239,8 +506,11 @@ async function parseStreamResponse(
 
         try {
           const chunk = JSON.parse(dataStr);
+          recorder?.providerId(chunk.id);
+          recorder?.providerFingerprint(chunk.system_fingerprint);
           // OpenAI's final usage event has choices: []; consume it before inspecting choices.
           if (chunk.usage || chunk.timings) {
+            recorder?.measureUsage(chunk);
             const update = extractTokenUsage(chunk);
             usage = { ...usage, ...update,
               inputTokens: Math.max(usage.inputTokens, update.inputTokens),
@@ -249,16 +519,39 @@ async function parseStreamResponse(
             };
             usage.totalTokens = usage.inputTokens + usage.outputTokens;
             lastTimings = chunk.timings ?? lastTimings;
+            recorder?.updateUsage(usage);
           }
           const choice = (chunk.choices as Array<Record<string, unknown>>)?.[0];
           if (!choice) continue;
 
           const delta = choice.delta as Record<string, unknown> | undefined;
+          if (Array.isArray(delta?.tool_calls)) {
+            for (const fragment of delta.tool_calls as Array<Record<string, unknown>>) {
+              const index = Number(fragment.index);
+              if (!Number.isInteger(index) || index < 0 || index > 1024) { toolCallError='INVALID_TOOL_FRAGMENT_INDEX'; continue; }
+              if(fragment.type!=null && fragment.type!=='function')toolCallError='INVALID_TOOL_FRAGMENT_TYPE';
+              const part = toolParts.get(index) ?? { id: '', type: 'function' as const,
+                function: { name: '', arguments: '' } };
+              const fn = fragment.function as Record<string, unknown> | undefined;
+              if(fragment.id!=null&&typeof fragment.id!=='string')toolCallError='INVALID_TOOL_FRAGMENT_ID';
+              if(fn?.name!=null&&typeof fn.name!=='string')toolCallError='INVALID_TOOL_FRAGMENT_NAME';
+              if(fn?.arguments!=null&&typeof fn.arguments!=='string')toolCallError='INVALID_TOOL_FRAGMENT_ARGUMENTS';
+              if (typeof fragment.id === 'string') part.id += fragment.id;
+              if (typeof fn?.name === 'string') part.function.name += fn.name;
+              if (typeof fn?.arguments === 'string') part.function.arguments += fn.arguments;
+              toolParts.set(index, part);
+              recorder?.observeTools([...toolParts.values()]);
+              if (firstTokenTime === 0) firstTokenTime = Date.now();
+              lastTokenTime = Date.now();
+            }
+          }
           if (delta?.content) {
             const text = String(delta.content);
             if (firstTokenTime === 0) firstTokenTime = Date.now();
             lastTokenTime = Date.now();
             content += text;
+            recorder?.observe('answer', text);
+            onProgress?.({channel:'answer',chars:text.length});
           }
 
           const rc = delta?.reasoning_content || delta?.reasoning;
@@ -266,6 +559,8 @@ async function parseStreamResponse(
             if (firstTokenTime === 0) firstTokenTime = Date.now();
             lastTokenTime = Date.now();
             reasoningContent += String(rc);
+            recorder?.observe('reasoning', String(rc));
+            onProgress?.({channel:'reasoning',chars:String(rc).length});
             // I3 硬截断：reasoning 估算 token 超预算 → 停止读流，保留已有 content
             if (
               maxReasoningTokens != null &&
@@ -283,6 +578,7 @@ async function parseStreamResponse(
 
           if (choice.finish_reason) {
             finishReason = mapFinishReason(String(choice.finish_reason));
+            if (recorder) recorder.diagnostics.providerFinishReason = finishReason;
           }
 
         } catch {
@@ -294,9 +590,10 @@ async function parseStreamResponse(
 
   } finally {
     // A locally capped or failed read must also stop server-side generation.
+    // A broken cancellation callback must not swallow the timeout evidence indefinitely.
     let cleanupTimer: ReturnType<typeof setTimeout> | undefined;
     await Promise.race([reader.cancel().catch(() => {}), new Promise<void>(resolve => {
-      cleanupTimer = setTimeout(resolve, 1000);
+      cleanupTimer = setTimeout(() => { if (recorder) recorder.diagnostics.streamCancelPending = true; resolve(); }, 1000);
     })]);
     clearTimeout(cleanupTimer);
     reader.releaseLock();
@@ -307,22 +604,26 @@ async function parseStreamResponse(
   const generationMs = firstTokenTime > 0 && lastTokenTime > 0 ? lastTokenTime - firstTokenTime : 0;
 
   // 如果流中没有 usage 信息，用字符数估算（约 3 字符/token 混合中英文）
-  if (usage.outputTokens === 0 && (content.length > 0 || reasoningContent.length > 0)) {
-    const estimated = Math.max(1, Math.round((content.length + reasoningContent.length) / 3));
+  const toolCalls = [...toolParts.entries()].sort(([a], [b]) => a - b).map(([, call]) => call);
+  const toolChars = toolCalls.reduce((n, call) => n + call.function.name.length + call.function.arguments.length, 0);
+  if (!recorder?.outputMeasured && usage.outputTokens === 0 && (content.length > 0 || reasoningContent.length > 0 || toolChars > 0)) {
+    const estimated = Math.max(1, Math.round((content.length + reasoningContent.length + toolChars) / 3));
     usage.outputTokens = estimated;
     usage.totalTokens = usage.inputTokens + estimated;
     usage.source = 'estimated';
   }
 
-  const tokensPerSecond = generationMs > 0
+  const tokensPerSecond = usage.source==='provider' && recorder?.outputMeasured ? generationMs > 0
     ? Math.round(usage.outputTokens / (generationMs / 1000))
-    : (totalTime > 0 ? Math.round(usage.outputTokens / (totalTime / 1000)) : 0);
+    : (totalTime > 0 ? Math.round(usage.outputTokens / (totalTime / 1000)) : 0) : undefined;
 
   // Reasoning is not a final answer; keep channels separate for empty-output/limit checks.
   const finalContent = content;
 
   return {
     content: finalContent,
+    ...(toolCalls.length ? { toolCalls } : {}),
+    ...(toolCallError ? {toolCallError}:{}),
     reasoningContent: reasoningContent || undefined,
     finishReason,
     usage,
@@ -348,35 +649,40 @@ function buildTimeout(
   constraints: EvalConstraints | undefined,
   params: ModelParams,
   signal: AbortSignal | undefined,
-): { controller: AbortController; timeoutId: ReturnType<typeof setTimeout>; timeoutMs: number; cleanup: () => void } {
+  external=false,
+): { controller: AbortController; timeoutId: ReturnType<typeof setTimeout>|undefined; timeoutMs: number;cleanup:()=>void } {
   // 两级预算语义（2026-09-16 修）：
   //   题级硬超时（requirements.hardSeconds，与题面「时限N秒」一致）比模型默认超时更具体 → 覆盖它；
   //   运行级 hardTimeLimitMs 是全局反拖尾止损 → 只做上限，永远封顶两者。
   // 此前题级预算被塞进 `params.timeout`，而 `hardTimeLimitMs ?? params.timeout` 让运行级
   // 无条件胜出，使题面写明的时限形同虚设——实测 09-15 run：UMX-01-P2 题面时限 360 秒实跑
   // 780 秒、UMX-02-P1/P2 时限 360 秒各实跑 1200 秒，6 道证明题合计白烧 7200 秒后仍判 0 分。
-  const runCapMs = constraints?.hardTimeLimitMs;
-  const baseMs = params.hardTimeoutMs ?? runCapMs ?? params.timeout ?? 600_000;
-  const timeoutMs = runCapMs != null ? Math.min(baseMs, runCapMs) : baseMs;
+  const budget = resolveCallTimeBudget(constraints, params, external);
+  const timeoutMs = budget.effectiveLimitMs ?? Infinity;
   const controller = new AbortController();
-  const timeoutId = setTimeout(
-    () => controller.abort(new Error(`Model call timed out after ${timeoutMs}ms`)),
+  const timeoutId = external?undefined:setTimeout(
+    () => controller.abort(Object.assign(new Error(`Model call timed out after ${timeoutMs}ms`), { stopSource: 'hard_timeout' })),
     timeoutMs,
   );
-  const abort = () => controller.abort(signal?.reason);
-  if (signal?.aborted) abort();
-  else signal?.addEventListener('abort', abort, { once: true });
-  return { controller, timeoutId, timeoutMs, cleanup: () => signal?.removeEventListener('abort', abort) };
+  const abort=()=>controller.abort(signal?.reason);
+  if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});
+  return { controller, timeoutId, timeoutMs,cleanup:()=>signal?.removeEventListener('abort',abort) };
 }
 
-function buildMessages(
+/** Fingerprint the actual message builder and constraint wording for frozen comparisons. */
+export function messageContractImplementation():string {
+  return buildMessages.toString()+'\n'+buildConstraintInstructions.toString()+'\n'+requestPolicyImplementation();
+}
+export function buildMessages(
   config: ModelConfig,
   params: ModelParams,
   systemPrompt: string | undefined,
   userPrompt: string,
   constraints: EvalConstraints | undefined,
-  priorMessages: Array<{ role: 'user' | 'assistant'; content: string }> = [],
-): { messages: Array<{ role: string; content: string }>; defaultMaxTokens: number } {
+  priorMessages: ModelChatMessage[] = [],
+  conversation?: ModelChatMessage[],
+  exactNativeMessages=false,
+): { messages: ModelChatMessage[]; defaultMaxTokens: number } {
   const REASONING_DEFAULT_TOKENS = 32768;
   const NORMAL_DEFAULT_TOKENS = 8192;
   const isReasoningModel = config.reasoningModel === true;
@@ -391,15 +697,20 @@ function buildMessages(
   const constraintInstructions = buildConstraintInstructions(constraints);
   const constraintSuffix = constraintInstructions ? `\n\n${constraintInstructions}` : '';
 
-  const messages: Array<{ role: string; content: string }> = [];
+  const messages: ModelChatMessage[] = exactNativeMessages?[...(systemPrompt==null?[]:[{role:'system' as const,content:systemPrompt}]),...conversation!]:[];
   const effectiveSystem = (systemPrompt || DEFAULT_SYSTEM) + constraintSuffix;
-  if (effectiveSystem) {
+  if (!exactNativeMessages&&effectiveSystem) {
     messages.push({ role: 'system', content: effectiveSystem + REASONING_SUFFIX });
   }
-  messages.push(...priorMessages);
-  messages.push({ role: 'user', content: constraintSuffix ? `${userPrompt}${constraintSuffix}` : userPrompt });
+  if (!exactNativeMessages&&conversation) messages.push(...conversation);
+  else if(!exactNativeMessages) {
+    messages.push(...priorMessages);
+    messages.push({ role: 'user', content: constraintSuffix ? `${userPrompt}${constraintSuffix}` : userPrompt });
+  }
 
-  // 运行级 maxTokens 是一次请求的硬上限。题级 token 约束可以进一步收紧预算，
+  // Compatibility calculation only: used for explicit historical protocols.
+  // The final serialization boundary omits caps by default; maxTokens alone is a scheduler placeholder.
+  // 题级 token 约束可以进一步收紧历史预算，
   // 但绝不能把运行级上限向上扩张；否则题库中的 reasoning + answer 配额会生成
   // 超出供应商允许范围的请求，并把环境错误误记为模型 0 分。
   const runMaxTokens = params.maxTokens ?? (isReasoningModel ? REASONING_DEFAULT_TOKENS : NORMAL_DEFAULT_TOKENS);
@@ -421,6 +732,19 @@ function fillExtraParams(body: Record<string, unknown>, params: ModelParams): vo
   if (params.extra) {
     Object.assign(body, params.extra);
   }
+}
+
+function fillTools(body: Record<string, unknown>, options: CallModelOptions, messages: ModelChatMessage[], maxTokens: number): void {
+  if (options.tools === undefined && options.messages === undefined) return;
+  // Provider extras cannot replace the frozen conversation, model or budget.
+  body.model = options.config.name;
+  body.messages = messages;
+  body.max_tokens = maxTokens;
+  if (options.tools?.length) {
+    body.tools = options.tools;
+    body.tool_choice = 'auto';
+    body.parallel_tool_calls = options.parallelToolCalls === true;
+  } else { delete body.tools; delete body.tool_choice; delete body.parallel_tool_calls; }
 }
 
 function buildHeaders(config: ModelConfig): Record<string, string> {
@@ -453,7 +777,8 @@ function extractTokenUsage(chunk: Record<string, unknown>): TokenUsage {
   const outputTokens = Math.max(u.completion_tokens ?? 0, t.predicted_n ?? 0);
   const details = u.completion_tokens_details;
   return { inputTokens, outputTokens, totalTokens: inputTokens + outputTokens,
-    reasoningTokens: details?.reasoning_tokens, source: 'provider' };
+    reasoningTokens: details?.reasoning_tokens,
+    source: [u.prompt_tokens, u.completion_tokens, t.prompt_n, t.cache_n, t.predicted_n].some(value => typeof value === 'number') ? 'provider' : undefined };
 }
 
 function parseNonStreamingResponse(data: Record<string, unknown>, latencyMs: number): ModelResponse {
@@ -470,6 +795,7 @@ function parseNonStreamingResponse(data: Record<string, unknown>, latencyMs: num
   const finishReason = mapFinishReason(choice?.finish_reason as string);
   return {
     content: finalContent,
+    ...(Array.isArray(message?.tool_calls) ? { toolCalls: message.tool_calls as ModelToolCall[] } : {}),
     reasoningContent,
     finishReason,
     usage: extractTokenUsage(data),
@@ -482,7 +808,7 @@ function wrapTimeoutError(err: unknown, timeoutMs: number): never {
   if (err instanceof Error) {
     const isTimeout = err.name === 'AbortError' || String(err.message).includes('timed out');
     if (isTimeout) {
-      throw new Error(`Model call timed out after ${timeoutMs}ms: ${err.message}`);
+      throw Object.assign(new Error(`Model call timed out after ${timeoutMs}ms: ${err.message}`), { stopSource: (err as GenerationError).stopSource, cause: err });
     }
 
     // Node fetch 将 Undici 的具体网络错误包成笼统的 `TypeError: fetch failed`。
@@ -496,7 +822,7 @@ function wrapTimeoutError(err: unknown, timeoutMs: number): never {
         cause.message && cause.message !== err.message ? cause.message : '',
       ].filter(Boolean).join(': ');
       if (detail) {
-        throw new Error(`Model request failed: ${err.message} (${detail})`);
+        throw Object.assign(new Error(`Model request failed: ${err.message} (${detail})`), { stopSource: (err as GenerationError).stopSource, cause: err });
       }
     }
   }
@@ -519,7 +845,11 @@ export async function callModelWithRetry(
   options: CallModelOptions,
   maxRetries = 3,
 ): Promise<ModelResponse> {
+  // A frozen generation plan must recover uncertain requests instead of submitting again.
+  if(options.params.retryCount===0)maxRetries=0;
   let lastError: Error | null = null;
+  const failed: ModelResponse[] = [];
+  const includeAttempts = (response: ModelResponse): ModelResponse => combineGenerationResponses([...failed, response]);
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     // Never turn a user/server cancellation into delayed retry traffic.
@@ -529,22 +859,24 @@ export async function callModelWithRetry(
         : new DOMException('Model call cancelled by evaluation controller', 'AbortError');
     }
     try {
-      return await callModel(options);
+      return includeAttempts(await callModel(options));
     } catch (err) {
       lastError = err as Error;
+      const generationError = err as GenerationError;
+      const partial = generationError.partialResponse;
+      if (partial) { generationError.partialResponse = includeAttempts(partial); failed.push(partial); }
       if (options.signal?.aborted) throw err;
-      // 超时错误不重试：达到 hardTimeLimitMs 仍未返回，说明是"思考拖尾"而非网络抖动，
-      // 重试大概率仍会超时，只会成倍浪费时间和占用本地模型队列。
+      // A timeout establishes a limit, not its cause. Preserve evidence and avoid multiplying the cost.
       const isTimeout =
         (err as Error)?.name === 'AbortError'
-        || (err as Error & {stopSource?:string})?.stopSource === 'stream_idle'
+        || generationError.stopSource === 'stream_idle'
         || /timed out|timeout/i.test((err as Error)?.message || '');
       if (isTimeout) {
         throw err;
       }
       if (attempt < maxRetries) {
         const delay = Math.min(1000 * 2 ** attempt, 10000);
-        await new Promise<void>((resolve, reject) => {
+        try { await new Promise<void>((resolve, reject) => {
           const timeout = setTimeout(() => { options.signal?.removeEventListener('abort', abort); resolve(); }, delay);
           const abort = () => {
             clearTimeout(timeout);
@@ -552,7 +884,15 @@ export async function callModelWithRetry(
             reject(options.signal?.reason ?? new DOMException('Model retry cancelled by evaluation controller', 'AbortError'));
           };
           options.signal?.addEventListener('abort', abort, { once: true });
-        });
+        }); } catch (error) {
+          const interrupted = (error instanceof Error ? error : new Error(String(error))) as GenerationError;
+          if (failed.length) {
+            interrupted.partialResponse = combineGenerationResponses(failed);
+            interrupted.partialModelOutput = interrupted.partialResponse.content;
+            interrupted.partialReasoningContent = interrupted.partialResponse.reasoningContent;
+          }
+          throw interrupted;
+        }
       }
     }
   }

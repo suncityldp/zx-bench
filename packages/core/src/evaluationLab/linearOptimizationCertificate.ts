@@ -11,7 +11,7 @@ const dot=(a:number[],b:Rational[])=>a.reduce((s,x,i)=>add(s,mul(numeric(x),b[i]
 export const showRational=(x:Rational)=>x[1]===1n?String(x[0]):`${x[0]}/${x[1]}`;
 function validate(p:LinearOptimization){
   const n=p.c.length,m=p.b.length;
-  if(n<1||n>5||m<1||m>8||p.a.length!==m||p.a.some(r=>r.length!==n)||[...p.a.flat(),...p.b,...p.c].some(x=>!Number.isSafeInteger(x)||Math.abs(x)>10000))throw new Error('Invalid bounded LP input');
+  if(n<1||n>12||m<1||m>24||p.a.length!==m||p.a.some(r=>r.length!==n)||[...p.a.flat(),...p.b,...p.c].some(x=>!Number.isSafeInteger(x)||Math.abs(x)>10000))throw new Error('Invalid bounded LP input');
 }
 export function verifyLinearOptimization(p:LinearOptimization,value:unknown) {
   validate(p);const n=p.c.length,m=p.b.length;

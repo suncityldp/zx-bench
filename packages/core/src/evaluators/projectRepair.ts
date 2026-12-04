@@ -2,7 +2,7 @@
 // Project Repair 评分器 v1.2（多文件工作区 + 容器执行测试套件）
 // 场景 requirements：
 //   files: [{path, content}]             —— 模型可见的初始工作区
-//   hiddenTestFiles?: [{path, content}]  —— grader 注入的隐藏测试文件（模型不可见）
+//   hiddenTestFiles?: [{path, content}]  —— 不在初始提示中的测试文件；执行时与候选同工作区，不能据此声称安全隔离
 //   hiddenTests?: [{description, script}] —— 隐藏测试执行命令
 //   publicTests?: [{description, script}] —— 公开测试执行命令
 //   functionName?: string                —— 入口函数（api_stability 用）
@@ -25,7 +25,8 @@
 // ============================================================
 
 import type { Scenario, ScenarioResult, ModelResponse, OutputMetadata, AxisEvidence } from '@zxbench/types';
-import type { Evaluator } from './index.js';
+import type { Evaluator, ExecutionPreflightReceipt } from './index.js';
+import { snapshotHash } from '../contracts/pack.js';
 import { runInContainer, isDockerAvailable, stripMavenEntrypointNoise } from '../execution/index.js';
 import { detectEnvironmentError } from './harnessErrors.js';
 
@@ -182,10 +183,37 @@ async function runScript(
   };
 }
 
+const liveDependencyReceipts = new WeakSet<object>();
+function dependencyContract(scenario: Scenario) {
+  const req = (scenario.requirements ?? {}) as unknown as ProjectRepairRequirements;
+  const lang = (scenario.language || 'python').toLowerCase();
+  return { image: req.image ?? LANG_IMAGE[lang] ?? 'python:3.12-alpine', files: buildWorkspaceFiles(req.files ?? [], {}, req.hiddenTestFiles ?? []),
+    policy: req.executionPolicy, lang };
+}
+export async function qualifyProjectDependencies(scenario: Scenario): Promise<ExecutionPreflightReceipt> {
+  const contract = dependencyContract(scenario), command = contract.policy?.dependencyPreflight?.command;
+  const contractHash = snapshotHash(contract);
+  if (contract.policy?.network !== 'required' && !command?.trim()) return { available: true, status: 'not_required', contractHash,
+    evidence: ['No dependency preflight declared; no dependency qualification claimed'] };
+  if (!command?.trim()) return { available: false, status: 'unavailable', contractHash,
+    evidence: ['ENVIRONMENT_ERROR: network-required scenario has no dependency preflight policy'] };
+  if (!await isDockerAvailable()) return { available: false, status: 'unavailable', contractHash,
+    evidence: ['ENVIRONMENT_ERROR: docker daemon unreachable before candidate inference'] };
+  const result = await runScript(contract.image, contract.files, command, contract.policy?.dependencyPreflight?.timeoutMs ?? 120_000,
+    { pg: ['sql','postgresql'].includes(contract.lang), networkDisabled: contract.policy?.network !== 'required' });
+  const evidence: string[] = [];
+  appendExecutionEvidence(evidence, 'preflight', 'original-project dependency preflight before candidate inference', result);
+  const receipt: ExecutionPreflightReceipt = Object.freeze({ available: result.passed,
+    status: result.passed ? 'qualified' : 'unavailable', contractHash, evidence });
+  if (result.passed) liveDependencyReceipts.add(receipt);
+  return receipt;
+}
+
 export const projectRepairEvaluator: Evaluator = {
   name: 'project_repair',
   version: '1.3.0',
   compatibleVersions: ['1.2.0'],
+  executionPreflight: qualifyProjectDependencies,
 
   async evaluate(
     scenario: Scenario,
@@ -239,7 +267,11 @@ export const projectRepairEvaluator: Evaluator = {
 
     // 联网题的依赖预检必须在模型改动前的原始工作区中执行。否则模型把
     // Cargo.toml / package.json / csproj 改坏后，会被错误归因为环境网络故障。
-    if (requiresNetwork) {
+    const prepared = metadata.executionPreflight;
+    const livePrepared = prepared && liveDependencyReceipts.has(prepared)
+      && prepared.status === 'qualified' && prepared.contractHash === snapshotHash(dependencyContract(scenario));
+    if (livePrepared) evidence.push(...prepared.evidence);
+    if (requiresNetwork && !livePrepared) {
       const preflight = executionPolicy?.dependencyPreflight;
       if (!preflight?.command?.trim()) {
         evidence.push('ENVIRONMENT_ERROR: network-required scenario has no dependency preflight policy');
@@ -295,7 +327,7 @@ export const projectRepairEvaluator: Evaluator = {
       // A compiler failure is already decisive for this workspace. Do not let a
       // later cold dependency fetch hide it by reclassifying the whole answer as
       // environment_error. Assertion/test failures still run the remaining cases.
-      if (!r.passed && !r.timedOut && /(?:error: could not compile [\s\S]*due to|\berror CS\d{4}:)/.test(stderr)) {
+      if (!r.passed && !r.timedOut && /(?:error: could not compile [\s\S]*due to|\berror CS\d{4}:)/.test(`${r.stdout}\n${stderr}`)) {
         evidence.push('COMPILATION_FAILED: verified compiler failure; remaining tests skipped');
         break;
       }

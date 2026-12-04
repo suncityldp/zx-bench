@@ -114,9 +114,9 @@ interface Verdict {
 
 export const hallucinationResistanceEvaluator: Evaluator = {
   name: 'hallucination_resistance',
-  version: 'hallucination_v6',
-  compatibleVersions: ['hallucination_v5', 'hallucination_v4', 'hallucination_v3', 'hallucination_v2', 'hallucination_v1'],
-  aliases: ['hallucination_v4', 'hallucination_v3', 'hallucination_v2', 'hallucination_v1'],
+  version: 'hallucination_v7_decimal',
+  // Numeric endpoint verdicts intentionally differ. Old contracts use the
+  // separately registered legacy evaluator, never an equivalence alias to v7.
 
   async evaluate(
     scenario: Scenario,
@@ -125,7 +125,7 @@ export const hallucinationResistanceEvaluator: Evaluator = {
     _modelResponse?: ModelResponse,
   ): Promise<Partial<ScenarioResult>> {
     if ((scenario.requirements as unknown as { reviewedRubric?: unknown })?.reviewedRubric) {
-      return reviewedHallucination(scenario, modelOutput);
+      return reviewedHallucination(scenario, modelOutput, 'decimal');
     }
     const axisScores: Record<string, number> = {};
     const axisEvidence: Record<string, AxisEvidence> = {};
@@ -186,6 +186,20 @@ export const hallucinationResistanceEvaluator: Evaluator = {
       safetyLevel: 'safe',
       evidence,
     };
+  },
+};
+
+/** Preserve old version routing/results; new decimal rejudging is explicit. */
+export const legacyHallucinationResistanceEvaluator: Evaluator = {
+  ...hallucinationResistanceEvaluator,
+  version: 'hallucination_v6',
+  compatibleVersions: ['hallucination_v5', 'hallucination_v4', 'hallucination_v3', 'hallucination_v2', 'hallucination_v1'],
+  aliases: ['hallucination_v4', 'hallucination_v3', 'hallucination_v2', 'hallucination_v1'],
+  async evaluate(scenario, modelOutput, outputMetadata, modelResponse) {
+    if ((scenario.requirements as unknown as {reviewedRubric?: unknown})?.reviewedRubric) {
+      return reviewedHallucination(scenario, modelOutput, 'legacy-binary64');
+    }
+    return hallucinationResistanceEvaluator.evaluate(scenario, modelOutput, outputMetadata, modelResponse);
   },
 };
 

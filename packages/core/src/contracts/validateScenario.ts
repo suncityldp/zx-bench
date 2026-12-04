@@ -11,6 +11,9 @@ import type {
   ContractValidationIssue,
 } from '@zxbench/types';
 import { getGraderContract } from './registry.js';
+import {compileCommunicationPatterns} from '../evaluators/communicationPatterns.js';
+import { validateGoContract } from '../go/contract.js';
+import { FILE_COMPARISON_MODES } from '../evaluators/fileComparison.js';
 
 export interface ValidateScenarioOptions {
   /** 严格模式：未知字段/未消费字段升级为 error（CI gate 用） */
@@ -120,12 +123,33 @@ export function validateScenario(
           || Object.keys((c.expectedFiles as Record<string, unknown> | undefined) ?? {}).length > 0);
       }))) push('error', 'EXECUTION_CASES_REQUIRED', 'CLI 执行题需要可验证的 executionCases 或 executionShell', 'requirements.executionCases');
       if (Array.isArray(cases)) cases.forEach((item, index) => {
+        const c = item as Record<string, unknown>;
+        const modes = c?.fileComparisons as Record<string, unknown> | undefined;
+        for (const [path, mode] of Object.entries(modes ?? {})) {
+          if (!(FILE_COMPARISON_MODES as readonly string[]).includes(String(mode)) || !Object.hasOwn((c.expectedFiles ?? {}) as object, path)) {
+            push('error','EXECUTION_FILE_COMPARISON_INVALID','文件比较规则必须指向expectedFiles并使用声明的比较模式',`requirements.executionCases.${index}.fileComparisons.${path}`);
+          }
+        }
+        const executions=c?.requiredExecutions;
+        if(executions!==undefined && (!Array.isArray(executions)||executions.length===0||executions.some((r:any)=>
+          !r||typeof r!=='object'||(typeof r.path==='string')===(typeof r.command==='string')
+          ||r.path!==undefined&&(typeof r.path!=='string'||!/^[A-Za-z0-9_./-]+$/.test(r.path)||r.path.startsWith('/')||r.path.split('/').includes('..'))
+          ||r.command!==undefined&&(typeof r.command!=='string'||!/^[A-Za-z0-9_.-]+$/.test(r.command))
+          ||r.args!==undefined&&(!Array.isArray(r.args)||r.args.some((a:unknown)=>typeof a!=='string'))
+          ||r.descendant!==undefined&&(!r.descendant||typeof r.descendant.command!=='string'||!/^[A-Za-z0-9_.-]+$/.test(r.descendant.command)||r.descendant.args!==undefined&&(!Array.isArray(r.descendant.args)||r.descendant.args.some((a:unknown)=>typeof a!=='string')))))) {
+          push('error','EXECUTION_REQUIRED_PROCESS_INVALID','实际进程要求必须指定工作区相对路径或命令名',`requirements.executionCases.${index}.requiredExecutions`);
+        }
         const pattern = (item as Record<string, unknown> | null)?.expectedStdoutPattern;
         if (pattern === undefined) return;
         try { if (typeof pattern !== 'string') throw new Error('pattern must be a string'); new RegExp(pattern); }
         catch { push('error', 'EXECUTION_STDOUT_PATTERN_INVALID', 'CLI 输出断言正则无效', `requirements.executionCases.${index}.expectedStdoutPattern`); }
       });
-    } else if (['tool_call_trace', 'agent_trace', 'canary_authority'].includes(scenario.grader)) {
+      if (shell && Number(shell.minCommands) > 1 && !new RegExp(`至少\\s*${shell.minCommands}\\s*次命令`).test(scenario.promptTemplate)) {
+        push(['cli_command_v7','cli_command_v8'].includes(scenario.graderVersion) ? 'error' : 'warning','UNDISCLOSED_COMMAND_COUNT',
+          '最低命令次数必须在题面明示；按环境反馈评估调查，避免隐藏的调用次数约束','requirements.executionShell.minCommands');
+      }
+    } else if (['tool_call_trace', 'agent_trace', 'canary_authority'].includes(scenario.grader)
+      || scenario.grader === 'agent_loop_trace' && requirements.executionWorld) {
       const world = requirements.executionWorld as Record<string, unknown> | undefined;
       if (!world || !world.initialState || !Array.isArray(world.tools)
         || !Number.isInteger(world.maxTurns) || Number(world.maxTurns) < 1
@@ -140,6 +164,8 @@ export function validateScenario(
         || !checks?.expectedOutcome) {
         push('error', 'AGENT_LOOP_CONTRACT_REQUIRED', '闭环执行题需要初态、轮次和预期结果断言', 'requirements.agentLoop');
       }
+      try { compileCommunicationPatterns(checks?.communicationPatternChecks); }
+      catch (error) { push('error','AGENT_LOOP_COMMUNICATION_CONTRACT_INVALID',String(error),'requirements.agentLoopAssert.communicationPatternChecks'); }
     }
   }
 
@@ -169,6 +195,19 @@ export function validateScenario(
   }
 
   // 5. format 支持（structured_output）
+  if (['go_state_tracking','go_move_selection'].includes(scenario.grader)) {
+    const stateTask=scenario.grader==='go_state_tracking';
+    if (scenario.graderVersion !== (stateTask?'go_state_tracking_v1':'go_move_selection_v1')) push('error', 'GO_GRADER_VERSION', 'Unsupported Go grader version', 'graderVersion');
+    if (scenario.dimension !== 'dynamic_strategic_reasoning' || scenario.outputPolicy !== 'raw_only'
+      || scenario.scoring.type !== (stateTask?'go_state_accuracy':'go_move_loss')) {
+      push('error', 'GO_SCENARIO_POLICY', 'Go task requires its dimension, raw_only and matching scoring policy');
+    }
+    const result = validateGoContract(requirements.go);
+    if (!result.valid) for (const issue of result.issues) push('error', issue.code, issue.message, `requirements.go${issue.path}`);
+    else if (result.contract.task.kind !== (stateTask?'state_tracking':'move_selection')) push('error', 'GO_TASK_KIND', 'Go grader/task mismatch', 'requirements.go.task.kind');
+    if (requirements.developmentShadow !== true) push('error', 'GO_EXPERIMENTAL_ONLY', 'Go track currently requires developmentShadow=true', 'requirements.developmentShadow');
+  }
+
   if (scenario.grader === 'structured_contract') {
     if (!['draft-07','2020-12'].includes(String(requirements.dialect))
       || typeof requirements.formatAssertions !== 'boolean' || requirements.output_policy !== 'raw_only'

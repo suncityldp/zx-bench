@@ -10,15 +10,20 @@ import fastifyWebSocket from '@fastify/websocket';
 import { PrismaClient } from '@prisma/client';
 import { releasedDatabaseStatus } from './releasedBenchmark.js';
 import { registerRoutes } from './routes/index.js';
+import { goIter17Evaluator, goSixEvaluator, goFrontierEvaluator, goDecisionProfileEvaluator, freeboardEvaluator } from '@zxbench/core';
 import { registerWebSocket } from './ws/index.js';
-import { challengeExtensionEvaluator, ultraBatchPartEvaluator, ultraProofPartEvaluator, structuredContractEvaluator, structuredContractV2Evaluator, structuredContractV3Evaluator, structuredContractV4Evaluator } from '@zxbench/core';
-import { registerEvaluator, bugFindingEvaluator, codeRepairEvaluator, projectRepairEvaluator, structuredOutputEvaluator, dataExtractionEvaluator, exactAnswerLineEvaluator, instructionChecklistEvaluator, canaryAuthorityEvaluator, toolCallTraceEvaluator, agentTraceEvaluator, agentLoopTraceEvaluator, cliCommandEvaluator, hallucinationResistanceEvaluator, sandboxEvaluator, llmJudgeEvaluator, prExecutableEvidenceEvaluator, challengeSupplementEvaluator } from '@zxbench/core';
+import {reviewedExtractionEvaluator} from './reviewedExtractionEvaluator.js';
+import { legacyHallucinationResistanceEvaluator, reviewedEvidenceEvaluator, instructionRevisionEvaluator, extractionEvidenceEvaluator, challengeExtensionEvaluator, ultraBatchPartEvaluator, ultraProofPartEvaluator, structuredContractEvaluator, structuredContractV2Evaluator, structuredContractV3Evaluator, structuredContractV4Evaluator } from '@zxbench/core';
+import { registerEvaluator, yamlDatabaseReviewedEvaluator, bugFindingEvaluator, codeRepairEvidenceEvaluator, codeRepairEvaluator, projectRepairEvaluator, structuredOutputEvaluator, dataExtractionEvaluator, exactAnswerLineEvaluator, instructionChecklistEvaluator, canaryAuthorityEvaluator, toolCallTraceEvaluator, agentTraceEvaluator, agentLoopTraceEvaluator, cliCommandEvaluator, hallucinationResistanceEvaluator, sandboxEvaluator, llmJudgeEvaluator, prExecutableEvidenceEvaluator, challengeSupplementEvaluator } from '@zxbench/core';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
 import { installFileLogging, getExecutionLogPath } from './logging.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// GPT5.6 P1-9: 默认绑定 127.0.0.1，仅本地访问
+
 
 // ===== 手动加载 apps/server/.env（DATABASE_URL 等），支持直接 node dist/index.js 启动 =====
 function loadEnv() {
@@ -38,13 +43,17 @@ function loadEnv() {
   }
 }
 loadEnv();
-// Resolve after loading .env; otherwise its PORT/HOST settings never reach listen().
-const PORT = parseInt(process.env.PORT || '3001', 10);
+const workspace = path.resolve(__dirname, '../../..');
+const logRoot = path.resolve(process.env.ZXBENCH_LOG_DIR ?? path.join(workspace, 'logs'));
+process.env.ZXB_GENERATION_TRACE_DIR ??= path.join(logRoot, 'generation-traces');
+const PORT = Number(process.env.PORT ?? '3001');
 const HOST = process.env.ZXBENCH_HOST || '127.0.0.1';
+process.env.ZXB_GENERATION_TRACE_DIR ??= path.resolve(__dirname, '..', '..', '..', 'logs', 'generation-traces');
 
 // R1：进程级执行日志兜底。必须在任何业务日志之前安装——
 // watchdog 死亡后评测常由非托管进程执行，此时 stdout 无人接管，日志全部丢失。
-installFileLogging();
+installFileLogging(logRoot);
+console.info(`[generation] diagnostics v1 enabled; traces=${process.env.ZXB_GENERATION_TRACE_DIR}; loop detection records evidence and preserves evaluation budgets`);
 
 export const prisma = new PrismaClient();
 
@@ -83,7 +92,7 @@ async function main() {
   await app.register(fastifyWebSocket);
 
   // 静态文件（前端构建产物）
-  const webDist = path.join(__dirname, '../../web/dist');
+  const webDist = path.resolve(workspace, 'apps/web/dist');
   await app.register(fastifyStatic, {
     root: webDist,
     prefix: '/',
@@ -92,6 +101,7 @@ async function main() {
 
   // 注册评分器
   registerEvaluator(bugFindingEvaluator);
+  registerEvaluator(codeRepairEvidenceEvaluator);
   registerEvaluator(codeRepairEvaluator);
   registerEvaluator(projectRepairEvaluator);
   registerEvaluator(structuredOutputEvaluator);
@@ -100,18 +110,31 @@ async function main() {
   registerEvaluator(structuredContractV3Evaluator);
   registerEvaluator(structuredContractV4Evaluator);
   registerEvaluator(dataExtractionEvaluator);
+  registerEvaluator(extractionEvidenceEvaluator);
+  registerEvaluator(reviewedExtractionEvaluator);
+  registerEvaluator(instructionRevisionEvaluator);
   registerEvaluator(exactAnswerLineEvaluator);
   registerEvaluator(instructionChecklistEvaluator);
+  // Exact prospective source/version binding; no legacy alias or default dataset adoption.
+  registerEvaluator(yamlDatabaseReviewedEvaluator);
   registerEvaluator(canaryAuthorityEvaluator);
   registerEvaluator(toolCallTraceEvaluator);
   registerEvaluator(agentTraceEvaluator);
   registerEvaluator(cliCommandEvaluator);
   registerEvaluator(hallucinationResistanceEvaluator);
+  // Untagged historical tasks stay on v6; decimal rejudging selects v7 explicitly.
+  registerEvaluator(legacyHallucinationResistanceEvaluator);
   registerEvaluator(sandboxEvaluator);
   registerEvaluator(llmJudgeEvaluator);
   registerEvaluator(prExecutableEvidenceEvaluator);
   registerEvaluator(challengeSupplementEvaluator);
   registerEvaluator(challengeExtensionEvaluator);
+  registerEvaluator(goIter17Evaluator);
+  registerEvaluator(goDecisionProfileEvaluator);
+  registerEvaluator(goFrontierEvaluator);
+  registerEvaluator(goSixEvaluator);
+  registerEvaluator(freeboardEvaluator);
+  registerEvaluator(reviewedEvidenceEvaluator);
   registerEvaluator(agentLoopTraceEvaluator);
   registerEvaluator(ultraBatchPartEvaluator);
   registerEvaluator(ultraProofPartEvaluator);
@@ -154,18 +177,6 @@ async function main() {
       console.error('启动恢复检查失败:', err);
     }
 
-    // New installs/upgrades must sync the released catalogue independently of code.
-    // Keep the server available so the documented API import can repair the database.
-    try {
-      const rows = await prisma.scenarioDefinition.findMany({ where: { status: 'valid' },
-        select: { id: true, scenarioHash: true } });
-      const bankStatus = releasedDatabaseStatus(rows);
-      if (bankStatus.ready) console.log(`[Benchmark] 发行题库已同步：${bankStatus.expected} 个执行实例`);
-      else console.warn(`[Benchmark] 题库未同步：缺失 ${bankStatus.missingIds.length}，哈希不符 ${bankStatus.driftedIds.length}。保持服务运行，在另一个终端进入项目根目录执行 node scripts/seed-benchmark.mjs，再刷新页面。`);
-    } catch (err) {
-      console.warn('[Benchmark] 无法检查题库；首次部署请先配置 apps/server/.env 并执行 pnpm db:push。', err);
-    }
-
     // ===== 优雅关闭 =====
     const shutdown = async (signal: string) => {
       console.log(`\n⚠️  收到 ${signal} 信号，正在优雅关闭...`);
@@ -195,6 +206,22 @@ async function main() {
     process.on('SIGINT', () => shutdown('SIGINT'));
 
     await app.listen({ port: PORT, host: HOST });
+
+    try {
+      const rows = await prisma.scenarioDefinition.findMany({
+        where: { status: 'valid' },
+        select: { id: true, scenarioHash: true },
+      });
+      const bank = releasedDatabaseStatus(rows);
+      if (bank.ready) {
+        app.log.info({ expected: bank.expected }, '发行题库已同步');
+      } else {
+        app.log.warn({ missing: bank.missingIds.length, drifted: bank.driftedIds.length },
+          '发行题库未同步，请在项目根目录执行 pnpm bank:sync');
+      }
+    } catch (error) {
+      app.log.warn({ error }, '题库就绪检查失败，请检查数据库初始化和题库文件');
+    }
     console.log(`\n🚀 智秀大模型评测 WebUI 已启动`);
     console.log(`   前端: http://localhost:${PORT}`);
     console.log(`   API:  http://localhost:${PORT}/api`);

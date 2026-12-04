@@ -91,7 +91,7 @@ export function gradeEvidence(c:EvidenceCase,answer:unknown){
  if(!exactKeys(answer,c.fields.map(f=>f.id)))return result(c.id,[],false,'Each requested field is required exactly once');
  const diagnostics:import('./challengeTypes.js').CitationDiagnostic[]=[];
  const checks=c.fields.flatMap(field=>{const row=answer[field.id];const shape=exactKeys(row,['value','status','sources']);
-   const value=shape&&row.status===field.expected.status&&(typeof field.expected.value==='number'?numericEqual(row.value,field.expected.value):Array.isArray(field.expected.value)?sameSet(row.value,field.expected.value):equal(row.value,field.expected.value));
+    const value=shape&&(row.status===field.expected.status||field.statusAlternatives?.includes(row.status as EvidenceAnswer['status']))&&(typeof field.expected.value==='number'?numericEqual(row.value,field.expected.value):Array.isArray(field.expected.value)?sameSet(row.value,field.expected.value):equal(row.value,field.expected.value));
    // Complete support chain plus relevant context only; not a blanket citation dump.
    const allowed=field.allowedSources??[...new Set([field.expected.sources,...(field.sourceAlternatives??[])].flat())];
    const sources=shape&&Array.isArray(row.sources)&&row.sources.every(s=>typeof s==='string'&&Object.hasOwn(c.documents,s)&&allowed.includes(s))&&new Set(row.sources).size===row.sources.length&&row.sources.length<=6&&

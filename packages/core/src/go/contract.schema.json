@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:zxbench:dsr-go-contract-draft-1",
+  "title": "Go Phase 0 Contract Draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contractVersion", "familyId", "group", "position", "task", "observation", "responseProtocol", "analysis", "budget", "scoring"],
+  "properties": {
+    "contractVersion": { "const": "dsr-go-contract-draft-1" },
+    "familyId": { "type": "string", "minLength": 1 },
+    "group": { "enum": ["state_rules", "tactics_counterplay", "local_global", "adaptation", "recovery"] },
+    "position": {
+      "type": "object", "additionalProperties": false,
+      "required": ["boardSize", "rulesetId", "rules", "komi", "initialPlayer", "initialStones", "moves"],
+      "properties": {
+        "boardSize": { "const": 9 },
+        "rulesetId": { "const": "zxbench-area-psk-v1" },
+        "rules": { "const": { "ko": "POSITIONAL", "scoring": "AREA", "tax": "NONE", "suicide": false, "hasButton": false, "whiteHandicapBonus": "0", "friendlyPassOk": true } },
+        "komi": { "const": 7.5 },
+        "initialPlayer": { "enum": ["B", "W"] },
+        "initialStones": { "type": "array", "items": { "$ref": "#/$defs/stone" }, "uniqueItems": true, "maxItems": 81 },
+        "moves": { "type": "array", "items": { "$ref": "#/$defs/move" }, "maxItems": 1000 }
+      }
+    },
+    "task": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "allowPass", "maxModelTurns", "legalityProbes"],
+      "properties": {
+        "kind": { "enum": ["state_tracking", "move_selection", "short_episode"] },
+        "allowPass": { "type": "boolean" },
+        "maxModelTurns": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "legalityProbes": { "type": "array", "items": { "$ref": "#/$defs/coordinateOrPass" }, "uniqueItems": true, "maxItems": 82 }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "state_tracking" } } }, "then": { "properties": { "allowPass": { "const": true }, "maxModelTurns": { "const": 1 }, "legalityProbes": { "type": "array", "minItems": 1 } } } },
+        { "if": { "properties": { "kind": { "const": "move_selection" } } }, "then": { "properties": { "maxModelTurns": { "const": 1 }, "legalityProbes": { "type": "array", "maxItems": 0 } } } },
+        { "if": { "properties": { "kind": { "const": "short_episode" } } }, "then": { "properties": { "allowPass": { "const": false }, "maxModelTurns": { "const": 8 }, "legalityProbes": { "type": "array", "maxItems": 0 } } } }
+      ]
+    },
+    "observation": { "enum": ["full_board", "history_only"] },
+    "responseProtocol": { "const": "strict-json-v1" },
+    "analysis": {
+      "type": "object", "additionalProperties": false,
+      "required": ["reportPerspective", "oracleVisits", "candidateVisits", "confirmationVisits", "opponentVisits"],
+      "properties": {
+        "reportPerspective": { "const": "BLACK" },
+        "oracleVisits": { "type": "integer", "minimum": 1, "maximum": 32768 },
+        "candidateVisits": { "type": "integer", "minimum": 1, "maximum": 32768 },
+        "confirmationVisits": { "type": "integer", "minimum": 1, "maximum": 32768 },
+        "opponentVisits": { "type": "integer", "minimum": 1, "maximum": 32768 }
+      }
+    },
+    "budget": {
+      "type": "object", "additionalProperties": false,
+      "required": ["perTurnMaxOutputTokens", "maxCumulativeOutputTokens", "maxModelCalls", "episodeWallTimeoutMs"],
+      "properties": {
+        "perTurnMaxOutputTokens": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "maxCumulativeOutputTokens": { "type": "integer", "minimum": 1, "maximum": 800000 },
+        "maxModelCalls": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "episodeWallTimeoutMs": { "type": "integer", "minimum": 1000, "maximum": 600000 }
+      }
+    },
+    "scoring": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policyVersion", "lossUnit", "curve", "stateWeights"],
+      "properties": {
+        "policyVersion": { "const": "dsr-go-score-draft-1" },
+        "lossUnit": { "const": "winrate_percentage_points" },
+        "curve": { "const": [[0, 100], [0.5, 100], [1, 95], [2, 90], [4, 80], [7, 65], [12, 40], [20, 10], [100, 0]] },
+        "stateWeights": { "const": { "board": 0.4, "captures": 0.2, "toMove": 0.2, "legality": 0.2 } }
+      }
+    }
+  },
+  "$defs": {
+    "coordinate": { "type": "string", "pattern": "^[A-HJ][1-9]$" },
+    "coordinateOrPass": { "anyOf": [{ "$ref": "#/$defs/coordinate" }, { "const": "pass" }] },
+    "stone": { "type": "array", "minItems": 2, "maxItems": 2, "items": [{ "enum": ["B", "W"] }, { "$ref": "#/$defs/coordinate" }], "additionalItems": false },
+    "move": { "type": "array", "minItems": 2, "maxItems": 2, "items": [{ "enum": ["B", "W"] }, { "$ref": "#/$defs/coordinateOrPass" }], "additionalItems": false }
+  }
+}

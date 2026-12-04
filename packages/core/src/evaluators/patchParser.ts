@@ -60,6 +60,16 @@ export function parseFileBlocks(output: string): Record<string, string> {
   const result: Record<string, string> = {};
   if (!output) return result;
   const lines = output.split('\n');
+  // An explicit file label already supplies an unambiguous file boundary.
+  // Preserve an unfenced body verbatim, including Markdown headings/fences in
+  // documentation; the public project contract does not require code fences.
+  const explicit = [...output.matchAll(/^#{1,6}\s+(?:file|文件)\s*:\s*(.+)\r?$/gmi)];
+  for (let i=0;i<explicit.length;i++) {
+    const label=explicit[i],path=extractPathFromHeading(`file: ${label[1]}`);
+    if(!path || path in result)continue;
+    const body=output.slice(label.index!+label[0].length,explicit[i+1]?.index??output.length).replace(/^\r?\n/,'').trimEnd();
+    if(body && !/^\s*```/.test(body)) result[path]=body;
+  }
   const chunks: { heading: string; body: string }[] = [];
   let cur: { heading: string; body: string } | null = null;
   let inFence = false;

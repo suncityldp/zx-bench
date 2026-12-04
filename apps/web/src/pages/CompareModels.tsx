@@ -1,8 +1,12 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, Table, Button, Checkbox, message, Spin, Tag, Empty, Tooltip, Popconfirm, Segmented } from 'antd';
+import { Alert, Card, Table, Button, Checkbox, message, Spin, Tag, Empty, Tooltip, Popconfirm, Segmented } from 'antd';
 import { RobotOutlined, ArrowLeftOutlined, TrophyOutlined, DownloadOutlined, FileTextOutlined, FilePdfOutlined, DeleteOutlined, ClearOutlined, HistoryOutlined } from '@ant-design/icons';
 import MarkdownRenderer from '../components/MarkdownRenderer';
+import FamilyAuditPanel from '../components/FamilyAuditPanel';
+import FrozenPanelBoundsPanel from '../components/FrozenPanelBoundsPanel';
+import CloudDiscriminationPanel from '../components/CloudDiscriminationPanel';
+import RegisteredCasesPanel from '../components/RegisteredCasesPanel';
 import { useLanguage } from '../i18n';
 
 interface ModelEntry {
@@ -17,6 +21,7 @@ interface ModelEntry {
   redLineCount: number;
   latestRunId: string;
   evaluatedAt: string;
+  comparison?: { status: string; cohort: string | null; missing?: string[]; warnings?: string[] };
 }
 
 interface ReportRecord {
@@ -51,12 +56,34 @@ function saveHistory(list: ReportRecord[]) {
 export default function CompareModels() {
   const navigate = useNavigate();
   const { lang } = useLanguage();
+  const [view, setView] = useState<'saved' | 'runs'>('saved');
+  return <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+    <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24, gap: 16 }}>
+      <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>{lang === 'en' ? 'Back' : '返回'}</Button>
+      <h2 className="swiss-page-title" style={{ margin: 0, flex: 1 }}>
+        <TrophyOutlined style={{ marginRight: 8 }} />
+        {lang === 'en' ? 'Model Comparison Analysis' : '模型对比分析'}
+      </h2>
+    </div>
+    <Segmented style={{ marginBottom: 16 }} value={view} onChange={value => setView(value as 'saved' | 'runs')} options={[
+      { value: 'saved', label: lang === 'en' ? 'Saved answer evidence' : '已保存答卷证据' },
+      { value: 'runs', label: lang === 'en' ? 'Evaluation run records' : '评测运行记录' },
+    ]} />
+    {/* Keep imported evidence mounted across tabs. Backend polling starts only in the run view. */}
+    <div hidden={view !== 'saved'}><CloudDiscriminationPanel /><RegisteredCasesPanel /><FamilyAuditPanel /><FrozenPanelBoundsPanel /></div>
+    {view === 'runs' && <RunComparison />}
+  </div>;
+}
+
+function RunComparison() {
+  const { lang } = useLanguage();
   const [models, setModels] = useState<ModelEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [generating, setGenerating] = useState(false);
   const [reportHistory, setReportHistory] = useState<ReportRecord[]>([]);
   const [scope, setScope] = useState<'latest' | 'best'>('latest');
+  const [allowReference,setAllowReference]=useState(false);
   const initialSelectedRef = useRef(false);
 
   // 初始化：加载已保存的对比报告历史
@@ -98,6 +125,10 @@ export default function CompareModels() {
 
   // 当前选中的模型（用于下载文件命名）
   const selectedModels = models.filter((m) => selectedIds.includes(m.modelId));
+  const sameFrozenCohort = selectedModels.length >= 2
+    && selectedModels.every(m => m.comparison?.status === 'comparable' && m.comparison.cohort)
+    && new Set(selectedModels.map(m => m.comparison!.cohort)).size === 1;
+  const referenceRequired = selectedModels.length >= 2 && !sameFrozenCohort;
 
   // 下载对比报告：MD 或 HTML（可用浏览器打印为 PDF）
   const handleDownload = useCallback(async (record: ReportRecord, format: 'md' | 'html') => {
@@ -134,12 +165,16 @@ export default function CompareModels() {
       message.warning(lang === 'en' ? 'Please select at least 2 models to compare' : '请至少选择2个模型进行对比');
       return;
     }
+    if (scope === 'best' || (referenceRequired && !allowReference)) {
+      message.warning(lang === 'en' ? 'Select complete runs with matching conditions, or enable reference analysis.' : '请选择条件一致的完整评测，或启用注明差异的参考分析。');
+      return;
+    }
     setGenerating(true);
     try {
       const res = await fetch('/api/reports/compare', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ modelConfigIds: selectedIds, language: lang }),
+        body: JSON.stringify({ runIds:selectedModels.map(m=>m.latestRunId),modelConfigIds: selectedIds, language: lang,allowIncomparable:allowReference }),
       });
       const data = await res.json();
       if (data.success) {
@@ -213,6 +248,13 @@ export default function CompareModels() {
     },
     { title: lang === 'en' ? 'Model' : '模型', dataIndex: 'modelName', key: 'name', render: (v: string, r: ModelEntry) => <span style={{ fontWeight: 600 }}>{v}</span> },
     { title: lang === 'en' ? 'Provider' : '提供方', dataIndex: 'provider', key: 'provider', render: (v: string) => <Tag>{v}</Tag> },
+    { title: lang === 'en' ? 'Comparison basis' : '比较依据', key: 'comparison', render: (_: unknown, r: ModelEntry) => (
+      <Tooltip title={[...(r.comparison?.missing ?? []), ...(r.comparison?.warnings ?? [])].join('；')}>
+        <Tag color={r.comparison?.status === 'comparable' ? 'green' : 'orange'}>
+          {r.comparison?.status === 'comparable' ? (lang === 'en' ? 'Frozen cohort' : '同条件组内比较') : (lang === 'en' ? 'Reference' : '参考')}
+        </Tag>
+      </Tooltip>
+    ) },
     {
       title: lang === 'en' ? 'Overall Score' : '综合分', dataIndex: 'averageScore', key: 'score', sorter: (a: ModelEntry, b: ModelEntry) => b.averageScore - a.averageScore,
       render: (v: number) => <span style={{ fontSize: 18, fontWeight: 700, color: v >= 80 ? '#52c41a' : v >= 60 ? '#1890ff' : '#faad14' }}>{v.toFixed(2)}</span>,
@@ -244,14 +286,6 @@ export default function CompareModels() {
 
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-      <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24, gap: 16 }}>
-        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>{lang === 'en' ? 'Back' : '返回'}</Button>
-        <h2 className="swiss-page-title" style={{ margin: 0, flex: 1 }}>
-          <TrophyOutlined style={{ marginRight: 8 }} />
-          {lang === 'en' ? 'Model Comparison Analysis' : '模型对比分析'}
-        </h2>
-      </div>
-
       <Card className="swiss-card" style={{ marginBottom: 24 }}>
         <div className="swiss-card-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span>{lang === 'en' ? `Select models to compare (${selectedIds.length}/${models.length} selected)` : `选择参与对比的模型（已选 ${selectedIds.length}/${models.length} 个）`}</span>
@@ -260,7 +294,7 @@ export default function CompareModels() {
             icon={<RobotOutlined />}
             loading={generating}
             onClick={handleGenerate}
-            disabled={selectedIds.length < 2}
+            disabled={selectedModels.length < 2 || scope === 'best' || (referenceRequired && !allowReference)}
             style={{ borderRadius: 6 }}
           >
             {generating ? (lang === 'en' ? 'Generating...' : '生成中...') : (lang === 'en' ? `Generate Comparison Report (${selectedIds.length} models)` : `生成对比报告 (${selectedIds.length} 个模型)`)}
@@ -271,13 +305,19 @@ export default function CompareModels() {
           <Segmented
             size="small"
             options={[
-              { value: 'latest', label: lang === 'en' ? 'Latest Run' : '最新 run' },
+              { value: 'latest', label: lang === 'en' ? 'Complete Assessment' : '完整评测' },
               { value: 'best', label: lang === 'en' ? 'Best Across Runs' : '跨 run 最优' },
             ]}
             value={scope}
             onChange={(v) => setScope(v as 'latest' | 'best')}
           />
         </div>
+        <Checkbox style={{marginTop:12}} checked={allowReference} onChange={e=>setAllowReference(e.target.checked)}>
+          {lang==='en'?'Allow reference analysis with disclosed condition differences; no unconditional ranking':'允许标明条件差异的参考分析；不生成无条件排名'}
+        </Checkbox>
+        {referenceRequired && <Alert style={{marginTop:12}} type="info" showIcon
+          message={lang === 'en' ? 'Selected runs have different or incomplete evaluation conditions.' : '所选评测的题集、评分或运行条件存在差异或缺失。'}
+          description={lang === 'en' ? 'Enable reference analysis to compare observed scores with the differences disclosed. A formal ranking requires the same frozen cohort.' : '启用参考分析后可对照已有成绩并披露差异；正式排名要求同一冻结条件组。'} />}
         {models.length > 0 ? (
           <Table
             dataSource={models}

@@ -1,0 +1,274 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {spawn} from 'node:child_process';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {runtimeResource} from '../../../../scripts/runtime-resource.mjs';
+import type {Scenario,ScenarioResult,EvalRunConfig,ModelConfig,ModelParams,ModelChatMessage,ModelResponse,ModelToolDefinition} from '@zxbench/types';
+import type {OrchestrateOptions} from '../orchestrator.js';
+import {callModel} from '../model/caller.js';
+import {createBenchmarkPack,snapshotHash} from '../contracts/pack.js';
+import {hashScenarioShort} from '../contracts/canonicalize.js';
+
+const ID='NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001';
+const root=fileURLToPath(new URL('../../../../',import.meta.url));
+const bindingPath=path.join(root,'data/execution/source11-native.json');
+const read=(p:string)=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
+const digest=(value:Buffer|string)=>createHash('sha256').update(value).digest('hex');
+const save=(p:string,value:unknown)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(value,null,2)+'\n',{flag:'wx'});};
+function nativeConfig(config:EvalRunConfig){
+ if(config.evaluationMode!=='development'||config.runsPerQuestion!==1||config.judgeEnabled||config.semanticFinalReviewEnabled
+  ||config.toolProtocol!=='native'||config.protocolCorrectionRetries!==0||config.reasoningPolicy!=='preserve'
+  ||config.constraints?.hardTimeLimitMs!==2400000||config.constraints.maxReasoningTokens!==200000
+  ||config.constraints.maxTotalTokens!=null||config.constraints.maxAnswerTokens!=null)throw Error('SOURCE11_FROZEN_NATIVE_CONFIG_REQUIRED');
+}
+function runtimeConfig(config:EvalRunConfig){
+ if(config.constraints?.maxTotalTokens!=null||config.constraints?.maxAnswerTokens!=null)throw Error('SOURCE11_FIXED_OUTPUT_CAP_FORBIDDEN');
+}
+export function selectedCloudModelParams(model:Pick<ModelConfig,'name'|'baseUrl'>,params:ModelParams,remaining:number,previousResponseId?:string):ModelParams{
+ const base=model.baseUrl.replace(/\/$/,'');
+ const qwenFlash=model.name==='qwen3.8-flash'&&base==='https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1';
+ const deepseekDirect=model.name==='deepseek-flash'&&base==='https://api.deepseek.com';
+ const extra={...params.extra};for(const name of ['max_tokens','max_completion_tokens','n_predict','reasoning_effort','previous_response_id'])delete extra[name];
+ if(previousResponseId)extra.previous_response_id=previousResponseId;
+ if(qwenFlash){
+  Object.assign(extra,{enable_thinking:true,thinking_budget:200000,preserve_thinking:true});
+  return {...params,extra,maxTokens:undefined,outputLimitPolicy:'provider-context',retryCount:0,
+   reasoningBudgetManagedByProvider:true,timeout:remaining,hardTimeoutMs:remaining};
+ }
+ if(deepseekDirect){
+  Object.assign(extra,{thinking:{type:'enabled'},reasoning_effort:'max'});
+  return {...params,extra,maxTokens:393216,outputLimitPolicy:'explicit-cap',retryCount:0,
+   reasoningBudgetManagedByProvider:true,timeout:remaining,hardTimeoutMs:remaining};
+ }
+ // Generalized multi-family execution: preserve provider-context output policy (no fixed output cap)
+ // and enable thinking on Alibaba TokenPlan Qwen/DeepSeek models without locking out other model families.
+ if(/token-plan\./i.test(base)){
+  if(/^qwen/i.test(model.name))Object.assign(extra,{enable_thinking:true,preserve_thinking:true});
+  else if(/deepseek/i.test(model.name))Object.assign(extra,{enable_thinking:true});
+ }
+ return {...params,extra,maxTokens:undefined,outputLimitPolicy:'provider-context',retryCount:0,
+  reasoningBudgetManagedByProvider:true,timeout:remaining,hardTimeoutMs:remaining};
+}
+export function isSource11InfraFailure(termination:string,failure:string|null):boolean{
+ return termination==='execution_error'&&typeof failure==='string'
+  &&!/^(?:SOURCE11_TOOL_NOT_ALLOWED|QUALIFIED_NATIVE_TRAJECTORY_TIME_LIMIT)/.test(failure)
+  &&/(?:Model API error\s+(?:402|429|5\d\d)|quota_exceeded|rate.?limit|in_flight_budget|fetch failed|Model request failed|ECONNRESET|ETIMEDOUT|UND_ERR_|socket|network)/i.test(failure);
+}
+export {selectedCloudModelParams as source11ModelParams};
+function checked(ref:{path:string;sha256:string}){
+ const bytes=fs.readFileSync(runtimeResource(ref.path));if(digest(bytes)!==ref.sha256)throw Error('SOURCE11_BOUND_FILE_CHANGED: '+ref.path);return bytes;
+}
+function source(id=ID){
+ const file=id===ID?bindingPath:path.join(root,'data/execution/native-artifacts.json');
+ const bytes=fs.readFileSync(file),data=JSON.parse(bytes.toString('utf8'));
+ const binding=id===ID?data:data.sources.find((item:{sourceId:string})=>item.sourceId===id);
+ for(const ref of [binding.public,binding.artifactContract,binding.runtime,binding.qualification,...binding.candidateVisible,...binding.requiredArtifacts])checked(ref);
+ return {binding,bindingRef:{path:path.relative(root,file).replaceAll(path.sep,'/'),sha256:digest(bytes)},pub:JSON.parse(checked(binding.public).toString('utf8')),
+  contract:JSON.parse(checked(binding.artifactContract).toString('utf8'))};
+}
+export async function selectSource11Pack(config:EvalRunConfig,dimensionIds?:string[]){
+ const ids=config.scenarioIds??[];
+ if(!ids.length)return undefined;
+ const registry=path.join(root,'data/execution/native-artifacts.json');
+ const additionalIds=fs.existsSync(registry)?(read(registry).sources as {sourceId:string}[]).map(row=>row.sourceId):[];
+ const id=ids.find(id=>(id===ID&&fs.existsSync(bindingPath))||additionalIds.includes(id));if(!id)return undefined;
+ nativeConfig(config);if(ids.length!==1)throw Error('QUALIFIED_NATIVE_SINGLE_SOURCE_SELECTION_REQUIRED');
+ const {binding,bindingRef,pub,contract}=source(id),isSource11=id===ID;
+ if(dimensionIds&&(dimensionIds.length!==1||dimensionIds[0]!==binding.dimension))throw Error('QUALIFIED_NATIVE_DIMENSION_MISMATCH');
+ const runtime=await import(pathToFileURL(runtimeResource(binding.runtime.path)).href),tools=runtime.definitions(binding.worldArm) as ModelToolDefinition[];
+ const sourceScope=binding.originalOrdinal?'original120:'+binding.originalOrdinal:binding.experimentId;
+ const scenario={id,dimension:binding.dimension,category:isSource11?'native_signed_archive_register':'qualified_native_physical_artifact',difficulty:'adversarial',language:binding.language??(binding.artifactKind==='svg_file'?'svg':'json'),locale:binding.locale??'zh-CN',status:'valid',tier:'public_dev',
+  promptTemplate:JSON.stringify({task:pub,delivery:contract}),grader:isSource11?'source11_native_register':'qualified_native_artifact',graderVersion:isSource11?'source11_native_register_v1':'qualified_native_artifact_v1',
+  scoring:{authoritative:isSource11?'frozen-source-grade-answer.py':'frozen-source-normal-grader'},requirements:{[isSource11?'source11':'nativeSource']:{binding:bindingRef,integrationRevision:binding.integrationRevision,
+   systemPrompt:contract.systemPrompt,tools,systemPromptHash:snapshotHash(contract.systemPrompt),toolSchemaHash:snapshotHash(tools)}},
+  scenarioVersion:binding.sourceVersion,scenarioHash:'',reviewStatus:binding.reviewStatus??'codex_independent_fixed_instance_reviewed',goldSource:binding.qualification.path,
+  benchmarkSource:{id:binding.originalSourceId,familyId:binding.motherGroupId,releaseId:binding.releaseId??'next-selected-original120-development'},
+  tags:[sourceScope,'source-qualified-native-tools','development-selection-not-formal-adoption',...(binding.gradingCoverage==='component_only'?['component-only-not-joint-original-score']:[])]} as unknown as Scenario;
+ scenario.scenarioHash=hashScenarioShort(scenario);
+ return {...createBenchmarkPack([scenario],'development'),developmentRevision:{revision:binding.integrationRevision,
+  sourceScope,executionKind:isSource11?'native_source11':'native_physical_artifact',sourceVersion:binding.sourceVersion,formalAdoption:false}};
+}
+export {selectSource11Pack as selectQualifiedNativePack};
+
+function startWorld(out:string,bindingRef:string,sourceId:string){
+ const worker=spawn(process.execPath,[path.join(root,'scripts/qualified-native-worker.mjs'),bindingRef,out,sourceId],{cwd:root,windowsHide:true,
+  env:{...process.env,TEMP:path.join(out,'temp'),TMP:path.join(out,'temp'),PYTHONDONTWRITEBYTECODE:'1'},stdio:['pipe','pipe','pipe']});
+ let next=0,buffer='',terminal=false;const pending=new Map<number,{resolve:(value:any)=>void;reject:(error:Error)=>void}>();
+ let readyResolve:()=>void,readyReject:(error:Error)=>void;
+ const ready=new Promise<void>((resolve,reject)=>{readyResolve=resolve;readyReject=reject;});
+ const exit=new Promise<void>((resolve,reject)=>{worker.once('error',error=>{readyReject(error);reject(error);});worker.once('close',code=>{
+  terminal=true;const error=Error('SOURCE11_TOOL_WORKER_EXIT_'+code);readyReject(error);for(const item of pending.values())item.reject(error);pending.clear();code===0?resolve():reject(error);
+ });});
+ // A failed worker may be observed before close() awaits the same terminal handle.
+ void exit.catch(()=>{});
+ worker.stdout.setEncoding('utf8');
+ worker.stdout.on('data',chunk=>{
+  fs.appendFileSync(path.join(out,'worker.stdout.jsonl'),chunk);buffer+=chunk;
+  let end;while((end=buffer.indexOf('\n'))>=0){const row=JSON.parse(buffer.slice(0,end));buffer=buffer.slice(end+1);
+   if(row.ready){readyResolve();continue;}
+   const item=pending.get(row.id);if(!item)continue;pending.delete(row.id);row.ok?item.resolve(JSON.parse(checked(row.result).toString('utf8'))):item.reject(Error(row.error));}
+ });
+ worker.stderr.on('data',chunk=>fs.appendFileSync(path.join(out,'worker.stderr.txt'),chunk));
+ worker.stdin.on('error',error=>{for(const item of pending.values())item.reject(error);pending.clear();});
+ const request=(value:Record<string,unknown>)=>new Promise<any>((resolve,reject)=>{
+  const id=++next,requestFile=path.join(out,'rpc','request-'+id+'.json');save(requestFile,{...value,id});
+  pending.set(id,{resolve,reject});worker.stdin.write(JSON.stringify({id,request:{path:requestFile,sha256:digest(fs.readFileSync(requestFile))}})+'\n',error=>{if(error){pending.delete(id);reject(error);}});
+ });
+ return {request,ready,get terminal(){return terminal;},async close(){try{await request({action:'close'});}finally{worker.stdin.end();await exit;}}};
+}
+
+export async function runSource11Native(options:OrchestrateOptions):Promise<ScenarioResult>{
+ const {scenario,modelConfig}=options,{binding,bindingRef,contract}=source(scenario.id);
+ const replyLimit=binding.maximumReplies??contract.maximumRepliesPerProfile;
+ const allowance=binding.allowanceMilliseconds??contract.trajectoryAllowanceMilliseconds;
+ runtimeConfig(options.evalConfig);
+ const frozen=(scenario.requirements as any)[scenario.id===ID?'source11':'nativeSource'];
+ if(frozen.binding.sha256!==bindingRef.sha256||scenario.scenarioHash!==hashScenarioShort(scenario))throw Error('QUALIFIED_NATIVE_FROZEN_SCENARIO_CHANGED');
+ if(options.savedCandidate)throw Error('SOURCE11_NATIVE_ARTIFACT_REPLAY_REQUIRES_ITS_SAVED_PHYSICAL_DELIVERY');
+ selectedCloudModelParams(modelConfig,options.modelParams,allowance);
+ const isDeepSeek=modelConfig.name==='deepseek-flash';
+ const directory=runtimeResource(binding.outputRoot);
+ fs.mkdirSync(directory,{recursive:true});const out=fs.mkdtempSync(path.join(directory,'run-'));fs.mkdirSync(path.join(out,'temp'));
+ const started=Date.now(),startedAt=new Date(started).toISOString(),world=startWorld(out,runtimeResource(bindingRef.path),scenario.id);
+ let trajectoryStarted=started;
+ const messages:ModelChatMessage[]=[{role:'user',content:scenario.promptTemplate}],responses:ModelResponse[]=[];
+ const toolEvents:{sequence:number;tool:string;ok:boolean|null;errorClass:string|null}[]=[];
+ const historyViews:any[]=[];
+ let finalMessage='',termination='turn_limit',failure:string|null=null,capture:any=null,graded:any=null,attempts=0,inheritedAttempts=0;
+ save(path.join(out,'frozen-contract.json'),{scenario,modelId:modelConfig.id,modelName:modelConfig.name,artifactContract:binding.artifactContract,
+  maximumReplies:replyLimit,trajectoryAllowanceMilliseconds:allowance,
+  ownReasoningHistoryPreserved:true,newReferenceOrJudgeCalls:0,ownPrefixContinuation:options.sourceOwnPrefixContinuation});
+ try{
+  await world.ready;
+  if(binding.deadlineStartsAfterWorldReady)trajectoryStarted=Date.now();
+  if(options.sourceOwnPrefixContinuation){
+   if(!binding.continuityResponseHandling)throw Error('SOURCE_DOES_NOT_ACCEPT_OWN_PREFIX_CONTINUATION');
+   const prefix=JSON.parse(checked(options.sourceOwnPrefixContinuation).toString('utf8'));
+   const previousClose=JSON.parse(checked(prefix.originalNativeClose).toString('utf8'));
+   const sharedEncoding=prefix.continuationKind==='frozen_shared_memory_encoding';
+   if(sharedEncoding&&(!binding.sharedEncodingGroup||prefix.encodingGroup!==binding.sharedEncodingGroup||
+    !prefix.allowedSourceIds.includes(scenario.id)||previousClose.encodingGroup!==binding.sharedEncodingGroup||
+    previousClose.questionRevealed!==false||previousClose.responseSha256!==prefix.encodingResponse.sha256||
+    digest(checked(prefix.encodingResponse))!==prefix.encodingResponse.sha256||prefix.responses.length!==1||
+    snapshotHash(prefix.responses[0])!==snapshotHash(JSON.parse(checked(prefix.encodingResponse).toString('utf8')))))
+    throw Error('FROZEN_SHARED_ENCODING_IDENTITY_REQUIRED');
+   const afterToolError=prefix.continuationKind==='after_observed_tool_error';
+   const beforePendingView=prefix.continuationKind==='before_pending_history_view_after_worker_crash';
+   const recoveredClose=beforePendingView&&previousClose.hostRecoveredClosure===true&&previousClose.workerTerminated===true;
+   if(prefix.sourceId!==scenario.id||prefix.sourceVersion!==scenario.scenarioVersion||prefix.modelConfigId!==modelConfig.id||
+    (afterToolError?prefix.originalPromptTemplate:prefix.messages[0].content)!==scenario.promptTemplate||
+    (!afterToolError&&previousClose.historyView)||previousClose.answer||(!previousClose.closeReturned&&!recoveredClose))
+    throw Error('OWN_PREFIX_MUST_PRECEDE_AN_UNASKED_QUESTION');
+   const originalStarted=Date.parse(prefix.originalStartedAt);if(!Number.isFinite(originalStarted))throw Error('ORIGINAL_PREFIX_START_REQUIRED');trajectoryStarted=originalStarted;
+   responses.push(...prefix.responses);attempts=inheritedAttempts=prefix.responses.length;
+   const next=beforePendingView?
+    await world.request({action:'continuePendingView',messages:prefix.messages,sourceState:JSON.parse(checked(prefix.originalSourceState).toString('utf8'))}):afterToolError?
+    await world.request({action:'continueAfterToolError',messages:prefix.messages,sourceState:JSON.parse(checked(prefix.originalSourceState).toString('utf8'))}):
+    await world.request({action:'continueOwnPrefix',messages:prefix.messages});
+   messages.splice(0,messages.length,...next.messages);historyViews.push(next.metadata);
+   save(path.join(out,'own-prefix-continuation.json'),{prefix:options.sourceOwnPrefixContinuation,inheritedAttempts,originalStartedAt:prefix.originalStartedAt,historyView:next.metadata});
+  }
+  for(let turn=attempts+1;turn<=replyLimit;turn++){
+   const remaining=allowance-(Date.now()-trajectoryStarted);if(remaining<=0){termination='time_limit';break;}
+   options.signal?.throwIfAborted();options.onProgress?.('source11_turn_'+turn);
+   save(path.join(out,'turn-'+turn,'history-before.json'),messages);
+   attempts++;save(path.join(out,'turn-'+turn,'request-started.json'),{at:new Date().toISOString(),attempt:attempts,remainingMs:remaining,
+    systemPromptHash:frozen.systemPromptHash,toolSchemaHash:frozen.toolSchemaHash,historyHash:snapshotHash(messages)});
+   const priorRaw=responses.at(-1)?.raw as {object?:string;id?:string}|undefined;
+   const previousResponseId=!binding.historyViewTool&&!binding.continuityResponseHandling&&historyViews.length===0
+    &&priorRaw?.object==='response'&&typeof priorRaw.id==='string'?priorRaw.id:undefined;
+   const response=await callModel({...options,config:modelConfig,params:selectedCloudModelParams(modelConfig,options.modelParams,remaining,previousResponseId),
+    constraints:{maxReasoningTokens:200000,hardTimeLimitMs:remaining},systemPrompt:contract.systemPrompt,userPrompt:scenario.promptTemplate,
+    messages,tools:frozen.tools,parallelToolCalls:binding.parallelToolCalls??false,exactNativeMessages:true,httpTimeoutMs:remaining,stream:true,retryUnsupportedStreamOptions:false,
+    traceDirectory:path.join(out,'turn-'+turn,'generation'),traceContext:options.traceContext});
+   responses.push(response);save(path.join(out,'turn-'+turn,'response.json'),response);
+   messages.push({role:'assistant',content:response.content,reasoning_content:response.reasoningContent??'',...(response.toolCalls?.length?{tool_calls:response.toolCalls}:{})});
+   if(!response.toolCalls?.length){
+    finalMessage=response.content;termination=response.finishReason==='length'?'truncated':finalMessage.trim()?'completed':'empty_final';
+    if(binding.continuityResponseHandling&&response.finishReason==='stop'&&finalMessage.trim()){
+     const next=await world.request({action:'continueAfterFinal',messages,finishReason:response.finishReason});
+     if(next.continue){messages.splice(0,messages.length,...next.messages);historyViews.push(next.metadata);finalMessage='';save(path.join(out,'turn-'+turn,'source-history-view.json'),next.metadata);continue;}
+    }
+    break;
+   }
+   if(response.finishReason==='length'){termination='truncated';break;}
+   for(const call of response.toolCalls){
+    if(!frozen.tools.some((tool:ModelToolDefinition)=>tool.function.name===call.function.name))throw Error('SOURCE11_TOOL_NOT_ALLOWED');
+    const remainingTool=allowance-(Date.now()-trajectoryStarted);if(remainingTool<=0)throw Error('QUALIFIED_NATIVE_TRAJECTORY_TIME_LIMIT');
+    const result=await world.request({action:'call',name:call.function.name,args:JSON.parse(call.function.arguments),remainingMs:remainingTool,deadlineAt:trajectoryStarted+allowance,remainingReplies:replyLimit-turn});
+    toolEvents.push({sequence:toolEvents.length+1,tool:call.function.name,ok:result.ok??null,errorClass:result.errorClass??null});
+    messages.push({role:'tool',tool_call_id:call.id,content:JSON.stringify(result)});
+    if(call.function.name===binding.historyViewTool&&result.memorySaved===true){
+     save(path.join(out,'turn-'+turn,'history-before-source-view.json'),messages);
+     const rendered=await world.request({action:'historyView',messages});
+     messages.splice(0,messages.length,...rendered.messages);
+     historyViews.push(rendered.metadata);
+     save(path.join(out,'turn-'+turn,'source-history-view.json'),rendered.metadata);
+    }
+    if(call.function.name===binding.finalDeliveryTool&&result.delivered===true){termination='completed_physical_artifact';break;}
+   }
+   save(path.join(out,'turn-'+turn,'history-after.json'),messages);
+   if(termination==='completed_physical_artifact')break;
+  }
+ }catch(error){
+  termination=options.signal?.aborted?'cancelled':'execution_error';failure=String((error as Error).message);
+  if(modelConfig.apiKey)failure=failure.split(modelConfig.apiKey).join('[redacted]');
+  save(path.join(out,'execution-error.json'),{name:(error as Error).name,error:failure});
+ }finally{
+  try{capture=await world.request({action:'capture',finalMessage,finishReason:responses.at(-1)?.finishReason,termination,failure});save(path.join(out,'artifact-capture.json'),capture);}
+  catch(error){failure??=String((error as Error).message);}
+  try{await world.close();}catch(error){failure??=String((error as Error).message);}
+ }
+ const pendingSemanticReview=capture?.available&&capture.parseSucceeded&&capture.protectedInput&&binding.semanticReviewCaseId?
+  {caseId:binding.semanticReviewCaseId,state:'awaiting_certificate',sourceExecutionKind:'native_artifact'}:undefined;
+ if(capture?.available&&(capture.parseSucceeded||binding.artifactKind==='integer_json_text')&&capture.protectedInput&&!pendingSemanticReview){
+  const answer=capture.capture.artifact;checked(answer);
+  for(const ref of binding.requiredArtifacts)checked(ref);
+  const output=path.join(out,binding.graderResultFile??'normal.json'),substitutions:Record<string,string>={'{answer}':answer.path,'{answerSha256}':answer.sha256,'{output}':output,'{outputDirectory}':path.join(out,'grade')};
+  const [command,...args]=binding.graderCommand.map((value:string)=>substitutions[value]??value);
+  const stdout=fs.openSync(path.join(out,'grade.stdout.txt'),'wx'),stderr=fs.openSync(path.join(out,'grade.stderr.txt'),'wx');
+  try{
+   options.onProgress?.('qualified_native_grading');
+   const result=await new Promise<{code:number|null;signal:string|null}>((resolve,reject)=>{
+    const child=spawn(command,args,{cwd:root,windowsHide:true,env:{...process.env,PYTHONDONTWRITEBYTECODE:'1',TEMP:path.join(out,'temp'),TMP:path.join(out,'temp')},stdio:['ignore',stdout,stderr]});
+    child.once('error',reject);child.once('close',(code,signal)=>resolve({code,signal}));
+   });
+   save(path.join(out,'grader-exit.json'),result);
+   if(result.code===0&&fs.existsSync(output))graded=read(output);else failure??='SOURCE11_UNIQUE_GRADER_FAILED';
+  }catch(error){failure??=String((error as Error).message);save(path.join(out,'grader-error.json'),{name:(error as Error).name,error:failure});}
+  finally{fs.closeSync(stdout);fs.closeSync(stderr);}
+ }
+ const infraFailure=isSource11InfraFailure(termination,failure);
+ const observed=!infraFailure&&graded?.state===(binding.normalScoredState??'normal_scored')&&typeof graded.score==='number',score=observed?graded.score:0;
+ const modelOutput=capture?.capture?.artifact?fs.readFileSync(capture.capture.artifact.path,'utf8'):finalMessage;
+ const usage=responses.reduce((a,r)=>({inputTokens:a.inputTokens+r.usage.inputTokens,outputTokens:a.outputTokens+r.usage.outputTokens,totalTokens:a.totalTokens+r.usage.totalTokens}),{inputTokens:0,outputTokens:0,totalTokens:0});
+ const executionTrace={version:'source11-native-v1',events:toolEvents,terminationReason:termination,failure,
+  historyViews,
+  workerTerminal:world.terminal,toolContextClosed:fs.existsSync(path.join(out,binding.closedEvidenceRelative??'tool-context/closed.json')),
+  physicalDeliveryAvailable:!!capture?.available,businessScoreObserved:observed,recordDirectory:out,inheritedModelCalls:inheritedAttempts,newModelCalls:attempts-inheritedAttempts,originalTrajectoryStartedAt:new Date(trajectoryStarted).toISOString(),
+  scope:'Native tool metadata; complete request/result files remain in the recorded directory. Business score is evaluated from the physical delivery.'};
+ save(path.join(out,'execution-trace.json'),executionTrace);
+ save(path.join(out,'closed.json'),{at:new Date().toISOString(),termination,failure,captured:!!capture?.available,normalGradeObserved:observed,
+  attemptedModelCalls:attempts,workerTerminal:world.terminal,toolContextClosed:fs.existsSync(path.join(out,binding.closedEvidenceRelative??'tool-context/closed.json'))});
+ return {scenarioId:scenario.id,scenarioVersion:scenario.scenarioVersion,scenarioHash:scenario.scenarioHash,dimension:scenario.dimension,
+  graderVersion:scenario.grader+'@'+scenario.graderVersion,modelOutput,
+  outputMetadata:{finishReason:responses.at(-1)?.finishReason??'unknown',truncated:termination==='truncated',containsCodeBlock:false,
+   containsFinalConclusion:!!capture?.available,outputLength:modelOutput.length,outputTokens:usage.outputTokens,inputTokens:usage.inputTokens,
+   incomplete:!observed,inferenceMs:Date.now()-started,maxTokens:isDeepSeek?393216:0,
+   ...(pendingSemanticReview?{selectedJson:{sourceId:scenario.id,outputDirectory:out,artifact:capture.capture.artifact,protectedInput:capture.protectedInput,
+    scoreObserved:false,pendingSemanticReview,failure,gradingCoverage:binding.gradingCoverage??'whole_source'}}:{}),
+   executionWorldTrace:executionTrace,executionTraceSha256:snapshotHash(executionTrace),
+   [scenario.id===ID?'source11Native':'nativeSource']:{outputDirectory:out,termination,failure,attemptedModelCalls:attempts,newModelCalls:attempts-inheritedAttempts,inheritedModelCalls:inheritedAttempts,artifact:capture?.capture?.artifact??null,scoreObserved:observed,
+    gradingCoverage:binding.gradingCoverage??'whole_source',originalOrdinal:binding.originalOrdinal,sourceGrade:graded,artifactCapture:capture,
+    businessFull:graded?.full??null,exactScore:graded?.exactScore??null,knownScoreLower:graded?.knownScoreLower??null,possibleScoreUpper:graded?.possibleScoreUpper??null,
+    observedBusinessRelations:graded?.observedBusinessRelations??graded?.outcomes??null,outcomeDiagnostics:graded?.outcomeDiagnostics??null,
+    arithmeticOnlyFields:graded?.arithmeticOnlyFields??null,actualSwitchingCost:graded?.actualSwitchingCost??null,layoutQualityPoints:graded?.layoutQualityPoints??null,
+    actualHeight:graded?.actualHeight??null,layoutFeasible:graded?.layoutFeasible??null,layoutViolations:graded?.layoutViolations??null,
+    nativePoints:graded?.nativePoints??null,nativeLower:graded?.nativeLower??null,nativeUpper:graded?.nativeUpper??null,nativePanels:graded?.nativePanels??null,
+    attributionScope:graded?.attributionScope??graded?.primaryMeasurement??null}} as any,
+  totalScore:score,deterministicScore:score,axisCoverage:observed?1:0,axisScores:observed?(graded.groupScores??{}):{},
+  environmentError:!observed&&(failure!==null||capture?.protectedInput===false),humanReviewRequired:!observed,formatParseSuccess:!!capture?.parseSucceeded||(observed&&!graded.parseError),safetyLevel:'safe',escalated:false,runCount:1,
+  scoreHistory:observed?[score]:[],verdictHistory:[],evidence:[observed?'QUALIFIED_NATIVE_FROZEN_NORMAL_GRADE: '+(graded.exactScore??score):pendingSemanticReview?'GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE':'GRADING_UNAVAILABLE: QUALIFIED_NATIVE_NO_VALID_PHYSICAL_ARTIFACT',
+   'QUALIFIED_NATIVE_EXECUTION_RECORD: '+out],startedAt,finishedAt:new Date().toISOString()};
+}

@@ -16,6 +16,7 @@ import {
   type CompareReportUserPromptData,
   buildReportUserPrompt,
   buildCompareReportUserPrompt,
+  comparisonDisclosure,
 } from './prompts.js';
 
 export interface GenerateReportOptions {
@@ -217,7 +218,7 @@ export async function generateCompareReport(
   }
 
   return {
-    markdown,
+    markdown: comparisonDisclosure(data, language) + '\n\n' + markdown,
     metadata: {
       modelName: data.models.map((m) => m.modelName).join(' vs '),
       generatedAt: new Date().toISOString(),
@@ -236,7 +237,7 @@ function generateCompareFallbackReport(
   latencyMs: number,
 ): ReportResult {
   return {
-    markdown: `# 模型对比报告（降级版）\n\n## 参评模型\n\n${
+    markdown: comparisonDisclosure(data) + `\n\n# 模型对比报告（降级版）\n\n## 参评模型\n\n${
       data.models.map((m) => `- **${m.modelName}**：均分 ${m.overview.averageScore} | 通过率 ${m.overview.passRate}%`).join('\n')
     }\n\n*报告生成失败，仅显示基础数据。请检查 Judge 模型状态后重试。*`,
     metadata: {

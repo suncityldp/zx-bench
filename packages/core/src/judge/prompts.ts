@@ -215,8 +215,30 @@ const RETRY_COMPACT_JSON_CONTRACT = `
 
 Your previous judgment was unusable. Re-evaluate the same input, but return only the required JSON object. Do not explain your reasoning. Prefer empty evidence/notes arrays over verbose text. The entire response must fit within 400 tokens.`;
 
+export type JudgeOutputProtocol = 'legacy_compact_v1' | 'judge_json_unbounded_v1';
+
+export function resolveJudgeOutputProtocol(value?: JudgeOutputProtocol): JudgeOutputProtocol {
+  if (value === undefined) return 'legacy_compact_v1';
+  if (value !== 'legacy_compact_v1' && value !== 'judge_json_unbounded_v1') {
+    throw new Error('JUDGE_OUTPUT_PROTOCOL_UNSUPPORTED');
+  }
+  return value;
+}
+
+const UNBOUNDED_JSON_CONTRACT = `
+## Output protocol: judge_json_unbounded_v1
+
+Return exactly one valid JSON object that conforms to the schema above. Do not use a Markdown fence or prose outside the JSON. Keep evidence concise, with at most 2 short items, and notes with at most 1 short item, while supplying every required rubric and score_evidence field. Do not print a reasoning trace in the visible JSON.
+These visible-JSON formatting rules impose no numeric total-token ceiling and do not limit internal thinking. Follow the separately configured reasoning budget and runtime constraints; this prompt does not establish that a backend accepted or activated them.`;
+
+const UNBOUNDED_RETRY_JSON_CONTRACT = `
+## Retry mode — judge_json_unbounded_v1
+
+Your previous judgment was unusable. Re-evaluate the same complete input and return the required JSON object. Keep explanations concise without omitting required deduction evidence. The retry imposes no numeric total-token ceiling and does not reduce the configured independent-thinking budget.`;
+
 /** 根据维度选择系统提示词 */
-export function getJudgeSystemPrompt(dimension?: string, options: { compactRetry?: boolean; evidenceContract?: boolean; reviewedRubric?: boolean } = {}): string {
+export function getJudgeSystemPrompt(dimension?: string, options: { compactRetry?: boolean; evidenceContract?: boolean; reviewedRubric?: boolean; outputProtocol?: JudgeOutputProtocol } = {}): string {
+  const outputProtocol = resolveJudgeOutputProtocol(options.outputProtocol);
   let prompt: string;
   if (dimension === 'reasoning_math') {
     prompt = JUDGE_SYSTEM_PROMPT_MATH;
@@ -235,6 +257,11 @@ For EVERY score below 1 give {"kind":"assertion","quote":"short exact substring 
 Never quote an omission. Assertion quotes must occur verbatim in Raw Model Output, not in the task/reference. A critical_error requires at least one failed criterion with assertion evidence. Full scores may have an empty score_evidence object.
 This validates traceability, not just plausible criticism. Keep all explanations and quotes short.` : '';
   if (options.reviewedRubric && dimension !== 'hallucination_resistance') prompt += REVIEWED_RUBRIC_CONTRACT;
+  if (outputProtocol === 'judge_json_unbounded_v1') {
+    // Only the frozen legacy total-token sentences are removed; grading rules stay identical.
+    prompt = prompt.replace('Output MUST be under 2000 tokens total. ', '').replace('Output under 2000 tokens.', '');
+    return `${prompt}\n${UNBOUNDED_JSON_CONTRACT}${options.compactRetry ? `\n${UNBOUNDED_RETRY_JSON_CONTRACT}` : ''}${evidenceContract}`;
+  }
   return `${prompt}\n${STRICT_COMPACT_JSON_CONTRACT}${options.compactRetry ? `\n${RETRY_COMPACT_JSON_CONTRACT}` : ''}${evidenceContract}`;
 }
 

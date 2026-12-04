@@ -370,6 +370,7 @@ body {
 /* ===== Main Area ===== */
 .swiss-main {
   flex: 1;
+  min-width: 0;
   margin-left: var(--sidebar-width);
   display: flex;
   flex-direction: column;
@@ -444,6 +445,7 @@ body {
 /* ===== Content ===== */
 .swiss-content {
   flex: 1;
+  min-width: 0;
   padding: var(--sp-7);
   background: transparent;
   position: relative;

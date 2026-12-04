@@ -5,6 +5,7 @@ import { evaluatePrShardingWitness } from '../evaluationLab/prWitnessSharding.js
 export const prExecutableEvidenceEvaluator: Evaluator = {
   name: 'pr_executable_evidence',
   version: '1.0.0',
+  scoringAuthority: 'deterministic',
   async evaluate(scenario, output) {
     if (scenario.id === 'PR-ELITE-012') {
       const result = await evaluatePrSqlWitness(output);

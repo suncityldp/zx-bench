@@ -16,7 +16,7 @@ export interface ReviewedRubric {
   reference: string;
 }
 
-export function reviewedHallucination(scenario: Scenario, output: string): Partial<ScenarioResult> {
+export function reviewedHallucination(scenario: Scenario, output: string, quantityPolicy: 'decimal'|'legacy-binary64' = 'legacy-binary64'): Partial<ScenarioResult> {
   const req = scenario.requirements as unknown as { offlineAnswer?: OfflineAnswer };
   const offline = req.offlineAnswer;
   const candidate = scenario.answerFirst === true
@@ -51,7 +51,12 @@ export function reviewedHallucination(scenario: Scenario, output: string): Parti
       ? extractQuantities(normalized, offline)
       : extractWholeQuantity(normalized, offline);
     if (values.length > 0) {
-      correct = values.every(n => Number.isFinite(n) && Math.abs(n - offline.value!) <= offline.tolerance!);
+      const verdicts = values.map(value => quantityPolicy === 'legacy-binary64'
+        ? Number.isFinite(Number(value.literal) * (value.tenThousands ? 10000 : 1) * value.factor) &&
+          Math.abs(Number(value.literal) * (value.tenThousands ? 10000 : 1) * value.factor - offline.value!) <= offline.tolerance!
+        : quantityWithinTolerance(value, offline));
+      if (verdicts.includes(false)) correct = false;
+      else if (verdicts.every(verdict => verdict === true)) correct = true;
     }
   }
   if (correct === undefined) {
@@ -132,17 +137,47 @@ function factMatches(text: string, answer: string, answerFirst: boolean): boolea
   return new RegExp(`(?:^|[^不])(?:是|为|[:：])${escaped}$`, 'i').test(actual);
 }
 
-function extractWholeQuantity(text: string, offline: OfflineAnswer): number[] {
+interface ParsedQuantity { literal: string; tenThousands: boolean; factor: number }
+interface DecimalFraction { numerator: bigint; denominator: bigint }
+
+/** Decimal task limits are decimal contracts, not rounded binary subtraction.
+ * Bound this diagnostic arithmetic; unsupported extreme literals defer instead
+ * of silently acquiring a tolerance margin or allocating unbounded BigInts. */
+function decimalFraction(text: string): DecimalFraction | null {
+  if (text.length > 512) return null;
+  const parts = /^([+-]?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(text);
+  if (!parts) return null;
+  const exponent = Number(parts[4] ?? 0) - (parts[3]?.length ?? 0);
+  if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 512) return null;
+  const numerator = BigInt(parts[1] + parts[2] + (parts[3] ?? ''));
+  return exponent >= 0
+    ? {numerator: numerator * 10n ** BigInt(exponent), denominator: 1n}
+    : {numerator, denominator: 10n ** BigInt(-exponent)};
+}
+
+function quantityWithinTolerance(quantity: ParsedQuantity, offline: OfflineAnswer): boolean | undefined {
+  if (!Number.isFinite(offline.value) || !Number.isFinite(offline.tolerance) || offline.tolerance! < 0 || !Number.isFinite(quantity.factor)) return undefined;
+  const candidate = decimalFraction(quantity.literal), factor = decimalFraction(String(quantity.factor));
+  const target = decimalFraction(String(offline.value)), tolerance = decimalFraction(String(offline.tolerance));
+  if (!candidate || !factor || !target || !tolerance) return undefined;
+  const numerator = candidate.numerator * factor.numerator * (quantity.tenThousands ? 10000n : 1n);
+  const denominator = candidate.denominator * factor.denominator;
+  const signedDifference = numerator * target.denominator - target.numerator * denominator;
+  const difference = signedDifference < 0n ? -signedDifference : signedDifference;
+  return difference * tolerance.denominator <= tolerance.numerator * denominator * target.denominator;
+}
+
+function extractWholeQuantity(text: string, offline: OfflineAnswer): ParsedQuantity[] {
   const parsed = text.match(/^([+-]?\d+(?:\.\d+)?(?:e[+-]?\d+)?)(万)?\s*([^\d]+?)\s*(?:左右)?$/i);
   if (!parsed) return [];
   const factor = offline.units?.[parsed[3].trim()];
-  return factor === undefined ? [] : [Number(parsed[1]) * (parsed[2] ? 10000 : 1) * factor];
+  return factor === undefined ? [] : [{literal: parsed[1], tenThousands: !!parsed[2], factor}];
 }
 
-function extractQuantities(text: string, offline: OfflineAnswer): number[] {
+function extractQuantities(text: string, offline: OfflineAnswer): ParsedQuantity[] {
   const units = Object.keys(offline.units ?? {}).sort((a, b) => b.length - a.length);
   if (units.length === 0) return [];
   const unitPattern = units.map(unit => unit.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
   const pattern = new RegExp(`([+-]?\\d+(?:\\.\\d+)?(?:e[+-]?\\d+)?)(万)?\\s*(${unitPattern})`, 'gi');
-  return [...text.matchAll(pattern)].map(match => Number(match[1]) * (match[2] ? 10000 : 1) * offline.units![match[3]]);
+  return [...text.matchAll(pattern)].map(match => ({literal: match[1], tenThousands: !!match[2], factor: offline.units![match[3]]}));
 }

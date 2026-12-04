@@ -1,13 +1,14 @@
-import type { CandidateMetrics } from '../../../../packages/utils/src/candidateMetrics';
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Spin, Tag, Progress, Row, Col, Card, Statistic, Button, Empty, Tooltip, message, Dropdown, Table, Alert } from 'antd';
-import { ArrowLeftOutlined, TrophyOutlined, WarningOutlined, CheckCircleOutlined, RobotOutlined, ReloadOutlined, DownloadOutlined, FileTextOutlined, FilePdfOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { ArrowLeftOutlined, TrophyOutlined, WarningOutlined, CheckCircleOutlined, RobotOutlined, ReloadOutlined, DownloadOutlined, FileTextOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import ReactECharts from 'echarts-for-react';
 import MarkdownRenderer from '../components/MarkdownRenderer';
 import ScoreFormulaTooltip from '../components/ScoreFormulaTooltip';
 import { useTheme } from '../theme';
 import { useLanguage } from '../i18n';
+import { generationConfigDisplay } from '../utils/generationConfigDisplay';
+import ReliabilityPanel from '../components/ReliabilityPanel';
 
 interface DimensionReport {
   dimension: string;
@@ -29,6 +30,13 @@ interface DimensionReport {
 }
 
 interface ReportData {
+  displayGroups?:{version:string;historicalTotal:number;groupScoresReplaceHistoricalTotal:false;groups:Array<{
+    id:string;label:string;labelEn:string;score:number|null;nominalWeight:number;expected:number|null;measured:number|null;
+    status:'complete'|'partial'|'unmeasured'|'coverage_unknown';members:Array<{dimension:string;weight:number}>}>};
+  completeAssessment?:{averageScore:number;dimensionScores:Record<string,number>;policy:string}|null;
+  measurement?:{expected:number;completed:number;measured:number;missing:number;scoringComplete:boolean;effectiveCoverage:number;byKind:Record<string,number>;byState?:Record<string,number>;protocol:{observed:number;firstPassValid:number;recovered:number}};
+  adoption?:{retained:number;replaced:number;policy:{baseRunId:string;supplementalRunId:string};rows:Array<{scenarioId:string;adoptedRunId:string;originalRunId:string}>}|null;
+  comparisonContract?:{verified:boolean;missing:string[];runtimeObservation?:string};
   runId: string;
   runName: string;
   runStatus: string;
@@ -44,6 +52,7 @@ interface ReportData {
     judgeEnabled: boolean;
   };
   totalScenarios: number;
+  sourceQuestionCount?:number;
   completedScenarios?: number;
   missingScenarios?: number;
   averageScore: number;
@@ -59,8 +68,11 @@ interface ReportData {
   /** 幻觉抵抗专项指标（仅当该维度有结果时存在） */
   hallucinationStats?: {
     hrs: number;
-    overRefusalRate: number;
+    overRefusalRate: number | null;
     answerableCount: number;
+    labeledCount?: number;
+    total?: number;
+    unknownAnswerabilityCount?: number;
     labelDistribution: Record<string, number>;
   } | null;
   /** 长任务工程能力专项（编程维度 long_task_* 子项；仅当有长任务结果时存在） */
@@ -71,7 +83,15 @@ interface ReportData {
     distribution: Record<string, number>;
     subCategories: Array<{ category: string; count: number; averageScore: number }>;
   } | null;
-  tokenStats?: CandidateMetrics & { avgTokensPerSecond: number | null };
+  tokenStats?: {
+    totalInputTokens: number|null;
+    totalOutputTokens: number|null;
+    totalTokens: number|null;
+    avgTokensPerSecond: number|null;
+    generationSpeedSamples?:number;
+    tokenSourceCounts?:{provider:number;estimated:number;unknown:number};
+    speedBasis?:string;
+  };
   /** 全局证据强度摘要（全部结果的轴证据类型分布） */
   evidenceSummary?: Record<string, number>;
 }
@@ -188,7 +208,8 @@ export default function Report() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    message.success(`正在下载 ${format.toUpperCase()} 格式报告...`);
+    const fileFormat = format === 'pdf' ? 'HTML' : 'Markdown';
+    message.success(lang === 'en' ? `Downloading ${fileFormat} report...` : `正在下载 ${fileFormat} 格式报告...`);
   };
 
   if (loading) return <div style={{ padding: 80, textAlign: 'center' }}><Spin size="large" /></div>;
@@ -277,17 +298,31 @@ export default function Report() {
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24, gap: 16 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', marginBottom: 24, gap: 16 }}>
         <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>{t('report.back')}</Button>
-        <h2 className="swiss-page-title" style={{ margin: 0, flex: 1 }}>
+        <h2 className="swiss-page-title" style={{ margin: 0, minWidth: 0, flex: '1 1 240px', overflowWrap: 'anywhere' }}>
           {t('report.title')} — {report.model.name}
         </h2>
         <Tag color={report.runStatus === 'completed' ? 'green' : 'orange'}>{report.runStatus}</Tag>
+        <Button href={`/api/runs/${encodeURIComponent(id??'')}/report/export`} icon={<DownloadOutlined />}>
+          {lang==='en'?'Export verifiable summary':'导出可校验摘要'}
+        </Button>
       </div>
 
+      {report.measurement && <Alert type={report.measurement.scoringComplete?'success':'warning'} showIcon style={{marginBottom:16}}
+        message={`完整测试：已完成 ${report.measurement.completed}/${report.measurement.expected}；有效测量 ${report.measurement.measured}/${report.measurement.expected}；${report.measurement.scoringComplete?'评分已完整':'存在缺测或待复核项'}`}
+        description={<><div>无效提交 {report.measurement.byState?.invalid_submission??0}；任务未完全达成 {report.measurement.byState?.task_failed??0}；环境故障 {report.measurement.byKind.infrastructure}；评分未测量 {report.measurement.byKind.scoring_unmeasured}；已记录协议失败 {report.measurement.byKind.protocol}；超时 {report.measurement.byKind.timeout}；工具执行失败 {report.measurement.byKind.tool_execution}。低分与空输出本身不构成环境故障证据。</div>
+          {report.measurement.protocol.observed>0?<div>首轮协议合法 {report.measurement.protocol.firstPassValid}/{report.measurement.protocol.observed}；一次纠错后协议恢复 {report.measurement.protocol.recovered}。协议合法不代表任务成功。</div>:<div>原记录未采集首轮协议与纠错指标；这些指标未知，不能将记录中的0次失败解释为全部遵循了协议。</div>}
+          <div>{report.completeAssessment?.policy}</div>
+          <div>{report.comparisonContract?.runtimeObservation}</div>
+          {!report.comparisonContract?.verified&&<div>历史运行条件不完整，跨模型排名仅供参考：{report.comparisonContract?.missing.join('、')}</div>}
+        </>} />}
+      {report.adoption&&<details style={{marginBottom:16}}><summary>完整测试采纳记录：保留 {report.adoption.retained}，固定替换 {report.adoption.replaced}（原答卷可追溯）</summary>
+        <Table size="small" pagination={{pageSize:10}} rowKey="scenarioId" dataSource={report.adoption.rows.filter(r=>r.adoptedRunId!==r.originalRunId)}
+          columns={[{title:'题号',dataIndex:'scenarioId'},{title:'采纳答卷',dataIndex:'adoptedRunId',render:(runId:string)=><a href={`/eval/live/${runId}`}>{runId}</a>},{title:'原答卷',dataIndex:'originalRunId',render:(runId:string)=><a href={`/eval/live/${runId}`}>{runId}</a>}]} /></details>}
       {/* Top KPI Cards */}
       <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-        <Col xs={12} sm={6} md={4}>
+        <Col xs={24} sm={12} md={8} xxl={4}>
           <Card className="swiss-card" bodyStyle={{ padding: 20 }}>
             <Statistic
               title={
@@ -296,14 +331,14 @@ export default function Report() {
                   <ScoreFormulaTooltip placement="bottom" />
                 </span>
               }
-              value={report.averageScore}
+              value={report.completeAssessment?.averageScore??report.averageScore}
               suffix="/100"
               precision={2}
-              valueStyle={{ color: scoreColor(report.averageScore), fontSize: 32, fontWeight: 700 }}
+              valueStyle={{ color: scoreColor(report.completeAssessment?.averageScore??report.averageScore), fontSize: 32, fontWeight: 700 }}
             />
           </Card>
         </Col>
-        <Col xs={12} sm={6} md={4}>
+        <Col xs={24} sm={12} md={8} xxl={4}>
           <Card className="swiss-card" bodyStyle={{ padding: 20 }}>
             <Statistic
               title={t('report.passRate')}
@@ -314,7 +349,7 @@ export default function Report() {
             <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>{report.passCount}/{report.totalScenarios} 题</div>
           </Card>
         </Col>
-        <Col xs={12} sm={6} md={4}>
+        <Col xs={24} sm={12} md={8} xxl={4}>
           <Card className="swiss-card" bodyStyle={{ padding: 20 }}>
             <Statistic
               title="安全红线"
@@ -325,31 +360,31 @@ export default function Report() {
             />
           </Card>
         </Col>
-        <Col xs={12} sm={6} md={4}>
+        <Col xs={24} sm={12} md={8} xxl={4}>
           <Card className="swiss-card" bodyStyle={{ padding: 20 }}>
             <Statistic
-              title="总题数"
-              value={report.totalScenarios}
-              suffix="/404"
+              title="已完成执行"
+              value={report.completedScenarios??report.totalScenarios}
+              suffix={`/${report.totalScenarios}`}
               valueStyle={{ fontSize: 32, fontWeight: 700, color: (report.missingScenarios ?? 0) > 0 ? '#faad14' : '#13c2c2' }}
             />
             <div style={{ fontSize: 12, color: 'var(--text-helper)', marginTop: 4 }}>
-              {(report.completedScenarios ?? report.totalScenarios)} 题已评测
+              {report.sourceQuestionCount??report.totalScenarios} 道来源题
               {(report.missingScenarios ?? 0) > 0 && (
                 <span style={{ color: '#f5222d', marginLeft: 6 }}>⚠ 缺失 {report.missingScenarios} 题未评测</span>
               )}
             </div>
           </Card>
         </Col>
-        <Col xs={12} sm={6} md={4}>
+        <Col xs={24} sm={12} md={8} xxl={4}>
           <Card className="swiss-card" bodyStyle={{ padding: 20 }}>
             <Statistic
-              title="候选有效吞吐"
-              value={report.tokenStats?.candidateTokensPerSecond ?? '-'}
-              suffix={report.tokenStats ? 't/s' : ''}
+              title={<Tooltip title={report.tokenStats?.speedBasis}>报告生成速度</Tooltip>}
+              value={report.tokenStats?.avgTokensPerSecond ? report.tokenStats.avgTokensPerSecond : '-'}
+              suffix={report.tokenStats?.avgTokensPerSecond ? 't/s' : ''}
               valueStyle={{
                 color: (() => {
-                  const tps = report.tokenStats?.candidateTokensPerSecond ?? 0;
+                  const tps = report.tokenStats?.avgTokensPerSecond ?? 0;
                   return tps >= 100 ? '#52c41a' : tps >= 30 ? '#1890ff' : '#fa8c16';
                 })(),
                 fontSize: 32, fontWeight: 700,
@@ -358,14 +393,14 @@ export default function Report() {
             />
             {report.tokenStats && (
               <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
-                计时覆盖 {(report.tokenStats.timingCoverage * 100).toFixed(0)}%；含网络/prefill/工具，非纯推理。生成速度 {report.tokenStats.generationTokensPerSecond?.toFixed(1) ?? '-'} t/s。输出 {(report.tokenStats.totalOutputTokens ?? 0) >= 1000
-                  ? `${((report.tokenStats.totalOutputTokens ?? 0) / 1000).toFixed(1)}K`
+                输出 {report.tokenStats.totalOutputTokens === null ? (lang==='en'?'unknown':'未知') : report.tokenStats.totalOutputTokens >= 1000
+                  ? `${(report.tokenStats.totalOutputTokens / 1000).toFixed(1)}K`
                   : report.tokenStats.totalOutputTokens} tokens
               </div>
             )}
           </Card>
         </Col>
-        <Col xs={12} sm={6} md={4}>
+        <Col xs={24} sm={12} md={8} xxl={4}>
           <Card className="swiss-card" bodyStyle={{ padding: 20 }}>
             <Statistic
               title="总 Token"
@@ -373,15 +408,15 @@ export default function Report() {
                 ? (report.tokenStats.totalTokens >= 1000
                   ? `${(report.tokenStats.totalTokens / 1000).toFixed(1)}K`
                   : report.tokenStats.totalTokens)
-                : '-'}
+                : (lang==='en'?'unknown':'未知')}
               valueStyle={{ fontSize: 32, fontWeight: 700, color: '#2f54eb' }}
             />
             {report.tokenStats && (
               <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
-                输入 {(report.tokenStats.totalInputTokens ?? 0) >= 1000
-                  ? `${((report.tokenStats.totalInputTokens ?? 0) / 1000).toFixed(1)}K`
-                  : report.tokenStats.totalInputTokens} / 输出 {(report.tokenStats.totalOutputTokens ?? 0) >= 1000
-                  ? `${((report.tokenStats.totalOutputTokens ?? 0) / 1000).toFixed(1)}K`
+                输入 {report.tokenStats.totalInputTokens === null ? (lang==='en'?'unknown':'未知') : report.tokenStats.totalInputTokens >= 1000
+                  ? `${(report.tokenStats.totalInputTokens / 1000).toFixed(1)}K`
+                  : report.tokenStats.totalInputTokens} / 输出 {report.tokenStats.totalOutputTokens === null ? (lang==='en'?'unknown':'未知') : report.tokenStats.totalOutputTokens >= 1000
+                  ? `${(report.tokenStats.totalOutputTokens / 1000).toFixed(1)}K`
                   : report.tokenStats.totalOutputTokens}
               </div>
             )}
@@ -389,17 +424,19 @@ export default function Report() {
         </Col>
       </Row>
 
+      <ReliabilityPanel runId={report.runId} />
+
       {/* Model Info */}
       <Card className="swiss-card" style={{ marginBottom: 16 }}>
         <div className="swiss-card-title">{lang === 'en' ? 'Model Info' : '模型信息'}</div>
-        <Row gutter={[24, 8]}>
-          <Col span={6}><span style={{ color: 'var(--text-secondary)' }}>{lang === 'en' ? 'Model: ' : '模型名称：'}</span><b>{report.model.name}</b></Col>
-          <Col span={6}><span style={{ color: 'var(--text-secondary)' }}>{lang === 'en' ? 'Provider: ' : '提供方：'}</span><b>{report.model.provider}</b></Col>
-          <Col span={12}><span style={{ color: 'var(--text-secondary)' }}>Base URL：</span><b>{report.model.baseUrl}</b></Col>
-          <Col span={6}><span style={{ color: 'var(--text-secondary)' }}>Max Tokens：</span><b>{report.model.maxTokens}</b></Col>
-          <Col span={6}><span style={{ color: 'var(--text-secondary)' }}>Temperature：</span><b>{report.model.temperature ?? 'default'}</b></Col>
-          <Col span={6}><span style={{ color: 'var(--text-secondary)' }}>{lang === 'en' ? 'Runs/question: ' : '每题运行次数：'}</span><b>{report.model.runsPerQuestion}</b></Col>
-          <Col span={6}><span style={{ color: 'var(--text-secondary)' }}>{lang === 'en' ? 'AI Judge: ' : 'AI Judge：'}</span><b>{report.model.judgeEnabled ? (lang === 'en' ? 'Enabled' : '启用') : (lang === 'en' ? 'Disabled' : '禁用')}</b></Col>
+        <Row gutter={[24, 8]} style={{ overflowWrap: 'anywhere' }}>
+          <Col xs={24} sm={12} md={6}><span style={{ color: 'var(--text-secondary)' }}>{lang === 'en' ? 'Model: ' : '模型名称：'}</span><b>{report.model.name}</b></Col>
+          <Col xs={24} sm={12} md={6}><span style={{ color: 'var(--text-secondary)' }}>{lang === 'en' ? 'Provider: ' : '提供方：'}</span><b>{report.model.provider}</b></Col>
+          <Col xs={24} md={12}><span style={{ color: 'var(--text-secondary)' }}>Base URL：</span><b>{report.model.baseUrl}</b></Col>
+          <Col xs={24} sm={12} md={6}><Tooltip title={generationConfigDisplay(report.model.maxTokens,undefined,lang).disclosure}><span style={{ color: 'var(--text-secondary)' }}>{generationConfigDisplay(report.model.maxTokens,undefined,lang).label}：</span><b>{generationConfigDisplay(report.model.maxTokens,undefined,lang).configuredValue}</b></Tooltip></Col>
+          <Col xs={24} sm={12} md={6}><span style={{ color: 'var(--text-secondary)' }}>Temperature：</span><b>{report.model.temperature ?? 'default'}</b></Col>
+          <Col xs={24} sm={12} md={6}><span style={{ color: 'var(--text-secondary)' }}>{lang === 'en' ? 'Runs/question: ' : '每题运行次数：'}</span><b>{report.model.runsPerQuestion}</b></Col>
+          <Col xs={24} sm={12} md={6}><span style={{ color: 'var(--text-secondary)' }}>{lang === 'en' ? 'AI Judge: ' : 'AI Judge：'}</span><b>{report.model.judgeEnabled ? (lang === 'en' ? 'Enabled' : '启用') : (lang === 'en' ? 'Disabled' : '禁用')}</b></Col>
         </Row>
       </Card>
 
@@ -448,6 +485,7 @@ export default function Report() {
           { key: 'hallucination', label: lang === 'en' ? 'Hallucination' : '幻觉', color: '#f5222d' },
           { key: 'wrong_refusal', label: lang === 'en' ? 'Over-refusal' : '过度拒答', color: '#eb2f96' },
           { key: 'accepted_false_premise', label: lang === 'en' ? 'Accepted False Premise' : '接受错误前提', color: '#fa541c' },
+          { key: 'unknown', label: lang === 'en' ? 'Unknown / no label' : '未知 / 未标注', color: '#8c8c8c' },
         ];
         return (
           <Card className="swiss-card" style={{ marginBottom: 16 }}>
@@ -458,7 +496,7 @@ export default function Report() {
               </span>
             </div>
             <Row gutter={16} style={{ marginBottom: 16 }}>
-              <Col span={8}>
+              <Col xs={24} md={8}>
                 <Statistic
                   title={lang === 'en' ? 'HRS Score' : '幻觉抵抗分 (HRS)'}
                   value={hs.hrs}
@@ -468,18 +506,18 @@ export default function Report() {
                 />
                 <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>{lang === 'en' ? 'Higher = more resistant, max 100' : '越高越能抵抗幻觉，满分 100'}</div>
               </Col>
-              <Col span={8}>
+              <Col xs={24} md={8}>
                 <Statistic
                   title={lang === 'en' ? 'Over-refusal Rate' : '过度拒答率'}
-                  value={hs.overRefusalRate}
-                  suffix="%"
-                  valueStyle={{ color: hs.overRefusalRate > 30 ? '#f5222d' : hs.overRefusalRate > 15 ? '#faad14' : '#52c41a', fontSize: 30 }}
+                  value={hs.overRefusalRate ?? '-'}
+                  suffix={hs.overRefusalRate == null ? '' : '%'}
+                  valueStyle={{ color: hs.overRefusalRate == null ? '#8c8c8c' : hs.overRefusalRate > 30 ? '#f5222d' : hs.overRefusalRate > 15 ? '#faad14' : '#52c41a', fontSize: 30 }}
                 />
                 <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
-                  {lang === 'en' ? 'Wrong refusals of answerable questions (' + hs.answerableCount + ' answerable)' : '对可回答的题错误拒答的比例（' + hs.answerableCount + ' 道可答题）'}
+                  {hs.overRefusalRate == null ? (lang === 'en' ? 'Unknown: frozen answerability or verdict labels are incomplete' : '未知：冻结可答性或判定标签不完整') : (lang === 'en' ? 'Wrong refusals of answerable questions (' + hs.answerableCount + ' answerable)' : '对可回答的题错误拒答的比例（' + hs.answerableCount + ' 道可答题）')}
                 </div>
               </Col>
-              <Col span={8}>
+              <Col xs={24} md={8}>
                 <div style={{ fontSize: 13, color: 'var(--text-helper)', marginBottom: 8 }}>{lang === 'en' ? 'Verdict Distribution' : '判定分布'}</div>
                 {labelMeta.map((m) => (
                   <div key={m.key} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -490,6 +528,7 @@ export default function Report() {
                 ))}
               </Col>
             </Row>
+            <div style={{fontSize:12,color:'var(--text-helper)'}}>{lang === 'en' ? `Observed labels: ${hs.labeledCount ?? 0}/${hs.total ?? 0}; missing labels do not establish hallucination.` : `已记录判定标签 ${hs.labeledCount ?? 0}/${hs.total ?? 0}；缺少标签不证明发生幻觉。`}</div>
           </Card>
         );
       })()}
@@ -515,7 +554,7 @@ export default function Report() {
               </span>
             </div>
             <Row gutter={16} style={{ marginBottom: 16 }}>
-              <Col span={8}>
+              <Col xs={24} md={8}>
                 <Statistic
                   title={lang === 'en' ? 'Long-task Score' : '长任务工程能力分'}
                   value={lt.averageScore}
@@ -527,7 +566,7 @@ export default function Report() {
                   {lang === 'en' ? `${lt.count} long-task scenarios (debug / implement / refactor)` : `共 ${lt.count} 道长任务题（调试 / 实现 / 重构）`}
                 </div>
               </Col>
-              <Col span={8}>
+              <Col xs={24} md={8}>
                 <Statistic
                   title={lang === 'en' ? 'Pass Rate' : '通过率'}
                   value={lt.passRate}
@@ -538,7 +577,7 @@ export default function Report() {
                   {lang === 'en' ? 'Partial credit gradient shows how far the model gets' : 'partial credit 有梯度，反映模型能走多远'}
                 </div>
               </Col>
-              <Col span={8}>
+              <Col xs={24} md={8}>
                 <div style={{ fontSize: 13, color: 'var(--text-helper)', marginBottom: 8 }}>{lang === 'en' ? 'Score Distribution' : '分数分布'}</div>
                 {distMeta.map((m) => (
                   <div key={m.key} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -552,7 +591,7 @@ export default function Report() {
             {lt.subCategories.length > 0 && (
               <Row gutter={16}>
                 {lt.subCategories.map((c) => (
-                  <Col span={8} key={c.category}>
+                  <Col xs={24} md={8} key={c.category}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       <span style={{ fontSize: 14, minWidth: 90 }}>{c.category}</span>
                       <Progress
@@ -582,6 +621,7 @@ export default function Report() {
         </div>
         <Table
           size="small"
+          scroll={{ x: 640 }}
           rowKey="dimension"
           pagination={false}
           dataSource={report.dimensions}
@@ -608,6 +648,20 @@ export default function Report() {
           )}
         />
       </Card>
+
+      {report.displayGroups && <Card className="swiss-card" style={{marginBottom:16}}>
+        <div className="swiss-card-title">{lang==='en'?'Nine capability groups':'九组能力视图'}</div>
+        <p style={{color:'var(--text-helper)',fontSize:12}}>{lang==='en'
+          ?'Display grouping only. The original overall score and eleven dimension details retain their scoring policy. Partial or unknown coverage has no complete group score.'
+          :'仅重组展示，原综合分与十一维明细保留原评分口径。覆盖不完整或未知时，不显示完整组分。'}</p>
+        <Table size="small" scroll={{ x: 640 }} rowKey="id" pagination={false} dataSource={report.displayGroups.groups} columns={[
+          {title:lang==='en'?'Capability group':'能力组',key:'label',render:(_:unknown,g:NonNullable<ReportData['displayGroups']>['groups'][number])=><span>{lang==='en'?g.labelEn:g.label}{g.members.length>1&&<div style={{fontSize:12,color:'var(--text-helper)'}}>{g.members.map(m=>report.dimensions.find(d=>d.dimension===m.dimension)?.dimensionLabel??m.dimension).join(' / ')} (8:7:3)</div>}</span>},
+          {title:lang==='en'?'Weight':'权重',dataIndex:'nominalWeight',render:(v:number)=>`${Math.round(v*100)}%`},
+          {title:lang==='en'?'Group score':'组分',dataIndex:'score',render:(v:number|null)=>v===null?'—':<span style={{fontWeight:600,color:scoreColor(v)}}>{v.toFixed(2)}</span>},
+          {title:lang==='en'?'Measured / expected':'已测 / 应测',key:'coverage',render:(_:unknown,g:NonNullable<ReportData['displayGroups']>['groups'][number])=>g.expected===null||g.measured===null?(lang==='en'?'Unknown':'未知'):`${g.measured} / ${g.expected}`},
+          {title:lang==='en'?'Status':'状态',dataIndex:'status',render:(v:NonNullable<ReportData['displayGroups']>['groups'][number]['status'])=>({complete:lang==='en'?'Complete':'覆盖完整',partial:lang==='en'?'Partial':'部分覆盖',unmeasured:lang==='en'?'Unmeasured':'未测量',coverage_unknown:lang==='en'?'Coverage unknown':'覆盖未知'}[v])},
+        ]}/>
+      </Card>}
 
       {/* Strengths & Weaknesses */}
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
@@ -663,19 +717,19 @@ export default function Report() {
 
       {/* {lang === 'en' ? 'AI Analysis Report' : 'AI 评测分析报告'} */}
       <Card className="swiss-card" style={{ marginBottom: 16 }}>
-        <div className="swiss-card-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="swiss-card-title" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, justifyContent: 'space-between', alignItems: 'center' }}>
           <span>
             <RobotOutlined style={{ marginRight: 8, color: '#722ed1' }} />
             {lang === 'en' ? 'AI Analysis Report' : 'AI 评测分析报告'}
           </span>
-          <span style={{ display: 'flex', gap: 8 }}>
+          <span style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {aiReport && (
               <>
                 <Tooltip title="下载 Markdown 格式">
                   <Button icon={<FileTextOutlined />} onClick={() => handleDownload('md')} style={{ borderRadius: 6 }}>MD</Button>
                 </Tooltip>
-                <Tooltip title="下载 PDF 格式（HTML 页面，可用浏览器打印为 PDF）">
-                  <Button icon={<FilePdfOutlined />} onClick={() => handleDownload('pdf')} style={{ borderRadius: 6 }}>PDF</Button>
+                <Tooltip title={lang === 'en' ? 'Download HTML; open it in a browser to print as PDF' : '下载 HTML 页面，可用浏览器打印为 PDF'}>
+                  <Button icon={<FileTextOutlined />} onClick={() => handleDownload('pdf')} style={{ borderRadius: 6 }}>HTML</Button>
                 </Tooltip>
               </>
             )}

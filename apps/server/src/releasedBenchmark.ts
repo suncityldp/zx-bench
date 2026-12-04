@@ -1,31 +1,46 @@
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import type { Scenario, EvalRunConfig, BenchmarkPack } from '@zxbench/types';
 import { checkScenarioEligibility, createBenchmarkPack } from '@zxbench/core';
+import { verifyReleasedExecutionQualifications } from './executionQualification.js';
 
 const catalogUrl = new URL('../../../data/scenarios/benchmark.json', import.meta.url);
 const metadataUrl = new URL('../../../data/scenarios/benchmark-release.json', import.meta.url);
-let cache: { stamp: string; byId: Map<string, Scenario>; metadata: Record<string, unknown> } | undefined;
+let cache: { stamp: string; scopeUrl:URL|undefined; scopeStamp:number|undefined; byId: Map<string, Scenario>; metadata: Record<string, unknown> } | undefined;
 
 export function releasedBenchmark() {
   const stamp = `${fs.statSync(catalogUrl).mtimeMs}:${fs.statSync(metadataUrl).mtimeMs}`;
-  if (cache?.stamp === stamp) return cache;
-  const scenarios = JSON.parse(fs.readFileSync(catalogUrl, 'utf8')) as Scenario[];
+  if (cache?.stamp === stamp && (!cache.scopeUrl || fs.statSync(cache.scopeUrl).mtimeMs===cache.scopeStamp)) return cache;
+  const allScenarios = JSON.parse(fs.readFileSync(catalogUrl, 'utf8')) as Scenario[];
   const metadata = JSON.parse(fs.readFileSync(metadataUrl, 'utf8')) as Record<string, unknown>;
+  const scope=metadata.executionScope as {path:string;sha256:string}|undefined;
+  const scopeUrl=scope?new URL(scope.path,metadataUrl):undefined;
+  const scopeBytes=scopeUrl?fs.readFileSync(scopeUrl):undefined;
+  if(scope && scopeBytes && createHash('sha256').update(scopeBytes).digest('hex')!==scope.sha256)throw Error('Released execution scope changed');
+  const ids=scopeBytes?JSON.parse(scopeBytes.toString('utf8')).ids as string[]:allScenarios.map(s=>s.id);
+  const allById=new Map(allScenarios.map(s=>[s.id,s]));
+  if(allById.size!==allScenarios.length)throw Error('Duplicate scenario definition');
+  const scenarios=ids.map(id=>{
+    const scenario=allById.get(id);
+    if(!scenario)throw Error('Released execution definition missing: '+id);
+    return scenario;
+  });
   const byId = new Map(scenarios.map(s => [s.id, s]));
   if (byId.size !== scenarios.length || scenarios.length !== metadata.executionInstanceCount) {
     throw new Error('Released benchmark catalogue is incomplete');
   }
-  cache = { stamp, byId, metadata };
+  cache = { stamp, scopeUrl,scopeStamp:scopeUrl?fs.statSync(scopeUrl).mtimeMs:undefined,byId, metadata };
   return cache;
 }
 
-/** Read-only readiness check for startup; never edits definitions or run snapshots. */
+/** Read-only readiness check for startup. */
 export function releasedDatabaseStatus(rows: Array<{ id: string; scenarioHash: string }>) {
   const { byId } = releasedBenchmark();
-  const stored = new Map(rows.map(row => [row.id, row]));
-  const missingIds = [...byId.values()].filter(s => !stored.has(s.id)).map(s => s.id);
-  const driftedIds = [...byId.values()].filter(s => stored.has(s.id)
-    && stored.get(s.id)!.scenarioHash !== s.scenarioHash).map(s => s.id);
+  const stored = new Map(rows.map(row => [row.id, row.scenarioHash]));
+  const missingIds = [...byId.keys()].filter(id => !stored.has(id));
+  const driftedIds = [...byId.values()]
+    .filter(scenario => stored.has(scenario.id) && stored.get(scenario.id) !== scenario.scenarioHash)
+    .map(scenario => scenario.id);
   return { ready: !missingIds.length && !driftedIds.length, expected: byId.size, missingIds, driftedIds };
 }
 
@@ -40,6 +55,11 @@ export function releasedEligibility(scenario: Scenario) {
   }
   const reasons = checkScenarioEligibility(frozen).reasons.filter(reason =>
     !(frozen.benchmarkSource?.releaseId === release.metadata.releaseId && reason === '开发影子题不进入正式分数'));
+  if(release.metadata.executionScope && ['cli_command_v7','cli_command_v8'].includes(frozen.graderVersion)) {
+    try {
+      verifyReleasedExecutionQualifications([frozen]);
+    } catch {reasons.push('缺少当前版本的执行合同校验凭证');}
+  }
   const until = (frozen.requirements as { validUntil?: string } | undefined)?.validUntil;
   if (until && (!Number.isFinite(Date.parse(until)) || Date.parse(until) < Date.now())) reasons.push('gold 已过期或有效期非法');
   return { eligible: !reasons.length, reasons };

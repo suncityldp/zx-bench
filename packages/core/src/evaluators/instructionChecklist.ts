@@ -9,6 +9,8 @@ import type { Scenario, ScenarioResult, OutputMetadata, ModelResponse, AxisEvide
 import type { Evaluator } from './index.js';
 import { weightedScoreByCoverage } from './scoreAggregate.js';
 import { formatValidScore } from './responseState.js';
+import {evaluateReviewedPlanMeaning,type ReviewedPlanMeaning} from './reviewedPlanMeaning.js';
+import {reviewedIf031DynastyFact,type ReviewedIf031Dynasty} from './reviewedIf031Dynasty.js';
 
 /** 约束类型定义 */
 interface Constraint {
@@ -38,6 +40,8 @@ export const instructionChecklistEvaluator: Evaluator = {
     outputMetadata: OutputMetadata,
     _modelResponse?: ModelResponse,
   ): Promise<Partial<ScenarioResult>> {
+    const planMeaning=(scenario.requirements as unknown as {reviewedPlanMeaning?:ReviewedPlanMeaning})?.reviewedPlanMeaning;
+    if(planMeaning){if(planMeaning.sourceId!==scenario.id)return {totalScore:0,environmentError:true,evidence:['Fixed plan source binding mismatch']};return evaluateReviewedPlanMeaning(modelOutput,planMeaning,outputMetadata);}
     const axisScores: Record<string, number> = {};
     const axisEvidence: Record<string, AxisEvidence> = {};
     const evidence: string[] = [];
@@ -52,6 +56,14 @@ export const instructionChecklistEvaluator: Evaluator = {
       failure.criterionResults = (constraints.length ? constraints : [null]).map((c, i) => ({
         id: c?.id || `invalid-${i}`, description: c?.description || 'Invalid constraint', critical: c?.critical === true,
         status: 'unmeasured', source: 'unmeasured', evidence: 'CONFIG_ERROR: missing/malformed configuration or duplicate ID' }));
+      return failure;
+    }
+    const dynastyConfig=requirements.reviewedIf031Dynasty as ReviewedIf031Dynasty|undefined;
+    const dynastyConstraint=constraints.find(c=>c.id==='c_repair_dynasties'&&c.type==='source_specific_meaning');
+    const dynastyFact=dynastyConfig&&dynastyConstraint?reviewedIf031DynastyFact(scenario,modelOutput,outputMetadata,dynastyConfig):undefined;
+    if((dynastyConfig||dynastyConstraint)&&(!dynastyConfig||!dynastyConstraint||!dynastyFact||dynastyFact.passed===null)){
+      const failure=configurationFailure(dynastyFact?.detail??'Missing finite IF031 criterion/profile binding');
+      failure.criterionResults=constraints.map(c=>({id:c.id,description:c.description,critical:c.critical===true,status:'unmeasured',source:'unmeasured',evidence:'IF031 exact-text meaning evidence unavailable; no model failure inferred'}));
       return failure;
     }
 
@@ -88,7 +100,9 @@ export const instructionChecklistEvaluator: Evaluator = {
     // ===== 3. 逐项检查 =====
     const results: ConstraintResult[] = [];
     for (const constraint of constraints) {
-      const result = checkConstraint(modelOutput, constraint);
+      const result = constraint===dynastyConstraint&&dynastyFact
+        ? {id:constraint.id,type:constraint.type,description:constraint.description,passed:dynastyFact.passed===true,detail:dynastyFact.detail}
+        : checkConstraint(modelOutput, constraint);
       results.push(result);
     }
 
@@ -121,7 +135,7 @@ export const instructionChecklistEvaluator: Evaluator = {
       // 全有或全无模式
       axisScores.instruction_compliance = passedCount === totalCount ? 100 : 0;
     }
-    axisEvidence.instruction_compliance = 'rule';
+    axisEvidence.instruction_compliance = dynastyFact ? 'llm' : 'rule';
 
     // ===== 6. 截断惩罚 =====
     if (outputMetadata.truncated) {
@@ -150,7 +164,7 @@ export const instructionChecklistEvaluator: Evaluator = {
           status: unmeasured ? 'unmeasured' as const : r.passed ? 'pass' as const : 'fail' as const,
           critical: constraints[i].critical === true,
           evidence: unmeasured ? `Unmeasured/configuration issue: ${r.detail}` : r.detail,
-          source: unmeasured ? 'unmeasured' as const : 'rule' as const,
+          source: unmeasured ? 'unmeasured' as const : r.id===dynastyConstraint?.id ? 'llm' as const : 'rule' as const,
         };
       }),
       totalScore,

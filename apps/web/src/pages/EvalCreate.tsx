@@ -41,21 +41,10 @@ export default function EvalCreate() {
   const { t } = useLanguage();
   const answerFirstEnabled = Form.useWatch('answerFirst', form);
   const structuredPack = Form.useWatch('structuredPack', form);
-  const [preview, setPreview] = useState<{ count: number; sourceQuestionCount: number; scenarioIds: string[]; hash: string } | null>(null);
-  const [previewError, setPreviewError] = useState('');
-  const selection = Form.useWatch(values => ({ dimensionIds: values.dimensionIds, difficultyIds: values.difficultyIds, specialPack: values.structuredPack, evaluationMode: values.evaluationMode }), form);
-  const selectionKey = JSON.stringify(selection);
-  useEffect(() => {
-    const controller = new AbortController();
-    setPreview(null); setPreviewError('');
-    const specialPack = selection?.specialPack || 'default';
-    const timer = window.setTimeout(() => {
-      fetch('/api/runs/preview', { method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dimensionIds: selection?.dimensionIds || [], difficultyIds: selection?.difficultyIds || [], config: { specialPack, evaluationMode: 'official' } }) })
-        .then(r => r.json()).then(r => { if (!controller.signal.aborted) { if (r.success) setPreview(r.data); else setPreviewError(r.error); } })
-        .catch(e => { if (!controller.signal.aborted) setPreviewError(String(e)); });
-    }, 200);
-    return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [selectionKey]);
+  const reviewedTreePack=structuredPack==='reviewed-tree-public';
+  const sixPack = structuredPack === 'go-six';
+  const goPack = structuredPack === 'go-iter17' || structuredPack === 'go-freeboard' || sixPack;
+  const fixedPack = reviewedTreePack || goPack;
 
   useEffect(() => {
     fetch('/api/models')
@@ -83,8 +72,29 @@ export default function EvalCreate() {
   const onFinish = async (values: Record<string, unknown>) => {
     setLoading(true);
     try {
+      let scenarioIds: string[] | undefined;
+      const useReviewedTree=values.structuredPack==='reviewed-tree-public';
+      const useGo = ['go-six','go-iter17','go-freeboard'].includes(String(values.structuredPack ?? ''));
+      if(useReviewedTree&&mode!=='single')throw new Error('开发快照仅支持单模型暂停保存');
       const useMigrationPack = values.structuredPack === 'migration-189';
-      const useSpecialPack = useMigrationPack;
+      const useAnchorPack = values.structuredPack === 'anchor-66';
+      const useSpecialPack = useMigrationPack || useAnchorPack;
+      if (useAnchorPack) {
+        const response = await fetch('/api/scenarios/anchor-pack');
+        const body = await response.json();
+        if (!response.ok || !body.success || !Array.isArray(body.data?.ids)) throw new Error(body.error || '无法读取跨家族锚点抽检包');
+        scenarioIds = body.data.ids as string[];
+      } else if (useMigrationPack) {
+        const response = await fetch('/api/scenarios?status=valid');
+        const catalog = await response.json();
+        if (!response.ok || !catalog.success || !Array.isArray(catalog.data)) throw new Error('无法读取专项题组');
+        const selectedIds: string[] = catalog.data.filter((s: { benchmarkSource?: { releaseId?: string } }) =>
+          s.benchmarkSource?.releaseId === 'nine-model-adopted-2026-09-29',
+        ).map((s: { id: string }) => s.id);
+        if (useMigrationPack && selectedIds.length !== 306) throw new Error(`迁移执行题组不完整：${selectedIds.length}/306`);
+        if (!selectedIds.length) throw new Error('专项题组尚未发布');
+        scenarioIds = selectedIds;
+      }
       // 思考/输出约束（反拖尾）：任一约束项开启时组装 constraints
       const constraints: Record<string, unknown> = {};
       if (values.answerFirst) {
@@ -97,8 +107,6 @@ export default function EvalCreate() {
       if (hasActiveConstraint && values.onLimit) constraints.onLimit = values.onLimit;
 
       const config = {
-        specialPack: values.structuredPack || 'default',
-        difficultyFilter: values.difficultyIds || [],
         evaluationMode: values.evaluationMode || 'official',
         maxTokens: values.maxTokens || 8192,
         temperature: values.temperature ?? null,
@@ -109,12 +117,22 @@ export default function EvalCreate() {
         hiddenTestsEnabled: values.hiddenTestsEnabled !== false,
         structuredOutputEnabled: values.structuredOutputEnabled || false,
         parallelism: values.parallelism ?? 4,
+        toolProtocol:values.toolProtocol??'native',
+        protocolCorrectionRetries:values.protocolCorrectionRetries??1,
         parallelMode: values.parallelMode || 'global',
         ...(Object.keys(constraints).length > 0 ? { constraints } : {}),
         ...(useSpecialPack ? {
-          evaluationMode: 'official', runsPerQuestion: 1,
+          scenarioIds, evaluationMode: 'official', runsPerQuestion: 1,
           judgeEnabled: false, escalationEnabled: false, structuredOutputEnabled: false,
         } : {}),
+        ...(useReviewedTree?{
+          scenarioIds:['SOC3-B-TREE','SOC3-B-FOREST'],evaluationMode:'development',runsPerQuestion:1,
+          judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false,reasoningPolicy:'preserve',
+          constraints:{...constraints,maxReasoningTokens:values.maxReasoningTokens??98000},
+          reviewedTreeRevision:{revision:'absolute-root-paths-v1',sourceIds:['SOC3-B-TREE','SOC3-B-FOREST'],exposureRevision:'public-development-v1'},
+        }:{}),
+        ...(useGo ? { benchmarkSuite: values.structuredPack==='go-freeboard'?'go_freeboard':values.structuredPack==='go-six'?'go_six':'go_iter17', evaluationMode: 'development',
+          runsPerQuestion: 1, judgeEnabled: false, escalationEnabled: false, structuredOutputEnabled: false } : {}),
       };
 
       if (mode === 'batch') {
@@ -131,8 +149,7 @@ export default function EvalCreate() {
             name: values.name || undefined,
             modelConfigIds,
             judgeModelConfigId: values.judgeModelConfigId || undefined,
-            dimensionIds: (values.dimensionIds as string[]) || [],
-            difficultyIds: (values.difficultyIds as string[]) || [],
+            dimensionIds: useSpecialPack || useGo ? [] : (values.dimensionIds as string[]) || [],
             config,
           }),
         });
@@ -151,15 +168,15 @@ export default function EvalCreate() {
             name: values.name,
             modelConfigId: values.modelConfigId,
             judgeModelConfigId: values.judgeModelConfigId || undefined,
-            dimensionIds: (values.dimensionIds as string[]) || [],
-            difficultyIds: (values.difficultyIds as string[]) || [],
+            dimensionIds: useReviewedTree?['structured_output']:useSpecialPack || useGo ? [] : (values.dimensionIds as string[]) || [],
+            ...(useReviewedTree?{startPaused:true}:{}),
             config,
           }),
         });
         const data = await res.json();
         if (data.success) {
-          message.success('评测已创建，正在跳转实时监控...');
-          navigate(`/eval/live/${data.data.id}`);
+          message.success(useReviewedTree?'开发快照已保存，未调用模型':'评测已创建，正在跳转实时监控...');
+          navigate(useReviewedTree?`/eval/development/${data.data.id}`:`/eval/live/${data.data.id}`);
         } else {
           message.error(data.error || '创建失败');
         }
@@ -191,7 +208,7 @@ export default function EvalCreate() {
               }}
             >
               <Radio.Button value="single">单模型（原模式）</Radio.Button>
-              <Radio.Button value="batch">多模型并行</Radio.Button>
+              <Radio.Button value="batch" disabled={reviewedTreePack}>多模型并行</Radio.Button>
             </Radio.Group>
             <div style={{ fontSize: 12, color: 'var(--text-helper)', marginTop: 8 }}>
               {mode === 'batch'
@@ -234,7 +251,7 @@ export default function EvalCreate() {
                       setSelectedModelReasoning(includesReasoningModel);
                       if (includesReasoningModel) {
                         form.setFieldValue('maxTokens', 49152);
-                        form.setFieldValue('maxReasoningTokens', 30000);
+                        form.setFieldValue('maxReasoningTokens', form.getFieldValue('maxReasoningTokens')??98000);
                       }
                     }}
                   >
@@ -254,7 +271,7 @@ export default function EvalCreate() {
                       setSelectedModelReasoning(isReasoning);
                       if (isReasoning) {
                         form.setFieldValue('maxTokens', 49152);
-                        form.setFieldValue('maxReasoningTokens', 30000);
+                        form.setFieldValue('maxReasoningTokens', form.getFieldValue('maxReasoningTokens')??98000);
                       }
                     }}>
                     {testedModels.map((m) => (
@@ -274,14 +291,34 @@ export default function EvalCreate() {
 
           {/* ===== 评测维度选择 ===== */}
           <Form.Item label="专项题组" name="structuredPack" initialValue="default">
-            <Select options={[
-              { value: 'default', label: '九模型题集：803 道来源题（920 次执行，可按维度筛选）' },
+            <Select onChange={(value)=>{if(value==='reviewed-tree-public'){
+              setMode('single');setJudgeEnabled(false);form.setFieldsValue({evaluationMode:'development',dimensionIds:['structured_output'],runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false,maxReasoningTokens:form.getFieldValue('maxReasoningTokens')??98000});
+            }else if(value==='go-iter17'||value==='go-six'||value==='go-freeboard'){
+              setJudgeEnabled(false);
+              form.setFieldsValue({evaluationMode:'development',runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false});
+            }else{form.setFieldValue('evaluationMode','official');}}} options={[
+              { value: 'default', label: 'Next 迭代题集：908 道来源题（973 次执行，含 423 新/替换实例，可按维度筛选）' },
+              { value: 'anchor-66', label: '跨家族锚点抽检 · 66 题（11 维 × 6 题分层代表集）' },
               { value: 'migration-189', label: '九模型迁移部分：189 道来源题、306 个执行实例' },
+              { value: 'reviewed-tree-public', label: '已审核开发题：两道树编辑题（仅保存暂停快照）' },
+              { value: 'go-freeboard', label: '围棋自由选点 · 反击与续着' },
+              { value: 'go-six', label: '围棋通用能力 · 六维评测' },
+              { value: 'go-iter17', label: '围棋推理专项 · 22 题' },
             ]} />
           </Form.Item>
-          {structuredPack && structuredPack !== 'default' && (
+          <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: -16, marginBottom: 16 }}>
+            办公文件交付专项（Office Files 1.1.1 · 60 题）独立运行，请前往 <a href="/office">办公文件工作台</a> 查看成绩与执行入口。
+          </Text>
+          {reviewedTreePack&&<Alert type="info" showIcon style={{marginBottom:16}} message="仅保存公开开发快照，不启动模型"
+            description="两道题属于同一相关题族，不作为盲留出。会固定已审核题面与评分版本；真实生成与正式校准尚未开放。"/>}
+          {goPack && <Alert type="info" showIcon style={{marginBottom:16}}
+            message={structuredPack==='go-freeboard'?'自由选点、预判反击、原定续着和反馈后续着分别按目损评分。':sixPack?"六维自动评分。题量见题包预览，按局面统计各维度成绩。":"12 道三手题、10 道五手题，每题一次，自动评分"}
+            description={<a href="/go">查看 Qwen 和 DeepSeek 已有答卷的评分</a>} />}
+          {structuredPack && structuredPack !== 'default' && !fixedPack && (
             <Alert type="info" showIcon style={{ marginBottom: 16 }}
-              message={structuredPack === 'migration-189'
+              message={structuredPack === 'anchor-66'
+                ? '跨家族锚点抽检：从 11 个主维度各分层抽取 6 题（共 66 题：42 迭代新/替换题 + 24 保留旧锚题），用于快速核验异构或旗舰模型的天花板与区分度。'
+                : structuredPack === 'migration-189'
                 ? '本次评测 189 道源题对应的 306 个执行实例，每个实例生成一次并按执行结果判分。'
                 : '本次只评测所选结构化输出开发题组，每题生成一次，使用规则判分。'}
               description="按来源题归并计分，每道来源题保留原难度权重。专项题组将覆盖下方维度与重复次数。" />
@@ -293,25 +330,21 @@ export default function EvalCreate() {
           >
             <Select
               mode="multiple"
+              disabled={fixedPack}
               placeholder="默认全部维度（可只选一个或几个）"
               maxTagCount="responsive"
               allowClear
-              disabled={Boolean(structuredPack && structuredPack !== 'default')}
               options={DIMENSION_OPTIONS}
             />
           </Form.Item>
           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: -16, marginBottom: 16 }}>
-            不选任何维度 = 全量评测；选中部分维度时仅跑对应题目，排行榜会按实际覆盖范围统计题量
+            {goPack?'本次仅评测围棋专项，不计入综合排行榜。':reviewedTreePack?'本快照固定两道结构化输出开发题，不计入排行榜。':'不选任何维度 = 全量评测；选中部分维度时仅跑对应题目，排行榜会按实际覆盖范围统计题量'}
           </Text>
 
-          <Form.Item name="difficultyIds" label="难度筛选" tooltip="留空表示全部难度；专项题组使用固定题集，忽略维度和难度筛选。">
-            <Select mode="multiple" allowClear disabled={Boolean(structuredPack && structuredPack !== 'default')} options={['easy', 'medium', 'hard', 'adversarial'].map(value => ({ value, label: ({ easy: '简单', medium: '中等', hard: '困难', adversarial: '对抗' } as Record<string, string>)[value] }))} />
-          </Form.Item>
-          <Alert type={previewError ? 'warning' : 'info'} style={{ marginBottom: 16 }} message={previewError || (preview ? ('预计 ' + preview.sourceQuestionCount + ' 道来源题 / ' + preview.count + ' 个执行实例') : '正在预览题集…')} description={structuredPack && structuredPack !== 'default' ? '专项题组固定，不按维度或难度裁剪；迁移实例不增加默认源题总数。' : '维度和难度留空即选择完整九模型题包：614 道普通题与 306 个迁移执行实例，按 803 道来源题计分。'} />
           {selectedModelReasoning && (
             <Alert
               message={mode === 'batch' ? '已选模型中包含推理模型' : '推理模型已选择'}
-              description="推理模型会产生大量思考链 tokens。已自动设为 Max Tokens=49152、思考链上限=30000（可自行调整），若仍频繁截断可调至 65536。"
+              description="独立思考预算默认 98000 tokens；它与总输出上限不同。实际上下文和后端预算需核验，不由这里的显示值认定生效。"
               type="info"
               showIcon
               style={{ marginBottom: 16 }}
@@ -321,7 +354,7 @@ export default function EvalCreate() {
           {/* ===== 第二行：Max Tokens + Temperature + 运行次数 ===== */}
           <Row gutter={24}>
             <Col span={8}>
-              <Form.Item label="Max Tokens" name="maxTokens" initialValue={8192} tooltip="模型单次生成的最大 Token 数。推理模型建议 32768+（可在模型配置中标记为推理模型自动生效）">
+              <Form.Item label="Token 调度值（非总输出上限）" name="maxTokens" initialValue={8192} tooltip="保留历史兼容调度值；该数值不代表上下文容量或最终实发输出限制，实际请求以运行协议证据为准">
                 <InputNumber min={256} max={131072} step={256} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
@@ -332,10 +365,10 @@ export default function EvalCreate() {
             </Col>
             <Col span={8}>
               <Form.Item label="评测发布模式" name="evaluationMode" initialValue="official">
-                <Select options={[{ value: 'official', label: '九模型发行题集（冻结内容与执行契约）' }]} />
+                <Select disabled={fixedPack} options={[{ value: 'official', label: '九模型发行题集（冻结内容与执行契约）' },...(fixedPack?[{value:'development',label:goPack?'围棋专项':'公开开发快照'}]:[])]} />
               </Form.Item>
               <Form.Item label={t('eval.runsPerQuestion')} name="runsPerQuestion" initialValue={1} tooltip="真实重复调用被测模型，按次数增加 token 与耗时；Judge 重复判分另行统计。">
-                <InputNumber min={1} max={10} style={{ width: '100%' }} />
+                <InputNumber min={1} max={10} disabled={fixedPack} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
           </Row>
@@ -353,7 +386,7 @@ export default function EvalCreate() {
                 valuePropName="checked"
                 tooltip="开启后，AI Judge 模型会对被测模型的回答进行二次评分复核"
               >
-                <Switch onChange={(checked) => setJudgeEnabled(checked)} />
+                <Switch disabled={fixedPack} onChange={(checked) => setJudgeEnabled(checked)} />
               </Form.Item>
             </Col>
             <Col span={6}>
@@ -363,7 +396,7 @@ export default function EvalCreate() {
                 valuePropName="checked"
                 tooltip="当规则评分与 AI Judge 评分存在显著分歧时，自动触发更高级别复核"
               >
-                <Switch />
+                <Switch disabled={fixedPack} />
               </Form.Item>
             </Col>
             <Col span={6}>
@@ -395,7 +428,7 @@ export default function EvalCreate() {
                 valuePropName="checked"
                 tooltip="在 structured_output 维度中要求模型以 JSON 等结构化格式输出"
               >
-                <Switch />
+                <Switch disabled={fixedPack} />
               </Form.Item>
             </Col>
             {judgeEnabled && (
@@ -423,6 +456,15 @@ export default function EvalCreate() {
           <Divider />
 
           {/* ===== 并发度 ===== */}
+          <Row gutter={16}>
+            <Col span={12}><Form.Item label="工具协议" name="toolProtocol" initialValue="native">
+              <Select options={[{value:'native',label:'标准原生工具调用（默认）'},{value:'call-say',label:'CALL/SAY兼容协议'}]} />
+            </Form.Item></Col>
+            <Col span={12}><Form.Item label="协议纠错机会" name="protocolCorrectionRetries" initialValue={1}>
+              <Select options={[{value:1,label:'最多一次'},{value:0,label:'不纠错'}]} />
+            </Form.Item></Col>
+          </Row>
+          <Text type="secondary">协议与纠错次数随运行冻结。纠错计入原有轮数、时间和token消耗；不会模拟执行正文中的XML，也不会在接口拒绝时静默切换协议。</Text>
           <Form.Item
             label={t('eval.parallelism')}
             name="parallelism"
@@ -493,18 +535,19 @@ export default function EvalCreate() {
               <Form.Item
                 label={t('eval.maxReasoningTokens')}
                 name="maxReasoningTokens"
-                tooltip="思考链（reasoning_content）允许的最大 token 数。答案预算 = Max Tokens − 思考链上限，无需单独设置。0 表示不限制"
+                initialValue={98000}
+                tooltip="思考链（reasoning_content）允许的最大 token 数。默认 98000，仅限制独立思考，不从最终答案预算中扣除；后端生效情况需由实际证据确认"
               >
-                <InputNumber min={0} max={131072} step={1024} style={{ width: '100%' }} placeholder="不限制" />
+                <InputNumber min={1} step={1000} style={{ width: '100%' }} placeholder="默认 98000" />
               </Form.Item>
             </Col>
             <Col span={6}>
               <Form.Item
                 label={t('eval.hardTimeLimitSec')}
                 name="hardTimeLimitSec"
-                tooltip="单题调用模型的最长等待时间，超时立即中断并判超限。留空则使用默认 300 秒（5 分钟）"
+                tooltip="单题调用模型的最长等待时间，超时立即中断并判超限。留空则使用既有默认 600 秒；实际以运行合同为准"
               >
-                <InputNumber min={10} max={1800} step={10} style={{ width: '100%' }} placeholder="默认 300" />
+                <InputNumber min={10} max={1800} step={10} style={{ width: '100%' }} placeholder="默认 600" />
               </Form.Item>
             </Col>
             <Col span={6}>
@@ -525,7 +568,7 @@ export default function EvalCreate() {
 
           <Form.Item>
             <Button type="primary" htmlType="submit" loading={loading} size="large">
-              {mode === 'batch' ? t('eval.startBatch') : t('eval.start')}
+              {reviewedTreePack?'保存暂停开发快照':mode === 'batch' ? t('eval.startBatch') : t('eval.start')}
             </Button>
           </Form.Item>
         </Form>

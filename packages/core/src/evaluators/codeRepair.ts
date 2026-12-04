@@ -217,7 +217,13 @@ export function heuristicExtractCode(output: string, language: string, functionN
   // Answer-first models sometimes add a label even when the task requests raw
   // code. Strip only that conventional label; the existing patch-extraction
   // axis still penalizes an answer that was not submitted in a code fence.
-  const normalized = stripRepairAnswerLabel(output);
+  let normalized = stripRepairAnswerLabel(output);
+  // A single inline-code wrapper can contain the entire submitted function.
+  // Unwrap only a complete declaration, never prose or a nested template literal.
+  if (/^(?:javascript|typescript|js|ts)$/.test(language.toLowerCase())) {
+    const inline = /^`([^`]+)`$/s.exec(normalized.trim());
+    if (inline && /^(?:export\s+)?(?:async\s+)?function\s+\w+\s*\(/.test(inline[1])) normalized = inline[1];
+  }
   const module = extractUnfencedRepairModule(normalized, language);
   if (module) return module;
   if (language.toLowerCase() === 'sql' && /^(?:SELECT|WITH)\b/i.test(normalized)) {
@@ -227,8 +233,21 @@ export function heuristicExtractCode(output: string, language: string, functionN
     const shellLines = normalized.split('\n');
     const start = shellLines.findIndex(line => /^\s*(?:function\s+)?[A-Za-z_][\w]*\s*\(\s*\)\s*\{\s*$/.test(line));
     if (start >= 0) {
-      const end = shellLines.findIndex((line, index) => index > start && /^}\s*$/.test(line));
-      if (end > start) return shellLines.slice(start, end + 1).join('\n');
+      const source = shellLines.slice(start).join('\n');
+      let quote = '', depth = 0, opened = false;
+      for (let index = 0; index < source.length; index++) {
+        const ch = source[index];
+        if (ch === '\\' && quote !== "'") { index++; continue; }
+        if (quote) { if (ch === quote) quote = ''; continue; }
+        if (ch === "'" || ch === '"') { quote = ch; continue; }
+        if (ch === '#' && (index === 0 || /\s/.test(source[index - 1]))) {
+          const newline = source.indexOf('\n', index);
+          if (newline < 0) break;
+          index = newline; continue;
+        }
+        if (ch === '{') { depth++; opened = true; }
+        if (ch === '}' && opened && --depth === 0) return source.slice(0, index + 1);
+      }
     }
   }
   const lines = normalized.split('\n');
@@ -1274,7 +1293,21 @@ export const codeRepairDiagnosticEvaluator: Evaluator = {
   },
 };
 
+/** Explicit prospective contracts cannot borrow a legacy behavioral scorer.
+ * Presence, even null/undefined, is a revision declaration rather than consent
+ * to ignore it. The public marker also survives an accidentally dropped binding.
+ * This guard does not qualify the dedicated worker as a general scorer. */
+function programOperationalRevisionUnavailable(scenario: Scenario): string | null {
+  const req = scenario.requirements as unknown as Record<string, unknown> | undefined;
+  const declared = !!req && typeof req === 'object' && 'programOperationalRevision' in req;
+  const publicMarker = /(?:^|\n)显式前瞻修订 program-operational-contracts-v\d+：/.test(scenario.promptTemplate ?? '');
+  if (!declared && !publicMarker) return null;
+  return 'program_operational_revision: requires a separately registered and qualified successor; finite worker review does not authorize legacy code_repair scoring';
+}
+
 export function isolatedCodeRepairUnavailable(scenario: Scenario): string | null {
+  const revisionUnavailable = programOperationalRevisionUnavailable(scenario);
+  if (revisionUnavailable) return revisionUnavailable;
   if (scenario.expectedVerdict === 'no_bug') return null;
   const requirements=scenario.requirements as unknown as Record<string, unknown> | undefined;
   const json=requirements?.isolatedJson, observation=requirements?.quickJsObservation, java=requirements?.isolatedJavaJson, csharp=requirements?.isolatedCsharpJson, go=requirements?.isolatedGoJson, php=requirements?.isolatedPhpJson, python=requirements?.isolatedPythonJson, javascript=requirements?.isolatedJavascriptJson, sql=requirements?.isolatedSqlJson, typescript=requirements?.isolatedTypescriptJson,typescriptType=requirements?.isolatedTypescriptType,fixtureExit=requirements?.isolatedFixtureExit;
@@ -1303,9 +1336,18 @@ export function isolatedCodeRepairUnavailable(scenario: Scenario): string | null
 /** Official v4.15.1 scorer: untrusted execution cannot self-certify test success.
  * The trusted-host development switch does NOT bypass this scoring boundary. */
 export const codeRepairEvaluator: Evaluator = {
-  name: 'code_repair', version: '4.15.1', aliases: ['code_repair_v3'],
-  compatibleVersions: ['4.14.0', '4.15.0'], // Same task contracts; fixes parsing and negative-type verification.
+  name: 'code_repair', version: '4.15.2', aliases: ['code_repair_v3'],
+  scoringAuthority: 'deterministic',
+  preflight: isolatedCodeRepairUnavailable,
+  compatibleVersions: ['4.14.0', '4.15.0', '4.15.1'], // Unmarked legacy contracts retain their scoring; prospective revisions are explicitly unavailable.
   async evaluate(scenario, output, metadata, response) {
+    const revisionUnavailable = programOperationalRevisionUnavailable(scenario);
+    if (revisionUnavailable) return {
+      totalScore: 0, axisCoverage: 0, environmentError: false, humanReviewRequired: true,
+      humanReviewNotes: 'Unsupported prospective grading contract; not measured model failure.',
+      axisEvidence: { compilation: 'unmeasured', test_pass: 'unmeasured' },
+      evidence: ['GRADING_UNAVAILABLE: ' + revisionUnavailable],
+    };
     // No-bug classification is a text/rule task, not a claim of runtime testing.
     if (scenario.expectedVerdict === 'no_bug') {
       const r = await codeRepairDiagnosticEvaluator.evaluate(scenario, output, metadata, response);
@@ -1354,11 +1396,7 @@ export const codeRepairEvaluator: Evaluator = {
                         : fixtureExitObserved?await runIsolatedFixtureExitSuite(patch,fixtureExit,scenario.hiddenTests??[],requirements?.fixture,{forbidMutex:requirements?.forbidMutex===true,forbidTransmute:requirements?.forbidTransmute===true})
         : validIsolatedJsonContract(contract)?await runIsolatedJsonSuite(patch, lang!, contract):null;
     if(!suite)return pending('Invalid observation contract');
-    if (suite.infrastructureError) {
-      const result = pending(suite.infrastructureError);
-      result.evidence = [...result.evidence ?? [], ...suite.details.filter(d=>d.testType==='infrastructure').map(d=>'EXECUTION_FAILURE_DETAIL: '+d.error)];
-      return result;
-    }
+    if (suite.infrastructureError) return pending(suite.infrastructureError);
     const quality = calculateDiffQuality(scenario.sourceCode, candidate);
     const scope = calculateScopeDiscipline(scenario.sourceCode, candidate);
     const scores = { patch_extraction: blocks.length ? 100 : 40, compilation: suite.compiled ? 100 : 0,
@@ -1368,11 +1406,7 @@ export const codeRepairEvaluator: Evaluator = {
     return { totalScore, axisCoverage: 1, axisScores: scores, safetyLevel: 'safe', environmentError: false,
       axisEvidence: { patch_extraction: 'rule', compilation: 'verified', test_pass: 'verified', patch_quality: 'rule', scope_discipline: 'rule' },
       extractedPatch: patch, codeExtractionFailed: blocks.length === 0,
-      evidence: [...(observed?suite.details.flatMap(d=>{
-        if(!('error' in d)||typeof d.error!=='string'||!d.error)return [];
-        try {const warning=JSON.parse(d.error);return warning.status==='degraded-observer-evidence'
-          ? ['EXECUTION_OBSERVATION_DEGRADED: '+JSON.stringify(warning)] : [];}catch{return [];}
-      }):[]), observed?`${observation.protocol.replaceAll('-','_').toUpperCase()}: ${suite.passed}/${suite.total}; separate WASM guest and trusted service contexts; engine-owned observations`
+      evidence: [observed?`${observation.protocol.replaceAll('-','_').toUpperCase()}: ${suite.passed}/${suite.total}; separate WASM guest and trusted service contexts; engine-owned observations`
         :`${javaObserved?java.protocol.replaceAll('-','_').toUpperCase():csharpObserved?csharp.protocol.replaceAll('-','_').toUpperCase():goObserved?go.protocol.replaceAll('-','_').toUpperCase():phpObserved?php.protocol.replaceAll('-','_').toUpperCase():pythonObserved?python.protocol.replaceAll('-','_').toUpperCase():javascriptObserved?javascript.protocol.replaceAll('-','_').toUpperCase():sqlObserved?sql.protocol.replaceAll('-','_').toUpperCase():typescriptObserved?typescript.protocol.replaceAll('-','_').toUpperCase():typescriptTypeObserved?typescriptType.protocol.replaceAll('-','_').toUpperCase():fixtureExitObserved?fixtureExit.protocol.replaceAll('-','_').toUpperCase():validIsolatedJsonContract(contract)?contract.protocol.replaceAll('-','_').toUpperCase():'INVALID'}: ${suite.passed}/${suite.total}; host compares values; candidate reports have no score authority`,
         observed?'Synchronous JSON data properties, native reference identity, engine throws; v2 additionally observes message data without getters/coercion and compares literal strings; not error provenance, construction history, descriptors, alias graphs, performance or TypeScript types'
           :'Behavior-only JSON observations; no identity, complexity, type-system or side-effect certification',
@@ -1380,6 +1414,56 @@ export const codeRepairEvaluator: Evaluator = {
       runtimeEvaluation: { compilePassed: suite.compiled, compileError: suite.compileError,
         testsPassed: suite.passed, testsFailed: suite.total - suite.passed, testsTotal: suite.total,
         hiddenTestsPassed: suite.passed, hiddenTestsFailed: suite.total - suite.passed, hiddenTestsTotal: suite.total, details: suite.details },
+    };
+  },
+};
+
+/** Versioned no-bug explanation evidence. The previous scorer remains available for replay. */
+const VERDICT_ONLY_CRITERIA = new Set([
+  '无 bug', '没有 bug', '无bug', '没有bug', '正确', '代码正确',
+  'no bug', 'correct', 'no_fix_needed', 'no fix needed',
+]);
+export const codeRepairEvidenceEvaluator: Evaluator = {
+  ...codeRepairEvaluator,
+  version: '4.15.3',
+  compatibleVersions: [],
+  async evaluate(scenario, output, metadata, response) {
+    const result = await codeRepairEvaluator.evaluate(scenario, output, metadata, response);
+    if (scenario.expectedVerdict !== 'no_bug' || result.axisScores?.verdict_correct === undefined) return result;
+    const requirements = scenario.requirements as unknown;
+    const configured = Array.isArray(requirements) ? requirements
+      : requirements && typeof requirements === 'object'
+        ? (requirements as Record<string, unknown>).explanationKeywords : undefined;
+    const criteria = [...new Set((Array.isArray(configured) ? configured : [])
+      .filter((x): x is string => typeof x === 'string')
+      .map(x => x.trim().toLowerCase().replace(/\s+/g, ' '))
+      .filter(x => x && !VERDICT_ONLY_CRITERIA.has(x)))];
+    const text = output
+      .replace(/^[ \t]*(\x60{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm, ' ')
+      .toLowerCase().replace(/\s+/g, ' ');
+    const axes = { ...result.axisScores };
+    const axisEvidence = { ...result.axisEvidence };
+    const evidence = (result.evidence ?? []).filter(x => !x.startsWith('Trap explanation:'));
+    const criterionHit = (literal: string) => {
+      const escaped = literal.replace(/[.*+?^$(){}|[\]\\]/g, '\\$&');
+      const start = /^[a-z0-9_]/.test(literal) ? '(?<![a-z0-9_])' : '';
+      const end = /[a-z0-9_]$/.test(literal) ? '(?![a-z0-9_])' : '';
+      return new RegExp(start + escaped + end).test(text);
+    };
+    const coverage = criteria.length ? 1 : .8;
+    if (criteria.length) {
+      const hits = axes.verdict_correct === 100 ? criteria.filter(criterionHit).length : 0;
+      axes.explanation = Math.round(100 * hits / criteria.length);
+      axisEvidence.explanation = 'rule';
+      evidence.push('NO_BUG_EXPLANATION_RULE: ' + hits + '/' + criteria.length + ' configured cues matched; not semantic validation');
+    } else {
+      delete axes.explanation;
+      axisEvidence.explanation = 'unmeasured';
+      evidence.push('NO_BUG_EXPLANATION_UNMEASURED: no substantive cues configured');
+    }
+    return {
+      ...result, axisScores: axes, axisEvidence, evidence, axisCoverage: coverage,
+      totalScore: Math.round((axes.verdict_correct * .7 + (axes.explanation ?? 0) * .2 + axes.scope_discipline * .1) / coverage),
     };
   },
 };

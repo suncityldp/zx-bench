@@ -42,10 +42,12 @@ export function buildJudgeFixtures(): JudgeFixture[] {
 export function summarizeJudgeQualification(fixtures:JudgeFixture[], observations:JudgeObservation[]) {
   if (!fixtures.length || new Set(fixtures.map(f => f.id)).size !== fixtures.length) throw new Error('Empty/duplicate qualification fixtures');
   if (fixtures.some(f => snapshotHash(f.input) !== f.inputHash)) throw new Error('Qualification fixture input changed');
+  if (fixtures.some(f => !f.expected || Array.isArray(f.expected) || !Object.keys(f.expected).length ||
+    Object.values(f.expected).some(value => value !== 0 && value !== 1))) throw new Error('Invalid qualification expected labels: nonempty binary criterion scores required');
   if (new Set(observations.map(o => o.fixtureId)).size !== observations.length) throw new Error('Duplicate observations: run separate Judge trials, never keep best');
   if (observations.some(o => !fixtures.some(f => f.id === o.fixtureId))) throw new Error('Unknown fixture observation');
   if (new Set(observations.map(o => o.judgeIdentity)).size > 1) throw new Error('Do not mix Judge identities/configurations');
-  let matched=0, measured=0, negatives=0, positives=0, falsePass=0, falseFail=0, evidenceValid=0;
+  let matched=0, measured=0, negatives=0, positives=0, falsePass=0, falseFail=0, evidenceValid=0, criterionScoreMismatches=0;
   const issues:string[]=[];
   for (const fixture of fixtures) {
     const o=observations.find(r => r.fixtureId === fixture.id);
@@ -64,14 +66,22 @@ export function summarizeJudgeQualification(fixtures:JudgeFixture[], observation
     for (const [id,gold] of Object.entries(fixture.expected)) {
       const pass = scores[id] === 1;
       if (gold) { positives++; if (!pass) falseFail++; } else { negatives++; if (pass) falsePass++; }
+      if (scores[id] !== gold) {
+        criterionScoreMismatches++;
+        issues.push(`${fixture.id}: criterion score mismatch: ${id}; expected ${gold}, received ${scores[id]}`);
+      }
     }
-    if (ids.every(id => (scores[id] === 1) === Boolean(fixture.expected[id]))) matched++;
+    // A fractional deduction remains measured, but is not the fixture's declared zero.
+    if (ids.every(id => scores[id] === fixture.expected[id])) matched++;
   }
   const fixtureGate = measured === fixtures.length && matched === fixtures.length;
-  return { version:'judge_qualification_v1', labelSource:'synthetic_engineering_fixture_not_human_gold',
+  return { version:'judge_qualification_v2', scoreComparisonPolicy:'exact_declared_criterion_scores' as const,
+    labelSource:'synthetic_engineering_fixture_not_human_gold',
     status:fixtureGate ? 'fixture_passed_needs_independent_human_calibration' : 'not_qualified',
     expected:fixtures.length, received:observations.length, measured, coverage:measured/fixtures.length,
-    matched, falsePass, falseFail, positiveCriteria:positives, negativeCriteria:negatives,
+    matched, criterionScoreMismatches, falsePass, falseFail, positiveCriteria:positives, negativeCriteria:negatives,
+    exactCriterionAgreement: positives + negatives ? 1 - criterionScoreMismatches / (positives + negatives) : null,
+    falsePassFailPolicy:'full_credit_classification_only' as const,
     falsePassRate:negatives ? falsePass/negatives : null, falseFailRate:positives ? falseFail/positives : null,
     traceableEvidenceRate:observations.length ? evidenceValid/observations.length : null,
     semanticEvidenceValidity:'requires_independent_human_review', issues };

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Table, Tag, Select, Space, Button, Modal, Input, message, Popconfirm } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, CloudDownloadOutlined } from '@ant-design/icons';
+import ReferenceSuccessorPreview from '../components/ReferenceSuccessorPreview';
 
 interface ScenarioItem {
   id: string;
@@ -69,11 +70,9 @@ const NEW_SCENARIO_TEMPLATE = {
 
 export default function Scenarios() {
   const [scenarios, setScenarios] = useState<ScenarioItem[]>([]);
+  const [dimensions, setDimensions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [dimensionFilter, setDimensionFilter] = useState<string>('');
-  const [searchText, setSearchText] = useState('');
-  const [difficultyFilter, setDifficultyFilter] = useState<string[]>([]);
-  const [categoryFilter, setCategoryFilter] = useState<string>('');
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorValue, setEditorValue] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -81,18 +80,25 @@ export default function Scenarios() {
   const [packOpen, setPackOpen] = useState(false);
   const [packUrl, setPackUrl] = useState('http://127.0.0.1:4545/packs/zxbench-pro-cr.tar.gz');
   const [importing, setImporting] = useState(false);
+  const [referenceOpen, setReferenceOpen] = useState(false);
 
   const loadScenarios = () => {
     setLoading(true);
-    const url = '/api/scenarios';
+    const url = dimensionFilter ? `/api/scenarios?dimension=${dimensionFilter}` : '/api/scenarios';
     fetch(url)
       .then((r) => r.json())
-      .then((res) => { if (res.success) setScenarios(res.data); })
+      .then((res) => {
+        if (res.success) {
+          setScenarios(res.data);
+          // A filtered response is not the dimension catalogue.
+          if (!dimensionFilter) setDimensions([...new Set<string>(res.data.map((s: ScenarioItem) => s.dimension))]);
+        }
+      })
       .catch(console.error)
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { loadScenarios(); }, []);
+  useEffect(() => { loadScenarios(); }, [dimensionFilter]);
 
   const openNew = () => {
     setEditingId(null);
@@ -166,78 +172,69 @@ export default function Scenarios() {
     }
   };
 
-  const dimensions = [...new Set(scenarios.map((s) => s.dimension))];
-  const categories = [...new Set(scenarios.map((x) => x.category))].sort();
-  const filteredScenarios = scenarios.filter((x) =>
-    (!dimensionFilter || x.dimension === dimensionFilter) &&
-    (difficultyFilter.length === 0 || difficultyFilter.includes(x.difficulty)) &&
-    (!categoryFilter || x.category === categoryFilter) &&
-    (!searchText || x.id.toLowerCase().includes(searchText.toLowerCase())));
-
   return (
-    <div>
+    <div style={{ minWidth: 0 }}>
       <h2 className="swiss-page-title">题目管理</h2>
-      <Space style={{ marginBottom: 16 }}>
+      <Space wrap style={{ marginBottom: 16, width: '100%' }}>
         <Select
           placeholder="按维度筛选"
           allowClear
+          value={dimensionFilter || undefined}
           style={{ width: 200 }}
           onChange={(v) => setDimensionFilter(v || '')}
         >
           {dimensions.map((d) => <Select.Option key={d} value={d}>{d}</Select.Option>)}
         </Select>
-        <Select
-          placeholder="按难度筛选"
-          allowClear
-          mode="multiple"
-          style={{ width: 220 }}
-          onChange={(v) => setDifficultyFilter(v || [])}
-          options={[
-            { value: 'easy', label: '简单 easy' },
-            { value: 'medium', label: '中等 medium' },
-            { value: 'hard', label: '困难 hard' },
-            { value: 'adversarial', label: '对抗 adversarial' },
-          ]}
-        />
-        <Select
-          placeholder="按类别筛选"
-          allowClear
-          showSearch
-          style={{ width: 200 }}
-          onChange={(v) => setCategoryFilter(v || '')}
-        >
-          {categories.map((cat) => <Select.Option key={cat} value={cat}>{cat}</Select.Option>)}
-        </Select>
-        <Input.Search
-          placeholder="按 ID 搜索"
-          allowClear
-          style={{ width: 200 }}
-          onSearch={(v) => setSearchText(v.trim())}
-        />
         <Button type="primary" icon={<PlusOutlined />} onClick={openNew}>新增题目</Button>
         <Button icon={<CloudDownloadOutlined />} onClick={() => setPackOpen(true)}>导入测试包</Button>
+        <Button onClick={() => setReferenceOpen(true)}>参考修订预览</Button>
+        <Button icon={<CloudDownloadOutlined />}
+          href="/api/development-pilot-datasets/next-current-selected120-evidence-current/export?format=zip"
+          title="11月11日选定120题的版本与360格保存结果索引，保留未知、未测和组件层级；不是完整可执行题库或答卷包。">
+          下载本版120题版本与成绩索引
+        </Button>
+        <Button icon={<CloudDownloadOutlined />}
+          href="/api/development-pilot-datasets/development-original20-catalog-9profiles-20261028-v3/export?format=zip"
+          title="历史20题目录、9配置、54份选定原题首答及4份修订题答卷；126展示格未纳入选定观测。各历史协议分别保留。">
+          下载历史先导证据包
+        </Button>
+        <Button icon={<CloudDownloadOutlined />}
+          href="/api/development-pilot-datasets/next-full-catalog-saved-evidence-20261029-v2/export?format=zip"
+          title="10月29日历史快照：920执行实例、原803源题19配置历史记录；当时120题中105题已配对实测、15题未测。">
+          下载10月29日全量目录与历史证据
+        </Button>
+        <Button icon={<CloudDownloadOutlined />}
+          href="/api/development-pilot-datasets/next-adopted126-two-conditions-20261029-v1/export?format=zip"
+          title="10月29日历史采用126题、两个既有配置：当时111题已配对实测、15题未测；原答案、旧版本与协议保留。">
+          下载10月29日126题与答卷
+        </Button>
       </Space>
 
+      {referenceOpen && <ReferenceSuccessorPreview onClose={() => setReferenceOpen(false)} />}
       <Table
-        dataSource={filteredScenarios}
+        dataSource={scenarios}
         rowKey="id"
         loading={loading}
+        scroll={{ x: 1500 }}
+        tableLayout="fixed"
         pagination={{ pageSize: 20 }}
         columns={[
-          { title: 'ID', dataIndex: 'id', key: 'id', width: 120 },
-          { title: '维度', dataIndex: 'dimension', key: 'dimension', render: (v: string) => <Tag color="blue">{v}</Tag> },
-          { title: '类别', dataIndex: 'category', key: 'category' },
+          { title: 'ID', dataIndex: 'id', key: 'id', width: 200 },
+          { title: '维度', dataIndex: 'dimension', key: 'dimension', width: 220, render: (v: string) => <Tag color="blue">{v}</Tag> },
+          { title: '类别', dataIndex: 'category', key: 'category', width: 240 },
           {
             title: '难度', dataIndex: 'difficulty', key: 'difficulty',
+            width: 120,
             render: (v: string) => <Tag color={difficultyColors[v] || 'default'}>{v}</Tag>,
           },
-          { title: '语言', dataIndex: 'language', key: 'language' },
+          { title: '语言', dataIndex: 'language', key: 'language', width: 100 },
           {
             title: '状态', dataIndex: 'status', key: 'status',
+            width: 120,
             render: (v: string) => <Tag color={statusColors[v] || 'default'}>{v}</Tag>,
           },
-          { title: '评分器', dataIndex: 'grader', key: 'grader' },
-          { title: '版本', dataIndex: 'scenarioVersion', key: 'scenarioVersion' },
+          { title: '评分器', dataIndex: 'grader', key: 'grader', width: 260 },
+          { title: '版本', dataIndex: 'scenarioVersion', key: 'scenarioVersion', width: 120 },
           {
             title: '操作', key: 'actions', width: 120,
             render: (_: unknown, record: ScenarioItem) => (

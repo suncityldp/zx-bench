@@ -89,6 +89,7 @@ with open('/workspace/input.json') as f:
 spec = importlib.util.spec_from_file_location('candidate', '/workspace/candidate.py')
 module = importlib.util.module_from_spec(spec)
 with contextlib.redirect_stdout(sys.stderr):
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     entry = getattr(module, request['entrypoint'])
     if request.get('protocol') == 'isolated-json-v2':

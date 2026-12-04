@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Alert, Button, Checkbox, Descriptions, Drawer, Form, Input, InputNumber, message, Select, Space, Table, Tag, Tabs } from 'antd';
 import type { CalibrationRecord, CalibrationReview, CalibrationSplit } from '@zxbench/types';
+import DifficultyProfiles from './DifficultyProfiles';
 
 interface QueueRow {
   id: string; scenarioId: string; dimension: string; difficulty: string; state: string;
   split: CalibrationSplit; snapshotOrigin: string; reviewerCount: number; exportable: boolean; exclusionReasons: string[];
+  familyId?:string; splitPolicyVersion?:string;
 }
 async function api(url: string, body?: unknown) {
   const response = await fetch(url, body === undefined ? undefined : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -73,6 +75,7 @@ export default function Calibration() {
     <Alert showIcon type="info" style={{ marginBottom: 16 }} message="P1 · 人工校准与评分规则审计"
       description="入队不等于 gold。需要两名实际独立审核者一致标注，或第三人仲裁；题目来源必须核验。这里不会自动修改正式题库的 verified 状态。审核身份由本地用户自行填写，并非身份认证。" />
     <Tabs items={[
+      {key:'difficulty',label:'难度档案',children:<DifficultyProfiles/>},
       { key: 'queue', label: '待审队列', children: <>
         <Space wrap style={{ marginBottom: 16 }}>
           <Select mode="multiple" style={{ minWidth: 380, maxWidth: 650 }} placeholder="选择已结束的评测运行（最多 20 个）" value={runIds} onChange={setRunIds} options={runs.map(r => ({ value: r.id, label: r.name }))} />
@@ -95,6 +98,7 @@ export default function Calibration() {
           columns={[
             { title: '题目', dataIndex: 'scenarioId' }, { title: '维度', dataIndex: 'dimension' }, { title: '难度', dataIndex: 'difficulty' },
             { title: '来源', render: (_: unknown, r: QueueRow) => <Tag color={r.snapshotOrigin === 'run_manifest' ? 'green' : 'orange'}>{r.snapshotOrigin === 'run_manifest' ? '冻结题面' : '当前题面补配'}</Tag> },
+            { title: '家族划分', render: (_:unknown,r:QueueRow)=><span title={r.familyId}>{r.splitPolicyVersion==='family-v1'?'已冻结':'历史待核验'}</span> },
             { title: '审核', render: (_: unknown, r: QueueRow) => <span>{r.state} · {r.reviewerCount} 人</span> },
             { title: '可导出', render: (_: unknown, r: QueueRow) => <span title={r.exclusionReasons.join('\n')}>{r.exportable ? '是' : '否'}</span> },
             { title: '操作', render: (_: unknown, r: QueueRow) => <Button onClick={() => open(r).catch(e => message.error(String(e)))}>打开审核</Button> },
@@ -116,9 +120,14 @@ export default function Calibration() {
     <Drawer open={!!detail} onClose={() => setDetail(undefined)} width="min(1100px, 95vw)" title={`独立审核 · ${detail?.candidate.scenario.id ?? ''}`}>
       {detail && <>
         <Alert type={detail.candidate.snapshotOrigin === 'run_manifest' ? 'info' : 'warning'} showIcon
-          message={detail.blindReview ? '盲审：隐藏模型、自动分数及其他审核人的标签' : '已提交 / 仲裁视图'}
-          description={detail.candidate.snapshotOrigin === 'current_definition' ? '历史运行没有冻结题面。这里是当前题库版本，不能据此推定当时输入相同；请查证原始来源后再勾选核验。' : '请独立核验题目、标准答案与约束，并记录来源。'} />
+          message={detail.blindReview ? '提交前：隐藏运行元数据、自动评分线索及其他审核人的判定' : '已提交 / 仲裁视图'}
+          description={(detail.candidate.snapshotOrigin === 'current_definition' ? '历史运行没有冻结题面。这里是当前题库版本，不能据此推定当时输入相同；请查证原始来源后再勾选核验。' : '请独立核验题目、标准答案与约束，并记录来源。') + ' 审核标识由填写者自报，此页面不验证身份或证明独立金标准。'} />
         <h3>题面与参考材料</h3>
+        <Descriptions size="small" column={1}>
+          <Descriptions.Item label="母题家族">{detail.candidate.familyId??'历史家族划分未核验'}</Descriptions.Item>
+          <Descriptions.Item label="集合">{detail.candidate.split} · {detail.candidate.splitPolicyVersion??'legacy'}</Descriptions.Item>
+          <Descriptions.Item label="材料暴露状态">{detail.candidate.exposure??'unknown'}</Descriptions.Item>
+        </Descriptions>
         <pre style={{ whiteSpace: 'pre-wrap', maxHeight: 380, overflow: 'auto' }}>{detail.candidate.scenario.promptTemplate}</pre>
         <details><summary>完整题目快照与 hash</summary><pre style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify({ hash: detail.candidate.scenarioContentHash, scenario: detail.candidate.scenario }, null, 2)}</pre></details>
         <h3>候选回答</h3><pre style={{ whiteSpace: 'pre-wrap', maxHeight: 480, overflow: 'auto' }}>{detail.candidate.modelOutput || '（空回答）'}</pre>
@@ -132,7 +141,7 @@ export default function Calibration() {
           <Form.Item name="sourceVerified" valuePropName="checked"><Checkbox>我已独立核验来源与参考答案；对于补配题面，另已核实原始输入一致</Checkbox></Form.Item>
           <Button type="primary" htmlType="submit" loading={busy}>{adjudicate ? '提交第三人仲裁' : '提交独立标注'}</Button>
         </Form>
-        <div style={{ marginTop: 16 }}>状态：{detail.summary.state} · 版本 {detail.summary.revision}</div>
+        <div style={{ marginTop: 16 }}>状态：{detail.blindReview ? '判定在提交前隐藏' : detail.summary.state} · 版本 {detail.summary.revision}</div>
         {detail.summary.exclusionReasons.map(reason => <div key={reason}>{reason}</div>)}
         {!!detail.events.length && <details><summary>只追加审核日志</summary><pre style={{ whiteSpace: 'pre-wrap' }}>{JSON.stringify(detail.events, null, 2)}</pre></details>}
       </>}

@@ -1,11 +1,20 @@
+import { readFileSync } from 'node:fs';
 import type { PrismaClient } from '@prisma/client';
-import type { CalibrationCandidate, CriterionResult, OutputMetadata, RunManifest, Scenario, ScenarioResult } from '@zxbench/types';
-import { calibrationSplit, snapshotHash, verifyBenchmarkPack, sampleCalibrationCandidates } from '@zxbench/core';
+import type { CalibrationCandidate, CriterionResult, OutputMetadata, RunManifest, Scenario, ScenarioResult, CalibrationFamilyHistory } from '@zxbench/types';
+import { calibrationSplit, snapshotHash, verifyBenchmarkPack, sampleCalibrationCandidates, buildCalibrationPartition, assignCalibrationFamily, CALIBRATION_FAMILY_SEED } from '@zxbench/core';
 import { decodeScenario } from '../evaluationSnapshot.js';
 import type { CalibrationStore } from './store.js';
 import { replayInstructionCriteria } from './replay.js';
 
-const SEED = 'zxbench-p1-2026-09-08';
+const SEED = CALIBRATION_FAMILY_SEED;
+// Repository-visible tasks cannot be certified as newly blind merely by editing their tier.
+const repositoryIds = () => (JSON.parse(readFileSync(new URL('../../../../data/scenarios/benchmark.json',import.meta.url),'utf8')) as Scenario[]).map(s=>s.id);
+function historicalFamilies():CalibrationFamilyHistory[]{
+  const ledger=JSON.parse(readFileSync(new URL('../../../../data/calibration/legacy-family-exposure-20261020.json',import.meta.url),'utf8'));
+  const {hash,...content}=ledger;
+  if(ledger.schemaVersion!==1||snapshotHash(content)!==hash)throw Error('Historical family exposure ledger integrity failed');
+  return ledger.families;
+}
 const parse = <T>(s: string | null | undefined, fallback: T): T => { try { return s ? JSON.parse(s) as T : fallback; } catch { return fallback; } };
 
 export async function collectRunCandidates(prisma: PrismaClient, runId: string, includeControls = true): Promise<CalibrationCandidate[]> {
@@ -56,14 +65,19 @@ export async function collectRunCandidates(prisma: PrismaClient, runId: string, 
       candidates.push({ ...stable, id: snapshotHash(stable), collectedAt: new Date().toISOString() });
     }
   }
-  return candidates;
+  if(!candidates.length)return candidates;
+  const partition=buildCalibrationPartition([...scenarios.values()],SEED,repositoryIds(),historicalFamilies());
+  return candidates.map(c=>assignCalibrationFamily(c,partition));
 }
 
 export async function intakeRuns(prisma: PrismaClient, store: CalibrationStore, runIds: string[], count = 60, includeControls = true) {
   if (!runIds.length || runIds.length > 20) throw new Error('Select 1–20 runs');
   const candidates: CalibrationCandidate[] = [];
   for (const id of [...new Set(runIds)]) candidates.push(...await collectRunCandidates(prisma, id, includeControls));
-  const selected = sampleCalibrationCandidates(candidates, count, SEED);
+  const stored=store.listAll().map(r=>r.candidate);
+  const catalog=(await prisma.scenarioDefinition.findMany()).map(decodeScenario);
+  const partition=buildCalibrationPartition([...catalog,...stored.map(c=>c.scenario),...candidates.map(c=>c.scenario)],SEED,repositoryIds(),historicalFamilies());
+  const selected = sampleCalibrationCandidates(candidates.map(c=>assignCalibrationFamily(c,partition)), count, SEED);
   let inserted = 0;
   let replayUnavailable = 0;
   for (const c of selected) {
@@ -78,9 +92,10 @@ export async function intakeRuns(prisma: PrismaClient, store: CalibrationStore, 
       const { id: _id, collectedAt: _time, ...content } = c;
       c.id = snapshotHash(content);
     }
-    if (store.put(c)) inserted++;
+
   }
-  return { inspectedCandidates: candidates.length, selected: selected.length, inserted,
+  inserted=store.putBatch(selected,partition);
+  return { partitionHash:partition.hash, splitPolicyVersion:partition.policy, familyCount:new Set(partition.entries.map(e=>e.familyId)).size, inspectedCandidates: candidates.length, selected: selected.length, inserted,
     duplicates: selected.length - inserted, replayUnavailable, splitSeed: SEED,
     currentDefinitionSnapshots: selected.filter(c => c.snapshotOrigin === 'current_definition').length,
     controls: selected.filter(c => !c.failureTypes.length).length };

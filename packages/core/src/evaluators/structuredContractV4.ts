@@ -6,6 +6,7 @@ import {isDeepStrictEqual} from 'node:util';
 import type {Evaluator} from './index.js';
 import type {CriterionResult,ScenarioResult} from '@zxbench/types';
 import {structuredContractV2Evaluator,type ExtendedContract} from './structuredContractV2.js';
+import {requireStructuredPython} from './structuredPythonRuntime.js';
 
 export interface GroundedContract extends ExtendedContract {
   oracleSet?:'frontier-v1'|'frontier-v2'|'frontier-v3'|'frontier-v4'|'frontier-v5';
@@ -56,7 +57,7 @@ function leaves(value:unknown,path='',out=new Map<string,unknown>()):Map<string,
 function parseValue(req:GroundedContract,raw:string):unknown {
   if(req.format==='json')return JSON.parse(raw);
   if(!['csv','xml','toml','yaml'].includes(req.format))throw Error('v4 source grounding supports JSON/CSV/XML/TOML/YAML');
-  const run=spawnSync(process.env.ZXBENCH_PYTHON??'python',[fileURLToPath(new URL('./structuredFormats.py',import.meta.url))],
+  const run=spawnSync(requireStructuredPython(req.format==='yaml'?'yaml':'formats').executable,[fileURLToPath(new URL('./structuredFormats.py',import.meta.url))],
     {input:JSON.stringify({format:req.format,text:raw}),encoding:'utf8',timeout:3000,maxBuffer:1024*1024,windowsHide:true});
   if(run.error||run.status!==0)throw Error(String(run.error??run.stderr));
   const result=JSON.parse(run.stdout);

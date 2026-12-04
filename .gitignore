@@ -25,6 +25,12 @@ apps/data/
 
 # ===== 评测产物 =====
 data/evaluations/
+/data/evidence/
+/data/generation-traces/
+/data/office-workspace/
+/OFFICE_STORAGE.json
+/node-compile-cache/
+/work/atomic-runtime-test/
 
 # ===== 日志 =====
 *.log

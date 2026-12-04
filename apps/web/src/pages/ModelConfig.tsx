@@ -16,10 +16,12 @@ const MODEL_TYPE_LABELS: Record<string, { label: string; color: string }> = {
   tested: { label: '被测模型', color: 'blue' },
   judge: { label: 'AI Judge', color: 'purple' },
 };
+const REASONING_MODEL_TOOLTIP = '推理模型标记不能确认已加载上下文、独立思考预算或实际总输出上限；具体参数请核对本次运行策略和实测记录。';
 
 export default function ModelConfigPage() {
   const { t } = useLanguage();
   const [models, setModels] = useState<ModelItem[]>([]);
+  const [readOnly,setReadOnly]=useState(false);
   const [loading, setLoading] = useState(false);
   const [testing, setTesting] = useState(false);
   const [editing, setEditing] = useState<ModelItem | null>(null);
@@ -31,7 +33,7 @@ export default function ModelConfigPage() {
   const fetchModels = () => {
     fetch('/api/models')
       .then((r) => r.json())
-      .then((res) => { if (res.success) setModels(res.data); })
+      .then((res) => { if (res.success) {setModels(res.data);setReadOnly(res.readOnly===true);} })
       .catch(console.error);
   };
 
@@ -93,17 +95,8 @@ export default function ModelConfigPage() {
   };
 
   const onDelete = async (id: string) => {
-    try {
-      const res = await fetch('/api/models/' + id, { method: 'DELETE' });
-      const json = await res.json();
-      if (json.success) {
-        message.success('已删除');
-      } else {
-        message.error(json.error || '删除失败', 8);
-      }
-    } catch {
-      message.error('请求失败');
-    }
+    await fetch('/api/models/' + id, { method: 'DELETE' });
+    message.success('已删除');
     fetchModels();
   };
 
@@ -157,9 +150,9 @@ export default function ModelConfigPage() {
     title: '操作', key: 'action',
     render: (_: unknown, r: ModelItem) => (
       <Space>
-        <Button size="small" onClick={() => openEdit(r)}>编辑</Button>
+        <Button size="small" disabled={readOnly} onClick={() => openEdit(r)}>编辑</Button>
         <Popconfirm title="确认删除？" onConfirm={() => onDelete(r.id)}>
-          <Button danger size="small">删除</Button>
+          <Button danger size="small" disabled={readOnly}>删除</Button>
         </Popconfirm>
       </Space>
     ),
@@ -168,8 +161,9 @@ export default function ModelConfigPage() {
   return (
     <div>
       <h2 className="swiss-page-title">{t('model.title')}</h2>
+      {readOnly&&<Alert style={{marginBottom:24}} type="info" showIcon message="围棋实验预览 · 已连接项目现有模型配置" description="此预览可查看全部被测模型和 AI Judge。修改配置请使用正常启动的 zxbench 系统设置。"/>}
 
-      <div className="swiss-card" style={{ marginBottom: 24, maxWidth: 580 }}>
+      {!readOnly&&<div className="swiss-card" style={{ marginBottom: 24, maxWidth: 580 }}>
         <div className="swiss-card-title">{t('model.add')}</div>
         <Form form={form} layout="vertical" onFinish={onFinish} style={{ maxWidth: 500 }}>
           <Form.Item label={t('model.id')} name="name" rules={[{ required: true }]} tooltip="模型的真实 API 模型 ID（用于直接调用端点），如 hermes3.6-35b、qwen3.8-max。注意：这是调用参数，不是显示名称">
@@ -198,7 +192,7 @@ export default function ModelConfigPage() {
             <Input.Password placeholder="可选" />
           </Form.Item>
           <Form.Item label={t('model.reasoning')} name="reasoningModel" valuePropName="checked" initialValue={false}
-            tooltip="推理模型（如 QwQ、DeepSeek-R1）会产生大量思考链 tokens，勾选后系统自动分配更大的 token 预算（默认 32768），避免思考链耗尽输出配额导致空回复">
+            tooltip={REASONING_MODEL_TOOLTIP}>
             <Switch />
           </Form.Item>
           {modelType === 'judge' && (
@@ -217,12 +211,13 @@ export default function ModelConfigPage() {
             </Space>
           </Form.Item>
         </Form>
-      </div>
+      </div>}
 
       <div className="swiss-card" style={{ marginBottom: 24 }}>
         <div className="swiss-card-title">{t('model.testedList')}</div>
         <Table
           dataSource={testedModels}
+          scroll={{ x: 'max-content' }}
           rowKey="id"
           locale={{ emptyText: '暂无被测模型，请先添加' }}
           columns={[
@@ -250,6 +245,7 @@ export default function ModelConfigPage() {
         <div className="swiss-card-title">{t('model.judgeList')}</div>
         <Table
           dataSource={judgeModels}
+          scroll={{ x: 'max-content' }}
           rowKey="id"
           locale={{ emptyText: '暂无 AI Judge 模型，评测时将跳过 AI Judge 复核' }}
           columns={[
@@ -281,7 +277,7 @@ export default function ModelConfigPage() {
           <Form.Item label={t('model.baseUrl')} name="baseUrl" rules={[{ required: true }]}>
             <Input />
           </Form.Item>
-          <Form.Item label={t('model.reasoning')} name="reasoningModel" valuePropName="checked">
+          <Form.Item label={t('model.reasoning')} name="reasoningModel" valuePropName="checked" tooltip={REASONING_MODEL_TOOLTIP}>
             <Switch />
           </Form.Item>
         </Form>

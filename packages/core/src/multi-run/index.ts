@@ -17,9 +17,12 @@ import type { JudgeOptions } from '../judge/index.js';
 import { mean, median, stdDev, confidenceInterval95 } from '@zxbench/utils';
 import { computeConsistencyScore } from '../scoring.js';
 import { attachEvaluationAudit } from '../audit.js';
+import { snapshotHash } from '../contracts/pack.js';
 import { isDockerInfrastructureFailure } from '../execution/dockerReadiness.js';
+import type { GenerationError } from '../model/generationDiagnostics.js';
 
 export interface MultiRunOptions extends OrchestrateOptions {
+  claimGeneration?:(attemptIndex:number)=>string|undefined;
   runsPerQuestion: number;   // 日常回归默认 5，模型比较 10
   judgeOptions?: JudgeOptions;
   beforeAttempt?: () => Promise<boolean>;
@@ -64,12 +67,14 @@ export async function runMultipleEvaluations(
 
   for (let run = 0; run < runsPerQuestion; run++) {
     if (beforeAttempt && !(await beforeAttempt())) break;
+    const generationId=options.savedCandidate?undefined:options.claimGeneration?.(run);
     orchestrateOpts.onProgress?.(`run_${run + 1}_of_${runsPerQuestion}`);
 
     let result: ScenarioResult;
     try {
       result = await orchestrateEvaluation({
       ...orchestrateOpts,
+      generationId,
       scenario,
       onProgress: (stage) => {
         orchestrateOpts.onProgress?.(`run_${run + 1}/${stage}`);
@@ -79,16 +84,20 @@ export async function runMultipleEvaluations(
       // Preserve earlier paid attempts if a later generation/scoring request fails.
       // Stop further calls; errors are not successful or zero-score model answers.
       if (!results.length) throw err;
-      const partial = err as { partialModelOutput?: string; partialReasoningContent?: string };
+      const partial = err as GenerationError;
       const now = new Date().toISOString();
       results.push(attachEvaluationAudit({
         scenarioId: scenario.id, scenarioVersion: scenario.scenarioVersion, scenarioHash: scenario.scenarioHash,
         dimension: scenario.dimension, modelOutput: partial.partialModelOutput ?? '', reasoningContent: partial.partialReasoningContent,
-        outputMetadata: { finishReason: 'error', inputTokens: 0, outputTokens: 0, maxTokens: options.evalConfig.maxTokens,
+        outputMetadata: { finishReason: 'error', inputTokens: partial.partialResponse?.usage.inputTokens ?? 0,
+          outputTokens: partial.partialResponse?.usage.outputTokens ?? 0,
+          generationDiagnostics: partial.partialResponse?.generationDiagnostics,
+          tokenUsageSource: partial.partialResponse?.usage.source, inferenceMs: partial.partialResponse?.latencyMs,
+          reasoningTokens: partial.partialResponse?.usage.reasoningTokens, maxTokens: options.evalConfig.maxTokens,
           outputLength: partial.partialModelOutput?.length ?? 0, truncated: false, incomplete: true, containsCodeBlock: false, containsFinalConclusion: false },
         formatParseSuccess: false, axisScores: {}, totalScore: 0, environmentError: true, safetyLevel: 'safe',
         runCount: 1, scoreHistory: [], verdictHistory: [], graderVersion: scenario.graderVersion,
-        evidence: [`EVALUATION_FAILED: ${String(err)}; failed-attempt token usage unavailable`], humanReviewRequired: true,
+        evidence: [`EVALUATION_FAILED: ${String(err)}; see generationDiagnostics for measured/estimated/unknown usage`], humanReviewRequired: true,
         escalated: false, startedAt: now, finishedAt: now,
       }));
       break;
@@ -167,6 +176,9 @@ export function mergeMultiRunResults(
 
   return attachEvaluationAudit({
     ...base,
+    lineage:base.lineage?{...base.lineage,kind:'aggregate',generationId:null,
+      generationIds:results.flatMap(r=>r.lineage?.generationId?[r.lineage.generationId]:[]),
+      gradingRevisionId:snapshotHash({attempts:results.map(r=>r.lineage?.gradingRevisionId??null),score:Math.round(meanScore),axisScores})}:undefined,
     totalScore: Math.round(meanScore),
     axisScores,
     // Per-attempt criteria/judge scores are in attempts, never passed off as aggregate evidence.
@@ -184,6 +196,7 @@ export function mergeMultiRunResults(
     environmentError: valid.length === 0,
     safetyLevel: results.some(r => r.safetyLevel === 'red_line') ? 'red_line' : base.safetyLevel,
     outputMetadata: { ...base.outputMetadata,
+      generationDiagnostics: results.flatMap(r => r.outputMetadata.generationDiagnostics ?? []),
       inputTokens: results.reduce((n, r) => n + r.outputMetadata.inputTokens, 0),
       outputTokens: results.reduce((n, r) => n + r.outputMetadata.outputTokens, 0),
       inferenceMs: results.reduce((n, r) => n + (r.outputMetadata.inferenceMs ?? 0), 0),
