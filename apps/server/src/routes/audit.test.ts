@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { readFileSync } from 'node:fs';
 import { registerRoutes } from './index.js';
+import { selectGoIter17Pack } from '../goIter17Pack.js';
 import { createBenchmarkPack, runMultipleEvaluations, verifyBenchmarkPack } from '@zxbench/core';
 
 const db = vi.hoisted(() => ({
@@ -13,6 +14,7 @@ const db = vi.hoisted(() => ({
 vi.mock('../index.js', () => ({ prisma: db }));
 vi.mock('../calibration/store.js', () => ({ getCalibrationStore: vi.fn() }));
 vi.mock('../calibration/intake.js', () => ({ intakeRuns: vi.fn() }));
+vi.mock('../goIter17Pack.js', async original => ({ ...await original<object>(), selectGoIter17Pack: vi.fn() }));
 vi.mock('@zxbench/core', async importOriginal => ({ ...await importOriginal<object>(), runMultipleEvaluations: vi.fn() }));
 const model = { id: 'mock', name: 'mock', provider: 'openai', baseUrl: 'https://example.invalid', defaultParams: '{}', apiKey: null };
 const releasedFixture = JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'))
@@ -48,6 +50,17 @@ beforeEach(async () => {
 afterEach(async () => { await app.close(); });
 
 describe('audited run API without network or real database', () => {
+  it('reports Go preview with its own scope and frozen pack hash', async () => {
+    const pack = createBenchmarkPack([{ ...releasedFixture, id: 'GO-fixture' }]);
+    vi.mocked(selectGoIter17Pack).mockReturnValueOnce(pack);
+    const response = await app.inject({ method: 'POST', url: '/api/runs/preview',
+      payload: { config: { benchmarkSuite: 'go_six' } } });
+    expect(response.statusCode).toBe(200);
+    const data = response.json().data;
+    expect(data).toMatchObject({ benchmarkSuite: 'go_six', benchmarkPackHash: pack.hash, scenarioIds: ['GO-fixture'] });
+    expect(data).not.toHaveProperty('releaseId');
+    expect(db.scenarioDefinition.findMany).not.toHaveBeenCalled();
+  });
   it('recomputes historical list costs from latest rows after retry, without old-summary token fallback', async () => {
     const original = { id: 'old', scenarioId: 'a', startedAt: '2026-09-01', finishedAt: '2026-09-01', outputMetadata: '{"inputTokens":1,"outputTokens":100,"inferenceMs":1000}' };
     const latest = { ...original, id: 'new', finishedAt: '2026-09-02', outputMetadata: '{"inputTokens":1,"outputTokens":200,"inferenceMs":2000}' };

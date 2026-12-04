@@ -1446,7 +1446,9 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const pack = await selectBenchmarkPack(config, body.dimensionIds);
       const sources = new Set(pack.scenarios.map(s => s.benchmarkSource?.id ?? s.id));
       const developmentRevision=(pack as BenchmarkPack & {developmentRevision?:unknown}).developmentRevision;
-      return { success: true, data: { ...(developmentRevision?{developmentRevision}:releasedBenchmark().metadata), sourceQuestionCount: sources.size,
+      const scopeMetadata = config.benchmarkSuite ? { benchmarkSuite: config.benchmarkSuite }
+        : developmentRevision ? { developmentRevision } : releasedBenchmark().metadata;
+      return { success: true, data: { ...scopeMetadata, sourceQuestionCount: sources.size,
         executionInstanceCount: pack.scenarios.length, benchmarkPackHash: pack.hash, hash: pack.hash, count: pack.scenarios.length, config,
         scenarioIds: pack.scenarios.map(s => s.id),
         dimensionCounts: Object.fromEntries([...new Set(pack.scenarios.map(s => s.dimension))].map(d =>

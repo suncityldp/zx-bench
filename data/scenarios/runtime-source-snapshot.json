@@ -24,7 +24,7 @@
     "apps/server/src/modelSecrets.ts": "3dfe3509fcebc843c8441d48e3822963f2022632ad87a81a41c31bbec89570ed",
     "apps/server/src/office/workflow-routes.ts": "acb3172728d68811312c7d55e8c72b58446eb724145caa937d52dcea179806d2",
     "apps/server/src/releasedBenchmark.ts": "5cbb2c76cd24d8b9aa4e7d89fefd4c04b7ff4108fca608f06a50e7af7afed553",
-    "apps/server/src/routes/index.ts": "5bfb8266193af5a3c5cf29608d58e7f4a56877a4511465f715f4f987f054ba3b",
+    "apps/server/src/routes/index.ts": "711460cceb4883b64023876a748badfdd6f1b8d951d1077222b67562a5b6eb79",
     "data/scenarios/benchmark-meta.json": "810043120f76c7e5d60942563c10099a2f2deee99223422f26c975010030d9b8",
     "data/scenarios/benchmark-release.json": "d351d2fbf0019f1e2c1134b348283263951d007531a676e807c85bef17465ebe",
     "data/scenarios/benchmark.json": "8a5a3871a4b38f3cb9e0b53ea04be0667b96a1986a1a06d446ea6a1a6fe2e7d5",
