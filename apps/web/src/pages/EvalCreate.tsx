@@ -297,7 +297,7 @@ export default function EvalCreate() {
               setJudgeEnabled(false);
               form.setFieldsValue({evaluationMode:'development',runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false});
             }else{form.setFieldValue('evaluationMode','official');}}} options={[
-              { value: 'default', label: 'Next 迭代题集：908 道来源题（973 次执行，含 423 新/替换实例，可按维度筛选）' },
+              { value: 'default', label: 'v0.3 综合评测 · 980 个执行实例，含 60 道 Program 工程题' },
               { value: 'anchor-66', label: '跨家族锚点抽检 · 66 题（11 维 × 6 题分层代表集）' },
               { value: 'migration-189', label: '九模型迁移部分：189 道来源题、306 个执行实例' },
               { value: 'reviewed-tree-public', label: '已审核开发题：两道树编辑题（仅保存暂停快照）' },
@@ -365,7 +365,7 @@ export default function EvalCreate() {
             </Col>
             <Col span={8}>
               <Form.Item label="评测发布模式" name="evaluationMode" initialValue="official">
-                <Select disabled={fixedPack} options={[{ value: 'official', label: '九模型发行题集（冻结内容与执行契约）' },...(fixedPack?[{value:'development',label:goPack?'围棋专项':'公开开发快照'}]:[])]} />
+                <Select disabled={fixedPack} options={[{ value: 'official', label: 'v0.3 综合评测' },...(fixedPack?[{value:'development',label:goPack?'围棋专项':'公开开发快照'}]:[])]} />
               </Form.Item>
               <Form.Item label={t('eval.runsPerQuestion')} name="runsPerQuestion" initialValue={1} tooltip="真实重复调用被测模型，按次数增加 token 与耗时；Judge 重复判分另行统计。">
                 <InputNumber min={1} max={10} disabled={fixedPack} style={{ width: '100%' }} />

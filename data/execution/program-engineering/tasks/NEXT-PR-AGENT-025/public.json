@@ -1,0 +1,11 @@
+{
+  "sourceId": "NEXT-PR-AGENT-025",
+  "title": "Transactional Lock Manager with Deadlock Detection & Lock Upgrade",
+  "language": "go",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "go.mod",
+    "lockmgr/smoke_test.go"
+  ],
+  "prompt": "You are investigating and resolving database concurrency failures in a Go transactional lock manager under `/workspace/project` (`lockmgr/`). Inspect `INCIDENT.md`, the repository source code, and `lockmgr/smoke_test.go` using `run_sh`. Diagnose all lock compatibility, lock upgrade, deadlock detection and youngest-victim abort, context cancellation cleanup, concurrency (`go test -race`), and throughput defects from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `go.mod`, `lockmgr/smoke_test.go`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden `go test -race` correctness suites (60 pts) plus a continuous 16-goroutine transaction lock/unlock throughput & contention benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

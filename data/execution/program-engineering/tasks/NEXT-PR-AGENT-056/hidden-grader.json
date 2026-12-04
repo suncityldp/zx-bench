@@ -1,0 +1,49 @@
+{
+  "id": "NEXT-PR-AGENT-056",
+  "hiddenFiles": [
+    {
+      "path": "transfer/hidden_test.go",
+      "content": "package transfer\nimport(\"testing\";\"bytes\";\"hash/crc32\";\"crypto/sha256\";\"encoding/hex\";\"reflect\";\"sync\";\"fmt\";\"time\";\"math\";\"math/rand\";\"encoding/json\")\nfunc makeR(t *testing.T,n int64)*Receiver{t.Helper();r,e:=New(n);if e!=nil{t.Fatal(e)};return r}\nfunc write(t *testing.T,r *Receiver,o int64,p []byte){t.Helper();if e:=r.Write(o,p,crc32.ChecksumIEEE(p));e!=nil{t.Fatal(e)}}\nfunc digest(p []byte)string{s:=sha256.Sum256(p);return hex.EncodeToString(s[:])}\nfunc TestOne(t *testing.T){r:=makeR(t,10);write(t,r,0,[]byte(\"abc\"));before:=r.Export();if r.Write(3,[]byte(\"def\"),42)==nil{t.Fatal(\"bad CRC accepted\")};if !reflect.DeepEqual(before,r.Export()){t.Fatal(\"checksum mutated state\")};write(t,r,3,[]byte(\"def\"));if r.Status().Received!=6{t.Fatal(r.Status())}}\nfunc TestTwo(t *testing.T){r:=makeR(t,10);write(t,r,3,[]byte(\"def\"));if r.Write(0,[]byte(\"abcXefg\"),crc32.ChecksumIEEE([]byte(\"abcXefg\")))==nil{t.Fatal(\"conflict accepted\")};if r.Status().Received!=3{t.Fatal(\"partial failed write\")};write(t,r,0,[]byte(\"abcdefg\"));write(t,r,2,[]byte(\"cdef\"));if r.Status().Received!=7{t.Fatal(r.Status())};if !reflect.DeepEqual(r.Ranges(),[]Range{{0,7}}){t.Fatal(r.Ranges())}}\nfunc TestThree(t *testing.T){r:=makeR(t,10);write(t,r,2,[]byte(\"abc\"));if _,e:=r.Read(0,2);e==nil{t.Fatal(\"hole readable\")};if _,e:=r.Read(3,4);e==nil{t.Fatal(\"partial hole readable\")};p,e:=r.Read(2,3);if e!=nil||string(p)!=\"abc\"{t.Fatal(e)};for _,o:=range []int64{-1,11,1<<62}{if r.Write(o,[]byte(\"a\"),crc32.ChecksumIEEE([]byte(\"a\")))==nil{t.Fatal(\"bounds\")}};missing,_:=r.Missing(10);if !reflect.DeepEqual(missing,[]Range{{0,2},{5,10}}){t.Fatal(missing)};missing,_=r.Missing(1);if len(missing)!=1{t.Fatal(missing)};if _,e=r.Missing(-1);e==nil{t.Fatal(\"limit\")}}\nfunc TestFour(t *testing.T){r:=makeR(t,8);write(t,r,0,[]byte(\"ab\"));m:=r.Export();write(t,r,2,[]byte(\"cd\"));if e:=r.Restore(m);e!=nil{t.Fatal(e)};if r.Status().Received!=2{t.Fatal(r.Status())};if _,e:=r.Read(2,2);e==nil{t.Fatal(\"stale data covered\")};bad:=Manifest{Size:8,Parts:[]Part{{0,[]byte(\"ab\"),0}}};if r.Restore(bad)==nil{t.Fatal(\"bad manifest\")};if !reflect.DeepEqual(r.Export(),m){t.Fatal(\"failed restore mutated\")}}\nfunc TestFive(t *testing.T){r:=makeR(t,4);payload:=[]byte(\"abcd\");write(t,r,0,payload);payload[0]='x';m:=r.Export();m.Parts[0].Data[0]='x';p,_:=r.Read(0,4);if string(p)!=\"abcd\"{t.Fatal(string(p))};p[0]='x';if _,e:=r.Commit(\"bad\");e==nil||r.Status().Sealed{t.Fatal(\"bad commit\")};out,e:=r.Commit(digest([]byte(\"abcd\")));if e!=nil||string(out)!=\"abcd\"{t.Fatal(e)};out[0]='z';if r.Write(0,[]byte(\"abcd\"),crc32.ChecksumIEEE([]byte(\"abcd\")))==nil{t.Fatal(\"sealed write\")};r.Reset();if r.Status().Received!=0||r.Status().Sealed{t.Fatal(r.Status())};z:=makeR(t,0);if _,e=z.Commit(digest(nil));e!=nil{t.Fatal(e)}}\nfunc TestSix(t *testing.T){r:=makeR(t,16384);want:=make([]byte,16384);for i:=range want{want[i]=byte(i%251)};var wg sync.WaitGroup;for g:=0;g<16;g++{wg.Add(1);go func(g int){defer wg.Done();for i:=0;i<20;i++{p:=want[g*1024:(g+1)*1024];if e:=r.Write(int64(g*1024),p,crc32.ChecksumIEEE(p));e!=nil{t.Error(e)};r.Export();r.Ranges();r.Status()}}(g)};wg.Wait();out,e:=r.Commit(digest(want));if e!=nil||!bytes.Equal(out,want){t.Fatal(e)};if r.Status().Received!=16384{t.Fatal(r.Status())}}\nfunc TestPerf(t *testing.T){const size=8<<20;const chunk=4096;r:=makeR(t,size);data:=make([]byte,size);for i:=range data{data[i]=byte(i%251)};order:=rand.New(rand.NewSource(56)).Perm(size/chunk);start:=time.Now();for _,i:=range order{p:=data[i*chunk:(i+1)*chunk];write(t,r,int64(i*chunk),p)};out,e:=r.Commit(digest(data));if e!=nil||!bytes.Equal(out,data){t.Fatal(e)};rate:=float64(size)/time.Since(start).Seconds()/(1<<20);points:=40*math.Max(0,math.Min(1,math.Log(rate)/math.Log(4000)));b,_:=json.Marshal(map[string]any{\"verified_megabytes_per_sec\":rate,\"perf_points\":math.Round(points*100)/100});fmt.Println(string(b))}\n"
+    },
+    {
+      "path": "transfer/perf_test.go",
+      "content": "package transfer\n"
+    }
+  ],
+  "correctnessTests": [
+    {
+      "id": "t1",
+      "description": "crc_atomic_rejection",
+      "script": "go test -race -count=1 -timeout 40s -run ^TestOne$ ./transfer"
+    },
+    {
+      "id": "t2",
+      "description": "overlap_conflicts_and_coverage",
+      "script": "go test -race -count=1 -timeout 40s -run ^TestTwo$ ./transfer"
+    },
+    {
+      "id": "t3",
+      "description": "holes_limits_and_overflow_bounds",
+      "script": "go test -race -count=1 -timeout 40s -run ^TestThree$ ./transfer"
+    },
+    {
+      "id": "t4",
+      "description": "atomic_manifest_restore",
+      "script": "go test -race -count=1 -timeout 40s -run ^TestFour$ ./transfer"
+    },
+    {
+      "id": "t5",
+      "description": "payload_isolation_digest_sealing_reset",
+      "script": "go test -race -count=1 -timeout 40s -run ^TestFive$ ./transfer"
+    },
+    {
+      "id": "t6",
+      "description": "concurrent_fragment_race",
+      "script": "go test -race -count=1 -timeout 40s -run ^TestSix$ ./transfer"
+    }
+  ],
+  "performanceBenchmark": {
+    "script": "go test -count=1 -v -run ^TestPerf$ ./transfer",
+    "timeoutMs": 90000
+  }
+}

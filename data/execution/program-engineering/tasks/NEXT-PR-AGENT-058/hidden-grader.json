@@ -1,0 +1,49 @@
+{
+  "id": "NEXT-PR-AGENT-058",
+  "hiddenFiles": [
+    {
+      "path": "tests/hidden.cpp",
+      "content": "#include \"delta.hpp\"\n#include <cassert>\n#include <string>\n#include <random>\n#include <stdexcept>\nusing namespace delta;\ntemplate<class F>void fails(F f){bool ok=false;try{f();}catch(const std::invalid_argument&){ok=true;}assert(ok);}\nvoid t1(){Engine e;e.apply({{Side::Left,1,7,10,2},{Side::Right,2,7,20,3}});assert((e.join(7)==std::vector<Joined>{{1,2,10,20,6}}));e.apply({{Side::Left,1,7,10,-1}});assert(e.join(7)[0].weight==3);e.apply({{Side::Right,2,7,20,-3}});assert(e.join(7).empty());assert(!e.get(Side::Right,2));}\nvoid t2(){Engine e;e.apply({{Side::Left,9,0,10,2},{Side::Left,1,0,11,3},{Side::Right,8,0,20,5},{Side::Right,2,0,21,7}});auto v=e.join(0);assert(v.size()==4);assert(v[0].left_id==1&&v[0].right_id==2&&v[0].weight==21);assert(v[3].left_id==9&&v[3].right_id==8&&v[3].weight==10);e.apply({{Side::Left,1,0,11,-3},{Side::Left,1,5,99,4}});assert(e.join(0).size()==2);assert(e.get(Side::Left,1)->key==5);}\nvoid t3(){Engine e;e.apply({{Side::Left,1,0,1,2},{Side::Right,2,0,2,3}});auto before=e.join(0);auto version=e.version();fails([&]{e.apply({{Side::Left,1,0,1,1},{Side::Right,2,1,2,1}});});assert(e.join(0)==before&&e.version()==version);fails([&]{e.apply({{Side::Left,3,0,0,-1}});});fails([&]{e.apply({{Side::Left,1,0,1,1000000}});});assert(e.join(0)==before);e.apply({});e.apply({{Side::Left,1,9,9,0}});assert(e.version()==version);}\nvoid t4(){Engine e;e.apply({{Side::Left,1,0,1,4},{Side::Right,2,0,2,5}});auto s=e.snapshot();auto v=s.version();e.apply({{Side::Left,1,0,1,-4},{Side::Right,2,0,2,1}});assert(e.join(0).empty());assert(s.join(0)[0].weight==20&&s.version()==v);auto r=s.get(Side::Left,1);r->weight=77;assert(s.get(Side::Left,1)->weight==4);}\nvoid t5(){Engine e;std::map<std::uint64_t,Row>rows[2];std::mt19937 r(58);for(int step=0;step<2000;step++){int side=r()%2;std::uint64_t id=r()%60;auto it=rows[side].find(id);std::int64_t key=it==rows[side].end()?r()%9:it->second.key,val=it==rows[side].end()?r()%100:it->second.value;std::int64_t delta=it!=rows[side].end()&&r()%3==0?-it->second.weight:1;e.apply({{static_cast<Side>(side),id,key,val,delta}});auto weight=(it==rows[side].end()?0:it->second.weight)+delta;if(weight)rows[side][id]={key,val,weight};else rows[side].erase(id);for(int k=0;k<9;k++){std::vector<Joined>want;for(auto&[a,x]:rows[0])for(auto&[b,y]:rows[1])if(x.key==k&&y.key==k)want.push_back({a,b,x.value,y.value,x.weight*y.weight});assert(e.join(k)==want);}}}\nvoid t6(){Engine e;e.apply({{Side::Left,0,-9,-7,1000000},{Side::Right,0,-9,0,1000000}});assert(e.join(-9)[0].weight==1000000000000LL);assert(e.join(9).empty());e.apply({{Side::Left,0,-9,-7,-1000000},{Side::Left,0,9,3,2}});assert(e.join(-9).empty());e.apply({{Side::Right,1,9,4,3}});assert(e.join(9)[0].weight==6);fails([&]{e.apply({{static_cast<Side>(7),0,0,0,1}});});}\nint main(int argc,char**argv){assert(argc==2);std::string k=argv[1];if(k==\"t1\")t1();else if(k==\"t2\")t2();else if(k==\"t3\")t3();else if(k==\"t4\")t4();else if(k==\"t5\")t5();else if(k==\"t6\")t6();else return 2;}\n"
+    },
+    {
+      "path": "tests/bench.cpp",
+      "content": "#include \"delta.hpp\"\n#include <chrono>\n#include <cmath>\n#include <iostream>\nusing namespace delta;\nint main(){Engine e;std::vector<Change>batch;for(int i=0;i<20000;i++){batch.push_back({Side::Left,static_cast<unsigned long>(i),i%10000,i,1});batch.push_back({Side::Right,static_cast<unsigned long>(i),i%10000,-i,2});}e.apply(batch);auto start=std::chrono::steady_clock::now();std::uint64_t checksum=0;for(int i=0;i<120000;i++){if(i%8==0)e.apply({{Side::Left,static_cast<unsigned long>(i%20000),i%10000,i%20000,1}});else for(auto&r:e.join(i%10000))checksum+=r.weight;}double seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count(),rate=120000/seconds;double points=40*std::fmax(0,std::fmin(1,std::log(rate/10000)/std::log(30000000.0/10000)));if(!checksum)return 2;std::cout<<\"{\\\"operations_per_sec\\\":\"<<rate<<\",\\\"checksum\\\":\"<<checksum<<\",\\\"perf_points\\\":\"<<std::round(points*100)/100<<\"}\\n\";}\n"
+    }
+  ],
+  "correctnessTests": [
+    {
+      "id": "t1",
+      "description": "weighted_insert_and_retract",
+      "script": "g++ -std=c++17 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.cpp tests/hidden.cpp -o /tmp/delta_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/delta_test t1"
+    },
+    {
+      "id": "t2",
+      "description": "multi_match_order_and_identity_reuse",
+      "script": "g++ -std=c++17 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.cpp tests/hidden.cpp -o /tmp/delta_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/delta_test t2"
+    },
+    {
+      "id": "t3",
+      "description": "atomic_batch_failure_and_version",
+      "script": "g++ -std=c++17 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.cpp tests/hidden.cpp -o /tmp/delta_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/delta_test t3"
+    },
+    {
+      "id": "t4",
+      "description": "persistent_snapshot_and_value_copy",
+      "script": "g++ -std=c++17 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.cpp tests/hidden.cpp -o /tmp/delta_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/delta_test t4"
+    },
+    {
+      "id": "t5",
+      "description": "seeded_multiset_join_oracle",
+      "script": "g++ -std=c++17 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.cpp tests/hidden.cpp -o /tmp/delta_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/delta_test t5"
+    },
+    {
+      "id": "t6",
+      "description": "signed_keys_large_weights_and_side_validation",
+      "script": "g++ -std=c++17 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.cpp tests/hidden.cpp -o /tmp/delta_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/delta_test t6"
+    }
+  ],
+  "performanceBenchmark": {
+    "script": "g++ -std=c++17 -O2 -Iinclude -Isrc src/*.cpp tests/bench.cpp -o /tmp/delta_bench && /tmp/delta_bench",
+    "timeoutMs": 90000
+  }
+}

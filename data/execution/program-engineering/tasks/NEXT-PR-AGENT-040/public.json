@@ -1,0 +1,11 @@
+{
+  "sourceId": "NEXT-PR-AGENT-040",
+  "title": "Cluster Membership & Failure-Detector Engine",
+  "language": "go",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "go.mod",
+    "membership/smoke_test.go"
+  ],
+  "prompt": "You are investigating and resolving cluster membership and failure-detection failures in a Go membership engine under `/workspace/project` (`membership/`). Inspect `INCIDENT.md`, the repository source code, and `membership/smoke_test.go` using `run_sh`. Diagnose all incarnation ordering, self-refutation, indirect probe confirmation, suspicion timeout, bounded-MTU update piggybacking, partition-heal convergence, concurrency (`go test -race`), and throughput defects from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `go.mod`, `membership/smoke_test.go`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden `go test -race` correctness suites (60 pts) plus a continuous 64-node convergence & 16-goroutine message-throughput benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

@@ -1,0 +1,10 @@
+{
+  "sourceId": "NEXT-PR-AGENT-023",
+  "title": "Dynamic 2D Geospatial Index (Bounding-Box Overlap & Exact k-NN)",
+  "language": "javascript",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "tests/smoke.mjs"
+  ],
+  "prompt": "You are investigating and resolving production incidents in a Node.js dynamic 2D geospatial index under `/workspace/project` (`spatial/`). Inspect `INCIDENT.md`, the repository source code, and `tests/smoke.mjs` using `run_sh`. Diagnose all bounding-box overlap boundary, point-to-box distance, k-NN tie-breaking, update/delete churn, bounds tightening, and spatial query QPS regressions from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `tests/smoke.mjs`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden correctness suites (60 pts) plus a 25,000-entry post-churn bounding-box and exact k-NN QPS benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

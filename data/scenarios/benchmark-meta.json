@@ -1,8 +1,8 @@
 {
   "version": "1.60.0",
-  "count": 920,
+  "count": 980,
   "retiredCount": 0,
-  "totalCount": 1061,
+  "totalCount": 1121,
   "dimensions": {
     "agent_loop": 5,
     "agent_workflow": 87,
@@ -10,7 +10,7 @@
     "data_extraction": 104,
     "hallucination_resistance": 134,
     "instruction_following": 42,
-    "program": 150,
+    "program": 210,
     "reasoning_math": 106,
     "safety_authority": 78,
     "structured_output": 60,
@@ -23,7 +23,7 @@
     "tool_cli_workflow": 1
   },
   "generatedAt": "2026-09-26T17:07:40.101Z",
-  "validCount": 920,
+  "validCount": 980,
   "ambiguousCount": 0,
   "reviewCount": 0,
   "questionReview": "math-3.2-hallucination-5.0",

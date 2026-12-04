@@ -35,6 +35,7 @@ import ReportList from './pages/ReportList';
 import Leaderboard from './pages/Leaderboard';
 import ModelValue from './pages/ModelValue';
 const GoExperiments=lazy(()=>import('./pages/GoExperiments'));
+const GoSix60=lazy(()=>import('./pages/GoSix60'));
 const Office=lazy(()=>import('./pages/Office'));
 
 const menuItems = [
@@ -186,7 +187,8 @@ export default function App() {
             <Route path="/scenarios" element={<Scenarios />} />
             <Route path="/calibration" element={<Calibration />} />
             <Route path="/office" element={features?.office?<Suspense fallback={<div>正在加载办公评测…</div>}><Office /></Suspense>:features?missing(lang==='zh'?'办公评测':'Office assessment'):null} />
-            <Route path="/go" element={features?.go?<Suspense fallback={<div>正在加载围棋实验…</div>}><GoExperiments /></Suspense>:features?missing(lang==='zh'?'围棋实验':'Go experiment'):null} />
+            <Route path="/go" element={<Suspense fallback={<div>加载围棋评测…</div>}><GoSix60 /></Suspense>} />
+            <Route path="/go/experiments" element={features?.go?<Suspense fallback={<div>正在加载围棋实验…</div>}><GoExperiments /></Suspense>:features?missing(lang==='zh'?'围棋实验':'Go experiment'):null} />
             <Route path="/compare" element={<ModelCompare />} />
             <Route path="/value" element={<ModelValue />} />
             <Route path="/settings" element={<ModelConfig />} />

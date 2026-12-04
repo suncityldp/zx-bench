@@ -73,7 +73,7 @@ export function selectReleasedPack(
   const requested = config.scenarioIds?.length ? new Set(config.scenarioIds) : undefined;
   const required = [...byId.values()].filter(s => (!dimensionIds?.length || dimensionIds.includes(s.dimension))
     && (!config.difficultyFilter?.length || config.difficultyFilter.includes(s.difficulty))
-    && (config.specialPack !== 'migration-189' || Boolean(s.benchmarkSource))
+    && (config.specialPack !== 'migration-189' || s.benchmarkSource?.releaseId === releasedBenchmark().metadata.releaseId)
     && (!requested || requested.has(s.id)));
   if (requested) {
     const allowed = new Set(required.map(s => s.id));

@@ -2,9 +2,24 @@ import fs from 'node:fs';
 import type { BenchmarkPack, EvalRunConfig } from '@zxbench/types';
 import { verifyBenchmarkPack } from '@zxbench/core';
 
+export const go60Pack = new URL('../../../data/pilots/dsr-go-v1/six60-pack.json', import.meta.url);
 const directory = new URL('../../../data/pilots/dsr-go-v1/iter17-v1/', import.meta.url);
 
+export const go60Axes = [
+  ['goal','目标权衡'], ['transfer','迁移'], ['opposition','对抗推理'],
+  ['planning','多步规划'], ['repair','计划修复'], ['state','状态重建'],
+] as const;
+
 export function selectGoIter17Pack(config: EvalRunConfig, dimensionIds?: string[]): BenchmarkPack | undefined {
+  if (config.benchmarkSuite === 'go_six_60') {
+    if (dimensionIds?.length || config.scenarioIds?.length) throw Error('围棋六维使用独立的 60 题题包');
+    const pack = JSON.parse(fs.readFileSync(go60Pack,'utf8')) as BenchmarkPack;
+    verifyBenchmarkPack(pack);
+    Object.assign(config,{evaluationMode:'development',runsPerQuestion:1,reasoningPolicy:'preserve',
+      judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false});
+    config.constraints={...config.constraints,answerFirst:false,visibleRationale:'auto'};
+    return pack;
+  }
   const six = config.benchmarkSuite === 'go_six';
   const free = config.benchmarkSuite === 'go_freeboard';
   if (!free && !six && config.benchmarkSuite !== 'go_iter17') return;

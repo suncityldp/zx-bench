@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-PR-AGENT-015",
+  "title": "Framed Streaming Compression Codec with CRC32 Integrity",
+  "language": "c",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "Makefile",
+    "include/codec.h",
+    "tests/test_smoke.c"
+  ],
+  "prompt": "You are investigating and resolving production data-corruption, memory-safety, integrity-check, and compression-throughput defects in a C framed streaming compression library under `/workspace/project`. Inspect `INCIDENT.md`, `Makefile`, `include/codec.h`, `src/`, and `tests/test_smoke.c` using `run_sh`. Diagnose all decompression overlap corruption, truncated/malformed frame bounds errors (`-fsanitize=address,undefined`), checksum enforcement, edge-case handling, and compression speed/ratio bottlenecks from first principles, edit source files under `src/` in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `Makefile`, `include/codec.h`, `tests/test_smoke.c`). Your final physical files under `/workspace/project` will be graded in a fresh container on 6 hidden ASan/UBSan correctness suites (60 pts) plus a continuous `-O2` 2 MB structured log compression ratio and throughput benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

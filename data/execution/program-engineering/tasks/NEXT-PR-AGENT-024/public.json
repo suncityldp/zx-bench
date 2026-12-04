@@ -1,0 +1,11 @@
+{
+  "sourceId": "NEXT-PR-AGENT-024",
+  "title": "Bounded-Load Consistent Partition Ring & Replica Placement",
+  "language": "go",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "go.mod",
+    "ringhash/smoke_test.go"
+  ],
+  "prompt": "You are investigating and resolving production routing and replica placement failures in a Go partition routing library under `/workspace/project` (`ringhash/`). Inspect `INCIDENT.md`, the repository source code, and `ringhash/smoke_test.go` using `run_sh`. Diagnose all key remapping, hot-key load spilling, failure-domain replica placement, node weight/update, concurrency (`go test -race`), and lookup throughput defects from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `go.mod`, `ringhash/smoke_test.go`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden `go test -race` correctness suites (60 pts) plus a continuous 16-goroutine routing & skewed-acquire benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

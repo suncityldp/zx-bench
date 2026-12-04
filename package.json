@@ -61,6 +61,7 @@
     "test:tool-containers": "pnpm -r --filter \"./packages/*\" run build && node scripts/test-tool-containers.mjs",
     "setup:env": "node scripts/configure-server-env.mjs",
     "runtime:prepare": "node scripts/prepare-docker-images.mjs",
+    "runtime:program": "node scripts/prepare-program-images.mjs",
     "runtime:export": "node scripts/export-docker-images.mjs",
     "deploy:check": "node scripts/check-deployment.mjs"
   },

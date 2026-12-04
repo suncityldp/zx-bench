@@ -1,0 +1,49 @@
+{
+  "id": "NEXT-PR-AGENT-053",
+  "hiddenFiles": [
+    {
+      "path": "tests/hidden.mjs",
+      "content": "import assert from 'node:assert/strict';import {PolicyEngine} from '../policy/engine.mjs';\nconst rule=(effect,resource,conditions,action='read')=>({effect,action,resource,...(conditions?{conditions}:{})});\nconst tests={\nt1(){const p=new PolicyEngine();p.setRole('base',{rules:[rule('allow','/docs/**')]});p.setRole('child',{inherits:['base'],rules:[rule('deny','/docs/private/**')]});p.assign('u',['child']);assert.equal(p.authorize('u','read','/docs/public/x'),true);assert.equal(p.authorize('u','read','/docs/private/x'),false);assert.equal(p.authorize('u','write','/docs/a'),false);assert.equal(p.authorize('none','read','/docs/a'),false);p.assign('u',['base','child']);assert.equal(p.authorize('u','read','/docs/private/x'),false);},\nt2(){const p=new PolicyEngine();p.setRole('r',{rules:[rule('allow','/x/*')]});p.setGroup('leaf',{members:['u']});p.setGroup('mid',{groups:['leaf']});p.setGroup('top',{groups:['mid'],roles:['r']});assert.equal(p.authorize('u','read','/x/a'),true);p.setGroup('leaf',{members:[]});assert.equal(p.authorize('u','read','/x/a'),false);p.setGroup('leaf',{members:['u']});assert.equal(p.authorize('u','read','/x/a'),true);assert.throws(()=>p.setGroup('leaf',{groups:['top']}));assert.equal(p.authorize('u','read','/x/a'),true);},\nt3(){const p=new PolicyEngine();p.setRole('r',{rules:[rule('allow','/x/**',{tenant:'t',from:10,until:20})]});p.assign('u',['r']);for(const [now,expected] of [[9,false],[10,true],[19,true],[20,false],[21,false]])assert.equal(p.authorize('u','read','/x',{now,tenant:'t'}),expected);assert.equal(p.authorize('u','read','/x',{now:15,tenant:'other'}),false);assert.equal(p.authorize('u','read','/x',{now:15}),false);assert.throws(()=>p.authorize('u','read','/x',{now:NaN}));},\nt4(){const p=new PolicyEngine();p.assign('u',['r']);p.setRole('r',{rules:[rule('allow','/a/*')]});assert.equal(p.authorize('u','read','/a/b'),true);assert.equal(p.authorize('u','read','/a/b/c'),false);assert.equal(p.authorize('u','read','/ab/b'),false);assert.equal(p.authorize('u','read','/a'),false);p.setRole('r',{rules:[rule('allow','/a/**')]});assert.equal(p.authorize('u','read','/a'),true);assert.throws(()=>p.authorize('u','read','/a/../x'));assert.throws(()=>p.setRole('r',{rules:[rule('allow','/a/**/b')]}));assert.equal(p.authorize('u','read','/a'),true);},\nt5(){const p=new PolicyEngine();p.setRole('a',{rules:[rule('allow','/**')]});p.setRole('b',{inherits:['a']});p.assign('u',['b']);assert.equal(p.authorize('u','read','/x'),true);const rev=p.revision;assert.throws(()=>p.setRole('a',{inherits:['b']}));assert.equal(p.revision,rev);assert.equal(p.authorize('u','read','/x'),true);p.removeRole('a');assert.equal(p.authorize('u','read','/x'),false);const rules=[rule('allow','/**')];p.setRole('a',{rules});rules[0].effect='deny';assert.equal(p.authorize('u','read','/x'),true);p.setRole('a',{rules:[rule('deny','/**')]});assert.equal(p.authorize('u','read','/x'),false);},\nt6(){const p=new PolicyEngine();for(let i=0;i<50;i++)p.setRole('r'+i,{inherits:i?['r'+(i-1)]:[],rules:[rule('allow','/v'+i+'/**')]});p.assign('u',['r49']);for(let i=0;i<50;i++)assert.equal(p.authorize('u','read','/v'+i+'/one/two'),true);p.setRole('r0',{rules:[rule('deny','/v25/**')]});assert.equal(p.authorize('u','read','/v25/x'),false);assert.equal(p.authorize('u','read','/v24/x'),true);for(let i=0;i<6000;i++)assert.equal(p.authorize('u','read','/none/'+i),false);assert.ok(p.cache.size<=4096);}\n};tests[process.argv[2]]();\n"
+    },
+    {
+      "path": "tests/bench.mjs",
+      "content": "import {PolicyEngine} from '../policy/engine.mjs';import {performance} from 'node:perf_hooks';\nconst p=new PolicyEngine();for(let i=0;i<100;i++){p.setRole('r'+i,{rules:[{effect:'allow',action:'read',resource:'/project/'+i+'/**'}]});p.setGroup('g'+i,{members:['u'+i],roles:['r'+i]});}\nlet approved=0;const start=performance.now();for(let i=0;i<250000;i++)approved+=Number(p.authorize('u'+(i%100),'read','/project/'+(i%100)+'/file',{now:i%7,tenant:'t'}));\nif(approved!==250000)throw Error('policy mismatch');const rate=250000/((performance.now()-start)/1000);console.log(JSON.stringify({decisions_per_sec:rate,approved,perf_points:Math.round(4000*Math.max(0,Math.min(1,Math.log(rate/1000)/Math.log(3000000/1000))))/100}));\n"
+    }
+  ],
+  "correctnessTests": [
+    {
+      "id": "t1",
+      "description": "inheritance_and_deny_override",
+      "script": "node tests/hidden.mjs t1"
+    },
+    {
+      "id": "t2",
+      "description": "nested_group_membership",
+      "script": "node tests/hidden.mjs t2"
+    },
+    {
+      "id": "t3",
+      "description": "tenant_and_half_open_time_bounds",
+      "script": "node tests/hidden.mjs t3"
+    },
+    {
+      "id": "t4",
+      "description": "segment_globs_and_path_validation",
+      "script": "node tests/hidden.mjs t4"
+    },
+    {
+      "id": "t5",
+      "description": "atomic_updates_cache_invalidation_isolation",
+      "script": "node tests/hidden.mjs t5"
+    },
+    {
+      "id": "t6",
+      "description": "deep_role_chain_and_bounded_cache",
+      "script": "node tests/hidden.mjs t6"
+    }
+  ],
+  "performanceBenchmark": {
+    "script": "node tests/bench.mjs",
+    "timeoutMs": 90000
+  }
+}

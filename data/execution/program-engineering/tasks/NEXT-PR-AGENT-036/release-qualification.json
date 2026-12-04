@@ -1,0 +1,6 @@
+{
+  "scenarioId": "NEXT-PR-AGENT-036",
+  "scope": "rc.1 native execution and physical-artifact scoring",
+  "physicalDeliveryVerified": true,
+  "scoringObserved": true
+}

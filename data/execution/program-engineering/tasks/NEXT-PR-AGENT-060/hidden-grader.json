@@ -1,0 +1,49 @@
+{
+  "id": "NEXT-PR-AGENT-060",
+  "hiddenFiles": [
+    {
+      "path": "tests/hidden.cpp",
+      "content": "#include \"intervals.hpp\"\n#include <cassert>\n#include <string>\n#include <random>\n#include <stdexcept>\n#include <limits>\nusing namespace intervals;\ntemplate<class F>void fails(F f){bool ok=false;try{f();}catch(const std::exception&){ok=true;}assert(ok);}\nvoid t1(){RangeMap m(0,10,0);m.assign(2,5,7);assert((m.scan(0,10)==std::vector<Segment>{{0,2,0},{2,5,7},{5,10,0}}));assert(m.at(2)==7&&m.at(4)==7&&m.at(5)==0);m.assign(5,8,7);assert((m.scan(0,10)==std::vector<Segment>{{0,2,0},{2,8,7},{8,10,0}}));m.assign(0,10,-1);assert((m.scan(0,10)==std::vector<Segment>{{0,10,-1}}));}\nvoid t2(){RangeMap m(-10,10,1);m.assign(-2,3,2);assert((m.scan(-1,4)==std::vector<Segment>{{-1,3,2},{3,4,1}}));assert(m.scan(4,4).empty());auto v=m.version();m.assign(10,10,5);assert(m.version()==v);fails([&]{m.at(10);});fails([&]{m.assign(-11,0,0);});fails([&]{m.scan(4,3);});assert(m.at(0)==2);}\nvoid t3(){RangeMap m(0,100,0);m.assign(20,40,2);auto s=m.snapshot();auto v=s.version();m.assign(10,50,3);assert(s.at(20)==2&&s.at(10)==0&&s.version()==v);m.restore(s);assert(m.at(20)==2&&m.at(10)==0);m.assign(0,100,9);assert(s.at(20)==2);RangeMap other(0,99,0);fails([&]{m.restore(other.snapshot());});assert(m.at(20)==9);}\nvoid t4(){RangeMap m(0,10,0);auto v=m.version();fails([&]{m.batch({{0,4,1},{2,12,2}});});assert(m.at(1)==0&&m.version()==v);m.batch({{0,4,1},{2,6,2},{6,10,2}});assert(m.version()==v+1);assert((m.scan(0,10)==std::vector<Segment>{{0,2,1},{2,10,2}}));m.batch({});assert(m.version()==v+1);}\nvoid t5(){RangeMap m(0,20,0);auto a=m.snapshot();m.assign(2,8,1);m.assign(8,12,2);auto b=m.snapshot();assert((diff(a,b,0,20)==std::vector<Delta>{{2,8,0,1},{8,12,0,2}}));m.assign(4,10,0);auto c=m.snapshot();assert((diff(b,c,3,11)==std::vector<Delta>{{4,8,1,0},{8,10,2,0}}));assert(diff(a,a,0,20).empty());assert(diff(a,b,5,5).empty());}\nvoid t6(){RangeMap m(-40,41,0);std::vector<long long>oracle(81);std::mt19937 r(60);for(int step=0;step<3000;step++){int a=r()%82,b=r()%82;if(a>b)std::swap(a,b);long long v=(int)(r()%13)-6;m.assign(a-40,b-40,v);for(int i=a;i<b;i++)oracle[i]=v;for(int i=0;i<81;i++)assert(m.at(i-40)==oracle[i]);auto s=m.scan(-40,41);assert(!s.empty()&&s.front().begin==-40&&s.back().end==41);for(std::size_t i=1;i<s.size();i++)assert(s[i-1].end==s[i].begin&&s[i-1].value!=s[i].value);}RangeMap extreme(std::numeric_limits<long long>::min(),std::numeric_limits<long long>::max(),1);extreme.assign(-1,1,9);assert(extreme.at(-1)==9&&extreme.at(1)==1);}\nint main(int argc,char**argv){assert(argc==2);std::string k=argv[1];if(k==\"t1\")t1();else if(k==\"t2\")t2();else if(k==\"t3\")t3();else if(k==\"t4\")t4();else if(k==\"t5\")t5();else if(k==\"t6\")t6();else return 2;}\n"
+    },
+    {
+      "path": "tests/bench.cpp",
+      "content": "#include \"intervals.hpp\"\n#include <chrono>\n#include <cmath>\n#include <iostream>\nusing namespace intervals;\nint main(){RangeMap m(0,1000000000,0);auto start=std::chrono::steady_clock::now();long long checksum=0;for(int i=0;i<100000;i++){long long a=((long long)i*7919)%999999900;if(i%4==0)m.assign(a,a+32,i+1);else checksum+=m.at(a);}auto elapsed=std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();double rate=100000/elapsed;auto segments=m.scan(0,1000000000);if(segments.size()<10000)return 2;double points=40*std::fmax(0,std::fmin(1,std::log(rate/10000)/std::log(30000000.0/10000)));std::cout<<\"{\\\"mixed_operations_per_sec\\\":\"<<rate<<\",\\\"segments\\\":\"<<segments.size()<<\",\\\"checksum\\\":\"<<checksum<<\",\\\"perf_points\\\":\"<<std::round(points*100)/100<<\"}\\n\";}\n"
+    }
+  ],
+  "correctnessTests": [
+    {
+      "id": "t1",
+      "description": "half_open_assignment_and_coalescing",
+      "script": "g++ -std=c++17 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.cpp tests/hidden.cpp -o /tmp/interval_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/interval_test t1"
+    },
+    {
+      "id": "t2",
+      "description": "clipped_scans_bounds_noops",
+      "script": "g++ -std=c++17 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.cpp tests/hidden.cpp -o /tmp/interval_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/interval_test t2"
+    },
+    {
+      "id": "t3",
+      "description": "snapshot_restore_isolation",
+      "script": "g++ -std=c++17 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.cpp tests/hidden.cpp -o /tmp/interval_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/interval_test t3"
+    },
+    {
+      "id": "t4",
+      "description": "atomic_ordered_batch",
+      "script": "g++ -std=c++17 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.cpp tests/hidden.cpp -o /tmp/interval_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/interval_test t4"
+    },
+    {
+      "id": "t5",
+      "description": "historical_change_span_diff",
+      "script": "g++ -std=c++17 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.cpp tests/hidden.cpp -o /tmp/interval_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/interval_test t5"
+    },
+    {
+      "id": "t6",
+      "description": "seeded_dense_oracle_and_int64_extremes",
+      "script": "g++ -std=c++17 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.cpp tests/hidden.cpp -o /tmp/interval_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/interval_test t6"
+    }
+  ],
+  "performanceBenchmark": {
+    "script": "g++ -std=c++17 -O2 -Iinclude -Isrc src/*.cpp tests/bench.cpp -o /tmp/interval_bench && /tmp/interval_bench",
+    "timeoutMs": 90000
+  }
+}

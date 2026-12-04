@@ -103,6 +103,7 @@ export { goIter17Evaluator } from './evaluators/goIter17.js';
 export { freeboardEvaluator } from './evaluators/goFreeboard.js';
 export { goDecisionProfileEvaluator } from './evaluators/goDecisionProfile.js';
 export { goFrontierEvaluator } from './evaluators/goFrontier.js';
+export { goSix60Evaluator } from './evaluators/goSix60.js';
 export { goSixEvaluator } from './evaluators/goSix.js';
 export { reviewedEvidenceEvaluator, makeReviewedEvidenceBinding, REVIEWED_EVIDENCE_REVISION, REVIEWED_EVIDENCE_POLICY_HASH } from './evaluators/reviewedEvidence.js';
 export { ultraBatchPartEvaluator, ultraProofPartEvaluator } from './evaluators/ultraBatchPart.js';

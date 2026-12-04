@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-PR-AGENT-057",
+  "title": "C Large-Document Text Buffer with Fast Line Indexing & Undo/Redo",
+  "language": "c",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "Makefile",
+    "include/textbuf.h",
+    "tests/test_smoke.c"
+  ],
+  "prompt": "You are investigating and resolving production latency, line-indexing, boundary-safety, transactional undo/redo, and memory-leak defects in a C large-document text buffer engine under `/workspace/project`. Inspect `INCIDENT.md`, `Makefile`, `include/textbuf.h`, `src/`, and `tests/test_smoke.c` using `run_sh`. Diagnose all multi-MB mid-file edit scaling, exact binary-safe line/offset bidirectional queries, overflow-safe bounds checking, atomic nested transactions with undo/redo, and heap lifecycle issues (`valgrind --leak-check=full` + `-fsanitize=undefined`) from first principles, edit source files under `src/` in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `Makefile`, `include/textbuf.h`, `tests/test_smoke.c`). Your final physical files under `/workspace/project` will be graded in a fresh container on 6 hidden Valgrind+UBSan correctness suites (60 pts) plus a continuous `-O2` 150k-edit and 200k-line-lookup throughput benchmark on a 4 MB document (40 pts, unlocked only at 60/60 correctness)."
+}

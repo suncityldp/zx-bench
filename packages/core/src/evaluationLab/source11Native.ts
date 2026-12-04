@@ -13,6 +13,12 @@ import {hashScenarioShort} from '../contracts/canonicalize.js';
 const ID='NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001';
 const root=fileURLToPath(new URL('../../../../',import.meta.url));
 const bindingPath=path.join(root,'data/execution/source11-native.json');
+const builtinProgramPath=path.join(root,'data/execution/program-native-artifacts.json');
+const optionalRegistryPath=path.join(root,'data/execution/native-artifacts.json');
+const nativeRegistries=[builtinProgramPath,optionalRegistryPath];
+function nativeRegistryFor(id:string):string|undefined {
+ return nativeRegistries.find(file=>fs.existsSync(file)&&read(file).sources.some((entry:{sourceId:string})=>entry.sourceId===id));
+}
 const read=(p:string)=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
 const digest=(value:Buffer|string)=>createHash('sha256').update(value).digest('hex');
 const save=(p:string,value:unknown)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(value,null,2)+'\n',{flag:'wx'});};
@@ -38,7 +44,7 @@ export function selectedCloudModelParams(model:Pick<ModelConfig,'name'|'baseUrl'
  }
  if(deepseekDirect){
   Object.assign(extra,{thinking:{type:'enabled'},reasoning_effort:'max'});
-  return {...params,extra,maxTokens:393216,outputLimitPolicy:'explicit-cap',retryCount:0,
+  return {...params,extra,maxTokens:undefined,outputLimitPolicy:'provider-context',retryCount:0,
    reasoningBudgetManagedByProvider:true,timeout:remaining,hardTimeoutMs:remaining};
  }
  // Generalized multi-family execution: preserve provider-context output policy (no fixed output cap)
@@ -60,7 +66,8 @@ function checked(ref:{path:string;sha256:string}){
  const bytes=fs.readFileSync(runtimeResource(ref.path));if(digest(bytes)!==ref.sha256)throw Error('SOURCE11_BOUND_FILE_CHANGED: '+ref.path);return bytes;
 }
 function source(id=ID){
- const file=id===ID?bindingPath:path.join(root,'data/execution/native-artifacts.json');
+ const file=id===ID?bindingPath:nativeRegistryFor(id);
+ if(!file)throw Error('QUALIFIED_NATIVE_SOURCE_NOT_INSTALLED: '+id);
  const bytes=fs.readFileSync(file),data=JSON.parse(bytes.toString('utf8'));
  const binding=id===ID?data:data.sources.find((item:{sourceId:string})=>item.sourceId===id);
  for(const ref of [binding.public,binding.artifactContract,binding.runtime,binding.qualification,...binding.candidateVisible,...binding.requiredArtifacts])checked(ref);
@@ -70,24 +77,23 @@ function source(id=ID){
 export async function selectSource11Pack(config:EvalRunConfig,dimensionIds?:string[]){
  const ids=config.scenarioIds??[];
  if(!ids.length)return undefined;
- const registry=path.join(root,'data/execution/native-artifacts.json');
- const additionalIds=fs.existsSync(registry)?(read(registry).sources as {sourceId:string}[]).map(row=>row.sourceId):[];
- const id=ids.find(id=>(id===ID&&fs.existsSync(bindingPath))||additionalIds.includes(id));if(!id)return undefined;
+ const id=ids.find(id=>id===ID?fs.existsSync(bindingPath):nativeRegistryFor(id));if(!id)return undefined;
  nativeConfig(config);if(ids.length!==1)throw Error('QUALIFIED_NATIVE_SINGLE_SOURCE_SELECTION_REQUIRED');
  const {binding,bindingRef,pub,contract}=source(id),isSource11=id===ID;
  if(dimensionIds&&(dimensionIds.length!==1||dimensionIds[0]!==binding.dimension))throw Error('QUALIFIED_NATIVE_DIMENSION_MISMATCH');
  const runtime=await import(pathToFileURL(runtimeResource(binding.runtime.path)).href),tools=runtime.definitions(binding.worldArm) as ModelToolDefinition[];
- const sourceScope=binding.originalOrdinal?'original120:'+binding.originalOrdinal:binding.experimentId;
+ const sourceScope=binding.originalOrdinal?'original120:'+binding.originalOrdinal:binding.experimentId??binding.releaseId;
+ const formallyReleased=binding.formalAdoption===true;
  const scenario={id,dimension:binding.dimension,category:isSource11?'native_signed_archive_register':'qualified_native_physical_artifact',difficulty:'adversarial',language:binding.language??(binding.artifactKind==='svg_file'?'svg':'json'),locale:binding.locale??'zh-CN',status:'valid',tier:'public_dev',
   promptTemplate:JSON.stringify({task:pub,delivery:contract}),grader:isSource11?'source11_native_register':'qualified_native_artifact',graderVersion:isSource11?'source11_native_register_v1':'qualified_native_artifact_v1',
-  scoring:{authoritative:isSource11?'frozen-source-grade-answer.py':'frozen-source-normal-grader'},requirements:{[isSource11?'source11':'nativeSource']:{binding:bindingRef,integrationRevision:binding.integrationRevision,
+  scoring:{type:'weighted_axes',authoritative:isSource11?'frozen-source-grade-answer.py':'frozen-source-normal-grader'},requirements:{[isSource11?'source11':'nativeSource']:{binding:bindingRef,integrationRevision:binding.integrationRevision,
    systemPrompt:contract.systemPrompt,tools,systemPromptHash:snapshotHash(contract.systemPrompt),toolSchemaHash:snapshotHash(tools)}},
   scenarioVersion:binding.sourceVersion,scenarioHash:'',reviewStatus:binding.reviewStatus??'codex_independent_fixed_instance_reviewed',goldSource:binding.qualification.path,
   benchmarkSource:{id:binding.originalSourceId,familyId:binding.motherGroupId,releaseId:binding.releaseId??'next-selected-original120-development'},
-  tags:[sourceScope,'source-qualified-native-tools','development-selection-not-formal-adoption',...(binding.gradingCoverage==='component_only'?['component-only-not-joint-original-score']:[])]} as unknown as Scenario;
+  tags:[sourceScope,'source-qualified-native-tools',formallyReleased?'program-engineering':'development-selection-not-formal-adoption',...(binding.gradingCoverage==='component_only'?['component-only-not-joint-original-score']:[])]} as unknown as Scenario;
  scenario.scenarioHash=hashScenarioShort(scenario);
  return {...createBenchmarkPack([scenario],'development'),developmentRevision:{revision:binding.integrationRevision,
-  sourceScope,executionKind:isSource11?'native_source11':'native_physical_artifact',sourceVersion:binding.sourceVersion,formalAdoption:false}};
+  sourceScope,executionKind:isSource11?'native_source11':'native_physical_artifact',sourceVersion:binding.sourceVersion,formalAdoption:formallyReleased}};
 }
 export {selectSource11Pack as selectQualifiedNativePack};
 

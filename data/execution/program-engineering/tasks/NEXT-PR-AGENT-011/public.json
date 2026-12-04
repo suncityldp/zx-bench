@@ -1,0 +1,11 @@
+{
+  "sourceId": "NEXT-PR-AGENT-011",
+  "title": "Concurrent Priority Task Pool & Graceful Drain Scheduler",
+  "language": "go",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "go.mod",
+    "pool/smoke_test.go"
+  ],
+  "prompt": "You are investigating and resolving production load and chaos-test failures in a Go concurrent task pool under `/workspace/project` (`pool/`). Inspect `INCIDENT.md`, the repository source code, and `pool/smoke_test.go` using `run_sh`. Diagnose all priority scheduling, context cancellation, panic isolation, graceful shutdown, concurrency (`go test -race`), and throughput/latency defects from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `go.mod`, `pool/smoke_test.go`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden `go test -race` correctness suites (60 pts) plus a continuous 60,000-task multi-producer throughput & priority tail-latency benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

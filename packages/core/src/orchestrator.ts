@@ -40,6 +40,7 @@ import { goRequest } from './evaluators/goRequest.js';
 import { runDecisionProfile, type DecisionReference } from './evaluators/goDecisionProfile.js';
 import { runFrontierReview, type FrontierReference } from './evaluators/goFrontier.js';
 import { runGoRepair } from './evaluators/goSix.js';
+import { runGoSix60 } from './evaluators/goSix60.js';
 import { combineGenerationResponses, isHardGenerationTimeout, type GenerationError, type GenerationTraceOptions } from './model/generationDiagnostics.js';
 import { runAgentLoop, type AgentLoopConfig } from './agentLoop/loop.js';
 import { runWorldLoop, extractWorldFinalMessage, normalizeWorldFinalTrace, type WorldConfig, type WorldTrace } from './execution/worldLoop.js';
@@ -542,6 +543,8 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       const repair = scenario.grader === 'go_six' && scenario.category === 'go_six_repair';
       const generate = scenario.grader==='go_freeboard'
         ? (request: Parameters<typeof callModelWithRetry>[0]) => runFreeboard(request,scenario,loopHardTimeoutMs)
+        : scenario.grader === 'go_six' && scenario.graderVersion === '4.0.0'
+        ? (request: Parameters<typeof callModelWithRetry>[0]) => runGoSix60(request,scenario.expectedAnswer as Parameters<typeof runGoSix60>[1],loopHardTimeoutMs)
         : scenario.grader === 'go_six' && scenario.graderVersion === '3.0.0'
         ? (request: Parameters<typeof callModelWithRetry>[0]) => runDecisionProfile(request, scenario.expectedAnswer as DecisionReference, loopHardTimeoutMs)
         : repair && scenario.graderVersion==='2.0.0'

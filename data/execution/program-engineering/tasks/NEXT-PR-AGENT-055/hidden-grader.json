@@ -1,0 +1,49 @@
+{
+  "id": "NEXT-PR-AGENT-055",
+  "hiddenFiles": [
+    {
+      "path": "router/hidden_test.go",
+      "content": "package router\nimport(\"testing\";\"fmt\";\"sync\";\"math\";\"time\";\"encoding/json\")\nfunc put(t *testing.T,r *Registry,h,m,p,v string){t.Helper();if err:=r.Put(h,m,p,v);err!=nil{t.Fatal(err)}}\nfunc want(t *testing.T,r interface{Match(string,string,string)(Match,bool)},p,h string){t.Helper();m,ok:=r.Match(\"example.com\",\"GET\",p);if !ok||m.Handler!=h{t.Fatalf(\"path %s: %+v %v, want %s\",p,m,ok,h)}}\nfunc TestOne(t *testing.T){r:=New();put(t,r,\"*\",\"GET\",\"/x/*tail\",\"tail\");put(t,r,\"*\",\"GET\",\"/x/:id/end\",\"param\");put(t,r,\"*\",\"GET\",\"/x/static/end\",\"static\");put(t,r,\"*\",\"GET\",\"/x/static/dead\",\"dead\");want(t,r,\"/x/static/end\",\"static\");want(t,r,\"/x/other/end\",\"param\");want(t,r,\"/x/static/no\",\"tail\");want(t,r,\"/x\",\"tail\");m,_:=r.Match(\"example.com\",\"GET\",\"/x/a/b\");if m.Params[\"tail\"]!=\"a/b\"{t.Fatal(m)};m,_=r.Match(\"example.com\",\"GET\",\"/x/a/end\");if m.Params[\"id\"]!=\"a\"{t.Fatal(m)}}\nfunc TestTwo(t *testing.T){r:=New();put(t,r,\"*\",\"*\",\"/x\",\"global\");put(t,r,\"EXAMPLE.COM\",\"*\",\"/x\",\"host\");put(t,r,\"example.com\",\"GET\",\"/x\",\"get\");put(t,r,\"*\",\"GET\",\"/fallback\",\"fallback\");want(t,r,\"/x\",\"get\");want(t,r,\"/fallback\",\"fallback\");m,ok:=r.Match(\"Example.Com\",\"POST\",\"/x\");if !ok||m.Handler!=\"host\"{t.Fatal(m)};m,ok=r.Match(\"other\",\"POST\",\"/x\");if !ok||m.Handler!=\"global\"{t.Fatal(m)};if _,ok=r.Match(\"other\",\"POST\",\"/missing\");ok{t.Fatal(\"unexpected\")}}\nfunc TestThree(t *testing.T){r:=New();put(t,r,\"*\",\"GET\",\"/u/:id\",\"first\");v:=r.Version();if r.Put(\"*\",\"GET\",\"/u/:other\",\"bad\")==nil{t.Fatal(\"shape accepted\")};if r.Version()!=v{t.Fatal(\"failed write changed version\")};want(t,r,\"/u/123\",\"first\");for _,p:=range []string{\"relative\",\"/a//b\",\"/a/../b\",\"/x/*tail/y\",\"/a/:id/:id\"}{if r.Put(\"*\",\"GET\",p,\"bad\")==nil{t.Fatal(p)}};put(t,r,\"*\",\"GET\",\"/u/:id\",\"second\");want(t,r,\"/u/123\",\"second\");m,_:=r.Match(\"example.com\",\"GET\",\"/u/123\");m.Params[\"id\"]=\"corrupt\";m,_=r.Match(\"example.com\",\"GET\",\"/u/123\");if m.Params[\"id\"]!=\"123\"{t.Fatal(m)}}\nfunc TestFour(t *testing.T){r:=New();put(t,r,\"*\",\"GET\",\"/x/:id\",\"old\");s:=r.Snapshot();v:=s.Version();put(t,r,\"*\",\"GET\",\"/x/:id\",\"new\");r.Delete(\"*\",\"GET\",\"/x/:id\");want(t,s,\"/x/1\",\"old\");if s.Version()!=v{t.Fatal(\"snapshot version changed\")};put(t,r,\"*\",\"GET\",\"/x/*rest\",\"fallback\");want(t,r,\"/x/1\",\"fallback\");want(t,s,\"/x/1\",\"old\")}\nfunc TestFive(t *testing.T){r:=New();for i:=0;i<1000;i++{put(t,r,\"*\",\"GET\",fmt.Sprintf(\"/r/%d/:id\",i),fmt.Sprint(i))};for i:=0;i<1000;i++{want(t,r,fmt.Sprintf(\"/r/%d/x\",i),fmt.Sprint(i))};for i:=0;i<1000;i+=2{ok,e:=r.Delete(\"*\",\"GET\",fmt.Sprintf(\"/r/%d/:id\",i));if e!=nil||!ok{t.Fatal(i)}};for i:=0;i<1000;i++{_,ok:=r.Match(\"example.com\",\"GET\",fmt.Sprintf(\"/r/%d/x\",i));if ok!=(i%2==1){t.Fatal(i)}}}\nfunc TestSix(t *testing.T){r:=New();put(t,r,\"*\",\"GET\",\"/root\",\"root\");var wg sync.WaitGroup;for g:=0;g<12;g++{wg.Add(1);go func(g int){defer wg.Done();for i:=0;i<150;i++{p:=fmt.Sprintf(\"/g/%d/:id\",g);if e:=r.Put(\"*\",\"GET\",p,fmt.Sprint(i));e!=nil{t.Error(e)};s:=r.Snapshot();m,ok:=s.Match(\"example.com\",\"GET\",\"/root\");if !ok||m.Handler!=\"root\"{t.Error(\"snapshot\")};r.Match(\"example.com\",\"GET\",fmt.Sprintf(\"/g/%d/x\",g));r.Delete(\"*\",\"GET\",p)}}(g)};wg.Wait();want(t,r,\"/root\",\"root\")}\nfunc TestPerf(t *testing.T){r:=New();for i:=0;i<2000;i++{put(t,r,\"*\",\"GET\",fmt.Sprintf(\"/r/%d/:id\",i),fmt.Sprint(i))};paths:=make([]string,2000);for i:=range paths{paths[i]=fmt.Sprintf(\"/r/%d/key\",i)};start:=time.Now();var wg sync.WaitGroup;for g:=0;g<8;g++{wg.Add(1);go func(g int){defer wg.Done();for i:=0;i<25000;i++{m,ok:=r.Match(\"example.com\",\"GET\",paths[(i+g)%len(paths)]);if !ok||m.Params[\"id\"]!=\"key\"{t.Error(\"lookup\")}}}(g)};wg.Wait();rate:=200000/time.Since(start).Seconds();points:=40*math.Max(0,math.Min(1,math.Log(rate/3000)/math.Log(6000000.0/3000)));b,_:=json.Marshal(map[string]any{\"matches_per_sec\":rate,\"perf_points\":math.Round(points*100)/100});fmt.Println(string(b))}\n"
+    },
+    {
+      "path": "router/perf_test.go",
+      "content": "package router\n"
+    }
+  ],
+  "correctnessTests": [
+    {
+      "id": "t1",
+      "description": "precedence_backtracking_tail",
+      "script": "go test -race -count=1 -timeout 40s -run ^TestOne$ ./router"
+    },
+    {
+      "id": "t2",
+      "description": "host_method_fallback",
+      "script": "go test -race -count=1 -timeout 40s -run ^TestTwo$ ./router"
+    },
+    {
+      "id": "t3",
+      "description": "atomic_conflicts_and_validation",
+      "script": "go test -race -count=1 -timeout 40s -run ^TestThree$ ./router"
+    },
+    {
+      "id": "t4",
+      "description": "historical_snapshot_isolation",
+      "script": "go test -race -count=1 -timeout 40s -run ^TestFour$ ./router"
+    },
+    {
+      "id": "t5",
+      "description": "large_route_delete_oracle",
+      "script": "go test -race -count=1 -timeout 40s -run ^TestFive$ ./router"
+    },
+    {
+      "id": "t6",
+      "description": "concurrent_registry_snapshot_race",
+      "script": "go test -race -count=1 -timeout 40s -run ^TestSix$ ./router"
+    }
+  ],
+  "performanceBenchmark": {
+    "script": "go test -count=1 -v -run ^TestPerf$ ./router",
+    "timeoutMs": 90000
+  }
+}

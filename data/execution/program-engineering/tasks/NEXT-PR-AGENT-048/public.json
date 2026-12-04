@@ -1,0 +1,10 @@
+{
+  "sourceId": "NEXT-PR-AGENT-048",
+  "title": "Double-Entry Multi-Currency Financial Ledger & Settlement Engine",
+  "language": "python",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "tests/test_smoke.py"
+  ],
+  "prompt": "You are investigating and resolving production incidents in a Python double-entry multi-currency financial ledger under `/workspace/project` (`ledger/`). Inspect `INCIDENT.md`, the repository source code, and `tests/test_smoke.py` using `run_sh`. Diagnose all atomicity, overdraft enforcement, idempotency, hold lifecycle, exact decimal rounding, multi-leg FX settlement, and throughput regressions from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `tests/test_smoke.py`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden functional suites (60 pts) plus a continuous 80k-transfer and settlement throughput benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

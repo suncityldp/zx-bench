@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-PR-AGENT-030",
+  "title": "C Streaming Multi-Pattern Byte Matcher",
+  "language": "c",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "Makefile",
+    "include/mmatch.h",
+    "tests/test_smoke.c"
+  ],
+  "prompt": "You are investigating and resolving production cross-chunk miss, overlapping-match, binary-safety, memory-leak, and throughput defects in a C streaming multi-pattern byte matcher under `/workspace/project`. Inspect `INCIDENT.md`, `Makefile`, `include/mmatch.h`, `src/`, and `tests/test_smoke.c` using `run_sh`. Diagnose all chunk-boundary, overlapping/nested/duplicate match, binary NUL-byte, dynamic cleanup/recompilation (`valgrind --leak-check=full` + `-fsanitize=undefined`), and multi-pattern scanning throughput issues from first principles, edit source files under `src/` in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `Makefile`, `include/mmatch.h`, `tests/test_smoke.c`). Your final physical files under `/workspace/project` will be graded in a fresh container on 6 hidden Valgrind+UBSan correctness suites (60 pts) plus a continuous `-O2` 600-pattern streaming MB/s throughput benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

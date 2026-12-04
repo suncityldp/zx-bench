@@ -1,0 +1,49 @@
+{
+  "id": "NEXT-PR-AGENT-052",
+  "hiddenFiles": [
+    {
+      "path": "tests/hidden.mjs",
+      "content": "import assert from 'node:assert/strict';\nimport {Catalog} from '../catalog/catalog.mjs';\nconst fresh=()=>new Catalog({unique:['email'],indexes:['team']});\nconst ids=x=>x.map(r=>r.id);\nconst tests={\nt1(){const c=fresh();c.put('a',{email:'a',team:1});c.put('b',{email:'b',team:'1'});assert.deepEqual(ids(c.find('team',1)),['a']);assert.deepEqual(ids(c.find('team','1')),['b']);c.patch('a',{team:2});assert.deepEqual(c.find('team',1),[]);assert.deepEqual(ids(c.find('team',2)),['a']);c.delete('a');assert.deepEqual(c.find('team',2),[]);assert.equal(c.delete('a'),false);assert.throws(()=>c.find('missing',0));},\nt2(){const c=fresh();c.put('a',{email:'x',team:1});c.put('b',{email:null,team:1});c.put('c',{email:null});assert.throws(()=>c.put('b',{email:'x',team:2}));assert.deepEqual(c.get('b'),{email:null,team:1});assert.deepEqual(ids(c.find('email',null)),['b','c']);assert.throws(()=>c.put('z',{team:{x:1}}));assert.equal(c.get('z'),null);assert.throws(()=>c.put('z',{team:NaN}));},\nt3(){const c=fresh();c.put('a',{email:'x',team:1});const r=c.revision;c.begin();c.patch('a',{team:2});c.begin();c.put('b',{email:'y'});c.rollback();assert.equal(c.get('b'),null);assert.equal(c.get('a').team,2);c.commit();assert.equal(c.revision,r+1);assert.deepEqual(ids(c.find('team',2)),['a']);c.begin();c.patch('a',{team:3});c.begin();c.put('b',{email:'y'});c.commit();c.rollback();assert.equal(c.get('a').team,2);assert.equal(c.get('b'),null);assert.throws(()=>c.commit());},\nt4(){const c=fresh();c.put('a',{email:'x',team:1,nested:[1]});const s=c.snapshot();c.patch('a',{team:2,nested:[2]});c.delete('a');assert.equal(s.get('a').team,1);assert.deepEqual(ids(s.find('team',1)),['a']);let r=s.get('a');r.nested[0]=9;assert.deepEqual(s.get('a').nested,[1]);c.put('a',{email:'z',team:3});assert.equal(s.get('a').email,'x');assert.ok(Object.isFrozen(s));},\nt5(){const c=fresh();const row={email:'x',team:1,nested:[1]};c.put('a',row);row.nested[0]=9;let r=c.get('a');r.nested[0]=8;assert.deepEqual(c.get('a').nested,[1]);r=c.find('team',1);r[0].row.nested[0]=7;assert.deepEqual(c.get('a').nested,[1]);const rev=c.revision;c.put('a',c.get('a'));assert.equal(c.revision,rev);c.begin();c.begin();c.commit();c.commit();assert.equal(c.revision,rev);},\nt6(){const c=fresh();let seed=52;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed;};let oracle=new Map();const stack=[];for(let i=0;i<3000;i++){const op=rnd()%9,id=String(rnd()%70);if(op<4){const row={email:'e'+id,team:rnd()%8,nested:[i]};c.put(id,row);oracle.set(id,structuredClone(row));}else if(op===4){assert.equal(c.delete(id),oracle.delete(id));}else if(op===5&&stack.length<5){c.begin();stack.push(new Map(oracle));}else if(op===6&&stack.length){c.rollback();oracle=stack.pop();}else if(op===7&&stack.length){c.commit();stack.pop();}else{for(let team=0;team<8;team++)assert.deepEqual(c.find('team',team),[...oracle].filter(([,r])=>r.team===team).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([id,row])=>({id,row})));}}}\n};tests[process.argv[2]]();\n"
+    },
+    {
+      "path": "tests/bench.mjs",
+      "content": "import {Catalog} from '../catalog/catalog.mjs';\nimport {performance} from 'node:perf_hooks';\nconst c=new Catalog({unique:['email'],indexes:['team']});\nfor(let i=0;i<10000;i++)c.put(String(i),{email:'e'+i,team:i%200,value:i});\nlet checksum=0;const start=performance.now();\nfor(let i=0;i<120000;i++){const id=String(i%10000);if(i%20===0)c.patch(id,{value:i});else if(i%20===1)checksum+=c.find('email','e'+id)[0].row.value;else checksum+=c.get(id).value;}\nconst ms=performance.now()-start,rate=120000/(ms/1000);if(checksum<=0)throw Error('empty work');\nconsole.log(JSON.stringify({ops_per_sec:rate,checksum,perf_points:Math.round(4000*Math.max(0,Math.min(1,Math.log(rate/500)/Math.log(800000/500))))/100}));\n"
+    }
+  ],
+  "correctnessTests": [
+    {
+      "id": "t1",
+      "description": "index_update_and_delete",
+      "script": "node tests/hidden.mjs t1"
+    },
+    {
+      "id": "t2",
+      "description": "atomic_unique_and_scalar_validation",
+      "script": "node tests/hidden.mjs t2"
+    },
+    {
+      "id": "t3",
+      "description": "nested_savepoints_and_revision",
+      "script": "node tests/hidden.mjs t3"
+    },
+    {
+      "id": "t4",
+      "description": "immutable_historical_views",
+      "script": "node tests/hidden.mjs t4"
+    },
+    {
+      "id": "t5",
+      "description": "mutation_isolation_and_noops",
+      "script": "node tests/hidden.mjs t5"
+    },
+    {
+      "id": "t6",
+      "description": "seeded_transaction_index_oracle",
+      "script": "node tests/hidden.mjs t6"
+    }
+  ],
+  "performanceBenchmark": {
+    "script": "node tests/bench.mjs",
+    "timeoutMs": 90000
+  }
+}

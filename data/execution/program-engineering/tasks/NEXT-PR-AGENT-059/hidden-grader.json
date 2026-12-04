@@ -1,0 +1,49 @@
+{
+  "id": "NEXT-PR-AGENT-059",
+  "hiddenFiles": [
+    {
+      "path": "tests/hidden.c",
+      "content": "#include \"codec.h\"\n#include <stdlib.h>\n#include <string.h>\n#include <assert.h>\n#include <stdio.h>\nstatic uint32_t crc(const uint8_t*p,size_t n){uint32_t x=~0u;for(size_t i=0;i<n;i++){x^=p[i];for(int j=0;j<8;j++){if(x&1u)x=(x>>1)^0xedb88320u;else x>>=1;}}return ~x;}\nstatic void le(uint8_t*p,uint32_t x){p[0]=(uint8_t)x;p[1]=(uint8_t)(x>>8);p[2]=(uint8_t)(x>>16);p[3]=(uint8_t)(x>>24);}\nstatic size_t frame(uint8_t*out,uint32_t seq,const void*p,size_t n){out[0]=0xfa;out[1]=0xce;out[2]=1;out[3]=0;le(out+4,seq);le(out+8,(uint32_t)n);if(n)memcpy(out+12,p,n);le(out+12+n,crc(out,12+n));return n+16;}\nstatic void check(Decoder*d,uint32_t seq,const void*p,size_t n){Frame f={0};assert(codec_pop(d,&f)==1);assert(f.sequence==seq&&f.size==n);assert(!n||memcmp(f.data,p,n)==0);codec_frame_free(&f);assert(!f.data&&!f.size);}\nstatic void t1(void){assert(codec_crc32(\"123456789\",9)==0xcbf43926u);uint8_t raw[100];const uint8_t data[]={0,0xfa,0xce,255,1};size_t n=frame(raw,0x12345678,data,sizeof(data));Decoder*d=codec_new(64,8);for(size_t i=0;i<n;i++){int status=99;assert(codec_feed(d,raw+i,1,&status)==1&&status==0);assert(codec_buffered(d)<=80);}check(d,0x12345678,data,sizeof(data));assert(codec_pending(d)==0);codec_free(d);}\nstatic void t2(void){uint8_t*out=NULL;size_t n=0;assert(codec_encode(0xffffffffu,NULL,0,&out,&n)==0&&n==16);assert(out[4]==255&&out[8]==0);assert(crc(out,12)==((uint32_t)out[12]|((uint32_t)out[13]<<8)|((uint32_t)out[14]<<16)|((uint32_t)out[15]<<24)));Decoder*d=codec_new(0,1);int status;assert(codec_feed(d,out,n,&status)==n);check(d,0xffffffffu,NULL,0);free(out);assert(codec_encode(1,NULL,1,&out,&n)==-1);assert(!codec_new((1u<<20)+1,1)&&!codec_new(1,0));assert(codec_feed(NULL,\"x\",1,&status)==0&&status==-1);codec_free(d);}\nstatic void t3(void){uint8_t stream[300],good[100];size_t at=0,n=frame(good,9,\"good\",4);memcpy(stream+at,\"junk\",4);at+=4;memcpy(stream+at,good,n);stream[at+2]=7;at+=n;memcpy(stream+at,good,n);stream[at+n-1]^=1;at+=n;memcpy(stream+at,good,12);le(stream+at+8,0xffffffffu);at+=12;memcpy(stream+at,good,n);at+=n;Decoder*d=codec_new(32,5);int status;assert(codec_feed(d,stream,at,&status)==at);check(d,9,\"good\",4);assert(codec_pending(d)==0);codec_free(d);}\nstatic void t4(void){uint8_t raw[300];size_t at=0;for(int i=0;i<5;i++)at+=frame(raw+at,(uint32_t)i,\"data\",4);Decoder*d=codec_new(8,1);size_t pos=0;for(int i=0;i<5;i++){int status;size_t used=codec_feed(d,raw+pos,at-pos,&status);assert(used==20);pos+=used;assert(codec_pending(d)==1);if(i<4)assert(status==1);check(d,(uint32_t)i,\"data\",4);}assert(pos==at);codec_free(d);}\nstatic void t5(void){Decoder*d=codec_new(1024,3);uint8_t raw[80];size_t n=frame(raw,1,\"private\",7);int status;codec_feed(d,raw,n,&status);raw[12]='X';check(d,1,\"private\",7);n=frame(raw,2,\"next\",4);codec_feed(d,raw,n,&status);codec_feed(d,raw,5,&status);codec_reset(d);assert(codec_pending(d)==0&&codec_buffered(d)==0);codec_feed(d,raw,n,&status);check(d,2,\"next\",4);codec_frame_free(NULL);codec_free(d);codec_free(NULL);}\nstatic void t6(void){Decoder*d=codec_new(1024,4);uint32_t seed=59;for(uint32_t i=0;i<300;i++){uint8_t raw[1100],payload[1024];size_t len=(i*17)%1025;for(size_t j=0;j<len;j++)payload[j]=(uint8_t)(i+j);size_t n=frame(raw,i,payload,len),pos=0;while(pos<n){seed=seed*1664525u+1013904223u;size_t take=1+seed%31;if(take>n-pos)take=n-pos;int status;assert(codec_feed(d,raw+pos,take,&status)==take);pos+=take;}check(d,i,payload,len);}codec_free(d);}\nint main(int argc,char**argv){assert(argc==2);if(!strcmp(argv[1],\"t1\"))t1();else if(!strcmp(argv[1],\"t2\"))t2();else if(!strcmp(argv[1],\"t3\"))t3();else if(!strcmp(argv[1],\"t4\"))t4();else if(!strcmp(argv[1],\"t5\"))t5();else if(!strcmp(argv[1],\"t6\"))t6();else return 2;return 0;}\n"
+    },
+    {
+      "path": "tests/bench.c",
+      "content": "#define _POSIX_C_SOURCE 200809L\n#include \"codec.h\"\n#include <time.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <math.h>\nstatic double now(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return (double)t.tv_sec+(double)t.tv_nsec/1e9;}\nint main(void){uint8_t payload[256];for(int i=0;i<256;i++)payload[i]=(uint8_t)i;uint8_t*raw=NULL;size_t n=0;if(codec_encode(123,payload,256,&raw,&n))return 2;Decoder*d=codec_new(256,1);if(!d)return 2;double start=now();unsigned long sum=0;for(int i=0;i<10000;i++){size_t pos=0;while(pos<n){size_t count=n-pos>17?17:n-pos;int status;if(codec_feed(d,raw+pos,count,&status)!=count)return 3;pos+=count;}Frame f={0};if(codec_pop(d,&f)!=1||f.sequence!=123||f.size!=256)return 4;sum+=f.data[200];codec_frame_free(&f);}double rate=(double)n*10000/(now()-start)/(1024*1024);double pts=40*fmax(0,fmin(1,log(rate/0.05)/log(2000/0.05)));printf(\"{\\\"decoded_megabytes_per_sec\\\":%.3f,\\\"checksum\\\":%lu,\\\"perf_points\\\":%.2f}\\n\",rate,sum,round(pts*100)/100);codec_free(d);free(raw);return sum==2000000?0:5;}\n"
+    }
+  ],
+  "correctnessTests": [
+    {
+      "id": "t1",
+      "description": "independent_crc_and_bytewise_fragments",
+      "script": "gcc -std=c11 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.c tests/hidden.c -o /tmp/codec_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/codec_test t1"
+    },
+    {
+      "id": "t2",
+      "description": "empty_binary_frames_and_invalid_inputs",
+      "script": "gcc -std=c11 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.c tests/hidden.c -o /tmp/codec_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/codec_test t2"
+    },
+    {
+      "id": "t3",
+      "description": "corruption_oversize_junk_resynchronization",
+      "script": "gcc -std=c11 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.c tests/hidden.c -o /tmp/codec_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/codec_test t3"
+    },
+    {
+      "id": "t4",
+      "description": "bounded_queue_consumption_backpressure",
+      "script": "gcc -std=c11 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.c tests/hidden.c -o /tmp/codec_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/codec_test t4"
+    },
+    {
+      "id": "t5",
+      "description": "payload_ownership_and_reset_lifecycle",
+      "script": "gcc -std=c11 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.c tests/hidden.c -o /tmp/codec_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/codec_test t5"
+    },
+    {
+      "id": "t6",
+      "description": "seeded_fragment_boundaries",
+      "script": "gcc -std=c11 -O2 -g -fsanitize=undefined -fno-sanitize-recover=all -Iinclude -Isrc src/*.c tests/hidden.c -o /tmp/codec_test && valgrind --error-exitcode=1 --leak-check=full -q /tmp/codec_test t6"
+    }
+  ],
+  "performanceBenchmark": {
+    "script": "gcc -std=c11 -O2 -Iinclude -Isrc src/*.c tests/bench.c -lm -o /tmp/codec_bench && /tmp/codec_bench",
+    "timeoutMs": 90000
+  }
+}

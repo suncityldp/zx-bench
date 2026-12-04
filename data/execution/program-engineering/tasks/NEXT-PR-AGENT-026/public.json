@@ -1,0 +1,11 @@
+{
+  "sourceId": "NEXT-PR-AGENT-026",
+  "title": "Group-Commit Write-Ahead Log & Torn-Write Crash Recovery",
+  "language": "go",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "go.mod",
+    "walgroup/smoke_test.go"
+  ],
+  "prompt": "You are investigating and resolving durability, crash-recovery, and throughput failures in a Go write-ahead log under `/workspace/project` (`walgroup/`). Inspect `INCIDENT.md`, the repository source code, and `walgroup/smoke_test.go` using `run_sh`. Diagnose all record integrity framing, torn-write tail truncation, LSN reopen continuity, concurrent writer sync-coalescing, concurrency (`go test -race`), and write throughput defects from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `go.mod`, `walgroup/smoke_test.go`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden `go test -race` correctness suites (60 pts) plus a continuous sync-amplification & concurrent write throughput benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

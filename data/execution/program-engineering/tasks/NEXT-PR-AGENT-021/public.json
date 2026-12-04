@@ -1,0 +1,10 @@
+{
+  "sourceId": "NEXT-PR-AGENT-021",
+  "title": "Batched Graph Query Planner & Request-Scoped DataLoader",
+  "language": "javascript",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "tests/smoke.mjs"
+  ],
+  "prompt": "You are investigating and resolving production incidents in a Node.js batched graph query planner and request-scoped loader under `/workspace/project` (`graphloader/`). Inspect `INCIDENT.md`, the repository source code, and `tests/smoke.mjs` using `run_sh`. Diagnose all N+1 batching, request cache scoping, per-key error isolation, fragment deduplication/merging, fragment/entity cycle detection, and query latency regressions from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `tests/smoke.mjs`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden correctness suites (60 pts) plus a multi-level graph execution roundtrip and latency benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

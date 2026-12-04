@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-PR-AGENT-028",
+  "title": "High-Throughput C In-Memory Ordered Range Index",
+  "language": "c",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "Makefile",
+    "include/ordidx.h",
+    "tests/test_smoke.c"
+  ],
+  "prompt": "You are investigating and resolving production deletion-corruption, memory-leak, range-query, and throughput defects in a C in-memory ordered range index under `/workspace/project`. Inspect `INCIDENT.md`, `Makefile`, `include/ordidx.h`, `src/`, and `tests/test_smoke.c` using `run_sh`. Diagnose all deletion, memory-reclamation (`valgrind --leak-check=full` + `-fsanitize=undefined`), inclusive range-scan/iterator, balancing, and lookup/scan latency issues from first principles, edit source files under `src/` in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `Makefile`, `include/ordidx.h`, `tests/test_smoke.c`). Your final physical files under `/workspace/project` will be graded in a fresh container on 6 hidden Valgrind+UBSan correctness suites (60 pts) plus a continuous `-O2` mixed lookup/mutation/range-scan benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

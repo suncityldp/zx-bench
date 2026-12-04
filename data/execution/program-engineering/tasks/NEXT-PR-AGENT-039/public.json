@@ -1,0 +1,10 @@
+{
+  "sourceId": "NEXT-PR-AGENT-039",
+  "title": "Byte-Level Subword Tokenizer Trainer & Streaming Encoder/Decoder",
+  "language": "javascript",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "tests/smoke.mjs"
+  ],
+  "prompt": "You are investigating and resolving production incidents in a Node.js byte-level subword tokenizer under `/workspace/project` (`tokenizer/`). Inspect `INCIDENT.md`, the repository source code, and `tests/smoke.mjs` using `run_sh`. Diagnose all UTF-8/raw-byte roundtrip, deterministic merge tie-breaking, special-token preservation, streaming encoder/decoder boundary, and throughput regressions from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `tests/smoke.mjs`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden correctness suites (60 pts) plus a multilingual training and streaming throughput benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

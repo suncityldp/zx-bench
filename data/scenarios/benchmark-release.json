@@ -1,8 +1,8 @@
 {
   "releaseId": "nine-model-adopted-2026-09-29",
-  "sourceQuestionCount": 803,
-  "executionInstanceCount": 920,
-  "ordinaryCount": 614,
+  "sourceQuestionCount": 863,
+  "executionInstanceCount": 980,
+  "ordinaryCount": 674,
   "migrationSourceCount": 189,
   "migrationTaskCount": 306,
   "migrationTasks": [
@@ -2437,5 +2437,6 @@
       "revisedDefinitions": 78,
       "scope": "Safety evidence contracts"
     }
-  ]
+  ],
+  "programEngineeringCount": 60
 }

@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-PR-AGENT-013",
+  "title": "High-Throughput C Arena Memory Allocator & Coalescing",
+  "language": "c",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "Makefile",
+    "include/arena.h",
+    "tests/test_smoke.c"
+  ],
+  "prompt": "You are investigating and resolving production memory-safety, fragmentation, and throughput regressions in a C in-memory block allocator under `/workspace/project`. Inspect `INCIDENT.md`, `Makefile`, `include/arena.h`, `src/`, and `tests/test_smoke.c` using `run_sh`. Diagnose all alignment, boundary-safety (`-fsanitize=address,undefined`), coalescing, reallocation, and allocation latency issues from first principles, edit source files under `src/` in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `Makefile`, `include/arena.h`, `tests/test_smoke.c`). Your final physical files under `/workspace/project` will be graded in a fresh container on 6 hidden ASan/UBSan correctness suites (60 pts) plus a continuous `-O2` churn throughput and utilization benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

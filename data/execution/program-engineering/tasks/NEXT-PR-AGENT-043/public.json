@@ -1,0 +1,11 @@
+{
+  "sourceId": "NEXT-PR-AGENT-043",
+  "title": "Linearizable Log Applier with Session Deduplication & Read-Barrier Waiters",
+  "language": "go",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "go.mod",
+    "applier/smoke_test.go"
+  ],
+  "prompt": "You are investigating and resolving linearizability, deduplication, session-GC, and concurrency failures in a Go replicated-log applier under `/workspace/project` (`applier/`). Inspect `INCIDENT.md`, the repository source code, and `applier/smoke_test.go` using `run_sh`. Diagnose all contiguous in-order log application, client session deduplication, bounded session eviction and TTL expiration, linearizable read-barrier waiting, concurrency (`go test -race`), and throughput/wakeup scalability defects from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `go.mod`, `applier/smoke_test.go`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden `go test -race` correctness suites (60 pts) plus a continuous concurrent apply/read-barrier TPS & 4,000-waiter wakeup benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

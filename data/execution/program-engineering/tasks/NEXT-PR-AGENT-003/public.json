@@ -1,0 +1,11 @@
+{
+  "sourceId": "NEXT-PR-AGENT-003",
+  "title": "Concurrent Sharded Go TSDB, Inverted Index & Delta-Varint Storage",
+  "language": "go",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "go.mod",
+    "tsdb/smoke_test.go"
+  ],
+  "prompt": "You are investigating and resolving production soak-test failures in a Go time-series database under `/workspace/project` (`tsdb/`). Inspect `INCIDENT.md`, the repository source code, and `tsdb/smoke_test.go` using `run_sh`. Diagnose all correctness, concurrency (`go test -race`), throughput, and storage efficiency regressions from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `go.mod`, `tsdb/smoke_test.go`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden `go test -race` correctness suites (60 pts) plus a continuous concurrent throughput & storage compression benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

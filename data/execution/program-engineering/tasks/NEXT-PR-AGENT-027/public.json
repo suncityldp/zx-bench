@@ -1,0 +1,11 @@
+{
+  "sourceId": "NEXT-PR-AGENT-027",
+  "title": "Adaptive Concurrency Limiter & Sliding-Window Circuit Breaker",
+  "language": "go",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "go.mod",
+    "limiter/smoke_test.go"
+  ],
+  "prompt": "You are investigating and resolving overload-control and circuit-breaker failures in a Go adaptive concurrency limiter under `/workspace/project` (`limiter/`). Inspect `INCIDENT.md`, the repository source code, and `limiter/smoke_test.go` using `run_sh`. Diagnose all RTT-based adaptive throttling, sliding-window expiration, half-open single-probe gating, release idempotency, concurrency (`go test -race`), and 32-goroutine throughput defects from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `go.mod`, `limiter/smoke_test.go`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden `go test -race` correctness suites (60 pts) plus a continuous 32-goroutine acquire/release throughput & rolling-window benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

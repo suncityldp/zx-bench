@@ -862,7 +862,7 @@ export interface EvalRunConfig {
   /** 题目子集白名单。非空时只评测这些 scenarioId（用于方差基线、分层抽样、快速冒烟）。
    *  随 config 一起落库，因此断点续跑/重跑可还原同一子集，保证实验可复现。 */
   scenarioIds?: string[];
-  benchmarkSuite?: 'go_iter17' | 'go_six' | 'go_freeboard';
+  benchmarkSuite?: 'go_iter17' | 'go_six' | 'go_freeboard' | 'go_six_60';
 }
 
 // ----- 评测摘要 -----

@@ -58,7 +58,7 @@ import { encryptApiKey,decryptApiKey,maskApiKey } from '../modelSecrets.js';
 import { selectLatestResultsByKey, selectLatestScenarioResults } from '../resultSelection.js';
 import { ScenarioSelectionError, selectionConfig } from '../scenarioSelection.js';
 import { releasedBenchmark, releasedEligibility, selectReleasedPack } from '../releasedBenchmark.js';
-import { selectGoIter17Pack } from '../goIter17Pack.js';
+import { go60Axes, go60Pack, selectGoIter17Pack } from '../goIter17Pack.js';
 import { goRunProfile } from '../go/iter17Metrics.js';
 import { sixRunProfile } from '../go/sixProfile.js';
 import { computeSourceQuestionDimAvgs } from '@zxbench/core';
@@ -1029,6 +1029,11 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         fs.existsSync(new URL('../../../../data/pilots/dsr-go-v1/'+relative,import.meta.url))),
   });
   app.get('/api/runtime-features', async () => ({success:true,data:resources()}));
+  app.get('/api/go-six-60', async () => {
+    const pack = JSON.parse(fs.readFileSync(go60Pack,'utf8')) as BenchmarkPack;
+    const axes = go60Axes.map(([id,label]) => ({id,label,count:pack.scenarios.filter(s=>s.category==='go60_'+id).length}));
+    return {success:true,data:{count:pack.scenarios.length,axes}};
+  });
   await registerOfficeRoutes(app);
   await registerOfficeWorkflowRoutes(app);
   if(resources().go){
@@ -1286,15 +1291,24 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     });
     if (!run) return { success: false, error: 'Run not found' };
     const latestResults = selectLatestScenarioResults(run.results);
+    const runConfig = JSON.parse(run.config) as EvalRunConfig;
+    const manifest = run.manifest ? JSON.parse(run.manifest) as RunManifest : null;
+    const go60 = runConfig.benchmarkSuite === 'go_six_60' ? go60Axes.map(([axis,title])=>{
+      const ids=new Set((manifest?.benchmarkPack?.scenarios??[]).filter(s=>s.category==='go60_'+axis).map(s=>s.id));
+      const measured=latestResults.filter(r=>ids.has(r.scenarioId)&&!r.environmentError);
+      return {title,count:ids.size,completed:measured.length,
+        average:measured.length ? measured.reduce((sum,r)=>sum+r.totalScore,0)/measured.length : null};
+    }) : undefined;
     return {
       success: true,
       data: {
         ...run,
-        config: JSON.parse(run.config),
-        manifest: run.manifest ? JSON.parse(run.manifest) : null,
+        config: runConfig,
+        manifest,
         summary: run.summary ? JSON.parse(run.summary) : null,
         modelConfig: deserializeModelMasked(run.modelConfig),
         results: latestResults.map(deserializeResult),
+        go60,
         resultHistoryCount: run.results.length,
         referenceAnswerWarnings: referenceAnswerWarnings(latestResults),
       },
@@ -3465,7 +3479,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     for(const policy of policies.filter(p=>candidateRuns.some(r=>r.id===p.baseRunId)))try {finalViews.set(policy.baseRunId,await loadFinalReport(prisma,policy.baseRunId));}
       catch(error){adoptionErrors.push({runId:policy.baseRunId,issues:[String(error)]});}
     const unsupplemented=candidateRuns.filter(r=>!supplements.has(r.id)
-      && !['go_iter17','go_six','go_freeboard'].includes(parseStoredJson<EvalRunConfig>(r.config, {} as EvalRunConfig).benchmarkSuite ?? ''));
+      && !['go_iter17','go_six','go_freeboard','go_six_60'].includes(parseStoredJson<EvalRunConfig>(r.config, {} as EvalRunConfig).benchmarkSuite ?? ''));
     const displayRuns=scope==='latest'?completeScopeRuns(unsupplemented,Number(releasedBenchmark().metadata.sourceQuestionCount)):unsupplemented;
     const fullScope=scope==='latest'&&displayRuns.some(r=>{
       const snapshot=benchmarkSnapshotFromManifest(r.manifest);
@@ -5059,7 +5073,7 @@ async function runEvaluation(
   });
 
   // 广播：评测完成
-  if (!['go_iter17','go_six','go_freeboard'].includes(config.benchmarkSuite ?? '')) {
+  if (!['go_iter17','go_six','go_freeboard','go_six_60'].includes(config.benchmarkSuite ?? '')) {
     try {
       await intakeRuns(prisma, getCalibrationStore(), [runId], 60, false);
     } catch (err) {

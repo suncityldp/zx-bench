@@ -1,0 +1,10 @@
+{
+  "sourceId": "NEXT-PR-AGENT-050",
+  "title": "Event-Time Temporal Join with Late Corrections, Retention, and Atomic Batches",
+  "language": "python",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "tests/smoke.py"
+  ],
+  "prompt": "Repair the python Event-Time Temporal Join with Late Corrections, Retention, and Atomic Batches project in /workspace/project. Inspect INCIDENT.md, the modules, and tests/smoke.py with run_sh. Reproduce the incidents, implement correct behavior across all public API operations, and verify correctness and throughput. Preserve the public API and protected files. The final physical files are graded in a fresh network-isolated container on six hidden correctness suites (60 points) and a continuous performance benchmark (40 points, unlocked only at full correctness)."
+}

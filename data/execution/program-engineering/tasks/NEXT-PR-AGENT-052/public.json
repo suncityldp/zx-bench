@@ -1,0 +1,10 @@
+{
+  "sourceId": "NEXT-PR-AGENT-052",
+  "title": "Transactional Multi-Index Catalog with Nested Savepoints and Immutable Read Views",
+  "language": "javascript",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "tests/smoke.mjs"
+  ],
+  "prompt": "Repair the javascript Transactional Multi-Index Catalog with Nested Savepoints and Immutable Read Views project in /workspace/project. Inspect INCIDENT.md, the modules, and tests/smoke.mjs with run_sh. Reproduce the incidents, implement correct behavior across all public API operations, and verify correctness and throughput. Preserve the public API and protected files. The final physical files are graded in a fresh network-isolated container on six hidden correctness suites (60 points) and a continuous performance benchmark (40 points, unlocked only at full correctness)."
+}

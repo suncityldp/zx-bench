@@ -10,7 +10,7 @@ import fastifyWebSocket from '@fastify/websocket';
 import { PrismaClient } from '@prisma/client';
 import { releasedDatabaseStatus } from './releasedBenchmark.js';
 import { registerRoutes } from './routes/index.js';
-import { goIter17Evaluator, goSixEvaluator, goFrontierEvaluator, goDecisionProfileEvaluator, freeboardEvaluator } from '@zxbench/core';
+import { goIter17Evaluator, goSixEvaluator, goFrontierEvaluator, goDecisionProfileEvaluator, freeboardEvaluator, goSix60Evaluator } from '@zxbench/core';
 import { registerWebSocket } from './ws/index.js';
 import {reviewedExtractionEvaluator} from './reviewedExtractionEvaluator.js';
 import { legacyHallucinationResistanceEvaluator, reviewedEvidenceEvaluator, instructionRevisionEvaluator, extractionEvidenceEvaluator, challengeExtensionEvaluator, ultraBatchPartEvaluator, ultraProofPartEvaluator, structuredContractEvaluator, structuredContractV2Evaluator, structuredContractV3Evaluator, structuredContractV4Evaluator } from '@zxbench/core';
@@ -133,6 +133,7 @@ async function main() {
   registerEvaluator(goDecisionProfileEvaluator);
   registerEvaluator(goFrontierEvaluator);
   registerEvaluator(goSixEvaluator);
+  registerEvaluator(goSix60Evaluator);
   registerEvaluator(freeboardEvaluator);
   registerEvaluator(reviewedEvidenceEvaluator);
   registerEvaluator(agentLoopTraceEvaluator);

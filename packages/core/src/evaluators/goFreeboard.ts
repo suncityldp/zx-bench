@@ -10,7 +10,7 @@ import {movePoints,averageLossRange} from './freeboardMetrics.js';
 import type { Evaluator } from './index.js';
 
 const worker=fileURLToPath(new URL('../../../../scripts/go-freeboard.py',import.meta.url));
-const python=process.env.ZXBENCH_GO_PYTHON ?? 'python';
+const python=process.env.ZXBENCH_GO_PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3');
 type Band='full'|'partial'|'material'|'uncertain'|'illegal'|'unparsed';
 type Move={move?:string;status:Band;estimates?:{visits:number;loss:number;reference:string}[]};
 type First={state:string;submitted?:{move:string;reply?:string;plan?:string};actualReply?:string;feedback?:string;opportunity?:boolean;

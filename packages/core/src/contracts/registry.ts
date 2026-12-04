@@ -32,7 +32,7 @@ export interface GraderContract {
 
 export const GRADER_CONTRACTS: Record<string, GraderContract> = {
   qualified_native_artifact: {
-    grader:'qualified_native_artifact',version:'qualified_native_artifact_v1',dimension:['reasoning_math','structured_output','data_extraction'],
+    grader:'qualified_native_artifact',version:'qualified_native_artifact_v1',dimension:['program','reasoning_math','structured_output','data_extraction'],
     consumedFields:['nativeSource'],declaredFields:['nativeSource'],requiredFields:['nativeSource'],capabilities:{},
   },
   selected_complete_json: {

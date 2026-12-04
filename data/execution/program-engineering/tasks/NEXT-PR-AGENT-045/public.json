@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-PR-AGENT-045",
+  "title": "C++17 Dynamic Interval Index with Overlap and Point Queries",
+  "language": "cpp",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "Makefile",
+    "include/interval_index.hpp",
+    "tests/test_smoke.cpp"
+  ],
+  "prompt": "You are investigating and resolving production boundary-semantics, duplicate-ID, ordering, memory-safety, and query/mutation throughput regressions in a C++17 dynamic interval index under `/workspace/project`. Inspect `INCIDENT.md`, `Makefile`, `include/interval_index.hpp`, `src/`, and `tests/test_smoke.cpp` using `run_sh`. Diagnose all half-open/closed boundary rules, duplicate interval ID handling, deterministic query sorting, update/delete maintenance, copy/move ownership (`valgrind --leak-check=full` + `-fsanitize=undefined`), and high-churn ops/sec bottlenecks from first principles, edit source files under `src/` in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `Makefile`, `include/interval_index.hpp`, `tests/test_smoke.cpp`). Your final physical files under `/workspace/project` will be graded in a fresh container on 6 hidden Valgrind+UBSan correctness suites (60 pts) plus a continuous `-O2` 150k+ mixed insert/delete/query ops/sec benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

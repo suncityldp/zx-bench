@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-PR-AGENT-046",
+  "title": "C Framed Entropy Block Codec with Integrity Verification & Streaming Decode",
+  "language": "c",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "Makefile",
+    "include/ecodec.h",
+    "tests/test_smoke.c"
+  ],
+  "prompt": "You are investigating and resolving production compression, integrity-verification, streaming-decode, memory-leak, and throughput defects in a C framed entropy block codec under `/workspace/project`. Inspect `INCIDENT.md`, `Makefile`, `include/ecodec.h`, `src/`, and `tests/test_smoke.c` using `run_sh`. Diagnose all statistical compression, empty/single-symbol edge-case, IEEE 802.3 CRC32, bit-flip/truncation/trailing-data error detection, chunked streaming decode, memory-lifecycle (`valgrind --leak-check=full` + `-fsanitize=undefined`), and compression-ratio + MB/s throughput issues from first principles, edit source files under `src/` in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `Makefile`, `include/ecodec.h`, `tests/test_smoke.c`). Your final physical files under `/workspace/project` will be graded in a fresh container on 6 hidden Valgrind+UBSan correctness suites (60 pts) plus a continuous `-O2` compression ratio and encode/decode MB/s benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

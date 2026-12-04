@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-PR-AGENT-044",
+  "title": "C Streaming Chunked JSON Parser & Path Extractor",
+  "language": "c",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "Makefile",
+    "include/jstream.h",
+    "tests/test_smoke.c"
+  ],
+  "prompt": "You are investigating and resolving production chunk-boundary, UTF-8/escape decoding, RFC 8259 validation, nesting-depth, memory-leak, and throughput defects in a C streaming JSON parser and path extractor under `/workspace/project`. Inspect `INCIDENT.md`, `Makefile`, `include/jstream.h`, `src/`, and `tests/test_smoke.c` using `run_sh`. Diagnose all incremental chunking, UTF-8 and `\\uXXXX` surrogate-pair handling, strict RFC 8259 number/syntax enforcement, deep-nesting safety, heap lifecycle (`valgrind --leak-check=full` + `-fsanitize=undefined`), and streaming MB/s throughput issues from first principles, edit source files under `src/` in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `Makefile`, `include/jstream.h`, `tests/test_smoke.c`). Your final physical files under `/workspace/project` will be graded in a fresh container on 6 hidden Valgrind+UBSan correctness suites (60 pts) plus a continuous `-O2` streaming JSON parse MB/s benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

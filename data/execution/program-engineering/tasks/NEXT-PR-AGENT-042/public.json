@@ -1,0 +1,11 @@
+{
+  "sourceId": "NEXT-PR-AGENT-042",
+  "title": "Wildcard Topic Message Broker with Consumer Groups & Slow-Consumer Isolation",
+  "language": "go",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "go.mod",
+    "broker/smoke_test.go"
+  ],
+  "prompt": "You are investigating and resolving routing, consumer-group, redelivery, and slow-consumer isolation failures in a Go pub/sub message broker under `/workspace/project` (`broker/`). Inspect `INCIDENT.md`, the repository source code, and `broker/smoke_test.go` using `run_sh`. Diagnose all hierarchical wildcard matching (`+`/`#`), consumer-group load balancing, non-blocking slow-consumer isolation, Ack/Nack/timeout redelivery, concurrency (`go test -race`), and routing throughput defects from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `go.mod`, `broker/smoke_test.go`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden `go test -race` correctness suites (60 pts) plus a continuous 2,000-subscription wildcard fanout & Ack/redelivery benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

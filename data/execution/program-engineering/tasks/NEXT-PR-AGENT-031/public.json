@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-PR-AGENT-031",
+  "title": "C++17 Snapshot-Isolated Ordered KV Store with Version Reclamation",
+  "language": "cpp",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "Makefile",
+    "include/snapkv.hpp",
+    "tests/test_smoke.cpp"
+  ],
+  "prompt": "You are investigating and resolving production snapshot-isolation, range-scan, version-reclamation, memory-leak, and throughput defects in a C++17 ordered key-value store under `/workspace/project`. Inspect `INCIDENT.md`, `Makefile`, `include/snapkv.hpp`, `src/`, and `tests/test_smoke.cpp` using `run_sh`. Diagnose all snapshot visibility, inclusive ordered range-scan, historical version reclamation (`valgrind --leak-check=full` + `-fsanitize=undefined`), move-ownership, and ops/sec + memory-efficiency bottlenecks from first principles, edit source files under `src/` in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `Makefile`, `include/snapkv.hpp`, `tests/test_smoke.cpp`). Your final physical files under `/workspace/project` will be graded in a fresh container on 6 hidden Valgrind+UBSan correctness suites (60 pts) plus a continuous `-O2` 200k mixed snapshot ops/sec and version-reclamation efficiency benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

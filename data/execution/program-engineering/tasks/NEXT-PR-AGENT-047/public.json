@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-PR-AGENT-047",
+  "title": "C++17 Dynamic Weighted Graph Router with Constraints & K-Shortest Paths",
+  "language": "cpp",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "Makefile",
+    "include/router.hpp",
+    "tests/test_smoke.cpp"
+  ],
+  "prompt": "You are investigating and resolving production dynamic-mutation, constraint-enforcement, tie-breaking, k-shortest-path, memory-safety, and routing-QPS defects in a C++17 weighted directed graph router under `/workspace/project`. Inspect `INCIDENT.md`, `Makefile`, `include/router.hpp`, `src/`, and `tests/test_smoke.cpp` using `run_sh`. Diagnose all dynamic edge weight update/removal, forbidden-edge/forbidden-node constraint, deterministic lexicographic tie-breaking, loopless k-shortest simple path, copy/move ownership (`valgrind --leak-check=full` + `-fsanitize=undefined`), and 30k-node routing QPS bottlenecks from first principles, edit source files under `src/` in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `Makefile`, `include/router.hpp`, `tests/test_smoke.cpp`). Your final physical files under `/workspace/project` will be graded in a fresh container on 6 hidden Valgrind+UBSan correctness suites (60 pts) plus a continuous `-O2` 30k-node shortest-path and constrained k-shortest-path QPS benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

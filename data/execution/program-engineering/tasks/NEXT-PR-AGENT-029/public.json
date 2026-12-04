@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-PR-AGENT-029",
+  "title": "C++17 Framed Byte Stream Buffer & Batch Codec",
+  "language": "cpp",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "Makefile",
+    "include/framebuf.hpp",
+    "tests/test_smoke.cpp"
+  ],
+  "prompt": "You are investigating and resolving production wrap-around corruption, backpressure, partial wire-framing, ownership, and throughput defects in a C++17 bounded framed byte stream buffer and batch codec under `/workspace/project`. Inspect `INCIDENT.md`, `Makefile`, `include/framebuf.hpp`, `src/`, and `tests/test_smoke.cpp` using `run_sh`. Diagnose all wrap-around framing, backpressure/retry, partial wire-boundary streaming, integrity checking, copy/move ownership (`valgrind --leak-check=full` + `-fsanitize=undefined`), and throughput bottlenecks from first principles, edit source files under `src/` in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `Makefile`, `include/framebuf.hpp`, `tests/test_smoke.cpp`). Your final physical files under `/workspace/project` will be graded in a fresh container on 6 hidden Valgrind+UBSan correctness suites (60 pts) plus a continuous `-O2` buffer and wire-codec MB/s throughput benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

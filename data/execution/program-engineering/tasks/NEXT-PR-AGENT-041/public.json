@@ -1,0 +1,11 @@
+{
+  "sourceId": "NEXT-PR-AGENT-041",
+  "title": "Scan-Resistant Concurrent Cache with TTL & Load Coalescing",
+  "language": "go",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "go.mod",
+    "scancache/smoke_test.go"
+  ],
+  "prompt": "You are investigating and resolving cache thrashing, TTL, load-deduplication, and concurrency failures in a Go in-process cache under `/workspace/project` (`scancache/`). Inspect `INCIDENT.md`, the repository source code, and `scancache/smoke_test.go` using `run_sh`. Diagnose all scan-resistance, working-set adaptation, TTL expiration, concurrent load coalescing, byte-slice isolation, concurrency (`go test -race`), and 32-goroutine throughput defects from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `go.mod`, `scancache/smoke_test.go`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden `go test -race` correctness suites (60 pts) plus a continuous scan-polluted hit-ratio & 32-goroutine throughput benchmark (40 pts, unlocked only at 60/60 correctness)."
+}

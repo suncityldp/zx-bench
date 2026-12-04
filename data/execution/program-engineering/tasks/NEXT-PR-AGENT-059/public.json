@@ -1,0 +1,10 @@
+{
+  "sourceId": "NEXT-PR-AGENT-059",
+  "title": "Bounded Streaming Frame Decoder with CRC Resynchronization and Explicit Backpressure",
+  "language": "c",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "tests/smoke.c"
+  ],
+  "prompt": "Repair the c Bounded Streaming Frame Decoder with CRC Resynchronization and Explicit Backpressure project in /workspace/project. Inspect INCIDENT.md, the modules, and tests/smoke.c with run_sh. Reproduce the incidents, implement correct behavior across all public API operations, and verify correctness and throughput. Preserve the public API and protected files. The final physical files are graded in a fresh network-isolated container on six hidden correctness suites (60 points) and a continuous performance benchmark (40 points, unlocked only at full correctness)."
+}

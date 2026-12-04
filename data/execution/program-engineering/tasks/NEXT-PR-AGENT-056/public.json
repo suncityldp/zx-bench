@@ -1,0 +1,10 @@
+{
+  "sourceId": "NEXT-PR-AGENT-056",
+  "title": "Resumable Range Transfer Receiver with Atomic Overlaps, Checksums, and Manifest Restore",
+  "language": "go",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "transfer/smoke_test.go"
+  ],
+  "prompt": "Repair the go Resumable Range Transfer Receiver with Atomic Overlaps, Checksums, and Manifest Restore project in /workspace/project. Inspect INCIDENT.md, the modules, and transfer/smoke_test.go with run_sh. Reproduce the incidents, implement correct behavior across all public API operations, and verify correctness and throughput. Preserve the public API and protected files. The final physical files are graded in a fresh network-isolated container on six hidden correctness suites (60 points) and a continuous performance benchmark (40 points, unlocked only at full correctness)."
+}

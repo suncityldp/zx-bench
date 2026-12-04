@@ -1,0 +1,10 @@
+{
+  "sourceId": "NEXT-PR-AGENT-020",
+  "title": "Binary Framed Multiplexed RPC & Dynamic Header Codec",
+  "language": "javascript",
+  "protectedFiles": [
+    "INCIDENT.md",
+    "tests/smoke.mjs"
+  ],
+  "prompt": "You are investigating and resolving production incidents in a Node.js binary framed multiplexed RPC transport under `/workspace/project` (`rpc/`). Inspect `INCIDENT.md`, the repository source code, and `tests/smoke.mjs` using `run_sh`. Diagnose all varint/framing, multi-stream reassembly, flow-control windowing, dynamic header-table eviction/synchronization, and throughput/compression regressions from first principles, edit files in place, and verify your work. Do not modify protected files (`INCIDENT.md`, `tests/smoke.mjs`). Your final physical files under `/workspace/project` will be graded in a fresh container on hidden correctness suites (60 pts) plus a 5,000-stream multiplexed RPC throughput and header compression benchmark (40 pts, unlocked only at 60/60 correctness)."
+}
