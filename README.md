@@ -50,4 +50,4 @@
 
 从旧版升级时，先备份 SQLite 和 `apps/server/.env`，在新版目录指向数据库副本再迁移。三列分数会从整数转为小数；确认副本中的历史报告后再切换实例。
 
-[可选资源与配置](docs/install-optional-resources-v0.3.md) · [变更日志](CHANGELOG.md) · [许可证](LICENSE)
+[题源核查与逐题实测](docs/question-origins-v0.3.md) · [可选资源与配置](docs/install-optional-resources-v0.3.md) · [变更日志](CHANGELOG.md) · [许可证](LICENSE)

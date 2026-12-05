@@ -8,14 +8,14 @@ Benchmark local and API models on your own machine. Run the same tasks across mo
 
 | Feature | What you can do |
 | --- | --- |
-| **Original questions and grading** | 29 questions previously used external prompts or datasets. Their replacements cover evidence review, mathematical reasoning and native SVG delivery, with newly authored inputs, answer keys and graders. |
+| **Original questions and grading** | 29 questions previously used external prompts or datasets. Their replacements cover evidence review, mathematical reasoning and native SVG delivery, with newly authored inputs, answer keys and graders. A separate permissions question now asks the model to choose a two-stage audit for a municipal archive. |
 | **Program engineering** | Run 60 new Python, Node.js, Go, and C++ tasks. Models inspect and edit projects in Docker. Graders check the files they actually deliver. |
 | **Independent Go benchmark** | Run 60 questions across six reasoning capabilities from the Go page. Results are kept on the Go track. |
 | **Office deliverables** | Evaluate real Word, Excel, and PowerPoint files. Office delivery accounts for 8% of the revised eleven-dimension composite. Historical rankings are still available. Office Files 1.2 includes 60 tasks, with 24 newly authored briefs, input files and scoring rubrics. |
 | **Scoring and reports** | Rescore saved answers, review changes, or start a fresh attempt. Export verifiable result summaries or render a PDF report. |
 | **Inference and reliability** | Inspect the sent request, generation budget, stop reason, and token source. Use calibration views to compare confidence with real accuracy. |
 
-The main benchmark has **973 questions**. Program remains at **150 questions**, with 60 engineering tasks replacing 60 earlier questions. The **60 Go questions** run and score separately.
+The main benchmark has **973 questions**. A fresh installation selects the **944 public questions**. The other **29** use existing local materials. Program remains at **150 questions**, with 60 engineering tasks replacing 60 earlier questions. The **60 Go questions** run and score separately.
 
 ## Fixes
 
@@ -42,7 +42,7 @@ From a second terminal in the repository, run `pnpm bank:sync`. Open <http://127
 - **Go:** Open Go from the sidebar. Full coverage requires Python 3.12 and KataGo. Run `python scripts/prepare-go-engine.py` on Windows. On other platforms, install KataGo OpenCL and set `ZXBENCH_GO_ENGINE_EXE`, then run `python3 scripts/prepare-go-engine.py`.
 - **Office:** Follow [the optional resources guide](docs/install-optional-resources-v0.3.md#english) for an existing Office workspace.
 
-The public package includes all 944 questions with their inputs and graders. Another 29 questions are kept for local use. All 150 Program questions are included, with 60 engineering replacements. See [local benchmark materials](docs/install-optional-resources-v0.3.md#english) for configuration.
+For the 29 additional local questions, follow the [local materials instructions](docs/install-optional-resources-v0.3.md#english).
 
 For an upgrade, back up SQLite and `apps/server/.env`. Migrate a database copy and open a historical report before switching the service over.
 

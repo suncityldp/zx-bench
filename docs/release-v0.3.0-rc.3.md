@@ -34,4 +34,4 @@ pnpm --filter server start
 
 另开终端执行 `pnpm bank:sync`，浏览器打开 <http://127.0.0.1:3001> 添加模型。运行全套公开题还需准备 Chromium、OpenSSL，依次执行 `pnpm runtime:prepare`、`pnpm runtime:program`、`pnpm runtime:scoring`。旧版升级前备份 SQLite 和服务端的 `.env`，使用数据库副本迁移。
 
-[围棋、办公和本机题包安装方法](https://github.com/suncityldp/zx-bench/blob/v0.3.0-rc.3/docs/install-optional-resources-v0.3.md)
+[29 道题源替换与模型得分](https://github.com/suncityldp/zx-bench/blob/v0.3.0-rc.3/docs/question-origins-v0.3.md) · [围棋、办公和本机题包安装方法](https://github.com/suncityldp/zx-bench/blob/v0.3.0-rc.3/docs/install-optional-resources-v0.3.md)

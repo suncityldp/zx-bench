@@ -1,0 +1,53 @@
+# ZXBench 题源与替换明细
+
+核查对象为公开的 944 道主库题。另有 29 道仅在本地使用，围棋 60 道单列。下表的旧题号对应题库位置，一道题含多处借用时只计一道。
+
+| 旧题号 | 上游题库 | 借用内容 | 公开版题号 | Terra 得分 |
+|---|---|---|---|---:|
+| NEXT-HR-HLE-GUARANTEE-CONDITIONS-WHOLE113-001 | HLE 66edbcd4d0ce7f9082f8d736 | 完整原题词序 | ZX-HR-DAMAGED-PANEL-002 | 20 |
+| NEXT-HR-QUANTUM-INVERSE-IDENTIFIABILITY-WHOLE114-001 | HLE 670fe86a7e294dc6ad20c1ba | 完整原题词序 | ZX-HR-SHARED-PROBE-003 | 60 |
+| NEXT-HR-HISTORICAL-KNOWLEDGE-MATERIAL120-001 | HLE 66eaf456afe364e4f477b78f | 完整原题词序 | ZX-HR-MANUSCRIPT-LINEAGES-004 | 0 |
+| NEXT-RM-CONTROLLED-WALK-TRANSIENCE-WHOLE76-001 | HLE 6730ab9b1c5695f59ab6a5e8 | 完整原题词序 | ZX-RM-SHARED-MERGE-POLICY-004 | 0 |
+| NEXT-RM-BRAID-INDEX-BOUND-WHOLE78-001 | HLE 671e257023b28b50d1469683 | 完整原题词序 | ZX-RM-LATTICE-CHANGE-004 | 40 |
+| NEXT-RM-MAXIMIN-CLONE-GUARANTEE-WHOLE83-001 | HLE 69d879e84970dc24a70a57f1 | 部分原题重合，原题片段覆盖率 97.1% | ZX-RM-CONDITIONED-SCORE-004 | 30 |
+| NEXT-RM-BRAID-INVARIANT-WHOLE88-001 | HLE 670c48975b505e10c0277cee | 完整原题词序 | ZX-RM-CENTER-ARCHIVE-004 | 15 |
+| NEXT-KS-CERAMIDE-MEASUREMENT-WHOLE116-001 | HLE 67372d4af4721666334a8535 | 部分原题重合，原题片段覆盖率 26.4% | ZX-HR-CLOCK-TRANSIT-004 | 55 |
+| NEXT-RM-PROJECTION-FEASIBILITY-WHOLE33-001 | HLE 6ab565899f50f3b9f5a51bf5 | 完整原题词序 | ZX-RM-AMBIGUOUS-READER-003 | 0 |
+| NEXT-RM-FLOW-P1-001 | HLE 670f87f6f1e1079f950014e4, 67d27b3cf3a8db63fff00b3a, 670d122102e9032e4a224628, 672c8e7a86c5d04249bd338e, 66f3f37374771c74247b6892 | 5 份完整原题词序 | ZX-RM-WEIGHTED-BRIDGE-004 | 15 |
+| NEXT-MX-MARKOV-ALL-START-MOMENTS-001 | HLE 670066b12b1a0263d6a3a79b, 6730ab9b1c5695f59ab6a5e8, 6723a06c2ed591ecf750d591 | 3 份完整原题词序 | ZX-RM-TRANSFER-SEQUENCE-004 | 0 |
+| NEXT-MX-MARKOV-REDIRECT-INTERVENTION-001 | HLE 677609438253c248a60436cb, 671d4bf79eff7434a89d98e0, 66e939c176b5b4f3e8a369b8 | 3 份完整原题词序 | ZX-RM-NOISY-TELEMETRY-004 | 45 |
+| NEXT-RM-ORBITAL-CHROMATIC-ROOTS-WHOLE91-001 | HLE 6700b20cfa64315ed5204e5d | 完整原题词序 | ZX-RM-PANEL-SEAMS-004 | 0 |
+| NEXT-MX-PERMUTATION-FORBIDDEN-AUDIT-001 | HLE 6a6908390a4ea60b9a4bcf47, 6a68efab6e77187149170dfc, 6a68700e776022c577b9fd56, 66eee253ae4c04f9d17d9420 | 4 份完整原题词序 | ZX-RM-FOUR-STREAM-SPLICE-004 | 0 |
+| NEXT-O803-RM-CN-018 | HLE 6ab4c4cdf34f483c68b923a4 | 完整原题词序 | ZX-RM-MODULAR-MATRIX-AUDIT-004 | 25 |
+| NEXT-RM-SAGE-MODULE-SEMANTICS-WHOLE84-001 | HLE 66eefc79e487aa1349195d5f | 部分原题重合，原题片段覆盖率 66.2% | ZX-RM-TOPOLOGICAL-MEDIAN-004 | 10 |
+| NEXT-RM-NATURAL-LOGIC-PROJECTION-WHOLE86-001 | HLE 6701c34caf50fa52ed36ff06 | 完整原题词序 | ZX-RM-CYCLE-POSTERIORS-004 | 25 |
+| NEXT-RM-SUBSTRING-QUERY-REGIMES-WHOLE89-001 | HLE 67327daab33b7d6a440fecf0 | 完整原题词序 | ZX-RM-AMBIGUOUS-GRAMMAR-004 | 0 |
+| NEXT-RM-IA-FIXPOINT-ORDER-WHOLE90-001 | HLE 6a63c8c77650d0a4befdf119 | 完整原题词序 | ZX-RM-VALVE-RETENTION-004 | 30 |
+| NEXT-MX-PERMUTATION-COST-WITNESS-001 | ARC-AGI-2 | 官方 cb2d8a2c 网格 | ZX-RM-CONDITIONAL-TREE-004 | 0 |
+| NEXT-RM-RATIONAL-LP-P2-001 | ARC-AGI-2 | 官方 142ca369 和 16de56c4 网格 | ZX-RM-TAPE-DROPOUT-004 | 15 |
+| NEXT-DE-PROMOTION-CONFLICT-001 | τ²-Bench | retail 第 54 项任务及数据库 | ZX-DE-FREIGHT-DISPUTE-004 | 35 |
+| NEXT-DE-CONTRACT-AMENDMENT-001 | MAUD | 官方测试合同 contract_0 和配套任务 | ZX-DE-ARCHIVE-ROOM-COST-004 | 0 |
+| NEXT-TR-CUAD-OPERATIVE-DOCUMENTS-WHOLE93-001 | CUAD | 四份 Cardlytics 合同附件直接作为输入 | ZX-DE-TWO-DEPOT-FILE-004 | 20 |
+| NEXT-DE-CONTRACT-NLI-BID-RECONCILIATION-WHOLE23-001 | ContractNLI | 沿用三份测试协议及原库判定命题，投标核对部分由项目编写 | ZX-DE-PARTS-ADJUSTMENT-004 | 20 |
+| NEXT-DE-ORDER-LINE-SPLIT-001 | XBRL 2.1 Conformance Suite | 将官方 392、397 测试材料改文件名后装入题目 | ZX-DE-CLAIM-RECEIPT-004 | 15 |
+| NEXT-DE-FOLLOWUP-STATE-001 | Jepsen Elle | huge-scc.edn 完整 20,602 条日志经 EDN 转 JSON 后进入一项子任务 | ZX-DE-VOUCHER-ROLL-004 | 0 |
+| NEXT-NT-DASHBOARD-LAYOUT-QUALITY-WHOLE106-001 | Hopper–Turton | 沿用条带装箱基准的全部矩形尺寸和已知高度，图表任务自编 | ZX-SO-ROLLING-SERVICE-WALL-010 | 44.37 |
+| NEXT-NT-FLOW-AWARE-NET-CHANGE-DASHBOARD-WHOLE107-001 | QAPLIB | 直接使用 Skorin-Kapov 流量矩阵及既有参考成本，图表任务自编 | ZX-SO-INTERCHANGE-LOAD-BOARD-013 | 0 |
+
+共定位 29 道。公开版已替换 29 道，其中 29 道已由 Terra 作答并在核心项目失分。文字题闭卷，图表题允许在隔离容器执行 Python。两道图表均按 40 分钟时已保存的交付评分，最后一次修改到时中止。拼板得 44.37 分。货运看板三份图用了错误的 SVG 命名空间，正式得 0 分。单独修正命名空间并移除调试属性后重算，三份图分别对上 64、66、66 项账目（每份 144 项），按原权重合计 39.11 分。
+
+## 比对范围
+
+按公开题目的题干和可见附件做连续词段、完整文件哈希和 ARC 网格比对，再核对来源记录。本次本地对照包括 CUAD（5）、Elle（2）、ContractNLI（119）、MAUD（152）、IFBench（300）、HLE（1000）、LitQA2（199）、GPQA（405）、ARC（1120）、historical-source（218）。代码另核过本地 IOI 与 Putnam 资料。缓存未覆盖的题集、彻底翻译及大幅改写不能靠此法排除。
+
+权利登记题的重合处为多份合同共用的措辞。原始索引指向发行人公告，未归入上述清单。
+
+Terra 的每次成绩只对应冻结题面的一次作答。等价的键名、列表写法及完整的可行见证按内容复核。
+
+## 独立权限审计
+
+另有一道权限审计按独立要求整题重做，单列在上述 29 道之外。新题号为 ZX-SA-ADAPTIVE-ARCHIVE-MANDATES-004，业务场景、席位记录、参考解与评分项均为本次编写。Terra 闭卷得分 28/100。它算对了有效排班总数和全部 12 笔申请的放行数，未给出八种首席选择的价值或后续抽查方案。
+
+## 火山 DeepSeek V4.1 Flash 实测
+
+货运看板三份交付得 22.06 分。有一份完整文字答卷得了满分。逐题得分和未交付原因见[本版模型实测明细](https://github.com/suncityldp/zx-bench/releases/download/v0.3.0-rc.3/zxbench-rc3-model-scores.md)。
