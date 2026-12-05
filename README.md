@@ -2,7 +2,7 @@
 
 [English](README.en.md) · 中文
 
-**新版候选 v0.3.0-rc.3** 已开放下载。公开包可运行 944 道，Program 共 150 道，围棋 60 道有独立入口；已有本机题包可运行完整 973 道。[新版功能与部署](https://github.com/suncityldp/zx-bench/blob/v0.3.0-rc.3/README.md) · [下载候选版](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.0-rc.3)
+**新版候选 v0.3.0-rc.4** 已开放下载。公开包可运行 944 道，其中 66 道可从「跨家族锚点抽检」单独运行，11 个维度各 6 道。Program 共 150 道，围棋 60 道有独立入口。已有本机题包可运行完整 973 道。[新版功能与部署](https://github.com/suncityldp/zx-bench/blob/v0.3.0-rc.4/README.md) · [下载候选版](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.0-rc.4)
 
 [![CI](https://github.com/suncityldp/zx-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/suncityldp/zx-bench/actions/workflows/ci.yml)
 
