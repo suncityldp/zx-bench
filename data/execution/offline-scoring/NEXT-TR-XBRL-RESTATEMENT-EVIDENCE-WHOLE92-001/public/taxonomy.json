@@ -1,0 +1,42 @@
+{
+  "kind": "Complete relevant semantic DTS declarations for this synthetic case, not a downloadable real issuer taxonomy",
+  "targetNamespace": "urn:zx:financial:2026",
+  "concepts": {
+    "Revenue": {
+      "type": "xbrli:monetaryItemType",
+      "periodType": "duration",
+      "meaning": "集团营业收入"
+    },
+    "OperatingProfit": {
+      "type": "xbrli:monetaryItemType",
+      "periodType": "duration",
+      "meaning": "集团营业利润"
+    },
+    "FXResult": {
+      "type": "xbrli:monetaryItemType",
+      "periodType": "duration",
+      "meaning": "集团汇兑损益，收益为正、损失为负"
+    }
+  },
+  "dimensions": {
+    "ConsolidationAxis": {
+      "kind": "explicit",
+      "defaultMember": "Consolidated",
+      "members": [
+        "Consolidated",
+        "ParentOnly"
+      ]
+    },
+    "ProductAxis": {
+      "kind": "explicit",
+      "defaultMember": "AllProducts",
+      "members": [
+        "AllProducts",
+        "ProductA"
+      ]
+    }
+  },
+  "hypercube": "All three concepts allow these two explicit axes, with the stated defaults and members; no other relevant domain/dimensional relationships.",
+  "sameLocalNameInOtherNamespace": "No equivalence relationship is declared for concepts outside urn:zx:financial:2026.",
+  "allOtherNecessarySchemaInformation": "Listed concepts are nonabstract monetary duration items; axes/members are appropriately declared dimensional items; no calculation relationship or filing rule forbids duplicates. No missing linkbase is to be guessed."
+}

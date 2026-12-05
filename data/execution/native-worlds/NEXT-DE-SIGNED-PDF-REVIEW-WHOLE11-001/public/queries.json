@@ -1,0 +1,74 @@
+{
+  "queries": [
+    {
+      "id": "early-original",
+      "validAt": "2032-03-07T12:00:00+08:00",
+      "knownAt": "2032-03-08T15:00:00+08:00",
+      "reviewIds": [
+        "RA",
+        "RB",
+        "RC"
+      ]
+    },
+    {
+      "id": "parallel-copies",
+      "validAt": "2032-03-09T12:00:00+08:00",
+      "knownAt": "2032-03-09T15:00:00+08:00",
+      "reviewIds": [
+        "RA",
+        "RB",
+        "RC"
+      ]
+    },
+    {
+      "id": "claimed-same-revision",
+      "validAt": "2032-03-10T12:00:00+08:00",
+      "knownAt": "2032-03-11T15:00:00+08:00",
+      "reviewIds": [
+        "RA",
+        "RB",
+        "RC"
+      ]
+    },
+    {
+      "id": "withdrawn-receipts",
+      "validAt": "2032-03-11T12:00:00+08:00",
+      "knownAt": "2032-03-12T15:00:00+08:00",
+      "reviewIds": [
+        "RA",
+        "RB",
+        "RC"
+      ]
+    },
+    {
+      "id": "conflicting-policy",
+      "validAt": "2032-03-11T12:00:00+08:00",
+      "knownAt": "2032-03-14T15:00:00+08:00",
+      "reviewIds": [
+        "RA",
+        "RB",
+        "RC"
+      ]
+    },
+    {
+      "id": "fallback-between-policy-terms",
+      "validAt": "2032-03-21T12:00:00+08:00",
+      "knownAt": "2032-03-17T15:00:00+08:00",
+      "reviewIds": [
+        "RA",
+        "RB",
+        "RC"
+      ]
+    },
+    {
+      "id": "high-priority-next-term",
+      "validAt": "2032-03-22T12:00:00+08:00",
+      "knownAt": "2032-03-17T15:00:00+08:00",
+      "reviewIds": [
+        "RA",
+        "RB",
+        "RC"
+      ]
+    }
+  ]
+}

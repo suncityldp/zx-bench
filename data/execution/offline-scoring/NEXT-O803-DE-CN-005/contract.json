@@ -1,0 +1,38 @@
+{
+  "sourceId": "DE-CN-005",
+  "sourceVersion": "3.0.0-checkout-delegated-close-receipts",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "direct_close": {
+      "record": {
+        "original_price": 160,
+        "coupon_amount": 35,
+        "final_price": 125,
+        "size": "M"
+      },
+      "error": null
+    },
+    "wrapped_close": {
+      "record": {
+        "original_price": 150,
+        "coupon_amount": 10,
+        "final_price": 140,
+        "size": "L"
+      },
+      "error": null
+    },
+    "amended": {
+      "record": {
+        "original_price": 180,
+        "coupon_amount": 30,
+        "final_price": 150,
+        "size": "XL"
+      },
+      "error": null
+    },
+    "missing_coupon": {
+      "record": null,
+      "error": "RuntimeError"
+    }
+  }
+}

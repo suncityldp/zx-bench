@@ -1,0 +1,70 @@
+{
+  "id": "NEXT-SO-POINTER-CSV-CROSS-CONSISTENCY-001",
+  "requirements": {
+    "format": "json",
+    "dialect": "2020-12",
+    "formatAssertions": true,
+    "family": "A",
+    "output_policy": "raw_only",
+    "schema": {
+      "type": "object",
+      "required": [
+        "records",
+        "pointers",
+        "csv"
+      ],
+      "properties": {
+        "records": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "pointers": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "csv": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertions": [
+      {
+        "pointer": "",
+        "expected": {
+          "records": [
+            {
+              "id": "A/1",
+              "a/b": "第一行\n第二行",
+              "m~n": "引号\"与逗号,"
+            },
+            {
+              "id": "B~2",
+              "a/b": "𠮷",
+              "m~n": "é"
+            }
+          ],
+          "pointers": [
+            {
+              "path": "/records/0/a~1b",
+              "value": "第一行\n第二行"
+            },
+            {
+              "path": "/records/1/m~0n",
+              "value": "é"
+            },
+            {
+              "path": "/records/0/id",
+              "value": "A/1"
+            }
+          ],
+          "csv": "\"id\",\"a/b\",\"m~n\"\n\"A/1\",\"第一行\n第二行\",\"引号\"\"与逗号,\"\n\"B~2\",\"𠮷\",\"é\"\n"
+        },
+        "description": "Full normalized logical result under the published format profile"
+      }
+    ]
+  },
+  "graderVersion": "structured_contract_v2"
+}

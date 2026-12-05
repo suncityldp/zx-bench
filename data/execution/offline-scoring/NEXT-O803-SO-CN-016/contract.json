@@ -1,0 +1,41 @@
+{
+  "sourceId": "SO-CN-016",
+  "sourceVersion": "2.0.0-rss-transform-audit",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "engineering": [
+      [
+        "B",
+        "E06",
+        "E02"
+      ],
+      [
+        "D",
+        "E09",
+        ""
+      ],
+      [
+        "G",
+        "E03",
+        ""
+      ]
+    ],
+    "operations": [
+      [
+        "H",
+        "O05",
+        "O03"
+      ],
+      [
+        "F",
+        "O04",
+        "O02"
+      ],
+      [
+        "A",
+        "O01",
+        ""
+      ]
+    ]
+  }
+}

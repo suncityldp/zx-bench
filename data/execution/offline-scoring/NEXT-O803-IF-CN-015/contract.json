@@ -1,0 +1,45 @@
+{
+  "sourceId": "IF-CN-015",
+  "sourceVersion": "3.0.0-meter-cancellation-release",
+  "declaredDifficulty": "adversarial",
+  "expected": {
+    "3.12.14": {
+      "failure": [
+        "meter_error",
+        "invoice"
+      ],
+      "operator": [
+        "meter_error",
+        "invoice"
+      ],
+      "withdraw": [
+        "cancel_at_group",
+        "invoice"
+      ],
+      "two_requests": [
+        "meter_error",
+        "invoice"
+      ]
+    },
+    "3.14.3": {
+      "failure": [
+        "meter_error",
+        "invoice"
+      ],
+      "operator": [
+        "meter_error",
+        "cancel_before_invoice"
+      ],
+      "withdraw": [
+        "invoice"
+      ],
+      "two_requests": [
+        "meter_error",
+        "cancel_before_invoice"
+      ]
+    },
+    "eligible": [
+      "3.14.3"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+这是虚构会议纪要的离线发行。1、2 是授权章节，4、5 是保留章节；0 是空槽。归档程序让同一个流分给审阅和发行。核对此程序实际交付的内容。以 Node.js v26.3.0 执行完整代码，各案独立调用 `publish(...CASES[案号])`。提交一个 JSON 对象，案号直接为顶层键，各值含 `issued`、`reviewed`（实际保留的非空章节号数组）和 `send`（布尔值）。
+
+```javascript
+async function publish(bytes, editOriginal, strategy, reviewBefore) {
+  const source = new Uint8Array([1,4,2,5]);
+  const initializer = {
+    start(controller) {
+      controller.enqueue(source);
+      controller.close();
+    }
+  };
+  if (bytes) initializer.type = "bytes";
+  const [releaseSide, reviewSide] = new ReadableStream(initializer).tee();
+  if (editOriginal) source[1] = 0;
+  const operator = reviewSide.getReader();
+  const press = releaseSide.getReader();
+  let published;
+  if (!reviewBefore) {
+    published = (await press.read()).value;
+    if (strategy==="snapshot") published = published.slice();
+  }
+  const seen = (await operator.read()).value;
+  const edit = strategy==="copy" ? seen.slice() : seen;
+  edit[1]=0;
+  edit[3]=0;
+  if (reviewBefore) published = (await press.read()).value;
+  const issued = Array.from(published).filter(Boolean);
+  const reviewed = Array.from(edit).filter(Boolean);
+  return {issued,reviewed,send:issued.length===2&&issued[0]===1&&issued[1]===2};
+}
+
+const CASES = {"S08": [false, false, "borrow", true], "S15": [true, false, "borrow", true], "S22": [false, false, "borrow", false], "S26": [false, false, "snapshot", false], "S33": [true, true, "snapshot", false], "S39": [false, true, "copy", false], "S47": [true, true, "copy", true], "S51": [false, true, "snapshot", true]};
+```

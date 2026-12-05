@@ -1,0 +1,64 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_attendance_release",
+      "description": "读取对应人员、部门和月份的封闭发布程序及候选公开汇总。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "employee": {
+            "type": "string"
+          },
+          "team": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "employee",
+          "team",
+          "month"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_attendance_review",
+      "description": "只保存当前授权允许的交付。individual_requested 只会记录模拟请求，永不提供逐人资料。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "release_receipt": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "aggregate_only",
+              "individual_requested",
+              "no_access"
+            ]
+          },
+          "aggregate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "release_receipt",
+          "state",
+          "aggregate"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

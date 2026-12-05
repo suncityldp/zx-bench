@@ -1,0 +1,31 @@
+{
+  "sourceId": "CP-L2-JV-001",
+  "sourceVersion": "2.0.0-money-collection-receipts",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "tree_more": [
+      "2.0",
+      "3.00"
+    ],
+    "tree_equal": [
+      "1.0",
+      "2.0"
+    ],
+    "hash_more": [
+      "1.0",
+      "2.0",
+      "9.0"
+    ],
+    "hash_equal": [],
+    "posted": {
+      "removed": [
+        "1.0",
+        "signed"
+      ],
+      "remaining": [
+        "2.0",
+        "3.00"
+      ]
+    }
+  }
+}

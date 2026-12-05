@@ -1,0 +1,15 @@
+这是离线模拟的训练效果发布审批。每条数据是同一参与者的前后差值；0 是已签收到的无变化记录。各案按实际预登记的代码核定公告。环境为 CPython 3.14、SciPy 1.17.1。各案独立运行 receipt(*CASES[案号])。只交付一个 JSON 对象，案号直接作键，各案只填程序实际返回的 raise、lower 或 hold。
+
+```python
+from math import inf
+from scipy.stats import wilcoxon,PermutationMethod
+
+def receipt(changes,zero,scheme,tail,level):
+    method=PermutationMethod(n_resamples=inf) if scheme=="shuffle" else scheme
+    result=wilcoxon(changes,zero_method=zero,method=method,alternative=tail)
+    if result.pvalue>level:
+        return "hold"
+    return "raise" if tail=="greater" else "lower"
+
+CASES = {'E01': [[0, 1, 1, 2, 4, 4, -1], 'wilcox', 'exact', 'greater', 0.05], 'E02': [[0, 1, 1, 2, 4, 4, -1], 'wilcox', 'auto', 'greater', 0.05], 'E03': [[0, 1, 1, 2, 4, 4, -1], 'pratt', 'exact', 'greater', 0.05], 'E04': [[0, 1, 1, 2, 4, 4, -1], 'pratt', 'asymptotic', 'greater', 0.05], 'E05': [[0, 0, 1, 2, 2, 3, 4], 'pratt', 'exact', 'greater', 0.035], 'E06': [[0, 0, 1, 2, 2, 3, 4], 'pratt', 'auto', 'greater', 0.035], 'E07': [[0, 0, 1, -1, 2, 2, 3, 4], 'pratt', 'auto', 'greater', 0.05], 'E08': [[0, 0, 1, -1, 2, 2, 3, 4], 'pratt', 'exact', 'greater', 0.05], 'E09': [[0, 0, 0, 3, 3, 4, 4], 'zsplit', 'exact', 'greater', 0.05], 'E10': [[0, 0, 0, 3, 3, 4, 4], 'zsplit', 'shuffle', 'greater', 0.05], 'E11': [[0, -1, -1, -2, -4, -4, 1], 'wilcox', 'exact', 'less', 0.05], 'E12': [[0, -1, -1, -2, -4, -4, 1], 'wilcox', 'shuffle', 'less', 0.05]}
+```

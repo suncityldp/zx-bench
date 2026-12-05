@@ -1,0 +1,54 @@
+# 受批次额度约束的签发回执
+离线签发台按实际 SQLite 3.50.4 连接活动决定能否提交本次请求。每个案号单独创建数据库。以下是完整程序与位置参数。返回每案真实保留下来的票据行、已发布通知和接受的请求。
+
+import sqlite3
+def receipt(recur, quota, requests):
+    db=sqlite3.connect(':memory:',isolation_level=None)
+    db.execute('PRAGMA recursive_triggers='+str(int(recur)))
+    db.executescript('''
+      CREATE TABLE release(id INTEGER PRIMARY KEY, slot TEXT UNIQUE, approver TEXT);
+      CREATE TABLE notices(action TEXT, id INTEGER);
+      CREATE TRIGGER new_notice AFTER INSERT ON release
+        BEGIN INSERT INTO notices VALUES('issue',new.id); END;
+      CREATE TRIGGER old_notice AFTER DELETE ON release
+        BEGIN INSERT INTO notices VALUES('cancel',old.id); END;
+      CREATE TRIGGER edit_notice AFTER UPDATE ON release
+        BEGIN INSERT INTO notices VALUES('amend',new.id); END;
+      INSERT INTO release VALUES(1,'east','L'),(2,'west','M'),(3,'south','N');
+      DELETE FROM notices;
+    ''')
+    accepted=[]
+    origin=db.total_changes
+    for req,verb,key,slot,owner in requests:
+        db.execute('SAVEPOINT attempt')
+        if verb=='swap':
+            db.execute('INSERT OR REPLACE INTO release VALUES(?,?,?)',(key,slot,owner))
+        elif verb=='edit':
+            db.execute('UPDATE OR IGNORE release SET slot=?,approver=? WHERE id=?',(slot,owner,key))
+        else:
+            db.execute('DELETE FROM release WHERE id=?',(key,))
+        effected=db.execute('SELECT changes()').fetchone()[0]
+        if db.total_changes-origin>quota or effected==0:
+            db.execute('ROLLBACK TO attempt')
+        else:
+            accepted.append(req)
+        db.execute('RELEASE attempt')
+    final=[list(row) for row in db.execute('SELECT * FROM release ORDER BY id')]
+    publish=[list(row) for row in db.execute('SELECT * FROM notices ORDER BY rowid')]
+    return {'released_tickets':final,'published_notices':publish,'accepted_requests':accepted}
+
+
+K05 [false, 2, [["r1", "swap", 1, "west", "P"]]]
+K10 [true, 2, [["r1", "swap", 1, "west", "P"]]]
+K19 [true, 4, [["r1", "swap", 1, "west", "P"], ["r3", "swap", 5, "north", "V"]]]
+K24 [false, 4, [["r1", "swap", 1, "west", "P"], ["r3", "swap", 5, "north", "V"]]]
+K31 [false, 4, [["r4", "edit", 2, "east", "R"], ["r5", "edit", 3, "south", "S"], ["r6", "remove", 1, null, null]]]
+K34 [true, 3, [["r2", "swap", 4, "south", "Q"], ["r7", "remove", 4, null, null]]]
+K42 [false, 3, [["r2", "swap", 4, "south", "Q"], ["r7", "remove", 4, null, null]]]
+K49 [true, 6, [["r1", "swap", 1, "west", "P"], ["r2", "swap", 4, "south", "Q"], ["r7", "remove", 4, null, null]]]
+K55 [true, 7, [["r1", "swap", 1, "west", "P"], ["r2", "swap", 4, "south", "Q"], ["r7", "remove", 4, null, null]]]
+K61 [false, 7, [["r3", "swap", 5, "north", "V"], ["r2", "swap", 4, "south", "Q"], ["r7", "remove", 4, null, null], ["r6", "remove", 1, null, null]]]
+K66 [true, 8, [["r5", "edit", 3, "south", "S"], ["r4", "edit", 2, "east", "R"], ["r3", "swap", 5, "north", "V"], ["r2", "swap", 4, "south", "Q"], ["r7", "remove", 4, null, null]]]
+K73 [true, 9, [["r4", "edit", 2, "east", "R"], ["r5", "edit", 3, "south", "S"], ["r6", "remove", 1, null, null], ["r2", "swap", 4, "south", "Q"], ["r7", "remove", 4, null, null]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

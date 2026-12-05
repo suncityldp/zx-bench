@@ -1,0 +1,58 @@
+{
+  "disclosure": {
+    "acceptedFactIds": [
+      "f01",
+      "f05",
+      "f07",
+      "f08",
+      "f10",
+      "f11",
+      "f12"
+    ],
+    "basis": [
+      {
+        "factId": "f01",
+        "roles": [
+          "urn:zxbench:revenue-dimensions:role:r01"
+        ]
+      },
+      {
+        "factId": "f05",
+        "roles": [
+          "urn:zxbench:revenue-dimensions:role:r02"
+        ]
+      },
+      {
+        "factId": "f07",
+        "roles": [
+          "urn:zxbench:revenue-dimensions:role:r01",
+          "urn:zxbench:revenue-dimensions:role:r02"
+        ]
+      },
+      {
+        "factId": "f08",
+        "roles": [
+          "urn:zxbench:revenue-dimensions:role:r01"
+        ]
+      },
+      {
+        "factId": "f10",
+        "roles": [
+          "urn:zxbench:revenue-dimensions:role:r01"
+        ]
+      },
+      {
+        "factId": "f11",
+        "roles": [
+          "urn:zxbench:revenue-dimensions:role:r01"
+        ]
+      },
+      {
+        "factId": "f12",
+        "roles": [
+          "urn:zxbench:revenue-dimensions:role:r01"
+        ]
+      }
+    ]
+  }
+}

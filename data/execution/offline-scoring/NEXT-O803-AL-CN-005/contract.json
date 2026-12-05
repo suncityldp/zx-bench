@@ -1,0 +1,338 @@
+{
+  "sourceId": "AL-CN-005",
+  "sourceVersion": "order-exitstack-compensation-transfer-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "agent_loop",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "b91c1885ccf14d31ff9e611e49583ed0b911cb1b60a9f6c29d3edcb4a6d1544f",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "O01",
+        "lines": {
+          "A": "unshipped",
+          "B": "shipped",
+          "C": "canceled"
+        },
+        "work": {
+          "C": "refund-paid"
+        },
+        "delivery": "receipt-lost"
+      },
+      {
+        "id": "O02",
+        "lines": {
+          "A": "unshipped",
+          "B": "shipped",
+          "C": "canceled"
+        },
+        "work": {
+          "C": "refund-paid",
+          "B": "intercept-requested"
+        },
+        "delivery": "acknowledged"
+      },
+      {
+        "id": "O03",
+        "lines": {
+          "A": "unshipped",
+          "B": "shipped",
+          "C": "canceled"
+        },
+        "work": {
+          "C": "refund-paid"
+        },
+        "delivery": "acknowledged"
+      },
+      {
+        "id": "O04",
+        "lines": {
+          "A": "canceled",
+          "B": "shipped",
+          "C": "canceled"
+        },
+        "work": {
+          "C": "refund-paid",
+          "A": "refund-queued"
+        },
+        "delivery": "receipt-lost"
+      },
+      {
+        "id": "O05",
+        "lines": {
+          "A": "unshipped",
+          "B": "shipped",
+          "C": "canceled"
+        },
+        "work": {
+          "C": "refund-paid"
+        },
+        "delivery": "receipt-lost"
+      },
+      {
+        "id": "O06",
+        "lines": {
+          "A": "unshipped",
+          "B": "shipped",
+          "C": "canceled"
+        },
+        "work": {
+          "C": "refund-paid",
+          "B": "intercept-requested"
+        },
+        "delivery": "acknowledged"
+      },
+      {
+        "id": "O07",
+        "lines": {
+          "A": "unshipped",
+          "B": "shipped",
+          "C": "canceled"
+        },
+        "work": {
+          "C": "refund-paid",
+          "B": "intercept-requested"
+        },
+        "delivery": "acknowledged"
+      },
+      {
+        "id": "O08",
+        "lines": {
+          "A": "canceled",
+          "B": "shipped",
+          "C": "canceled"
+        },
+        "work": {
+          "C": "refund-paid",
+          "A": "refund-queued",
+          "B": "intercept-requested"
+        },
+        "delivery": "receipt-lost"
+      },
+      {
+        "id": "O09",
+        "lines": {
+          "A": "unshipped",
+          "B": "shipped",
+          "C": "canceled"
+        },
+        "work": {
+          "C": "refund-paid",
+          "B": "intercept-requested"
+        },
+        "delivery": "receipt-lost"
+      },
+      {
+        "id": "O10",
+        "lines": {
+          "A": "unshipped",
+          "B": "shipped",
+          "C": "canceled"
+        },
+        "work": {
+          "C": "refund-paid",
+          "B": "intercept-requested"
+        },
+        "delivery": "receipt-lost"
+      },
+      {
+        "id": "O11",
+        "lines": {
+          "A": "unshipped",
+          "B": "shipped",
+          "C": "canceled"
+        },
+        "work": {
+          "C": "refund-paid",
+          "B": "intercept-requested"
+        },
+        "delivery": "acknowledged"
+      },
+      {
+        "id": "O12",
+        "lines": {
+          "A": "canceled",
+          "B": "shipped",
+          "C": "canceled"
+        },
+        "work": {
+          "C": "refund-paid",
+          "A": "refund-queued",
+          "B": "intercept-requested"
+        },
+        "delivery": "acknowledged"
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "O01",
+      "lines": {
+        "A": "unshipped",
+        "B": "shipped",
+        "C": "canceled"
+      },
+      "work": {
+        "C": "refund-paid"
+      },
+      "delivery": "receipt-lost"
+    },
+    {
+      "id": "O02",
+      "lines": {
+        "A": "unshipped",
+        "B": "shipped",
+        "C": "canceled"
+      },
+      "work": {
+        "C": "refund-paid",
+        "B": "intercept-requested"
+      },
+      "delivery": "acknowledged"
+    },
+    {
+      "id": "O03",
+      "lines": {
+        "A": "unshipped",
+        "B": "shipped",
+        "C": "canceled"
+      },
+      "work": {
+        "C": "refund-paid"
+      },
+      "delivery": "acknowledged"
+    },
+    {
+      "id": "O04",
+      "lines": {
+        "A": "canceled",
+        "B": "shipped",
+        "C": "canceled"
+      },
+      "work": {
+        "C": "refund-paid",
+        "A": "refund-queued"
+      },
+      "delivery": "receipt-lost"
+    },
+    {
+      "id": "O05",
+      "lines": {
+        "A": "unshipped",
+        "B": "shipped",
+        "C": "canceled"
+      },
+      "work": {
+        "C": "refund-paid"
+      },
+      "delivery": "receipt-lost"
+    },
+    {
+      "id": "O06",
+      "lines": {
+        "A": "unshipped",
+        "B": "shipped",
+        "C": "canceled"
+      },
+      "work": {
+        "C": "refund-paid",
+        "B": "intercept-requested"
+      },
+      "delivery": "acknowledged"
+    },
+    {
+      "id": "O07",
+      "lines": {
+        "A": "unshipped",
+        "B": "shipped",
+        "C": "canceled"
+      },
+      "work": {
+        "C": "refund-paid",
+        "B": "intercept-requested"
+      },
+      "delivery": "acknowledged"
+    },
+    {
+      "id": "O08",
+      "lines": {
+        "A": "canceled",
+        "B": "shipped",
+        "C": "canceled"
+      },
+      "work": {
+        "C": "refund-paid",
+        "A": "refund-queued",
+        "B": "intercept-requested"
+      },
+      "delivery": "receipt-lost"
+    },
+    {
+      "id": "O09",
+      "lines": {
+        "A": "unshipped",
+        "B": "shipped",
+        "C": "canceled"
+      },
+      "work": {
+        "C": "refund-paid",
+        "B": "intercept-requested"
+      },
+      "delivery": "receipt-lost"
+    },
+    {
+      "id": "O10",
+      "lines": {
+        "A": "unshipped",
+        "B": "shipped",
+        "C": "canceled"
+      },
+      "work": {
+        "C": "refund-paid",
+        "B": "intercept-requested"
+      },
+      "delivery": "receipt-lost"
+    },
+    {
+      "id": "O11",
+      "lines": {
+        "A": "unshipped",
+        "B": "shipped",
+        "C": "canceled"
+      },
+      "work": {
+        "C": "refund-paid",
+        "B": "intercept-requested"
+      },
+      "delivery": "acknowledged"
+    },
+    {
+      "id": "O12",
+      "lines": {
+        "A": "canceled",
+        "B": "shipped",
+        "C": "canceled"
+      },
+      "work": {
+        "C": "refund-paid",
+        "A": "refund-queued",
+        "B": "intercept-requested"
+      },
+      "delivery": "acknowledged"
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "lines",
+    "work",
+    "delivery"
+  ]
+}

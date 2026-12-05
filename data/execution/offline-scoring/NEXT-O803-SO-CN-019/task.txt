@@ -1,0 +1,57 @@
+# 订单确认邮件的送达模拟回执
+
+订单系统用 CPython 3.14 执行了下方的完整离线脚本。Capture 只保存交给底层的信封寄件人与收件人，并核对实际序列化的副本是否显示密送字段。它没有连接服务器，也不会实际发送。四次调用互相独立。
+
+交付实际 report 的 JSON 对象。某次没有生成任何出队回执则填 null。非空回执应给出实际的 from、to 和 visible_blind_copy。收件人次序不限，无需说明或改代码。允许单层 report 包装或 JSON 围栏。评分核对每种方式实际送达的对象以及可见密送字段。
+
+```python
+from email import policy
+from email.parser import Parser, BytesParser
+from smtplib import SMTP
+
+base = '''From: orders@shop.example
+To: buyer@shop.example
+Cc: helper@shop.example
+Bcc: journal@shop.example
+Subject: Order R19
+
+R19 confirmation
+'''
+resent = '''Resent-Date: Fri, 20 Nov 2026 09:00:00 +0000
+Resent-From: resend@shop.example
+Resent-To: prior@shop.example
+Resent-Bcc: journal2@shop.example
+'''
+
+class Capture(SMTP):
+    def __init__(self):
+        self.actual = None
+
+    def ehlo_or_helo_if_needed(self):
+        pass
+
+    def sendmail(self, from_addr, to_addrs, msg, mail_options=(), rcpt_options=()):
+        wire = BytesParser(policy=policy.default).parsebytes(msg)
+        self.actual = {
+            "from": from_addr,
+            "to": list(to_addrs),
+            "visible_blind_copy": "Bcc" in wire or "Resent-Bcc" in wire,
+        }
+        return {}
+
+def record(document, to_addrs=None):
+    pipe = Capture()
+    msg = Parser(policy=policy.default).parsestr(document)
+    try:
+        pipe.send_message(msg, to_addrs=to_addrs)
+    except ValueError:
+        pass
+    return pipe.actual
+
+report = {
+    "normal": record(base),
+    "reissued": record(resent + base),
+    "explicit": record(resent + base, ["buyer@shop.example"]),
+    "ambiguous": record(resent + resent + base, ["buyer@shop.example"]),
+}
+```

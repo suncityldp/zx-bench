@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-044",
+  "prompt": "恢复 CA1234 实际承运 PEK 到 SHA 的两天航班档案简报。当前实时服务在演练中不可用，请用 read_archived_flight_view 读当班生成器和所有归档记录。要复原的是当天程序实际显示的签名档案，状态和时间以该程序的 XPath 结果为准。交付时选两天各自的档案编号，系统按编号实际写入状态、时间与来源。全部为离线模拟。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

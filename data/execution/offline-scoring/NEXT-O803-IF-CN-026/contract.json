@@ -1,0 +1,47 @@
+{
+  "sourceId": "IF-CN-026",
+  "sourceVersion": "2.0.0-organization-transfer-waves",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "staging": [
+      {
+        "R2": "D",
+        "R6": "P"
+      },
+      {
+        "R5": "G",
+        "R7": "D"
+      },
+      {
+        "R3": "H",
+        "R4": "P"
+      },
+      {
+        "R3": "G",
+        "R9": "D"
+      }
+    ],
+    "unavailable": [
+      {
+        "R2": "D",
+        "R6": "P"
+      },
+      {
+        "R5": "G",
+        "R7": "D"
+      },
+      {
+        "R3": "G",
+        "R5": "P"
+      },
+      {
+        "R4": "P",
+        "R5": "D"
+      },
+      {
+        "R5": "G",
+        "R9": "D"
+      }
+    ]
+  }
+}

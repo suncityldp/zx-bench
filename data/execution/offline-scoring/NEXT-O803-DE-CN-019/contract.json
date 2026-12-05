@@ -1,0 +1,25 @@
+{
+  "sourceId": "DE-CN-019",
+  "sourceVersion": "2.0.0-refund-decimal-gates",
+  "declaredDifficulty": "adversarial",
+  "weights": {
+    "R1": 10,
+    "R2": 15,
+    "R3": 15,
+    "R4": 5,
+    "R5": 25,
+    "R6": 15,
+    "R7": 10,
+    "R8": 5
+  },
+  "reference": {
+    "R1": "held-float",
+    "R2": "variance",
+    "R3": "held-precision",
+    "R4": "cleared",
+    "R5": "manual-check",
+    "R6": "held-float",
+    "R7": "variance",
+    "R8": "cleared"
+  }
+}

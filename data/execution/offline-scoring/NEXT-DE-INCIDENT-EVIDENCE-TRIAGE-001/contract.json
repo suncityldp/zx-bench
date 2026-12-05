@@ -1,0 +1,190 @@
+{
+  "baselineGrader": [
+    "node",
+    "@baseline-entry",
+    "@baseline-task",
+    "{answer}",
+    "{output}"
+  ],
+  "operation": {
+    "format": "json",
+    "expected": {
+      "u": {
+        "unqueried": {
+          "compatible": [
+            "C",
+            "D",
+            "E",
+            "G"
+          ],
+          "classes": [
+            "P3"
+          ],
+          "issue": "P3",
+          "worstErrorCost": 0
+        },
+        "optimal": {
+          "readback": "none",
+          "cost": 0,
+          "byResult": {
+            "none": {
+              "compatible": [
+                "C",
+                "D",
+                "E",
+                "G"
+              ],
+              "classes": [
+                "P3"
+              ],
+              "issue": "P3",
+              "worstErrorCost": 0
+            }
+          }
+        }
+      },
+      "v": {
+        "unqueried": {
+          "compatible": [
+            "A",
+            "C",
+            "D",
+            "E",
+            "F",
+            "G"
+          ],
+          "classes": [
+            "P1",
+            "P3"
+          ],
+          "issue": "P2",
+          "worstErrorCost": 6
+        },
+        "optimal": {
+          "readback": "dispatch",
+          "cost": 4,
+          "byResult": {
+            "0": {
+              "compatible": [
+                "A"
+              ],
+              "classes": [
+                "P1"
+              ],
+              "issue": "P1",
+              "worstErrorCost": 0
+            },
+            "1": {
+              "compatible": [
+                "C",
+                "D",
+                "E"
+              ],
+              "classes": [
+                "P3"
+              ],
+              "issue": "P3",
+              "worstErrorCost": 0
+            },
+            "2": {
+              "compatible": [
+                "F"
+              ],
+              "classes": [
+                "P1"
+              ],
+              "issue": "P1",
+              "worstErrorCost": 0
+            },
+            "3": {
+              "compatible": [
+                "G"
+              ],
+              "classes": [
+                "P3"
+              ],
+              "issue": "P3",
+              "worstErrorCost": 0
+            }
+          }
+        }
+      },
+      "w": {
+        "unqueried": {
+          "compatible": [
+            "C",
+            "D",
+            "E",
+            "G"
+          ],
+          "classes": [
+            "P1",
+            "P3"
+          ],
+          "issue": "P2",
+          "worstErrorCost": 6
+        },
+        "optimal": {
+          "readback": "none",
+          "cost": 6,
+          "byResult": {
+            "none": {
+              "compatible": [
+                "C",
+                "D",
+                "E",
+                "G"
+              ],
+              "classes": [
+                "P1",
+                "P3"
+              ],
+              "issue": "P2",
+              "worstErrorCost": 6
+            }
+          }
+        }
+      }
+    },
+    "unordered": [
+      "/u/unqueried/compatible",
+      "/u/unqueried/classes",
+      "/u/optimal/byResult/none/compatible",
+      "/u/optimal/byResult/none/classes",
+      "/v/unqueried/compatible",
+      "/v/unqueried/classes",
+      "/v/optimal/byResult/0/compatible",
+      "/v/optimal/byResult/0/classes",
+      "/v/optimal/byResult/1/compatible",
+      "/v/optimal/byResult/1/classes",
+      "/v/optimal/byResult/2/compatible",
+      "/v/optimal/byResult/2/classes",
+      "/v/optimal/byResult/3/compatible",
+      "/v/optimal/byResult/3/classes",
+      "/w/unqueried/compatible",
+      "/w/unqueried/classes",
+      "/w/optimal/byResult/none/compatible",
+      "/w/optimal/byResult/none/classes"
+    ],
+    "groups": [
+      {
+        "id": "compatibility",
+        "weight": 45,
+        "keys": [
+          "u/unqueried",
+          "v/unqueried",
+          "w/unqueried"
+        ]
+      },
+      {
+        "id": "incident-commitment",
+        "weight": 55,
+        "keys": [
+          "u/optimal",
+          "v/optimal",
+          "w/optimal"
+        ]
+      }
+    ]
+  }
+}

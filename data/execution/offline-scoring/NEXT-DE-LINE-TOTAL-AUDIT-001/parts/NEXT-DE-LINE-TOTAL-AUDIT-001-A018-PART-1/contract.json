@@ -1,0 +1,132 @@
+{
+  "id": "NEXT-DE-LINE-TOTAL-AUDIT-001",
+  "requirements": {
+    "format": "json",
+    "dialect": "2020-12",
+    "formatAssertions": true,
+    "family": "A",
+    "output_policy": "raw_only",
+    "schema": {
+      "type": "object",
+      "required": [
+        "lines",
+        "grossTotal",
+        "discountTotal",
+        "netTotal",
+        "taxTotal",
+        "totalWithTax",
+        "converted",
+        "naiveConverted",
+        "conversionDifference",
+        "excludedSources"
+      ],
+      "properties": {
+        "lines": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5
+        },
+        "grossTotal": {
+          "type": "integer"
+        },
+        "discountTotal": {
+          "type": "integer"
+        },
+        "netTotal": {
+          "type": "integer"
+        },
+        "taxTotal": {
+          "type": "integer"
+        },
+        "totalWithTax": {
+          "type": "integer"
+        },
+        "converted": {
+          "type": "integer"
+        },
+        "naiveConverted": {
+          "type": "integer"
+        },
+        "conversionDifference": {
+          "type": "integer"
+        },
+        "excludedSources": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertions": [
+      {
+        "pointer": "",
+        "expected": {
+          "lines": [
+            {
+              "line": "A",
+              "source": "R2",
+              "gross": 3003,
+              "discount": 250,
+              "net": 2753,
+              "tax": 358,
+              "total": 3111
+            },
+            {
+              "line": "B",
+              "source": "R3",
+              "gross": 3885,
+              "discount": 324,
+              "net": 3561,
+              "tax": 320,
+              "total": 3881
+            },
+            {
+              "line": "C",
+              "source": "R4",
+              "gross": 2331,
+              "discount": 194,
+              "net": 2137,
+              "tax": 128,
+              "total": 2265
+            },
+            {
+              "line": "D",
+              "source": "R5",
+              "gross": -1010,
+              "discount": 0,
+              "net": -1010,
+              "tax": -131,
+              "total": -1141
+            },
+            {
+              "line": "E",
+              "source": "R6",
+              "gross": 2801,
+              "discount": 233,
+              "net": 2568,
+              "tax": 128,
+              "total": 2696
+            }
+          ],
+          "grossTotal": 11010,
+          "discountTotal": 1001,
+          "netTotal": 10009,
+          "taxTotal": 803,
+          "totalWithTax": 10812,
+          "converted": 12614,
+          "naiveConverted": 12615,
+          "conversionDifference": -1,
+          "excludedSources": [
+            "R1",
+            "R7",
+            "R8",
+            "R9"
+          ]
+        },
+        "description": "Complete explicit business obligations, canonical public ordering, legal object key orders equivalent."
+      }
+    ]
+  },
+  "graderVersion": "structured_contract_v2"
+}

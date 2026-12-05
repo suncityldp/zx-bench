@@ -1,0 +1,22 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "submit_sparse_packing_program",
+      "description": "提交完整 Python 源码作为唯一交付。工具保存本次原生输入，随后由离线运行器执行稀疏介质打包场景。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "完整原始 Python 源码，不含 Markdown 围栏或文字说明。"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

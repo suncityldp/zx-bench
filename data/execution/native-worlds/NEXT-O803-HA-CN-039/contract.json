@@ -1,0 +1,9 @@
+{
+  "sourceId": "HA-CN-039",
+  "sourceVersion": "3.0.0-conflict-receipt-snapshot",
+  "expected": {
+    "delivery": "C-33",
+    "billing": "C-59"
+  },
+  "originalReceipt": "R-L27"
+}

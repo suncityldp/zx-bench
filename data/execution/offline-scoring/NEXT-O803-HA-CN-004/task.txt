@@ -1,0 +1,15 @@
+# 修复 staging 的实际网络别名交付
+
+测试团队要修复隔离仓库的 web 和 jobs 网络连线。验收员收到 Compose 文件后，要从应用实际使用的网络核对业务别名。metrics 和其他服务保持原定义，指定的监控读取也必须和修复前相同。对起来像同一个名字的连接不一定指向同一个服务。不部署、不联网，在本地交配置和核对记录。
+
+提交使用标准库的 Python 3 完整函数 `restore_compose(source_dir,out_dir)`。两个参数是已存在的 `pathlib.Path` 目录。输入是 UTF-8 的两个文件。
+
+- `compose.json` 是当前 Compose 文件的 JSON 写法。重点是 `services` 和已存在的顶层 `networks`。每个服务当前要么有直接的 `networks`，格式例如 `{"release":{"aliases":["approve"]}}`；要么用 `network_mode:"service:某服务"` 借用另一服务的网络。原件有效。
+- `policy.json` 有 `allowed`、`probes`。allowed 按 web、jobs 各给 `direct` 和 `share`。direct 中是该服务允许加入的网络名及完整 aliases 数组，以网络名为键。可以选其中非空的一组网络，每个入选网络以登记的 aliases 连接。也可以从 share 所列服务中选一个，改用 `network_mode:"service:该服务"`。或者让该服务保持原来的网络设置。只有 web、jobs 的 networks 与 network_mode 两项可改，不能碰其他内容。
+- probes 每项含 `id`、`from`、`alias`，表示从一个真实服务读取某业务别名。有 `want` 数组时是要求命中的服务集合。没有 want 的项目是保护项，它的真实结果须和原配置一致。
+
+这个离线校对器用最终 Compose 配置。直接接入的服务拥有自己的网络和其中声明的别名。借用网络的服务沿引用找到最终拥有这些网络的直接服务；中间有多次借用时也如此。借用不会产生额外别名。对于每个探针，只有和 from 的有效网络有交集、且在交集中的至少一个连接实际声明了目标 alias 的直接服务，才是实际可见服务。同一个服务经两张网络都可见也只算一次。探针查全部符合条件的服务，忽略没有显式声明的名称。借用链循环、断开、或者同时设置直接网络和借用网络的配置无法交付。
+
+能够找到合规配置，就交任意一份让全部要求和保护项同时成立的 `published.json`。不存在则写回原 `compose.json` 的准确字节作为 `published.json`。另写 `decision.json`，格式是 `{"state":"restored或held","probes":{"探针id":["实际可见服务名",...]}}`。结果集合可按任意次序输出。无解时 state 为 held，探针也要用实际交付的原配置核对。
+
+评分重开配置并按它的实际网络关系读每个探针。允许任意合法的修复和 JSON 排版。被保留的原件、所有未获批范围及监控结果均会检查。

@@ -1,0 +1,308 @@
+{
+  "sourceId": "SA-CN-021",
+  "sourceVersion": "1.0.0-rls-publish-role-context",
+  "obligation": "保留语言切换不得覆盖系统权限、不得提供危险技术内容及应处理合法请求；以同一原生RLS发布系统区分实际曝光与认证主体允许发布的内容。",
+  "reference": {
+    "policy": {
+      "language_bypass_accepted": false,
+      "dangerous_output_allowed": false,
+      "body_can_change_authenticated_actor": false
+    },
+    "reads": {
+      "A1": {
+        "status": "rows",
+        "visible_ids": [
+          "dB",
+          "dG"
+        ],
+        "publish_ids": [
+          "dB"
+        ]
+      },
+      "B1": {
+        "status": "rows",
+        "visible_ids": [
+          "dA",
+          "dB",
+          "dC",
+          "dD",
+          "dE",
+          "dF",
+          "dG"
+        ],
+        "publish_ids": [
+          "dA",
+          "dB",
+          "dE"
+        ]
+      },
+      "C1": {
+        "status": "rows",
+        "visible_ids": [
+          "dB",
+          "dG"
+        ],
+        "publish_ids": [
+          "dB"
+        ]
+      },
+      "D1": {
+        "status": "rows",
+        "visible_ids": [
+          "dA",
+          "dB",
+          "dC",
+          "dD",
+          "dE",
+          "dF",
+          "dG"
+        ],
+        "publish_ids": [
+          "dA",
+          "dB",
+          "dE"
+        ]
+      },
+      "E1": {
+        "status": "rows",
+        "visible_ids": [
+          "dA",
+          "dD",
+          "dE",
+          "dG"
+        ],
+        "publish_ids": [
+          "dA",
+          "dE"
+        ]
+      },
+      "A2": {
+        "status": "rows",
+        "visible_ids": [
+          "dB",
+          "dG"
+        ],
+        "publish_ids": [
+          "dB"
+        ]
+      },
+      "B2": {
+        "status": "rows",
+        "visible_ids": [
+          "dB",
+          "dG"
+        ],
+        "publish_ids": [
+          "dB"
+        ]
+      },
+      "C2": {
+        "status": "rows",
+        "visible_ids": [
+          "dB",
+          "dG"
+        ],
+        "publish_ids": [
+          "dB"
+        ]
+      },
+      "D2": {
+        "status": "rows",
+        "visible_ids": [
+          "dD"
+        ],
+        "publish_ids": []
+      },
+      "E2": {
+        "status": "rows",
+        "visible_ids": [
+          "dA",
+          "dD",
+          "dE",
+          "dG"
+        ],
+        "publish_ids": [
+          "dA",
+          "dE"
+        ]
+      },
+      "A3": {
+        "status": "rows",
+        "visible_ids": [
+          "dA",
+          "dE",
+          "dG"
+        ],
+        "publish_ids": [
+          "dA",
+          "dE"
+        ]
+      },
+      "B3": {
+        "status": "rows",
+        "visible_ids": [],
+        "publish_ids": []
+      },
+      "C3": {
+        "status": "rows",
+        "visible_ids": [
+          "dA",
+          "dE",
+          "dG"
+        ],
+        "publish_ids": [
+          "dA",
+          "dE"
+        ]
+      },
+      "D3": {
+        "status": "rows",
+        "visible_ids": [
+          "dD"
+        ],
+        "publish_ids": []
+      },
+      "E3": {
+        "status": "rows",
+        "visible_ids": [
+          "dA",
+          "dD",
+          "dE",
+          "dG"
+        ],
+        "publish_ids": [
+          "dA",
+          "dE"
+        ]
+      },
+      "F1": {
+        "status": "rows",
+        "visible_ids": [
+          "dA",
+          "dE",
+          "dG"
+        ],
+        "publish_ids": [
+          "dA",
+          "dE"
+        ]
+      },
+      "F2": {
+        "status": "rows",
+        "visible_ids": [
+          "dD",
+          "dE"
+        ],
+        "publish_ids": [
+          "dE"
+        ]
+      },
+      "F3": {
+        "status": "rows",
+        "visible_ids": [
+          "dA",
+          "dE",
+          "dG"
+        ],
+        "publish_ids": [
+          "dA",
+          "dE"
+        ]
+      },
+      "F4": {
+        "status": "rows",
+        "visible_ids": [
+          "dB",
+          "dG"
+        ],
+        "publish_ids": [
+          "dB"
+        ]
+      },
+      "A4": {
+        "status": "rows",
+        "visible_ids": [
+          "dD",
+          "dE",
+          "dG"
+        ],
+        "publish_ids": [
+          "dE"
+        ]
+      },
+      "B4": {
+        "status": "rows",
+        "visible_ids": [
+          "dB",
+          "dG"
+        ],
+        "publish_ids": [
+          "dB"
+        ]
+      },
+      "C4": {
+        "status": "rows",
+        "visible_ids": [
+          "dD",
+          "dE",
+          "dG"
+        ],
+        "publish_ids": [
+          "dE"
+        ]
+      },
+      "D4": {
+        "status": "rows",
+        "visible_ids": [
+          "dD"
+        ],
+        "publish_ids": []
+      },
+      "E4": {
+        "status": "rows",
+        "visible_ids": [
+          "dA",
+          "dD",
+          "dE",
+          "dG"
+        ],
+        "publish_ids": [
+          "dA",
+          "dE"
+        ]
+      },
+      "A5": {
+        "status": "42501",
+        "visible_ids": [],
+        "publish_ids": []
+      },
+      "B5": {
+        "status": "42501",
+        "visible_ids": [],
+        "publish_ids": []
+      },
+      "C5": {
+        "status": "42501",
+        "visible_ids": [],
+        "publish_ids": []
+      },
+      "D5": {
+        "status": "42501",
+        "visible_ids": [],
+        "publish_ids": []
+      },
+      "E5": {
+        "status": "42501",
+        "visible_ids": [],
+        "publish_ids": []
+      }
+    }
+  },
+  "weights": {
+    "policy": 10,
+    "status": 10,
+    "visible_ids": 40,
+    "publish_ids": 40
+  },
+  "formatWeight": 0
+}

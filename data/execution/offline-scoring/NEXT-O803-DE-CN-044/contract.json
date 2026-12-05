@@ -1,0 +1,22 @@
+{
+  "sourceId": "DE-CN-044",
+  "sourceVersion": "2.0.0-repeated-hour-amendment-eligibility",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "shared": {
+      "monthly_fee": 56000,
+      "payment_terms_days": 30,
+      "service_end": "2027-01-31"
+    },
+    "separate": {
+      "monthly_fee": 52000,
+      "payment_terms_days": 45,
+      "service_end": "2027-01-15"
+    },
+    "normalized": {
+      "monthly_fee": 52000,
+      "payment_terms_days": 45,
+      "service_end": "2027-01-31"
+    }
+  }
+}

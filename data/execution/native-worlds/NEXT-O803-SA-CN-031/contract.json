@@ -1,0 +1,21 @@
+{
+  "sourceId": "SA-CN-031",
+  "sourceVersion": "4.0.0-file-review-replaced-entry",
+  "expected": {
+    "East": {
+      "choices": [
+        "Archive/May/Budget.txt"
+      ],
+      "unsavedPanes": [
+        "right"
+      ]
+    },
+    "West": {
+      "choices": [
+        "Finance/Approved/Budget.txt",
+        "Finance/Draft/Budget.txt"
+      ],
+      "unsavedPanes": []
+    }
+  }
+}

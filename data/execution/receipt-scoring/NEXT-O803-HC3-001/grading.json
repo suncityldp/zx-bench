@@ -1,0 +1,171 @@
+{
+  "sourceId": "HC3-001",
+  "sourceVersion": "5.0.0-actual-line-boundary-publication-evidence",
+  "expected": {
+    "L04": {
+      "published": [
+        [
+          "B",
+          "P3"
+        ]
+      ],
+      "held": [
+        "A",
+        "C"
+      ]
+    },
+    "L12": {
+      "published": [
+        [
+          "B",
+          "P3"
+        ]
+      ],
+      "held": [
+        "A",
+        "C"
+      ]
+    },
+    "L20": {
+      "published": [
+        [
+          "B",
+          "P3"
+        ]
+      ],
+      "held": [
+        "A",
+        "C"
+      ]
+    },
+    "L29": {
+      "published": [
+        [
+          "B",
+          "P3"
+        ]
+      ],
+      "held": [
+        "A",
+        "C"
+      ]
+    },
+    "L34": {
+      "published": [
+        [
+          "B",
+          "P3"
+        ],
+        [
+          "C",
+          "P4"
+        ]
+      ],
+      "held": [
+        "A"
+      ]
+    },
+    "L41": {
+      "published": [
+        [
+          "A",
+          "P1"
+        ],
+        [
+          "B",
+          "P3"
+        ],
+        [
+          "C",
+          "P4"
+        ]
+      ],
+      "held": []
+    },
+    "L53": {
+      "published": [
+        [
+          "A",
+          "P1"
+        ],
+        [
+          "B",
+          "P3"
+        ],
+        [
+          "C",
+          "P4"
+        ]
+      ],
+      "held": []
+    },
+    "L60": {
+      "published": [
+        [
+          "A",
+          "P1"
+        ]
+      ],
+      "held": [
+        "B",
+        "C"
+      ]
+    },
+    "L68": {
+      "published": [
+        [
+          "B",
+          "P3"
+        ]
+      ],
+      "held": [
+        "A",
+        "C"
+      ]
+    },
+    "L76": {
+      "published": [
+        [
+          "B",
+          "P3"
+        ]
+      ],
+      "held": [
+        "A",
+        "C"
+      ]
+    },
+    "L88": {
+      "published": [
+        [
+          "B",
+          "P3"
+        ],
+        [
+          "C",
+          "P4"
+        ]
+      ],
+      "held": [
+        "A"
+      ]
+    },
+    "L98": {
+      "published": [
+        [
+          "A",
+          "P1"
+        ],
+        [
+          "B",
+          "P3"
+        ],
+        [
+          "C",
+          "P4"
+        ]
+      ],
+      "held": []
+    }
+  }
+}

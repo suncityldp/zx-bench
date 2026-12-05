@@ -1,0 +1,17 @@
+{
+  "duplicate-calendar-recurrence": {
+    "program": "from datetime import datetime, timezone\nfrom zoneinfo import ZoneInfo\n\nlocal = ZoneInfo('America/New_York')\nfirst = datetime(2026,10,25,1,30,tzinfo=local)\nregular = datetime(2026,11,1,1,30,tzinfo=local,fold=0)\ncorrected = datetime(2026,11,1,1,30,tzinfo=local,fold=1)\nlast = datetime(2026,11,8,1,30,tzinfo=local)\nseries = {}\nfor key in ('CAL-77','CAL-83'):\n    instances = {first:'opening',regular:'original',last:'closing'}\n    if key == 'CAL-83':\n        del instances[corrected]\n    instances[corrected] = 'corrected'\n    series[key] = instances\n\nresult = {\n    key:sorted(moment.astimezone(timezone.utc).isoformat() for moment in slots)\n    for key,slots in series.items()\n}\n",
+    "expanded": {
+      "CAL-77": [
+        "2026-10-25T05:30:00+00:00",
+        "2026-11-01T05:30:00+00:00",
+        "2026-11-08T06:30:00+00:00"
+      ],
+      "CAL-83": [
+        "2026-10-25T05:30:00+00:00",
+        "2026-11-01T06:30:00+00:00",
+        "2026-11-08T06:30:00+00:00"
+      ]
+    }
+  }
+}

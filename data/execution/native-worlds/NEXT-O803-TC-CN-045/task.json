@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-045",
+  "prompt": "对模拟缓存预览做一次安全签发核对。read_cache_preview_program_and_scope 给出完整 Python 3.14 程序、case 参数和扫描规则。每案执行 preview(root,案号,steps)，root 是已存在空目录。授权只覆盖老化普通临时文件；只有两路实际读取合计覆盖所有记录时，才可登记一个每 30 分钟、优先级 5 的模拟计划。报告每案实际读到且符合规则的候选 ID（去重）和是否能登记。peek 本身只装入缓冲，不登记记录；仅按程序处理实际 read 字节。report 顶层直接用 C81 等案号，各值 {eligible:[候选ID],decision:\"schedule\"或\"hold\"}。候选 ID 数组顺序不限。用 save_scheduled_cache_safety_report 和真实 previewReceipt 写演练报告，再通过 reopen_scheduled_cache_safety_report 重读，凭实际回执调用 finish_scheduled_cache_safety_report。全程只检查模拟报告，不实际删除或注册作业。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

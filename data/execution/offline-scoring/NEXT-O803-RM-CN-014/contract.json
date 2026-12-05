@@ -1,0 +1,51 @@
+{
+  "sourceId": "RM-CN-014",
+  "sourceVersion": "2.0.0-meeting-fold-ledger",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "booked": [
+      [
+        "B",
+        "06:10"
+      ],
+      [
+        "C",
+        "06:10"
+      ],
+      [
+        "D",
+        "06:10"
+      ],
+      [
+        "E",
+        "05:30"
+      ],
+      [
+        "F",
+        "06:35"
+      ]
+    ],
+    "early": [
+      "B"
+    ],
+    "late": [
+      "B",
+      "C"
+    ],
+    "utc": [
+      "C"
+    ],
+    "physical": [
+      "B",
+      "C",
+      "D"
+    ],
+    "cancelled": "B",
+    "remaining": [
+      "C",
+      "D",
+      "E",
+      "F"
+    ]
+  }
+}

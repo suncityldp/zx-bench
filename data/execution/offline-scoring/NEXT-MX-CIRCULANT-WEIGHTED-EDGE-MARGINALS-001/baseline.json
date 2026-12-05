@@ -1,0 +1,55 @@
+{
+  "id": "NEXT-MX-CIRCULANT-WEIGHTED-EDGE-MARGINALS-001",
+  "requirements": {
+    "format": "json",
+    "dialect": "2020-12",
+    "formatAssertions": true,
+    "family": "A",
+    "output_policy": "raw_only",
+    "schema": {
+      "type": "object",
+      "required": [
+        "partitionWeight",
+        "edgeInclusion"
+      ],
+      "properties": {
+        "partitionWeight": {
+          "type": "integer"
+        },
+        "edgeInclusion": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertions": [
+      {
+        "pointer": "",
+        "expected": {
+          "partitionWeight": 2166784,
+          "edgeInclusion": [
+            {
+              "edgeId": 0,
+              "weightSum": 783104,
+              "probability": "133/368"
+            },
+            {
+              "edgeId": 1,
+              "weightSum": 1112832,
+              "probability": "189/368"
+            },
+            {
+              "edgeId": 7,
+              "weightSum": 783104,
+              "probability": "133/368"
+            }
+          ]
+        },
+        "description": "Complete exact finite graph/tableau result under public contract"
+      }
+    ]
+  },
+  "graderVersion": "structured_contract_v2"
+}

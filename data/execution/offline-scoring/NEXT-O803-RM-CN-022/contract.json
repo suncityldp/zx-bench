@@ -1,0 +1,120 @@
+{
+  "sourceId": "RM-CN-022",
+  "sourceVersion": "4.0.0-project-clearing-actual-window-balance",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "C07": {
+      "inflow": [
+        6,
+        4,
+        10
+      ],
+      "balance": [
+        2,
+        3,
+        2
+      ],
+      "authorize": true
+    },
+    "C12": {
+      "inflow": [
+        2,
+        0,
+        10
+      ],
+      "balance": [
+        -2,
+        -5,
+        -6
+      ],
+      "authorize": false
+    },
+    "C18": {
+      "inflow": [
+        0,
+        0,
+        10
+      ],
+      "balance": [
+        -4,
+        -7,
+        -8
+      ],
+      "authorize": false
+    },
+    "C22": {
+      "inflow": [
+        2,
+        -1,
+        9,
+        3
+      ],
+      "balance": [
+        2,
+        -2,
+        5,
+        4
+      ],
+      "authorize": false
+    },
+    "C29": {
+      "inflow": [
+        2,
+        -4,
+        6,
+        3
+      ],
+      "balance": [
+        2,
+        -5,
+        -1,
+        -2
+      ],
+      "authorize": false
+    },
+    "C34": {
+      "inflow": [
+        9,
+        -1,
+        -3
+      ],
+      "balance": [
+        15,
+        13,
+        7
+      ],
+      "authorize": true
+    },
+    "C39": {
+      "inflow": [
+        5,
+        4,
+        3,
+        3
+      ],
+      "balance": [
+        4,
+        7,
+        8,
+        5
+      ],
+      "authorize": true
+    },
+    "C42": {
+      "inflow": [
+        5,
+        4,
+        -5,
+        -5
+      ],
+      "balance": [
+        4,
+        7,
+        0,
+        -11
+      ],
+      "authorize": false
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

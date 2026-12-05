@@ -1,0 +1,62 @@
+# 跨连接收款账本对账
+
+为财务审计员恢复一组读数和最终收款对账单。使用空数据库、SQLite 3.53.1 和 WAL 模式。W、R、O 是三个独立连接，依次执行下列时间表中的完整操作。各连接都启用 foreign_keys=ON，启用 busy_timeout=0，使用 recursive_triggers=OFF。按表逐项执行，无其他连接、未列事务或自动重试。
+
+标记为“观测”的一项只查询数据，无写操作或显式提交。观测内先读 book，再读 payment 和 hold，每条查询完全结束后才开始下一条。表中两项“记结果”只捕获该 SQL 的返回，并记录该连接执行完后事务是否仍开启。即使出错也继续按表执行，不会自动回滚或重做。其它明确写出的 SQL 都成功。
+
+先由 W 安装并提交以下数据与触发器，然后打开 R、O。
+
+```sql
+CREATE TABLE book(sku TEXT PRIMARY KEY, cents INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE payment(
+ id TEXT PRIMARY KEY, bank_ref TEXT NOT NULL UNIQUE,
+ sku TEXT NOT NULL REFERENCES book(sku) DEFERRABLE INITIALLY DEFERRED,
+ cents INTEGER NOT NULL CHECK(cents>=0), state TEXT NOT NULL CHECK(state IN ('pending','settled'))
+);
+CREATE TABLE hold(sku TEXT PRIMARY KEY REFERENCES book(sku));
+CREATE TRIGGER payment_insert AFTER INSERT ON payment WHEN NEW.state='settled'
+BEGIN UPDATE book SET cents=cents+NEW.cents WHERE sku=NEW.sku; END;
+CREATE TRIGGER payment_delete AFTER DELETE ON payment WHEN OLD.state='settled'
+BEGIN UPDATE book SET cents=cents-OLD.cents WHERE sku=OLD.sku; END;
+CREATE TRIGGER payment_update AFTER UPDATE OF sku,cents,state ON payment
+BEGIN
+ UPDATE book SET cents=cents-OLD.cents WHERE sku=OLD.sku AND OLD.state='settled';
+ UPDATE book SET cents=cents+NEW.cents WHERE sku=NEW.sku AND NEW.state='settled';
+END;
+INSERT INTO book(sku) VALUES ('A'),('B'),('C'),('D');
+INSERT INTO payment VALUES
+ ('pA','wire-A','A',100,'settled'),('pB','wire-B','B',200,'settled'),
+ ('pC','wire-C','C',300,'settled'),('pD','wire-D','D',400,'settled');
+INSERT INTO hold VALUES ('D');
+```
+
+|顺序|连接|操作|
+|---|---|---|
+|1|R|`BEGIN DEFERRED`|
+|2|W|`BEGIN; INSERT OR REPLACE INTO payment VALUES ('pA2','wire-A','A',160,'settled'); COMMIT`|
+|3|R|观测 R1|
+|4|W|`BEGIN; UPDATE payment SET sku='C',cents=180 WHERE id='pB'; UPDATE payment SET state='pending' WHERE id='pD'; INSERT INTO hold VALUES ('C'); COMMIT`|
+|5|R|观测 R2|
+|6|O|观测 O2|
+|7|R|`SAVEPOINT promotion`|
+|8|R|`DELETE FROM payment WHERE id='pB'`（记结果 READER_DELETE）|
+|9|R|`ROLLBACK TO promotion; RELEASE promotion`|
+|10|R|观测 R3|
+|11|R|`ROLLBACK`|
+|12|W|`BEGIN; INSERT INTO payment VALUES ('pE','wire-E','E',70,'settled')`|
+|13|W|`COMMIT`（记结果 WRITER_COMMIT）|
+|14|W|观测 W3|
+|15|O|观测 O3|
+|16|W|`INSERT INTO book(sku) VALUES ('E'); DELETE FROM hold WHERE sku='C'; COMMIT`|
+|17|O|观测 FINAL|
+
+### 交付约定
+
+输出一个 JSON 对象，键为 snapshots 和 events。snapshots 以 R1、R2、O2、R3、W3、O3、FINAL 为键汇报该时点指定连接的实际可见内容。每个时点输出四项。
+
+- book 是当时可见的 book 中全部 sku 到 cents 的映射。
+- settled 是当时可见、state 为 settled 的 payment，以 id 作键，值为 [sku,cents]。
+- held 是当时可见的 hold 表中全部 sku，顺序不限。
+- usableTotal 为可用整数分。对当时可见的每个 book SKU，若 book.cents 等于该 SKU 的 settled 收款总额且没有有效 hold，则计入这笔 settled 总额。有账目不一致或存在 hold 的 SKU 不计入。
+
+events 用 READER_DELETE、WRITER_COMMIT 作键。每项含 code、inTransaction。code 选 ok、busy_snapshot、foreign_key 之一，inTransaction 是执行后是否还在事务中的布尔值。忽略诊断文字，只交语义结果。各项独立给分，无需提交修改、证明或代码。

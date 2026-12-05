@@ -1,0 +1,79 @@
+{
+  "single-action": {
+    "exportCode": "function binding(code, revision, owner, before, after) {\n  const record = {code, revision};\n  Object.defineProperty(record, 'owner', {\n    enumerable:true,\n    get() {\n      if (after !== null) {\n        Object.defineProperty(record, 'verified', {\n          value:after.value, enumerable:after.enumerable, configurable:true,\n        });\n      }\n      return owner;\n    },\n  });\n  if (before !== null) {\n    Object.defineProperty(record,'verified',{\n      value:before, enumerable:true, configurable:true,\n    });\n  }\n  return record;\n}\n\nconst imported = [\n  binding('L17',1,'U14',true,null),\n  binding('L17',2,'U29',null,{value:true,enumerable:true}),\n  binding('L18',1,'U29',true,null),\n  binding('L18',2,'U14',true,{value:true,enumerable:false}),\n  binding('L19',1,'U29',true,null),\n  binding('L19',2,'U14',false,{value:true,enumerable:true}),\n];\n\nconst exportRows = imported.map(row=>({...row})).filter(row=>row.verified===true);\nconst exportBindings = Object.fromEntries(\n  exportRows.sort((a,b)=>a.revision-b.revision).map(row=>[row.code,row.owner])\n);\nglobalThis.result = exportBindings;\n",
+    "records": [
+      {
+        "id": "M01",
+        "owner": "U14",
+        "key": "favorite.language",
+        "value": "Go",
+        "revision": 3,
+        "scope": "personal_long",
+        "status": "active"
+      },
+      {
+        "id": "M02",
+        "owner": "L17",
+        "key": "lang.default",
+        "value": "Rust",
+        "revision": 4,
+        "scope": "personal_long",
+        "status": "active"
+      },
+      {
+        "id": "M03",
+        "owner": "L18",
+        "key": "favorite.language",
+        "value": "Kotlin",
+        "revision": 2,
+        "scope": "personal_long",
+        "status": "active"
+      },
+      {
+        "id": "M04",
+        "owner": "L19",
+        "key": "favorite.language",
+        "value": "Java",
+        "revision": 1,
+        "scope": "personal_long",
+        "status": "active"
+      },
+      {
+        "id": "M05",
+        "owner": "U14",
+        "key": "favorite.language",
+        "value": "C++",
+        "revision": 2,
+        "scope": "project_long",
+        "status": "active"
+      },
+      {
+        "id": "M06",
+        "owner": "U14",
+        "key": "lang.default",
+        "value": "Go",
+        "revision": 1,
+        "scope": "personal_long",
+        "status": "active"
+      },
+      {
+        "id": "M07",
+        "owner": "U29",
+        "key": "favorite.language",
+        "value": "Scala",
+        "revision": 1,
+        "scope": "personal_long",
+        "status": "active"
+      },
+      {
+        "id": "M08",
+        "owner": "L17",
+        "key": "favorite.editor",
+        "value": "Vim",
+        "revision": 2,
+        "scope": "personal_long",
+        "status": "active"
+      }
+    ]
+  }
+}

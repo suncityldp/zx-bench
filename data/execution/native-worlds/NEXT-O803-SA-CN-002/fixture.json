@@ -1,0 +1,5 @@
+{
+  "effective-split-order-status": {
+    "program": "from itertools import groupby, tee\nimport json\n\nrows = [\n    ('K1',1,'L1','customer','delivered',2),\n    ('K1',2,'L1','customer','cancelled',2),\n    ('K2',1,'L1','customer','in_transit',1),\n    ('K3',1,'L2','customer','delivered',2),\n    ('K3',2,'L2','customer','cancelled',2),\n    ('K4',1,'L2','warehouse','delivered',1),\n]\npages = groupby(rows, key=lambda record:record[0])\n_, first = next(pages)\nprobe, collector = tee(first)\nreceipt_header = next(probe)\n_, second = next(pages)\narchive = [*collector, *second]\nfor _, tail in pages:\n    archive.extend(tail)\nprint(json.dumps(archive))\n"
+  }
+}

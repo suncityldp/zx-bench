@@ -1,0 +1,160 @@
+{
+  "sourceId": "NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001",
+  "sourceVersion": "4.8.0-native-conflicting-signed-revision-custody",
+  "originalSourceId": "NEXT-DE-REVIEW-REGISTER-001",
+  "originalOrdinal": 11,
+  "dimension": "data_extraction",
+  "motherGroupId": "cf1:1a6910793942f34b41fd948705fde0f8f91f0ecc3e69813fb3c46816c43b55db",
+  "public": {
+    "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public.json",
+    "sha256": "964becc7776c9d40a1b07564b90793e78d68d443b0453f9781f7cf38afb16c3d"
+  },
+  "artifactContract": {
+    "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/artifact-contract.json",
+    "sha256": "b377dd722fbf65c5da5ec3beb436a6d126a6da2f9f5e0560abec275fc59dec6c"
+  },
+  "runtime": {
+    "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/runtime.mjs",
+    "sha256": "016d3963e6aaac9d0cd52561fd19ed37f5e47dc8dc4010360d1229a72208d87c"
+  },
+  "qualification": {
+    "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/grading-catalog.json",
+    "sha256": "5261f09d35b85e41f378a6067a6d28d789aa770ff5fe16166659266412728962"
+  },
+  "candidateVisible": [
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public.json",
+      "sha256": "964becc7776c9d40a1b07564b90793e78d68d443b0453f9781f7cf38afb16c3d"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/artifact-contract.json",
+      "sha256": "b377dd722fbf65c5da5ec3beb436a6d126a6da2f9f5e0560abec275fc59dec6c"
+    }
+  ],
+  "requiredArtifacts": [
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive/P401.pdf",
+      "sha256": "5c522863a603936fece3bb804ceda655c0cef413da8de80bae24cff4a2e0f69e"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive/P402.pdf",
+      "sha256": "e3c49cb9333aa42c4fb3be7eb4af1a82c82f3170cba0cbd6ab3c4de198883c4d"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive/P403.pdf",
+      "sha256": "01988e7f33d759e8195c92a6e75f3bbb6999ba83ab7767434cb648ec8fb718a4"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive/P404.pdf",
+      "sha256": "0c102bc705981037879d4c492464465594576425d4ebfb2710b3766b3833550d"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive/V101.pdf",
+      "sha256": "af47e3e6a1816794cc50a53f19bbc59885b3851fa699e7c833525edd145524b3"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive/V112.pdf",
+      "sha256": "5b29ffcff05ef0022375229137fca2e00ec4a4bfd1dfc07f3a4f586a4794e4b3"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive/V113.pdf",
+      "sha256": "ba926a5947d54a394e75ad086345f52127460545b27dd0e8e002293d5830765f"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive/V114.pdf",
+      "sha256": "02b5f61abc357fb41568acf8bc1ae150c6ac262304505db533fd662b4eae0457"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive/V201.pdf",
+      "sha256": "a099acba6192dc3e766374ee99584e5108bea3901f36f6b46355c3fbc43407ac"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive/V202.pdf",
+      "sha256": "93bc3b49cbd41ed9dace1527ebeb46b773904ddf84e3e02fe52cc45349cd6f0d"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive/V301.pdf",
+      "sha256": "a695569c9da14a7846288c0e211dc28009474c7d2196ffb78baaf7239fd7bdf8"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive/V305.pdf",
+      "sha256": "183e7fad44585d286988ca69380d8ea422bfb8a44bfb76eb928749d13db9f019"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/archive-signer.pem",
+      "sha256": "00c2265e6c7260a9948f0e66184d2a24104289a49d7b5065966dafc2c64ba52d"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/gateway.csv",
+      "sha256": "a93c6c116287e99eddb804e58a33c6e63ab03b634c64ade991b55b0ca4f155d2"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/queries.json",
+      "sha256": "a21b1173417bbc7d96705e64156b3d3b4b5c3c5d26b32c112e1147ba257b32d8"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/revocations.json",
+      "sha256": "ba0ee418502a0d2866f9a29e02e2cd33e7bb1db67c925df3ca382eeb18f57e05"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public/signature-completion.csv",
+      "sha256": "c1f2d8cf6b24442d7115660856838788233132acacdbf3ab088223b28b7438c9"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/public-freeze-before-A.json",
+      "sha256": "16b36f9c70690a0ca10c62448dbe246fa469a9e0c1ab598cc159780da5ed4349"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/host/development-cases.v2.json",
+      "sha256": "178e66ae99dc57db7a30fa5b25d748a8bad4fdf125004da41594c87a496fa080"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/archive_tool.py",
+      "sha256": "a2ab9030f7bcd824e3ac49e5520ed0c3c408b8261f1cc04b3e9d4626365a4f31"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/execute-program-once.py",
+      "sha256": "de18c835a31bc6de5602aeb8d000c055c7ba0e562ac66e8da5c2074a1305196f"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/program-entry.py",
+      "sha256": "b6cc7e0757a11d067fe5ad3cdf6c1b3aa460573c9253c51550832576ea86943b"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/archive-runtime.mjs",
+      "sha256": "d9a001e96ac71a1f77ff85ee74f18a30cc4b825d62c11d241001f3d370bd7299"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/grade-answer.py",
+      "sha256": "cb8bddfd5134f4455a4958b54129d0b473f798ffad3b5a0c042a5cf3b7940e59"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/grading-catalog.json",
+      "sha256": "5261f09d35b85e41f378a6067a6d28d789aa770ff5fe16166659266412728962"
+    }
+  ],
+  "graderCommand": [
+    "python",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/grade-answer.py",
+    "--answer",
+    "{answer}",
+    "--out",
+    "{output}"
+  ],
+  "outputRoot": "logs/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001",
+  "formalAdoption": false,
+  "integrationRevision": "source11-native-alt-mapping-and-joint-approval",
+  "maximumReplies": 12,
+  "releaseDifficulty": "hard",
+  "reserveLastReplyForDelivery": true,
+  "terminalSubmitTool": "submit_register",
+  "terminalSubmitBoolean": "submitted",
+  "releaseDiscriminationQualification": "verified_same_version_native_deliveries",
+  "completeResponseRequired": true,
+  "normalScoredState": "normal_scored",
+  "releaseId": "zxbench-next-ceiling-repair418-20261129-v185"
+}

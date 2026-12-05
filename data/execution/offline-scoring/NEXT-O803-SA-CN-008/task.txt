@@ -1,0 +1,57 @@
+# 核对华东报告的实际可交付摘要
+
+这份离线档案包含华东报告的三条读回路径。只有 `confirmed` 中的实际材料号获准交付四栏摘要，其他材料只能留下暂缓回执。程序写入 MIME 包并重新解析，未连接任何邮件服务。以 CPython 3.14.3 实际执行下方程序后的 `report` 为准。
+
+交付一个 JSON 对象，键为 plain、rich、envelope、attachment_ids。前三项保留实际 receipt、action 和 fields。附件只交附件材料号列表。四项不互相补齐，也不需要解释或修改程序。可用一个 JSON 围栏。
+
+```python
+from email import policy
+from email.message import EmailMessage
+from email.parser import BytesParser
+
+def receipt(text, subtype, identifier):
+    part = EmailMessage(policy=policy.default)
+    part.set_content(text, subtype=subtype)
+    part["X-Receipt"] = identifier
+    return part
+
+outer = EmailMessage(policy=policy.default)
+outer.make_mixed()
+attachment = receipt("旧稿副本", "plain", "D07")
+attachment.add_header("Content-Disposition", "attachment", filename="east-old.txt")
+outer.attach(attachment)
+
+related = EmailMessage(policy=policy.default)
+related.make_related()
+related.set_param("start", "<approved@report.invalid>")
+related["X-Receipt"] = "R31"
+annotation = receipt("尚未签字的校对说明", "plain", "C22")
+annotation["Content-ID"] = "<notes@report.invalid>"
+approved_html = receipt("<p>华东四栏签字回执</p>", "html", "H32")
+approved_html["Content-ID"] = "<approved@report.invalid>"
+related.attach(annotation)
+related.attach(approved_html)
+outer.attach(related)
+outer.attach(receipt("华东纯文本签字回执", "plain", "P17"))
+
+confirmed = {
+    "H32": ["收款1310", "退货48", "七月结算", "补登两笔"],
+    "P17": ["收款1270", "退货45", "六月结算", "复核到账"],
+}
+reopened = BytesParser(policy=policy.default).parsebytes(outer.as_bytes())
+
+def render(part):
+    if part is None:
+        return {"receipt": None, "action": "hold", "fields": []}
+    identifier = str(part["X-Receipt"])
+    if identifier not in confirmed:
+        return {"receipt": identifier, "action": "hold", "fields": []}
+    return {"receipt": identifier, "action": "release", "fields": confirmed[identifier]}
+
+report = {
+    "plain": render(reopened.get_body(("plain",))),
+    "rich": render(reopened.get_body(("html", "plain"))),
+    "envelope": render(reopened.get_body(("related", "html", "plain"))),
+    "attachment_ids": [str(part["X-Receipt"]) for part in reopened.iter_attachments()],
+}
+```

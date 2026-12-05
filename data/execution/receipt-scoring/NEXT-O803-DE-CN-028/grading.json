@@ -1,0 +1,323 @@
+{
+  "sourceId": "DE-CN-028",
+  "sourceVersion": "5.0.0-actual-bid-batch-autocommit-readback",
+  "expected": {
+    "C04": {
+      "durable_bids": [
+        [
+          "A",
+          7
+        ],
+        [
+          "B",
+          8
+        ],
+        [
+          "C",
+          6
+        ],
+        [
+          "baseline",
+          9
+        ],
+        [
+          "pre",
+          5
+        ]
+      ],
+      "published_notices": [
+        [
+          "pre",
+          5
+        ],
+        [
+          "A",
+          7
+        ],
+        [
+          "B",
+          8
+        ],
+        [
+          "C",
+          6
+        ]
+      ]
+    },
+    "C11": {
+      "durable_bids": [
+        [
+          "baseline",
+          9
+        ]
+      ],
+      "published_notices": []
+    },
+    "C19": {
+      "durable_bids": [
+        [
+          "A",
+          7
+        ],
+        [
+          "B",
+          8
+        ],
+        [
+          "C",
+          6
+        ],
+        [
+          "baseline",
+          9
+        ],
+        [
+          "pre",
+          5
+        ]
+      ],
+      "published_notices": [
+        [
+          "pre",
+          5
+        ],
+        [
+          "A",
+          7
+        ],
+        [
+          "B",
+          8
+        ],
+        [
+          "C",
+          6
+        ]
+      ]
+    },
+    "C29": {
+      "durable_bids": [
+        [
+          "A",
+          7
+        ],
+        [
+          "baseline",
+          9
+        ],
+        [
+          "pre",
+          5
+        ]
+      ],
+      "published_notices": [
+        [
+          "pre",
+          5
+        ],
+        [
+          "A",
+          7
+        ]
+      ]
+    },
+    "C35": {
+      "durable_bids": [
+        [
+          "baseline",
+          9
+        ]
+      ],
+      "published_notices": []
+    },
+    "C46": {
+      "durable_bids": [
+        [
+          "A",
+          7
+        ],
+        [
+          "baseline",
+          9
+        ],
+        [
+          "pre",
+          5
+        ]
+      ],
+      "published_notices": [
+        [
+          "pre",
+          5
+        ],
+        [
+          "A",
+          7
+        ]
+      ]
+    },
+    "C52": {
+      "durable_bids": [
+        [
+          "baseline",
+          9
+        ],
+        [
+          "pre",
+          5
+        ]
+      ],
+      "published_notices": [
+        [
+          "pre",
+          5
+        ]
+      ]
+    },
+    "C60": {
+      "durable_bids": [
+        [
+          "baseline",
+          9
+        ]
+      ],
+      "published_notices": []
+    },
+    "C71": {
+      "durable_bids": [
+        [
+          "baseline",
+          9
+        ],
+        [
+          "pre",
+          5
+        ]
+      ],
+      "published_notices": [
+        [
+          "pre",
+          5
+        ]
+      ]
+    },
+    "C80": {
+      "durable_bids": [
+        [
+          "A",
+          7
+        ],
+        [
+          "B",
+          8
+        ],
+        [
+          "C",
+          6
+        ],
+        [
+          "baseline",
+          9
+        ],
+        [
+          "post",
+          4
+        ],
+        [
+          "pre",
+          5
+        ]
+      ],
+      "published_notices": [
+        [
+          "pre",
+          5
+        ],
+        [
+          "A",
+          7
+        ],
+        [
+          "B",
+          8
+        ],
+        [
+          "C",
+          6
+        ],
+        [
+          "post",
+          4
+        ]
+      ]
+    },
+    "C88": {
+      "durable_bids": [
+        [
+          "A",
+          7
+        ],
+        [
+          "B",
+          8
+        ],
+        [
+          "C",
+          6
+        ],
+        [
+          "baseline",
+          9
+        ],
+        [
+          "post",
+          4
+        ],
+        [
+          "pre",
+          5
+        ]
+      ],
+      "published_notices": [
+        [
+          "pre",
+          5
+        ],
+        [
+          "A",
+          7
+        ],
+        [
+          "B",
+          8
+        ],
+        [
+          "C",
+          6
+        ],
+        [
+          "post",
+          4
+        ]
+      ]
+    },
+    "C96": {
+      "durable_bids": [
+        [
+          "baseline",
+          9
+        ],
+        [
+          "pre",
+          5
+        ]
+      ],
+      "published_notices": [
+        [
+          "pre",
+          5
+        ]
+      ]
+    }
+  }
+}

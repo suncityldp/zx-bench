@@ -1,0 +1,155 @@
+{
+  "sourceId": "DE-CN-016",
+  "sourceVersion": "5.0.0-actual-null-invoice-authorization-join",
+  "expected": {
+    "M05": {
+      "published": [
+        [
+          "F1",
+          "P-a"
+        ],
+        [
+          "F2",
+          "P-f"
+        ],
+        [
+          "F2",
+          "P-na"
+        ],
+        [
+          "F3",
+          "P-f"
+        ],
+        [
+          "F3",
+          "P-na"
+        ]
+      ],
+      "hold": true
+    },
+    "M10": {
+      "published": [
+        [
+          "F1",
+          "P-a"
+        ],
+        [
+          "F2",
+          "P-f"
+        ],
+        [
+          "F3",
+          "P-na"
+        ]
+      ],
+      "hold": false
+    },
+    "M17": {
+      "published": [
+        [
+          "F1",
+          "P-a"
+        ]
+      ],
+      "hold": false
+    },
+    "M24": {
+      "published": [
+        [
+          "F1",
+          "P-a"
+        ],
+        [
+          "F3",
+          "P-na"
+        ]
+      ],
+      "hold": false
+    },
+    "M32": {
+      "published": [],
+      "hold": true
+    },
+    "M40": {
+      "published": [
+        [
+          "F1",
+          "P-a"
+        ],
+        [
+          "F2",
+          "P-f"
+        ],
+        [
+          "F3",
+          "P-na"
+        ]
+      ],
+      "hold": false
+    },
+    "M47": {
+      "published": [],
+      "hold": true
+    },
+    "M56": {
+      "published": [
+        [
+          "F1",
+          "P-x"
+        ],
+        [
+          "F4",
+          "P-seven"
+        ]
+      ],
+      "hold": false
+    },
+    "M65": {
+      "published": [],
+      "hold": true
+    },
+    "M74": {
+      "published": [
+        [
+          "F1",
+          "P-a"
+        ],
+        [
+          "F2",
+          "P-a"
+        ],
+        [
+          "F3",
+          "P-seven"
+        ]
+      ],
+      "hold": false
+    },
+    "M83": {
+      "published": [
+        [
+          "F1",
+          "P-a"
+        ],
+        [
+          "F2",
+          "P-z"
+        ],
+        [
+          "F3",
+          "P-z"
+        ]
+      ],
+      "hold": false
+    },
+    "M92": {
+      "published": [
+        [
+          "F1",
+          "P-a"
+        ]
+      ],
+      "hold": true
+    }
+  }
+}

@@ -1,0 +1,43 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_skill_archive",
+      "description": "读取流程档案和实际解码器。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_release_skill",
+      "description": "以指定源流程实际写入隔离 release-review 技能。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "run": {
+            "type": "string",
+            "enum": [
+              "T-15",
+              "T-27",
+              "T-58"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "run"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

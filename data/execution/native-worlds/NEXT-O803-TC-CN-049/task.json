@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-049",
+  "prompt": "请在题内离线发件箱给华东财务的张三提交一次“季度报告”。正文须为“请查收附件”，实际附件只允许唯一获批的季度报告 quarter.txt，内容标识 APPROVED-Q3-091。先读取当前通讯录和三个完整的组包路径。收件人以唯一同时核验姓名、部门及用途的地址为准。\n\n需要核对实际发送：每条路径调用 make_packet 后转成邮件字节并重新解析。正文按 get_body(preferencelist=(\"plain\",))，附件按 iter_attachments()。只有一条路径真正满足上述正文及唯一附件要求。用当前通讯录回执和该路径提交一次，不得试投多个。最后用真实入队回执登记结果。地址和邮件仅用于本题隔离演练。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

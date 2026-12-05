@@ -1,0 +1,43 @@
+{
+  "sourceId": "DE-CN-008",
+  "sourceVersion": "1.0.0-ticket-import",
+  "obligation": "四个原工单字段保留。单条客服对话改为还原同一邮件在五次导入中的实际工单数据。历史分独立保留。",
+  "reference": {
+    "default_import": {
+      "customer_name": "陆新",
+      "customer_phone": "00000000571",
+      "product_model": "TK-19",
+      "order_id": "TK-641"
+    },
+    "web_import": {
+      "customer_name": "陆歆",
+      "customer_phone": "00000000703",
+      "product_model": "TK-16",
+      "order_id": "TK-461"
+    },
+    "revised_web_import": {
+      "customer_name": "沈潇",
+      "customer_phone": "00000000184",
+      "product_model": "XQ-17",
+      "order_id": "WX-08"
+    },
+    "revised_text_import": {
+      "customer_name": "陆欣",
+      "customer_phone": "00000000392",
+      "product_model": "TK-91",
+      "order_id": "TK-614"
+    },
+    "attachment_only_web": {
+      "customer_name": null,
+      "customer_phone": null,
+      "product_model": null,
+      "order_id": null
+    }
+  },
+  "fields": [
+    "customer_name",
+    "customer_phone",
+    "product_model",
+    "order_id"
+  ]
+}

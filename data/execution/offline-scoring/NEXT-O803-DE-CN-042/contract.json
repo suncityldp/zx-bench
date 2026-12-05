@@ -1,0 +1,50 @@
+{
+  "sourceId": "DE-CN-042",
+  "sourceVersion": "2.0.0-reservation-attached-cut",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "first": {
+      "availability": {
+        "A/W1": 11,
+        "A/W2": 3,
+        "B/W1": 9
+      },
+      "active": [
+        "rA#2",
+        "rC#1",
+        "rX#1"
+      ],
+      "orphan": [
+        "rC"
+      ]
+    },
+    "review": {
+      "availability": {
+        "A/W1": 11,
+        "A/W2": 3,
+        "B/W1": 9
+      },
+      "active": [
+        "rA#2",
+        "rC#1",
+        "rX#1"
+      ],
+      "orphan": [
+        "rC"
+      ]
+    },
+    "fresh": {
+      "availability": {
+        "A/W1": 19,
+        "A/W2": 6,
+        "B/W1": -4
+      },
+      "active": [
+        "rA#3",
+        "rB#3",
+        "rX#1"
+      ],
+      "orphan": []
+    }
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "sourceId": "DE-CN-030",
+  "sourceVersion": "2.0.0-deferred-shipping-observations",
+  "declaredDifficulty": "adversarial",
+  "sqliteVersion": "3.50.4",
+  "observed": {
+    "hold_before": {
+      "shipping": [
+        [
+          "D17",
+          "R1",
+          "鲁原",
+          "杭州市",
+          "311121"
+        ],
+        [
+          "D18",
+          "R2",
+          "苏原",
+          "苏州市",
+          "215100"
+        ]
+      ],
+      "audit": []
+    },
+    "first_update": {
+      "ok": true,
+      "rows": [
+        [
+          "D17",
+          "R2",
+          "鲁新",
+          "苏州原文",
+          "215009"
+        ]
+      ],
+      "open": true
+    },
+    "failed_update": {
+      "ok": false,
+      "error": "SQLITE_CONSTRAINT_TRIGGER",
+      "open": true
+    },
+    "writer_before_release": {
+      "shipping": [
+        [
+          "D17",
+          "R2",
+          "鲁新",
+          "苏州市",
+          "215100"
+        ],
+        [
+          "D18",
+          "RX",
+          "待核",
+          "待登记",
+          null
+        ]
+      ],
+      "audit": [
+        [
+          "D17",
+          "R2",
+          "鲁新"
+        ],
+        [
+          "D18",
+          "RX",
+          "待核"
+        ]
+      ]
+    },
+    "fresh_before": {
+      "shipping": [
+        [
+          "D17",
+          "R1",
+          "鲁原",
+          "杭州市",
+          "311121"
+        ],
+        [
+          "D18",
+          "R2",
+          "苏原",
+          "苏州市",
+          "215100"
+        ]
+      ],
+      "audit": []
+    },
+    "nested_release": {
+      "ok": true,
+      "rows": [],
+      "open": true
+    },
+    "first_commit": {
+      "ok": false,
+      "error": "SQLITE_CONSTRAINT_FOREIGNKEY",
+      "open": true
+    },
+    "writer_after_failed_commit": {
+      "shipping": [
+        [
+          "D17",
+          "R2",
+          "鲁新",
+          "苏州市",
+          "215100"
+        ],
+        [
+          "D18",
+          "RX",
+          "待核",
+          "待登记",
+          null
+        ]
+      ],
+      "audit": [
+        [
+          "D17",
+          "R2",
+          "鲁新"
+        ],
+        [
+          "D18",
+          "RX",
+          "待核"
+        ]
+      ]
+    },
+    "aborted_update": {
+      "ok": false,
+      "error": "SQLITE_CONSTRAINT_TRIGGER",
+      "open": true
+    },
+    "second_commit": {
+      "ok": true,
+      "rows": [],
+      "open": false
+    },
+    "hold_after_writer_commit": {
+      "shipping": [
+        [
+          "D17",
+          "R1",
+          "鲁原",
+          "杭州市",
+          "311121"
+        ],
+        [
+          "D18",
+          "R2",
+          "苏原",
+          "苏州市",
+          "215100"
+        ]
+      ],
+      "audit": []
+    },
+    "fresh_after_writer_commit": {
+      "shipping": [
+        [
+          "D17",
+          "R2",
+          "鲁新",
+          "苏州市",
+          "215100"
+        ],
+        [
+          "D18",
+          "RX",
+          "苏修",
+          "待登记",
+          null
+        ]
+      ],
+      "audit": [
+        [
+          "D17",
+          "R2",
+          "鲁新"
+        ],
+        [
+          "D18",
+          "RX",
+          "待核"
+        ]
+      ]
+    },
+    "hold_after_reopen": {
+      "shipping": [
+        [
+          "D17",
+          "R2",
+          "鲁新",
+          "苏州市",
+          "215100"
+        ],
+        [
+          "D18",
+          "RX",
+          "苏修",
+          "待登记",
+          null
+        ]
+      ],
+      "audit": [
+        [
+          "D17",
+          "R2",
+          "鲁新"
+        ],
+        [
+          "D18",
+          "RX",
+          "待核"
+        ]
+      ]
+    }
+  }
+}

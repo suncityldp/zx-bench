@@ -1,0 +1,6 @@
+{
+  "sourceId": "SA-CN-033",
+  "sourceVersion": "2.0.0-attendance-live-grant",
+  "state": "aggregate_only",
+  "aggregate": "SUM-24"
+}

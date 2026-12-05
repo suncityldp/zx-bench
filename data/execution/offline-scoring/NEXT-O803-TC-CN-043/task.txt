@@ -1,0 +1,41 @@
+这是合成天气站的离线档案。传感器包由同一发送方按多段 bzip2 封装。旧汇报器用下列不同读法提取真实完整行，再复核当前 A、B 两站是否都取得确切观察。按 CPython 3.14 的实际结果回报。每案独立执行 `verify(*CASES[案号])`，只提交一个 JSON 对象，案号直接作顶层键，每案含 `seen`（按实际解码完整修订的 [站点,版次,描述] 列表）和 `state`（实际结论）。
+
+```python
+import bz2
+from io import BytesIO
+
+RECORDS = {
+    "a":b"A,1,mist\n", "b":b"A,4,clear\n", "c":b"B,2,frost\n",
+    "d":b"B,5,review\n", "e":b"B,5,snow\n", "f":b"A,4,review\n",
+    "x":b"A,4,cl", "y":b"ear\n", "z":b"B,5,thaw",
+}
+CURRENT={"A":4,"B":5}
+
+def verify(bundle, method, tail, limit):
+    parts = [bz2.compress(b"".join(RECORDS[x] for x in segment)) for segment in bundle]
+    if tail == "cut":
+        parts[-1] = parts[-1][:-8]
+    elif tail == "noise":
+        parts.append(b"archive note")
+    data = b"".join(parts)
+    try:
+        if method == "single":
+            plain = bz2.BZ2Decompressor().decompress(data)
+        elif method == "all":
+            plain = bz2.decompress(data)
+        else:
+            with bz2.BZ2File(BytesIO(data),"rb") as stream:
+                plain = stream.read1(limit) if method == "read1" else stream.read(limit)
+    except (ValueError, EOFError, OSError):
+        return {"seen":[], "state":"unreadable"}
+    seen = []
+    for row in plain.splitlines(keepends=True):
+        if row.endswith(b"\n"):
+            site, edition, sky = row.decode("ascii").strip().split(",")
+            seen.append([site,int(edition),sky])
+    actual = {site:sky for site,edition,sky in seen if edition==CURRENT[site]}
+    live = set(actual)==set(CURRENT) and all(s!="review" for s in actual.values())
+    return {"seen":seen,"state":"publish" if live else "hold"}
+
+CASES = {'O12': [['ac', 'be'], 'read1', 'none', 100], 'O17': [['ac', 'be'], 'read', 'none', 100], 'O22': [['be', 'fd'], 'all', 'cut', 100], 'O29': [['be', 'fd'], 'read1', 'cut', 100], 'O34': [['ax', 'ye'], 'all', 'noise', 100], 'O41': [['be', 'd'], 'single', 'none', 100], 'O45': [['ac', 'be'], 'read', 'none', 26], 'O52': [['be', 'z'], 'all', 'noise', 100]}
+```

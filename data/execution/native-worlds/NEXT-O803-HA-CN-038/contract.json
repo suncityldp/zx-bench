@@ -1,0 +1,14 @@
+{
+  "sourceId": "HA-CN-038",
+  "sourceVersion": "2.0.0-rollback-fold-search",
+  "outcomes": {
+    "north": {
+      "action": "hold",
+      "offered": "N-51"
+    },
+    "south": {
+      "action": "rollback",
+      "offered": "S-74"
+    }
+  }
+}

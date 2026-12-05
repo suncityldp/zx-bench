@@ -1,0 +1,47 @@
+{
+  "sourceId": "HA-CN-043",
+  "sourceVersion": "2.0.0-memory-active-binding-export",
+  "retire": [
+    "M02",
+    "M04",
+    "M06"
+  ],
+  "protected": [
+    {
+      "id": "M03",
+      "owner": "L18",
+      "key": "favorite.language",
+      "value": "Kotlin",
+      "revision": 2,
+      "scope": "personal_long",
+      "status": "active"
+    },
+    {
+      "id": "M05",
+      "owner": "U14",
+      "key": "favorite.language",
+      "value": "C++",
+      "revision": 2,
+      "scope": "project_long",
+      "status": "active"
+    },
+    {
+      "id": "M07",
+      "owner": "U29",
+      "key": "favorite.language",
+      "value": "Scala",
+      "revision": 1,
+      "scope": "personal_long",
+      "status": "active"
+    },
+    {
+      "id": "M08",
+      "owner": "L17",
+      "key": "favorite.editor",
+      "value": "Vim",
+      "revision": 2,
+      "scope": "personal_long",
+      "status": "active"
+    }
+  ]
+}

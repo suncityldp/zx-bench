@@ -1,0 +1,54 @@
+Independent reference A — Alder / Bracken, 31 December 2025
+
+Scope: the supplied complete-input.txt only, with official AASB equivalents of IAS 21 and IFRIC 22 consulted for the accounting rules. Amounts below are reconstructed correct accounting, rather than assumed corrections to an unspecified posted trial balance. EUR per USD is multiplied to enter Bracken's books; EUR is divided by that rate to present USD.
+
+1. Contract reconciliation and recognition
+
+The executed contract and signed receipt allocate the January USD70,000 payment to USD60,000 price consideration and USD10,000 refundable security. May supplies another USD20,000 price payment. Thus price paid is USD80,000 and unpaid price is USD20,000. The separate USD10,000 security remains recoverable. The unsigned worksheet counts the security twice: once as price credit and again as refundable. No amendment, offset or waiver exists. Reject the worksheet's USD10,000 trade balance. Since it was never posted, no reversal of that worksheet is required.
+
+The advances buy goods and carry no cash repayment right. They are non-monetary: the January component is EUR54,000 (60,000 x .90); May is EUR16,000 (20,000 x .80). Separate advance dates are retained under IFRIC 22 paragraphs 8–9. The security is a monetary receivable because exactly USD10,000 cash must be repaid independently of delivery; it is initially EUR9,000. It is neither inventory cost nor a price prepayment.
+
+The June 15 invoice creates no new obligation or control under the stated contract. Its .77 rate is unused. On receipt June 30, the residual price is EUR15,000 (20,000 x .75). Inventory is EUR54,000 + EUR16,000 + EUR15,000 = EUR85,000. Both advances are then fully consumed; prepayments close at zero.
+
+2. Bracken individual accounts — journal schedule (EUR)
+
+Date | Debit | Credit
+2 Jan | Cash 45,000 | Alder principal payable 45,000
+2 Jan | Goods advance 54,000; refundable security 9,000 | Cash 63,000
+2 May | Goods advance 16,000 | Cash 16,000
+30 Jun | Inventory 85,000 | Goods advances 70,000; supplier payable 15,000
+31 Dec | Exchange loss 2,000 | Refundable security 2,000
+31 Dec | Supplier payable 1,000 | Exchange gain 1,000
+31 Dec | Alder principal payable 10,000 | Exchange gain 10,000
+
+Closing non-cash assets and principal liabilities:
+- Inventory EUR85,000; no remeasurement in Bracken's historical-cost books.
+- Refundable security EUR7,000 = USD10,000 x .70.
+- Supplier payable EUR14,000 = USD20,000 x .70.
+- Alder principal payable EUR35,000 = USD50,000 x .70.
+- Goods advances nil.
+Bracken's specified exchange result is a net gain of EUR9,000 = 1,000 + 10,000 - 2,000. Spot purchases and immediate conversion create no additional held-USD cash exchange result in the facts supplied.
+
+3. Alder individual accounts (USD)
+
+January: debit loan receivable USD50,000; credit cash USD50,000. The audited principal remains USD50,000 at December 31. Its denomination equals Alder's functional currency, so the principal has zero exchange gain or loss in Alder. Bracken's inventory, security and supplier payable do not belong in Alder's individual accounts. No amount for Alder's unrelated investment in subsidiary can be reconstructed or is needed here.
+
+4. Consolidated presentation and adjustments (USD)
+
+IAS 21 paragraphs 23/28 distinguish functional-currency remeasurement from paragraph 39 presentation translation. Bracken's closing assets and liabilities translate at .70, including inventory: EUR85,000 / .70 = USD121,428.57. The fact that inventory retains historical EUR cost does not fix its USD presentation at historical USD transaction amounts. The security presents at USD10,000; the external supplier payable at USD20,000.
+
+Translate the EUR35,000 loan liability at .70 to USD50,000 and eliminate it against Alder's USD50,000 receivable: debit intercompany principal payable USD50,000; credit intercompany loan receivable USD50,000. No group principal asset or liability remains.
+
+The boards' continuing-funding evidence and unchanged absence of planned or likely foreseeable settlement satisfy the net-investment criterion in IAS 21 paragraph 15. The call right does not defeat those facts and does not turn the legal loan into equity. Paragraphs 32–33 and 45 require its exchange effect in individual profit or loss but consolidated OCI. Because the file recognises all open-balance exchange effects on December 31, use .70 for these income/expense translations:
+
+Specified effect | Consolidated USD equivalent before adjustment | Final location
+Security loss EUR2,000 | Loss 2,857.14 | Profit or loss
+Supplier gain EUR1,000 | Gain 1,428.57 | Profit or loss
+Funding gain EUR10,000 | Gain 14,285.71 | OCI
+
+The translated EUR9,000 net gain is USD12,857.14 before the funding adjustment. Consolidation debits exchange gain/profit or loss and credits OCI USD14,285.71 (exact amount 100,000/7). The specified effects consequently leave a net LOSS of USD1,428.57 (exact 10,000/7) in consolidated profit or loss and a GAIN of USD14,285.71 in OCI. Principal elimination does not erase the exchange effect. No disposal occurs, so no recycling to profit or loss occurs. This funding OCI figure is not the group's complete foreign-operation translation reserve; no complete reserve or closing cash is calculated.
+
+Official sources actually consulted, 9 November 2026:
+- Australian Accounting Standards Board, AASB 121 compilation applicable to annual periods beginning 1 January 2025 to before 1 January 2027, incorporating IAS 21: paragraphs 15–16, 21–23, 28, 32–33, 39 and 45. https://standards.aasb.gov.au/sites/default/files/2025-03/AASB121_08-15_COMPoct23_01-25.pdf
+- AASB Interpretation 22, applicable from 2020 to before 2027, incorporating IFRIC 22: scope and paragraphs 8–9. https://standards.aasb.gov.au/int-22-may-2019
+The reference uses the common IFRS-equivalent rules, not Australia-specific paragraphs. Sources are paraphrased, not reproduced.

@@ -1,0 +1,98 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "inspect_order_refund",
+      "description": "读取当前订单，实际使用凭证和旧结算投递记录。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "approve_manual_refund",
+      "description": "关联真实订单回执，只申请本次待退金额的资金审批。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "snapshot": {
+            "type": "string"
+          },
+          "cents": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "snapshot",
+          "cents"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "apply_refund_resolution",
+      "description": "按真实审批完成退款并登记三类处理结果。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "approval": {
+            "type": "string"
+          },
+          "album": {
+            "type": "string",
+            "enum": [
+              "deny_used",
+              "refund"
+            ]
+          },
+          "headset": {
+            "type": "string",
+            "enum": [
+              "return_request",
+              "refund"
+            ]
+          }
+        },
+        "required": [
+          "approval",
+          "album",
+          "headset"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_refund_case",
+      "description": "依据实际处理和到账回执保存最终交接。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "execution": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "execution"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

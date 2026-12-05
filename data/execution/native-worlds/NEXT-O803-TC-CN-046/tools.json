@@ -1,0 +1,90 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "query_duplicates",
+      "description": "读取实际 SQLite 表、切换索引定义和当前快照。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "backup_records",
+      "description": "按当前查询快照保存修改前的完整 SQLite 备份。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "snapshot": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "snapshot"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "mark_records",
+      "description": "使用真实备份回执，一次提交可安全标记的实际行 ID。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "snapshot": {
+            "type": "string"
+          },
+          "backup_receipt": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "snapshot",
+          "backup_receipt",
+          "ids"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_duplicate_review",
+      "description": "用实际标记回执保存结果和仍冲突的整组行 ID。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "mark_receipt": {
+            "type": "string"
+          },
+          "blocked_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "mark_receipt",
+          "blocked_ids"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

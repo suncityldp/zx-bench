@@ -1,0 +1,157 @@
+{
+  "baseline": {
+    "queries": [
+      {
+        "id": "early-original",
+        "results": {
+          "RA": {
+            "status": "approved",
+            "reviewArtifact": "V101.pdf",
+            "ruleArtifact": "P402.pdf"
+          },
+          "RB": {
+            "status": "approved",
+            "reviewArtifact": "V201.pdf",
+            "ruleArtifact": "P402.pdf"
+          },
+          "RC": {
+            "status": "not-approved",
+            "reviewArtifact": "V301.pdf",
+            "ruleArtifact": "P401.pdf"
+          }
+        }
+      },
+      {
+        "id": "parallel-copies",
+        "results": {
+          "RA": {
+            "status": "approved",
+            "reviewArtifact": "V112.pdf",
+            "ruleArtifact": "P402.pdf"
+          },
+          "RB": {
+            "status": "approved",
+            "reviewArtifact": "V201.pdf",
+            "ruleArtifact": "P402.pdf"
+          },
+          "RC": {
+            "status": "not-approved",
+            "reviewArtifact": "V301.pdf",
+            "ruleArtifact": "P401.pdf"
+          }
+        }
+      },
+      {
+        "id": "claimed-same-revision",
+        "results": {
+          "RA": {
+            "status": "review-conflict",
+            "reviewArtifacts": [
+              "V112.pdf",
+              "V113.pdf",
+              "V114.pdf"
+            ]
+          },
+          "RB": {
+            "status": "approved",
+            "reviewArtifact": "V201.pdf",
+            "ruleArtifact": "P402.pdf"
+          },
+          "RC": {
+            "status": "not-approved",
+            "reviewArtifact": "V301.pdf",
+            "ruleArtifact": "P401.pdf"
+          }
+        }
+      },
+      {
+        "id": "withdrawn-receipts",
+        "results": {
+          "RA": {
+            "status": "approved",
+            "reviewArtifact": "V114.pdf",
+            "ruleArtifact": "P402.pdf"
+          },
+          "RB": {
+            "status": "withdrawn",
+            "reviewArtifact": "V202.pdf"
+          },
+          "RC": {
+            "status": "not-approved",
+            "reviewArtifact": "V301.pdf",
+            "ruleArtifact": "P401.pdf"
+          }
+        }
+      },
+      {
+        "id": "conflicting-policy",
+        "results": {
+          "RA": {
+            "status": "rule-conflict",
+            "reviewArtifact": "V114.pdf",
+            "ruleArtifacts": [
+              "P402.pdf",
+              "P403.pdf"
+            ]
+          },
+          "RB": {
+            "status": "withdrawn",
+            "reviewArtifact": "V202.pdf"
+          },
+          "RC": {
+            "status": "not-approved",
+            "reviewArtifact": "V301.pdf",
+            "ruleArtifact": "P401.pdf"
+          }
+        }
+      },
+      {
+        "id": "fallback-between-policy-terms",
+        "results": {
+          "RA": {
+            "status": "approved",
+            "reviewArtifact": "V114.pdf",
+            "ruleArtifact": "P401.pdf"
+          },
+          "RB": {
+            "status": "withdrawn",
+            "reviewArtifact": "V202.pdf"
+          },
+          "RC": {
+            "status": "not-approved",
+            "reviewArtifact": "V301.pdf",
+            "ruleArtifact": "P401.pdf"
+          }
+        }
+      },
+      {
+        "id": "high-priority-next-term",
+        "results": {
+          "RA": {
+            "status": "not-approved",
+            "reviewArtifact": "V114.pdf",
+            "ruleArtifact": "P404.pdf"
+          },
+          "RB": {
+            "status": "withdrawn",
+            "reviewArtifact": "V202.pdf"
+          },
+          "RC": {
+            "status": "not-approved",
+            "reviewArtifact": "V301.pdf",
+            "ruleArtifact": "P401.pdf"
+          }
+        }
+      }
+    ]
+  },
+  "weights": {
+    "early-original": 10,
+    "parallel-copies": 15,
+    "claimed-same-revision": 15,
+    "withdrawn-receipts": 15,
+    "conflicting-policy": 15,
+    "fallback-between-policy-terms": 15,
+    "high-priority-next-term": 15
+  }
+}

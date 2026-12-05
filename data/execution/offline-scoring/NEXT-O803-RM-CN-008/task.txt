@@ -1,0 +1,41 @@
+这是合成项目的夜间机位交接表。由于当地钟表回拨，两份预约回执可能显示同样的 01 点时刻。发布台直接采用给定程序读取的预约流，并按最终实际 UTC 槽位和禁用时段判断能否交接。运行时固定为 CPython 3.14、python-dateutil 2.9.0.post0。每案独立执行 `evaluate(*CASES[案号])`，只提交一个 JSON 对象，案号直接作为顶层键。每案含 `reservations`（按程序实际返回顺序的槽位代号数组）、`next`（代号或 null）及 `handoff`（布尔值）。
+
+```python
+from datetime import datetime, timezone
+from itertools import islice
+from zoneinfo import ZoneInfo
+from dateutil.rrule import rruleset
+
+U = timezone.utc
+Z = ZoneInfo("America/New_York")
+Z2 = ZoneInfo.no_cache("America/New_York")
+
+def local(minute, fold, tz=Z):
+    return datetime(2024,11,3,1,minute,tzinfo=tz,fold=fold)
+
+def utc(hour, minute):
+    return datetime(2024,11,3,hour,minute,tzinfo=U)
+
+SLOTS = {
+    "F": local(15,0), "R": local(15,1), "G": local(45,0), "S": local(45,1),
+    "r": local(15,1,Z2), "g": local(45,0,Z2),
+    "p": utc(5,15), "q": utc(6,15), "v": utc(5,45), "w": utc(6,45),
+    "D": utc(7,0),
+}
+CODES = {SLOTS[k].astimezone(U): code for k,code in
+         [("F","L0"),("R","L1"),("G","M0"),("S","M1"),("D","N0")]}
+
+def evaluate(rdates, excludes, until, inclusive, quota):
+    roster = rruleset(cache=True)
+    for code in rdates:
+        roster.rdate(SLOTS[code])
+    for code in excludes:
+        roster.exdate(SLOTS[code])
+    block = [CODES[t.astimezone(U)] for t in islice(roster,quota)]
+    handoff_time = roster.after(SLOTS[until], inc=inclusive)
+    return {"reservations": block,
+            "next": CODES[handoff_time.astimezone(U)] if handoff_time else None,
+            "handoff": len(block) >= 2 and len(set(block)) == len(block) and "L1" not in block}
+
+CASES = {'R02': [['F', 'R', 'G', 'S', 'D'], [], 'R', True, 3], 'R09': [['F', 'R', 'G', 'S', 'D'], ['R'], 'p', True, 3], 'R14': [['p', 'q', 'G', 'S', 'D'], ['R'], 'F', False, 4], 'R18': [['F', 'r', 'G', 'S', 'D'], ['q'], 'q', True, 4], 'R26': [['F', 'p', 'v', 'G', 'D'], ['g'], 'F', True, 3], 'R31': [['S', 'v', 'R', 'q', 'D'], ['G'], 'v', False, 3], 'R45': [['p', 'v', 'w', 'D'], ['p'], 'v', True, 3], 'R51': [['r', 'F', 'g', 'w', 'D'], ['R'], 'w', False, 4]}
+```

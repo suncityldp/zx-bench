@@ -1,0 +1,169 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:link="http://www.xbrl.org/2003/linkbase" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xbrldi="http://xbrl.org/2006/xbrldi" xmlns:rev="urn:zxbench:revenue-dimensions:2026" xmlns:iso4217="http://www.xbrl.org/2003/iso4217">
+  <link:schemaRef xlink:type="simple" xlink:href="taxonomy.xsd"/>
+  <xbrli:context id="c01">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:zxbench:entity">FIN62</xbrli:identifier>
+      <xbrli:segment>
+        <xbrldi:explicitMember dimension="rev:Region">rev:North</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="rev:Channel">rev:Retail</xbrldi:explicitMember>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="c02">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:zxbench:entity">FIN62</xbrli:identifier>
+      <xbrli:segment>
+        <xbrldi:explicitMember dimension="rev:Region">rev:South</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="rev:Channel">rev:Retail</xbrldi:explicitMember>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="c03">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:zxbench:entity">FIN62</xbrli:identifier>
+      <xbrli:segment>
+        <xbrldi:explicitMember dimension="rev:Region">rev:South</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="rev:Channel">rev:Wholesale</xbrldi:explicitMember>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="c04">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:zxbench:entity">FIN62</xbrli:identifier>
+      <xbrli:segment>
+        <xbrldi:explicitMember dimension="rev:Region">rev:RegGroup</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="rev:Channel">rev:Retail</xbrldi:explicitMember>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="c05">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:zxbench:entity">FIN62</xbrli:identifier>
+      <xbrli:segment>
+        <xbrldi:explicitMember dimension="rev:Region">rev:North</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="rev:Project">rev:Plant1</xbrldi:explicitMember>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="c06">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:zxbench:entity">FIN62</xbrli:identifier>
+      <xbrli:segment>
+        <xbrldi:explicitMember dimension="rev:Region">rev:North</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="rev:Channel">rev:Retail</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="rev:Project">rev:Plant1</xbrldi:explicitMember>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="c07">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:zxbench:entity">FIN62</xbrli:identifier>
+      <xbrli:segment>
+        <xbrldi:explicitMember dimension="rev:Region">rev:North</xbrldi:explicitMember>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="c08">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:zxbench:entity">FIN62</xbrli:identifier>
+      <xbrli:segment>
+        <xbrldi:explicitMember dimension="rev:Channel">rev:Retail</xbrldi:explicitMember>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="c09">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:zxbench:entity">FIN62</xbrli:identifier>
+      <xbrli:segment>
+        <xbrldi:explicitMember dimension="rev:Region">rev:Global</xbrldi:explicitMember>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="c10">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:zxbench:entity">FIN62</xbrli:identifier>
+      <xbrli:segment>
+        <xbrldi:explicitMember dimension="rev:Region">rev:South</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="rev:Channel">rev:Online</xbrldi:explicitMember>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="c11">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:zxbench:entity">FIN62</xbrli:identifier>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="c12">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:zxbench:entity">FIN62</xbrli:identifier>
+      <xbrli:segment>
+        <xbrldi:explicitMember dimension="rev:Region">rev:North</xbrldi:explicitMember>
+        <xbrldi:explicitMember dimension="rev:Channel">rev:Online</xbrldi:explicitMember>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:unit id="USD">
+    <xbrli:measure>iso4217:USD</xbrli:measure>
+  </xbrli:unit>
+  <rev:Revenue id="f01" contextRef="c01" unitRef="USD" decimals="0">101700</rev:Revenue>
+  <rev:Revenue id="f02" contextRef="c02" unitRef="USD" decimals="0">103400</rev:Revenue>
+  <rev:Revenue id="f03" contextRef="c03" unitRef="USD" decimals="0">105100</rev:Revenue>
+  <rev:Revenue id="f04" contextRef="c04" unitRef="USD" decimals="0">106800</rev:Revenue>
+  <rev:Revenue id="f05" contextRef="c05" unitRef="USD" decimals="0">108500</rev:Revenue>
+  <rev:Revenue id="f06" contextRef="c06" unitRef="USD" decimals="0">110200</rev:Revenue>
+  <rev:Revenue id="f07" contextRef="c07" unitRef="USD" decimals="0">111900</rev:Revenue>
+  <rev:Revenue id="f08" contextRef="c08" unitRef="USD" decimals="0">113600</rev:Revenue>
+  <rev:Revenue id="f09" contextRef="c09" unitRef="USD" decimals="0">115300</rev:Revenue>
+  <rev:Revenue id="f10" contextRef="c10" unitRef="USD" decimals="0">117000</rev:Revenue>
+  <rev:Revenue id="f11" contextRef="c11" unitRef="USD" decimals="0">118700</rev:Revenue>
+  <rev:Revenue id="f12" contextRef="c12" unitRef="USD" decimals="0">120400</rev:Revenue>
+</xbrli:xbrl>

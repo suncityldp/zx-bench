@@ -1,0 +1,67 @@
+{
+  "sourceId": "DE-CN-018",
+  "sourceVersion": "4.0.0-payroll-fold-archive",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "wall": [
+      {
+        "employee_id": "E17",
+        "employment_id": "R17b",
+        "employee_name": "林亦",
+        "contract_start": "2026-04-06",
+        "base_salary": 5100,
+        "probation_months": 3,
+        "salary_state": "known"
+      },
+      {
+        "employee_id": "E22",
+        "employment_id": "R22",
+        "employee_name": "林亦",
+        "contract_start": "2026-08-10",
+        "base_salary": 6300,
+        "probation_months": 0,
+        "salary_state": "known"
+      }
+    ],
+    "timeline": [
+      {
+        "employee_id": "E17",
+        "employment_id": "R17b",
+        "employee_name": "林亦",
+        "contract_start": "2026-04-06",
+        "base_salary": 5100,
+        "probation_months": 3,
+        "salary_state": "known"
+      },
+      {
+        "employee_id": "E22",
+        "employment_id": "R22",
+        "employee_name": "林亦",
+        "contract_start": "2026-08-10",
+        "base_salary": 5300,
+        "probation_months": 0,
+        "salary_state": "known"
+      }
+    ],
+    "indexed": [
+      {
+        "employee_id": "E17",
+        "employment_id": "R17b",
+        "employee_name": "林亦",
+        "contract_start": "2026-04-06",
+        "base_salary": 5800,
+        "probation_months": 3,
+        "salary_state": "known"
+      },
+      {
+        "employee_id": "E22",
+        "employment_id": "R22",
+        "employee_name": "林亦",
+        "contract_start": "2026-08-10",
+        "base_salary": 5300,
+        "probation_months": 0,
+        "salary_state": "known"
+      }
+    ]
+  }
+}

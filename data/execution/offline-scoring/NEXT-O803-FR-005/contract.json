@@ -1,0 +1,9 @@
+{
+  "sourceId": "FR-005",
+  "sourceVersion": "5.0.0-friction-hysteresis-shared-bank",
+  "declaredDifficulty": "adversarial",
+  "gaps": {
+    "minimum": -5,
+    "maximum": 2
+  }
+}

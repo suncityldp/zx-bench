@@ -1,0 +1,48 @@
+离线材料台收到撤回请求。只有程序实际拿到完成回执的撤回才登记。按下方程序和位置参数给出实际出库名单、确认已撤回名单及需等回执的名单。各案独立，任务均为模拟文件。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from concurrent.futures import ThreadPoolExecutor,wait
+from threading import Event
+
+def receipt(names,target,drain,method):
+    ready=Event()
+    release=Event()
+    published=[]
+    def job(name):
+        if name==names[0]:
+            ready.set()
+            release.wait()
+        published.append(name)
+        return name
+    with ThreadPoolExecutor(max_workers=1) as desk:
+        first=desk.submit(job,names[0])
+        ready.wait()
+        jobs={names[0]:first}
+        jobs.update({name:desk.submit(job,name) for name in names[1:]})
+        if target is not None:
+            jobs[target].cancel()
+        desk.shutdown(wait=False,cancel_futures=drain)
+        release.set()
+    if method=='barrier':
+        final=wait(jobs.values(),timeout=0).done
+    else:
+        final={job for job in jobs.values() if job.done()}
+    canceled=sorted(name for name,job in jobs.items() if job in final and job.cancelled())
+    unknown=sorted(name for name,job in jobs.items() if job not in final)
+    return {'published':published,'canceled_receipts':canceled,'hold_for_receipt':unknown}
+
+D04 [["A", "C", "E"], null, true, "barrier"]
+D10 [["A", "C", "E"], null, true, "flag"]
+D18 [["A", "C", "E"], "C", false, "barrier"]
+D27 [["A", "C", "E"], "C", true, "barrier"]
+D36 [["A", "C", "E"], "C", true, "flag"]
+D43 [["A", "C", "E"], "A", true, "barrier"]
+D51 [["A", "C", "E"], "A", false, "barrier"]
+D60 [["A", "C", "E"], "E", false, "flag"]
+D70 [["M", "N"], "N", false, "barrier"]
+D81 [["M", "N"], "N", true, "barrier"]
+D92 [["M"], null, true, "barrier"]
+D99 [["A", "B", "C", "D"], "B", true, "flag"]
+
+返回一个 JSON 对象，按案号给出完整结果。

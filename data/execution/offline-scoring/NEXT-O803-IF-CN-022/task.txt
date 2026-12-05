@@ -1,0 +1,47 @@
+这是合成的三城统计公报流程，所有数值为虚构数据。程序接收实际 Excel 登记簿，审核读取器最终交给公报的当前版本。以 CPython 3.14、pandas 3.0.1、openpyxl 3.1.5 运行以下完整程序。每案独立运行 `publish(*CASES[案号])`。只交付一个 JSON 对象，案号直接作为顶层键，每案含 `register`（按实际顺序的 [城市短码,人数] 数组）和 `approved`（布尔值）。每个 workbook 的空单元格、实际合并和读取器行为均按程序处理。
+
+```python
+from io import BytesIO
+import pandas as pd
+from openpyxl import Workbook
+
+ROSTER = {"C07", "NA", "C11"}
+
+def publish(mode, missing, merges, edits, signed):
+    book = Workbook()
+    ws = book.active
+    for row in [
+        ["city", "issue", "people", "sign"],
+        ["C07", "r1", 80, "ok"],
+        [None, "r2", 128, "ok"],
+        ["NA", "r2", 115, "ok"],
+        [None, None, 119, "ok"],
+        ["C11", "r1", 104, "ok"],
+        [None, "r2", 101, "ok"],
+        ["C11", "r2", 100, "hold"],
+    ]:
+        ws.append(row)
+    for coord, value in edits:
+        ws[coord] = value
+    for bounds in merges:
+        ws.merge_cells(bounds)
+    payload = BytesIO()
+    book.save(payload)
+    payload.seek(0)
+    if mode == "intake":
+        facts = pd.read_excel(payload, engine="openpyxl",
+                              index_col=[0,1], keep_default_na=missing)
+    else:
+        facts = pd.read_excel(payload, engine="openpyxl",
+                              keep_default_na=missing).set_index(["city","issue"])
+    public = {}
+    for (city, issue), entry in facts.iterrows():
+        if city not in ROSTER or issue != "r2" or entry["sign"] != "ok":
+            continue
+        public[city] = int(entry["people"])
+    values = sorted(public.items(), key=lambda pair: (-pair[1], pair[0]))
+    return {"register": [list(x) for x in values],
+            "approved": public.keys() == ROSTER and sum(public.values()) == signed}
+
+CASES = {'K10': ['intake', False, ['A2:A3', 'B4:B5', 'A6:A7'], [], 348], 'K17': ['intake', True, ['A2:A3', 'B4:B5', 'A6:A7'], [], 348], 'K22': ['post', False, ['A2:A3', 'B4:B5', 'A6:A7'], [], 348], 'K31': ['post', False, [], [['A3', 'C07'], ['A7', 'C11']], 344], 'K38': ['intake', False, [], [['A3', 'C07'], ['A7', 'C11'], ['D5', 'hold']], 344], 'K42': ['intake', False, ['B4:B5'], [['A3', 'C07'], ['A5', 'C07'], ['B5', 'r1']], 335], 'K47': ['intake', False, [], [['A3', 'C07'], ['A7', 'C11'], ['B5', 'r1']], 344], 'K51': ['intake', False, ['A4:A6'], [['A3', 'C07'], ['B5', 'r2'], ['B6', 'r2'], ['A7', 'C11']], 333]}
+```

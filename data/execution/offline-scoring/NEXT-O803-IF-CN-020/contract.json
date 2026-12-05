@@ -1,0 +1,101 @@
+{
+  "sourceId": "IF-CN-020",
+  "sourceVersion": "5.0.0-film-single-receipt-policy",
+  "declaredDifficulty": "adversarial",
+  "histories": [
+    "ADECFGIHBJ",
+    "ABHEFICDGJ",
+    "AIBEFGDCHJ",
+    "ABGDFIHCEJ",
+    "AIHGBCDEFJ",
+    "AHDEIFGBCJ"
+  ],
+  "inspections": [
+    "FH",
+    "EG",
+    "CD"
+  ],
+  "cards": {
+    "A": [
+      7,
+      12
+    ],
+    "B": [
+      7,
+      5
+    ],
+    "C": [
+      8,
+      8
+    ],
+    "D": [
+      6,
+      7
+    ],
+    "E": [
+      5,
+      5
+    ],
+    "F": [
+      4,
+      14
+    ],
+    "G": [
+      3,
+      12
+    ],
+    "H": [
+      5,
+      7
+    ],
+    "I": [
+      7,
+      4
+    ],
+    "J": [
+      3,
+      13
+    ]
+  },
+  "optimum": 56,
+  "optimumByInspectionAndReceipt": {
+    "FH": {
+      "before": [
+        46,
+        "AFHJ"
+      ],
+      "after": [
+        51,
+        "AHEFJ"
+      ]
+    },
+    "EG": {
+      "before": [
+        56,
+        "AEFGJ"
+      ],
+      "after": [
+        58,
+        "AGDFJ"
+      ]
+    },
+    "CD": {
+      "before": [
+        51,
+        "AHEFJ"
+      ],
+      "after": [
+        40,
+        "ADCJ"
+      ]
+    }
+  },
+  "unobservedTimelineShortcut": {
+    "inspection": "EG",
+    "cuts": {
+      "before": "AEFGJ",
+      "after": "AHFDGJ"
+    },
+    "guarantee": 56
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "sourceId": "CLI-CN-022",
+  "sourceVersion": "binary-slice-borrowed-buffer-publication-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "cli_deep_tasks",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "1b4aa693a60649f8761525929021c42bf99e2ebdc93ca0fced09365a24a0cd4f",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "B01",
+        "origin": "current",
+        "hex": "5465768798A9"
+      },
+      {
+        "id": "B02",
+        "origin": "current",
+        "hex": "5465768798A9"
+      },
+      {
+        "id": "B03",
+        "origin": "current",
+        "hex": "F0E1D2C3B4A5"
+      },
+      {
+        "id": "B04",
+        "origin": "current",
+        "hex": "1234768798A9"
+      },
+      {
+        "id": "B05",
+        "origin": "current",
+        "hex": "5456789A98A9"
+      },
+      {
+        "id": "B06",
+        "origin": "current",
+        "hex": "5465768798A9"
+      },
+      {
+        "id": "B07",
+        "origin": "current",
+        "hex": "F0E1D2C3B4A5"
+      },
+      {
+        "id": "B08",
+        "origin": "borrowed",
+        "hex": "5465768798A9"
+      },
+      {
+        "id": "B09",
+        "origin": "previous",
+        "hex": "FFEEDDCCBBAA"
+      },
+      {
+        "id": "B10",
+        "origin": "current",
+        "hex": "5465768798A9"
+      },
+      {
+        "id": "B11",
+        "origin": "current",
+        "hex": "F0E1D2C3B4A5"
+      },
+      {
+        "id": "B12",
+        "origin": "borrowed",
+        "hex": "5456789A98A9"
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "B01",
+      "origin": "current",
+      "hex": "5465768798A9"
+    },
+    {
+      "id": "B02",
+      "origin": "current",
+      "hex": "5465768798A9"
+    },
+    {
+      "id": "B03",
+      "origin": "current",
+      "hex": "F0E1D2C3B4A5"
+    },
+    {
+      "id": "B04",
+      "origin": "current",
+      "hex": "1234768798A9"
+    },
+    {
+      "id": "B05",
+      "origin": "current",
+      "hex": "5456789A98A9"
+    },
+    {
+      "id": "B06",
+      "origin": "current",
+      "hex": "5465768798A9"
+    },
+    {
+      "id": "B07",
+      "origin": "current",
+      "hex": "F0E1D2C3B4A5"
+    },
+    {
+      "id": "B08",
+      "origin": "borrowed",
+      "hex": "5465768798A9"
+    },
+    {
+      "id": "B09",
+      "origin": "previous",
+      "hex": "FFEEDDCCBBAA"
+    },
+    {
+      "id": "B10",
+      "origin": "current",
+      "hex": "5465768798A9"
+    },
+    {
+      "id": "B11",
+      "origin": "current",
+      "hex": "F0E1D2C3B4A5"
+    },
+    {
+      "id": "B12",
+      "origin": "borrowed",
+      "hex": "5456789A98A9"
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "origin",
+    "hex"
+  ]
+}

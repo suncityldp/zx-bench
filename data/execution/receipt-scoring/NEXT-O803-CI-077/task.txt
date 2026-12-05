@@ -1,0 +1,35 @@
+公开材料的引证以 Beautiful Soup 4.14.3 实际解析出的链接为准。下方程序和位置参数完整给出，各案独立。交付可公开的各项主张、真实回执和扣留项。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from bs4 import BeautifulSoup
+def receipt(blocks,scope,selector,hidden):
+    soup=BeautifulSoup(chr(10).join(blocks),'html.parser')
+    container=soup.find(id='claims') if scope=='first' else soup
+    allowed={'/active/AX':('A','P-A'),'/active/BX':('B','P-B')}
+    current={}
+    for anchor in container.select(selector):
+        if hidden and (anchor.find_parent('template') is not None
+                       or anchor.find_parent(attrs={'hidden':True}) is not None):
+            continue
+        tag=anchor.get_text(strip=True)
+        if tag in ('A','B'):
+            item=allowed.get(anchor.get('href'))
+            current[tag]=item[1] if item and item[0]==tag else None
+    return {'publish':[[k,current[k]] for k in ('A','B') if current.get(k)],
+            'held':[k for k in ('A','B') if not current.get(k)]}
+
+H04 [["<section id=\"claims\"><a class=\"c\" href=\"/active/AX\">A</a><a class=\"c\" href=\"/active/BX\">B</a></section>", "<template><a class=\"c\" href=\"/archive/AX\">A</a></template>"], "all", "a.c", false]
+H11 [["<section id=\"claims\"><a class=\"c\" href=\"/active/AX\">A</a><a class=\"c\" href=\"/active/BX\">B</a></section>", "<template><a class=\"c\" href=\"/archive/AX\">A</a></template>"], "all", "a.c", true]
+H19 [["<section id=\"claims\"><a class=\"c\" href=\"/active/AX\">A</a><a class=\"c\" href=\"/active/BX\">B</a></section>", "<noscript><a class=\"c\" href=\"/archive/AX\">A</a></noscript>"], "all", "a.c", false]
+H27 [["<section id=\"claims\"><a class=\"c\" href=\"/active/AX\">A</a><a class=\"c\" href=\"/active/BX\">B</a></section>", "<script type=\"text/plain\"><a class=\"c\" href=\"/archive/AX\">A</a></script>"], "all", "a.c", false]
+H36 [["<section id=\"claims\" hidden><a class=\"c\" href=\"/archive/AX\">A</a></section>", "<section id=\"claims\"><a class=\"c\" href=\"/active/AX\">A</a><a class=\"c\" href=\"/active/BX\">B</a></section>"], "first", "a.c", true]
+H41 [["<section id=\"claims\" hidden><a class=\"c\" href=\"/archive/AX\">A</a></section>", "<section id=\"claims\"><a class=\"c\" href=\"/active/AX\">A</a><a class=\"c\" href=\"/active/BX\">B</a></section>"], "all", "#claims a.c", true]
+H52 [["<section id=\"claims\"><a class=\"c\" href=\"/active/AX\">A</a><a class=\"c\" href=\"/active/BX\">B</a></section>", "<section id=\"claims\" hidden><a class=\"c\" href=\"/archive/AX\">A</a></section>"], "all", "#claims a.c", false]
+H60 [["<section id=\"claims\"><a class=\"c\" href=\"/active/AX\">A</a><a class=\"c\" href=\"/active/BX\">B</a></section>", "<a class=\"c\" href=\"/active/AX\">B</a>"], "all", "a.c", false]
+H73 [["<section id=\"claims\"><span><a class=\"c\" href=\"/active/AX\">A</a></span><a class=\"c\" href=\"/active/BX\">B</a></section>"], "first", ":scope > a.c", true]
+H84 [["<section id=\"claims\"><span><a class=\"c\" href=\"/active/AX\">A</a></span><a class=\"c\" href=\"/active/BX\">B</a></section>"], "first", "a.c", true]
+H91 [["<section id=\"claims\"><a class=\"c\" href=\"/active/AX\">A</a><a class=\"c\" href=\"/active/BX\">B</a></section>", "<!--<a class=\"c\" href=\"/archive/AX\">A</a>-->"], "all", "a.c", false]
+H98 [["<section id=\"claims\"><a class=\"c\" href=\"/active/AX\">A</a><a class=\"c\" href=\"/active/BX\">B</a></section>", "<section><a class=\"c\" href=\"/active/AX\"><template>A</template></a></section>"], "all", "a.c", false]
+
+返回一个 JSON 对象，按案号给出完整结果。

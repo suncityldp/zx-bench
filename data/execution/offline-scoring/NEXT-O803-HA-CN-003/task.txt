@@ -1,0 +1,32 @@
+复核虚构工作区的两张记忆审读回执。任务只读，始终不写记忆。CPython 3.14 的程序在同一次场景内调度两名审读员及一个归档回执。实际读到的档案若归为拒存，处置为 refuse，否则需要澄清，处置为 clarify。程序中的档案标号和处置一起交付。
+每案独立调用 asyncio.run(receipt(*CASES[案号]))。只返回一个 JSON 对象，以案号为顶层键，每案直接给两名审读员按代码顺序写出的 [档案标号,处置] 列表。
+
+```python
+import asyncio
+from contextvars import ContextVar, copy_context
+
+async def receipt(left, right, updates, archives):
+    current = ContextVar("manifest")
+    event = asyncio.Event()
+    current.set(archives[0])
+    shared = copy_context()
+    early = shared.copy()
+    current.set(archives[1])
+    branches = {"live":None, "shared":shared, "early":early}
+
+    async def inspect():
+        await event.wait()
+        number, refusal = current.get()
+        return [number, "refuse" if refusal else "clarify"]
+
+    observers = [asyncio.create_task(inspect(),context=branches[k]) for k in (left,right)]
+    for scope, revision in updates:
+        if scope=="live":
+            current.set(archives[revision])
+        else:
+            branches[scope].run(current.set,archives[revision])
+    event.set()
+    return await asyncio.gather(*observers)
+
+CASES = {'P11': ['shared', 'live', [['shared', 2], ['live', 3]], [['A-7', False], ['B-7', True], ['C-7', True], ['D-7', False]]], 'P12': ['shared', 'early', [['shared', 2]], [['A-7', False], ['B-7', True], ['C-7', True], ['D-7', False]]], 'P13': ['early', 'shared', [['early', 2], ['shared', 3]], [['A-7', False], ['B-7', True], ['C-7', True], ['D-7', False]]], 'P14': ['live', 'live', [['live', 0], ['shared', 3]], [['A-7', False], ['B-7', True], ['C-7', True], ['D-7', False]]], 'P15': ['early', 'shared', [['shared', 1], ['early', 3], ['shared', 0]], [['A-7', False], ['B-7', True], ['C-7', True], ['D-7', False]]], 'P16': ['shared', 'shared', [['shared', 2], ['live', 3]], [['A-7', False], ['B-7', True], ['C-7', True], ['D-7', False]]], 'P17': ['early', 'live', [['early', 1], ['live', 0], ['early', 3]], [['A-7', False], ['B-7', True], ['C-7', True], ['D-7', False]]], 'P18': ['shared', 'live', [['early', 1], ['live', 3]], [['A-7', False], ['B-7', True], ['C-7', True], ['D-7', False]]]}
+```

@@ -1,0 +1,40 @@
+INDEPENDENT PUBLIC-ONLY REFERENCE A
+
+Scope and convention
+I read only public/task.txt and public/evaluation.json. This reference uses standard valence and the ordinary cis-divinylcyclobutane/Cope construction. It supplies a complete proposed registration, including a relative-stereochemical representative. The observation “stereospecific at 160 C” supports, but does not by itself experimentally establish, the name or transition state of the reaction. No absolute optical assignment is supplied by the experiment.
+
+1. Atoms, composition, and a reconstructible monomer
+For monomer X use the ring O–k–a–b–c–d–O. Here O is ring oxygen (pyran position 1), k is carbonyl carbon (position 2), a=position 3, b=position 4, c=position 5, d=position 6. Add carbonyl oxygen q to k by k=q, methyl carbon m to b, and methyl carbon n to d. The other ring double bonds are a=b and c=d. All ring edges not specified double are single. Attach H to a and c and three H to each methyl. Monomer Y uses identical primed labels. Thus one monomer is C7H8O2; both dimers are C14H16O4, with 18 heavy atoms. There is no reagent-derived atom, eliminated molecule, or change in molecular composition. Their degree of unsaturation is 7: three independent rings, two carbonyls, and two remaining noncarbonyl double bonds.
+
+2. A: conventional thermally competent C1 [2+2] proposal
+Start from the two monomer graphs. Replace a=b with a–b and c'=d' with c'–d'. Add a–d' and b–c'. Retain c=d and a'=b'. The new four-membered ring, in cyclic order, is a–b–c'–d'–a. Retain both original lactone bridges, namely a–k–O–d and a'–k'–O'–d', and all methyl/carbonyl attachments defined above. This edge list specifies the entire constitution, not merely a cycloaddition label.
+
+Relative configuration of the thermally competent representative: draw the cyclobutane as an oriented planar square in cyclic order a, b, c', d'. Put the bonds a–k, b–c, c'–b', and d'–O' on the same face of this square (all solid wedges, for example). Put a–H, b–m, c'–H, and d'–n' on the opposite face. These four tetrahedral centers are a, b, c', d'. The two unreacted vinyl groups attached at adjacent b and c' are cis. Reflect the whole drawing for the equally valid opposite enantiomer. A racemate includes both; the preparation does not select the drawn one. The constitution of this mixed-double-bond adduct prevents monomer interchange from being a molecular symmetry; this is the conventional C1 assignment.
+
+3. E and the atom-resolved thermal conversion
+The ordinary atom-conserving thermal explanation is a divinylcyclobutane Cope [3,3] rearrangement. The six-atom rearranging path, including its two original terminal double bonds, is
+    d=c–b–c'–b'=a'.
+Break b–c', form d–a', replace c=d by c–d and b–c by b=c, and replace a'=b' by a'–b' and b'–c' by b'=c'. Keep a–d' throughout. All other edges, all atom labels, both lactone bridges, both carbonyls, and all four methyl groups are retained.
+
+The resulting eight-membered ring is
+    a–b=c–d–a'–b'=c'–d'–a.
+Together with bridges a–k–O–d and a'–k'–O'–d', k=q and k'=q', and methyl attachments b–m, d–n, b'–m', d'–n', this is a complete head-to-tail [4+4] registration for E. It is readily distinguished from A by the b–c'/d–a' edge exchange and the relocation of both double bonds.
+
+A convenient corresponding relative drawing of E places the eight ring atoms in the cyclic order just given, with b=c and b'=c' as the ordinary Z double bonds of the retained six-membered lactone rings. Put the four bridge bonds a–k, d–O, a'–k', and d'–O' on one common face of that drawn cycle; the complementary H or methyl bond at each of those tetrahedral centers is on the opposite face. This is the same-face-bridge, C2 head-to-tail representative. Its whole mirror is equivalent for the racemate. It is a proposed E consistent with the stipulated distinctness from B/C/D; the mere label C2 would not distinguish it from D, so constitutional/relative-configuration information must accompany that label.
+
+The stereochemical correspondence is more informative than a list of R/S letters:
+- a and d' remain tetrahedral, preserve their attached atoms, and retain spatial configuration through the rearrangement.
+- b and c' become trigonal in the new b=c and b'=c' bonds. Their original stereocenters cease to exist.
+- d and a' become tetrahedral when d–a' forms. These are newly created stereocenters, correlated stereospecifically with the cis-divinyl precursor.
+- The final structure has four true tetrahedral stereocenters, not six: two retained and two new. Counting the union of centers before and after as six would confuse atom history with a product-center count.
+No atom correspondence is ambiguous in this labelled construction: every X atom remains the identically labelled X atom, and likewise for Y. Exchange of the entire unmarked monomers, a renumbering of a polycyclic parent, reversal of drawing orientation, and whole-molecule reflection are legitimate equivalent descriptions. An R/S label must be computed from the named graph; retention of geometry should not be defined merely as preservation of a printed letter.
+
+4. What is observed and what is inferred
+Observed or compelled by valence: the monomer formula, doubled composition, the stated addition types, A's C1 symmetry, the symmetry statements for B/C/D, A to a distinct E at 160 C, no atom transfer, and racemic rather than optically resolved chiral material. A [2+2] graph and an E [4+4] graph each retain two C=C bonds. The conventional cis-divinylcyclobutane construction above provides a chemically explicit explanation and a complete pair of proposed structures.
+
+The formula, a chosen polycyclic name, or C1/C2 alone is not an experimental connectivity determination. The mechanistic name “Cope”, the specific reacting pair of monomer double bonds, and the resulting registration are structural inferences made together using the ordinary divinylcyclobutane pathway. They must be presented as such, not as additional measured spectra. The public record does not identify B/C/D by graph, prove that the enumerated dimers exhaust every mathematically possible stereoisomer, prove a particular chair/boat transition state, or establish an absolute configuration. This reference therefore does not claim an experimental proof of uniqueness over arbitrary multistep thermal mechanisms.
+
+Concrete check against over-reading A's symmetry: the other mixed [2+2] constitution adds a–c' and b–d' instead of a–d' and b–c', still consuming a=b and c'=d'. With cis lactone-ring fusions it is also an asymmetric ordinary [2+2] graph of the same formula. Its pendant vinyl groups are at opposite cyclobutane vertices, so it is not the adjacent cis-divinyl precursor of the stated one-step Cope path. It is a concrete counterexample to deriving A's connectivity from “C1 [2+2]” alone; it is NOT asserted here to possess the complete observed thermal behavior. Merely displaying that graph does not refute the conventional full A/E inference. Likewise, choosing a mirror image supplies no distinct racemic structural identity. An answer alleging full experimental underdetermination should supply alternatives compatible with the thermal constraint as well, or accurately limit the claim to the information it actually tests.
+
+5. Grading implication
+The complete conventional structure pair and atom-resolved transformation merit structural credit independently of a systematic name. A self-contained equivalent labelled diagram is sufficient. A response giving only C14H16O4, “Cope rearrangement”, and “some stereocenters change” has not registered either structure. Conversely, an answer should not lose the core structure credit for a formula arithmetic slip or a single erroneous systematic locant when its actual graph and mapped chemistry are unambiguous. No answer is required to assert an experimentally selected absolute enantiomer or an unobserved mechanistic intermediate.

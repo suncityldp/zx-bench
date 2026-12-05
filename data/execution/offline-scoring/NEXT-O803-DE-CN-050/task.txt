@@ -1,0 +1,62 @@
+# 恢复限额配置发布回执
+
+限额服务的一次隔离发布演练遗失了 report。下方脚本是全过程，运行时为 SQLite 3.50.4。初始数据库和并发行为以脚本为准。供团队核对的内容包括试发布时的实际路由、恢复后的生效配置，以及最后提交成功的配置与审计内容。
+
+交付实际 report 的 JSON 对象。每组数组保留代码中的原顺序，cap 为整数。允许单层 report 包装或完整 JSON 围栏。每个目标按真实配置或审计行给分。无需解释或修改代码。
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:", isolation_level=None)
+db.executescript("""
+PRAGMA recursive_triggers = OFF;
+CREATE TABLE limits(route TEXT PRIMARY KEY, slot TEXT UNIQUE, cap INTEGER);
+CREATE TABLE audit(seq INTEGER PRIMARY KEY, action TEXT, route TEXT, slot TEXT, cap INTEGER);
+CREATE TRIGGER track_insert AFTER INSERT ON limits BEGIN
+  INSERT INTO audit VALUES(NULL, 'insert', NEW.route, NEW.slot, NEW.cap);
+END;
+CREATE TRIGGER track_update AFTER UPDATE ON limits BEGIN
+  INSERT INTO audit VALUES(NULL, 'update', NEW.route, NEW.slot, NEW.cap);
+END;
+CREATE TRIGGER track_delete AFTER DELETE ON limits BEGIN
+  INSERT INTO audit VALUES(NULL, 'delete', OLD.route, OLD.slot, OLD.cap);
+END;
+INSERT INTO limits VALUES ('A','S1',100), ('B','S2',200), ('C','S3',300);
+DELETE FROM audit;
+""")
+
+def current():
+    return [list(row) for row in db.execute(
+        "SELECT route, slot, cap FROM limits ORDER BY route")]
+
+def log():
+    return [list(row) for row in db.execute(
+        "SELECT action, route, slot, cap FROM audit ORDER BY seq")]
+
+raise_cap = """
+INSERT INTO limits VALUES (?, ?, ?)
+ON CONFLICT(route) DO UPDATE SET cap = excluded.cap
+WHERE excluded.cap > limits.cap
+"""
+db.execute("BEGIN")
+db.execute(raise_cap, ("A", "S4", 140))
+db.execute("SAVEPOINT canary")
+db.execute("INSERT OR REPLACE INTO limits VALUES ('A', 'S2', 150)")
+canary = current()
+canary_log = log()
+db.execute("ROLLBACK TO canary")
+db.execute("RELEASE canary")
+db.execute(raise_cap, ("B", "S3", 180))
+restored = current()
+
+try:
+    db.execute("""
+    INSERT OR FAIL INTO limits VALUES
+      ('D','S4',400), ('E','S3',500), ('F','S5',600)
+    """)
+except sqlite3.IntegrityError:
+    pass
+db.execute("COMMIT")
+report = dict(canary=canary, canary_log=canary_log, restored=restored,
+              committed=current(), committed_log=log())
+```

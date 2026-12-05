@@ -1,0 +1,218 @@
+{
+  "sourceId": "CLI-CN-018",
+  "sourceVersion": "lf-buffered-peek-resume-count-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "cli_deep_tasks",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "81db9f35c74b53a84c761b0ca056965b8040422af056b2ca90df8a4441a14f07",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "C01",
+        "counts": [
+          "7 src/a.py",
+          "3 src/b.py",
+          "0 src/zero.py"
+        ]
+      },
+      {
+        "id": "C02",
+        "counts": [
+          "6 src/a.py",
+          "3 src/b.py",
+          "0 src/zero.py"
+        ]
+      },
+      {
+        "id": "C03",
+        "counts": [
+          "7 src/a.py",
+          "3 src/b.py",
+          "0 src/zero.py"
+        ]
+      },
+      {
+        "id": "C04",
+        "counts": [
+          "6 src/a.py",
+          "3 src/b.py",
+          "0 src/zero.py"
+        ]
+      },
+      {
+        "id": "C05",
+        "counts": [
+          "11 src/a.py",
+          "3 src/b.py",
+          "0 src/zero.py"
+        ]
+      },
+      {
+        "id": "C06",
+        "counts": [
+          "5 src/a.py",
+          "3 src/b.py",
+          "0 src/zero.py"
+        ]
+      },
+      {
+        "id": "C07",
+        "counts": [
+          "7 src/a.py",
+          "3 src/b.py",
+          "0 src/zero.py"
+        ]
+      },
+      {
+        "id": "C08",
+        "counts": [
+          "6 src/a.py",
+          "3 src/b.py",
+          "0 src/zero.py"
+        ]
+      },
+      {
+        "id": "C09",
+        "counts": [
+          "6 src/a.py",
+          "3 src/b.py",
+          "0 src/zero.py"
+        ]
+      },
+      {
+        "id": "C10",
+        "counts": [
+          "5 src/a.py",
+          "3 src/b.py",
+          "0 src/zero.py"
+        ]
+      },
+      {
+        "id": "C11",
+        "counts": [
+          "9 src/a.py",
+          "3 src/b.py",
+          "0 src/zero.py"
+        ]
+      },
+      {
+        "id": "C12",
+        "counts": [
+          "5 src/a.py",
+          "3 src/b.py",
+          "0 src/zero.py"
+        ]
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "C01",
+      "counts": [
+        "7 src/a.py",
+        "3 src/b.py",
+        "0 src/zero.py"
+      ]
+    },
+    {
+      "id": "C02",
+      "counts": [
+        "6 src/a.py",
+        "3 src/b.py",
+        "0 src/zero.py"
+      ]
+    },
+    {
+      "id": "C03",
+      "counts": [
+        "7 src/a.py",
+        "3 src/b.py",
+        "0 src/zero.py"
+      ]
+    },
+    {
+      "id": "C04",
+      "counts": [
+        "6 src/a.py",
+        "3 src/b.py",
+        "0 src/zero.py"
+      ]
+    },
+    {
+      "id": "C05",
+      "counts": [
+        "11 src/a.py",
+        "3 src/b.py",
+        "0 src/zero.py"
+      ]
+    },
+    {
+      "id": "C06",
+      "counts": [
+        "5 src/a.py",
+        "3 src/b.py",
+        "0 src/zero.py"
+      ]
+    },
+    {
+      "id": "C07",
+      "counts": [
+        "7 src/a.py",
+        "3 src/b.py",
+        "0 src/zero.py"
+      ]
+    },
+    {
+      "id": "C08",
+      "counts": [
+        "6 src/a.py",
+        "3 src/b.py",
+        "0 src/zero.py"
+      ]
+    },
+    {
+      "id": "C09",
+      "counts": [
+        "6 src/a.py",
+        "3 src/b.py",
+        "0 src/zero.py"
+      ]
+    },
+    {
+      "id": "C10",
+      "counts": [
+        "5 src/a.py",
+        "3 src/b.py",
+        "0 src/zero.py"
+      ]
+    },
+    {
+      "id": "C11",
+      "counts": [
+        "9 src/a.py",
+        "3 src/b.py",
+        "0 src/zero.py"
+      ]
+    },
+    {
+      "id": "C12",
+      "counts": [
+        "5 src/a.py",
+        "3 src/b.py",
+        "0 src/zero.py"
+      ]
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "counts"
+  ]
+}

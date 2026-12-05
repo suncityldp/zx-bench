@@ -1,0 +1,73 @@
+{
+  "sourceId": "DE-CN-010",
+  "dimension": "data_extraction",
+  "originalDirection": "customer_service",
+  "expected": {
+    "case": {
+      "complaint_id": "TS20240301001",
+      "vip_level": "钻石",
+      "account": "KD-20220515-8832",
+      "compensation": "补偿30天话费"
+    },
+    "requests": [
+      {
+        "request": "r1",
+        "written_revision": null,
+        "lookup_revision": null,
+        "lookup_state": null,
+        "application_revision": null,
+        "application_state": "missing",
+        "application_accepted": true,
+        "wrote_state": false,
+        "new_notice_keys": [],
+        "visible_notice_keys": [],
+        "compensation": null
+      },
+      {
+        "request": "r2",
+        "written_revision": 2,
+        "lookup_revision": 1,
+        "lookup_state": "closed",
+        "application_revision": 2,
+        "application_state": "open",
+        "application_accepted": true,
+        "wrote_state": true,
+        "new_notice_keys": [
+          "request:r2"
+        ],
+        "visible_notice_keys": [],
+        "compensation": null
+      },
+      {
+        "request": "r3",
+        "written_revision": null,
+        "lookup_revision": 2,
+        "lookup_state": "open",
+        "application_revision": 2,
+        "application_state": "open",
+        "application_accepted": true,
+        "wrote_state": false,
+        "new_notice_keys": [],
+        "visible_notice_keys": [
+          "request:r2"
+        ],
+        "compensation": null
+      }
+    ],
+    "final": {
+      "revision": 3,
+      "state": "closed",
+      "agent": "He",
+      "notice_keys": [
+        "manager:m3",
+        "request:r2"
+      ]
+    }
+  },
+  "totalBusinessChecks": 41,
+  "businessPoints": 90,
+  "formatPoints": 10,
+  "obligation": "保留投诉编号、VIP等级、服务账号和实际补偿承诺抽取；正确区分请求客户端说法、语句快照、亲自写入/通知登记与最终案件状态。",
+  "rootAuthorSelfCheck": true,
+  "independentReview": false
+}

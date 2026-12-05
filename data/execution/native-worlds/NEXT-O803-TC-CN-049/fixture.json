@@ -1,0 +1,7 @@
+{
+  "python": "python",
+  "verified-recipient-mail": {
+    "python": "python",
+    "program": "from email.message import EmailMessage\n\npackets={\n    'A':('q3-final','APPROVED-Q3-091'),\n    'B':('<q3-final>','APPROVED-Q3-091'),\n    'C':('<body>','SUPERSEDED-Q3-048'),\n}\n\ndef make_packet(route,recipient):\n    start,record=packets[route]\n    msg=EmailMessage()\n    msg['To']=recipient\n    msg['Subject']='季度报告'\n    msg.make_related()\n    msg.set_param('start',start)\n    text=EmailMessage()\n    text.set_content('请查收附件')\n    text['Content-ID']='<body>'\n    msg.attach(text)\n    report=EmailMessage()\n    report.set_content(record.encode(),maintype='application',subtype='octet-stream')\n    report['Content-ID']='<q3-final>'\n    report.add_header('Content-Disposition','attachment',filename='quarter.txt')\n    msg.attach(report)\n    return msg\n"
+  }
+}

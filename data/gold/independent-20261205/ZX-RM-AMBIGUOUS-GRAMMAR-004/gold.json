@@ -1,0 +1,47 @@
+[
+  {
+    "key": "total",
+    "options": [
+      224833595
+    ],
+    "weight": 15,
+    "core": false
+  },
+  {
+    "key": "map",
+    "options": [
+      "aabbbaabb"
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "weight",
+    "options": [
+      8579250
+    ],
+    "weight": 15,
+    "core": true
+  },
+  {
+    "key": "probability",
+    "options": [
+      "140121189/224833595"
+    ],
+    "weight": 25,
+    "core": true
+  },
+  {
+    "key": "positions",
+    "options": [
+      [
+        [
+          5,
+          8
+        ]
+      ]
+    ],
+    "weight": 25,
+    "core": true
+  }
+]

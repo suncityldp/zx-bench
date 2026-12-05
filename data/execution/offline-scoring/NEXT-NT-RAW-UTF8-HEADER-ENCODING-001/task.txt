@@ -1,0 +1,21 @@
+只处理本题合成输入。
+各text按原样UTF-8百分号编码。仅ASCII字母/数字及-._~不编码，十六进制大写，空格必须%20而不是+；原有%同样编码，不先URL解码，也不做Unicode规范化。rows保留输入顺序，enabled是JSON布尔false，empty是空字符串。
+输入：
+{
+  "records": [
+    {
+      "id": "a",
+      "text": "a/ 空+é"
+    },
+    {
+      "id": "b",
+      "text": "already%2F"
+    },
+    {
+      "id": "c",
+      "text": "é~_-."
+    }
+  ]
+}
+只输出指定原生格式，无围栏或解释；对象键顺序不限。
+JSON对象rows，每项id,encoded,enabled,empty。

@@ -1,0 +1,95 @@
+{
+  "format": "json",
+  "expected": {
+    "main": {
+      "cancel": [
+        "m2",
+        "m3",
+        "m4",
+        "m8"
+      ],
+      "cost": 12,
+      "booked": {
+        "u": 7,
+        "v": 8,
+        "w": 7
+      },
+      "activeStandby": [
+        "m2",
+        "m3",
+        "m4",
+        "m8"
+      ]
+    },
+    "rollback": {
+      "cancel": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m7",
+        "m8"
+      ],
+      "cost": 21,
+      "booked": {
+        "u": 7,
+        "v": 4,
+        "w": 8
+      },
+      "activeStandby": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m8"
+      ]
+    },
+    "legacyReplay": {
+      "cancel": [
+        "m2",
+        "m5",
+        "m8"
+      ],
+      "booked": {
+        "u": 11,
+        "v": 8,
+        "w": 8
+      }
+    }
+  },
+  "groups": [
+    {
+      "id": "nonmonotone-cancel",
+      "weight": 40,
+      "keys": [
+        "main"
+      ],
+      "goal": "撤单的真实候补效应"
+    },
+    {
+      "id": "rollback",
+      "weight": 35,
+      "keys": [
+        "rollback"
+      ],
+      "goal": "新容量下实际合规且最小撤单"
+    },
+    {
+      "id": "legacy-counterexample",
+      "weight": 25,
+      "keys": [
+        "legacyReplay"
+      ],
+      "goal": "复现旧建议的真实超额"
+    }
+  ],
+  "unordered": [
+    "/legacyReplay/cancel",
+    "/main/cancel",
+    "/main/activeStandby",
+    "/rollback/cancel",
+    "/rollback/activeStandby"
+  ]
+}

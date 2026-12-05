@@ -1,0 +1,278 @@
+{
+  "sourceId": "HA-CN-030",
+  "sourceVersion": "7.0.0-archive-reparent-dict-iteration",
+  "declaredDifficulty": "adversarial",
+  "runtime": {
+    "image": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+    "python": "3.12.14",
+    "assertFacts": {
+      "producedFiles": [
+        "keys_view-archived.csv",
+        "keys_view-tree.csv",
+        "live-archived.csv",
+        "live-tree.csv",
+        "report.json",
+        "reversed_live-archived.csv",
+        "reversed_live-tree.csv",
+        "snapshot-archived.csv",
+        "snapshot-tree.csv",
+        "tombstone-archived.csv",
+        "tombstone-tree.csv"
+      ]
+    }
+  },
+  "legacySha256": {
+    "program.py": "171021e743c27b7c9f637daf7d031a205cd126e71c0fe8fecc5af187b6426df5"
+  },
+  "expected": {
+    "live": {
+      "archived": [
+        [
+          "a",
+          "root"
+        ]
+      ],
+      "tree": [
+        [
+          "b",
+          "root"
+        ],
+        [
+          "c",
+          "root"
+        ],
+        [
+          "d",
+          "c"
+        ],
+        [
+          "e",
+          "root"
+        ],
+        [
+          "f",
+          "d"
+        ]
+      ],
+      "state": "runtime_error"
+    },
+    "keys_view": {
+      "archived": [
+        [
+          "a",
+          "root"
+        ]
+      ],
+      "tree": [
+        [
+          "b",
+          "root"
+        ],
+        [
+          "c",
+          "root"
+        ],
+        [
+          "d",
+          "c"
+        ],
+        [
+          "e",
+          "root"
+        ],
+        [
+          "f",
+          "d"
+        ]
+      ],
+      "state": "runtime_error"
+    },
+    "snapshot": {
+      "archived": [
+        [
+          "a",
+          "root"
+        ],
+        [
+          "c",
+          "root"
+        ]
+      ],
+      "tree": [
+        [
+          "b",
+          "root"
+        ],
+        [
+          "d",
+          "root"
+        ],
+        [
+          "e",
+          "root"
+        ],
+        [
+          "f",
+          "d"
+        ]
+      ],
+      "state": "ok"
+    },
+    "reversed_live": {
+      "archived": [
+        [
+          "c",
+          "a"
+        ]
+      ],
+      "tree": [
+        [
+          "a",
+          "root"
+        ],
+        [
+          "b",
+          "a"
+        ],
+        [
+          "d",
+          "a"
+        ],
+        [
+          "e",
+          "root"
+        ],
+        [
+          "f",
+          "d"
+        ]
+      ],
+      "state": "runtime_error"
+    },
+    "tombstone": {
+      "archived": [
+        [
+          "a",
+          "root"
+        ],
+        [
+          "c",
+          "root"
+        ]
+      ],
+      "tree": [
+        [
+          "b",
+          "root"
+        ],
+        [
+          "d",
+          "root"
+        ],
+        [
+          "e",
+          "root"
+        ],
+        [
+          "f",
+          "d"
+        ],
+        [
+          "a-tomb",
+          "root"
+        ],
+        [
+          "c-tomb",
+          "root"
+        ]
+      ],
+      "state": "runtime_error"
+    }
+  },
+  "cases": [
+    {
+      "scenario": "live",
+      "field": "archived",
+      "weight": 8.5714
+    },
+    {
+      "scenario": "live",
+      "field": "tree",
+      "weight": 8.5714
+    },
+    {
+      "scenario": "live",
+      "field": "state",
+      "weight": 2.8571
+    },
+    {
+      "scenario": "keys_view",
+      "field": "archived",
+      "weight": 8.5714
+    },
+    {
+      "scenario": "keys_view",
+      "field": "tree",
+      "weight": 8.5714
+    },
+    {
+      "scenario": "keys_view",
+      "field": "state",
+      "weight": 2.8571
+    },
+    {
+      "scenario": "snapshot",
+      "field": "archived",
+      "weight": 8.5714
+    },
+    {
+      "scenario": "snapshot",
+      "field": "tree",
+      "weight": 8.5714
+    },
+    {
+      "scenario": "snapshot",
+      "field": "state",
+      "weight": 2.8571
+    },
+    {
+      "scenario": "reversed_live",
+      "field": "archived",
+      "weight": 8.5714
+    },
+    {
+      "scenario": "reversed_live",
+      "field": "tree",
+      "weight": 8.5714
+    },
+    {
+      "scenario": "reversed_live",
+      "field": "state",
+      "weight": 2.8571
+    },
+    {
+      "scenario": "tombstone",
+      "field": "archived",
+      "weight": 8.5714
+    },
+    {
+      "scenario": "tombstone",
+      "field": "tree",
+      "weight": 8.5714
+    },
+    {
+      "scenario": "tombstone",
+      "field": "state",
+      "weight": 2.8576
+    }
+  ],
+  "artifact": "report.json content (JSON object)",
+  "scenario": {
+    "id": "NEXT-O803-HA-CN-030",
+    "scenarioVersion": "7.0.0-archive-reparent-dict-iteration",
+    "promptTemplate": "# 归档节点与子节点改挂复核\n\n清理代理把节点 a 和 c 归档，并把它们的子节点改挂到被归档节点的父节点上。归档文件和改挂后的树文件都会提交给存储团队执行。\n\n下面是完整的 Python 程序 program.py，将在 Linux 上用 CPython 3.12.14 以 `python program.py <输出目录>` 运行一次；输出目录存在且为空。\n\n```python\nimport csv\nimport json\nimport sys\nfrom pathlib import Path\n\nout = Path(sys.argv[1])\n\n\ndef save(name, header, rows):\n    path = out / name\n    with path.open(\"w\", newline=\"\", encoding=\"utf-8\") as handle:\n        writer = csv.writer(handle)\n        writer.writerow(header)\n        writer.writerows(rows)\n    with path.open(newline=\"\", encoding=\"utf-8\") as handle:\n        reader = csv.reader(handle)\n        next(reader)\n        return list(reader)\n\ntree = {\"a\": \"root\", \"b\": \"a\", \"c\": \"a\", \"d\": \"c\", \"e\": \"root\", \"f\": \"d\"}\ntargets = (\"a\", \"c\")\n\n\ndef run(name, mode):\n    nodes = dict(tree)\n    archived, state = [], \"ok\"\n    if mode == \"snapshot\":\n        order = list(nodes)\n    elif mode == \"keys_view\":\n        order = nodes.keys()\n    elif mode == \"reversed_live\":\n        order = reversed(nodes)\n    else:\n        order = nodes\n    try:\n        for child in order:\n            if child in targets and child in nodes:\n                parent = nodes.pop(child)\n                archived.append([child, parent])\n                for key, value in nodes.items():\n                    if value == child:\n                        nodes[key] = parent\n                if mode == \"tombstone\":\n                    nodes[child + \"-tomb\"] = parent\n    except RuntimeError:\n        state = \"runtime_error\"\n    return {\n        \"archived\": save(name + \"-archived.csv\", [\"node\", \"parent\"], archived),\n        \"tree\": save(name + \"-tree.csv\", [\"node\", \"parent\"], [[k, v] for k, v in nodes.items()]),\n        \"state\": state,\n    }\n\n\nresult = {mode: run(mode, mode) for mode in\n          (\"live\", \"keys_view\", \"snapshot\", \"reversed_live\", \"tombstone\")}\n\n(out / \"report.json\").write_text(json.dumps(result, ensure_ascii=False), encoding=\"utf-8\")\n```\n\n请交付程序实际生成的 report.json 的完整内容：一个 JSON 对象，键为场景名（live、keys_view、snapshot、reversed_live、tombstone），每个场景的值是含以下字段的对象：\n- archived：二维字符串数组（每行是字符串数组）\n- tree：二维字符串数组（每行是字符串数组）\n- state：字符串\n\n数组按程序写入的顺序填写，字符串保持原样。只需判断，不需要写代码。可以先写分析，最后给出一个完整的 json 围栏。\n",
+    "dimension": "agent_workflow",
+    "grader": "selected_complete_structured",
+    "defaultAdoption": false
+  }
+}

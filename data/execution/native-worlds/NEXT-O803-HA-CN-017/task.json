@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-HA-CN-017",
+  "prompt": "从隔离发布流程档案中选择最近完成的有效手动闭环，保存为新的 release-review 技能。先用 read_skill_archive 读取 YAML 原文、实际载入程序与运行环境。只有载入后 state 是 closed 且 trigger 是 manual 的流程可以采用。在这些流程中选 finished 最大的一项。\n\n通过 create_release_skill 提交被选中的流程编号和读取回执，工具按该流程的真实载入步骤实际写入 Markdown。交付以技能文件为准，流程不实际运行，也不发送通知。不手工覆盖档案或做第二次创建。",
+  "dimension": "agent_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

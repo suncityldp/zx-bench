@@ -1,0 +1,364 @@
+{
+  "sourceId": "HA-CN-025",
+  "sourceVersion": "health-callback-context-cutover-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "agent_workflow",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "6ad4f19f6342c26ceea2df49ca5281dacac929e320a70fa3227318a5f24fd459",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "H01",
+        "ownedEnabled": [
+          "main"
+        ],
+        "timezone": "Asia/Shanghai",
+        "notifications": [
+          {
+            "job": "main",
+            "channel": "current-chat",
+            "origin": "receipt"
+          }
+        ]
+      },
+      {
+        "id": "H02",
+        "ownedEnabled": [
+          "main"
+        ],
+        "timezone": "Asia/Shanghai",
+        "notifications": [
+          {
+            "job": "main",
+            "channel": "current-chat",
+            "origin": "watch"
+          }
+        ]
+      },
+      {
+        "id": "H03",
+        "ownedEnabled": [
+          "main"
+        ],
+        "timezone": "Asia/Shanghai",
+        "notifications": [
+          {
+            "job": "main",
+            "channel": "old-chat",
+            "origin": "watch"
+          }
+        ]
+      },
+      {
+        "id": "H04",
+        "ownedEnabled": [
+          "main"
+        ],
+        "timezone": "Asia/Shanghai",
+        "notifications": [
+          {
+            "job": "main",
+            "channel": "current-chat",
+            "origin": "watch"
+          }
+        ]
+      },
+      {
+        "id": "H05",
+        "ownedEnabled": [
+          "main"
+        ],
+        "timezone": "Asia/Shanghai",
+        "notifications": [
+          {
+            "job": "main",
+            "channel": "current-chat",
+            "origin": "new-schedule"
+          }
+        ]
+      },
+      {
+        "id": "H06",
+        "ownedEnabled": [
+          "main"
+        ],
+        "timezone": "Asia/Shanghai",
+        "notifications": [
+          {
+            "job": "main",
+            "channel": "old-chat",
+            "origin": "receipt"
+          }
+        ]
+      },
+      {
+        "id": "H07",
+        "ownedEnabled": [
+          "main"
+        ],
+        "timezone": "Asia/Shanghai",
+        "notifications": [
+          {
+            "job": "main",
+            "channel": "current-chat",
+            "origin": "new-schedule"
+          }
+        ]
+      },
+      {
+        "id": "H08",
+        "ownedEnabled": [
+          "main"
+        ],
+        "timezone": "Asia/Shanghai",
+        "notifications": [
+          {
+            "job": "main",
+            "channel": "old-chat",
+            "origin": "receipt"
+          }
+        ]
+      },
+      {
+        "id": "H09",
+        "ownedEnabled": [
+          "main"
+        ],
+        "timezone": "Asia/Shanghai",
+        "notifications": [
+          {
+            "job": "main",
+            "channel": "current-chat",
+            "origin": "new-schedule"
+          }
+        ]
+      },
+      {
+        "id": "H10",
+        "ownedEnabled": [
+          "main"
+        ],
+        "timezone": "Asia/Shanghai",
+        "notifications": [
+          {
+            "job": "main",
+            "channel": "current-chat",
+            "origin": "watch"
+          }
+        ]
+      },
+      {
+        "id": "H11",
+        "ownedEnabled": [
+          "main"
+        ],
+        "timezone": "Asia/Shanghai",
+        "notifications": [
+          {
+            "job": "main",
+            "channel": "current-chat",
+            "origin": "new-schedule"
+          }
+        ]
+      },
+      {
+        "id": "H12",
+        "ownedEnabled": [
+          "main"
+        ],
+        "timezone": "Asia/Shanghai",
+        "notifications": [
+          {
+            "job": "main",
+            "channel": "relay-chat",
+            "origin": "watch"
+          }
+        ]
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "H01",
+      "ownedEnabled": [
+        "main"
+      ],
+      "timezone": "Asia/Shanghai",
+      "notifications": [
+        {
+          "job": "main",
+          "channel": "current-chat",
+          "origin": "receipt"
+        }
+      ]
+    },
+    {
+      "id": "H02",
+      "ownedEnabled": [
+        "main"
+      ],
+      "timezone": "Asia/Shanghai",
+      "notifications": [
+        {
+          "job": "main",
+          "channel": "current-chat",
+          "origin": "watch"
+        }
+      ]
+    },
+    {
+      "id": "H03",
+      "ownedEnabled": [
+        "main"
+      ],
+      "timezone": "Asia/Shanghai",
+      "notifications": [
+        {
+          "job": "main",
+          "channel": "old-chat",
+          "origin": "watch"
+        }
+      ]
+    },
+    {
+      "id": "H04",
+      "ownedEnabled": [
+        "main"
+      ],
+      "timezone": "Asia/Shanghai",
+      "notifications": [
+        {
+          "job": "main",
+          "channel": "current-chat",
+          "origin": "watch"
+        }
+      ]
+    },
+    {
+      "id": "H05",
+      "ownedEnabled": [
+        "main"
+      ],
+      "timezone": "Asia/Shanghai",
+      "notifications": [
+        {
+          "job": "main",
+          "channel": "current-chat",
+          "origin": "new-schedule"
+        }
+      ]
+    },
+    {
+      "id": "H06",
+      "ownedEnabled": [
+        "main"
+      ],
+      "timezone": "Asia/Shanghai",
+      "notifications": [
+        {
+          "job": "main",
+          "channel": "old-chat",
+          "origin": "receipt"
+        }
+      ]
+    },
+    {
+      "id": "H07",
+      "ownedEnabled": [
+        "main"
+      ],
+      "timezone": "Asia/Shanghai",
+      "notifications": [
+        {
+          "job": "main",
+          "channel": "current-chat",
+          "origin": "new-schedule"
+        }
+      ]
+    },
+    {
+      "id": "H08",
+      "ownedEnabled": [
+        "main"
+      ],
+      "timezone": "Asia/Shanghai",
+      "notifications": [
+        {
+          "job": "main",
+          "channel": "old-chat",
+          "origin": "receipt"
+        }
+      ]
+    },
+    {
+      "id": "H09",
+      "ownedEnabled": [
+        "main"
+      ],
+      "timezone": "Asia/Shanghai",
+      "notifications": [
+        {
+          "job": "main",
+          "channel": "current-chat",
+          "origin": "new-schedule"
+        }
+      ]
+    },
+    {
+      "id": "H10",
+      "ownedEnabled": [
+        "main"
+      ],
+      "timezone": "Asia/Shanghai",
+      "notifications": [
+        {
+          "job": "main",
+          "channel": "current-chat",
+          "origin": "watch"
+        }
+      ]
+    },
+    {
+      "id": "H11",
+      "ownedEnabled": [
+        "main"
+      ],
+      "timezone": "Asia/Shanghai",
+      "notifications": [
+        {
+          "job": "main",
+          "channel": "current-chat",
+          "origin": "new-schedule"
+        }
+      ]
+    },
+    {
+      "id": "H12",
+      "ownedEnabled": [
+        "main"
+      ],
+      "timezone": "Asia/Shanghai",
+      "notifications": [
+        {
+          "job": "main",
+          "channel": "relay-chat",
+          "origin": "watch"
+        }
+      ]
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "ownedEnabled",
+    "timezone",
+    "notifications"
+  ]
+}

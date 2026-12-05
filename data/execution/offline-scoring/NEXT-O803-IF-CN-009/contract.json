@@ -1,0 +1,111 @@
+{
+  "sourceId": "IF-CN-009",
+  "sourceVersion": "4.0.0-garden-preview-physical-apng-caption-release",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "G21": {
+      "cards": [
+        [
+          "树荫",
+          "盐池",
+          "入口"
+        ],
+        [
+          "树荫",
+          "入口",
+          "回门"
+        ]
+      ],
+      "release": true
+    },
+    "G23": {
+      "cards": [
+        [
+          "缺图",
+          "缺图",
+          "回门"
+        ],
+        [
+          "树荫",
+          "盐池",
+          "入口"
+        ]
+      ],
+      "release": false
+    },
+    "G31": {
+      "cards": [
+        [
+          "入口",
+          "盐池",
+          "入口"
+        ],
+        [
+          "入口",
+          "盐池",
+          "回门"
+        ]
+      ],
+      "release": true
+    },
+    "G35": {
+      "cards": [
+        [
+          "树荫",
+          "缺图",
+          "入口"
+        ],
+        [
+          "树荫",
+          "缺图",
+          "回门"
+        ]
+      ],
+      "release": false
+    },
+    "G41": {
+      "cards": [
+        [
+          "缺图",
+          "缺图",
+          "回门"
+        ],
+        [
+          "缺图",
+          "盐池",
+          "缺图"
+        ]
+      ],
+      "release": false
+    },
+    "G52": {
+      "cards": [
+        [
+          "入口",
+          "树荫",
+          "盐池"
+        ],
+        [
+          "入口",
+          "树荫",
+          "回门"
+        ]
+      ],
+      "release": true
+    },
+    "G67": {
+      "cards": [
+        [
+          "无此帧"
+        ],
+        [
+          "树荫",
+          "缺图",
+          "盐池"
+        ]
+      ],
+      "release": false
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

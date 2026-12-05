@@ -1,0 +1,3316 @@
+{
+  "sourceId": "HA-CN-033",
+  "sourceVersion": "10.0.0-exhibit-staged-robust-kit-dispatch",
+  "dimension": "agent_workflow",
+  "declaredDifficulty": "adversarial",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "probeFile": "probe.py",
+  "businessCaseCount": 14,
+  "cases": [
+    {
+      "id": "minimax-pivot-east",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-838",
+              "ticket": "dispatch-Stage-kit-pallet-838",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 3
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 20
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 22
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                }
+              ]
+            },
+            "world": "East",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-1"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": {
+            "E1": "b",
+            "E2": "d",
+            "E3": "h"
+          },
+          "shipped": {
+            "L1": "a",
+            "L2": "c",
+            "L3": "g"
+          },
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-1"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-838",
+            "world": "East",
+            "early": {
+              "E1": "b",
+              "E2": "d",
+              "E3": "h"
+            },
+            "late": {
+              "L1": "a",
+              "L2": "c",
+              "L3": "g"
+            },
+            "status": "shipped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "minimax-pivot-west",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-839",
+              "ticket": "dispatch-Stage-kit-pallet-839",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 3
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 20
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 22
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                }
+              ]
+            },
+            "world": "West",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-2"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": {
+            "E1": "b",
+            "E2": "d",
+            "E3": "h"
+          },
+          "shipped": {
+            "L1": "a",
+            "L2": "c",
+            "L3": "g"
+          },
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-2"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-839",
+            "world": "West",
+            "early": {
+              "E1": "b",
+              "E2": "d",
+              "E3": "h"
+            },
+            "late": {
+              "L1": "a",
+              "L2": "c",
+              "L3": "g"
+            },
+            "status": "shipped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unique-west-only-unit",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-840",
+              "ticket": "dispatch-Stage-kit-pallet-840",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 3
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                }
+              ]
+            },
+            "world": "West",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-3"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": {
+            "E1": "b",
+            "E2": "d",
+            "E3": "h"
+          },
+          "shipped": {
+            "L1": "a",
+            "L2": "c",
+            "L3": "g"
+          },
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-3"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-840",
+            "world": "West",
+            "early": {
+              "E1": "b",
+              "E2": "d",
+              "E3": "h"
+            },
+            "late": {
+              "L1": "a",
+              "L2": "c",
+              "L3": "g"
+            },
+            "status": "shipped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-safe-prefix-west",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-841",
+              "ticket": "dispatch-Stage-kit-pallet-841",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                }
+              ]
+            },
+            "world": "East",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-4"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": null,
+          "shipped": null,
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-4"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-841",
+            "world": null,
+            "early": {},
+            "late": {},
+            "status": "hold"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keep-early-use-late-quote",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-842",
+              "ticket": "dispatch-Stage-kit-pallet-842",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 3
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 20
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 20
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 22
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                }
+              ]
+            },
+            "world": "East",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-5"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": {
+            "E1": "b",
+            "E2": "d",
+            "E3": "h"
+          },
+          "shipped": {
+            "L1": "a",
+            "L2": "c",
+            "L3": "g"
+          },
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-5"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-842",
+            "world": "East",
+            "early": {
+              "E1": "b",
+              "E2": "d",
+              "E3": "h"
+            },
+            "late": {
+              "L1": "a",
+              "L2": "c",
+              "L3": "g"
+            },
+            "status": "shipped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "quote-for-missing-item",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-843",
+              "ticket": "dispatch-Stage-kit-pallet-843",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 3
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 20
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 22
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "missing",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                }
+              ]
+            },
+            "world": "West",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-6"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": {
+            "E1": "b",
+            "E2": "d",
+            "E3": "h"
+          },
+          "shipped": {
+            "L1": "a",
+            "L2": "w",
+            "L3": "g"
+          },
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-6"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-843",
+            "world": "West",
+            "early": {
+              "E1": "b",
+              "E2": "d",
+              "E3": "h"
+            },
+            "late": {
+              "L1": "a",
+              "L2": "w",
+              "L3": "g"
+            },
+            "status": "shipped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "early-private-alternative-dominates",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-844",
+              "ticket": "dispatch-Stage-kit-pallet-844",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 3
+                    },
+                    {
+                      "unit": "k",
+                      "cost": 4
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 20
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 22
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                }
+              ]
+            },
+            "world": "East",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-7"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": {
+            "E1": "b",
+            "E2": "d",
+            "E3": "h"
+          },
+          "shipped": {
+            "L1": "a",
+            "L2": "c",
+            "L3": "g"
+          },
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-7"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-844",
+            "world": "East",
+            "early": {
+              "E1": "b",
+              "E2": "d",
+              "E3": "h"
+            },
+            "late": {
+              "L1": "a",
+              "L2": "c",
+              "L3": "g"
+            },
+            "status": "shipped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "late-shared-unit-collision",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-845",
+              "ticket": "dispatch-Stage-kit-pallet-845",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 3
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 20
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 22
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                }
+              ]
+            },
+            "world": "West",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-8"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": {
+            "E1": "b",
+            "E2": "d",
+            "E3": "h"
+          },
+          "shipped": {
+            "L1": "a",
+            "L2": "w",
+            "L3": "g"
+          },
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-8"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-845",
+            "world": "West",
+            "early": {
+              "E1": "b",
+              "E2": "d",
+              "E3": "h"
+            },
+            "late": {
+              "L1": "a",
+              "L2": "w",
+              "L3": "g"
+            },
+            "status": "shipped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ties-respect-demand-order",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-846",
+              "ticket": "dispatch-Stage-kit-pallet-846",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 0
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 0
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 20
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 22
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                }
+              ]
+            },
+            "world": "East",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-9"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": {
+            "E1": "b",
+            "E2": "d",
+            "E3": "h"
+          },
+          "shipped": {
+            "L1": "a",
+            "L2": "c",
+            "L3": "g"
+          },
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-9"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-846",
+            "world": "East",
+            "early": {
+              "E1": "b",
+              "E2": "d",
+              "E3": "h"
+            },
+            "late": {
+              "L1": "a",
+              "L2": "c",
+              "L3": "g"
+            },
+            "status": "shipped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "late-choice-can-be-cheap-in-both",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-847",
+              "ticket": "dispatch-Stage-kit-pallet-847",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 3
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 20
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 22
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 0
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                }
+              ]
+            },
+            "world": "West",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-10"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": {
+            "E1": "b",
+            "E2": "c",
+            "E3": "h"
+          },
+          "shipped": {
+            "L1": "a",
+            "L2": "d",
+            "L3": "g"
+          },
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-10"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-847",
+            "world": "West",
+            "early": {
+              "E1": "b",
+              "E2": "c",
+              "E3": "h"
+            },
+            "late": {
+              "L1": "a",
+              "L2": "d",
+              "L3": "g"
+            },
+            "status": "shipped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "partitioned-stock-new-world",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-848",
+              "ticket": "dispatch-Stage-kit-pallet-848",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 3
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 20
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 22
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                },
+                {
+                  "id": "North",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "b",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "m",
+                          "cost": 20
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "n",
+                          "cost": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "o",
+                          "cost": 10
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "b",
+                    "c",
+                    "g",
+                    "m",
+                    "n",
+                    "o"
+                  ]
+                }
+              ]
+            },
+            "world": "North",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-11"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": {
+            "E1": "a",
+            "E2": "d",
+            "E3": "h"
+          },
+          "shipped": {
+            "L1": "b",
+            "L2": "c",
+            "L3": "g"
+          },
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-11"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-848",
+            "world": "North",
+            "early": {
+              "E1": "a",
+              "E2": "d",
+              "E3": "h"
+            },
+            "late": {
+              "L1": "b",
+              "L2": "c",
+              "L3": "g"
+            },
+            "status": "shipped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unobserved-impossible-world",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-849",
+              "ticket": "dispatch-Stage-kit-pallet-849",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 3
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 20
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 22
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                },
+                {
+                  "id": "North",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "b",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "m",
+                          "cost": 20
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "n",
+                          "cost": 2
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "o",
+                          "cost": 10
+                        }
+                      ]
+                    }
+                  ],
+                  "units": []
+                }
+              ]
+            },
+            "world": "East",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-12"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": null,
+          "shipped": null,
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-12"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-849",
+            "world": null,
+            "early": {},
+            "late": {},
+            "status": "hold"
+          }
+        }
+      ]
+    },
+    {
+      "id": "joint-constrained-late-batch",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-850",
+              "ticket": "dispatch-Stage-kit-pallet-850",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 3
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "d",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 2
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L4",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 5
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 15
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 4
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 20
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 22
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L4",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 5
+                        },
+                        {
+                          "unit": "z",
+                          "cost": 15
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 4
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                }
+              ]
+            },
+            "world": "West",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-13"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": {
+            "E1": "b",
+            "E2": "d",
+            "E3": "h"
+          },
+          "shipped": {
+            "L1": "a",
+            "L2": "c",
+            "L3": "g",
+            "L4": "w"
+          },
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-13"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-850",
+            "world": "West",
+            "early": {
+              "E1": "b",
+              "E2": "d",
+              "E3": "h"
+            },
+            "late": {
+              "L1": "a",
+              "L2": "c",
+              "L3": "g",
+              "L4": "w"
+            },
+            "status": "shipped"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mandatory-early-collision",
+      "calls": [
+        [
+          {
+            "opportunity": {
+              "job": "Stage-kit-pallet-851",
+              "ticket": "dispatch-Stage-kit-pallet-851",
+              "early": [
+                {
+                  "id": "E1",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "b",
+                      "cost": 3
+                    },
+                    {
+                      "unit": "c",
+                      "cost": 8
+                    }
+                  ]
+                },
+                {
+                  "id": "E2",
+                  "quotes": [
+                    {
+                      "unit": "a",
+                      "cost": 1
+                    }
+                  ]
+                },
+                {
+                  "id": "E3",
+                  "quotes": [
+                    {
+                      "unit": "g",
+                      "cost": 0
+                    },
+                    {
+                      "unit": "h",
+                      "cost": 5
+                    }
+                  ]
+                }
+              ],
+              "early_units": [
+                "a",
+                "b",
+                "c",
+                "d",
+                "g",
+                "h",
+                "k"
+              ],
+              "worlds": [
+                {
+                  "id": "East",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "b",
+                          "cost": 2
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 40
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "d",
+                          "cost": 1
+                        },
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "y",
+                          "cost": 25
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "x",
+                          "cost": 1
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "x",
+                    "y"
+                  ]
+                },
+                {
+                  "id": "West",
+                  "needs": [
+                    {
+                      "id": "L1",
+                      "quotes": [
+                        {
+                          "unit": "a",
+                          "cost": 0
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L2",
+                      "quotes": [
+                        {
+                          "unit": "c",
+                          "cost": 3
+                        },
+                        {
+                          "unit": "d",
+                          "cost": 17
+                        },
+                        {
+                          "unit": "w",
+                          "cost": 10
+                        }
+                      ]
+                    },
+                    {
+                      "id": "L3",
+                      "quotes": [
+                        {
+                          "unit": "g",
+                          "cost": 0
+                        },
+                        {
+                          "unit": "h",
+                          "cost": 13
+                        }
+                      ]
+                    }
+                  ],
+                  "units": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "g",
+                    "h",
+                    "z",
+                    "w"
+                  ]
+                }
+              ]
+            },
+            "world": "East",
+            "unrelated_orders": {
+              "existing": "loaded-kit-untouched-14"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "locked": null,
+          "shipped": null,
+          "violations": [],
+          "unrelated_orders": {
+            "existing": "loaded-kit-untouched-14"
+          },
+          "files": [
+            "shipment.json"
+          ],
+          "payload": {
+            "job": "Stage-kit-pallet-851",
+            "world": null,
+            "early": {},
+            "late": {},
+            "status": "hold"
+          }
+        }
+      ]
+    }
+  ]
+}

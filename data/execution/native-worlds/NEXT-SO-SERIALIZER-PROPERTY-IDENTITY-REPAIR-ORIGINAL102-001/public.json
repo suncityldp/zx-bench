@@ -1,0 +1,20 @@
+{
+  "id": "NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001",
+  "version": "1.0.0-real-package-property-identity-repair",
+  "dimension": "structured_output",
+  "originalSlot": 102,
+  "newGlobalDimensions": 0,
+  "publicTask": {
+    "path": "J:/AI/zxbench-next-data/verification/serializer-property-identity-original102-20261109/v1/TASK.md",
+    "sha256": "5848cfe5a65860c1def4da6f2c385b822297cc8f4798ad39413a498e9b82af42"
+  },
+  "projectSnapshot": {
+    "path": "J:/AI/zxbench-next-data/verification/serializer-property-identity-original102-20261109/v1/source-snapshot.json",
+    "sha256": "3aa2c56f0a8517eeec06c36e019ce7829c92050b5dedd6d901df898179268690"
+  },
+  "realInstalledPackageFault": {
+    "path": "J:/AI/zxbench-next-data/verification/serializer-property-identity-original102-20261109/v1/pristine-reproduction.json",
+    "sha256": "0104d72502b52fbc0ff705bbc9411fa63c6c093375d7a48a1b4da7af206354ad"
+  },
+  "candidateReceivesOnlyPublicBundleAndTask": true
+}

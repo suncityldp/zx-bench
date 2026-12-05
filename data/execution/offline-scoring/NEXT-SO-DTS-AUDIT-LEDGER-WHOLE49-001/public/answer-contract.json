@@ -1,0 +1,30 @@
+{
+  "sourceId": "NEXT-SO-DTS-AUDIT-LEDGER-WHOLE49-001",
+  "sourceVersion": "1.0.0-raw-dts-ledger-construction",
+  "originalOrdinal": 49,
+  "dimension": "structured_output",
+  "unit": "One complete filing-backed audit-ledger object, not separate questions per fact or resource.",
+  "requiredFields": [
+    "accountId",
+    "currency",
+    "ledger",
+    "summary"
+  ],
+  "recordFields": [
+    "sumFact",
+    "bound",
+    "reportedValue",
+    "entries"
+  ],
+  "entryFields": [
+    "sourceFact",
+    "concept",
+    "weight",
+    "value"
+  ],
+  "primary": "Actual object eligibility, relationship membership, binding state, concept identity and effective signs.",
+  "secondary": "Copied numerical values and summary-only errors; not primary cognitive-repair evidence.",
+  "legalAlternatives": "Array/object order, decimal lexical variants and unambiguous QName aliases accepted; no prose/style points.",
+  "deduplication": "One joint unit per reported total occurrence. A wrong graph record and its dependent copied fields are not separate losses. Summary consequence consistent with the already-wrong emitted states is neutralized, not called correct.",
+  "noExpectedCountsGraphOrGroupingPublic": true
+}

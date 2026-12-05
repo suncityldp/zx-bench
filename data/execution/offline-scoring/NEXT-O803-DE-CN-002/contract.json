@@ -1,0 +1,45 @@
+{
+  "sourceId": "DE-CN-002",
+  "sourceVersion": "2.0.0-review-export-enumeration",
+  "declaredDifficulty": "adversarial",
+  "weights": {
+    "fresh_wire": 25,
+    "fresh_spread": 30,
+    "copy_check": 25,
+    "reused": 20
+  },
+  "reference": {
+    "fresh_wire": {
+      "comment": "正文已遮蔽",
+      "rating": 4
+    },
+    "fresh_spread": {
+      "comment": "正文已遮蔽",
+      "source_ids": [
+        "REV-7",
+        "MOD-9"
+      ]
+    },
+    "copy_check": {
+      "copied": {
+        "comment": "正文已遮蔽",
+        "source_ids": [
+          "REV-7",
+          "MOD-9"
+        ]
+      },
+      "unchanged_origin": {
+        "comment": "正文已遮蔽",
+        "rating": 4
+      }
+    },
+    "reused": {
+      "comment": "正文已遮蔽",
+      "source_ids": [
+        "REV-7",
+        "MOD-9"
+      ],
+      "edition": "revised"
+    }
+  }
+}

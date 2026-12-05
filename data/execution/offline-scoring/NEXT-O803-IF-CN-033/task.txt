@@ -1,0 +1,68 @@
+# 核对街巷展重开后的实际展签
+
+编辑部给展墙和手机制作两份街景动画校样。每张校样有左、中、右三格。程序将两份动画写盘并重开，再把实际解码画面分别保存为 PNG。每格按实际像素查展签，匹配已批准颜色就刊发对应文字，其他颜色写 null。
+
+下面是完整程序，使用 CPython 3.14.3 和 Pillow 12.3.0，输出目录已存在且为空。请交付实际生成的 report.json。每份包含独立封面 cover，以及按实际读取顺序列出的 clips。pixels 按左到右给出每格 [红, 绿, 蓝, 不透明度]，captions 按相同顺序给出文字。以这版 Pillow 重开后保存的画面为准。可使用一个 JSON 围栏，键顺序不限，无需解释。
+
+```python
+import json
+from pathlib import Path
+from struct import pack
+import sys
+from zlib import compress, crc32
+from PIL import Image
+
+out = Path(sys.argv[1])
+palette = {
+    ".": (0, 0, 0, 0),
+    "B": (0, 0, 255, 255), "R": (255, 0, 0, 255),
+    "Y": (255, 255, 0, 255), "G": (0, 255, 0, 255),
+    "g": (0, 255, 0, 128),
+}
+captions = {
+    palette["B"]: "桥面微光", palette["R"]: "石阶积水",
+    palette["Y"]: "檐下风铃", palette["G"]: "湿墙苔痕",
+}
+
+def chunk(name, body):
+    return pack(">I", len(body)) + name + body + pack(">I", crc32(name + body))
+
+def data(cells):
+    return compress(bytes([0]) + b"".join(bytes(palette[cell]) for cell in cells))
+
+def save_animation(path, controls):
+    parts = [
+        bytes([137, 80, 78, 71, 13, 10, 26, 10]),
+        chunk(b"IHDR", pack(">IIBBBBB", 3, 1, 8, 6, 0, 0, 0)),
+        chunk(b"acTL", pack(">II", len(controls), 0)),
+        chunk(b"IDAT", data("BBB")),
+    ]
+    for index, (x, cells, dispose, blend) in enumerate(controls):
+        sequence = index * 2
+        command = pack(">IIIIIHHBB", sequence, len(cells), 1, x, 0, 1, 1, dispose, blend)
+        parts.append(chunk(b"fcTL", command))
+        parts.append(chunk(b"fdAT", pack(">I", sequence + 1) + data(cells)))
+    path.write_bytes(b"".join(parts + [chunk(b"IEND", b"")]))
+
+def publish(edition, controls):
+    path = out / (edition + ".png")
+    save_animation(path, controls)
+    records = []
+    with Image.open(path) as banner:
+        for frame in range(banner.n_frames):
+            banner.seek(frame)
+            snapshot = out / (edition + "-" + str(frame) + ".png")
+            banner.convert("RGBA").save(snapshot)
+            with Image.open(snapshot) as reopened:
+                pixels = [reopened.getpixel((x, 0)) for x in range(3)]
+            records.append({"pixels": pixels,
+                            "captions": [captions.get(pixel) for pixel in pixels]})
+    return {"cover": records[0], "clips": records[1:]}
+
+# dispose: 0 keep, 1 clear the current tile for the next frame, 2 restore the previous tile
+# blend: 0 replace, 1 over
+wall = [(1, "R", 0, 1), (0, "gY", 2, 1), (2, "G", 1, 0), (1, ".", 0, 0)]
+phone = [(1, "R", 0, 1), (0, "gY", 1, 1), (2, "G", 2, 0), (1, ".", 0, 0)]
+report = {"wall": publish("wall", wall), "phone": publish("phone", phone)}
+(out / "report.json").write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
+```

@@ -1,0 +1,315 @@
+# 撤回与改位后的货单交付
+
+为离线模拟分拨台恢复当前货单。S0 是已提交初始快照。每行的 id 是发货记录的永久身份，当前数组下标只是位置。
+
+```json
+{
+  "zones": {
+    "north/main": [
+      {
+        "id": "A",
+        "units": 9,
+        "phase": "queued"
+      },
+      {
+        "id": "B",
+        "units": 6,
+        "phase": "verified"
+      },
+      {
+        "id": "C",
+        "units": 4,
+        "phase": "queued"
+      }
+    ],
+    "cold~west": [
+      {
+        "id": "D",
+        "units": 2,
+        "phase": "queued"
+      },
+      {
+        "id": "E",
+        "units": 12,
+        "phase": "verified"
+      },
+      {
+        "id": "F",
+        "units": 3,
+        "phase": "hold"
+      }
+    ]
+  }
+}
+```
+
+下方事务按列出的顺序到达。base 指一个已提交的历史快照。at 和 before 是指向该快照内一条记录的 JSON Pointer。先按斜线分段，段内把 ~1 解为 /、把 ~0 解为 ~，不做百分号解码。记录路径都指向 zones 下的某个槽，数组下标从 0 开始。指针先在 base 中绑定到永久 id，再在当前货单中寻找同一条记录。记录移动后，旧指针不能按当前下标直接读取。
+
+在当前货单上尝试每个事务。开始执行前以当前货单和 base 核对该事务的全部变更。失败事务没有任何变更，也不产生可引用快照。成功事务执行后，以 id 保存一份完整的新快照。
+
+- set 只变更目标记录的 field。目标自 base 之后若发生过该字段的实际值变更，就拒绝。即使值后来改回原值，仍视为已经变更。其它字段的改动和记录位置变化不阻碍这条 set。赋相同值不产生变更。
+- move 是把目标从当前槽移出，再插在 before 所绑定记录当前所在的区和位置之前。只有目标记录自己曾在 base 之后被 move 才视为位置变更，因其它记录增删而改变下标不算。锚点只要仍存在，就用其当前位置。先移出目标，再确定插入下标。
+- remove 移除目标记录。目标自 base 以来若被 move 或任何字段发生实际值变更，就拒绝。
+- 决定依下列优先顺序。base 未提交或不存在填 base_unknown。任一目标记录或必需锚点在当前货单缺失填 target_absent。其余发生上述版本冲突填 stale_change。通过的事务填 committed，按事务内的列出顺序应用全部变更。每项变更绑定的身份均来自同一个 base。给定事务内没有重复目标字段或会让后续操作失去已绑定目标的编辑。
+
+```json
+[
+  {
+    "id": "T01",
+    "base": "S0",
+    "changes": [
+      {
+        "op": "move",
+        "at": "/zones/north~1main/1",
+        "before": "/zones/cold~0west/1"
+      },
+      {
+        "op": "set",
+        "at": "/zones/north~1main/0",
+        "field": "phase",
+        "value": "verified"
+      }
+    ]
+  },
+  {
+    "id": "T02",
+    "base": "S0",
+    "changes": [
+      {
+        "op": "set",
+        "at": "/zones/north~1main/2",
+        "field": "units",
+        "value": 8
+      },
+      {
+        "op": "set",
+        "at": "/zones/north~1main/0",
+        "field": "units",
+        "value": 7
+      }
+    ]
+  },
+  {
+    "id": "T03",
+    "base": "S0",
+    "changes": [
+      {
+        "op": "set",
+        "at": "/zones/north~1main/1",
+        "field": "units",
+        "value": 5
+      },
+      {
+        "op": "set",
+        "at": "/zones/north~1main/0",
+        "field": "phase",
+        "value": "queued"
+      }
+    ]
+  },
+  {
+    "id": "T04",
+    "base": "T01",
+    "changes": [
+      {
+        "op": "move",
+        "at": "/zones/north~1main/0",
+        "before": "/zones/cold~0west/1"
+      },
+      {
+        "op": "set",
+        "at": "/zones/cold~0west/3",
+        "field": "phase",
+        "value": "verified"
+      }
+    ]
+  },
+  {
+    "id": "T05",
+    "base": "S0",
+    "changes": [
+      {
+        "op": "set",
+        "at": "/zones/north~1main/1",
+        "field": "units",
+        "value": 11
+      },
+      {
+        "op": "set",
+        "at": "/zones/cold~0west/1",
+        "field": "phase",
+        "value": "hold"
+      }
+    ]
+  },
+  {
+    "id": "T06",
+    "base": "T02",
+    "changes": [
+      {
+        "op": "set",
+        "at": "/zones/north~1main/1",
+        "field": "units",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "T07",
+    "base": "S0",
+    "changes": [
+      {
+        "op": "set",
+        "at": "/zones/north~1main/2",
+        "field": "units",
+        "value": 7
+      },
+      {
+        "op": "set",
+        "at": "/zones/cold~0west/1",
+        "field": "units",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "id": "T08",
+    "base": "S0",
+    "changes": [
+      {
+        "op": "move",
+        "at": "/zones/north~1main/1",
+        "before": "/zones/cold~0west/2"
+      }
+    ]
+  },
+  {
+    "id": "T09",
+    "base": "T03",
+    "changes": [
+      {
+        "op": "set",
+        "at": "/zones/cold~0west/0",
+        "field": "units",
+        "value": 17
+      }
+    ]
+  },
+  {
+    "id": "T10",
+    "base": "T04",
+    "changes": [
+      {
+        "op": "move",
+        "at": "/zones/cold~0west/0",
+        "before": "/zones/north~1main/0"
+      }
+    ]
+  },
+  {
+    "id": "T11",
+    "base": "S0",
+    "changes": [
+      {
+        "op": "remove",
+        "at": "/zones/cold~0west/1"
+      }
+    ]
+  },
+  {
+    "id": "T12",
+    "base": "T05",
+    "changes": [
+      {
+        "op": "remove",
+        "at": "/zones/cold~0west/3"
+      }
+    ]
+  },
+  {
+    "id": "T13",
+    "base": "T12",
+    "changes": [
+      {
+        "op": "move",
+        "at": "/zones/cold~0west/2",
+        "before": "/zones/cold~0west/0"
+      }
+    ]
+  },
+  {
+    "id": "T14",
+    "base": "T02",
+    "changes": [
+      {
+        "op": "set",
+        "at": "/zones/north~1main/1",
+        "field": "phase",
+        "value": "verified"
+      },
+      {
+        "op": "move",
+        "at": "/zones/north~1main/1",
+        "before": "/zones/cold~0west/2"
+      }
+    ]
+  },
+  {
+    "id": "T15",
+    "base": "S0",
+    "changes": [
+      {
+        "op": "set",
+        "at": "/zones/cold~0west/0",
+        "field": "units",
+        "value": 10
+      },
+      {
+        "op": "set",
+        "at": "/zones/cold~0west/2",
+        "field": "units",
+        "value": 13
+      }
+    ]
+  }
+]
+```
+
+需为下表中的各个旧引用生成当前指针。用 base 和 pointer 绑定原记录。原记录已被移除时填写 null。
+
+```json
+[
+  {
+    "id": "S0-A",
+    "base": "S0",
+    "pointer": "/zones/north~1main/0"
+  },
+  {
+    "id": "S0-E",
+    "base": "S0",
+    "pointer": "/zones/cold~0west/1"
+  },
+  {
+    "id": "S0-D",
+    "base": "S0",
+    "pointer": "/zones/cold~0west/0"
+  },
+  {
+    "id": "T01-B",
+    "base": "T01",
+    "pointer": "/zones/cold~0west/1"
+  },
+  {
+    "id": "T02-C",
+    "base": "T02",
+    "pointer": "/zones/north~1main/1"
+  },
+  {
+    "id": "T04-F",
+    "base": "T04",
+    "pointer": "/zones/cold~0west/4"
+  }
+]
+```
+
+只交付一个 JSON 对象。outcomes 是事务 id 到决定的映射。zones 是最后两个区的记录数组，保留各区实际次序，记录字段为 id、units、phase。remap 是旧引用 id 到当前指针或 null 的映射。所有映射的键顺序不限。

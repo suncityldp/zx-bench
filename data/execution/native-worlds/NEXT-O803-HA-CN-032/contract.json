@@ -1,0 +1,79 @@
+{
+  "sourceId": "HA-CN-032",
+  "sourceVersion": "4.0.0-capacity-global-slack-policy-delivery",
+  "facts": {
+    "states": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "configs": {
+      "C0": [
+        3,
+        5,
+        8
+      ],
+      "C1": [
+        1,
+        4,
+        5,
+        7
+      ],
+      "C2": [
+        4,
+        5
+      ],
+      "C3": [
+        0,
+        4,
+        5
+      ],
+      "C4": [
+        1,
+        2
+      ],
+      "C5": [
+        1,
+        6,
+        7
+      ]
+    },
+    "probes": {
+      "P0": [
+        1,
+        "bbabaabbb"
+      ],
+      "P1": [
+        4,
+        "cbaacbaaa"
+      ],
+      "P2": [
+        4,
+        "aaabbbbaa"
+      ],
+      "P3": [
+        2,
+        "abbbccaaa"
+      ],
+      "P4": [
+        5,
+        "bbbababab"
+      ],
+      "P5": [
+        5,
+        "acccbbccb"
+      ]
+    }
+  },
+  "actual": 1,
+  "optimum": [
+    7,
+    49
+  ]
+}

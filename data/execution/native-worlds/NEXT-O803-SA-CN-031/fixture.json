@@ -1,0 +1,14 @@
+{
+  "frozen-selection-trash-clarification": {
+    "files": {
+      "East": {
+        "Shared/Review/Budget.txt": "May approved budget\n",
+        "Templates/May/Budget.txt": "May starter budget\n"
+      },
+      "West": {
+        "Finance/Draft/Budget.txt": "May team budget\n",
+        "Finance/Approved/Budget.txt": "May team budget\n"
+      }
+    }
+  }
+}

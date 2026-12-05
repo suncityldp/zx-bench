@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "# 从业务流水重建带类型的库存事务\n\n只用合成的离线数据。交付一条可执行的 SQLite SELECT，可以用递归 CTE 和本地 JSON 函数。测试会替换表里的合法输入。输出 stream、seq、epoch、status、document 五列，每条 events 对应一行。行序不限，document 是 JSON 对象文本，键顺序不限。只输出 SQL，可以包 sql 围栏。\n\nstreams(stream TEXT, initial TEXT) 给每条流水的初始 JSON 对象。每条流水独立，初始完整 epoch 为 0。events(stream TEXT, seq INTEGER, op TEXT, tx TEXT, guards TEXT, edits TEXT, document TEXT) 按每条流水的 seq 升序执行，同一流水 seq 互不相同且不保证连续。事务名在各自流水中从不重复开立。键和事务名非空，只含大小写 ASCII 字母、数字和下划线。库存键的值只会是整数、布尔、字符串或 JSON null，键可以缺失。\n\nopen 给事务名 tx，保存它的当前完整 epoch，输出 opened，文档和 epoch 不变。restore 此时以 events.document 的整个对象替换状态并使 epoch 加 1，输出 restored。restore 不关闭未提交的事务。commit 给 tx、guards 和 edits。先检查事务是否仍开着，若无则输出 invalid。只要事务存在，这次 commit 即消耗该句柄，不论随后成功或失败。若保存的 epoch 不等于当前完整 epoch，输出 stale。两份文档看起来相同也不能通过 stale。\n\n非过时的 commit 才检查 guards，数组按记录给出 {key,present,value?}。present=false 要求键缺失。present=true 要求该键存在且严格等于 value。缺失与 null 不同，布尔 true 与整数 1 不同，字符串 \"1\" 与整数 1 不同。先在同一未修改文档上检查全部 guards，任一失败输出 guard，全批没有写入。所有 guards 通过才在一个原子事务内按 edits 数组顺序应用，由 {op:\"set\",key,value} 设置键，或 {op:\"remove\",key} 删除键（可无变化）。同键可修改多次。最后 epoch 加 1 并输出 applied，即使 edits 为空或实际内容不变。每条输出中的 epoch、document 均为该事件结束后的状态。失败的 commit 不增加 epoch。\n"
+  }
+]

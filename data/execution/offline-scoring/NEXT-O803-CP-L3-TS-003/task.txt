@@ -1,0 +1,123 @@
+# 发布路由的编译验收回执
+
+接口维护者需要查清哪些调用形态和响应断言可以通过真实类型检查。使用 TypeScript 5.9.3，strict=true，noEmit=true，skipLibCheck=true，target=ES2020，无额外声明文件。每个编号都是独立片段。只把该片段加到公用声明末尾编译，不能跨编号继承声明。同一编号若有类型错误即无法进入构建。
+
+交付 JSON 对象。dispatch 列出 R1 至 R6 中能通过的编号，receipt 对应 A1 至 A4，registration 对应 C1 至 C4。编号顺序不限，允许一个 JSON 围栏。只按编译器实际接受的调用和断言评分，无需修复代码或解释。
+
+公用声明
+```typescript
+type Equal<X,Y>=(<T>()=>T extends X?1:2) extends (<T>()=>T extends Y?1:2)?true:false;
+type Assert<T extends true> = T;
+type Routes = {
+  publish: {
+    input: { revision: number };
+    result: { saved: true };
+  };
+  queue: {
+    input: { job: string };
+    result: { waiting: true };
+  };
+};
+type Key = keyof Routes;
+type Packet<K extends Key = Key> = {
+  [P in K]: {
+    kind: P;
+    input: Routes[P]["input"];
+    apply: (input: Routes[P]["input"]) => Routes[P]["result"];
+  }
+}[K];
+type Filtered<K extends Key> = Extract<Packet, { kind: K }>;
+declare const packet: Packet;
+
+interface LegacyThen {
+  then(next: (result: {saved: true}) => void): void;
+  then(next: "none"): void;
+}
+interface MultiThen {
+  then(next: (result: {saved: true}) => void): void;
+  then(next: (result: PromiseLike<{waiting: true}>) => void): void;
+}
+type BadKey = { then: 0; note: "manual" };
+type Envelope = {
+  legacy: { response: LegacyThen };
+  multi: { response: MultiThen };
+  manual: { response: BadKey };
+};
+type Receipt<K extends keyof Envelope> = Awaited<Envelope[K]["response"]>;
+declare function register<K extends Key>(kind: K, input: NoInfer<Routes[K]["input"]>): Packet<K>;
+```
+
+R1
+```typescript
+packet.apply(packet.input);
+```
+
+R2
+```typescript
+const {kind, apply, input} = packet;
+if (kind === "publish") apply(input);
+```
+
+R3
+```typescript
+const {kind, ...rest} = packet;
+if (kind === "publish") rest.apply(rest.input);
+```
+
+R4
+```typescript
+function run<K extends Key>(entry: Packet<K>) { return entry.apply(entry.input); }
+```
+
+R5
+```typescript
+function run<K extends Key>(entry: Filtered<K>) { return entry.apply(entry.input); }
+```
+
+R6
+```typescript
+function run<K extends Key>(entry: NoInfer<Packet<K>>) { return entry.apply(entry.input); }
+```
+
+A1
+```typescript
+type Check = Assert<Equal<Receipt<"legacy">, never>>;
+```
+
+A2
+```typescript
+type Check = Assert<Equal<Receipt<"multi">, {waiting: true}>>;
+```
+
+A3
+```typescript
+type Check = Assert<Equal<Receipt<"multi">, {saved: true} | {waiting: true}>>;
+```
+
+A4
+```typescript
+type Check = Assert<Equal<Receipt<"manual">, BadKey>>;
+```
+
+C1
+```typescript
+const p = register("publish", {revision: 1});
+const ok: {saved: true} = p.apply(p.input);
+```
+
+C2
+```typescript
+const p = register("publish", {job: "p"});
+```
+
+C3
+```typescript
+const ctl = { state: true } satisfies { state: boolean };
+ctl.state = false;
+```
+
+C4
+```typescript
+const ctl: { state: boolean } = { state: true };
+ctl.state = false;
+```

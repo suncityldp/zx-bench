@@ -1,0 +1,75 @@
+# 五省统计公报的发布表复核
+
+统计组登记了五省的面积和人口。下游分四次实际导出刊发表。每行的 source 是供公报回查的原始统计凭证号。请提取每份已导出的表，供编辑比对数据与凭证是否对应。数据、地区代码以及编号都是合成材料。
+
+下方是生产流程的离线缩本和全部输入。环境为 CPython 3.14.3、SQLite 3.50.4，单个连接，所有 Python/SQLite API 保持其实际行为。目录初始为空；没有并发流程，也没有任何外部数据。保留 SQL 执行与游标读取的实际顺序。代码执行后得到 intake.csv、first.csv、catchup.csv、second.csv。
+
+以一个 JSON 对象交付四张表，键为 intake、first、catchup、second。各值是该文件的数据行数组，每行 [省代码,面积,人口,凭证号]，不含表头。行顺序与 JSON 键顺序不计，可用一个 JSON 围栏。不需要交付代码和过程说明。
+
+```python
+import csv
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript(
+    """
+    CREATE TABLE facts (
+        p TEXT PRIMARY KEY, area INTEGER, population INTEGER, source TEXT
+    );
+    INSERT INTO facts VALUES
+      ('A', 80, 123, 'a0'), ('B', 70, 214, 'b0'), ('C', 100, 143, 'c0'),
+      ('D', 60, 231, 'd0'), ('E', 90, 177, 'e0');
+    CREATE TABLE published AS SELECT * FROM facts;
+    CREATE VIEW intake AS SELECT * FROM facts;
+    CREATE TRIGGER accept_intake INSTEAD OF UPDATE ON intake
+    BEGIN
+      UPDATE facts
+      SET area = new.area, population = new.population, source = new.source
+      WHERE p = old.p;
+    END;
+    """
+)
+
+def deliver(name, provinces):
+    if db.execute("SELECT changes()").fetchone()[0] != 0:
+        db.execute(
+            """
+            UPDATE published
+            SET (area, population, source) =
+                (SELECT area, population, source FROM facts WHERE facts.p = published.p)
+            WHERE p IN (?, ?, ?)
+            """,
+            provinces,
+        )
+    with open(name + ".csv", "w", encoding="utf-8", newline="") as output:
+        writer = csv.writer(output)
+        writer.writerow(("province", "area", "population", "source"))
+        writer.writerows(db.execute("SELECT * FROM published ORDER BY p"))
+
+db.execute(
+    "UPDATE intake SET area = area + 25, population = population - 10, "
+    "source = lower(p) || '1' WHERE p IN ('B','D')"
+)
+deliver("intake", ("B", "D", "E"))
+
+cursor = db.execute(
+    "UPDATE facts SET area = area - 12, population = population + 30, "
+    "source = lower(p) || '1' WHERE p IN ('A','C') RETURNING p, source"
+)
+cursor.fetchone()
+deliver("first", ("A", "B", "C"))
+cursor.fetchall()
+
+db.execute("UPDATE facts SET area = 74, population = 170, source = 'e1' WHERE p = 'E'")
+deliver("catchup", ("B", "C", "E"))
+
+cursor = db.execute(
+    "UPDATE facts SET area = CASE p WHEN 'A' THEN 105 ELSE 78 END, "
+    "population = population + 7, source = lower(p) || '2' "
+    "WHERE p IN ('A','D') RETURNING p, source"
+)
+cursor.fetchone()
+deliver("second", ("A", "D", "E"))
+cursor.fetchall()
+db.close()
+```

@@ -1,0 +1,3196 @@
+{
+  "groups": [
+    {
+      "id": "combined-settlement",
+      "weight": 40,
+      "cases": [
+        {
+          "id": "separate-meter-amounts-not-a-joint-quote",
+          "input": {
+            "initial": "A",
+            "final": [
+              "A",
+              "C"
+            ],
+            "intervals": [
+              [
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 3,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 0,
+                  "west": 3,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                }
+              ]
+            ],
+            "receipts": [
+              {
+                "until": 1,
+                "total": 9
+              },
+              {
+                "until": 2,
+                "total": 6
+              }
+            ],
+            "multiplier": [
+              1,
+              1
+            ],
+            "quotes": {
+              "Q1": [
+                0,
+                21
+              ],
+              "Q2": [
+                13,
+                0
+              ],
+              "Q3": [
+                0,
+                0
+              ],
+              "Q4": [
+                13,
+                21
+              ],
+              "Q5": [
+                1,
+                21
+              ]
+            }
+          },
+          "expected": {
+            "policies": [
+              "separate",
+              "together"
+            ],
+            "quotes": {
+              "Q1": "possible",
+              "Q2": "possible",
+              "Q3": "unsupported",
+              "Q4": "unsupported",
+              "Q5": "unsupported"
+            },
+            "advance": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "incomplete-audit-15",
+          "input": {
+            "initial": "A",
+            "final": [
+              "A",
+              "C"
+            ],
+            "intervals": [
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 1,
+                  "west": 0,
+                  "base": 4
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 0,
+                  "west": 1,
+                  "base": 1
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 0,
+                  "west": 0,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 2,
+                  "west": 1,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 2,
+                  "west": 2,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 1,
+                  "west": 1,
+                  "base": 2
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 1,
+                  "west": 2,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 4,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 3,
+                  "west": 4,
+                  "base": 2
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 3,
+                  "west": 3,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 0,
+                  "west": 1,
+                  "base": 1
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 4,
+                  "west": 0,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 4,
+                  "west": 3,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 0,
+                  "west": 0,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 0,
+                  "west": 0,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 4,
+                  "west": 2,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 1,
+                  "west": 1,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 2,
+                  "west": 0,
+                  "base": 1
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 3,
+                  "west": 0,
+                  "base": 2
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 0,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 3,
+                  "west": 0,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 0,
+                  "west": 3,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 1,
+                  "west": 3,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 3,
+                  "west": 0,
+                  "base": 4
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 4,
+                  "west": 3,
+                  "base": 1
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 4,
+                  "west": 3,
+                  "base": 2
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 0,
+                  "west": 4,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 3,
+                  "west": 3,
+                  "base": 2
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 2,
+                  "west": 4,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 0,
+                  "west": 3,
+                  "base": 3
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 4,
+                  "west": 3,
+                  "base": 4
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 3,
+                  "west": 4,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 1,
+                  "west": 4,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 0,
+                  "west": 4,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 2,
+                  "west": 0,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 4,
+                  "west": 0,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 3,
+                  "west": 2,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 2,
+                  "west": 0,
+                  "base": 2
+                }
+              ]
+            ],
+            "receipts": [
+              {
+                "until": 2,
+                "total": 7
+              },
+              {
+                "until": 5,
+                "total": 16
+              }
+            ],
+            "multiplier": [
+              1,
+              3
+            ],
+            "quotes": {
+              "Q1": [
+                13,
+                69
+              ],
+              "Q2": [
+                13,
+                69
+              ],
+              "Q3": [
+                13,
+                69
+              ],
+              "Q4": [
+                13,
+                69
+              ],
+              "Q5": [
+                14,
+                69
+              ]
+            }
+          },
+          "expected": {
+            "policies": [
+              "together"
+            ],
+            "quotes": {
+              "Q1": "certified",
+              "Q2": "certified",
+              "Q3": "certified",
+              "Q4": "certified",
+              "Q5": "unsupported"
+            },
+            "advance": [
+              13,
+              69
+            ]
+          }
+        },
+        {
+          "id": "incomplete-audit-17",
+          "input": {
+            "initial": "A",
+            "final": [
+              "A",
+              "C"
+            ],
+            "intervals": [
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 4,
+                  "west": 3,
+                  "base": 2
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 2,
+                  "west": 2,
+                  "base": 1
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 4,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 1,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 4,
+                  "west": 2,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 1,
+                  "west": 1,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 4,
+                  "west": 4,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 0,
+                  "west": 0,
+                  "base": 2
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 3,
+                  "west": 4,
+                  "base": 1
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 3,
+                  "west": 4,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 0,
+                  "west": 3,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 4,
+                  "west": 0,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 0,
+                  "west": 3,
+                  "base": 2
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 0,
+                  "west": 3,
+                  "base": 1
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 4,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 2,
+                  "west": 0,
+                  "base": 2
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 1,
+                  "west": 4,
+                  "base": 4
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 1,
+                  "west": 2,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 2,
+                  "west": 1,
+                  "base": 2
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 2,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 0,
+                  "west": 3,
+                  "base": 2
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 1,
+                  "west": 2,
+                  "base": 2
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 3,
+                  "west": 0,
+                  "base": 4
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 4,
+                  "west": 4,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 3,
+                  "west": 3,
+                  "base": 4
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 3,
+                  "west": 1,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 1,
+                  "west": 0,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 2,
+                  "west": 2,
+                  "base": 2
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 1,
+                  "west": 3,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 2,
+                  "west": 2,
+                  "base": 3
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 3,
+                  "west": 0,
+                  "base": 4
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 1,
+                  "west": 1,
+                  "base": 4
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 4,
+                  "west": 1,
+                  "base": 2
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 4,
+                  "west": 3,
+                  "base": 3
+                }
+              ]
+            ],
+            "receipts": [
+              {
+                "until": 2,
+                "total": 15
+              },
+              {
+                "until": 5,
+                "total": 31
+              }
+            ],
+            "multiplier": [
+              1,
+              3
+            ],
+            "quotes": {
+              "Q1": [
+                29,
+                114
+              ],
+              "Q2": [
+                37,
+                96
+              ],
+              "Q3": [
+                29,
+                96
+              ],
+              "Q4": [
+                37,
+                114
+              ],
+              "Q5": [
+                30,
+                114
+              ]
+            }
+          },
+          "expected": {
+            "policies": [
+              "together"
+            ],
+            "quotes": {
+              "Q1": "possible",
+              "Q2": "possible",
+              "Q3": "unsupported",
+              "Q4": "unsupported",
+              "Q5": "unsupported"
+            },
+            "advance": [
+              29,
+              96
+            ]
+          }
+        },
+        {
+          "id": "incomplete-audit-20",
+          "input": {
+            "initial": "A",
+            "final": [
+              "A",
+              "C"
+            ],
+            "intervals": [
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 1,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 2,
+                  "west": 4,
+                  "base": 1
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 0,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 0,
+                  "west": 1,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 4,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 2,
+                  "west": 2,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 3,
+                  "west": 3,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 4,
+                  "west": 1,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 1,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 1,
+                  "west": 2,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 2,
+                  "west": 1,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 1,
+                  "west": 4,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 4,
+                  "west": 2,
+                  "base": 2
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 4,
+                  "base": 3
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 1,
+                  "west": 2,
+                  "base": 4
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 3,
+                  "west": 1,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 0,
+                  "west": 1,
+                  "base": 4
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 1,
+                  "west": 0,
+                  "base": 4
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 2,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 4,
+                  "west": 0,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 0,
+                  "west": 0,
+                  "base": 2
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 1,
+                  "west": 1,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 0,
+                  "west": 1,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 1,
+                  "west": 2,
+                  "base": 1
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 0,
+                  "west": 3,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 4,
+                  "west": 3,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 0,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 0,
+                  "west": 1,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 2,
+                  "west": 3,
+                  "base": 0
+                }
+              ]
+            ],
+            "receipts": [
+              {
+                "until": 2,
+                "total": 18
+              },
+              {
+                "until": 5,
+                "total": 28
+              }
+            ],
+            "multiplier": [
+              1,
+              2
+            ],
+            "quotes": {
+              "Q1": [
+                31,
+                78
+              ],
+              "Q2": [
+                31,
+                78
+              ],
+              "Q3": [
+                31,
+                78
+              ],
+              "Q4": [
+                31,
+                78
+              ],
+              "Q5": [
+                32,
+                78
+              ]
+            }
+          },
+          "expected": {
+            "policies": [
+              "separate"
+            ],
+            "quotes": {
+              "Q1": "certified",
+              "Q2": "certified",
+              "Q3": "certified",
+              "Q4": "certified",
+              "Q5": "unsupported"
+            },
+            "advance": [
+              31,
+              78
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "common-history-and-policy",
+      "weight": 35,
+      "cases": [
+        {
+          "id": "route-gap",
+          "input": {
+            "initial": "A",
+            "final": [
+              "A",
+              "C"
+            ],
+            "intervals": [
+              [
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 3,
+                  "west": 0,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 0,
+                  "west": 3,
+                  "base": 0
+                }
+              ]
+            ],
+            "receipts": [
+              {
+                "until": 1,
+                "total": 9
+              },
+              {
+                "until": 2,
+                "total": 9
+              }
+            ],
+            "multiplier": [
+              1,
+              1
+            ],
+            "quotes": {
+              "Q1": [
+                0,
+                0
+              ],
+              "Q2": [
+                11,
+                15
+              ]
+            }
+          },
+          "expected": {
+            "policies": [],
+            "quotes": {
+              "Q1": "unsupported",
+              "Q2": "unsupported"
+            },
+            "advance": null
+          }
+        },
+        {
+          "id": "policy-cannot-change-mid-history",
+          "input": {
+            "initial": "A",
+            "final": [
+              "A",
+              "C"
+            ],
+            "intervals": [
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 3,
+                  "west": 0,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 3,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 3,
+                  "west": 0,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 3,
+                  "base": 0
+                }
+              ]
+            ],
+            "receipts": [
+              {
+                "until": 2,
+                "total": 9
+              },
+              {
+                "until": 4,
+                "total": 18
+              }
+            ],
+            "multiplier": [
+              1,
+              1
+            ],
+            "quotes": {
+              "Q1": [
+                0,
+                0
+              ],
+              "Q2": [
+                11,
+                15
+              ]
+            }
+          },
+          "expected": {
+            "policies": [],
+            "quotes": {
+              "Q1": "unsupported",
+              "Q2": "unsupported"
+            },
+            "advance": null
+          }
+        },
+        {
+          "id": "certifiable-refund",
+          "input": {
+            "initial": "A",
+            "final": [
+              "A",
+              "C"
+            ],
+            "intervals": [
+              [
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 3,
+                  "west": 0,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 0,
+                  "west": 3,
+                  "base": 0
+                }
+              ]
+            ],
+            "receipts": [
+              {
+                "until": 2,
+                "total": 18
+              }
+            ],
+            "multiplier": [
+              2,
+              3
+            ],
+            "quotes": {
+              "Q1": [
+                18,
+                45
+              ],
+              "Q2": [
+                18,
+                45
+              ],
+              "Q3": [
+                18,
+                45
+              ],
+              "Q4": [
+                18,
+                45
+              ],
+              "Q5": [
+                19,
+                45
+              ]
+            }
+          },
+          "expected": {
+            "policies": [
+              "separate"
+            ],
+            "quotes": {
+              "Q1": "certified",
+              "Q2": "certified",
+              "Q3": "certified",
+              "Q4": "certified",
+              "Q5": "unsupported"
+            },
+            "advance": [
+              18,
+              45
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "long-audit",
+      "weight": 25,
+      "cases": [
+        {
+          "id": "repeated-phase-defects",
+          "input": {
+            "initial": "A",
+            "final": [
+              "A",
+              "C"
+            ],
+            "intervals": [
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                }
+              ]
+            ],
+            "receipts": [
+              {
+                "until": 1,
+                "total": 6
+              },
+              {
+                "until": 2,
+                "total": 6
+              },
+              {
+                "until": 3,
+                "total": 6
+              },
+              {
+                "until": 4,
+                "total": 6
+              },
+              {
+                "until": 5,
+                "total": 6
+              },
+              {
+                "until": 6,
+                "total": 6
+              },
+              {
+                "until": 7,
+                "total": 6
+              },
+              {
+                "until": 8,
+                "total": 6
+              },
+              {
+                "until": 9,
+                "total": 6
+              },
+              {
+                "until": 10,
+                "total": 6
+              },
+              {
+                "until": 11,
+                "total": 6
+              },
+              {
+                "until": 12,
+                "total": 6
+              },
+              {
+                "until": 13,
+                "total": 6
+              },
+              {
+                "until": 14,
+                "total": 6
+              },
+              {
+                "until": 15,
+                "total": 6
+              },
+              {
+                "until": 16,
+                "total": 6
+              },
+              {
+                "until": 17,
+                "total": 6
+              },
+              {
+                "until": 18,
+                "total": 6
+              },
+              {
+                "until": 19,
+                "total": 6
+              },
+              {
+                "until": 20,
+                "total": 6
+              },
+              {
+                "until": 21,
+                "total": 6
+              },
+              {
+                "until": 22,
+                "total": 6
+              },
+              {
+                "until": 23,
+                "total": 6
+              },
+              {
+                "until": 24,
+                "total": 6
+              },
+              {
+                "until": 25,
+                "total": 6
+              },
+              {
+                "until": 26,
+                "total": 6
+              },
+              {
+                "until": 27,
+                "total": 6
+              },
+              {
+                "until": 28,
+                "total": 6
+              },
+              {
+                "until": 29,
+                "total": 6
+              },
+              {
+                "until": 30,
+                "total": 6
+              },
+              {
+                "until": 31,
+                "total": 6
+              },
+              {
+                "until": 32,
+                "total": 6
+              },
+              {
+                "until": 33,
+                "total": 6
+              },
+              {
+                "until": 34,
+                "total": 6
+              },
+              {
+                "until": 35,
+                "total": 6
+              },
+              {
+                "until": 36,
+                "total": 6
+              },
+              {
+                "until": 37,
+                "total": 6
+              },
+              {
+                "until": 38,
+                "total": 6
+              },
+              {
+                "until": 39,
+                "total": 6
+              },
+              {
+                "until": 40,
+                "total": 6
+              }
+            ],
+            "multiplier": [
+              1,
+              1
+            ],
+            "quotes": {
+              "Q1": [
+                0,
+                244
+              ],
+              "Q2": [
+                162,
+                0
+              ],
+              "Q3": [
+                0,
+                0
+              ],
+              "Q4": [
+                162,
+                244
+              ],
+              "Q5": [
+                1,
+                244
+              ]
+            }
+          },
+          "expected": {
+            "policies": [
+              "separate",
+              "together"
+            ],
+            "quotes": {
+              "Q1": "possible",
+              "Q2": "possible",
+              "Q3": "unsupported",
+              "Q4": "unsupported",
+              "Q5": "unsupported"
+            },
+            "advance": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "id": "incomplete-audit-22",
+          "input": {
+            "initial": "A",
+            "final": [
+              "A",
+              "C"
+            ],
+            "intervals": [
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 1,
+                  "west": 1,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 4,
+                  "west": 3,
+                  "base": 1
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 2,
+                  "west": 4,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 3,
+                  "west": 0,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 4,
+                  "west": 2,
+                  "base": 2
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 1,
+                  "west": 0,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 4,
+                  "west": 0,
+                  "base": 2
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 1,
+                  "west": 3,
+                  "base": 2
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 4,
+                  "west": 1,
+                  "base": 2
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 1,
+                  "west": 3,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 0,
+                  "west": 3,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 4,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 1,
+                  "west": 2,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 2,
+                  "west": 3,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 0,
+                  "west": 2,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 4,
+                  "west": 4,
+                  "base": 4
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 4,
+                  "west": 3,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 0,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 1,
+                  "west": 4,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 0,
+                  "west": 3,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 1,
+                  "west": 0,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 3,
+                  "west": 2,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 2,
+                  "west": 2,
+                  "base": 1
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 1,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 0,
+                  "west": 1,
+                  "base": 4
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 3,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 3,
+                  "west": 4,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 3,
+                  "west": 3,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 2,
+                  "west": 0,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 0,
+                  "west": 0,
+                  "base": 1
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 3,
+                  "west": 2,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 2,
+                  "west": 0,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 3,
+                  "west": 0,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 0,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 4,
+                  "west": 3,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 1,
+                  "west": 3,
+                  "base": 2
+                }
+              ]
+            ],
+            "receipts": [
+              {
+                "until": 2,
+                "total": 28
+              },
+              {
+                "until": 5,
+                "total": 23
+              }
+            ],
+            "multiplier": [
+              1,
+              2
+            ],
+            "quotes": {
+              "Q1": [
+                29,
+                110
+              ],
+              "Q2": [
+                29,
+                110
+              ],
+              "Q3": [
+                29,
+                110
+              ],
+              "Q4": [
+                29,
+                110
+              ],
+              "Q5": [
+                30,
+                110
+              ]
+            }
+          },
+          "expected": {
+            "policies": [
+              "separate",
+              "together"
+            ],
+            "quotes": {
+              "Q1": "certified",
+              "Q2": "certified",
+              "Q3": "certified",
+              "Q4": "certified",
+              "Q5": "unsupported"
+            },
+            "advance": [
+              29,
+              110
+            ]
+          }
+        },
+        {
+          "id": "incomplete-audit-29",
+          "input": {
+            "initial": "A",
+            "final": [
+              "A",
+              "C"
+            ],
+            "intervals": [
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 4,
+                  "west": 0,
+                  "base": 2
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 4,
+                  "west": 4,
+                  "base": 2
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 0,
+                  "west": 4,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 0,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 1,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 2,
+                  "west": 4,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 1,
+                  "west": 3,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 4,
+                  "west": 4,
+                  "base": 1
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 2,
+                  "base": 4
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 3,
+                  "west": 3,
+                  "base": 4
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 2,
+                  "west": 4,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 4,
+                  "west": 0,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 2,
+                  "west": 1,
+                  "base": 2
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 0,
+                  "west": 4,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 1,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 3,
+                  "west": 2,
+                  "base": 4
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 1,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 0,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 1,
+                  "west": 3,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 0,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 4,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 4,
+                  "west": 0,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 1,
+                  "west": 3,
+                  "base": 2
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 0,
+                  "west": 0,
+                  "base": 1
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 2,
+                  "west": 3,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 1,
+                  "west": 1,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 0,
+                  "west": 3,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 4,
+                  "west": 1,
+                  "base": 2
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 0,
+                  "west": 4,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 4,
+                  "west": 2,
+                  "base": 2
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 3,
+                  "west": 0,
+                  "base": 2
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 3,
+                  "west": 2,
+                  "base": 4
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 1,
+                  "west": 2,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 3,
+                  "west": 0,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 0,
+                  "west": 2,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 3,
+                  "west": 4,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 3,
+                  "west": 0,
+                  "base": 3
+                }
+              ]
+            ],
+            "receipts": [
+              {
+                "until": 2,
+                "total": 21
+              },
+              {
+                "until": 5,
+                "total": 15
+              }
+            ],
+            "multiplier": [
+              1,
+              3
+            ],
+            "quotes": {
+              "Q1": [
+                24,
+                78
+              ],
+              "Q2": [
+                26,
+                87
+              ],
+              "Q3": [
+                24,
+                87
+              ],
+              "Q4": [
+                26,
+                78
+              ],
+              "Q5": [
+                25,
+                78
+              ]
+            }
+          },
+          "expected": {
+            "policies": [
+              "together"
+            ],
+            "quotes": {
+              "Q1": "possible",
+              "Q2": "possible",
+              "Q3": "unsupported",
+              "Q4": "unsupported",
+              "Q5": "unsupported"
+            },
+            "advance": [
+              24,
+              78
+            ]
+          }
+        },
+        {
+          "id": "incomplete-audit-33",
+          "input": {
+            "initial": "A",
+            "final": [
+              "A",
+              "C"
+            ],
+            "intervals": [
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 4,
+                  "west": 1,
+                  "base": 1
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 2,
+                  "west": 3,
+                  "base": 4
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 4,
+                  "west": 1,
+                  "base": 4
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 2,
+                  "west": 4,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 0,
+                  "west": 2,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 3,
+                  "west": 0,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 3,
+                  "west": 2,
+                  "base": 2
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 1,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 2,
+                  "west": 1,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 2,
+                  "west": 1,
+                  "base": 4
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 0,
+                  "west": 2,
+                  "base": 4
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 4,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 4,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 1,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 2,
+                  "west": 0,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 1,
+                  "west": 1,
+                  "base": 3
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 3,
+                  "west": 2,
+                  "base": 4
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 2,
+                  "west": 3,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 0,
+                  "west": 3,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 3,
+                  "west": 2,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 1,
+                  "west": 0,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 2,
+                  "west": 1,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 3,
+                  "west": 0,
+                  "base": 0
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 2,
+                  "west": 3,
+                  "base": 2
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "A",
+                  "east": 3,
+                  "west": 2,
+                  "base": 3
+                },
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 3,
+                  "west": 3,
+                  "base": 0
+                },
+                {
+                  "from": "A",
+                  "to": "C",
+                  "east": 2,
+                  "west": 2,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 0,
+                  "west": 1,
+                  "base": 2
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 4,
+                  "west": 2,
+                  "base": 4
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 1,
+                  "west": 2,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 2,
+                  "west": 2,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 0,
+                  "west": 0,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 2,
+                  "west": 4,
+                  "base": 0
+                }
+              ],
+              [
+                {
+                  "from": "A",
+                  "to": "B",
+                  "east": 1,
+                  "west": 4,
+                  "base": 0
+                },
+                {
+                  "from": "B",
+                  "to": "A",
+                  "east": 0,
+                  "west": 4,
+                  "base": 3
+                },
+                {
+                  "from": "B",
+                  "to": "B",
+                  "east": 2,
+                  "west": 0,
+                  "base": 1
+                },
+                {
+                  "from": "B",
+                  "to": "C",
+                  "east": 0,
+                  "west": 1,
+                  "base": 3
+                },
+                {
+                  "from": "C",
+                  "to": "A",
+                  "east": 0,
+                  "west": 0,
+                  "base": 4
+                },
+                {
+                  "from": "C",
+                  "to": "B",
+                  "east": 1,
+                  "west": 4,
+                  "base": 1
+                },
+                {
+                  "from": "C",
+                  "to": "C",
+                  "east": 0,
+                  "west": 2,
+                  "base": 2
+                }
+              ]
+            ],
+            "receipts": [
+              {
+                "until": 2,
+                "total": 19
+              },
+              {
+                "until": 5,
+                "total": 22
+              }
+            ],
+            "multiplier": [
+              1,
+              3
+            ],
+            "quotes": {
+              "Q1": [
+                22,
+                57
+              ],
+              "Q2": [
+                29,
+                99
+              ],
+              "Q3": [
+                22,
+                99
+              ],
+              "Q4": [
+                29,
+                57
+              ],
+              "Q5": [
+                23,
+                57
+              ]
+            }
+          },
+          "expected": {
+            "policies": [
+              "separate",
+              "together"
+            ],
+            "quotes": {
+              "Q1": "possible",
+              "Q2": "possible",
+              "Q3": "unsupported",
+              "Q4": "unsupported",
+              "Q5": "unsupported"
+            },
+            "advance": [
+              22,
+              39
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

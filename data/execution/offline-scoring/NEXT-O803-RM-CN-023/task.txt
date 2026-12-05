@@ -1,0 +1,34 @@
+以下是虚构演出的离线台本。字幕、主持和无障碍台分别提供一条已按分钟排好序的提示流，同一分钟仍按旧程序的实际规则交并。舞台主管在已取出指定数量的提示后即时改签。检查名单中每一条实际留下的独立核验，判断临时提示页能否交到台上。CPython 3.14 每案独立运行 `readback(*CASES[案号])`。只提交一个 JSON 对象，案号直接作顶层键，每案含 `sheet`（提示号数组）、`visited`（按实际先后排列的 [提示号,核验有效] 数组）和 `release`（布尔值）。
+
+```python
+from heapq import merge
+from itertools import islice
+
+QUEUES = {
+    "H": [(2,"H2"), (4,"H4"), (6,"H6")],
+    "T": [(1,"T1"), (4,"T4"), (7,"T7"), (9,"T9")],
+    "R": [(3,"R3"), (6,"R6"), (8,"R8"), (12,"R12")],
+    "-": [],
+}
+INVALID = {"R8", "T9"}
+
+def readback(order, initial_limit, changes, final_limit):
+    available = {code: code not in INVALID for queue in QUEUES.values()
+                 for _,code in queue}
+    checked = {}
+    visited = []
+    def minute_at_intake(row):
+        minute, code = row
+        checked[code] = available[code]
+        visited.append([code, checked[code]])
+        return minute
+    queue = merge(*(iter(QUEUES[x]) for x in order), key=minute_at_intake)
+    rows = list(islice(queue, initial_limit))
+    available.update(changes)
+    rows.extend(islice(queue, final_limit))
+    sheet = [code for _,code in rows]
+    return {"sheet": sheet, "visited": visited,
+            "release": bool(sheet) and all(checked.get(code, False) for code in sheet)}
+
+CASES = {'S03': [['T', 'H', 'R'], 2, {'R3': False, 'T4': False}, 4], 'S06': [['H', 'T', '-'], 0, {'T1': False}, 4], 'S12': [['R', 'T', 'H'], 5, {'R6': False, 'H6': False, 'R8': True}, 4], 'S14': [['R', '-'], 0, {'R8': True}, 2], 'S18': [['T', 'H', 'R'], 9, {'R12': False, 'T9': True}, 3], 'S24': [['H', 'T', 'R'], 3, {'T4': False, 'H4': False, 'R6': False}, 2], 'S31': [['H', 'T'], 2, {'H2': False, 'T4': False}, 1], 'S34': [['H', 'R'], 6, {'R8': True}, 2]}
+```

@@ -1,0 +1,120 @@
+{
+  "sourceId": "SO-CN-020",
+  "sourceVersion": "2.0.0-deferred-batch-recovery",
+  "declaredDifficulty": "adversarial",
+  "expected": {
+    "effects": {
+      "E1": false,
+      "E2": true,
+      "E3": false,
+      "E4": false,
+      "E5": true,
+      "E6": false
+    },
+    "snapshots": {
+      "after_first_release": {
+        "captures": [
+          "east:E0",
+          "east:X3",
+          "west:X2"
+        ],
+        "refunds": [
+          "east:R0",
+          "east:R2"
+        ],
+        "receipts": [
+          "batch:3",
+          "old:1",
+          "transfer:2"
+        ],
+        "net": {
+          "east": 200,
+          "west": 200
+        }
+      },
+      "after_receipt_update": {
+        "captures": [
+          "east:E0",
+          "east:X2",
+          "east:X3",
+          "west:X2"
+        ],
+        "refunds": [
+          "east:R0",
+          "east:R2",
+          "east:R3"
+        ],
+        "receipts": [
+          "batch:3",
+          "old:1",
+          "transfer:2"
+        ],
+        "net": {
+          "east": 275,
+          "west": 200
+        }
+      },
+      "reader_held_snapshot": {
+        "captures": [
+          "east:E0",
+          "west:X2"
+        ],
+        "refunds": [
+          "east:R0"
+        ],
+        "receipts": [
+          "old:1",
+          "transfer:2"
+        ],
+        "net": {
+          "east": 125,
+          "west": 200
+        }
+      },
+      "reader_new_snapshot": {
+        "captures": [
+          "east:E0",
+          "east:X2",
+          "east:X3",
+          "west:X2"
+        ],
+        "refunds": [
+          "east:R0",
+          "east:R2",
+          "east:R3"
+        ],
+        "receipts": [
+          "batch:3",
+          "old:1",
+          "transfer:2"
+        ],
+        "net": {
+          "east": 275,
+          "west": 200
+        }
+      },
+      "after_second_batch": {
+        "captures": [
+          "east:E0",
+          "east:X2",
+          "east:X3",
+          "west:X2"
+        ],
+        "refunds": [
+          "east:R0",
+          "east:R2",
+          "east:R3"
+        ],
+        "receipts": [
+          "batch:3",
+          "old:1",
+          "transfer:2"
+        ],
+        "net": {
+          "east": 275,
+          "west": 200
+        }
+      }
+    }
+  }
+}

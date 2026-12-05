@@ -1,0 +1,63 @@
+{
+  "sourceId": "HP-042",
+  "sourceVersion": "4.0.0-thermal-ring-boundary-physical-sector-audit",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "T09": {
+      "blocked": [
+        "T0",
+        "T4"
+      ],
+      "allow": false
+    },
+    "T14": {
+      "blocked": [
+        "T4"
+      ],
+      "allow": false
+    },
+    "T18": {
+      "blocked": [
+        "T0",
+        "T3"
+      ],
+      "allow": false
+    },
+    "T23": {
+      "blocked": [
+        "T3"
+      ],
+      "allow": false
+    },
+    "T28": {
+      "blocked": [
+        "T1",
+        "T3",
+        "T4"
+      ],
+      "allow": false
+    },
+    "T33": {
+      "blocked": [
+        "T0",
+        "T1",
+        "T3",
+        "T4"
+      ],
+      "allow": false
+    },
+    "T40": {
+      "blocked": [
+        "T0",
+        "T2",
+        "T3"
+      ],
+      "allow": false
+    },
+    "T46": {
+      "blocked": [],
+      "allow": true
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

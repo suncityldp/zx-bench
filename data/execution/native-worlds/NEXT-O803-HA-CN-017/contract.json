@@ -1,0 +1,14 @@
+{
+  "sourceId": "HA-CN-017",
+  "sourceVersion": "3.0.0-skill-yaml-selection",
+  "expected": {
+    "id": "T-27",
+    "finished": 25,
+    "state": "closed",
+    "trigger": "manual",
+    "steps": [
+      "follow-receipt",
+      "build-packet"
+    ]
+  }
+}

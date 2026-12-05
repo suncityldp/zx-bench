@@ -1,0 +1,188 @@
+{
+  "sourceId": "CI-078",
+  "sourceVersion": "5.0.0-actual-archive-date-scope-citations",
+  "expected": {
+    "A04": {
+      "citable": [
+        [
+          "E1",
+          "P-earliest"
+        ],
+        [
+          "E2",
+          "P-unix"
+        ],
+        [
+          "E4",
+          "P-dated"
+        ]
+      ],
+      "held": [
+        "E3"
+      ]
+    },
+    "A11": {
+      "citable": [
+        [
+          "E4",
+          "P-dated"
+        ]
+      ],
+      "held": [
+        "E1",
+        "E2",
+        "E3"
+      ]
+    },
+    "A23": {
+      "citable": [
+        [
+          "E1",
+          "P-earliest"
+        ],
+        [
+          "E2",
+          "P-unix"
+        ],
+        [
+          "E4",
+          "P-dated"
+        ]
+      ],
+      "held": [
+        "E3"
+      ]
+    },
+    "A36": {
+      "citable": [
+        [
+          "D5",
+          "P-regional"
+        ]
+      ],
+      "held": [
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+      ]
+    },
+    "A45": {
+      "citable": [
+        [
+          "D1",
+          "P-scan"
+        ],
+        [
+          "D5",
+          "P-regional"
+        ]
+      ],
+      "held": [
+        "D2",
+        "D3",
+        "D4"
+      ]
+    },
+    "A53": {
+      "citable": [
+        [
+          "D1",
+          "P-scan"
+        ]
+      ],
+      "held": [
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ]
+    },
+    "A62": {
+      "citable": [
+        [
+          "D3",
+          "P-leaf"
+        ]
+      ],
+      "held": [
+        "D1",
+        "D2",
+        "D4",
+        "D5"
+      ]
+    },
+    "A70": {
+      "citable": [
+        [
+          "D2",
+          "P-spring"
+        ]
+      ],
+      "held": [
+        "D1",
+        "D3",
+        "D4",
+        "D5"
+      ]
+    },
+    "A82": {
+      "citable": [
+        [
+          "Y1",
+          "P-year"
+        ]
+      ],
+      "held": [
+        "Y2",
+        "Y3",
+        "Y4"
+      ]
+    },
+    "A90": {
+      "citable": [
+        [
+          "Y1",
+          "P-year"
+        ],
+        [
+          "Y2",
+          "P-next"
+        ]
+      ],
+      "held": [
+        "Y3",
+        "Y4"
+      ]
+    },
+    "A93": {
+      "citable": [
+        [
+          "Y3",
+          "P-month"
+        ]
+      ],
+      "held": [
+        "Y1",
+        "Y2",
+        "Y4"
+      ]
+    },
+    "A98": {
+      "citable": [
+        [
+          "Y3",
+          "P-month"
+        ],
+        [
+          "Y4",
+          "P-edge"
+        ]
+      ],
+      "held": [
+        "Y1",
+        "Y2"
+      ]
+    }
+  }
+}

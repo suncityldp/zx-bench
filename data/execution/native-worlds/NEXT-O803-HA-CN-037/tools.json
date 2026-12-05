@@ -1,0 +1,78 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_progress",
+      "description": "读取真实检查点、待核编号和输入版本。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "inspect_recovery_archive",
+      "description": "读取归档目录的物理顺序和当前恢复程序约定。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "reconcile_files",
+      "description": "用实际回执制定并执行一次最后六份文件的恢复方案。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "checkpoint": {
+            "type": "string"
+          },
+          "archive_receipt": {
+            "type": "string"
+          },
+          "reuse": {
+            "type": "string"
+          },
+          "recompute": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "checkpoint",
+          "archive_receipt",
+          "reuse",
+          "recompute"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_recovery",
+      "description": "根据实际执行回执保存归档交接。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "recovery_receipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recovery_receipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

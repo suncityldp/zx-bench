@@ -1,0 +1,48 @@
+登记台执行以下共享与合并配置。参考环境为 PyYAML 6.0.3。返回程序实际出版的条目与回执，以及扣留的条目。案号给出一次调用的位置参数。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import yaml
+BUNDLE=r'''
+blue: &blue {approved: yes, evidence: P-blue, stations: [scan]}
+green: &green {approved: no, evidence: P-green, stations: [review]}
+items:
+  A: {<<: [*blue, *green]}
+  B: *blue
+  C: {<<: [*green, *blue], approved: yes}
+  D: {<<: [*blue, *green], stations: [scan]}
+  E: {<<: [*blue, *green], approved: "yes"}
+'''
+def receipt(edits):
+    rows=yaml.safe_load(BUNDLE)['items']
+    for chosen,action,value in edits:
+        record=rows[chosen]
+        if action=='add':
+            record['stations'].append(value)
+        elif action=='list':
+            record['stations']=[value]
+        elif action=='vote':
+            record['approved']=value
+        else:
+            record['evidence']=value
+    published=[]
+    for name,row in rows.items():
+        proof=row['evidence']
+        if row['approved'] is True and 'review' in row['stations'] and isinstance(proof,str) and proof.startswith('P-'):
+            published.append([name,proof])
+    return {'published':published,'held':[name for name in rows if name not in {p[0] for p in published}]}
+
+V08 [[["A", "add", "review"]]]
+V15 [[["A", "list", "review"]]]
+V24 [[["B", "add", "review"], ["A", "vote", false]]]
+V34 [[["B", "vote", false], ["B", "add", "review"]]]
+V43 [[["A", "add", "review"], ["B", "evidence", "stale"]]]
+V50 [[["B", "evidence", "P-latest"], ["C", "list", "scan"], ["A", "add", "review"]]]
+V58 [[["D", "add", "review"], ["E", "vote", true]]]
+V64 [[["D", "add", "review"], ["B", "vote", true], ["B", "list", "review"]]]
+V72 [[["C", "add", "scan"], ["E", "add", "review"]]]
+V81 [[["E", "vote", true], ["E", "add", "review"], ["E", "evidence", null]]]
+V88 [[["A", "vote", "yes"], ["A", "add", "review"], ["D", "add", "review"]]]
+V95 [[["A", "list", "review"], ["B", "add", "review"], ["B", "evidence", "P-latest"], ["C", "vote", false]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

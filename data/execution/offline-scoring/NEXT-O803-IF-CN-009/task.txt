@@ -1,0 +1,38 @@
+春日游园小册的屏幕版先要核对导出后实际出现的两张配图。旧制作工具先生成合成 APNG，再按显示器实际读取的帧核对左路牌、中段图、右路牌。以 CPython 3.14 和 Pillow 12.3.0 执行下列完整程序，每案独立。Pillow 默认读取首帧的方式、实际解码合成结果和帧回退都照运行时行为。合成颜色已登记成配图短名；未登记或者全透明即该处缺图。没有对应帧的请求按程序给出的单项记录。输出最终核查文件的内容，只提交一个 JSON 对象，案号直接作为顶层键，每案含 `cards`（依 `readback` 返回的顺序）及 `release`（布尔值）。
+
+```python
+from io import BytesIO
+from PIL import Image
+
+INK = {
+    "A": (230,20,20,255), "B": (20,190,20,255), "C": (20,20,200,255),
+    "D": (220,90,20,255), ".": (0,0,0,0), "a": (230,20,20,64),
+}
+LABEL = {INK[x]: label for x,label in zip("ABCD", ["入口", "树荫", "盐池", "回门"])}
+
+def card(code):
+    frame = Image.new("RGBA", (12, 4))
+    for i, x in enumerate(code):
+        frame.paste(INK[x], (4*i,0,4*(i+1),4))
+    return frame
+
+def readback(codes, cover, dispose, blend, frames):
+    data = BytesIO()
+    poster, *slides = [card(code) for code in codes]
+    poster.save(data,format="PNG",save_all=True,append_images=slides,
+                default_image=cover,disposal=dispose,blend=blend,duration=100)
+    data.seek(0)
+    report = []
+    with Image.open(data) as booklet:
+        for tick in frames:
+            try:
+                booklet.seek(tick)
+            except EOFError:
+                report.append(["无此帧"])
+                continue
+            page = booklet.convert("RGBA")
+            report.append([LABEL.get(page.getpixel((x,1)), "缺图") for x in (1,5,9)])
+    return {"cards": report, "release": all(len(row) == 3 and "缺图" not in row for row in report)}
+
+CASES = {'G21': [['AAA', 'B..', '.C.', '..D'], True, [0, 2, 0], [1, 1, 1], [2, 3]], 'G23': [['AAA', 'B..', '.C.', '..D'], True, [0, 1, 0], [1, 1, 1], [3, 2]], 'G31': [['AAA', 'B..', '.C.', '..D'], False, [0, 2, 0, 0], [0, 1, 1, 1], [2, 3]], 'G35': [['AAA', 'Ba.', '.C.', '..D'], True, [0, 2, 0], [1, 1, 1], [1, 3]], 'G41': [['AAA', 'B..', '.C.', '..D'], False, [0, 1, 2, 0], [0, 1, 1, 1], [3, 2]], 'G52': [['ABC', 'ABC', 'ABC', 'ABD'], True, [0, 0, 0], [0, 0, 0], [1, 2]], 'G67': [['ABC', 'B.C', 'B.C', 'BAD'], True, [0, 0, 0], [0, 0, 1], [3, 1]]}
+```

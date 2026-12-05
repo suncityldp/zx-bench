@@ -1,0 +1,102 @@
+{
+  "facts": [
+    {
+      "id": "n01",
+      "weight": 5,
+      "requirement": "Exactly selected two records in original id ASCII order B01/B02."
+    },
+    {
+      "id": "n02",
+      "weight": 5,
+      "requirement": "B01 title/author/year/price payload from unchanged original expected values, no guessed replacements."
+    },
+    {
+      "id": "n03",
+      "weight": 5,
+      "requirement": "B02 title/author/year/price payload from unchanged original expected values, including zero as text."
+    },
+    {
+      "id": "n04",
+      "weight": 5,
+      "requirement": "B01 null note and B02 empty note distinct, original native allowed-field/no-duplicates/text contract preserved."
+    },
+    {
+      "id": "e01",
+      "packet": "P1",
+      "weight": 15,
+      "requirement": "Actual selected source object identity (doc,kind,id,rev), complete packet association and order.",
+      "kind": "primary_object_or_context"
+    },
+    {
+      "id": "e02",
+      "packet": "P1",
+      "weight": 5,
+      "dependsOn": "e01",
+      "requirement": "Actual payload for that selected correct source object, title/note/empty/null semantics and source-created entry subtree. No free value for a payload detached from a wrong object.",
+      "kind": "dependent_business_payload"
+    },
+    {
+      "id": "e03",
+      "packet": "P2",
+      "weight": 15,
+      "requirement": "Actual selected source object identity (doc,kind,id,rev), complete packet association and order.",
+      "kind": "primary_object_or_context"
+    },
+    {
+      "id": "e04",
+      "packet": "P2",
+      "weight": 5,
+      "dependsOn": "e03",
+      "requirement": "Actual payload for that selected correct source object, title/note/empty/null semantics and source-created entry subtree. No free value for a payload detached from a wrong object.",
+      "kind": "dependent_business_payload"
+    },
+    {
+      "id": "e05",
+      "packet": "P3",
+      "weight": 15,
+      "requirement": "Actual selected source object identity (doc,kind,id,rev), complete packet association and order.",
+      "kind": "primary_object_or_context"
+    },
+    {
+      "id": "e06",
+      "packet": "P3",
+      "weight": 5,
+      "dependsOn": "e05",
+      "requirement": "Actual payload for that selected correct source object, title/note/empty/null semantics and source-created entry subtree. No free value for a payload detached from a wrong object.",
+      "kind": "dependent_business_payload"
+    },
+    {
+      "id": "e07",
+      "packet": "P4",
+      "weight": 15,
+      "requirement": "Actual selected source object identity (doc,kind,id,rev), complete packet association and order.",
+      "kind": "primary_object_or_context"
+    },
+    {
+      "id": "e08",
+      "packet": "P4",
+      "weight": 5,
+      "dependsOn": "e07",
+      "requirement": "Actual payload for that selected correct source object, title/note/empty/null semantics and source-created entry subtree. No free value for a payload detached from a wrong object.",
+      "kind": "dependent_business_payload"
+    }
+  ],
+  "expectedNativeRecords": [
+    {
+      "id": "B01",
+      "title": "海&岸",
+      "author": "林禾",
+      "year": "2024",
+      "priceCents": "1200",
+      "note": null
+    },
+    {
+      "id": "B02",
+      "title": "山<海",
+      "author": "周宁",
+      "year": "2025",
+      "priceCents": "0",
+      "note": ""
+    }
+  ]
+}

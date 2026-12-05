@@ -1,0 +1,181 @@
+{
+  "documents": [
+    {
+      "id": "D01-issuer",
+      "file": "../public/D01-issuer.txt",
+      "url": "https://ir.take2games.com/static-files/ff405b6a-486a-4bec-88f7-56636ec34586",
+      "documentDate": "2024-04-01",
+      "retrievedAt": null,
+      "publisherDescription": "Issuer Take-Two investor-relations PDF filing copy",
+      "text": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/public/D01-issuer.txt",
+        "sha256": "b2c68f6989a0b690969ed77bb8476225d79283982f6cdc12d24886ef9a11de99"
+      },
+      "acquisitionReceipt": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/authority/D01-issuer/receipt.json",
+        "sha256": "0ec83f7b6ebdbe9e2d3cdef11c5e8baebc16458fef7e74e208ddeefbc7f09855"
+      }
+    },
+    {
+      "id": "D02",
+      "file": "../public/D02.txt",
+      "url": "https://www.embracer.com/releases/embracer-group-divests-gearbox-entertainment-for-a-consideration-of-usd-460-million-to-take-two-interactive-software-inc/",
+      "documentDate": "2024-03-28",
+      "retrievedAt": "2026-11-10T21:47:37.539341+00:00",
+      "publisherDescription": "Embracer corporate release",
+      "text": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/public/D02.txt",
+        "sha256": "05ff4ce3fb62450dd1f0304d7051f8906c0fea1ded5e661ee17a41a2ca1e9cdd"
+      },
+      "acquisitionReceipt": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/authority/D02/receipt.json",
+        "sha256": "00f5a5e183b7ab3a8936316209570f3832596a60e822302d2227463b8e807189"
+      }
+    },
+    {
+      "id": "D03",
+      "file": "../public/D03.txt",
+      "url": "https://www.embracer.com/releases/embracer-group-closes-the-divestment-of-gearbox-entertainment/",
+      "documentDate": "2024-06-11",
+      "retrievedAt": "2026-11-10T21:47:38.680833+00:00",
+      "publisherDescription": "Embracer corporate release",
+      "text": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/public/D03.txt",
+        "sha256": "5823cf226c5bbe333f415f874548d9b23e16984deaaab6414c974decb511db5f"
+      },
+      "acquisitionReceipt": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/authority/D03/receipt.json",
+        "sha256": "f221bb8e5f17cb6b51d97467e9b04a8c60b033ec186085ce535fdf6e78828c62"
+      }
+    },
+    {
+      "id": "D04",
+      "file": "../public/D04.txt",
+      "url": "https://www.take2games.com/ir/news/take-two-interactive-software-inc-acquire-gearbox-entertainment",
+      "documentDate": "2024-03-27",
+      "retrievedAt": "2026-11-10T21:47:39.116005+00:00",
+      "publisherDescription": "Take-Two corporate release",
+      "text": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/public/D04.txt",
+        "sha256": "7e84ce255e308ef76d9a39bece7f141c075415f3840c026c1e4c3ab935da00ff"
+      },
+      "acquisitionReceipt": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/authority/D04/receipt.json",
+        "sha256": "9a8ba9772558ac9a42469c387cf16f64c71478807033c3cdb190b88ae3e5e248"
+      }
+    },
+    {
+      "id": "D05",
+      "file": "../public/D05.txt",
+      "url": "https://www.embracer.com/releases/embracer-group-divests-arc-games-and-cryptic-studios-while-several-key-rights-are-retained-within-the-group/",
+      "documentDate": "2025-11-26",
+      "retrievedAt": "2026-11-10T21:47:37.930431+00:00",
+      "publisherDescription": "Embracer corporate release",
+      "text": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/public/D05.txt",
+        "sha256": "b595b4b302ffe222d1fd6c01c9c3ee3732843138152efca561b604a87634b53e"
+      },
+      "acquisitionReceipt": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/authority/D05/receipt.json",
+        "sha256": "2282b0692f7dfce85a9eb4e5fe5e2c4e2c545fbe655ccfb3872d692ee204f2ab"
+      }
+    },
+    {
+      "id": "D06",
+      "file": "../public/D06.txt",
+      "url": "https://www.savingcontent.com/2019/08/20/remnant-from-the-ashes-the-cooperative-third-person-survival-shooter-is-now-available-on-pc-playstation-4-and-xbox-one/",
+      "documentDate": "2019-08-20",
+      "retrievedAt": "2026-11-10T21:47:39.449165+00:00",
+      "publisherDescription": "Release reproduced by Saving Content; primary issuer text on a third-party host",
+      "text": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/public/D06.txt",
+        "sha256": "a2b74244f373432f5f2f3c3526214b07507be3b5994f77d6efcc00d2f41ca44a"
+      },
+      "acquisitionReceipt": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/authority/D06/receipt.json",
+        "sha256": "d5190b8fdb3d873d6ecd730e05ac53c61d6374b9f37fb98f00d45f912c8eea10"
+      }
+    },
+    {
+      "id": "D07",
+      "file": "../public/D07.txt",
+      "url": "https://thegg.net/press-releases/homeworld-3-is-now-available-for-pc-via-steam-and-egs-worldwide/",
+      "documentDate": "2024-05-14",
+      "retrievedAt": "2026-11-10T21:47:39.836935+00:00",
+      "publisherDescription": "Release reproduced by The Gaming Ground; includes issuer dateline 2024-05-13",
+      "text": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/public/D07.txt",
+        "sha256": "727342debfe182ba194abdaa27803c776dee3fac326753fcd0d66be874052e03"
+      },
+      "acquisitionReceipt": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/authority/D07/receipt.json",
+        "sha256": "6633444c5de53bcb3a86e30c774731e99e0c82961c033fdff406cf69d6154815"
+      }
+    },
+    {
+      "id": "D08",
+      "file": "../public/D08.txt",
+      "url": "https://store.steampowered.com/app/1282100/REMNANT_II/",
+      "documentDate": null,
+      "retrievedAt": "2026-11-10T21:47:39.739748+00:00",
+      "publisherDescription": "Steam live product-page capture; not a historical page snapshot",
+      "text": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/public/D08.txt",
+        "sha256": "846c334979c6cd3c6ca5e2554060d1e8e27671cbcf3da8eedbf36de31b90bd13"
+      },
+      "acquisitionReceipt": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/authority/D08/receipt.json",
+        "sha256": "a924e9d841ff0cd85bd9b54e2d11a44cc928362d27181a90a33449c197508282"
+      }
+    },
+    {
+      "id": "D09",
+      "file": "../public/D09.txt",
+      "url": "https://ir.take2games.com/static-files/ff05a551-7300-42e9-84a8-4c8ada1e9a05",
+      "documentDate": "2024-06-11",
+      "retrievedAt": null,
+      "publisherDescription": "Issuer Take-Two investor-relations PDF filing copy",
+      "text": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/public/D09.txt",
+        "sha256": "9fc70c48fe6533a99a8516e6b95107206f1ae1ee578909cf7deef0c975bbb863"
+      },
+      "acquisitionReceipt": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/authority/D09/receipt.json",
+        "sha256": "9df3e3e2a6d1c847b7bdb94e26f0612551e70887381cfa613fbc330238cc30c5"
+      }
+    },
+    {
+      "id": "D10",
+      "file": "../public/D10.txt",
+      "url": "https://store.steampowered.com/app/617290/Remnant_From_the_Ashes/",
+      "documentDate": null,
+      "retrievedAt": "2026-11-10T21:52:25.160693+00:00",
+      "publisherDescription": "Steam product-page capture",
+      "text": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/public/D10.txt",
+        "sha256": "a7fe4c922ee3e86a01d288065daf66db2cbb4dfd5967e338de85fa892be29489"
+      },
+      "acquisitionReceipt": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/authority/D10/receipt.json",
+        "sha256": "7dc06b992747938209ce0f78a11018987db0a26b9d6df74fc923b00cd115fc0f"
+      }
+    },
+    {
+      "id": "D11",
+      "file": "../public/D11.txt",
+      "url": "https://store.steampowered.com/app/1840080/Homeworld_3/",
+      "documentDate": null,
+      "retrievedAt": "2026-11-10T21:52:25.793675+00:00",
+      "publisherDescription": "Steam product-page capture",
+      "text": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/public/D11.txt",
+        "sha256": "9f6a3054ddd98b100f30cdfe451e907d80f7b7649bf7b3f4948125b4cd21bfbd"
+      },
+      "acquisitionReceipt": {
+        "path": "J:/AI/zxbench-next-data/verification/rights-carveout-register-whole52-20261111/v1/authority/D11/receipt.json",
+        "sha256": "a2d589dea34459ef0264034b833157a2ab28ffb8f56c55ff3d4201efecad1605"
+      }
+    }
+  ],
+  "note": "Complete retrieved document text. Corporate filings/releases, two attributed release reproductions, and live product-page captures are distinguished by their source metadata. No author-added evidence highlighting or answer-bearing clause extracts."
+}

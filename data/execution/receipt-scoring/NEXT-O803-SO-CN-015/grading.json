@@ -1,0 +1,257 @@
+{
+  "sourceId": "SO-CN-015",
+  "sourceVersion": "5.0.0-actual-xml-reparented-order-receipts",
+  "expected": {
+    "H04": {
+      "start": [
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "finish": [
+        [
+          "A",
+          "P-latest"
+        ]
+      ],
+      "history": [
+        [
+          "B",
+          "P-B"
+        ]
+      ]
+    },
+    "H11": {
+      "start": [
+        [
+          "A",
+          "P-latest"
+        ],
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "finish": [
+        [
+          "A",
+          "P-A"
+        ]
+      ],
+      "history": [
+        [
+          "B",
+          "P-B"
+        ]
+      ]
+    },
+    "H18": {
+      "start": [
+        [
+          "B",
+          "P-B"
+        ],
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "finish": [
+        [
+          "A",
+          "P-latest"
+        ]
+      ],
+      "history": [
+        [
+          "A",
+          "P-A"
+        ]
+      ]
+    },
+    "H23": {
+      "start": [
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "finish": [
+        [
+          "A",
+          "P-A"
+        ]
+      ],
+      "history": [
+        [
+          "B",
+          "P-B"
+        ]
+      ]
+    },
+    "H34": {
+      "start": [
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "finish": [],
+      "history": [
+        [
+          "B",
+          "P-B"
+        ]
+      ]
+    },
+    "H41": {
+      "start": [
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "finish": [],
+      "history": [
+        [
+          "B",
+          "P-B"
+        ],
+        [
+          "A",
+          "P-latest"
+        ]
+      ]
+    },
+    "H55": {
+      "start": [
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "finish": [
+        [
+          "A",
+          "P-A"
+        ]
+      ],
+      "history": [
+        [
+          "B",
+          "P-B"
+        ],
+        [
+          "A",
+          "P-latest"
+        ]
+      ]
+    },
+    "H64": {
+      "start": [
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "finish": [],
+      "history": [
+        [
+          "A",
+          "P-latest"
+        ],
+        [
+          "B",
+          "P-B"
+        ]
+      ]
+    },
+    "H72": {
+      "start": [
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "finish": [
+        [
+          "A",
+          "P-A"
+        ]
+      ],
+      "history": [
+        [
+          "B",
+          "P-B"
+        ]
+      ]
+    },
+    "H81": {
+      "start": [
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "finish": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "B",
+          "P-wide"
+        ]
+      ],
+      "history": []
+    },
+    "H93": {
+      "start": [
+        [
+          "A",
+          "P-A"
+        ]
+      ],
+      "finish": [],
+      "history": [
+        [
+          "C",
+          "P-C"
+        ],
+        [
+          "B",
+          "P-B"
+        ]
+      ]
+    },
+    "H99": {
+      "start": [
+        [
+          "B",
+          "P-B"
+        ],
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "finish": [
+        [
+          "A",
+          "P-A"
+        ]
+      ],
+      "history": [
+        [
+          "A",
+          "P-A"
+        ]
+      ]
+    }
+  }
+}

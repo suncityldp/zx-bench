@@ -1,0 +1,359 @@
+{
+  "sourceId": "HC3-006",
+  "sourceVersion": "2.0.0-certificate-minimum-quarantine",
+  "declaredDifficulty": "adversarial",
+  "archive": [
+    {
+      "id": "K1",
+      "cost": 7,
+      "alternatives": [
+        {
+          "E1": "B",
+          "E2": "C"
+        },
+        {
+          "E1": "A",
+          "E2": "D"
+        }
+      ],
+      "rev": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K2",
+      "cost": 5,
+      "alternatives": [
+        {
+          "E3": "C",
+          "E5": "F"
+        },
+        {
+          "E3": "D",
+          "E5": "H"
+        }
+      ],
+      "rev": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K3",
+      "cost": 7,
+      "alternatives": [
+        {
+          "E4": "A",
+          "E6": "G"
+        },
+        {
+          "E4": "E",
+          "E6": "I"
+        }
+      ],
+      "rev": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K4",
+      "cost": 4,
+      "alternatives": [
+        {
+          "E7": "I",
+          "E2": "B"
+        },
+        {
+          "E7": "E",
+          "E3": "F"
+        }
+      ],
+      "rev": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K5",
+      "cost": 7,
+      "alternatives": [
+        {
+          "E2": "A",
+          "E4": "E"
+        },
+        {
+          "E2": "B",
+          "E4": "G"
+        }
+      ],
+      "rev": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K6",
+      "cost": 4,
+      "alternatives": [
+        {
+          "E1": "C",
+          "E7": "I"
+        },
+        {
+          "E3": "E",
+          "E5": "D"
+        }
+      ],
+      "rev": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K7",
+      "cost": 5,
+      "alternatives": [
+        {
+          "E3": "F",
+          "E6": "H"
+        },
+        {
+          "E1": "B",
+          "E6": "A"
+        }
+      ],
+      "rev": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K8",
+      "cost": 3,
+      "alternatives": [
+        {
+          "E5": "F",
+          "E7": "G"
+        },
+        {
+          "E2": "D",
+          "E7": "E"
+        }
+      ],
+      "rev": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K9",
+      "cost": 4,
+      "alternatives": [
+        {
+          "E1": "A",
+          "E3": "C",
+          "E6": "H"
+        },
+        {
+          "E3": "D",
+          "E4": "A",
+          "E5": "F"
+        }
+      ],
+      "rev": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K1",
+      "cost": 6,
+      "alternatives": [
+        {
+          "E1": "C",
+          "E2": "B"
+        },
+        {
+          "E1": "A",
+          "E2": "B"
+        }
+      ],
+      "rev": 2,
+      "seen": 13,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K2",
+      "cost": 5,
+      "alternatives": [
+        {
+          "E3": "E",
+          "E5": "H"
+        }
+      ],
+      "rev": 2,
+      "seen": 15,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K2",
+      "cost": 5,
+      "alternatives": [
+        {
+          "E3": "F",
+          "E5": "D"
+        }
+      ],
+      "rev": 2,
+      "seen": 16,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K3",
+      "cost": 7,
+      "alternatives": [],
+      "rev": 3,
+      "seen": 14,
+      "signed": true,
+      "state": "withdrawn"
+    },
+    {
+      "id": "K7",
+      "cost": 5,
+      "alternatives": [
+        {
+          "E3": "C",
+          "E6": "H"
+        }
+      ],
+      "rev": 2,
+      "seen": 17,
+      "signed": false,
+      "state": "active"
+    },
+    {
+      "id": "K6",
+      "cost": 4,
+      "alternatives": [
+        {
+          "E1": "C",
+          "E7": "I"
+        },
+        {
+          "E3": "E",
+          "E5": "D"
+        }
+      ],
+      "rev": 1,
+      "seen": 9,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K8",
+      "cost": 6,
+      "alternatives": [
+        {
+          "E5": "D",
+          "E7": "G"
+        },
+        {
+          "E2": "C",
+          "E7": "I"
+        }
+      ],
+      "rev": 2,
+      "seen": 17,
+      "signed": true,
+      "state": "active"
+    },
+    {
+      "id": "K5",
+      "cost": 7,
+      "alternatives": [],
+      "rev": 2,
+      "seen": 19,
+      "signed": true,
+      "state": "withdrawn"
+    }
+  ],
+  "reference": {
+    "initial": {
+      "minimum": 24,
+      "coverage": {
+        "A": "confirmed",
+        "B": "uncertain",
+        "C": "confirmed",
+        "D": "uncertain",
+        "E": "confirmed",
+        "F": "confirmed",
+        "G": "confirmed",
+        "H": "excluded",
+        "I": "confirmed"
+      },
+      "best": {
+        "E1": "A",
+        "E2": "D",
+        "E3": "C",
+        "E4": "E",
+        "E5": "F",
+        "E6": "I",
+        "E7": "G"
+      },
+      "without_G": {
+        "E1": "B",
+        "E2": "C",
+        "E3": "D",
+        "E4": "E",
+        "E5": "H",
+        "E6": "A",
+        "E7": "I"
+      }
+    },
+    "audit": {
+      "minimum": 10,
+      "coverage": {
+        "A": "excluded",
+        "B": "confirmed",
+        "C": "confirmed",
+        "D": "confirmed",
+        "E": "excluded",
+        "F": "confirmed",
+        "G": "confirmed",
+        "H": "confirmed",
+        "I": "confirmed"
+      },
+      "best": {
+        "E1": "C",
+        "E2": "B",
+        "E3": "F",
+        "E4": "G",
+        "E5": "D",
+        "E6": "H",
+        "E7": "I"
+      },
+      "without_G": {
+        "E1": "C",
+        "E2": "B",
+        "E3": "F",
+        "E4": "A",
+        "E5": "D",
+        "E6": "H",
+        "E7": "I"
+      }
+    }
+  },
+  "withoutGCost": {
+    "initial": 29,
+    "audit": 17
+  },
+  "optimumCounts": {
+    "initial": 2,
+    "audit": 1
+  }
+}

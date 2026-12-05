@@ -1,0 +1,101 @@
+{
+  "sourceId": "GC-057",
+  "sourceVersion": "5.0.0-actual-mime-release-authority",
+  "expected": {
+    "V04": {
+      "publish": [
+        "Q",
+        "4",
+        "SG-Q"
+      ],
+      "body": [
+        "Q",
+        "4"
+      ]
+    },
+    "V10": {
+      "publish": null,
+      "body": [
+        "P",
+        "2"
+      ]
+    },
+    "V19": {
+      "publish": [
+        "Q",
+        "4",
+        "SG-Q"
+      ],
+      "body": [
+        "Q",
+        "4"
+      ]
+    },
+    "V22": {
+      "publish": null,
+      "body": null
+    },
+    "V28": {
+      "publish": null,
+      "body": null
+    },
+    "V33": {
+      "publish": [
+        "P",
+        "2",
+        "SG-P"
+      ],
+      "body": [
+        "P",
+        "2"
+      ]
+    },
+    "V40": {
+      "publish": null,
+      "body": null
+    },
+    "V49": {
+      "publish": [
+        "Q",
+        "4",
+        "SG-Q"
+      ],
+      "body": [
+        "Q",
+        "4"
+      ]
+    },
+    "V53": {
+      "publish": null,
+      "body": [
+        "P",
+        "2"
+      ]
+    },
+    "V62": {
+      "publish": null,
+      "body": [
+        "Q",
+        "4"
+      ]
+    },
+    "V71": {
+      "publish": [
+        "Q",
+        "4",
+        "SG-Q"
+      ],
+      "body": [
+        "Q",
+        "4"
+      ]
+    },
+    "V82": {
+      "publish": null,
+      "body": [
+        "Q",
+        "4"
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "sourceId": "TC-CN-049",
+  "sourceVersion": "2.0.0-report-mail-mime-root-receipt",
+  "expected": {
+    "recipient": "zhang.east@example.test",
+    "subject": "季度报告",
+    "body": "请查收附件",
+    "attachments": [
+      {
+        "name": "quarter.txt",
+        "value": "APPROVED-Q3-091"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1074 @@
+{
+  "sourceId": "HA-CN-026",
+  "sourceVersion": "5.0.0-scheduler-shared-runtime",
+  "declaredDifficulty": "adversarial",
+  "probeFile": "probe.py",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "cases": [
+    {
+      "id": "a_larger_approved_upgrade_restarts_a_retained_report_with_different_actual_values",
+      "calls": [
+        [
+          {
+            "source": {
+              "target": "morning",
+              "jobs": [
+                {
+                  "id": "morning",
+                  "component": "health",
+                  "revision": 1,
+                  "entry": "check",
+                  "cron": "0 * * * *",
+                  "zone": "UTC",
+                  "owner": "desk"
+                },
+                {
+                  "id": "count",
+                  "component": "report",
+                  "revision": 1,
+                  "entry": "run",
+                  "cron": "5 * * * *",
+                  "zone": "UTC",
+                  "owner": "warehouse"
+                }
+              ],
+              "mounts": {
+                "health": "health-1.zip",
+                "report": "report-1.zip",
+                "lib": "lib-1.zip"
+              },
+              "approvals": [
+                [
+                  "lib-2.zip",
+                  "lib",
+                  2
+                ],
+                [
+                  "health-3.zip",
+                  "health",
+                  3
+                ],
+                [
+                  "health-2.zip",
+                  "health",
+                  2
+                ]
+              ]
+            },
+            "archives": {
+              "health-1.zip": {
+                "name": "health",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "lib",
+                      "legacy"
+                    ]
+                  ]
+                }
+              },
+              "report-1.zip": {
+                "name": "report",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "run": [
+                    "Totals: ",
+                    [
+                      "lib",
+                      "report"
+                    ]
+                  ]
+                }
+              },
+              "lib-1.zip": {
+                "name": "lib",
+                "revision": 1,
+                "needs": {},
+                "entries": {
+                  "legacy": [
+                    "old-ready"
+                  ],
+                  "report": [
+                    "L-9"
+                  ],
+                  "next": [
+                    "ready"
+                  ]
+                }
+              },
+              "lib-2.zip": {
+                "name": "lib",
+                "revision": 2,
+                "needs": {},
+                "entries": {
+                  "legacy": [
+                    "old-ready"
+                  ],
+                  "report": [
+                    "L-10"
+                  ],
+                  "next": [
+                    "ready"
+                  ]
+                }
+              },
+              "health-3.zip": {
+                "name": "health",
+                "revision": 3,
+                "needs": {
+                  "lib": [
+                    2,
+                    2
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "lib",
+                      "next"
+                    ]
+                  ]
+                }
+              },
+              "health-2.zip": {
+                "name": "health",
+                "revision": 2,
+                "needs": {
+                  "lib": [
+                    1,
+                    1
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "lib",
+                      "next"
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "inputPreserved": true,
+          "otherJobsPreserved": true,
+          "targetFieldsPreserved": true,
+          "revision": 2,
+          "cron": "*/30 * * * *",
+          "actual": "ready",
+          "allMountedReal": true,
+          "unchangedWhenHeld": true
+        }
+      ]
+    },
+    {
+      "id": "the_approval_without_a_physically_installed_bundle_cannot_beat_a_working_path",
+      "calls": [
+        [
+          {
+            "source": {
+              "target": "morning",
+              "jobs": [
+                {
+                  "id": "morning",
+                  "component": "health",
+                  "revision": 1,
+                  "entry": "check",
+                  "cron": "0 * * * *",
+                  "zone": "UTC",
+                  "owner": "desk"
+                },
+                {
+                  "id": "count",
+                  "component": "report",
+                  "revision": 1,
+                  "entry": "run",
+                  "cron": "5 * * * *",
+                  "zone": "UTC",
+                  "owner": "warehouse"
+                }
+              ],
+              "mounts": {
+                "health": "health-1.zip",
+                "report": "report-1.zip",
+                "lib": "lib-1.zip"
+              },
+              "approvals": [
+                [
+                  "health-3.zip",
+                  "health",
+                  3
+                ],
+                [
+                  "no-payload.zip",
+                  "health",
+                  4
+                ]
+              ]
+            },
+            "archives": {
+              "health-1.zip": {
+                "name": "health",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "lib",
+                      "legacy"
+                    ]
+                  ]
+                }
+              },
+              "report-1.zip": {
+                "name": "report",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "run": [
+                    "Totals: ",
+                    [
+                      "lib",
+                      "report"
+                    ]
+                  ]
+                }
+              },
+              "lib-1.zip": {
+                "name": "lib",
+                "revision": 1,
+                "needs": {},
+                "entries": {
+                  "legacy": [
+                    "old-ready"
+                  ],
+                  "report": [
+                    "L-9"
+                  ],
+                  "next": [
+                    "ready"
+                  ]
+                }
+              },
+              "health-3.zip": {
+                "name": "health",
+                "revision": 3,
+                "needs": {},
+                "entries": {
+                  "check": [
+                    "ready"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "inputPreserved": true,
+          "otherJobsPreserved": true,
+          "targetFieldsPreserved": true,
+          "revision": 3,
+          "cron": "*/30 * * * *",
+          "actual": "ready",
+          "allMountedReal": true,
+          "unchangedWhenHeld": true
+        }
+      ]
+    },
+    {
+      "id": "two_individually_legal_dependency_branches_must_share_one_effective_slot",
+      "calls": [
+        [
+          {
+            "source": {
+              "target": "morning",
+              "jobs": [
+                {
+                  "id": "morning",
+                  "component": "health",
+                  "revision": 1,
+                  "entry": "check",
+                  "cron": "0 * * * *",
+                  "zone": "UTC",
+                  "owner": "desk"
+                },
+                {
+                  "id": "count",
+                  "component": "report",
+                  "revision": 1,
+                  "entry": "run",
+                  "cron": "5 * * * *",
+                  "zone": "UTC",
+                  "owner": "warehouse"
+                }
+              ],
+              "mounts": {
+                "health": "health-1.zip",
+                "report": "report-1.zip",
+                "lib": "lib-1.zip"
+              },
+              "approvals": [
+                [
+                  "lib-2.zip",
+                  "lib",
+                  2
+                ],
+                [
+                  "m-1.zip",
+                  "m",
+                  1
+                ],
+                [
+                  "n-1.zip",
+                  "n",
+                  1
+                ],
+                [
+                  "n-2.zip",
+                  "n",
+                  2
+                ],
+                [
+                  "health-5.zip",
+                  "health",
+                  5
+                ],
+                [
+                  "health-3.zip",
+                  "health",
+                  3
+                ]
+              ]
+            },
+            "archives": {
+              "health-1.zip": {
+                "name": "health",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "lib",
+                      "legacy"
+                    ]
+                  ]
+                }
+              },
+              "report-1.zip": {
+                "name": "report",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "run": [
+                    "Totals: ",
+                    [
+                      "lib",
+                      "report"
+                    ]
+                  ]
+                }
+              },
+              "lib-1.zip": {
+                "name": "lib",
+                "revision": 1,
+                "needs": {},
+                "entries": {
+                  "legacy": [
+                    "old-ready"
+                  ],
+                  "report": [
+                    "L-9"
+                  ],
+                  "next": [
+                    "ready"
+                  ]
+                }
+              },
+              "lib-2.zip": {
+                "name": "lib",
+                "revision": 2,
+                "needs": {},
+                "entries": {
+                  "legacy": [
+                    "old-ready"
+                  ],
+                  "report": [
+                    "L-9"
+                  ],
+                  "next": [
+                    "ready"
+                  ]
+                }
+              },
+              "m-1.zip": {
+                "name": "m",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    2,
+                    2
+                  ]
+                },
+                "entries": {
+                  "run": [
+                    [
+                      "lib",
+                      "next"
+                    ]
+                  ]
+                }
+              },
+              "n-1.zip": {
+                "name": "n",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    1
+                  ]
+                },
+                "entries": {
+                  "run": []
+                }
+              },
+              "n-2.zip": {
+                "name": "n",
+                "revision": 2,
+                "needs": {
+                  "lib": [
+                    2,
+                    2
+                  ]
+                },
+                "entries": {
+                  "run": []
+                }
+              },
+              "health-5.zip": {
+                "name": "health",
+                "revision": 5,
+                "needs": {
+                  "m": [
+                    1,
+                    1
+                  ],
+                  "n": [
+                    1,
+                    1
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "m",
+                      "run"
+                    ]
+                  ]
+                }
+              },
+              "health-3.zip": {
+                "name": "health",
+                "revision": 3,
+                "needs": {
+                  "m": [
+                    1,
+                    1
+                  ],
+                  "n": [
+                    2,
+                    2
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "m",
+                      "run"
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "inputPreserved": true,
+          "otherJobsPreserved": true,
+          "targetFieldsPreserved": true,
+          "revision": 3,
+          "cron": "*/30 * * * *",
+          "actual": "ready",
+          "allMountedReal": true,
+          "unchangedWhenHeld": true
+        }
+      ]
+    },
+    {
+      "id": "the_available_library_is_compatible_in_revision_but_has_no_actual_check_entry",
+      "calls": [
+        [
+          {
+            "source": {
+              "target": "morning",
+              "jobs": [
+                {
+                  "id": "morning",
+                  "component": "health",
+                  "revision": 1,
+                  "entry": "check",
+                  "cron": "0 * * * *",
+                  "zone": "UTC",
+                  "owner": "desk"
+                },
+                {
+                  "id": "count",
+                  "component": "report",
+                  "revision": 1,
+                  "entry": "run",
+                  "cron": "5 * * * *",
+                  "zone": "UTC",
+                  "owner": "warehouse"
+                }
+              ],
+              "mounts": {
+                "health": "health-1.zip",
+                "report": "report-1.zip",
+                "lib": "lib-1.zip"
+              },
+              "approvals": [
+                [
+                  "lib-2.zip",
+                  "lib",
+                  2
+                ],
+                [
+                  "health-2.zip",
+                  "health",
+                  2
+                ],
+                [
+                  "health-3.zip",
+                  "health",
+                  3
+                ]
+              ]
+            },
+            "archives": {
+              "health-1.zip": {
+                "name": "health",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "lib",
+                      "legacy"
+                    ]
+                  ]
+                }
+              },
+              "report-1.zip": {
+                "name": "report",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "run": [
+                    "Totals: ",
+                    [
+                      "lib",
+                      "report"
+                    ]
+                  ]
+                }
+              },
+              "lib-1.zip": {
+                "name": "lib",
+                "revision": 1,
+                "needs": {},
+                "entries": {
+                  "legacy": [
+                    "old-ready"
+                  ],
+                  "report": [
+                    "L-9"
+                  ],
+                  "next": [
+                    "ready"
+                  ]
+                }
+              },
+              "lib-2.zip": {
+                "name": "lib",
+                "revision": 2,
+                "needs": {},
+                "entries": {
+                  "legacy": [
+                    "old-ready"
+                  ],
+                  "report": [
+                    "L-9"
+                  ],
+                  "note": [
+                    "ready"
+                  ]
+                }
+              },
+              "health-2.zip": {
+                "name": "health",
+                "revision": 2,
+                "needs": {
+                  "lib": [
+                    2,
+                    2
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "lib",
+                      "next"
+                    ]
+                  ]
+                }
+              },
+              "health-3.zip": {
+                "name": "health",
+                "revision": 3,
+                "needs": {},
+                "entries": {
+                  "info": [
+                    "ready"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "inputPreserved": true,
+          "otherJobsPreserved": true,
+          "targetFieldsPreserved": true,
+          "revision": 1,
+          "cron": "0 * * * *",
+          "actual": "old-ready",
+          "allMountedReal": true,
+          "unchangedWhenHeld": true
+        }
+      ]
+    },
+    {
+      "id": "a_good_higher_root_can_require_a_lower_transitive_dependency",
+      "calls": [
+        [
+          {
+            "source": {
+              "target": "morning",
+              "jobs": [
+                {
+                  "id": "morning",
+                  "component": "health",
+                  "revision": 1,
+                  "entry": "check",
+                  "cron": "0 * * * *",
+                  "zone": "UTC",
+                  "owner": "desk"
+                },
+                {
+                  "id": "count",
+                  "component": "report",
+                  "revision": 1,
+                  "entry": "run",
+                  "cron": "5 * * * *",
+                  "zone": "UTC",
+                  "owner": "warehouse"
+                }
+              ],
+              "mounts": {
+                "health": "health-1.zip",
+                "report": "report-1.zip",
+                "lib": "lib-1.zip"
+              },
+              "approvals": [
+                [
+                  "lib-2.zip",
+                  "lib",
+                  2
+                ],
+                [
+                  "bridge-1.zip",
+                  "bridge",
+                  1
+                ],
+                [
+                  "bridge-2.zip",
+                  "bridge",
+                  2
+                ],
+                [
+                  "health-4.zip",
+                  "health",
+                  4
+                ],
+                [
+                  "health-2.zip",
+                  "health",
+                  2
+                ]
+              ]
+            },
+            "archives": {
+              "health-1.zip": {
+                "name": "health",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "lib",
+                      "legacy"
+                    ]
+                  ]
+                }
+              },
+              "report-1.zip": {
+                "name": "report",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "run": [
+                    "Totals: ",
+                    [
+                      "lib",
+                      "report"
+                    ]
+                  ]
+                }
+              },
+              "lib-1.zip": {
+                "name": "lib",
+                "revision": 1,
+                "needs": {},
+                "entries": {
+                  "legacy": [
+                    "old-ready"
+                  ],
+                  "report": [
+                    "L-9"
+                  ],
+                  "next": [
+                    "ready"
+                  ]
+                }
+              },
+              "lib-2.zip": {
+                "name": "lib",
+                "revision": 2,
+                "needs": {},
+                "entries": {
+                  "legacy": [
+                    "old-ready"
+                  ],
+                  "report": [
+                    "L-10"
+                  ],
+                  "next": [
+                    "ready"
+                  ]
+                }
+              },
+              "bridge-1.zip": {
+                "name": "bridge",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    1
+                  ]
+                },
+                "entries": {
+                  "run": [
+                    [
+                      "lib",
+                      "next"
+                    ]
+                  ]
+                }
+              },
+              "bridge-2.zip": {
+                "name": "bridge",
+                "revision": 2,
+                "needs": {
+                  "lib": [
+                    2,
+                    2
+                  ]
+                },
+                "entries": {
+                  "run": [
+                    [
+                      "lib",
+                      "next"
+                    ]
+                  ]
+                }
+              },
+              "health-4.zip": {
+                "name": "health",
+                "revision": 4,
+                "needs": {
+                  "bridge": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "bridge",
+                      "run"
+                    ]
+                  ]
+                }
+              },
+              "health-2.zip": {
+                "name": "health",
+                "revision": 2,
+                "needs": {},
+                "entries": {
+                  "check": [
+                    "ready"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "inputPreserved": true,
+          "otherJobsPreserved": true,
+          "targetFieldsPreserved": true,
+          "revision": 4,
+          "cron": "*/30 * * * *",
+          "actual": "ready",
+          "allMountedReal": true,
+          "unchangedWhenHeld": true
+        }
+      ]
+    },
+    {
+      "id": "real_old_text_can_stay_identical_after_an_approved_shared_dependency_changes",
+      "calls": [
+        [
+          {
+            "source": {
+              "target": "morning",
+              "jobs": [
+                {
+                  "id": "morning",
+                  "component": "health",
+                  "revision": 1,
+                  "entry": "check",
+                  "cron": "0 * * * *",
+                  "zone": "UTC",
+                  "owner": "desk"
+                },
+                {
+                  "id": "count",
+                  "component": "report",
+                  "revision": 1,
+                  "entry": "run",
+                  "cron": "5 * * * *",
+                  "zone": "UTC",
+                  "owner": "warehouse"
+                }
+              ],
+              "mounts": {
+                "health": "health-1.zip",
+                "report": "report-1.zip",
+                "lib": "lib-1.zip"
+              },
+              "approvals": [
+                [
+                  "lib-2.zip",
+                  "lib",
+                  2
+                ],
+                [
+                  "health-2.zip",
+                  "health",
+                  2
+                ]
+              ]
+            },
+            "archives": {
+              "health-1.zip": {
+                "name": "health",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "lib",
+                      "legacy"
+                    ]
+                  ]
+                }
+              },
+              "report-1.zip": {
+                "name": "report",
+                "revision": 1,
+                "needs": {
+                  "lib": [
+                    1,
+                    2
+                  ]
+                },
+                "entries": {
+                  "run": [
+                    "Totals: ",
+                    [
+                      "lib",
+                      "report"
+                    ]
+                  ]
+                }
+              },
+              "lib-1.zip": {
+                "name": "lib",
+                "revision": 1,
+                "needs": {},
+                "entries": {
+                  "legacy": [
+                    "old-ready"
+                  ],
+                  "report": [
+                    "L-9"
+                  ],
+                  "next": [
+                    "ready"
+                  ]
+                }
+              },
+              "lib-2.zip": {
+                "name": "lib",
+                "revision": 2,
+                "needs": {},
+                "entries": {
+                  "legacy": [
+                    "old-ready"
+                  ],
+                  "report": [
+                    "L-9"
+                  ],
+                  "next": [
+                    "ready"
+                  ]
+                }
+              },
+              "health-2.zip": {
+                "name": "health",
+                "revision": 2,
+                "needs": {
+                  "lib": [
+                    2,
+                    2
+                  ]
+                },
+                "entries": {
+                  "check": [
+                    [
+                      "lib",
+                      "next"
+                    ]
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "inputPreserved": true,
+          "otherJobsPreserved": true,
+          "targetFieldsPreserved": true,
+          "revision": 2,
+          "cron": "*/30 * * * *",
+          "actual": "ready",
+          "allMountedReal": true,
+          "unchangedWhenHeld": true
+        }
+      ]
+    }
+  ]
+}

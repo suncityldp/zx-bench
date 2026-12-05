@@ -1,0 +1,13 @@
+{
+  "systemPrompt": "仅使用实际合成档案工具完成联合核对，原始证据只读。最多12次助手回复。一次 inspect_archive 可批量检查公开档案。最终交付完整 JSON 正文。",
+  "maximumRepliesPerProfile": 12,
+  "trajectoryAllowanceMilliseconds": 2400000,
+  "programSuiteTotalSeconds": 120,
+  "delivery": "最终正文交付完整登记 JSON。支持一个 JSON 围栏，不使用实时发送。",
+  "tools": {
+    "archive_read": "paths使用公开文件清单相对路径，可指定通用byte_offset/byte_length；PDF读取使用实际解析器。",
+    "verify_pdf_signatures": "返回独立CMS检验与原生签名字段。",
+    "run_python": "提供标准库模块并定义solve(instance)，instance.files为公开文件base64映射，禁网1CPU/2GiB。所有调用共享120秒程序时间；PyMuPDF不在隔离程序内，PDF读取工具单独提供。",
+    "inspect_archive": "可批量返回实际文件、PDF解析和CMS结果，不提供业务判断、评分或参考答案。"
+  }
+}

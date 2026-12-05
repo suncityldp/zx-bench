@@ -1,0 +1,1012 @@
+{
+  "groups": [
+    {
+      "id": "isolated-cycle-and-two-live-peers",
+      "weight": 35,
+      "cases": [
+        {
+          "id": "isolated-cycle-and-two-live-peers",
+          "input": {
+            "nodes": {
+              "a": {
+                "peer": {
+                  "ref": "b"
+                },
+                "copy": {
+                  "ref": "b"
+                },
+                "status": "on",
+                "literal": "false"
+              },
+              "b": {
+                "parent": {
+                  "ref": "a"
+                },
+                "nr": 2,
+                "join": {
+                  "ref": "c"
+                },
+                "nullish": null
+              },
+              "c": {
+                "tag": "0x11",
+                "cycle": {
+                  "ref": "c"
+                },
+                "active": true
+              }
+            },
+            "views": {
+              "live": "a",
+              "mirror": "a",
+              "leaf": "b"
+            },
+            "edits": [
+              [
+                "branch",
+                "backup",
+                "live",
+                "graph"
+              ],
+              [
+                "branch",
+                "open",
+                "mirror",
+                "live"
+              ],
+              [
+                "set",
+                [
+                  "live",
+                  "peer",
+                  "parent",
+                  "peer",
+                  "nr"
+                ],
+                "path",
+                3
+              ],
+              [
+                "set",
+                [
+                  "mirror",
+                  "copy",
+                  "nr"
+                ],
+                "inplace",
+                5
+              ],
+              [
+                "set",
+                [
+                  "backup",
+                  "peer",
+                  "join",
+                  "tag"
+                ],
+                "inplace",
+                "004"
+              ],
+              [
+                "copy-link",
+                [
+                  "mirror",
+                  "extra"
+                ],
+                "path",
+                [
+                  "leaf",
+                  "join"
+                ]
+              ],
+              [
+                "set",
+                [
+                  "leaf",
+                  "join",
+                  "active"
+                ],
+                "inplace",
+                false
+              ]
+            ]
+          },
+          "expected": {
+            "views": {
+              "backup": 0,
+              "leaf": 1,
+              "live": 2,
+              "mirror": 3,
+              "open": 4
+            },
+            "nodes": [
+              {
+                "copy": [
+                  "node",
+                  5
+                ],
+                "literal": [
+                  "scalar",
+                  "str",
+                  "false"
+                ],
+                "peer": [
+                  "node",
+                  5
+                ],
+                "status": [
+                  "scalar",
+                  "str",
+                  "on"
+                ]
+              },
+              {
+                "join": [
+                  "node",
+                  6
+                ],
+                "nr": [
+                  "scalar",
+                  "int",
+                  5
+                ],
+                "nullish": [
+                  "scalar",
+                  "NoneType",
+                  null
+                ],
+                "parent": [
+                  "node",
+                  4
+                ]
+              },
+              {
+                "copy": [
+                  "node",
+                  1
+                ],
+                "literal": [
+                  "scalar",
+                  "str",
+                  "false"
+                ],
+                "peer": [
+                  "node",
+                  7
+                ],
+                "status": [
+                  "scalar",
+                  "str",
+                  "on"
+                ]
+              },
+              {
+                "copy": [
+                  "node",
+                  1
+                ],
+                "extra": [
+                  "node",
+                  6
+                ],
+                "literal": [
+                  "scalar",
+                  "str",
+                  "false"
+                ],
+                "peer": [
+                  "node",
+                  1
+                ],
+                "status": [
+                  "scalar",
+                  "str",
+                  "on"
+                ]
+              },
+              {
+                "copy": [
+                  "node",
+                  1
+                ],
+                "literal": [
+                  "scalar",
+                  "str",
+                  "false"
+                ],
+                "peer": [
+                  "node",
+                  1
+                ],
+                "status": [
+                  "scalar",
+                  "str",
+                  "on"
+                ]
+              },
+              {
+                "join": [
+                  "node",
+                  8
+                ],
+                "nr": [
+                  "scalar",
+                  "int",
+                  2
+                ],
+                "nullish": [
+                  "scalar",
+                  "NoneType",
+                  null
+                ],
+                "parent": [
+                  "node",
+                  0
+                ]
+              },
+              {
+                "active": [
+                  "scalar",
+                  "bool",
+                  false
+                ],
+                "cycle": [
+                  "node",
+                  6
+                ],
+                "tag": [
+                  "scalar",
+                  "str",
+                  "0x11"
+                ]
+              },
+              {
+                "join": [
+                  "node",
+                  6
+                ],
+                "nr": [
+                  "scalar",
+                  "int",
+                  2
+                ],
+                "nullish": [
+                  "scalar",
+                  "NoneType",
+                  null
+                ],
+                "parent": [
+                  "node",
+                  9
+                ]
+              },
+              {
+                "active": [
+                  "scalar",
+                  "bool",
+                  true
+                ],
+                "cycle": [
+                  "node",
+                  8
+                ],
+                "tag": [
+                  "scalar",
+                  "str",
+                  "004"
+                ]
+              },
+              {
+                "copy": [
+                  "node",
+                  1
+                ],
+                "literal": [
+                  "scalar",
+                  "str",
+                  "false"
+                ],
+                "peer": [
+                  "node",
+                  10
+                ],
+                "status": [
+                  "scalar",
+                  "str",
+                  "on"
+                ]
+              },
+              {
+                "join": [
+                  "node",
+                  6
+                ],
+                "nr": [
+                  "scalar",
+                  "int",
+                  3
+                ],
+                "nullish": [
+                  "scalar",
+                  "NoneType",
+                  null
+                ],
+                "parent": [
+                  "node",
+                  4
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "invalid-path-must-not-split-shared-root",
+      "weight": 20,
+      "cases": [
+        {
+          "id": "invalid-path-must-not-split-shared-root",
+          "input": {
+            "nodes": {
+              "a": {
+                "peer": {
+                  "ref": "b"
+                },
+                "copy": {
+                  "ref": "b"
+                },
+                "status": "on",
+                "literal": "false"
+              },
+              "b": {
+                "parent": {
+                  "ref": "a"
+                },
+                "nr": 2,
+                "join": {
+                  "ref": "c"
+                },
+                "nullish": null
+              },
+              "c": {
+                "tag": "0x11",
+                "cycle": {
+                  "ref": "c"
+                },
+                "active": true
+              }
+            },
+            "views": {
+              "live": "a",
+              "mirror": "a",
+              "leaf": "b"
+            },
+            "edits": [
+              [
+                "remove",
+                [
+                  "live",
+                  "peer",
+                  "absent"
+                ],
+                "path"
+              ],
+              [
+                "set",
+                [
+                  "live",
+                  "status",
+                  "missing",
+                  "n"
+                ],
+                "path",
+                17
+              ],
+              [
+                "copy-link",
+                [
+                  "mirror",
+                  "future"
+                ],
+                "path",
+                [
+                  "leaf",
+                  "nullish",
+                  "cannot"
+                ]
+              ],
+              [
+                "set",
+                [
+                  "mirror",
+                  "literal"
+                ],
+                "inplace",
+                "yes"
+              ]
+            ]
+          },
+          "expected": {
+            "views": {
+              "leaf": 0,
+              "live": 1,
+              "mirror": 1
+            },
+            "nodes": [
+              {
+                "join": [
+                  "node",
+                  2
+                ],
+                "nr": [
+                  "scalar",
+                  "int",
+                  2
+                ],
+                "nullish": [
+                  "scalar",
+                  "NoneType",
+                  null
+                ],
+                "parent": [
+                  "node",
+                  1
+                ]
+              },
+              {
+                "copy": [
+                  "node",
+                  0
+                ],
+                "literal": [
+                  "scalar",
+                  "str",
+                  "yes"
+                ],
+                "peer": [
+                  "node",
+                  0
+                ],
+                "status": [
+                  "scalar",
+                  "str",
+                  "on"
+                ]
+              },
+              {
+                "active": [
+                  "scalar",
+                  "bool",
+                  true
+                ],
+                "cycle": [
+                  "node",
+                  2
+                ],
+                "tag": [
+                  "scalar",
+                  "str",
+                  "0x11"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "source-read-before-copy-on-write",
+      "weight": 25,
+      "cases": [
+        {
+          "id": "source-read-before-copy-on-write",
+          "input": {
+            "nodes": {
+              "a": {
+                "peer": {
+                  "ref": "b"
+                },
+                "copy": {
+                  "ref": "b"
+                },
+                "status": "on",
+                "literal": "false"
+              },
+              "b": {
+                "parent": {
+                  "ref": "a"
+                },
+                "nr": 2,
+                "join": {
+                  "ref": "c"
+                },
+                "nullish": null
+              },
+              "c": {
+                "tag": "0x11",
+                "cycle": {
+                  "ref": "c"
+                },
+                "active": true
+              }
+            },
+            "views": {
+              "a": "a",
+              "b": "b",
+              "c": "c"
+            },
+            "edits": [
+              [
+                "copy-link",
+                [
+                  "a",
+                  "peer",
+                  "parent"
+                ],
+                "path",
+                [
+                  "a"
+                ]
+              ],
+              [
+                "copy-link",
+                [
+                  "c",
+                  "cycle",
+                  "other"
+                ],
+                "inplace",
+                [
+                  "a",
+                  "peer"
+                ]
+              ],
+              [
+                "branch",
+                "snapshot",
+                "a",
+                "graph"
+              ],
+              [
+                "remove",
+                [
+                  "b",
+                  "nullish"
+                ],
+                "path"
+              ],
+              [
+                "set",
+                [
+                  "c",
+                  "other",
+                  "nr"
+                ],
+                "inplace",
+                208
+              ]
+            ]
+          },
+          "expected": {
+            "views": {
+              "a": 0,
+              "b": 1,
+              "c": 2,
+              "snapshot": 3
+            },
+            "nodes": [
+              {
+                "copy": [
+                  "node",
+                  4
+                ],
+                "literal": [
+                  "scalar",
+                  "str",
+                  "false"
+                ],
+                "peer": [
+                  "node",
+                  5
+                ],
+                "status": [
+                  "scalar",
+                  "str",
+                  "on"
+                ]
+              },
+              {
+                "join": [
+                  "node",
+                  2
+                ],
+                "nr": [
+                  "scalar",
+                  "int",
+                  2
+                ],
+                "parent": [
+                  "node",
+                  6
+                ]
+              },
+              {
+                "active": [
+                  "scalar",
+                  "bool",
+                  true
+                ],
+                "cycle": [
+                  "node",
+                  2
+                ],
+                "other": [
+                  "node",
+                  5
+                ],
+                "tag": [
+                  "scalar",
+                  "str",
+                  "0x11"
+                ]
+              },
+              {
+                "copy": [
+                  "node",
+                  7
+                ],
+                "literal": [
+                  "scalar",
+                  "str",
+                  "false"
+                ],
+                "peer": [
+                  "node",
+                  8
+                ],
+                "status": [
+                  "scalar",
+                  "str",
+                  "on"
+                ]
+              },
+              {
+                "join": [
+                  "node",
+                  2
+                ],
+                "nr": [
+                  "scalar",
+                  "int",
+                  2
+                ],
+                "nullish": [
+                  "scalar",
+                  "NoneType",
+                  null
+                ],
+                "parent": [
+                  "node",
+                  6
+                ]
+              },
+              {
+                "join": [
+                  "node",
+                  2
+                ],
+                "nr": [
+                  "scalar",
+                  "int",
+                  208
+                ],
+                "nullish": [
+                  "scalar",
+                  "NoneType",
+                  null
+                ],
+                "parent": [
+                  "node",
+                  6
+                ]
+              },
+              {
+                "copy": [
+                  "node",
+                  4
+                ],
+                "literal": [
+                  "scalar",
+                  "str",
+                  "false"
+                ],
+                "peer": [
+                  "node",
+                  4
+                ],
+                "status": [
+                  "scalar",
+                  "str",
+                  "on"
+                ]
+              },
+              {
+                "join": [
+                  "node",
+                  9
+                ],
+                "nr": [
+                  "scalar",
+                  "int",
+                  2
+                ],
+                "nullish": [
+                  "scalar",
+                  "NoneType",
+                  null
+                ],
+                "parent": [
+                  "node",
+                  10
+                ]
+              },
+              {
+                "join": [
+                  "node",
+                  9
+                ],
+                "nr": [
+                  "scalar",
+                  "int",
+                  2
+                ],
+                "nullish": [
+                  "scalar",
+                  "NoneType",
+                  null
+                ],
+                "parent": [
+                  "node",
+                  10
+                ]
+              },
+              {
+                "active": [
+                  "scalar",
+                  "bool",
+                  true
+                ],
+                "cycle": [
+                  "node",
+                  9
+                ],
+                "other": [
+                  "node",
+                  8
+                ],
+                "tag": [
+                  "scalar",
+                  "str",
+                  "0x11"
+                ]
+              },
+              {
+                "copy": [
+                  "node",
+                  7
+                ],
+                "literal": [
+                  "scalar",
+                  "str",
+                  "false"
+                ],
+                "peer": [
+                  "node",
+                  7
+                ],
+                "status": [
+                  "scalar",
+                  "str",
+                  "on"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "real-literal-spelling",
+      "weight": 20,
+      "cases": [
+        {
+          "id": "real-literal-spelling",
+          "input": {
+            "nodes": {
+              "v": {
+                "on": "on",
+                "f": false,
+                "zero": "000",
+                "now": "1970-01-01",
+                "n": null,
+                "str": "null",
+                "n1": 9,
+                "n2": true,
+                "colon": "x: y",
+                "new": "第一行\n第二行",
+                "weird": "&notanchor"
+              },
+              "snap": {
+                "link": {
+                  "ref": "v"
+                }
+              }
+            },
+            "views": {
+              "v": "v",
+              "base": "snap"
+            },
+            "edits": [
+              [
+                "branch",
+                "live",
+                "base",
+                "live"
+              ],
+              [
+                "remove",
+                [
+                  "v",
+                  "zero"
+                ],
+                "inplace"
+              ],
+              [
+                "branch",
+                "seal",
+                "base",
+                "graph"
+              ],
+              [
+                "set",
+                [
+                  "v",
+                  "new"
+                ],
+                "inplace",
+                "传入真值"
+              ]
+            ]
+          },
+          "expected": {
+            "views": {
+              "base": 0,
+              "live": 0,
+              "seal": 1,
+              "v": 2
+            },
+            "nodes": [
+              {
+                "link": [
+                  "node",
+                  2
+                ]
+              },
+              {
+                "link": [
+                  "node",
+                  3
+                ]
+              },
+              {
+                "colon": [
+                  "scalar",
+                  "str",
+                  "x: y"
+                ],
+                "f": [
+                  "scalar",
+                  "bool",
+                  false
+                ],
+                "n": [
+                  "scalar",
+                  "NoneType",
+                  null
+                ],
+                "n1": [
+                  "scalar",
+                  "int",
+                  9
+                ],
+                "n2": [
+                  "scalar",
+                  "bool",
+                  true
+                ],
+                "new": [
+                  "scalar",
+                  "str",
+                  "传入真值"
+                ],
+                "now": [
+                  "scalar",
+                  "str",
+                  "1970-01-01"
+                ],
+                "on": [
+                  "scalar",
+                  "str",
+                  "on"
+                ],
+                "str": [
+                  "scalar",
+                  "str",
+                  "null"
+                ],
+                "weird": [
+                  "scalar",
+                  "str",
+                  "&notanchor"
+                ]
+              },
+              {
+                "colon": [
+                  "scalar",
+                  "str",
+                  "x: y"
+                ],
+                "f": [
+                  "scalar",
+                  "bool",
+                  false
+                ],
+                "n": [
+                  "scalar",
+                  "NoneType",
+                  null
+                ],
+                "n1": [
+                  "scalar",
+                  "int",
+                  9
+                ],
+                "n2": [
+                  "scalar",
+                  "bool",
+                  true
+                ],
+                "new": [
+                  "scalar",
+                  "str",
+                  "第一行\n第二行"
+                ],
+                "now": [
+                  "scalar",
+                  "str",
+                  "1970-01-01"
+                ],
+                "on": [
+                  "scalar",
+                  "str",
+                  "on"
+                ],
+                "str": [
+                  "scalar",
+                  "str",
+                  "null"
+                ],
+                "weird": [
+                  "scalar",
+                  "str",
+                  "&notanchor"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

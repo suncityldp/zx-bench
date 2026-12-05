@@ -1,0 +1,67 @@
+# 会话写入和交付的真实回执
+
+下面是身份服务用于回执审计的离线模拟脚本。每个模式用独立的空档案启动。S4 是模拟会话号。只有 handed_off 写有编号，才代表本次已把编号交给客户端。stored 表示档案实际留存的会话。最终状态完全由下方的脚本和 CPython 3.14 的标准 asyncio 决定，无其他网络请求、缓存或并发任务。
+
+交付程序最终 report 的 JSON 对象。五个键分别为 group、gather、shield、recover、cancel。每项按实际留存和交付评分，不需要重写程序或解释。允许单层 report 包装或完整 JSON 围栏。
+
+```python
+import asyncio
+
+class Unavailable(Exception):
+    pass
+
+async def run(mode):
+    stored = []
+    opened = asyncio.Event()
+    running = asyncio.Event()
+
+    async def store():
+        running.set()
+        try:
+            await opened.wait()
+        except asyncio.CancelledError:
+            if mode != "recover":
+                raise
+        stored.append("S4")
+        return "S4"
+
+    async def notification():
+        await running.wait()
+        raise Unavailable()
+
+    sent = None
+    if mode == "group":
+        try:
+            async with asyncio.TaskGroup() as batch:
+                batch.create_task(store())
+                batch.create_task(notification())
+        except* Unavailable:
+            pass
+    else:
+        worker = asyncio.create_task(store())
+        await running.wait()
+        if mode == "gather":
+            batch = asyncio.gather(worker, notification())
+            try:
+                sent, unused = await batch
+            except Unavailable:
+                batch.cancel()
+            opened.set()
+            await worker
+        else:
+            attempt = asyncio.shield(worker) if mode == "shield" else worker
+            try:
+                sent = await asyncio.wait_for(attempt, timeout=0)
+            except TimeoutError:
+                pass
+            if mode == "shield":
+                opened.set()
+                await worker
+
+    return {"handed_off": sent, "stored": stored}
+
+async def main():
+    return {mode: await run(mode) for mode in ("group", "gather", "shield", "recover", "cancel")}
+
+report = asyncio.run(main())
+```

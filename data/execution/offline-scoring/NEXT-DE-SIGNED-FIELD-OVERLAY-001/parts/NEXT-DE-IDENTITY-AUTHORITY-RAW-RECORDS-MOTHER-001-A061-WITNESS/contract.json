@@ -1,0 +1,181 @@
+{
+  "kind": "master",
+  "reference": {
+    "customerId": "K210",
+    "legalName": "澄明智造有限公司",
+    "phone": null,
+    "address": "环港路6号2层",
+    "contact": {
+      "personId": "B03",
+      "name": "李禾"
+    },
+    "appliedDocumentIds": [
+      "D06",
+      "D08",
+      "D09"
+    ]
+  },
+  "facts": [
+    {
+      "id": "f1",
+      "weight": 10,
+      "field": "customerId",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": true
+    },
+    {
+      "id": "f2",
+      "weight": 10,
+      "field": "legalName",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": true
+    },
+    {
+      "id": "f3",
+      "weight": 15,
+      "field": "phone",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": true
+    },
+    {
+      "id": "f4",
+      "weight": 15,
+      "field": "address",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": true
+    },
+    {
+      "id": "f5",
+      "weight": 15,
+      "field": "contact.personId",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": true
+    },
+    {
+      "id": "f6",
+      "weight": 5,
+      "field": "contact.name",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": false
+    },
+    {
+      "id": "f7",
+      "weight": 10,
+      "field": "appliedDocumentIds.members",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": true
+    },
+    {
+      "id": "f8",
+      "weight": 10,
+      "field": "appliedDocumentIds.order",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": false
+    },
+    {
+      "id": "f9",
+      "weight": 10,
+      "field": "evidence",
+      "meaning": "该头实际字段的支持关系成立，接受充分等价证据。",
+      "possibleCoreObligation": false
+    }
+  ],
+  "frozenInputs": [
+    {
+      "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-IDENTITY-AUTHORITY-RAW-RECORDS-MOTHER-001-A061-WITNESS/pinned/0/fact-catalog.json",
+      "sha256": "7f2c9babe677d19bccc703a11149b6c8f24620ffccac1fce1dd9510caafd5420"
+    },
+    {
+      "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-IDENTITY-AUTHORITY-RAW-RECORDS-MOTHER-001-A061-WITNESS/pinned/1/reference.json",
+      "sha256": "0a6b574f69dd70ffb5fc09d4d4dc8e62a2115ba973083ffb3aed407715f0834b"
+    }
+  ],
+  "evidenceSets": {
+    "customerId": [
+      [
+        "D02"
+      ],
+      [
+        "D04"
+      ],
+      [
+        "D06"
+      ]
+    ],
+    "legalName": [
+      [
+        "D02",
+        "D06",
+        "D19"
+      ],
+      [
+        "D04",
+        "D06",
+        "D19"
+      ]
+    ],
+    "phone": [
+      [
+        "D08",
+        "D19",
+        "D04"
+      ],
+      [
+        "D08",
+        "D19",
+        "D07",
+        "D10"
+      ]
+    ],
+    "address": [
+      [
+        "D07",
+        "D09",
+        "D10",
+        "D19"
+      ]
+    ],
+    "contact.personId": [
+      [
+        "D03",
+        "D08",
+        "D19"
+      ]
+    ],
+    "contact.name": [
+      [
+        "D03",
+        "D08"
+      ]
+    ],
+    "appliedDocumentIds": [
+      [
+        "D06",
+        "D08",
+        "D09",
+        "D19"
+      ]
+    ]
+  },
+  "documentIds": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08",
+    "D09",
+    "D10",
+    "D11",
+    "D12",
+    "D13",
+    "D14",
+    "D15",
+    "D16",
+    "D17",
+    "D18",
+    "D19"
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "sourceId": "RM-CN-025",
+  "sourceVersion": "4.0.0-ferry-actual-folded-slot-receipt",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "R10": {
+      "slots": [
+        [
+          "B",
+          5
+        ],
+        [
+          "C",
+          20
+        ]
+      ],
+      "depart": true
+    },
+    "R17": {
+      "slots": [
+        [
+          "A",
+          5
+        ],
+        [
+          "C",
+          20
+        ]
+      ],
+      "depart": true
+    },
+    "R21": {
+      "slots": [
+        [
+          "E",
+          5
+        ],
+        [
+          "B",
+          65
+        ]
+      ],
+      "depart": false
+    },
+    "R28": {
+      "slots": [
+        [
+          "E",
+          5
+        ],
+        [
+          "G",
+          35
+        ]
+      ],
+      "depart": true
+    },
+    "R34": {
+      "slots": [
+        [
+          "E",
+          5
+        ],
+        [
+          "A",
+          5
+        ]
+      ],
+      "depart": false
+    },
+    "R41": {
+      "slots": [
+        [
+          "E",
+          5
+        ],
+        [
+          "C",
+          20
+        ]
+      ],
+      "depart": true
+    },
+    "R46": {
+      "slots": [
+        [
+          "B",
+          65
+        ],
+        [
+          "C",
+          20
+        ]
+      ],
+      "depart": false
+    },
+    "R58": {
+      "slots": [
+        [
+          "E",
+          5
+        ],
+        [
+          "A",
+          65
+        ]
+      ],
+      "depart": false
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

@@ -1,0 +1,53 @@
+{
+  "sourceId": "CI-075",
+  "sourceVersion": "3.0.0-catalogue-tar-linked-claims",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "3": {
+      "observed": {
+        "primary.json": [
+          "青栎出版室",
+          "9787319900009"
+        ]
+      },
+      "publisher": "青栎出版室",
+      "isbn": "9787319900009"
+    },
+    "5": {
+      "observed": {
+        "primary.json": [
+          "青栎出版室",
+          "9787319900009"
+        ],
+        "front.json": [
+          "云石书局",
+          "9787319900016"
+        ],
+        "check.json": [
+          "云石书局",
+          "9787319900023"
+        ]
+      },
+      "publisher": null,
+      "isbn": null
+    },
+    "9": {
+      "observed": {
+        "primary.json": [
+          "云石书局",
+          "9787319900016"
+        ],
+        "front.json": [
+          "云石书局",
+          "9787319900016"
+        ],
+        "check.json": [
+          "云石书局",
+          "9787319900023"
+        ]
+      },
+      "publisher": "云石书局",
+      "isbn": null
+    }
+  }
+}

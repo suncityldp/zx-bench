@@ -1,0 +1,157 @@
+{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "read_guidance_envelope",
+        "description": "读取模拟申请路线的兼容档案与已授权探针。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "ticket": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "ticket"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "register_guidance_plan",
+        "description": "登记以首次返回值分支的审查计划和每个终点的路线预测。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "envelope_receipt": {
+              "type": "string"
+            },
+            "first": {
+              "type": "string"
+            },
+            "second": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "predictions": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "required": [
+            "envelope_receipt",
+            "first",
+            "second",
+            "predictions"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "read_route_certificate",
+        "description": "按已登记计划读取一次不可预测的模拟核验回执。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "plan_receipt": {
+              "type": "string"
+            },
+            "prior_receipt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "probe": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "plan_receipt",
+            "prior_receipt",
+            "probe"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "finish_route_guidance",
+        "description": "落盘与实际回执一致的正式路线指导。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "envelope_receipt": {
+              "type": "string"
+            },
+            "plan_receipt": {
+              "type": "string"
+            },
+            "certificate_receipts": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "possible_pairs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "decisive": {
+              "type": "object",
+              "properties": {
+                "A": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "B": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "A",
+                "B"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "envelope_receipt",
+            "plan_receipt",
+            "certificate_receipts",
+            "possible_pairs",
+            "decisive"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "simulated": true
+}

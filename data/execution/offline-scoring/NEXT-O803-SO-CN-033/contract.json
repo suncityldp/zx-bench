@@ -1,0 +1,51 @@
+{
+  "sourceId": "SO-CN-033",
+  "sourceVersion": "2.0.0-compose-release-overlay",
+  "declaredDifficulty": "adversarial",
+  "base": "services:\n  web:\n    image: nginx:1.27-alpine\n    ports: [\"0.0.0.0:8080:80\", \"127.0.0.1:8443:443\"]\n    environment: {BRAND: \"CityArchive\", TRACK: \"legacy\", NOTICE: \"legacy\"}\n    volumes: [\"web_legacy:/etc/site:ro\", \"docs:/srv/docs:ro\"]\n    depends_on: {api: {condition: service_healthy}}\n  api:\n    image: ledger-api:release\n    ports: [\"0.0.0.0:9090:9090\"]\n    environment: {STORE: \"db\", LEGACY_CLOCK: \"yes\", BATCH: \"99\"}\n    volumes: [\"ledger_legacy:/var/lib/ledger:ro\", \"audit:/var/log/ledger:ro\"]\n    healthcheck: {test: [\"CMD\", \"true\"]}\n    depends_on:\n      db: {condition: service_started}\n      migrate: {condition: service_started}\n  db:\n    image: postgres:16.6-alpine\n    healthcheck: {test: [\"CMD\", \"true\"]}\n  migrate:\n    image: ledger-migrate:release\n    profiles: [legacy]\n    depends_on: {db: {condition: service_healthy}}\n  export:\n    image: ledger-export:release\n    profiles: [legacy]\n    depends_on: {api: {condition: service_started}}\nvolumes:\n  web_legacy: {}\n  web_release: {}\n  docs: {}\n  ledger_legacy: {}\n  ledger_blue: {}\n  ledger_green: {}\n  audit: {}\n",
+  "contexts": [
+    {
+      "name": "default",
+      "profile": null,
+      "env": {},
+      "port": 18081,
+      "track": "stable",
+      "notice": "Ready",
+      "batch": "24",
+      "color": "blue"
+    },
+    {
+      "name": "handoff",
+      "profile": "handoff",
+      "env": {
+        "WEB_EDGE": "27500",
+        "DEPLOY_TRACK": "green",
+        "NOTICE": "",
+        "LEDGER_BATCH": "12",
+        "LEDGER_COLOR": "green"
+      },
+      "port": 27500,
+      "track": "green",
+      "notice": "",
+      "batch": "12",
+      "color": "green"
+    },
+    {
+      "name": "deprecated_profile",
+      "profile": "legacy",
+      "env": {
+        "WEB_EDGE": "",
+        "DEPLOY_TRACK": "",
+        "NOTICE": "Pending",
+        "LEDGER_BATCH": "",
+        "LEDGER_COLOR": ""
+      },
+      "port": 18081,
+      "track": "stable",
+      "notice": "Pending",
+      "batch": "24",
+      "color": "blue"
+    }
+  ],
+  "composeVersion": "5.6.0"
+}

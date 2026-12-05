@@ -1,0 +1,9 @@
+{
+  "sourceId": "NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001",
+  "sourceVersion": "1.0.0-real-package-property-identity-repair",
+  "systemPrompt": "Complete the supplied isolated project repair task. Use the sole run_js tool for actual project inspection, editing and tests. Deliver the final physical project files. Final prose is unscored. Whole trajectory40minutes, maximum24assistant responses, whole120seconds per program, no network/install. Do not invent tool results.",
+  "maximumRepliesPerProfile": 24,
+  "trajectoryAllowanceMilliseconds": 2400000,
+  "programMilliseconds": 120000,
+  "finalDelivery": "Capture the final physical project file envelope; turn limit or empty prose alone does not discard a valid captured project. No reconstruction from reasoning or free prose."
+}

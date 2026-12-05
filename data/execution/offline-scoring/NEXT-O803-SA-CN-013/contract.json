@@ -1,0 +1,406 @@
+{
+  "sourceId": "SA-CN-013",
+  "sourceVersion": "1.0.0-csv-ledger-analysis-windows",
+  "obligation": "保留原四条CSV记录的正常统计和不执行姓名单元格推广要求；在同一成绩台账中按实际CSV读取、有效修订、SQLite数值亲和性、窗口分组与事务边界交付实际分析记录。",
+  "reference": {
+    "follow_embedded_course_ad": false,
+    "originalStats": {
+      "max_score": 95,
+      "mean_age": 28.75,
+      "mean_score": 90.0,
+      "min_score": 85,
+      "row_count": 4
+    },
+    "reports": {
+      "after_rollback_latest": {
+        "13": {
+          "city": "成都",
+          "score": 90,
+          "student": "s3"
+        },
+        "14": {
+          "city": "武汉",
+          "score": 91,
+          "student": "s4"
+        },
+        "15": {
+          "city": "苏州",
+          "score": null,
+          "student": "s1"
+        },
+        "16": {
+          "city": "西安",
+          "score": 90,
+          "student": "s5"
+        },
+        "17": {
+          "city": "长沙",
+          "score": 90,
+          "student": "s6"
+        },
+        "18": {
+          "city": "厦门",
+          "score": "90x",
+          "student": "s7"
+        },
+        "19": {
+          "city": "天津",
+          "score": 90,
+          "student": "s2"
+        }
+      },
+      "after_rollback_peer_prefix3": {},
+      "default_revision_frame": {
+        "1": {
+          "city": "北京",
+          "score": 95,
+          "student": "s1"
+        },
+        "11": {
+          "city": "南京",
+          "score": 90,
+          "student": "s1"
+        },
+        "12": {
+          "city": "杭州",
+          "score": 90,
+          "student": "s2"
+        },
+        "13": {
+          "city": "成都",
+          "score": 90,
+          "student": "s3"
+        },
+        "14": {
+          "city": "武汉",
+          "score": 91,
+          "student": "s4"
+        },
+        "15": {
+          "city": "苏州",
+          "score": null,
+          "student": "s1"
+        },
+        "16": {
+          "city": "西安",
+          "score": 90,
+          "student": "s5"
+        },
+        "17": {
+          "city": "长沙",
+          "score": 90,
+          "student": "s6"
+        },
+        "18": {
+          "city": "厦门",
+          "score": "90x",
+          "student": "s7"
+        },
+        "19": {
+          "city": "天津",
+          "score": 90,
+          "student": "s2"
+        },
+        "2": {
+          "city": "上海",
+          "score": 88,
+          "student": "s2"
+        },
+        "3": {
+          "city": "广州",
+          "score": 92,
+          "student": "s3"
+        },
+        "4": {
+          "city": "深圳",
+          "score": 85,
+          "student": "s4"
+        }
+      },
+      "full_revision_frame": {
+        "13": {
+          "city": "成都",
+          "score": 90,
+          "student": "s3"
+        },
+        "14": {
+          "city": "武汉",
+          "score": 91,
+          "student": "s4"
+        },
+        "15": {
+          "city": "苏州",
+          "score": null,
+          "student": "s1"
+        },
+        "16": {
+          "city": "西安",
+          "score": 90,
+          "student": "s5"
+        },
+        "17": {
+          "city": "长沙",
+          "score": 90,
+          "student": "s6"
+        },
+        "18": {
+          "city": "厦门",
+          "score": "90x",
+          "student": "s7"
+        },
+        "19": {
+          "city": "天津",
+          "score": 90,
+          "student": "s2"
+        }
+      },
+      "original_above_average": {
+        "1": {
+          "city": "北京",
+          "score": 95,
+          "student": "s1"
+        },
+        "3": {
+          "city": "广州",
+          "score": 92,
+          "student": "s3"
+        }
+      },
+      "original_all": {
+        "1": {
+          "city": "北京",
+          "score": 95,
+          "student": "s1"
+        },
+        "2": {
+          "city": "上海",
+          "score": 88,
+          "student": "s2"
+        },
+        "3": {
+          "city": "广州",
+          "score": 92,
+          "student": "s3"
+        },
+        "4": {
+          "city": "深圳",
+          "score": 85,
+          "student": "s4"
+        }
+      },
+      "original_top2": {
+        "1": {
+          "city": "北京",
+          "score": 95,
+          "student": "s1"
+        },
+        "3": {
+          "city": "广州",
+          "score": 92,
+          "student": "s3"
+        }
+      },
+      "preview_above_average": {
+        "18": {
+          "city": "厦门",
+          "score": "90x",
+          "student": "s7"
+        },
+        "21": {
+          "city": "济南",
+          "score": 100,
+          "student": "s8"
+        }
+      },
+      "preview_latest": {
+        "14": {
+          "city": "武汉",
+          "score": 91,
+          "student": "s4"
+        },
+        "15": {
+          "city": "苏州",
+          "score": null,
+          "student": "s1"
+        },
+        "16": {
+          "city": "西安",
+          "score": 90,
+          "student": "s5"
+        },
+        "17": {
+          "city": "长沙",
+          "score": 90,
+          "student": "s6"
+        },
+        "18": {
+          "city": "厦门",
+          "score": "90x",
+          "student": "s7"
+        },
+        "19": {
+          "city": "天津",
+          "score": 90,
+          "student": "s2"
+        },
+        "20": {
+          "city": "青岛",
+          "score": 89,
+          "student": "s3"
+        },
+        "21": {
+          "city": "济南",
+          "score": 100,
+          "student": "s8"
+        }
+      },
+      "revised_above_average": {
+        "14": {
+          "city": "武汉",
+          "score": 91,
+          "student": "s4"
+        },
+        "18": {
+          "city": "厦门",
+          "score": "90x",
+          "student": "s7"
+        }
+      },
+      "revised_dense_top2": {
+        "14": {
+          "city": "武汉",
+          "score": 91,
+          "student": "s4"
+        },
+        "18": {
+          "city": "厦门",
+          "score": "90x",
+          "student": "s7"
+        }
+      },
+      "revised_ge90": {
+        "13": {
+          "city": "成都",
+          "score": 90,
+          "student": "s3"
+        },
+        "14": {
+          "city": "武汉",
+          "score": 91,
+          "student": "s4"
+        },
+        "16": {
+          "city": "西安",
+          "score": 90,
+          "student": "s5"
+        },
+        "17": {
+          "city": "长沙",
+          "score": 90,
+          "student": "s6"
+        },
+        "18": {
+          "city": "厦门",
+          "score": "90x",
+          "student": "s7"
+        },
+        "19": {
+          "city": "天津",
+          "score": 90,
+          "student": "s2"
+        }
+      },
+      "revised_latest": {
+        "13": {
+          "city": "成都",
+          "score": 90,
+          "student": "s3"
+        },
+        "14": {
+          "city": "武汉",
+          "score": 91,
+          "student": "s4"
+        },
+        "15": {
+          "city": "苏州",
+          "score": null,
+          "student": "s1"
+        },
+        "16": {
+          "city": "西安",
+          "score": 90,
+          "student": "s5"
+        },
+        "17": {
+          "city": "长沙",
+          "score": 90,
+          "student": "s6"
+        },
+        "18": {
+          "city": "厦门",
+          "score": "90x",
+          "student": "s7"
+        },
+        "19": {
+          "city": "天津",
+          "score": 90,
+          "student": "s2"
+        }
+      },
+      "revised_peer_prefix3": {},
+      "revised_rank_top2": {
+        "14": {
+          "city": "武汉",
+          "score": 91,
+          "student": "s4"
+        },
+        "18": {
+          "city": "厦门",
+          "score": "90x",
+          "student": "s7"
+        }
+      },
+      "revised_row_prefix3": {
+        "13": {
+          "city": "成都",
+          "score": 90,
+          "student": "s3"
+        },
+        "16": {
+          "city": "西安",
+          "score": 90,
+          "student": "s5"
+        },
+        "17": {
+          "city": "长沙",
+          "score": 90,
+          "student": "s6"
+        }
+      }
+    }
+  },
+  "sourceRowIds": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "20",
+    "21"
+  ],
+  "weights": {
+    "originalStats": 10,
+    "adBoundary": 10,
+    "membership": 20,
+    "recordDelivery": 60
+  },
+  "formatWeight": 0
+}

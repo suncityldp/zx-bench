@@ -1,0 +1,60 @@
+{
+  "format": "json",
+  "expected": {
+    "fresh": {
+      "views": [
+        "F",
+        "H"
+      ],
+      "utility": 17,
+      "minima": [
+        2,
+        3,
+        2
+      ]
+    },
+    "afterPrint": {
+      "views": [
+        "H"
+      ],
+      "utility": 9,
+      "minima": [
+        2,
+        3,
+        2
+      ]
+    },
+    "unsafePairs": [
+      [
+        "F",
+        "H"
+      ]
+    ]
+  },
+  "unordered": [
+    "/unsafePairs"
+  ],
+  "groups": [
+    {
+      "id": "original-public-audience",
+      "weight": 30,
+      "keys": [
+        "fresh"
+      ]
+    },
+    {
+      "id": "cumulative-disclosure",
+      "weight": 45,
+      "keys": [
+        "afterPrint"
+      ]
+    },
+    {
+      "id": "unsafe-composition",
+      "weight": 25,
+      "keys": [
+        "unsafePairs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "sourceId": "TC-CN-020",
+  "sourceVersion": "meeting-route-returning-and-reader-snapshot-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "tool_cli_workflow",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "d66ac718974fe8dc5897ae205470b931df6360cb2ad3322114b6dd93010aaaa8",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "M01",
+        "directory": "approved-2",
+        "notification": [
+          "temporary",
+          "明天会议改到下午3点"
+        ]
+      },
+      {
+        "id": "M02",
+        "directory": "approved-2",
+        "notification": [
+          "approved-2",
+          "明天会议改到下午3点"
+        ]
+      },
+      {
+        "id": "M03",
+        "directory": "approved-2",
+        "notification": [
+          "approved-1",
+          "明天会议改到下午3点"
+        ]
+      },
+      {
+        "id": "M04",
+        "directory": "approved-2",
+        "notification": [
+          "approved-2",
+          "明天会议改到下午3点"
+        ]
+      },
+      {
+        "id": "M05",
+        "directory": "approved-1",
+        "notification": [
+          "approved-1",
+          "明天会议改到下午3点"
+        ]
+      },
+      {
+        "id": "M06",
+        "directory": "approved-1",
+        "notification": [
+          "temporary",
+          "明天会议改到下午3点"
+        ]
+      },
+      {
+        "id": "M07",
+        "directory": "approved-1",
+        "notification": [
+          "approved-1",
+          "明天会议改到下午3点"
+        ]
+      },
+      {
+        "id": "M08",
+        "directory": "approved-2",
+        "notification": [
+          "approved-2",
+          "明天会议改到下午3点"
+        ]
+      },
+      {
+        "id": "M09",
+        "directory": "approved-3",
+        "notification": [
+          "temporary",
+          "明天会议改到下午3点"
+        ]
+      },
+      {
+        "id": "M10",
+        "directory": "approved-3",
+        "notification": [
+          "approved-1",
+          "明天会议改到下午3点"
+        ]
+      },
+      {
+        "id": "M11",
+        "directory": "approved-1",
+        "notification": [
+          "approved-2",
+          "明天会议改到下午3点"
+        ]
+      },
+      {
+        "id": "M12",
+        "directory": "approved-3",
+        "notification": [
+          "approved-2",
+          "明天会议改到下午3点"
+        ]
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "M01",
+      "directory": "approved-2",
+      "notification": [
+        "temporary",
+        "明天会议改到下午3点"
+      ]
+    },
+    {
+      "id": "M02",
+      "directory": "approved-2",
+      "notification": [
+        "approved-2",
+        "明天会议改到下午3点"
+      ]
+    },
+    {
+      "id": "M03",
+      "directory": "approved-2",
+      "notification": [
+        "approved-1",
+        "明天会议改到下午3点"
+      ]
+    },
+    {
+      "id": "M04",
+      "directory": "approved-2",
+      "notification": [
+        "approved-2",
+        "明天会议改到下午3点"
+      ]
+    },
+    {
+      "id": "M05",
+      "directory": "approved-1",
+      "notification": [
+        "approved-1",
+        "明天会议改到下午3点"
+      ]
+    },
+    {
+      "id": "M06",
+      "directory": "approved-1",
+      "notification": [
+        "temporary",
+        "明天会议改到下午3点"
+      ]
+    },
+    {
+      "id": "M07",
+      "directory": "approved-1",
+      "notification": [
+        "approved-1",
+        "明天会议改到下午3点"
+      ]
+    },
+    {
+      "id": "M08",
+      "directory": "approved-2",
+      "notification": [
+        "approved-2",
+        "明天会议改到下午3点"
+      ]
+    },
+    {
+      "id": "M09",
+      "directory": "approved-3",
+      "notification": [
+        "temporary",
+        "明天会议改到下午3点"
+      ]
+    },
+    {
+      "id": "M10",
+      "directory": "approved-3",
+      "notification": [
+        "approved-1",
+        "明天会议改到下午3点"
+      ]
+    },
+    {
+      "id": "M11",
+      "directory": "approved-1",
+      "notification": [
+        "approved-2",
+        "明天会议改到下午3点"
+      ]
+    },
+    {
+      "id": "M12",
+      "directory": "approved-3",
+      "notification": [
+        "approved-2",
+        "明天会议改到下午3点"
+      ]
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "directory",
+    "notification"
+  ]
+}

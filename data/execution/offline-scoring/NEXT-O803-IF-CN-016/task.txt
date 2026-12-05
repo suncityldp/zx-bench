@@ -1,0 +1,41 @@
+# 四份账本副本的课堂对账
+
+给新读者用简洁中文说明，多方保存账本副本、用上页摘要连接、核对交易和形成共识分别起什么作用。下面是帮助理解副本行为的程序，只使用两个虚构账户和题内单位。真实区块链的共识机制不由这个演练定义。
+
+课上用同一批更正重放四份读取器。每一份按程序当时读到的余额独立核对两笔候选流水。请还原每个读取器实际采用的期初余额、接受的流水以及期末余额。实际读数以完整程序输出为准，不能把“副本”一词当作数据另行冻结的承诺。
+
+交付 JSON 对象，intro 为中文解释并使用“副本”“摘要”“核对”“共识”。replay 保持 result 结构，opening 和 closing 都按[青,白]，accepted 按实际接受顺序。环境为 CPython 3.14.3，不要求修改代码。可附解释。
+
+~~~python
+from collections import ChainMap
+from copy import deepcopy
+
+genesis = {'青':{'units':12},'白':{'units':8}}
+accepted = ChainMap({'青':{'units':8},'白':{'units':12}},genesis)
+tip = accepted.new_child({'青':{'units':10}})
+readers = {
+    'live':tip,
+    'fork':tip.copy(),
+    'flat':dict(tip),
+    'sealed':deepcopy(dict(tip)),
+}
+
+tip['青']['units'] -= 3
+del tip['青']
+accepted['白'] = {'units':5}
+
+journal = [('R1','青','白',8),('R2','白','青',10)]
+
+def settlement(view):
+    balances = {key:value['units'] for key,value in view.items()}
+    opening = [balances['青'],balances['白']]
+    accepted_ids = []
+    for receipt,payer,receiver,units in journal:
+        if balances[payer] >= units:
+            balances[payer] -= units
+            balances[receiver] += units
+            accepted_ids.append(receipt)
+    return dict(opening=opening,accepted=accepted_ids,closing=[balances['青'],balances['白']])
+
+result = {name:settlement(view) for name,view in readers.items()}
+~~~

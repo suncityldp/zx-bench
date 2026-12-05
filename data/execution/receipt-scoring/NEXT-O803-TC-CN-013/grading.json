@@ -1,0 +1,120 @@
+{
+  "sourceId": "TC-CN-013",
+  "sourceVersion": "5.0.0-actual-file-argument-delivery",
+  "expected": {
+    "T04": {
+      "rendered": [],
+      "hold": true
+    },
+    "T11": {
+      "rendered": [
+        [
+          "a",
+          "public",
+          "red"
+        ],
+        [
+          "b",
+          "public",
+          "red"
+        ]
+      ],
+      "hold": false
+    },
+    "T18": {
+      "rendered": [
+        [
+          "a",
+          "pilot",
+          "red"
+        ],
+        [
+          "b",
+          "pilot",
+          "red"
+        ]
+      ],
+      "hold": false
+    },
+    "T26": {
+      "rendered": [],
+      "hold": true
+    },
+    "T34": {
+      "rendered": [],
+      "hold": true
+    },
+    "T43": {
+      "rendered": [
+        [
+          "-2",
+          "pilot",
+          "red"
+        ],
+        [
+          "file",
+          "pilot",
+          "red"
+        ]
+      ],
+      "hold": false
+    },
+    "T52": {
+      "rendered": [],
+      "hold": true
+    },
+    "T60": {
+      "rendered": [],
+      "hold": true
+    },
+    "T73": {
+      "rendered": [
+        [
+          "-1",
+          "pilot",
+          "red"
+        ],
+        [
+          "-2",
+          "pilot",
+          "red"
+        ]
+      ],
+      "hold": false
+    },
+    "T81": {
+      "rendered": [
+        [
+          "file",
+          "pilot",
+          "blue"
+        ],
+        [
+          "a",
+          "pilot",
+          "blue"
+        ]
+      ],
+      "hold": false
+    },
+    "T93": {
+      "rendered": [
+        [
+          "a",
+          "public",
+          "blue"
+        ],
+        [
+          "b",
+          "public",
+          "blue"
+        ]
+      ],
+      "hold": false
+    },
+    "T98": {
+      "rendered": [],
+      "hold": true
+    }
+  }
+}

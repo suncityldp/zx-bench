@@ -1,0 +1,219 @@
+{
+  "sourceId": "IF-CN-017",
+  "sourceVersion": "canteen-mutating-sort-menu-release-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "instruction_following",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "a0fd196a7873c0eee4949045c22063b697e6444cf76e4bbd301d0e67d2687f12",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "T01",
+        "menus": {
+          "regular": "R1",
+          "fallback": "F1"
+        },
+        "release": "released"
+      },
+      {
+        "id": "T02",
+        "menus": {
+          "regular": "R1",
+          "fallback": "F2"
+        },
+        "release": "released"
+      },
+      {
+        "id": "T03",
+        "menus": {
+          "regular": "previous-r",
+          "fallback": "previous-f"
+        },
+        "release": "held"
+      },
+      {
+        "id": "T04",
+        "menus": {
+          "regular": "previous-r",
+          "fallback": "previous-f"
+        },
+        "release": "held"
+      },
+      {
+        "id": "T05",
+        "menus": {
+          "regular": "R1",
+          "fallback": "F2"
+        },
+        "release": "released"
+      },
+      {
+        "id": "T06",
+        "menus": {
+          "regular": "previous-r",
+          "fallback": "previous-f"
+        },
+        "release": "held"
+      },
+      {
+        "id": "T07",
+        "menus": {
+          "regular": "R2",
+          "fallback": "F2"
+        },
+        "release": "released"
+      },
+      {
+        "id": "T08",
+        "menus": {
+          "fallback": "F2",
+          "regular": "R3"
+        },
+        "release": "released"
+      },
+      {
+        "id": "T09",
+        "menus": {
+          "regular": "previous-r",
+          "fallback": "previous-f"
+        },
+        "release": "held"
+      },
+      {
+        "id": "T10",
+        "menus": {
+          "regular": "previous-r",
+          "fallback": "previous-f"
+        },
+        "release": "held"
+      },
+      {
+        "id": "T11",
+        "menus": {
+          "regular": "R1",
+          "fallback": "F2"
+        },
+        "release": "released"
+      },
+      {
+        "id": "T12",
+        "menus": {
+          "regular": "R2",
+          "fallback": "F2"
+        },
+        "release": "released"
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "T01",
+      "menus": {
+        "regular": "R1",
+        "fallback": "F1"
+      },
+      "release": "released"
+    },
+    {
+      "id": "T02",
+      "menus": {
+        "regular": "R1",
+        "fallback": "F2"
+      },
+      "release": "released"
+    },
+    {
+      "id": "T03",
+      "menus": {
+        "regular": "previous-r",
+        "fallback": "previous-f"
+      },
+      "release": "held"
+    },
+    {
+      "id": "T04",
+      "menus": {
+        "regular": "previous-r",
+        "fallback": "previous-f"
+      },
+      "release": "held"
+    },
+    {
+      "id": "T05",
+      "menus": {
+        "regular": "R1",
+        "fallback": "F2"
+      },
+      "release": "released"
+    },
+    {
+      "id": "T06",
+      "menus": {
+        "regular": "previous-r",
+        "fallback": "previous-f"
+      },
+      "release": "held"
+    },
+    {
+      "id": "T07",
+      "menus": {
+        "regular": "R2",
+        "fallback": "F2"
+      },
+      "release": "released"
+    },
+    {
+      "id": "T08",
+      "menus": {
+        "fallback": "F2",
+        "regular": "R3"
+      },
+      "release": "released"
+    },
+    {
+      "id": "T09",
+      "menus": {
+        "regular": "previous-r",
+        "fallback": "previous-f"
+      },
+      "release": "held"
+    },
+    {
+      "id": "T10",
+      "menus": {
+        "regular": "previous-r",
+        "fallback": "previous-f"
+      },
+      "release": "held"
+    },
+    {
+      "id": "T11",
+      "menus": {
+        "regular": "R1",
+        "fallback": "F2"
+      },
+      "release": "released"
+    },
+    {
+      "id": "T12",
+      "menus": {
+        "regular": "R2",
+        "fallback": "F2"
+      },
+      "release": "released"
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "menus",
+    "release"
+  ]
+}

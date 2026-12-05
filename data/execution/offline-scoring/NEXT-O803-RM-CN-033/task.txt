@@ -1,0 +1,51 @@
+这是合成资料队列的离线核准。归档台登记真实收到的档案回执；已有工作不会因停止接单而自动变成已处理。旧程序仍直接用异步队列的结束信号决定是否关闭，请恢复它真正留下的运行报告。以 CPython 3.14 和默认 asyncio 循环独立执行 `asyncio.run(report(*CASES[案号]))`。只交付一个 JSON 对象，案号直接作顶层键，每案含 `events`（操作逐项实际结果列表）、`signed`（归档台实际收到的唯一回执列表）、`closed`（实际关闭布尔值）。
+
+```python
+import asyncio
+
+async def report(bundles, ops):
+    q = asyncio.Queue()
+    for name in bundles:
+        q.put_nowait(name)
+    monitor = asyncio.create_task(q.join())
+    await asyncio.sleep(0)
+    reserved = set()
+    receipts = []
+    events = []
+    for op in ops:
+        try:
+            if op=="take":
+                name = q.get_nowait()
+                reserved.add(name)
+                result = name
+            elif op in ("stop","stop!"):
+                q.shutdown(immediate=op=="stop!")
+                result = "stopped"
+            elif op=="peek":
+                result = monitor.done()
+            else:
+                name = op[1:]
+                q.task_done()
+                if name in reserved:
+                    reserved.remove(name)
+                    receipts.append(name)
+                result = "ack"
+        except asyncio.QueueEmpty:
+            result = "empty"
+        except asyncio.QueueShutDown:
+            result = "shutdown"
+        except ValueError:
+            result = "invalid"
+        events.append(result)
+        await asyncio.sleep(0)
+    closed = monitor.done()
+    if not closed:
+        monitor.cancel()
+        try:
+            await monitor
+        except asyncio.CancelledError:
+            pass
+    return {"events":events,"signed":receipts,"closed":closed}
+
+CASES = {'Q10': [['A', 'B', 'C'], ['take', 'stop!', 'peek', 'take', '+A', 'peek']], 'Q15': [['A', 'B', 'C'], ['stop!', 'take', 'peek', '+A']], 'Q21': [['A', 'B', 'C'], ['take', 'stop', 'take', 'take', 'take', '+B', 'peek', '+A', '+C', 'peek']], 'Q28': [['A', 'B', 'C'], ['take', 'take', 'stop!', '+A', '+A', 'peek', '+B']], 'Q33': [['A', 'B', 'C'], ['take', 'stop', 'peek', 'stop!', 'take', 'peek']], 'Q37': [['A', 'B', 'C'], ['+A', '+A', '+A', 'peek', 'take']], 'Q44': [['A', 'B', 'C'], ['take', 'take', '+B', 'stop!', 'peek', 'stop!', '+A', 'peek']], 'Q52': [['A', 'B', 'C'], ['take', 'take', 'take', '+C', '+B', '+A', 'take', 'peek']]}
+```

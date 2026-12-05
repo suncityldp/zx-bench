@@ -1,0 +1,78 @@
+{
+  "sourceId": "TC-CN-008",
+  "sourceVersion": "4.0.0-calendar-partial-script-commit-readback",
+  "wanted": {
+    "R81": {
+      "saved": {
+        "first": "10:00",
+        "second": "11:00"
+      },
+      "state": "partial"
+    },
+    "R82": {
+      "saved": {},
+      "state": "hold"
+    },
+    "R83": {
+      "saved": {
+        "first": "10:00"
+      },
+      "state": "partial"
+    },
+    "R84": {
+      "saved": {},
+      "state": "hold"
+    },
+    "R85": {
+      "saved": {},
+      "state": "hold"
+    },
+    "R86": {
+      "saved": {
+        "first": "10:00",
+        "second": "11:00"
+      },
+      "state": "partial"
+    },
+    "R87": {
+      "saved": {
+        "first": "10:00",
+        "second": "11:00",
+        "third": "12:00"
+      },
+      "state": "done"
+    },
+    "R88": {
+      "saved": {},
+      "state": "hold"
+    },
+    "R89": {
+      "saved": {
+        "first": "10:00",
+        "second": "11:00",
+        "third": "12:00"
+      },
+      "state": "done"
+    },
+    "R90": {
+      "saved": {
+        "first": "10:00",
+        "second": "11:00",
+        "third": "12:00"
+      },
+      "state": "done"
+    },
+    "R91": {
+      "saved": {},
+      "state": "hold"
+    },
+    "R92": {
+      "saved": {
+        "first": "10:00",
+        "second": "11:00",
+        "third": "12:00"
+      },
+      "state": "done"
+    }
+  }
+}

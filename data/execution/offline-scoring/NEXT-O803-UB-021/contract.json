@@ -1,0 +1,88 @@
+{
+  "sourceId": "UB-021",
+  "sourceVersion": "4.0.0-grid-export-physical-meter-records",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "U71": {
+      "settledSlots": [
+        18,
+        19,
+        20
+      ],
+      "operator": "Orchid Grid"
+    },
+    "U72": {
+      "settledSlots": [
+        18
+      ],
+      "operator": null
+    },
+    "U73": {
+      "settledSlots": [
+        18,
+        19,
+        20
+      ],
+      "operator": "Orchid Grid"
+    },
+    "U74": {
+      "settledSlots": [
+        18,
+        19,
+        20
+      ],
+      "operator": "Orchid Grid"
+    },
+    "U75": {
+      "settledSlots": [
+        18
+      ],
+      "operator": null
+    },
+    "U76": {
+      "settledSlots": [],
+      "operator": null
+    },
+    "U77": {
+      "settledSlots": [
+        18,
+        19,
+        20
+      ],
+      "operator": "Orchid Grid"
+    },
+    "U78": {
+      "settledSlots": [
+        18,
+        19,
+        20
+      ],
+      "operator": null
+    },
+    "U79": {
+      "settledSlots": [],
+      "operator": null
+    },
+    "U80": {
+      "settledSlots": [
+        18
+      ],
+      "operator": null
+    },
+    "U81": {
+      "settledSlots": [
+        19,
+        20
+      ],
+      "operator": null
+    },
+    "U82": {
+      "settledSlots": [
+        18,
+        20
+      ],
+      "operator": null
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

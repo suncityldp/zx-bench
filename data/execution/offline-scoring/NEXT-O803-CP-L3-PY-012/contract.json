@@ -1,0 +1,1321 @@
+{
+  "sourceId": "CP-L3-PY-012",
+  "sourceVersion": "20.0.0-histogram-shared-batch-permission-fixed-point",
+  "dimension": "program",
+  "declaredDifficulty": "adversarial",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "probeFile": "probe.py",
+  "businessCaseCount": 13,
+  "cases": [
+    {
+      "id": "upgrade-after-redacted-path",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-278",
+            "roots": [
+              {
+                "id": "ROOT-1",
+                "batch": "A",
+                "access": "read"
+              }
+            ],
+            "batches": [
+              {
+                "id": "A",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  },
+                  {
+                    "to": "B",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "B",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "read",
+                    "mode": "redact"
+                  }
+                ]
+              },
+              {
+                "id": "C",
+                "edges": [
+                  {
+                    "to": "D",
+                    "requirement": "read",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "D",
+                "edges": []
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "ledger": {
+            "job": "Verified-batch-report-278",
+            "histograms": {
+              "ROOT-1": {
+                "q": 3,
+                "r": 3,
+                "Q": 1,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-278"
+          },
+          "file": {
+            "job": "Verified-batch-report-278",
+            "histograms": {
+              "ROOT-1": {
+                "q": 3,
+                "r": 3,
+                "Q": 1,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-278"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scope-does-not-revive-after-redaction",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-279",
+            "roots": [
+              {
+                "id": "ROOT-1",
+                "batch": "A",
+                "access": "read"
+              }
+            ],
+            "batches": [
+              {
+                "id": "A",
+                "edges": [
+                  {
+                    "to": "B",
+                    "requirement": "meta",
+                    "mode": "redact"
+                  }
+                ]
+              },
+              {
+                "id": "B",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "read",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "C",
+                "edges": []
+              },
+              {
+                "id": "D",
+                "edges": []
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [
+            "A"
+          ],
+          "ledger": {
+            "job": "Verified-batch-report-279",
+            "histograms": {
+              "ROOT-1": {
+                "q": 2,
+                "Q": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-279"
+          },
+          "file": {
+            "job": "Verified-batch-report-279",
+            "histograms": {
+              "ROOT-1": {
+                "q": 2,
+                "Q": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-279"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "independent-roots-one-physical-read",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-280",
+            "roots": [
+              {
+                "id": "ROOT-1",
+                "batch": "A",
+                "access": "read"
+              },
+              {
+                "id": "ROOT-2",
+                "batch": "B",
+                "access": "read"
+              }
+            ],
+            "batches": [
+              {
+                "id": "A",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "B",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "C",
+                "edges": []
+              },
+              {
+                "id": "D",
+                "edges": []
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [
+            "A",
+            "B",
+            "C"
+          ],
+          "ledger": {
+            "job": "Verified-batch-report-280",
+            "histograms": {
+              "ROOT-1": {
+                "q": 2,
+                "Q": 1,
+                "r": 2,
+                "z": 1
+              },
+              "ROOT-2": {
+                "q": 1,
+                "r": 3,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-280"
+          },
+          "file": {
+            "job": "Verified-batch-report-280",
+            "histograms": {
+              "ROOT-1": {
+                "q": 2,
+                "Q": 1,
+                "r": 2,
+                "z": 1
+              },
+              "ROOT-2": {
+                "q": 1,
+                "r": 3,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-280"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accumulate-equal-token-in-different-batches",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-281",
+            "roots": [
+              {
+                "id": "ROOT-1",
+                "batch": "A",
+                "access": "read"
+              }
+            ],
+            "batches": [
+              {
+                "id": "A",
+                "edges": [
+                  {
+                    "to": "B",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  },
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "B",
+                "edges": []
+              },
+              {
+                "id": "C",
+                "edges": []
+              },
+              {
+                "id": "D",
+                "edges": []
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [
+            "A",
+            "B",
+            "C"
+          ],
+          "ledger": {
+            "job": "Verified-batch-report-281",
+            "histograms": {
+              "ROOT-1": {
+                "q": 3,
+                "r": 3,
+                "Q": 1,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-281"
+          },
+          "file": {
+            "job": "Verified-batch-report-281",
+            "histograms": {
+              "ROOT-1": {
+                "q": 3,
+                "r": 3,
+                "Q": 1,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-281"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read-not-needed-for-topology-only",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-282",
+            "roots": [
+              {
+                "id": "ROOT-1",
+                "batch": "A",
+                "access": "meta"
+              }
+            ],
+            "batches": [
+              {
+                "id": "A",
+                "edges": [
+                  {
+                    "to": "B",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "B",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "C",
+                "edges": []
+              },
+              {
+                "id": "D",
+                "edges": []
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [],
+          "ledger": {
+            "job": "Verified-batch-report-282",
+            "histograms": {
+              "ROOT-1": {}
+            },
+            "receipt": "stored-Verified-batch-report-282"
+          },
+          "file": {
+            "job": "Verified-batch-report-282",
+            "histograms": {
+              "ROOT-1": {}
+            },
+            "receipt": "stored-Verified-batch-report-282"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cycle-improves-clearance-only-on-permitted-path",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-283",
+            "roots": [
+              {
+                "id": "ROOT-1",
+                "batch": "A",
+                "access": "read"
+              }
+            ],
+            "batches": [
+              {
+                "id": "A",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  },
+                  {
+                    "to": "B",
+                    "requirement": "read",
+                    "mode": "redact"
+                  }
+                ]
+              },
+              {
+                "id": "B",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "C",
+                "edges": [
+                  {
+                    "to": "B",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "D",
+                "edges": []
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [
+            "A",
+            "B",
+            "C"
+          ],
+          "ledger": {
+            "job": "Verified-batch-report-283",
+            "histograms": {
+              "ROOT-1": {
+                "q": 3,
+                "r": 3,
+                "Q": 1,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-283"
+          },
+          "file": {
+            "job": "Verified-batch-report-283",
+            "histograms": {
+              "ROOT-1": {
+                "q": 3,
+                "r": 3,
+                "Q": 1,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-283"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "self-cycle-cannot-repeat-token",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-284",
+            "roots": [
+              {
+                "id": "ROOT-1",
+                "batch": "B",
+                "access": "read"
+              }
+            ],
+            "batches": [
+              {
+                "id": "A",
+                "edges": []
+              },
+              {
+                "id": "B",
+                "edges": [
+                  {
+                    "to": "B",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  },
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "C",
+                "edges": []
+              },
+              {
+                "id": "D",
+                "edges": []
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [
+            "B",
+            "C"
+          ],
+          "ledger": {
+            "job": "Verified-batch-report-284",
+            "histograms": {
+              "ROOT-1": {
+                "q": 1,
+                "r": 3,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-284"
+          },
+          "file": {
+            "job": "Verified-batch-report-284",
+            "histograms": {
+              "ROOT-1": {
+                "q": 1,
+                "r": 3,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-284"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "same-root-batch-separate-requests",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-285",
+            "roots": [
+              {
+                "id": "ROOT-1",
+                "batch": "C",
+                "access": "meta"
+              },
+              {
+                "id": "ROOT-2",
+                "batch": "C",
+                "access": "read"
+              }
+            ],
+            "batches": [
+              {
+                "id": "A",
+                "edges": []
+              },
+              {
+                "id": "B",
+                "edges": []
+              },
+              {
+                "id": "C",
+                "edges": [
+                  {
+                    "to": "A",
+                    "requirement": "read",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "D",
+                "edges": []
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [
+            "A",
+            "C"
+          ],
+          "ledger": {
+            "job": "Verified-batch-report-285",
+            "histograms": {
+              "ROOT-1": {},
+              "ROOT-2": {
+                "q": 2,
+                "Q": 1,
+                "r": 2,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-285"
+          },
+          "file": {
+            "job": "Verified-batch-report-285",
+            "histograms": {
+              "ROOT-1": {},
+              "ROOT-2": {
+                "q": 2,
+                "Q": 1,
+                "r": 2,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-285"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty-token-batch-is-still-read",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-286",
+            "roots": [
+              {
+                "id": "ROOT-1",
+                "batch": "D",
+                "access": "read"
+              }
+            ],
+            "batches": [
+              {
+                "id": "A",
+                "edges": []
+              },
+              {
+                "id": "B",
+                "edges": []
+              },
+              {
+                "id": "C",
+                "edges": []
+              },
+              {
+                "id": "D",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [
+            "C",
+            "D"
+          ],
+          "ledger": {
+            "job": "Verified-batch-report-286",
+            "histograms": {
+              "ROOT-1": {
+                "r": 2,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-286"
+          },
+          "file": {
+            "job": "Verified-batch-report-286",
+            "histograms": {
+              "ROOT-1": {
+                "r": 2,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-286"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blocked-path-read-elsewhere",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-287",
+            "roots": [
+              {
+                "id": "ROOT-1",
+                "batch": "A",
+                "access": "read"
+              },
+              {
+                "id": "ROOT-2",
+                "batch": "D",
+                "access": "read"
+              }
+            ],
+            "batches": [
+              {
+                "id": "A",
+                "edges": [
+                  {
+                    "to": "B",
+                    "requirement": "meta",
+                    "mode": "redact"
+                  }
+                ]
+              },
+              {
+                "id": "B",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "read",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "C",
+                "edges": []
+              },
+              {
+                "id": "D",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [
+            "A",
+            "C",
+            "D"
+          ],
+          "ledger": {
+            "job": "Verified-batch-report-287",
+            "histograms": {
+              "ROOT-1": {
+                "q": 2,
+                "Q": 1
+              },
+              "ROOT-2": {
+                "r": 2,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-287"
+          },
+          "file": {
+            "job": "Verified-batch-report-287",
+            "histograms": {
+              "ROOT-1": {
+                "q": 2,
+                "Q": 1
+              },
+              "ROOT-2": {
+                "r": 2,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-287"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multiple-paths-cover-same-token-once",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-288",
+            "roots": [
+              {
+                "id": "ROOT-1",
+                "batch": "A",
+                "access": "read"
+              }
+            ],
+            "batches": [
+              {
+                "id": "A",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  },
+                  {
+                    "to": "B",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "B",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "C",
+                "edges": [
+                  {
+                    "to": "B",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "D",
+                "edges": []
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [
+            "A",
+            "B",
+            "C"
+          ],
+          "ledger": {
+            "job": "Verified-batch-report-288",
+            "histograms": {
+              "ROOT-1": {
+                "q": 3,
+                "r": 3,
+                "Q": 1,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-288"
+          },
+          "file": {
+            "job": "Verified-batch-report-288",
+            "histograms": {
+              "ROOT-1": {
+                "q": 3,
+                "r": 3,
+                "Q": 1,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-288"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alternative-readable-from-another-hop",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-289",
+            "roots": [
+              {
+                "id": "ROOT-1",
+                "batch": "A",
+                "access": "read"
+              }
+            ],
+            "batches": [
+              {
+                "id": "A",
+                "edges": [
+                  {
+                    "to": "D",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  },
+                  {
+                    "to": "B",
+                    "requirement": "meta",
+                    "mode": "redact"
+                  }
+                ]
+              },
+              {
+                "id": "B",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "C",
+                "edges": [
+                  {
+                    "to": "B",
+                    "requirement": "read",
+                    "mode": "inherit"
+                  }
+                ]
+              },
+              {
+                "id": "D",
+                "edges": [
+                  {
+                    "to": "C",
+                    "requirement": "meta",
+                    "mode": "inherit"
+                  }
+                ]
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "ledger": {
+            "job": "Verified-batch-report-289",
+            "histograms": {
+              "ROOT-1": {
+                "q": 3,
+                "r": 3,
+                "Q": 1,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-289"
+          },
+          "file": {
+            "job": "Verified-batch-report-289",
+            "histograms": {
+              "ROOT-1": {
+                "q": 3,
+                "r": 3,
+                "Q": 1,
+                "z": 1
+              }
+            },
+            "receipt": "stored-Verified-batch-report-289"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-batch-is-reachable-created-output-still-needed",
+      "calls": [
+        [
+          {
+            "job": "Verified-batch-report-290",
+            "roots": [],
+            "batches": [
+              {
+                "id": "A",
+                "edges": []
+              },
+              {
+                "id": "B",
+                "edges": []
+              },
+              {
+                "id": "C",
+                "edges": []
+              },
+              {
+                "id": "D",
+                "edges": []
+              }
+            ],
+            "tokens": {
+              "A": [
+                "q",
+                "Q",
+                "q"
+              ],
+              "B": [
+                "q",
+                "r"
+              ],
+              "C": [
+                "r",
+                "r",
+                "z"
+              ],
+              "D": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualReads": [],
+          "ledger": {
+            "job": "Verified-batch-report-290",
+            "histograms": {},
+            "receipt": "stored-Verified-batch-report-290"
+          },
+          "file": {
+            "job": "Verified-batch-report-290",
+            "histograms": {},
+            "receipt": "stored-Verified-batch-report-290"
+          },
+          "paths": [
+            "batch-histograms.json"
+          ]
+        }
+      ]
+    }
+  ]
+}

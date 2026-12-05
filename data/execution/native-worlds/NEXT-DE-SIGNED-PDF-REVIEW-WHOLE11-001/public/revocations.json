@@ -1,0 +1,14 @@
+[
+  {
+    "eventId": "g-main",
+    "knownAt": "2032-03-12T13:00:00+08:00"
+  },
+  {
+    "eventId": "g-disputed",
+    "knownAt": "2032-03-12T12:00:00+08:00"
+  },
+  {
+    "eventId": "g-policy-conflict",
+    "knownAt": "2032-03-15T09:00:00+08:00"
+  }
+]

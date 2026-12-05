@@ -1,0 +1,86 @@
+{
+  "scope": "synthetic frozen material",
+  "pinned": [
+    {
+      "path": "data/execution/offline-scoring/NEXT-DE-LINE-TOTAL-AUDIT-001/parts/NEXT-DE-FOREIGN-OPERATION-CLOSE-ORIGINAL18-001-A018-PART-2/pinned/0/reference.txt",
+      "sha256": "1b0290a2d97446e146849e760207177e0ad13f6e600910b2b017fb73976cbaf2"
+    },
+    {
+      "path": "data/execution/offline-scoring/NEXT-DE-LINE-TOTAL-AUDIT-001/parts/NEXT-DE-FOREIGN-OPERATION-CLOSE-ORIGINAL18-001-A018-PART-2/pinned/1/complete-input.txt",
+      "sha256": "53ffd107206e56b88e3dfdd1d43a03e9f26d2db991ca7372c4a0d5e5d26dd75e"
+    },
+    {
+      "path": "data/execution/offline-scoring/NEXT-DE-LINE-TOTAL-AUDIT-001/parts/NEXT-DE-FOREIGN-OPERATION-CLOSE-ORIGINAL18-001-A018-PART-2/pinned/2/catalog.json",
+      "sha256": "7870cc1bd9b928c793146dd700c052b18d42586bf82c1aabf4998a2d1942026e"
+    }
+  ],
+  "groups": [
+    {
+      "id": "c1",
+      "weight": 20,
+      "group": "inventory",
+      "answer": {
+        "janPriceUsd": 60000,
+        "mayPriceUsd": 20000,
+        "unpaidUsd": 20000,
+        "inventoryAtReceiptEur": 85000,
+        "closingInventoryEur": 85000,
+        "jun15Recognition": false
+      }
+    },
+    {
+      "id": "c2",
+      "weight": 10,
+      "group": "cashRefund",
+      "answer": {
+        "principalUsd": 10000,
+        "closingEur": 7000,
+        "monetary": true,
+        "creditedAgainstPrice": false
+      }
+    },
+    {
+      "id": "c3",
+      "weight": 20,
+      "group": "principal",
+      "answer": {
+        "supplierPayableEur": 14000,
+        "brackenLoanPayableEur": 35000,
+        "alderLoanReceivableUsd": 50000
+      }
+    },
+    {
+      "id": "c4",
+      "weight": 10,
+      "group": "individualFx",
+      "answer": {
+        "tradeEur": 1000,
+        "loanEur": 10000,
+        "cashRefundEur": -2000,
+        "netEur": 9000
+      }
+    },
+    {
+      "id": "c5",
+      "weight": 20,
+      "group": "groupInventory",
+      "answer": {
+        "groupClosingInventoryUsd": "850000/7",
+        "closingRateEurPerUsd": "7/10"
+      }
+    },
+    {
+      "id": "c6",
+      "weight": 20,
+      "group": "groupFunding",
+      "answer": {
+        "principalEliminatedUsd": 50000,
+        "residualGroupPrincipalUsd": 0,
+        "specifiedGroupPnlUsd": "-10000/7",
+        "netInvestmentOciUsd": "100000/7",
+        "repaymentForeseeable": false,
+        "recycledToPnl": false
+      }
+    }
+  ]
+}

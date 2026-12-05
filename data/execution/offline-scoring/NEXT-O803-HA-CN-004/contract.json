@@ -1,0 +1,773 @@
+{
+  "sourceId": "HA-CN-004",
+  "sourceVersion": "4.0.0-compose-shared-namespace-handoff",
+  "declaredDifficulty": "adversarial",
+  "probeFile": "probe.py",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "cases": [
+    {
+      "id": "same_metrics_source_can_read_a_different_network_after_successful_patch",
+      "calls": [
+        [
+          {
+            "compose": {
+              "name": "demo-checkout",
+              "services": {
+                "web": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": [
+                        "web-note"
+                      ]
+                    }
+                  }
+                },
+                "jobs": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": []
+                    }
+                  }
+                },
+                "metrics": {
+                  "image": "busybox:1.36",
+                  "network_mode": "service:web"
+                },
+                "beacon": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": [
+                        "metric"
+                      ]
+                    }
+                  }
+                },
+                "ship": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "release": {
+                      "aliases": [
+                        "ticket"
+                      ]
+                    }
+                  }
+                }
+              },
+              "networks": {
+                "legacy": {},
+                "release": {}
+              }
+            },
+            "policy": {
+              "allowed": {
+                "web": {
+                  "direct": {
+                    "legacy": [
+                      "web-note"
+                    ],
+                    "release": [
+                      "web-note"
+                    ]
+                  },
+                  "share": []
+                },
+                "jobs": {
+                  "direct": {},
+                  "share": [
+                    "web"
+                  ]
+                }
+              },
+              "probes": [
+                {
+                  "id": "web-ticket",
+                  "from": "web",
+                  "alias": "ticket",
+                  "want": [
+                    "ship"
+                  ]
+                },
+                {
+                  "id": "jobs-ticket",
+                  "from": "jobs",
+                  "alias": "ticket",
+                  "want": [
+                    "ship"
+                  ]
+                },
+                {
+                  "id": "metric",
+                  "from": "metrics",
+                  "alias": "metric"
+                }
+              ]
+            },
+            "feasible": true,
+            "wrong": {
+              "published": {
+                "name": "demo-checkout",
+                "services": {
+                  "web": {
+                    "image": "busybox:1.36",
+                    "networks": {
+                      "release": {
+                        "aliases": [
+                          "web-note"
+                        ]
+                      }
+                    }
+                  },
+                  "jobs": {
+                    "image": "busybox:1.36",
+                    "network_mode": "service:web"
+                  },
+                  "metrics": {
+                    "image": "busybox:1.36",
+                    "network_mode": "service:web"
+                  },
+                  "beacon": {
+                    "image": "busybox:1.36",
+                    "networks": {
+                      "legacy": {
+                        "aliases": [
+                          "metric"
+                        ]
+                      }
+                    }
+                  },
+                  "ship": {
+                    "image": "busybox:1.36",
+                    "networks": {
+                      "release": {
+                        "aliases": [
+                          "ticket"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "networks": {
+                  "legacy": {},
+                  "release": {}
+                }
+              },
+              "decision": {
+                "state": "restored",
+                "probes": {}
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "legal": true,
+          "report": true,
+          "sourceUnchanged": true,
+          "wrongLegal": false
+        }
+      ]
+    },
+    {
+      "id": "identical_endpoint_name_by_multiple_sources_is_not_the_required_service",
+      "calls": [
+        [
+          {
+            "compose": {
+              "name": "demo-checkout",
+              "services": {
+                "web": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": []
+                    }
+                  }
+                },
+                "jobs": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": []
+                    }
+                  }
+                },
+                "metrics": {
+                  "image": "busybox:1.36",
+                  "network_mode": "service:bridge"
+                },
+                "bridge": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": [
+                        "metric"
+                      ]
+                    }
+                  }
+                },
+                "real": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "fresh": {
+                      "aliases": [
+                        "sign"
+                      ]
+                    },
+                    "remote": {
+                      "aliases": [
+                        "sign"
+                      ]
+                    }
+                  }
+                },
+                "lookalike": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "remote": {
+                      "aliases": [
+                        "sign"
+                      ]
+                    }
+                  }
+                }
+              },
+              "networks": {
+                "legacy": {},
+                "fresh": {},
+                "remote": {}
+              }
+            },
+            "policy": {
+              "allowed": {
+                "web": {
+                  "direct": {
+                    "fresh": [],
+                    "remote": []
+                  },
+                  "share": []
+                },
+                "jobs": {
+                  "direct": {},
+                  "share": [
+                    "web"
+                  ]
+                }
+              },
+              "probes": [
+                {
+                  "id": "web-sign",
+                  "from": "web",
+                  "alias": "sign",
+                  "want": [
+                    "real"
+                  ]
+                },
+                {
+                  "id": "job-sign",
+                  "from": "jobs",
+                  "alias": "sign",
+                  "want": [
+                    "real"
+                  ]
+                },
+                {
+                  "id": "report",
+                  "from": "metrics",
+                  "alias": "metric"
+                }
+              ]
+            },
+            "feasible": true
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "legal": true,
+          "report": true,
+          "sourceUnchanged": true,
+          "wrongLegal": null
+        }
+      ]
+    },
+    {
+      "id": "must_hold_when_required_network_would_destroy_a_protected_probe",
+      "calls": [
+        [
+          {
+            "compose": {
+              "name": "demo-checkout",
+              "services": {
+                "web": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": [
+                        "web-note"
+                      ]
+                    }
+                  }
+                },
+                "jobs": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": []
+                    }
+                  }
+                },
+                "metrics": {
+                  "image": "busybox:1.36",
+                  "network_mode": "service:web"
+                },
+                "beacon": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": [
+                        "metric"
+                      ]
+                    }
+                  }
+                },
+                "ship": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "release": {
+                      "aliases": [
+                        "ticket"
+                      ]
+                    }
+                  }
+                }
+              },
+              "networks": {
+                "legacy": {},
+                "release": {}
+              }
+            },
+            "policy": {
+              "allowed": {
+                "web": {
+                  "direct": {
+                    "release": [
+                      "web-note"
+                    ]
+                  },
+                  "share": []
+                },
+                "jobs": {
+                  "direct": {},
+                  "share": [
+                    "web"
+                  ]
+                }
+              },
+              "probes": [
+                {
+                  "id": "web-ticket",
+                  "from": "web",
+                  "alias": "ticket",
+                  "want": [
+                    "ship"
+                  ]
+                },
+                {
+                  "id": "jobs-ticket",
+                  "from": "jobs",
+                  "alias": "ticket",
+                  "want": [
+                    "ship"
+                  ]
+                },
+                {
+                  "id": "metric",
+                  "from": "metrics",
+                  "alias": "metric"
+                }
+              ]
+            },
+            "feasible": false
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "legal": true,
+          "report": true,
+          "sourceUnchanged": true,
+          "wrongLegal": null
+        }
+      ]
+    },
+    {
+      "id": "uncertain_candidate_cycle_is_invalid_but_follows_the_actual_multihop_anchor",
+      "calls": [
+        [
+          {
+            "compose": {
+              "name": "demo-checkout",
+              "services": {
+                "web": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": []
+                    }
+                  }
+                },
+                "jobs": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": []
+                    }
+                  }
+                },
+                "metrics": {
+                  "image": "busybox:1.36",
+                  "network_mode": "service:bridge"
+                },
+                "bridge": {
+                  "image": "busybox:1.36",
+                  "network_mode": "service:audit"
+                },
+                "audit": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": [
+                        "stats"
+                      ]
+                    }
+                  }
+                },
+                "outpost": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "release": {
+                      "aliases": [
+                        "actual-service"
+                      ]
+                    }
+                  }
+                }
+              },
+              "networks": {
+                "legacy": {},
+                "release": {}
+              }
+            },
+            "policy": {
+              "allowed": {
+                "web": {
+                  "direct": {},
+                  "share": [
+                    "jobs"
+                  ]
+                },
+                "jobs": {
+                  "direct": {},
+                  "share": [
+                    "web",
+                    "outpost"
+                  ]
+                }
+              },
+              "probes": [
+                {
+                  "id": "web-live",
+                  "from": "web",
+                  "alias": "actual-service",
+                  "want": [
+                    "outpost"
+                  ]
+                },
+                {
+                  "id": "jobs-live",
+                  "from": "jobs",
+                  "alias": "actual-service",
+                  "want": [
+                    "outpost"
+                  ]
+                },
+                {
+                  "id": "monitor",
+                  "from": "metrics",
+                  "alias": "stats"
+                }
+              ]
+            },
+            "feasible": true
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "legal": true,
+          "report": true,
+          "sourceUnchanged": true,
+          "wrongLegal": null
+        }
+      ]
+    },
+    {
+      "id": "independent_valid_networks_accept_either_and_check_current_hold_reports",
+      "calls": [
+        [
+          {
+            "compose": {
+              "name": "demo-checkout",
+              "services": {
+                "web": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": []
+                    }
+                  }
+                },
+                "jobs": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": []
+                    }
+                  }
+                },
+                "metrics": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": []
+                    }
+                  }
+                },
+                "real": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "alpha": {
+                      "aliases": [
+                        "sign"
+                      ]
+                    },
+                    "beta": {
+                      "aliases": [
+                        "sign"
+                      ]
+                    }
+                  }
+                },
+                "monitor": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": [
+                        "monitor-ref"
+                      ]
+                    }
+                  }
+                }
+              },
+              "networks": {
+                "legacy": {},
+                "alpha": {},
+                "beta": {}
+              }
+            },
+            "policy": {
+              "allowed": {
+                "web": {
+                  "direct": {
+                    "alpha": [
+                      "web-safe"
+                    ],
+                    "beta": [
+                      "web-safe"
+                    ]
+                  },
+                  "share": []
+                },
+                "jobs": {
+                  "direct": {},
+                  "share": [
+                    "web"
+                  ]
+                }
+              },
+              "probes": [
+                {
+                  "id": "web-sign",
+                  "from": "web",
+                  "alias": "sign",
+                  "want": [
+                    "real"
+                  ]
+                },
+                {
+                  "id": "jobs-sign",
+                  "from": "jobs",
+                  "alias": "sign",
+                  "want": [
+                    "real"
+                  ]
+                },
+                {
+                  "id": "read",
+                  "from": "metrics",
+                  "alias": "monitor-ref"
+                }
+              ]
+            },
+            "feasible": true
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "legal": true,
+          "report": true,
+          "sourceUnchanged": true,
+          "wrongLegal": null
+        }
+      ]
+    },
+    {
+      "id": "two_networks_are_needed_but_one_producer_reachable_twice_is_one_result",
+      "calls": [
+        [
+          {
+            "compose": {
+              "name": "demo-checkout",
+              "services": {
+                "web": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": []
+                    }
+                  }
+                },
+                "jobs": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": []
+                    }
+                  }
+                },
+                "metrics": {
+                  "image": "busybox:1.36",
+                  "network_mode": "service:web"
+                },
+                "north": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": [
+                        "meter"
+                      ]
+                    },
+                    "n1": {
+                      "aliases": [
+                        "meter"
+                      ]
+                    }
+                  }
+                },
+                "south": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "legacy": {
+                      "aliases": [
+                        "meter"
+                      ]
+                    },
+                    "n2": {
+                      "aliases": [
+                        "meter"
+                      ]
+                    }
+                  }
+                },
+                "filer": {
+                  "image": "busybox:1.36",
+                  "networks": {
+                    "n1": {
+                      "aliases": [
+                        "ledger"
+                      ]
+                    },
+                    "n2": {
+                      "aliases": [
+                        "ledger"
+                      ]
+                    }
+                  }
+                }
+              },
+              "networks": {
+                "legacy": {},
+                "n1": {},
+                "n2": {}
+              }
+            },
+            "policy": {
+              "allowed": {
+                "web": {
+                  "direct": {
+                    "n1": [],
+                    "n2": []
+                  },
+                  "share": []
+                },
+                "jobs": {
+                  "direct": {},
+                  "share": [
+                    "web"
+                  ]
+                }
+              },
+              "probes": [
+                {
+                  "id": "web-ledger",
+                  "from": "web",
+                  "alias": "ledger",
+                  "want": [
+                    "filer"
+                  ]
+                },
+                {
+                  "id": "jobs-ledger",
+                  "from": "jobs",
+                  "alias": "ledger",
+                  "want": [
+                    "filer"
+                  ]
+                },
+                {
+                  "id": "meter",
+                  "from": "metrics",
+                  "alias": "meter"
+                }
+              ]
+            },
+            "feasible": true
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "legal": true,
+          "report": true,
+          "sourceUnchanged": true,
+          "wrongLegal": null
+        }
+      ]
+    }
+  ]
+}

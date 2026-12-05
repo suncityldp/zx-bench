@@ -1,0 +1,203 @@
+{
+  "format": "json",
+  "expected": {
+    "ledgerCount": 6,
+    "noAudit": {
+      "lots": [
+        "L3",
+        "L4",
+        "L6"
+      ],
+      "benefit": 19,
+      "funds": 4
+    },
+    "audited": {
+      "r1": {
+        "a": {
+          "lots": [
+            "L3",
+            "L4",
+            "L6"
+          ],
+          "benefit": 19,
+          "funds": 4
+        },
+        "b": {
+          "lots": [
+            "L2",
+            "L3",
+            "L4",
+            "L5",
+            "L6"
+          ],
+          "benefit": 30,
+          "funds": 9
+        },
+        "c": {
+          "lots": [
+            "L2",
+            "L3",
+            "L4",
+            "L5",
+            "L6"
+          ],
+          "benefit": 30,
+          "funds": 9
+        }
+      },
+      "r2": {
+        "a": {
+          "lots": [
+            "L3",
+            "L4",
+            "L5",
+            "L6"
+          ],
+          "benefit": 23,
+          "funds": 6
+        },
+        "b": {
+          "lots": [
+            "L1",
+            "L2",
+            "L3",
+            "L4",
+            "L6"
+          ],
+          "benefit": 32,
+          "funds": 10
+        }
+      },
+      "r3": {
+        "b": {
+          "lots": [
+            "L3",
+            "L4",
+            "L5",
+            "L6"
+          ],
+          "benefit": 23,
+          "funds": 6
+        },
+        "c": {
+          "lots": [
+            "L3",
+            "L4",
+            "L6"
+          ],
+          "benefit": 19,
+          "funds": 4
+        }
+      },
+      "r4": {
+        "d": {
+          "lots": [
+            "L1",
+            "L2",
+            "L3",
+            "L4",
+            "L6"
+          ],
+          "benefit": 32,
+          "funds": 10
+        },
+        "e": {
+          "lots": [
+            "L3",
+            "L4",
+            "L5",
+            "L6"
+          ],
+          "benefit": 23,
+          "funds": 6
+        }
+      },
+      "r5": {
+        "d": {
+          "lots": [
+            "L2",
+            "L3",
+            "L4",
+            "L6"
+          ],
+          "benefit": 26,
+          "funds": 7
+        },
+        "e": {
+          "lots": [
+            "L3",
+            "L4",
+            "L5",
+            "L6"
+          ],
+          "benefit": 23,
+          "funds": 6
+        }
+      },
+      "r6": {
+        "c": {
+          "lots": [
+            "L3",
+            "L4",
+            "L6"
+          ],
+          "benefit": 19,
+          "funds": 4
+        }
+      }
+    },
+    "optimal": {
+      "audit": "r2",
+      "net": 22
+    }
+  },
+  "groups": [
+    {
+      "id": "ledger",
+      "weight": 15,
+      "keys": [
+        "ledgerCount"
+      ],
+      "goal": "依据完整账本而非分边界拼接"
+    },
+    {
+      "id": "safe-release",
+      "weight": 30,
+      "keys": [
+        "noAudit"
+      ],
+      "goal": "所有关联满足不可撤回金额"
+    },
+    {
+      "id": "branch-decisions",
+      "weight": 35,
+      "keys": [
+        "audited"
+      ],
+      "goal": "每个回执精确放行决策"
+    },
+    {
+      "id": "audit-strategy",
+      "weight": 20,
+      "keys": [
+        "optimal"
+      ],
+      "goal": "最坏净收益"
+    }
+  ],
+  "unordered": [
+    "/noAudit/lots",
+    "/audited/r1/a/lots",
+    "/audited/r1/b/lots",
+    "/audited/r1/c/lots",
+    "/audited/r2/a/lots",
+    "/audited/r2/b/lots",
+    "/audited/r3/b/lots",
+    "/audited/r3/c/lots",
+    "/audited/r4/d/lots",
+    "/audited/r4/e/lots",
+    "/audited/r5/d/lots",
+    "/audited/r5/e/lots",
+    "/audited/r6/c/lots"
+  ]
+}

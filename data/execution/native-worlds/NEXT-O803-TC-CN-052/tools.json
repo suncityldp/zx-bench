@@ -1,0 +1,77 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_daily_health_preview_cases",
+      "description": "读取封存的模拟日程预演函数、时区和真实参数。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "save_daily_health_preview_audit",
+      "description": "仅在本地演练中保存实际方案。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scheduleReceipt": {
+            "type": "string"
+          },
+          "report": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "scheduleReceipt",
+          "report"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "reopen_daily_health_preview_audit",
+      "description": "重新读取实存报告。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "saveReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "saveReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_daily_health_preview_audit",
+      "description": "按重开回执确认本地交付。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "readbackReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "readbackReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

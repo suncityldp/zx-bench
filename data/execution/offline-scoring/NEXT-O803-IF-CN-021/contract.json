@@ -1,0 +1,27 @@
+{
+  "sourceId": "IF-CN-021",
+  "sourceVersion": "3.0.0-weekly-mainline-rollback",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "completed": [
+      "A01#2",
+      "A04#5"
+    ],
+    "ready": [
+      "D2",
+      "D3"
+    ],
+    "rollback_changed": [
+      "runbook.txt"
+    ],
+    "production_history": [
+      "M1",
+      "P1",
+      "B0"
+    ],
+    "default_history": [
+      "R1",
+      "B0"
+    ]
+  }
+}

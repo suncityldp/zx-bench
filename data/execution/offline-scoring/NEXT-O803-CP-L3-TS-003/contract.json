@@ -1,0 +1,35 @@
+{
+  "sourceId": "CP-L3-TS-003",
+  "sourceVersion": "4.0.0-route-compiler-receipts",
+  "declaredDifficulty": "adversarial",
+  "groups": {
+    "dispatch": [
+      "R",
+      45
+    ],
+    "receipt": [
+      "A",
+      35
+    ],
+    "registration": [
+      "C",
+      20
+    ]
+  },
+  "reference": {
+    "dispatch": [
+      "R2",
+      "R4",
+      "R6"
+    ],
+    "receipt": [
+      "A1",
+      "A2",
+      "A4"
+    ],
+    "registration": [
+      "C1",
+      "C4"
+    ]
+  }
+}

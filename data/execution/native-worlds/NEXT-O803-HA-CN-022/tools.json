@@ -1,0 +1,133 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "skills_list",
+      "description": "按实际工作区、发布 lane 提取目录和本期门禁证据。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string"
+          },
+          "lane": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "lane"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "skill_view",
+      "description": "打开原生目录字段和真实运行定义。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "catalog": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalog",
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "skill_manage",
+      "description": "在准确范围复用、创建一个新门禁或先暂缓。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "catalog": {
+            "type": "string"
+          },
+          "approval": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "reuse",
+              "create",
+              "hold"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "blockerQuery": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalog",
+          "approval",
+          "mode",
+          "id",
+          "steps",
+          "blockerQuery"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "exercise_quality_gate",
+      "description": "用候选技能实际重放三份独立的合成发布物。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "gateReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "gateReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_quality_gate",
+      "description": "交接真实生效门禁和本地结果。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "gateReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "gateReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

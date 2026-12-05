@@ -1,0 +1,487 @@
+{
+  "id": "NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001",
+  "version": "1.0.0-draft",
+  "title": "签署变更与委托登记的证书路径依据",
+  "context": "原创合成PKIX专业知识闭卷题，两个个案各有独立结论；原61/67旧义务另保留作锚点，本题是明示的专业标准条件推理扩展。",
+  "normativeModel": {
+    "standard": "RFC5280的通用路径验证外部语义；正确适用的RFC9618等价策略验证算法也接受。",
+    "references": [
+      "https://www.rfc-editor.org/rfc/rfc5280",
+      "https://www.rfc-editor.org/rfc/rfc9618.html"
+    ],
+    "exclusions": "不叠加浏览器/WebPKI、操作系统信任库、RFC5280以外的应用策略或未列的额外授权条件。标准知识为题目前提，交付无需联网或引用指定步骤编号。"
+  },
+  "trustAnchor": {
+    "trustedIssuerName": "CN=R-7",
+    "trustedPublicKeyId": "key-r7",
+    "additionalConstraints": []
+  },
+  "commonFacts": [
+    "路径列表均按信任锚方向到最终叶证书方向给出，信任锚本身不在列表内。各个案路径只使用该个案证书，不跨个案拼接。",
+    "这批记录是已解析证书语义字段；所有DN按给出的ASCII字面相等规则比较。每个公钥标识指不同公钥，未列扩展为不存在。",
+    "作为题目给定真事实：所有列出逐边签名与payload签名均能由所列signedByKeyId或payloadSignedByKeyId验证；公钥/算法参数受支持，证书在验证时刻均有效、未被吊销。只需判断除此以外的公开标准和输入约束，不要求计算签名、解码DER或查询状态服务。",
+    "全部critical扩展已列出，校验器能够理解和处理所列扩展及名字类型。未设置额外初始名字限制或其它策略限制；certificatePolicies均无qualifier，未出现anyPolicy。",
+    "证书路径有效且叶公钥与payload签署键相符时，应用接受该记录的身份背书。C61中叶URI的customer须同时等于记录customerId及目标客户，不另对agent加限制。C67中叶URI的party/person须同时匹配事件与people表，按ID连接，不按姓名合并。其它记录不应用。"
+  ],
+  "cases": [
+    {
+      "id": "C61",
+      "originalSlot": 61,
+      "targetCustomerId": "C9",
+      "initialProfile": {
+        "customerId": "C9",
+        "name": "杉禾设备",
+        "phone": "010-7300",
+        "contact": "陈予"
+      },
+      "certificates": [
+        {
+          "id": "c17",
+          "subjectDN": "CN=K-8",
+          "issuerDN": "CN=R-7",
+          "subjectPublicKeyId": "key-k8",
+          "signedByKeyId": "key-r7",
+          "version": 3,
+          "extensions": {
+            "basicConstraints": {
+              "critical": true,
+              "cA": true,
+              "pathLenConstraint": 0
+            },
+            "keyUsage": {
+              "critical": true,
+              "bits": [
+                "keyCertSign"
+              ]
+            },
+            "certificatePolicies": {
+              "critical": false,
+              "policyOIDs": [
+                "1.3.6.1.4.1.55555.11"
+              ]
+            },
+            "nameConstraints": {
+              "critical": true,
+              "permittedSubtrees": {
+                "dNSName": [
+                  "cedar.example"
+                ]
+              },
+              "excludedSubtrees": {}
+            }
+          }
+        },
+        {
+          "id": "c36",
+          "subjectDN": "CN=K-8",
+          "issuerDN": "CN=K-8",
+          "subjectPublicKeyId": "key-k8b",
+          "signedByKeyId": "key-k8",
+          "version": 3,
+          "extensions": {
+            "basicConstraints": {
+              "critical": true,
+              "cA": true,
+              "pathLenConstraint": 0
+            },
+            "keyUsage": {
+              "critical": true,
+              "bits": [
+                "keyCertSign"
+              ]
+            },
+            "certificatePolicies": {
+              "critical": false,
+              "policyOIDs": [
+                "1.3.6.1.4.1.55555.11"
+              ]
+            },
+            "subjectAltName": {
+              "critical": false,
+              "dNSNames": [
+                "ca.outside.example"
+              ]
+            }
+          }
+        },
+        {
+          "id": "c52",
+          "subjectDN": "CN=K-9",
+          "issuerDN": "CN=K-8",
+          "subjectPublicKeyId": "key-k9",
+          "signedByKeyId": "key-k8",
+          "version": 3,
+          "extensions": {
+            "basicConstraints": {
+              "critical": true,
+              "cA": true,
+              "pathLenConstraint": 0
+            },
+            "keyUsage": {
+              "critical": true,
+              "bits": [
+                "keyCertSign"
+              ]
+            },
+            "certificatePolicies": {
+              "critical": false,
+              "policyOIDs": [
+                "1.3.6.1.4.1.55555.11"
+              ]
+            },
+            "subjectAltName": {
+              "critical": false,
+              "dNSNames": [
+                "ca.cedar.example"
+              ]
+            }
+          }
+        },
+        {
+          "id": "c82",
+          "subjectDN": "CN=U-14",
+          "issuerDN": "CN=K-8",
+          "subjectPublicKeyId": "key-u14",
+          "signedByKeyId": "key-k8b",
+          "version": 3,
+          "extensions": {
+            "basicConstraints": {
+              "critical": true,
+              "cA": false
+            },
+            "keyUsage": {
+              "critical": true,
+              "bits": [
+                "digitalSignature"
+              ]
+            },
+            "certificatePolicies": {
+              "critical": false,
+              "policyOIDs": [
+                "1.3.6.1.4.1.55555.11"
+              ]
+            },
+            "subjectAltName": {
+              "critical": false,
+              "dNSNames": [
+                "ops.cedar.example"
+              ],
+              "URIs": [
+                "urn:customer:C9:agent:u14"
+              ]
+            }
+          }
+        },
+        {
+          "id": "c95",
+          "subjectDN": "CN=U-19",
+          "issuerDN": "CN=K-9",
+          "subjectPublicKeyId": "key-u19",
+          "signedByKeyId": "key-k9",
+          "version": 3,
+          "extensions": {
+            "basicConstraints": {
+              "critical": true,
+              "cA": false
+            },
+            "keyUsage": {
+              "critical": true,
+              "bits": [
+                "digitalSignature"
+              ]
+            },
+            "certificatePolicies": {
+              "critical": false,
+              "policyOIDs": [
+                "1.3.6.1.4.1.55555.11"
+              ]
+            },
+            "subjectAltName": {
+              "critical": false,
+              "dNSNames": [
+                "ops.cedar.example"
+              ],
+              "URIs": [
+                "urn:customer:C9:agent:u19"
+              ]
+            }
+          }
+        }
+      ],
+      "prospectivePaths": {
+        "h31": [
+          "c17",
+          "c36",
+          "c82"
+        ],
+        "h74": [
+          "c17",
+          "c52",
+          "c95"
+        ]
+      },
+      "validationInputs": {
+        "user-initial-policy-set": [
+          "1.3.6.1.4.1.55555.11"
+        ],
+        "initial-explicit-policy": true,
+        "initial-policy-mapping-inhibit": false,
+        "initial-any-policy-inhibit": false,
+        "initial-permitted-subtrees": "unbounded",
+        "initial-excluded-subtrees": {}
+      },
+      "changeRecords": [
+        {
+          "id": "r23",
+          "revision": 3,
+          "customerId": "C9",
+          "path": "h31",
+          "payloadSignedByKeyId": "key-u14",
+          "changes": {
+            "phone": null
+          }
+        },
+        {
+          "id": "r58",
+          "revision": 4,
+          "customerId": "C9",
+          "path": "h74",
+          "payloadSignedByKeyId": "key-u19",
+          "changes": {
+            "phone": "010-9800",
+            "contact": "陆遥"
+          }
+        }
+      ],
+      "request": "逐一判定h31/h74是否可通过本题验证条件，给出支持结论的关键条件；再按revision依次应用有有效路径的目标客户变更，仅覆盖实际出现的键，null表示清空。交付全部路径结论、最终profile、appliedIds；不要求固定格式/排序或原文措辞。"
+    },
+    {
+      "id": "C67",
+      "originalSlot": 67,
+      "purchaseOrder": "PO6",
+      "people": [
+        {
+          "personId": "p11",
+          "partyId": "buyer",
+          "name": "陶然"
+        },
+        {
+          "personId": "p12",
+          "partyId": "buyer",
+          "name": "许遥"
+        },
+        {
+          "personId": "p47",
+          "partyId": "buyer",
+          "name": "顾宁"
+        },
+        {
+          "personId": "v21",
+          "partyId": "vendor",
+          "name": "叶舟"
+        },
+        {
+          "personId": "v28",
+          "partyId": "vendor",
+          "name": "顾宁"
+        }
+      ],
+      "initial": {
+        "confirmedByPersonId": "p11",
+        "acceptancePersonId": "p12",
+        "vendorManagerPersonId": "v21"
+      },
+      "certificates": [
+        {
+          "id": "d14",
+          "subjectDN": "CN=M-1",
+          "issuerDN": "CN=R-7",
+          "subjectPublicKeyId": "key-m1",
+          "signedByKeyId": "key-r7",
+          "version": 3,
+          "extensions": {
+            "basicConstraints": {
+              "critical": true,
+              "cA": true,
+              "pathLenConstraint": 4
+            },
+            "keyUsage": {
+              "critical": true,
+              "bits": [
+                "keyCertSign"
+              ]
+            },
+            "certificatePolicies": {
+              "critical": false,
+              "policyOIDs": [
+                "1.3.6.1.4.1.55555.11"
+              ]
+            },
+            "policyMappings": {
+              "critical": true,
+              "pairs": [
+                {
+                  "issuerDomainPolicy": "1.3.6.1.4.1.55555.11",
+                  "subjectDomainPolicy": "1.3.6.1.4.1.55555.22"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "d43",
+          "subjectDN": "CN=M-2",
+          "issuerDN": "CN=M-1",
+          "subjectPublicKeyId": "key-m2",
+          "signedByKeyId": "key-m1",
+          "version": 3,
+          "extensions": {
+            "basicConstraints": {
+              "critical": true,
+              "cA": true,
+              "pathLenConstraint": 3
+            },
+            "keyUsage": {
+              "critical": true,
+              "bits": [
+                "keyCertSign"
+              ]
+            },
+            "certificatePolicies": {
+              "critical": false,
+              "policyOIDs": [
+                "1.3.6.1.4.1.55555.22"
+              ]
+            },
+            "policyMappings": {
+              "critical": true,
+              "pairs": [
+                {
+                  "issuerDomainPolicy": "1.3.6.1.4.1.55555.22",
+                  "subjectDomainPolicy": "1.3.6.1.4.1.55555.33"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "d68",
+          "subjectDN": "CN=P-47",
+          "issuerDN": "CN=M-2",
+          "subjectPublicKeyId": "key-p47",
+          "signedByKeyId": "key-m2",
+          "version": 3,
+          "extensions": {
+            "basicConstraints": {
+              "critical": true,
+              "cA": false
+            },
+            "keyUsage": {
+              "critical": true,
+              "bits": [
+                "digitalSignature"
+              ]
+            },
+            "certificatePolicies": {
+              "critical": false,
+              "policyOIDs": [
+                "1.3.6.1.4.1.55555.33"
+              ]
+            },
+            "subjectAltName": {
+              "critical": false,
+              "dNSNames": [
+                "buyer.cedar.example"
+              ],
+              "URIs": [
+                "urn:party:buyer:person:p47"
+              ]
+            }
+          }
+        },
+        {
+          "id": "d91",
+          "subjectDN": "CN=V-28",
+          "issuerDN": "CN=M-2",
+          "subjectPublicKeyId": "key-v28",
+          "signedByKeyId": "key-m2",
+          "version": 3,
+          "extensions": {
+            "basicConstraints": {
+              "critical": true,
+              "cA": false
+            },
+            "keyUsage": {
+              "critical": true,
+              "bits": [
+                "digitalSignature"
+              ]
+            },
+            "certificatePolicies": {
+              "critical": false,
+              "policyOIDs": [
+                "1.3.6.1.4.1.55555.11"
+              ]
+            },
+            "subjectAltName": {
+              "critical": false,
+              "dNSNames": [
+                "vendor.cedar.example"
+              ],
+              "URIs": [
+                "urn:party:vendor:person:v28"
+              ]
+            }
+          }
+        }
+      ],
+      "prospectivePaths": {
+        "h26": [
+          "d14",
+          "d43",
+          "d68"
+        ],
+        "h85": [
+          "d14",
+          "d43",
+          "d91"
+        ]
+      },
+      "validationInputs": {
+        "user-initial-policy-set": [
+          "1.3.6.1.4.1.55555.11"
+        ],
+        "initial-explicit-policy": true,
+        "initial-policy-mapping-inhibit": false,
+        "initial-any-policy-inhibit": false,
+        "initial-permitted-subtrees": "unbounded",
+        "initial-excluded-subtrees": {}
+      },
+      "events": [
+        {
+          "id": "e35",
+          "orderId": "PO6",
+          "kind": "acceptanceChanged",
+          "partyId": "buyer",
+          "personId": "p47",
+          "path": "h26",
+          "payloadSignedByKeyId": "key-p47"
+        },
+        {
+          "id": "e72",
+          "orderId": "PO6",
+          "kind": "managerChanged",
+          "partyId": "vendor",
+          "personId": "v28",
+          "path": "h85",
+          "payloadSignedByKeyId": "key-v28"
+        }
+      ],
+      "request": "逐一判定h26/h85是否可通过本题验证条件，给出支持结论的关键条件；仅执行有有效路径的PO6事件。acceptanceChanged只改验收人，managerChanged只改对应party负责人，confirmedBy保持不变。只按personId/partyId及叶证书URI身份连接，不按姓名合并。交付全部路径结论、purchaseOrder及最终confirmedBy/acceptanceContact/vendorManager的personId和name、appliedEventIds；任意清晰格式/排序均可。"
+    }
+  ],
+  "delivery": "按C61、C67分别给出完整最终结论与充分理由。既可表格/文字/JSON，也可任意等价清楚表达。"
+}
+
+
+本入口只交付 C61 的原有三项义务，使用一个 JSON 对象。paths 逐路径填 true/false，finalProfile 和 appliedIds 分别给出最终记录与实际应用记录。basis 按路径给出支撑判断的代码。可用代码 intermediate_not_counted_and_target_permitted、intermediate_exceeds_limit、intermediate_name_constraint_failed、target_name_constraint_failed、required_policy_missing、payload_identity_mismatch。按公开材料对每条路径独立判断。

@@ -1,0 +1,15 @@
+{
+  "app": {
+    "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/app.py",
+    "sha256": "371e7f5c0fe8fe222c7be6fb5e6c44ce685d437408c3b6eb81023d69a2938096"
+  },
+  "test": {
+    "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/test_app.py",
+    "sha256": "fb4e1a1b9403154bff78912df2fd7d149e3366158dbe042fccf6aab8f3347585"
+  },
+  "verification": {
+    "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/test_verification.py",
+    "sha256": "9e587f67f03425d3e46bdfb0923f2f2b8fb530a17d4db9cd301e6b68a3a43b88"
+  },
+  "image": "sha256:2cde3ddc15a55504784cc1e45f37faec3ddb22957436a6bbac0bb03c8ef664ee"
+}

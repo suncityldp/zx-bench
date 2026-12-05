@@ -1,0 +1,52 @@
+# 回拨日会议室的预约回执
+
+会议室系统在一次本地时钟回拨中生成了下面的审计字典。请按原程序恢复它的实际内容，供值班人核对预约和撤销记录。脚本运行于 CPython 3.14，纽约时区数据来自 tzdata 2025.3。当天 01:10 的第一次出现是 UTC 05:10，第二次是 UTC 06:10，01:00 至 01:59 的其他分钟同理。没有缓存清理、其他预约动作或后续纠正。
+
+仅交付一个 JSON 对象，键和数组均照实际 ledger。booked 中的时间为程序格式化的 UTC 字符串，列表按程序顺序。评分看实际登记、冲突查询和撤销，不需要解释或修复程序。允许 JSON 围栏。
+
+```python
+from datetime import UTC, datetime, timedelta
+from zoneinfo import ZoneInfo
+
+room = ZoneInfo("America/New_York")
+fresh = ZoneInfo.no_cache("America/New_York")
+early = datetime(2026, 11, 1, 1, 10, tzinfo=room, fold=0)
+late = datetime(2026, 11, 1, 1, 10, tzinfo=room, fold=1)
+instant = late.astimezone(UTC)
+arrivals = [
+    ("A", late, 15),
+    ("B", early, 20),
+    ("C", instant, 15),
+    ("D", late.replace(tzinfo=fresh), 45),
+    ("E", late + timedelta(minutes=20), 15),
+    ("F", (instant + timedelta(minutes=25)).astimezone(room), 5),
+]
+reservations = {}
+for label, start, duration in arrivals:
+    reservations[start] = (label, duration)
+
+def visible(point):
+    return [label for start, (label, duration) in reservations.items()
+            if start <= point < start + timedelta(minutes=duration)]
+
+def physical(point):
+    instant_point = point.astimezone(UTC)
+    result = []
+    for start, (label, duration) in reservations.items():
+        s = start.astimezone(UTC)
+        if s <= instant_point < s + timedelta(minutes=duration):
+            result.append(label)
+    return result
+
+ledger = {
+    "booked": [[label, start.astimezone(UTC).strftime("%H:%M")]
+               for start, (label, _) in reservations.items()],
+    "early": visible(early.replace(minute=15)),
+    "late": visible(late.replace(minute=15)),
+    "utc": visible(instant.replace(minute=15)),
+    "physical": physical(late.replace(minute=15)),
+}
+removed = reservations.pop(early, None)
+ledger["cancelled"] = removed[0] if removed else None
+ledger["remaining"] = [label for label, _ in reservations.values()]
+```

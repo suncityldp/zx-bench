@@ -1,0 +1,49 @@
+出版接口依据已保存的实际归档字节签发引证。下方程序及各案位置参数完整给出。每案从新的内存缓冲开始。返回实际留有签发的记录与扣留记录。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from io import BytesIO
+def receipt(actions,remainder):
+    source=BytesIO(b'APY;BQY;CRN;')
+    exported=None
+    for op,offset,value in actions:
+        try:
+            if op=='open':
+                exported=source.getbuffer()
+            elif op=='release':
+                exported.release()
+                exported=None
+            elif op=='edit':
+                exported[offset]=ord(value)
+            elif op=='write':
+                source.seek(offset)
+                source.write(value.encode('ascii'))
+            elif op=='clip':
+                source.truncate(offset)
+            else:
+                source.seek(offset)
+        except BufferError:
+            pass
+    actual=source.read() if remainder else source.getvalue()
+    if exported is not None:
+        exported.release()
+    ready=[]
+    for part in actual.decode('ascii').split(';'):
+        if len(part)==3 and part[2]=='Y':
+            ready.append([part[0],part[1]])
+    return {'ready':ready,'hold':[key for key in ('A','B','C') if key not in {row[0] for row in ready}]}
+
+K04 [[["open", null, null], ["write", 2, "N"]], false]
+K11 [[["write", 2, "N"]], false]
+K19 [[["open", null, null], ["edit", 2, "N"], ["write", 10, "Y"]], false]
+K27 [[["open", null, null], ["edit", 2, "N"], ["release", null, null], ["write", 10, "Y"]], false]
+K39 [[["open", null, null], ["clip", 4, null]], false]
+K45 [[["clip", 4, null]], false]
+K58 [[["open", null, null], ["write", 2, "N"]], true]
+K64 [[["open", null, null], ["write", 2, "N"], ["release", null, null], ["seek", 0, null]], true]
+K76 [[["open", null, null], ["edit", 6, "N"], ["release", null, null], ["clip", 20, null]], false]
+K81 [[["open", null, null], ["edit", 10, "Y"], ["seek", 8, null]], true]
+K92 [[["seek", 4, null], ["clip", 3, null]], true]
+K99 [[["open", null, null], ["edit", 10, "Y"], ["release", null, null], ["write", 14, "DXN;"]], false]
+
+返回一个 JSON 对象，按案号给出完整结果。

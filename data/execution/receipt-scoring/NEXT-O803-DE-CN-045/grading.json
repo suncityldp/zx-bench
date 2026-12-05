@@ -1,0 +1,116 @@
+{
+  "sourceId": "DE-CN-045",
+  "sourceVersion": "5.0.0-actual-cascade-ticket-publication",
+  "expected": {
+    "B04": {
+      "published": [
+        [
+          "a",
+          "north"
+        ],
+        [
+          "b",
+          "west"
+        ],
+        [
+          "c",
+          "north"
+        ]
+      ],
+      "canceled": [],
+      "disposition": "commit"
+    },
+    "B11": {
+      "published": [],
+      "canceled": [],
+      "disposition": "rollback"
+    },
+    "B18": {
+      "published": [
+        [
+          "a",
+          "north"
+        ],
+        [
+          "b",
+          "west"
+        ],
+        [
+          "c",
+          "north"
+        ]
+      ],
+      "canceled": [],
+      "disposition": "commit"
+    },
+    "B27": {
+      "published": [
+        [
+          "a",
+          "north"
+        ],
+        [
+          "b",
+          "west"
+        ],
+        [
+          "c",
+          "north"
+        ]
+      ],
+      "canceled": [],
+      "disposition": "commit"
+    },
+    "B32": {
+      "published": [],
+      "canceled": [],
+      "disposition": "rollback"
+    },
+    "B39": {
+      "published": [],
+      "canceled": [],
+      "disposition": "rollback"
+    },
+    "B44": {
+      "published": [
+        [
+          "a",
+          "north"
+        ],
+        [
+          "c",
+          "north"
+        ]
+      ],
+      "canceled": [
+        "b"
+      ],
+      "disposition": "commit"
+    },
+    "B51": {
+      "published": [],
+      "canceled": [],
+      "disposition": "commit"
+    },
+    "B58": {
+      "published": [],
+      "canceled": [],
+      "disposition": "commit"
+    },
+    "B65": {
+      "published": [],
+      "canceled": [],
+      "disposition": "rollback"
+    },
+    "B72": {
+      "published": [],
+      "canceled": [],
+      "disposition": "commit"
+    },
+    "B79": {
+      "published": [],
+      "canceled": [],
+      "disposition": "rollback"
+    }
+  }
+}

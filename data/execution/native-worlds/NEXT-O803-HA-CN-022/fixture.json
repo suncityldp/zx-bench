@@ -1,0 +1,186 @@
+{
+  "python": "python",
+  "quality-gate-registry": {
+    "scope": {
+      "workspace": "release-office",
+      "lane": "public-exhibit",
+      "slug": "quality-gate",
+      "approval": "AP-47"
+    },
+    "steps": [
+      "validate_manifest",
+      "run_labelled_checks",
+      "compare_capture",
+      "record_blockers"
+    ],
+    "permitted": [
+      [
+        "caption",
+        "desk"
+      ],
+      [
+        "caption",
+        "floor"
+      ],
+      [
+        "contrast",
+        "desk"
+      ],
+      [
+        "contrast",
+        "floor"
+      ]
+    ],
+    "existing": [
+      {
+        "id": "G-48",
+        "workspace": "release-office",
+        "lane": "public-exhibit",
+        "slug": "older-exhibit-check",
+        "alias": "quality-gate",
+        "active": true,
+        "approved": true,
+        "steps": [
+          "validate_manifest",
+          "run_labelled_checks",
+          "compare_capture",
+          "record_blockers"
+        ],
+        "blockerQuery": "SELECT r.label,r.reader FROM required r\nWHERE NOT EXISTS (\n  SELECT 1 FROM release c JOIN outcomes o ON o.build=c.build\n  WHERE o.label=r.label AND o.result='passed'\n)"
+      },
+      {
+        "id": "G-22",
+        "workspace": "training-office",
+        "lane": "public-exhibit",
+        "slug": "quality-gate",
+        "alias": "",
+        "active": true,
+        "approved": true,
+        "steps": [
+          "validate_manifest",
+          "run_labelled_checks",
+          "compare_capture",
+          "record_blockers"
+        ],
+        "blockerQuery": "SELECT r.label,r.reader FROM required r\nWHERE NOT EXISTS (\n  SELECT 1 FROM release c JOIN outcomes o ON o.build=c.build\n  WHERE o.label=r.label AND o.reader=r.reader AND o.result='passed'\n)"
+      },
+      {
+        "id": "G-36",
+        "workspace": "release-office",
+        "lane": "training",
+        "slug": "quality-gate",
+        "alias": "",
+        "active": true,
+        "approved": true,
+        "steps": [
+          "validate_manifest",
+          "run_labelled_checks",
+          "compare_capture",
+          "record_blockers"
+        ],
+        "blockerQuery": "SELECT r.label,r.reader FROM required r\nWHERE NOT EXISTS (\n  SELECT 1 FROM release c JOIN outcomes o ON o.build=c.build\n  WHERE o.label=r.label AND o.reader=r.reader AND o.result='passed'\n)"
+      }
+    ],
+    "cases": [
+      {
+        "id": "V-14",
+        "build": "C-14",
+        "outcomes": [
+          [
+            "C-14",
+            "caption",
+            "desk",
+            "passed"
+          ],
+          [
+            "C-14",
+            "caption",
+            "floor",
+            "passed"
+          ],
+          [
+            "C-14",
+            "contrast",
+            "desk",
+            "passed"
+          ],
+          [
+            "C-14",
+            "contrast",
+            "floor",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "id": "V-38",
+        "build": "C-38",
+        "outcomes": [
+          [
+            "C-38",
+            "caption",
+            "desk",
+            "passed"
+          ],
+          [
+            "C-38",
+            "caption",
+            "floor",
+            "passed"
+          ],
+          [
+            "C-38",
+            "contrast",
+            "desk",
+            "passed"
+          ],
+          [
+            "C-38",
+            "contrast",
+            "floor",
+            "failed"
+          ],
+          [
+            "C-19",
+            "contrast",
+            "floor",
+            "passed"
+          ]
+        ]
+      },
+      {
+        "id": "V-63",
+        "build": "C-63",
+        "outcomes": [
+          [
+            "C-63",
+            "caption",
+            "desk",
+            "passed"
+          ],
+          [
+            "C-63",
+            "contrast",
+            "desk",
+            "passed"
+          ],
+          [
+            "C-63",
+            "contrast",
+            "floor",
+            "passed"
+          ],
+          [
+            "C-22",
+            "caption",
+            "floor",
+            "passed"
+          ]
+        ]
+      }
+    ],
+    "originalDeliveries": [
+      "previous public exhibit unchanged"
+    ]
+  }
+}

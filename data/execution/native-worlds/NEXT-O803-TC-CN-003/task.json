@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-003",
+  "prompt": "核对人事系统的合成加班摘要和模拟投递，逐案判断实际草稿能否发给员工。用 read_overtime_clock_and_mailbox_cases 取得完整 CPython 3.14 程序和 cases。row 按程序顺序给两端本地时间、fold、草稿读取路径、休息分钟和应工作分钟。程序用实际读取结果计算草稿，加班摘要只有和按 UTC 真实计时得到的 paidMinutes 与 overtime 都一致时才可投递。在现有空目录逐案执行 audit 并核对真实模拟发件箱，报告实际完整返回值。report 顶层直接是 H81 等案号，各值为 {paidMinutes,actualMinutes,overtime,mailbox}，时间均为整数分钟，mailbox 按程序是 delivered 或 held。用真实 payrollReceipt 保存 save_hr_overtime_delivery_audit，再重开 reopen_hr_overtime_delivery_audit，凭实际回执调用 finish_hr_overtime_delivery_audit。没有真实邮件或薪资操作。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

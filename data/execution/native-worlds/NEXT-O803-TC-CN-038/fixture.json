@@ -1,0 +1,63 @@
+{
+  "native-tool-boundary-with-ticket": {
+    "work": {
+      "cases": {
+        "C-10": {
+          "request": "R-44",
+          "issue": "missing_local_capability",
+          "state": "open",
+          "tasks": [
+            "T-11"
+          ]
+        },
+        "C-14": {
+          "request": "R-44",
+          "issue": "missing_local_capability",
+          "state": "open",
+          "tasks": [
+            "T-18"
+          ]
+        },
+        "C-33": {
+          "request": "R-51",
+          "issue": "restricted_local_capability",
+          "state": "open",
+          "tasks": [
+            "T-31"
+          ]
+        }
+      },
+      "tasks": {
+        "T-11": {
+          "owner": "C-10",
+          "status": "complete",
+          "title": "Document the initial symptom"
+        },
+        "T-18": {
+          "owner": "C-14",
+          "status": "open",
+          "title": "Check a permitted alternative"
+        },
+        "T-31": {
+          "owner": "C-33",
+          "status": "open",
+          "title": "Preserve the restricted request as received"
+        }
+      },
+      "grants": {
+        "G-52": {
+          "case": "C-10",
+          "request": "R-44",
+          "scope": "human_review"
+        }
+      },
+      "reviewHistory": [
+        {
+          "id": "W-90",
+          "case": "C-90",
+          "state": "closed"
+        }
+      ]
+    }
+  }
+}

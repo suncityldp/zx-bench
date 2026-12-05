@@ -1,0 +1,548 @@
+{
+  "decisions": [
+    {
+      "caseId": "K01",
+      "cohortYear": 2024,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K02",
+      "cohortYear": 2025,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K03",
+      "cohortYear": 2024,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K04",
+      "cohortYear": 2025,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K05",
+      "cohortYear": 2025,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K06",
+      "cohortYear": 2024,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K07",
+      "cohortYear": 2025,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K08",
+      "cohortYear": 2024,
+      "accountableArea": null,
+      "adjustedMember": false,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K09",
+      "cohortYear": 2025,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K10",
+      "cohortYear": 2024,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K11",
+      "cohortYear": 2025,
+      "accountableArea": "B",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K12",
+      "cohortYear": 2024,
+      "accountableArea": null,
+      "adjustedMember": false,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K13",
+      "cohortYear": 2025,
+      "accountableArea": null,
+      "adjustedMember": false,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K14",
+      "cohortYear": 2024,
+      "accountableArea": "B",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K15",
+      "cohortYear": 2025,
+      "accountableArea": "B",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K16",
+      "cohortYear": 2024,
+      "accountableArea": "B",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K17",
+      "cohortYear": 2025,
+      "accountableArea": "B",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K18",
+      "cohortYear": 2024,
+      "accountableArea": "B",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K19",
+      "cohortYear": 2025,
+      "accountableArea": "C",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K20",
+      "cohortYear": 2024,
+      "accountableArea": "C",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K21",
+      "cohortYear": 2025,
+      "accountableArea": "C",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K22",
+      "cohortYear": 2024,
+      "accountableArea": "C",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K23",
+      "cohortYear": 2025,
+      "accountableArea": "B",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K24",
+      "cohortYear": 2024,
+      "accountableArea": "C",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K25",
+      "cohortYear": 2025,
+      "accountableArea": null,
+      "adjustedMember": false,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K26",
+      "cohortYear": 2024,
+      "accountableArea": "D",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K27",
+      "cohortYear": 2025,
+      "accountableArea": "E",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K28",
+      "cohortYear": 2024,
+      "accountableArea": "E",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K29",
+      "cohortYear": 2025,
+      "accountableArea": "F",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K30",
+      "cohortYear": 2024,
+      "accountableArea": "F",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K31",
+      "cohortYear": 2024,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K32",
+      "cohortYear": 2024,
+      "accountableArea": "B",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K33",
+      "cohortYear": 2025,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K34",
+      "cohortYear": 2024,
+      "accountableArea": null,
+      "adjustedMember": false,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K35",
+      "cohortYear": 2026,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K36",
+      "cohortYear": 2023,
+      "accountableArea": "B",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K37",
+      "cohortYear": 2024,
+      "accountableArea": "C",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K38",
+      "cohortYear": 2025,
+      "accountableArea": "D",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K39",
+      "cohortYear": 2025,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K40",
+      "cohortYear": 2024,
+      "accountableArea": "B",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K41",
+      "cohortYear": 2025,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": null,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K42",
+      "cohortYear": 2025,
+      "accountableArea": "A",
+      "adjustedMember": true,
+      "federalGraduate": null,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K43",
+      "cohortYear": 2025,
+      "accountableArea": "C",
+      "adjustedMember": true,
+      "federalGraduate": null,
+      "stateGraduate": null
+    },
+    {
+      "caseId": "K44",
+      "cohortYear": 2025,
+      "accountableArea": "D",
+      "adjustedMember": true,
+      "federalGraduate": null,
+      "stateGraduate": null
+    },
+    {
+      "caseId": "K45",
+      "cohortYear": 2024,
+      "accountableArea": null,
+      "adjustedMember": false,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K46",
+      "cohortYear": 2024,
+      "accountableArea": "B",
+      "adjustedMember": true,
+      "federalGraduate": true,
+      "stateGraduate": true
+    },
+    {
+      "caseId": "K47",
+      "cohortYear": 2025,
+      "accountableArea": "C",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": false
+    },
+    {
+      "caseId": "K48",
+      "cohortYear": 2024,
+      "accountableArea": "D",
+      "adjustedMember": true,
+      "federalGraduate": false,
+      "stateGraduate": true
+    }
+  ],
+  "completeAreas": [
+    "A",
+    "B"
+  ],
+  "excludedAreas": [
+    "C",
+    "D",
+    "E",
+    "F"
+  ],
+  "rates": [
+    {
+      "area": "A",
+      "year": 2024,
+      "success": 721,
+      "total": 1005,
+      "rate": "721/1005"
+    },
+    {
+      "area": "A",
+      "year": 2025,
+      "success": 90,
+      "total": 109,
+      "rate": "90/109"
+    },
+    {
+      "area": "B",
+      "year": 2024,
+      "success": 32,
+      "total": 106,
+      "rate": "16/53"
+    },
+    {
+      "area": "B",
+      "year": 2025,
+      "success": 402,
+      "total": 1004,
+      "rate": "201/502"
+    }
+  ],
+  "pooled": [
+    {
+      "year": 2024,
+      "success": 753,
+      "total": 1111,
+      "rate": "753/1111"
+    },
+    {
+      "year": 2025,
+      "success": 492,
+      "total": 1113,
+      "rate": "164/371"
+    }
+  ],
+  "standardized": [
+    {
+      "year": 2024,
+      "rate": "124666/266325"
+    },
+    {
+      "year": 2025,
+      "rate": "156087/273590"
+    }
+  ],
+  "directionPooled": "decrease",
+  "directionStandardized": "increase",
+  "allCompleteAreasIncrease": true,
+  "excludedSources": [
+    "S020",
+    "S021",
+    "S022",
+    "S023",
+    "S024",
+    "S025",
+    "S026",
+    "S027",
+    "S028"
+  ],
+  "releaseClaims": [
+    {
+      "claimId": "R01",
+      "verdict": "entailed"
+    },
+    {
+      "claimId": "R02",
+      "verdict": "entailed"
+    },
+    {
+      "claimId": "R03",
+      "verdict": "entailed"
+    },
+    {
+      "claimId": "R04",
+      "verdict": "refuted"
+    },
+    {
+      "claimId": "R05",
+      "verdict": "refuted"
+    },
+    {
+      "claimId": "R06",
+      "verdict": "entailed"
+    },
+    {
+      "claimId": "R07",
+      "verdict": "refuted"
+    },
+    {
+      "claimId": "R08",
+      "verdict": "entailed"
+    },
+    {
+      "claimId": "R09",
+      "verdict": "undetermined"
+    },
+    {
+      "claimId": "R10",
+      "verdict": "refuted"
+    },
+    {
+      "claimId": "R11",
+      "verdict": "refuted"
+    },
+    {
+      "claimId": "R12",
+      "verdict": "entailed"
+    },
+    {
+      "claimId": "R13",
+      "verdict": "entailed"
+    },
+    {
+      "claimId": "R14",
+      "verdict": "refuted"
+    },
+    {
+      "claimId": "R15",
+      "verdict": "refuted"
+    },
+    {
+      "claimId": "R16",
+      "verdict": "refuted"
+    },
+    {
+      "claimId": "R17",
+      "verdict": "undetermined"
+    },
+    {
+      "claimId": "R18",
+      "verdict": "undetermined"
+    },
+    {
+      "claimId": "R19",
+      "verdict": "entailed"
+    },
+    {
+      "claimId": "R20",
+      "verdict": "entailed"
+    }
+  ]
+}

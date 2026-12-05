@@ -1,0 +1,60 @@
+{
+  "sourceId": "SO-CN-024",
+  "sourceVersion": "2.0.0-enrollment-key-replay",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "A": "ok",
+    "B": "error",
+    "C": "ok",
+    "D": "error",
+    "E": "ok",
+    "F": "ok",
+    "G": "ok",
+    "H": "error",
+    "I": [
+      [
+        "u1",
+        "north",
+        "algebra"
+      ],
+      [
+        "u3",
+        "north",
+        "algebra"
+      ]
+    ],
+    "J": "ok",
+    "K": [
+      [
+        "u1",
+        null,
+        null,
+        "lead"
+      ],
+      [
+        "u2",
+        null,
+        null,
+        "observer"
+      ],
+      [
+        "u1",
+        "east",
+        null,
+        "observer"
+      ],
+      [
+        "u1",
+        "east",
+        null,
+        "observer"
+      ],
+      [
+        "u3",
+        null,
+        null,
+        "observer"
+      ]
+    ]
+  }
+}

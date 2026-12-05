@@ -57,7 +57,7 @@ import { URL } from 'node:url';
 import { encryptApiKey,decryptApiKey,maskApiKey } from '../modelSecrets.js';
 import { selectLatestResultsByKey, selectLatestScenarioResults } from '../resultSelection.js';
 import { ScenarioSelectionError, selectionConfig } from '../scenarioSelection.js';
-import { releasedBenchmark, releasedEligibility, selectReleasedPack } from '../releasedBenchmark.js';
+import { hasReleasedMaterial, releasedBenchmark, releasedEligibility, selectReleasedPack } from '../releasedBenchmark.js';
 import { go60Axes, go60Pack, selectGoIter17Pack } from '../goIter17Pack.js';
 import { goRunProfile } from '../go/iter17Metrics.js';
 import { sixRunProfile } from '../go/sixProfile.js';
@@ -1023,7 +1023,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   await registerDifficultyRoutes(app);
   const resources = () => ({
     office: fs.existsSync(new URL('../../../../OFFICE_STORAGE.json', import.meta.url))
-      && fs.existsSync(new URL('../../../../data/office/file-release-1.1.1.json', import.meta.url)),
+      && ['1.2','1.1.1'].some(version => fs.existsSync(new URL('../../../../data/office/file-release-'+version+'.json', import.meta.url))),
     go: ['development-phase5-v4-gpu/public/corpus.json','finite-goal-v1','finite-budget8192-v1',
       'finite-budget16000-v1','finite-budget32000-v1','finite-budget100000-v1'].every(relative =>
         fs.existsSync(new URL('../../../../data/pilots/dsr-go-v1/'+relative,import.meta.url))),
@@ -3460,7 +3460,9 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     const query=request.query as {scope?:string;scoring?:string};
     const composite=query.scoring===OFFICE_COMPOSITE_VERSION;
     const scope = !composite && query.scope === 'best' ? 'best' : 'latest';
-    const currentPack=composite?releasedBenchmark().byId:null;
+    const runnable = [...releasedBenchmark().byId.values()].filter(hasReleasedMaterial);
+    const sourceCount = new Set(runnable.map(s => s.benchmarkSource?.id ?? s.id)).size;
+    const currentPack = composite ? new Map(runnable.map(s => [s.id, s])) : null;
     // New-format manifests are serialized by manifestForPack. Narrow the query
     // before joining per-question rows from historical runs.
     const currentHash=currentPack?createBenchmarkPack([...currentPack.values()],'development').hash:null;
@@ -3483,10 +3485,10 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       && !['go_iter17','go_six','go_freeboard','go_six_60'].includes(parseStoredJson<EvalRunConfig>(r.config, {} as EvalRunConfig).benchmarkSuite ?? '')
       && (scope !== 'latest' || !parseStoredJson<RunManifest|null>(r.manifest,null)?.benchmarkPack?.scenarios.some(
         s=>(s.requirements as {requiresLocalMaterial?:boolean}|undefined)?.requiresLocalMaterial===true)));
-    const displayRuns=scope==='latest'?completeScopeRuns(unsupplemented,Number(releasedBenchmark().metadata.sourceQuestionCount)):unsupplemented;
+    const displayRuns=scope==='latest'?completeScopeRuns(unsupplemented,sourceCount):unsupplemented;
     const fullScope=scope==='latest'&&displayRuns.some(r=>{
       const snapshot=benchmarkSnapshotFromManifest(r.manifest);
-      return snapshot&&new Set(snapshot.map(s=>s.benchmarkSource?.id??s.id)).size>=Number(releasedBenchmark().metadata.sourceQuestionCount);
+      return snapshot&&new Set(snapshot.map(s=>s.benchmarkSource?.id??s.id)).size>=sourceCount;
     });
     const {eligible,excluded:referenceWarnings}=partitionReferenceAnswerRuns(displayRuns);
     const excludedRuns=fullScope?[]:referenceWarnings;

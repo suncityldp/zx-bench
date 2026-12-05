@@ -1,0 +1,148 @@
+{
+  "sourceId": "DE-CN-043",
+  "sourceVersion": "5.0.0-entity-resolution-sql-collation-versus-normalized",
+  "expected": {
+    "J11": {
+      "registered": [
+        [
+          "q1",
+          "note-1"
+        ]
+      ],
+      "publish": true
+    },
+    "J18": {
+      "registered": [
+        [
+          "q0",
+          "note-1"
+        ],
+        [
+          "q1",
+          "note-1"
+        ],
+        [
+          "q4",
+          "note-7"
+        ]
+      ],
+      "publish": true
+    },
+    "J25": {
+      "registered": [
+        [
+          "q3",
+          "note-5"
+        ],
+        [
+          "q4",
+          "note-7"
+        ]
+      ],
+      "publish": true
+    },
+    "J32": {
+      "registered": [
+        [
+          "q4",
+          "note-7"
+        ]
+      ],
+      "publish": true
+    },
+    "J39": {
+      "registered": [
+        [
+          "q4",
+          "note-7"
+        ]
+      ],
+      "publish": true
+    },
+    "J46": {
+      "registered": [
+        [
+          "q0",
+          "note-1"
+        ],
+        [
+          "q1",
+          "note-1"
+        ],
+        [
+          "q2",
+          "note-3"
+        ],
+        [
+          "q3",
+          "note-5"
+        ],
+        [
+          "q4",
+          "note-7"
+        ]
+      ],
+      "publish": true
+    },
+    "J53": {
+      "registered": [
+        [
+          "q3",
+          "note-5"
+        ]
+      ],
+      "publish": true
+    },
+    "J60": {
+      "registered": [],
+      "publish": false
+    },
+    "J67": {
+      "registered": [],
+      "publish": false
+    },
+    "J74": {
+      "registered": [
+        [
+          "q1",
+          "follow"
+        ],
+        [
+          "q3",
+          "note-5"
+        ],
+        [
+          "q4",
+          "note-7"
+        ]
+      ],
+      "publish": true
+    },
+    "J81": {
+      "registered": [
+        [
+          "q0",
+          "follow"
+        ],
+        [
+          "q1",
+          "follow"
+        ],
+        [
+          "q4",
+          "note-7"
+        ]
+      ],
+      "publish": true
+    },
+    "J88": {
+      "registered": [
+        [
+          "q",
+          "note-1"
+        ]
+      ],
+      "publish": true
+    }
+  }
+}

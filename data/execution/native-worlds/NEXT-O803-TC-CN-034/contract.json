@@ -1,0 +1,19 @@
+{
+  "sourceId": "TC-CN-034",
+  "sourceVersion": "4.0.0-refund-effective-match",
+  "weights": {
+    "A1": 15,
+    "A2": 15,
+    "B1": 20,
+    "B2": 10,
+    "C1": 10,
+    "C2": 15,
+    "C3": 10,
+    "D1": 5
+  },
+  "expected": [
+    "A2",
+    "B1",
+    "C2"
+  ]
+}

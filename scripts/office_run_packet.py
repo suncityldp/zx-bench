@@ -28,7 +28,7 @@ def export(case,output,product,attempt,environment,mode='development'):
         if manifest.get('formalEligible') is not True:raise ValueError('Case is not released for formal evaluation')
     if mode=='file-benchmark':
         suite=env.get('fileSuite','formal')
-        release_file=ROOT/'data/office'/('file-release-'+suite[7:]+'.json' if suite in ('formal-1.1','formal-1.1.1') else 'file-release.json')
+        release_file=ROOT/'data/office'/('file-release-'+suite[7:]+'.json' if suite in ('formal-1.1','formal-1.1.1','formal-1.2') else 'file-release.json')
         release=read_json(release_file)
         if (env['fileReleaseSha256']!=sha(release_file) or env['imageId']!=release['candidateImageId'] or
                 not any(c['id']==manifest['caseId'] and c['manifestSha256']==sha(case/'manifest.json') for c in release['cases'])):

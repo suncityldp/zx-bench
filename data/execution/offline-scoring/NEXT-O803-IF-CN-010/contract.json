@@ -1,0 +1,140 @@
+{
+  "sourceId": "IF-CN-010",
+  "sourceVersion": "4.0.0-watch-roster-actual-interval-overlaps",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "S08": {
+      "mail": [
+        [
+          "main",
+          "A"
+        ],
+        [
+          "handoff",
+          "B"
+        ],
+        [
+          "backup",
+          null
+        ]
+      ],
+      "send": false
+    },
+    "S12": {
+      "mail": [
+        [
+          "main",
+          "A"
+        ],
+        [
+          "handoff",
+          "A"
+        ],
+        [
+          "backup",
+          "B"
+        ]
+      ],
+      "send": true
+    },
+    "S21": {
+      "mail": [
+        [
+          "slot",
+          "A"
+        ],
+        [
+          "w",
+          null
+        ],
+        [
+          "q",
+          "A"
+        ]
+      ],
+      "send": false
+    },
+    "S25": {
+      "mail": [
+        [
+          "main",
+          "A"
+        ],
+        [
+          "backup",
+          null
+        ]
+      ],
+      "send": false
+    },
+    "S39": {
+      "mail": [
+        [
+          "main",
+          "A"
+        ],
+        [
+          "backup",
+          "A"
+        ]
+      ],
+      "send": true
+    },
+    "S42": {
+      "mail": [
+        [
+          "main",
+          "A"
+        ],
+        [
+          "backup",
+          "A"
+        ],
+        [
+          "handoff",
+          "A"
+        ]
+      ],
+      "send": true
+    },
+    "S55": {
+      "mail": [
+        [
+          "main",
+          "A"
+        ],
+        [
+          "backup",
+          "B"
+        ],
+        [
+          "handoff",
+          "A"
+        ],
+        [
+          "relay",
+          null
+        ]
+      ],
+      "send": false
+    },
+    "S67": {
+      "mail": [
+        [
+          "main",
+          "A"
+        ],
+        [
+          "empty",
+          "A"
+        ],
+        [
+          "relay",
+          "A"
+        ]
+      ],
+      "send": true
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

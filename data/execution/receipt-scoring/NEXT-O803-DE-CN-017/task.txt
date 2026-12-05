@@ -1,0 +1,53 @@
+虚拟结算引用跟踪。实际提交失败后撤销入账，注册表和跟踪清单以真实事务回执为准。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，不访问其他数据。案号后的数组用于位置参数解包。返回一个 JSON 对象，按案号给出实际完整返回值。
+
+
+import sqlite3
+def receipt(mode,chain,before_release):
+    db=sqlite3.connect(':memory:')
+    db.execute('PRAGMA foreign_keys=ON')
+    db.execute('CREATE TABLE account(id TEXT PRIMARY KEY)')
+    db.execute('CREATE TABLE tracking(v TEXT REFERENCES account(id) ON UPDATE '+mode+')')
+    db.execute("INSERT INTO account VALUES ('P')")
+    db.execute("INSERT INTO tracking VALUES ('P')")
+    db.commit()
+    db.execute("BEGIN")
+    db.execute("PRAGMA defer_foreign_keys=ON")
+    db.execute("SAVEPOINT outer_gate")
+    events=[]
+    for op,source,target in chain:
+        try:
+            if op=='move':
+                db.execute('UPDATE account SET id=? WHERE id=?',(target,source))
+            if op=='bind':
+                db.execute('UPDATE tracking SET v=? WHERE v IS ?',(target,source))
+            if op=='new':
+                db.execute('INSERT INTO account VALUES (?)',(target,))
+            events.append(op)
+        except sqlite3.IntegrityError:
+            events.append('reject-'+op)
+    if before_release:
+        db.execute("ROLLBACK TO outer_gate")
+    db.execute("RELEASE outer_gate")
+    try:
+        db.commit()
+        publish=True
+    except sqlite3.IntegrityError:
+        publish=False
+        db.rollback()
+    return {'publish':publish,'current':[row[0] for row in db.execute('SELECT v FROM tracking')],
+            'registry':[row[0] for row in db.execute('SELECT id FROM account ORDER BY id')],
+            'events':events}
+
+S14 ["NO ACTION", [["move", "P", "Q"]], false]
+S21 ["CASCADE", [["move", "P", "Q"]], false]
+S28 ["SET NULL", [["move", "P", "Q"]], false]
+S35 ["RESTRICT", [["move", "P", "Q"]], false]
+S42 ["NO ACTION", [["move", "P", "Q"], ["bind", "P", "Q"]], false]
+S49 ["NO ACTION", [["move", "P", "Q"], ["bind", "P", "Q"]], true]
+S56 ["CASCADE", [["move", "P", "Q"], ["bind", "Q", "R"]], false]
+S63 ["CASCADE", [["move", "P", "Q"], ["bind", "Q", "R"], ["new", null, "R"]], false]
+S70 ["SET NULL", [["move", "P", "Q"], ["bind", null, "Q"]], false]
+S77 ["SET NULL", [["move", "P", "Q"], ["bind", "P", "Q"]], false]
+S84 ["NO ACTION", [["move", "P", "Q"], ["new", null, "P"]], false]
+S91 ["RESTRICT", [["move", "P", "Q"], ["new", null, "P"]], false]

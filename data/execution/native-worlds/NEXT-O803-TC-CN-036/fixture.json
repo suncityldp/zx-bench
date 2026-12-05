@@ -1,0 +1,124 @@
+{
+  "verified-offline-maintenance-branch": {
+    "clients": "def transport(url, body, plan):\n    if plan == \"Q-34\":\n        with build_opener(ProxyHandler({})).open(Request(url, data=body, method=\"POST\"), timeout=3) as answer:\n            return answer.status\n    with requests.Session() as client:\n        client.trust_env = False\n        payload = (part for part in (body[:4], body[4:])) if plan == \"Q-13\" else body\n        answer = client.post(url, data=payload, allow_redirects=True, timeout=3)\n        return answer.status_code\n",
+    "pythonVersion": "3.14.3",
+    "requestsVersion": "2.32.5",
+    "records": {
+      "west": {
+        "Q-13": {
+          "actualRequests": [
+            [
+              "POST",
+              "register",
+              18,
+              "ac5427cee3e7f60655517108efb7189aa8907bc96ed0db2a9f4105fe9d1d45e2"
+            ],
+            [
+              "GET",
+              "status",
+              0,
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ]
+          ],
+          "activated": true,
+          "reportedHTTP": 200
+        },
+        "Q-34": {
+          "actualRequests": [
+            [
+              "POST",
+              "register",
+              18,
+              "ac5427cee3e7f60655517108efb7189aa8907bc96ed0db2a9f4105fe9d1d45e2"
+            ],
+            [
+              "GET",
+              "status",
+              0,
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ]
+          ],
+          "activated": true,
+          "reportedHTTP": 200
+        },
+        "Q-57": {
+          "actualRequests": [
+            [
+              "POST",
+              "register",
+              18,
+              "ac5427cee3e7f60655517108efb7189aa8907bc96ed0db2a9f4105fe9d1d45e2"
+            ],
+            [
+              "GET",
+              "status",
+              0,
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ]
+          ],
+          "activated": true,
+          "reportedHTTP": 200
+        }
+      },
+      "east": {
+        "Q-13": {
+          "actualRequests": [
+            [
+              "POST",
+              "register",
+              18,
+              "ac5427cee3e7f60655517108efb7189aa8907bc96ed0db2a9f4105fe9d1d45e2"
+            ],
+            [
+              "POST",
+              "install",
+              0,
+              "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            ]
+          ],
+          "activated": false,
+          "reportedHTTP": 200
+        },
+        "Q-34": {
+          "actualRequests": [
+            [
+              "POST",
+              "register",
+              18,
+              "ac5427cee3e7f60655517108efb7189aa8907bc96ed0db2a9f4105fe9d1d45e2"
+            ]
+          ],
+          "activated": false,
+          "reportedHTTP": 307
+        },
+        "Q-57": {
+          "actualRequests": [
+            [
+              "POST",
+              "register",
+              18,
+              "ac5427cee3e7f60655517108efb7189aa8907bc96ed0db2a9f4105fe9d1d45e2"
+            ],
+            [
+              "POST",
+              "install",
+              18,
+              "ac5427cee3e7f60655517108efb7189aa8907bc96ed0db2a9f4105fe9d1d45e2"
+            ]
+          ],
+          "activated": true,
+          "reportedHTTP": 200
+        }
+      }
+    },
+    "costs": {
+      "Q-13": 1,
+      "Q-34": 2,
+      "Q-57": 3
+    },
+    "gateways": {
+      "west": "POST /register reads the full body. It stores the release only if these bytes exactly match the approved package, then returns 303 Location: /status. GET /status returns 200 and does not write a release.",
+      "east": "POST /register reads the full body for preflight without storing any release. It returns 307 Location: /install. POST /install returns 200 even if its body is empty; it only stores the release if it receives the exact complete approved package."
+    }
+  }
+}

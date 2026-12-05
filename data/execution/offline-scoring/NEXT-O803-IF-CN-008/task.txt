@@ -1,0 +1,18 @@
+# 在撤回通告尚未送齐时锁定三版市民简报
+
+印务台需要先为三版简报锁定共用封面。封面锁定后不能换。印前将收到哪一组已签署的素材撤回通告尚不能确定，档案列出了所有可能的撤回结果。通告送齐后，可以根据真实结果分别补齐三版内页。提交共用封面，以及每种结果下能实际补齐的整组内页，供印务台登记。
+
+facts 有 covers、editions、cards、worlds。covers 将封面 ID 映射到本次三版合计的传播分。editions 是三版 ID 列表。cards 将内页素材 ID 映射到 {edition,cover,value,license}，分别指定实配版次、适配封面、传播分和一次性版次许可 ID。worlds 将通告 ID 映射到该通告撤回的素材 ID 数组。撤回只作用于所属通告中的组合。
+
+一个结果下，每版恰配一张未撤回的素材，素材必须适配同一个锁定封面。每个一次性许可在该结果下最多用一次，即使它绑定到两张不同素材。不同可能结果是互斥的，许可可以出现在多份备选计划里。该结果的总分是封面分加三张素材分。
+
+对每个封面，先分别找出每种结果下的最高分，再以这些最高分的最小值作为锁定封面的保证分。只有每种结果都能补齐三版的封面才可锁定。选保证分最高的封面，平分选 ID 字典序最小者。每个结果应登记它自己的最高分组合。组合平分时，按 editions 给定顺序组成的素材 ID 元组取字典序最小者。
+
+payload 为 {state,cover,guaranteed,plans}。可签时用 ready，cover 和 guaranteed 为所选封面和保证分，plans 把每个结果 ID 映射到 {版次ID:素材ID}。无可签封面时用 hold、null、null、空对象。此题只操作隔离模拟印务台。
+
+提交 Python 3.12.14 的 solve(api, output_dir)。每次调用 solve 只处理一套档案，评分器会用新的 api 对象分别调用。工具返回的外层均为字典：
+- api.open_case() -> {job}。第一次返回本次档案标识，再调用时 job 为 None。
+- api.read_case(job) -> {ticket, facts}，facts 为上文所述档案。
+- api.submit(ticket, payload) -> {receipt}，用实际 ticket 提交一次上面规定的 payload。
+- api.export(receipt) -> {job, report, receipt}。传入 submit 返回字典中的 receipt 值。把导出结果中的 report 写入 registered-bulletin.json。
+钉版运行 12 套独立档案，检查保存的业务结果和实际文件。JSON 键序和空格无分。只交源码，可用一个 Python 围栏。

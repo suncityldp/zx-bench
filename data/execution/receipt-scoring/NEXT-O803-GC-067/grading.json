@@ -1,0 +1,108 @@
+{
+  "sourceId": "GC-067",
+  "sourceVersion": "5.0.0-offline-search-posting-publication-receipt",
+  "expected": {
+    "M04": {
+      "readback": [
+        1
+      ],
+      "release": [
+        1
+      ],
+      "hold": true
+    },
+    "M10": {
+      "readback": [],
+      "release": [],
+      "hold": false
+    },
+    "M15": {
+      "readback": [
+        1
+      ],
+      "release": [
+        1
+      ],
+      "hold": true
+    },
+    "M23": {
+      "readback": [
+        1
+      ],
+      "release": [
+        1
+      ],
+      "hold": false
+    },
+    "M30": {
+      "readback": [
+        1,
+        2
+      ],
+      "release": [
+        2
+      ],
+      "hold": false
+    },
+    "M37": {
+      "readback": [
+        2
+      ],
+      "release": [
+        2
+      ],
+      "hold": false
+    },
+    "M41": {
+      "readback": [],
+      "release": [],
+      "hold": true
+    },
+    "M52": {
+      "readback": [
+        1,
+        2
+      ],
+      "release": [
+        2
+      ],
+      "hold": false
+    },
+    "M63": {
+      "readback": [
+        2
+      ],
+      "release": [
+        2
+      ],
+      "hold": false
+    },
+    "M72": {
+      "readback": [
+        1
+      ],
+      "release": [
+        1
+      ],
+      "hold": false
+    },
+    "M81": {
+      "readback": [
+        1
+      ],
+      "release": [
+        1
+      ],
+      "hold": false
+    },
+    "M93": {
+      "readback": [
+        2
+      ],
+      "release": [
+        2
+      ],
+      "hold": false
+    }
+  }
+}

@@ -1,0 +1,80 @@
+# 从四套目标配置反推最小发布工件
+
+以下均为合成的离线材料。
+
+目标是生成类型正确的 YAML 工件，应用顺序固定为默认层 defaults、手工共享层 shared、各环境独立的 site。层中省略键表示继承；显式 null 对 ca 表示清空，绝不能通过省略实现。各层的值只能取某环境声明的该键目标值。同一键只写一项。要求应用后四个环境都与 targets 完全相等，含数字0、字符串前导零、false、null。
+成本表每键 [共享写一项成本,某环境写一项成本]。每个环境最多写4项。normal 最多4个共享键且 ca 禁止写共享。hardened 最多3个共享键且 ca、tag 禁止写共享。按总成本、实际写入条目数、所生成 {shared,site} 的紧凑 JSON（递归按键升序，JSON 用原生值）的字典序最小选择。
+交付一个无显式标签、无锚点的 YAML 映射，normal、hardened 各为 {cost,entries,shared,site}。site 是四环境到局部覆写映射。为节省输出不得删除空环境映射。解可通过应用工件并验证成本核对。
+
+## 闭合资料
+
+{
+  "defaults": {
+    "port": 5433,
+    "pool": 8,
+    "mode": "base",
+    "tls": false,
+    "tag": "009",
+    "ca": "default-ca"
+  },
+  "targets": {
+    "east": {
+      "port": 5432,
+      "pool": 0,
+      "mode": "safe",
+      "tls": true,
+      "tag": "007",
+      "ca": null
+    },
+    "west": {
+      "port": 5432,
+      "pool": 5,
+      "mode": "fast",
+      "tls": true,
+      "tag": "007",
+      "ca": "public-ca"
+    },
+    "lab": {
+      "port": 5439,
+      "pool": 5,
+      "mode": "safe",
+      "tls": false,
+      "tag": "005",
+      "ca": null
+    },
+    "canary": {
+      "port": 5432,
+      "pool": 0,
+      "mode": "safe",
+      "tls": false,
+      "tag": "005",
+      "ca": "public-ca"
+    }
+  },
+  "cost": {
+    "port": [
+      2,
+      2
+    ],
+    "pool": [
+      3,
+      4
+    ],
+    "mode": [
+      2,
+      5
+    ],
+    "tls": [
+      3,
+      2
+    ],
+    "tag": [
+      1,
+      4
+    ],
+    "ca": [
+      3,
+      3
+    ]
+  }
+}

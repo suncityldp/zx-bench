@@ -1,0 +1,360 @@
+{
+  "at": "2026-11-10T23:15:02.570868+00:00",
+  "sourceId": "NEXT-HR-DIMENSION-REDUCTION-CITATION-WHOLE59-001",
+  "sourceVersion": "3.0.0-real-literature-evidence-whole",
+  "targets": [
+    {
+      "id": "P01",
+      "section": "citations",
+      "idField": "workId",
+      "expected": {
+        "workId": "P01",
+        "knownFields": {
+          "author": [
+            "Leland McInnes",
+            "John Healy",
+            "Nathaniel Saul",
+            "Lukas Großberger"
+          ],
+          "title": "UMAP: Uniform Manifold Approximation and Projection",
+          "year": 2018,
+          "venue": "Journal of Open Source Software",
+          "doi": "10.21105/joss.00861"
+        },
+        "missingFields": [],
+        "claimSupportIds": [
+          "P01-R"
+        ],
+        "canBuildCompleteCitation": true
+      },
+      "weight": 6,
+      "topic": "publication_identity_and_time",
+      "aliases": {
+        "venue": [
+          "JOSS",
+          "The Journal of Open Source Software",
+          "J. Open Source Softw.",
+          "Journal of Open Source Softw."
+        ]
+      },
+      "supportAlternatives": [
+        [
+          "P01-R"
+        ],
+        [
+          "P01-T"
+        ]
+      ]
+    },
+    {
+      "id": "P02",
+      "section": "citations",
+      "idField": "workId",
+      "expected": {
+        "workId": "P02",
+        "knownFields": {
+          "author": [
+            "Leland McInnes",
+            "John Healy",
+            "James Melville"
+          ],
+          "title": "UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction",
+          "year": 2018,
+          "venue": "arXiv",
+          "doi": "10.48550/arXiv.1802.03426"
+        },
+        "missingFields": [],
+        "claimSupportIds": [
+          "P02-R"
+        ],
+        "canBuildCompleteCitation": true
+      },
+      "weight": 6,
+      "topic": "publication_identity_and_time",
+      "aliases": {
+        "venue": [
+          "arXiv preprint",
+          "arxiv.org"
+        ]
+      },
+      "supportAlternatives": [
+        [
+          "P02-R"
+        ]
+      ]
+    },
+    {
+      "id": "N17",
+      "section": "citations",
+      "idField": "workId",
+      "expected": {
+        "workId": "N17",
+        "knownFields": {
+          "author": null,
+          "title": "UMAP: Uniform Manifold Approximation and Projection",
+          "year": null,
+          "venue": null,
+          "doi": null
+        },
+        "missingFields": [
+          "author",
+          "year",
+          "venue"
+        ],
+        "claimSupportIds": [
+          "N17-R"
+        ],
+        "canBuildCompleteCitation": false
+      },
+      "weight": 8,
+      "topic": "publication_identity_and_time",
+      "aliases": {
+        "venue": []
+      },
+      "supportAlternatives": [
+        [
+          "N17-R"
+        ]
+      ]
+    },
+    {
+      "id": "C02",
+      "section": "claims",
+      "idField": "id",
+      "expected": {
+        "id": "C02",
+        "verdict": "supported",
+        "supportIds": [
+          "P03-T"
+        ],
+        "reason": "P03沿用原比较三数据集与参数，仅改变初始化；随机初始化时两者均差，信息初始化时均较好。作者将原比较的全局结构优势归于初始化，而非UMAP优化本身。"
+      },
+      "weight": 12,
+      "topic": "study_object_condition_and_evidence",
+      "acceptedVerdicts": [
+        "supported"
+      ],
+      "supportAlternatives": [
+        [
+          "P03-T"
+        ]
+      ]
+    },
+    {
+      "id": "C03",
+      "section": "claims",
+      "idField": "id",
+      "expected": {
+        "id": "C03",
+        "verdict": "contradicted",
+        "supportIds": [
+          "P03-T"
+        ],
+        "reason": "P03明确说非随机初始化的t-SNE不是新算法或原算法扩展：仍是相同算法和损失函数，现有实现可使用PCA初始化；并实际用它检验原比较的解释。"
+      },
+      "weight": 8,
+      "topic": "study_object_condition_and_evidence",
+      "acceptedVerdicts": [
+        "contradicted"
+      ],
+      "supportAlternatives": [
+        [
+          "P03-T"
+        ]
+      ]
+    },
+    {
+      "id": "C04",
+      "section": "claims",
+      "idField": "id",
+      "expected": {
+        "id": "C04",
+        "verdict": "not_established",
+        "supportIds": [
+          "P03-T"
+        ],
+        "reason": "P03的距离保持和复现性指标不等于真实生物学忠实性；文中明确将哪种方法更忠实于底层生物学留待未来研究。材料更未提供尚未采集的新数据集结果。"
+      },
+      "weight": 12,
+      "topic": "study_object_condition_and_evidence",
+      "acceptedVerdicts": [
+        "not_established"
+      ],
+      "supportAlternatives": [
+        [
+          "P03-T"
+        ]
+      ]
+    },
+    {
+      "id": "C05",
+      "section": "claims",
+      "idField": "id",
+      "expected": {
+        "id": "C05",
+        "verdict": "supported",
+        "supportIds": [
+          "P04-T"
+        ],
+        "reason": "P04用早期强mid-near吸引建立全局结构；默认第一阶段其权重由1000下降，第二阶段为3，第三阶段为0。早期利用与后期撤去该项并不冲突。"
+      },
+      "weight": 8,
+      "topic": "study_object_condition_and_evidence",
+      "acceptedVerdicts": [
+        "supported"
+      ],
+      "supportAlternatives": [
+        [
+          "P04-T"
+        ]
+      ]
+    },
+    {
+      "id": "C06",
+      "section": "claims",
+      "idField": "id",
+      "expected": {
+        "id": "C06",
+        "verdict": "contradicted",
+        "supportIds": [
+          "P04-T"
+        ],
+        "reason": "P04方法说明标签只在降维算法运行完成后用于评估；KNN分类评估使用标签不表示标签进入降维优化。相应坐标并非据此获得的监督降维结果。"
+      },
+      "weight": 8,
+      "topic": "study_object_condition_and_evidence",
+      "acceptedVerdicts": [
+        "contradicted"
+      ],
+      "supportAlternatives": [
+        [
+          "P04-T"
+        ]
+      ]
+    },
+    {
+      "id": "C07",
+      "section": "claims",
+      "idField": "id",
+      "expected": {
+        "id": "C07",
+        "verdict": "supported",
+        "supportIds": [
+          "P04-T"
+        ],
+        "reason": "P04比较TriMap有无PCA初始化和随机triplets：去掉PCA后全局结构变差，随机triplets影响小。其分析说明最终布局中可包含初始化贡献，不能单凭布局把效果归给全局目标。"
+      },
+      "weight": 8,
+      "topic": "study_object_condition_and_evidence",
+      "acceptedVerdicts": [
+        "supported"
+      ],
+      "supportAlternatives": [
+        [
+          "P04-T"
+        ]
+      ]
+    },
+    {
+      "id": "C08",
+      "section": "claims",
+      "idField": "id",
+      "expected": {
+        "id": "C08",
+        "verdict": "contradicted",
+        "supportIds": [
+          "P03-T",
+          "P04-T"
+        ],
+        "reason": "P03只解释所复核比较；P04还显示mid-near联系及动态权重能从随机初始化建立全局结构，并分析损失引起的力及作用范围。因此不能推成所有方法差异仅由初始化决定。"
+      },
+      "weight": 8,
+      "topic": "study_object_condition_and_evidence",
+      "acceptedVerdicts": [
+        "contradicted"
+      ],
+      "supportAlternatives": [
+        [
+          "P04-T"
+        ]
+      ]
+    },
+    {
+      "id": "C09",
+      "section": "claims",
+      "idField": "id",
+      "expected": {
+        "id": "C09",
+        "verdict": "supported",
+        "supportIds": [
+          "P04-T"
+        ],
+        "reason": "P04以Mammoth讨论整体形状与局部细节，以MNIST讨论类别分离，另分KNN/SVM局部指标与triplet全局指标。结果随数据结构及指标变化，支持分场景陈述，不支持唯一通用优胜者。"
+      },
+      "weight": 8,
+      "topic": "study_object_condition_and_evidence",
+      "acceptedVerdicts": [
+        "supported"
+      ],
+      "supportAlternatives": [
+        [
+          "P04-T"
+        ]
+      ]
+    },
+    {
+      "id": "C10",
+      "section": "claims",
+      "idField": "id",
+      "expected": {
+        "id": "C10",
+        "verdict": "supported",
+        "supportIds": [
+          "P02-T"
+        ],
+        "reason": "P02摘要及引言明确称UMAP的嵌入维度没有该计算限制，可作机器学习的一般降维方法；因此其用途不应被限定为二维或三维可视化。"
+      },
+      "weight": 8,
+      "topic": "study_object_condition_and_evidence",
+      "acceptedVerdicts": [
+        "supported"
+      ],
+      "supportAlternatives": [
+        [
+          "P02-T"
+        ],
+        [
+          "P02-R"
+        ]
+      ]
+    }
+  ],
+  "recordIds": [
+    "P01-T",
+    "P01-R",
+    "P02-T",
+    "P02-R",
+    "P03-T",
+    "P04-T",
+    "P04-R",
+    "N17-R"
+  ],
+  "reference": {
+    "path": "J:/AI/zxbench-next-data/verification/dimension-reduction-citation-whole59-20261111/v1/review-A/reference.json",
+    "sha256": "1aa9608fc6aaa1321b3d1beaf1d38947c55ffbd607e51aa1eb01ee4dbd8b6a6e"
+  },
+  "notes": {
+    "path": "J:/AI/zxbench-next-data/verification/dimension-reduction-citation-whole59-20261111/v1/review-A/reference-notes.json",
+    "sha256": "b310afdf45bb7c6d7cfe97a1755d1bb2f45aa144c02f3573c49dfa99164b141f"
+  },
+  "referenceFreeze": {
+    "path": "J:/AI/zxbench-next-data/verification/dimension-reduction-citation-whole59-20261111/v1/review-A/freeze.json",
+    "sha256": "e6e68fff7d66421441d5be2fd8bd8e84484bd295147a1939ee25d85eb15e28dd"
+  },
+  "publicFreeze": {
+    "path": "J:/AI/zxbench-next-data/verification/dimension-reduction-citation-whole59-20261111/v1/public-freeze.final.json",
+    "sha256": "73df610f8f62c04873381aa8b86e4e2519bb97b0fda214eb22aefa556d27680e"
+  },
+  "supportPolicy": "A-derived sufficient alternative sets; extra public IDs do not lose points. Invalid record syntax stays unknown. Exact source selection not certified.",
+  "scoringBoundary": "Only unique citation/claim outcomes weighted. Citation-name normalization permits initials/order/punctuation and declared venue variants. Reasons and secondary proof are not scored. Source/condition misinterpretation separate from temporal-field or wording-only issues."
+}

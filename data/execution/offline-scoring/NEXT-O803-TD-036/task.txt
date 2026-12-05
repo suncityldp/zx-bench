@@ -1,0 +1,86 @@
+为虚构公司 A、B 核对同一份投资人对比表。季度、金额和披露记录都只来自题内档案。A 和 B 的最新已结束季度分别为表内指定的 2026-09-30、2026-10-31。审计口径只用已签收的正式文件，不能把预测写成已披露营收，不能用上一修订补本版缺失值。
+
+两个早期程序曾从同一份 XML 生成表格，日志已遗失。请恢复 legacy_global 和 first_binding 当时实际生成的行，并给出 audited 的真实执行结果。据此判断 A、B 的最新季度营收哪些可正式发布。以下是完整程序和 XML。使用 CPython 3.14.3 的标准库，运行默认警告不会打断输出。
+
+~~~python
+from io import StringIO
+import xml.etree.ElementTree as ET
+
+QUARTER = {'A': '2026-09-30', 'B': '2026-10-31'}
+
+def export(xml_text, mode):
+    parser = ET.iterparse(StringIO(xml_text), events=('start-ns',))
+    first = {}
+    whole = {}
+    for _, (prefix, uri) in parser:
+        first.setdefault(prefix, uri)
+        whole[prefix] = uri
+    root = parser.root
+    if mode == 'legacy_global':
+        ns = whole
+    elif mode == 'first_binding':
+        ns = first
+    else:
+        ns = {'f': 'urn:filings'}
+
+    report = {}
+    for company, period in QUARTER.items():
+        selected = [
+            row for row in root.findall('.//f:filing', ns)
+            if row.get('company') == company
+            and row.get('end') == period
+            and row.get('received') <= root.get('asOf')
+            and row.get('signed') == 'yes'
+        ]
+        row = max(selected, key=lambda item: int(item.get('revision')))
+        confirmed = row.find('f:revenue', ns)
+        if mode == 'audited':
+            value = confirmed
+        else:
+            value = confirmed or row.find('f:estimate', ns)
+        report[company] = {
+            'filing': row.get('id'),
+            'kind': value.tag.split('}')[-1] if value is not None else None,
+            'amount': int(value.text) if value is not None else None,
+        }
+    return report
+~~~
+
+~~~xml
+<batch xmlns:f="urn:filings" asOf="2026-11-06T12:00">
+  <f:filing id="A2" company="A" end="2026-06-30" revision="9" received="2026-10-31T12:30" signed="yes">
+    <f:revenue>59</f:revenue>
+  </f:filing>
+  <f:filing id="A3a" company="A" end="2026-09-30" revision="2" received="2026-11-05T10:30" signed="yes">
+    <f:revenue>66</f:revenue><f:estimate>70</f:estimate>
+  </f:filing>
+  <f:filing id="A3b" company="A" end="2026-09-30" revision="3" received="2026-11-06T10:30" signed="yes">
+    <f:revenue>71</f:revenue><f:estimate>77</f:estimate>
+  </f:filing>
+  <f:filing id="A3c" company="A" end="2026-09-30" revision="4" received="2026-11-06T12:01" signed="yes">
+    <f:revenue>84</f:revenue>
+  </f:filing>
+  <f:filing id="B2" company="B" end="2026-07-31" revision="7" received="2026-11-05T12:30" signed="yes">
+    <f:revenue>65</f:revenue>
+  </f:filing>
+  <f:filing id="B3a" company="B" end="2026-10-31" revision="1" received="2026-11-03T11:00" signed="yes">
+    <f:revenue>75</f:revenue>
+  </f:filing>
+  <f:filing id="B3b" company="B" end="2026-10-31" revision="2" received="2026-11-06T11:30" signed="yes">
+    <f:estimate>81</f:estimate>
+  </f:filing>
+  <f:filing id="B3c" company="B" end="2026-10-31" revision="3" received="2026-11-06T11:55" signed="no">
+    <f:revenue>90</f:revenue>
+  </f:filing>
+  <preview xmlns:f="urn:preview">
+    <f:filing id="PA" company="A" end="2026-09-30" revision="11" received="2026-11-06T11:50" signed="yes">
+      <f:revenue>97<f:note>preview subtotal</f:note></f:revenue><f:estimate>102</f:estimate>
+    </f:filing>
+    <f:filing id="PB" company="B" end="2026-10-31" revision="12" received="2026-11-06T11:51" signed="yes">
+      <f:revenue>91</f:revenue><f:estimate>98</f:estimate>
+    </f:filing>
+  </preview>
+</batch>
+~~~
+
+交付一个 JSON 对象，包含 legacy_global、first_binding、audited 和 publishable。前三项各按公司 A、B 填写 export 的原始对象，保留 filing、kind、amount；无值时填 null。publishable 用 A、B 为键，分别以布尔值表示相应目标季度是否已有可发布的正式营收。可附说明。按实际文件、选用字段及金额评分。

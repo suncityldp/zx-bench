@@ -1,0 +1,42 @@
+{
+  "id": "NEXT-MX-PERMUTATION-PARITY-COUNT-001",
+  "requirements": {
+    "format": "json",
+    "dialect": "2020-12",
+    "formatAssertions": true,
+    "family": "A",
+    "output_policy": "raw_only",
+    "schema": {
+      "type": "object",
+      "required": [
+        "validCount",
+        "evenCount",
+        "oddCount"
+      ],
+      "properties": {
+        "validCount": {
+          "type": "integer"
+        },
+        "evenCount": {
+          "type": "integer"
+        },
+        "oddCount": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertions": [
+      {
+        "pointer": "",
+        "expected": {
+          "validCount": 579,
+          "evenCount": 292,
+          "oddCount": 287
+        },
+        "description": "Complete finite mathematical result under exact public contract"
+      }
+    ]
+  },
+  "graderVersion": "structured_contract_v2"
+}

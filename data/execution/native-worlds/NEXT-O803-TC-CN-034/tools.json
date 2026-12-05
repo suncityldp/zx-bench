@@ -1,0 +1,42 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_batch",
+      "description": "读取实际对账程序和完整批次记录。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "save_preview",
+      "description": "保存这次隔离补记预览，参数为申请编号。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "request_ids": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "receipt",
+          "request_ids"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

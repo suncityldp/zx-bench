@@ -1,0 +1,37 @@
+这是虚构渡运的离线清舱预约。实收预约可能来自同一地本地钟或 UTC。两次 01:00 属于不同实时时段；输出实际程序按何顺序给出的签证和能否出航。以 CPython 3.14 运行 `board(*CASES[案号])`。仅交付 JSON 对象，案号直接作顶层键，各值含 `slots`（实际前两条 [签证,以 05:00Z 为起点的分钟数]）和 `depart`。没有航运操作。
+
+```python
+from bisect import bisect_left, bisect_right
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+Z=ZoneInfo("America/New_York")
+Z2=ZoneInfo.no_cache("America/New_York")
+U=timezone.utc
+base=datetime(2024,11,3,5,tzinfo=U)
+def local(m,fold=0,zone=Z):
+    return datetime(2024,11,3,1,m,tzinfo=zone,fold=fold)
+S={
+ "A":local(5),"B":local(5,1),"C":local(20),"D":local(20,1,Z2),
+ "E":datetime(2024,11,3,5,5,tzinfo=U),"F":datetime(2024,11,3,6,5,tzinfo=U),
+ "G":local(35),"H":local(35,1),
+}
+def board(events, alignment, policy):
+    ledger=[]
+    for signed in events:
+        moment=S[signed]
+        if alignment=="instant":
+            moment=moment.astimezone(U)
+        if policy=="renew":
+            i=bisect_left(ledger,moment,key=lambda e:e[0])
+            if i<len(ledger) and ledger[i][0]==moment:
+                ledger[i]=(ledger[i][0],signed)
+                continue
+        else:
+            i=bisect_right(ledger,moment,key=lambda e:e[0])
+        ledger.insert(i,(moment,signed))
+    chosen=[[s,int((m.astimezone(U)-base).total_seconds()//60)] for m,s in ledger[:2]]
+    return {"slots":chosen, "depart":len(chosen)==2 and chosen[0][1]<chosen[1][1]<=40}
+
+CASES = {'R10': [['A', 'B', 'C', 'F'], 'wall', 'renew'], 'R17': [['A', 'B', 'C', 'F'], 'instant', 'renew'], 'R21': [['G', 'B', 'E', 'D', 'F'], 'wall', 'append'], 'R28': [['G', 'B', 'E', 'D', 'F'], 'instant', 'append'], 'R34': [['A', 'E', 'G', 'C'], 'wall', 'renew'], 'R41': [['A', 'E', 'G', 'C'], 'instant', 'renew'], 'R46': [['D', 'H', 'C', 'B'], 'wall', 'append'], 'R58': [['B', 'G', 'A', 'E'], 'wall', 'renew']}
+```

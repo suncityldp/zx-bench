@@ -1,0 +1,218 @@
+{
+  "sourceId": "HA-CN-035",
+  "sourceVersion": "restore-buffered-backup-descriptors-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "agent_workflow",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "428c975af886b6c3620625f54451ca8a422d55f1edd84f9437836a900dcc66f7",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "R01",
+        "deployment": "V300",
+        "replica": "B",
+        "signedChecks": [
+          "B"
+        ]
+      },
+      {
+        "id": "R02",
+        "deployment": "V200",
+        "replica": "A",
+        "signedChecks": [
+          "A"
+        ]
+      },
+      {
+        "id": "R03",
+        "deployment": "V300",
+        "replica": "B",
+        "signedChecks": [
+          "B"
+        ]
+      },
+      {
+        "id": "R04",
+        "deployment": "legacy",
+        "replica": null,
+        "signedChecks": []
+      },
+      {
+        "id": "R05",
+        "deployment": "V100",
+        "replica": "B",
+        "signedChecks": [
+          "B"
+        ]
+      },
+      {
+        "id": "R06",
+        "deployment": "legacy",
+        "replica": null,
+        "signedChecks": []
+      },
+      {
+        "id": "R07",
+        "deployment": "V200",
+        "replica": "A",
+        "signedChecks": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "id": "R08",
+        "deployment": "V400",
+        "replica": "A",
+        "signedChecks": [
+          "A"
+        ]
+      },
+      {
+        "id": "R09",
+        "deployment": "V500",
+        "replica": "B",
+        "signedChecks": [
+          "B"
+        ]
+      },
+      {
+        "id": "R10",
+        "deployment": "V400",
+        "replica": "A",
+        "signedChecks": [
+          "A",
+          "B"
+        ]
+      },
+      {
+        "id": "R11",
+        "deployment": "V200",
+        "replica": "A",
+        "signedChecks": [
+          "B",
+          "A"
+        ]
+      },
+      {
+        "id": "R12",
+        "deployment": "V600",
+        "replica": "A",
+        "signedChecks": [
+          "A"
+        ]
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "R01",
+      "deployment": "V300",
+      "replica": "B",
+      "signedChecks": [
+        "B"
+      ]
+    },
+    {
+      "id": "R02",
+      "deployment": "V200",
+      "replica": "A",
+      "signedChecks": [
+        "A"
+      ]
+    },
+    {
+      "id": "R03",
+      "deployment": "V300",
+      "replica": "B",
+      "signedChecks": [
+        "B"
+      ]
+    },
+    {
+      "id": "R04",
+      "deployment": "legacy",
+      "replica": null,
+      "signedChecks": []
+    },
+    {
+      "id": "R05",
+      "deployment": "V100",
+      "replica": "B",
+      "signedChecks": [
+        "B"
+      ]
+    },
+    {
+      "id": "R06",
+      "deployment": "legacy",
+      "replica": null,
+      "signedChecks": []
+    },
+    {
+      "id": "R07",
+      "deployment": "V200",
+      "replica": "A",
+      "signedChecks": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "R08",
+      "deployment": "V400",
+      "replica": "A",
+      "signedChecks": [
+        "A"
+      ]
+    },
+    {
+      "id": "R09",
+      "deployment": "V500",
+      "replica": "B",
+      "signedChecks": [
+        "B"
+      ]
+    },
+    {
+      "id": "R10",
+      "deployment": "V400",
+      "replica": "A",
+      "signedChecks": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "R11",
+      "deployment": "V200",
+      "replica": "A",
+      "signedChecks": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "id": "R12",
+      "deployment": "V600",
+      "replica": "A",
+      "signedChecks": [
+        "A"
+      ]
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "deployment",
+    "replica",
+    "signedChecks"
+  ]
+}

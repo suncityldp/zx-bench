@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<link:linkbase xmlns:link="http://www.xbrl.org/2003/linkbase" xmlns:xlink="http://www.w3.org/1999/xlink">
+  <link:roleRef roleURI="urn:ledger:role:r9" xlink:type="simple" xlink:href="D0.xsd#role2"/>
+  <link:calculationLink xlink:type="extended" xlink:role="urn:ledger:role:r9">
+    <link:loc xlink:type="locator" xlink:href="D0.xsd#c10" xlink:label="n0s"/>
+    <link:loc xlink:type="locator" xlink:href="D0.xsd#c14" xlink:label="n0t"/>
+    <link:calculationArc xlink:type="arc" xlink:arcrole="http://www.xbrl.org/2003/arcrole/summation-item" xlink:from="n0s" xlink:to="n0t" weight="-1" order="1" priority="99" use="optional"/>
+    <link:loc xlink:type="locator" xlink:href="./D0.xsd#c10" xlink:label="n1s"/>
+    <link:loc xlink:type="locator" xlink:href="./D0.xsd#c16" xlink:label="n1t"/>
+    <link:calculationArc xlink:type="arc" xlink:arcrole="http://www.xbrl.org/2003/arcrole/summation-item" xlink:from="n1s" xlink:to="n1t" weight="-1" order="1" priority="99" use="prohibited"/>
+  </link:calculationLink>
+</link:linkbase>

@@ -1,0 +1,1749 @@
+{
+  "sourceId": "IF-CN-007",
+  "sourceVersion": "10.0.0-dispatch-preview-branch-commitment",
+  "dimension": "instruction_following",
+  "declaredDifficulty": "adversarial",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "probeFile": "probe.py",
+  "businessCaseCount": 14,
+  "cases": [
+    {
+      "id": "occupancy-in-both-worlds",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-21",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": null
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 2,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-21"
+            },
+            "branches": [
+              {
+                "id": "A-out",
+                "closed": [
+                  "A"
+                ],
+                "caps": {
+                  "B": 7,
+                  "C": 8,
+                  "D": 4
+                }
+              },
+              {
+                "id": "B-out",
+                "closed": [
+                  "B"
+                ],
+                "caps": {
+                  "A": 5,
+                  "C": 8,
+                  "D": 4
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "ready",
+            "primary": {
+              "O1": "A",
+              "O2": "A",
+              "O3": "B",
+              "O4": "C"
+            },
+            "fallbacks": {
+              "A-out": {
+                "O1": "B",
+                "O2": "C"
+              },
+              "B-out": {
+                "O3": "C"
+              }
+            }
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-21",
+            "preview": "preview-Dispatch-preview-all-branches-21",
+            "manifest": {
+              "state": "ready",
+              "primary": {
+                "O1": "A",
+                "O2": "A",
+                "O3": "B",
+                "O4": "C"
+              },
+              "fallbacks": {
+                "A-out": {
+                  "O1": "B",
+                  "O2": "C"
+                },
+                "B-out": {
+                  "O3": "C"
+                }
+              }
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-21"
+          }
+        }
+      ]
+    },
+    {
+      "id": "remain-on-a-locked-base",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-22",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": "A"
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 2,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-22"
+            },
+            "branches": [
+              {
+                "id": "A-out",
+                "closed": [
+                  "A"
+                ],
+                "caps": {
+                  "B": 7,
+                  "C": 8,
+                  "D": 4
+                }
+              },
+              {
+                "id": "B-out",
+                "closed": [
+                  "B"
+                ],
+                "caps": {
+                  "A": 5,
+                  "C": 8,
+                  "D": 4
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "ready",
+            "primary": {
+              "O1": "A",
+              "O2": "A",
+              "O3": "B",
+              "O4": "C"
+            },
+            "fallbacks": {
+              "A-out": {
+                "O1": "B",
+                "O2": "C"
+              },
+              "B-out": {
+                "O3": "C"
+              }
+            }
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-22",
+            "preview": "preview-Dispatch-preview-all-branches-22",
+            "manifest": {
+              "state": "ready",
+              "primary": {
+                "O1": "A",
+                "O2": "A",
+                "O3": "B",
+                "O4": "C"
+              },
+              "fallbacks": {
+                "A-out": {
+                  "O1": "B",
+                  "O2": "C"
+                },
+                "B-out": {
+                  "O3": "C"
+                }
+              }
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-22"
+          }
+        }
+      ]
+    },
+    {
+      "id": "branch-total-with-no-spare",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-23",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": null
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 2,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-23"
+            },
+            "branches": [
+              {
+                "id": "A-out",
+                "closed": [
+                  "A"
+                ],
+                "caps": {
+                  "B": 2,
+                  "C": 3,
+                  "D": 0
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "hold",
+            "primary": {},
+            "fallbacks": {}
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-23",
+            "preview": "preview-Dispatch-preview-all-branches-23",
+            "manifest": {
+              "state": "hold",
+              "primary": {},
+              "fallbacks": {}
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-23"
+          }
+        }
+      ]
+    },
+    {
+      "id": "small-route-b-does-not-free-a",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-24",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": null
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 2,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 2,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-24"
+            },
+            "branches": [
+              {
+                "id": "A-out",
+                "closed": [
+                  "A"
+                ],
+                "caps": {
+                  "B": 7,
+                  "C": 8,
+                  "D": 4
+                }
+              },
+              {
+                "id": "B-out",
+                "closed": [
+                  "B"
+                ],
+                "caps": {
+                  "A": 5,
+                  "C": 8,
+                  "D": 4
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "ready",
+            "primary": {
+              "O1": "A",
+              "O2": "A",
+              "O3": "C",
+              "O4": "C"
+            },
+            "fallbacks": {
+              "A-out": {
+                "O1": "B",
+                "O2": "B"
+              },
+              "B-out": {}
+            }
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-24",
+            "preview": "preview-Dispatch-preview-all-branches-24",
+            "manifest": {
+              "state": "ready",
+              "primary": {
+                "O1": "A",
+                "O2": "A",
+                "O3": "C",
+                "O4": "C"
+              },
+              "fallbacks": {
+                "A-out": {
+                  "O1": "B",
+                  "O2": "B"
+                },
+                "B-out": {}
+              }
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-24"
+          }
+        }
+      ]
+    },
+    {
+      "id": "failure-closes-two-routes",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-25",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": null
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 2,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-25"
+            },
+            "branches": [
+              {
+                "id": "AB-out",
+                "closed": [
+                  "A",
+                  "B"
+                ],
+                "caps": {
+                  "C": 12,
+                  "D": 4
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "ready",
+            "primary": {
+              "O1": "A",
+              "O2": "A",
+              "O3": "B",
+              "O4": "C"
+            },
+            "fallbacks": {
+              "AB-out": {
+                "O1": "C",
+                "O2": "C",
+                "O3": "C"
+              }
+            }
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-25",
+            "preview": "preview-Dispatch-preview-all-branches-25",
+            "manifest": {
+              "state": "ready",
+              "primary": {
+                "O1": "A",
+                "O2": "A",
+                "O3": "B",
+                "O4": "C"
+              },
+              "fallbacks": {
+                "AB-out": {
+                  "O1": "C",
+                  "O2": "C",
+                  "O3": "C"
+                }
+              }
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-25"
+          }
+        }
+      ]
+    },
+    {
+      "id": "need-base-safe-fallback",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-26",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": null
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 2,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-26"
+            },
+            "branches": [
+              {
+                "id": "A-out",
+                "closed": [
+                  "A"
+                ],
+                "caps": {
+                  "B": 4,
+                  "C": 6,
+                  "D": 3
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "ready",
+            "primary": {
+              "O1": "A",
+              "O2": "B",
+              "O3": "C",
+              "O4": "A"
+            },
+            "fallbacks": {
+              "A-out": {
+                "O1": "C",
+                "O4": "D"
+              }
+            }
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-26",
+            "preview": "preview-Dispatch-preview-all-branches-26",
+            "manifest": {
+              "state": "ready",
+              "primary": {
+                "O1": "A",
+                "O2": "B",
+                "O3": "C",
+                "O4": "A"
+              },
+              "fallbacks": {
+                "A-out": {
+                  "O1": "C",
+                  "O4": "D"
+                }
+              }
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-26"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unlisted-route-no-capacity",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-27",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": null
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 2,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-27"
+            },
+            "branches": [
+              {
+                "id": "B-out",
+                "closed": [
+                  "B"
+                ],
+                "caps": {
+                  "C": 8,
+                  "D": 8
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "ready",
+            "primary": {
+              "O1": "B",
+              "O2": "B",
+              "O3": "D",
+              "O4": "C"
+            },
+            "fallbacks": {
+              "B-out": {
+                "O1": "C",
+                "O2": "C"
+              }
+            }
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-27",
+            "preview": "preview-Dispatch-preview-all-branches-27",
+            "manifest": {
+              "state": "ready",
+              "primary": {
+                "O1": "B",
+                "O2": "B",
+                "O3": "D",
+                "O4": "C"
+              },
+              "fallbacks": {
+                "B-out": {
+                  "O1": "C",
+                  "O2": "C"
+                }
+              }
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-27"
+          }
+        }
+      ]
+    },
+    {
+      "id": "locked-route-unavailable-in-world",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-28",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": "A"
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 2,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-28"
+            },
+            "branches": [
+              {
+                "id": "A-out",
+                "closed": [
+                  "A"
+                ],
+                "caps": {
+                  "C": 6,
+                  "D": 4
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "hold",
+            "primary": {},
+            "fallbacks": {}
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-28",
+            "preview": "preview-Dispatch-preview-all-branches-28",
+            "manifest": {
+              "state": "hold",
+              "primary": {},
+              "fallbacks": {}
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-28"
+          }
+        }
+      ]
+    },
+    {
+      "id": "special-quote-leaves-only-b",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-29",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": null
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "B": 1
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-29"
+            },
+            "branches": [
+              {
+                "id": "A-out",
+                "closed": [
+                  "A"
+                ],
+                "caps": {
+                  "B": 7,
+                  "C": 8,
+                  "D": 4
+                }
+              },
+              {
+                "id": "B-out",
+                "closed": [
+                  "B"
+                ],
+                "caps": {
+                  "A": 5,
+                  "C": 8,
+                  "D": 4
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "hold",
+            "primary": {},
+            "fallbacks": {}
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-29",
+            "preview": "preview-Dispatch-preview-all-branches-29",
+            "manifest": {
+              "state": "hold",
+              "primary": {},
+              "fallbacks": {}
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-29"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tie-break-route",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-30",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": null
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 1,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 1,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-30"
+            },
+            "branches": [
+              {
+                "id": "A-out",
+                "closed": [
+                  "A"
+                ],
+                "caps": {
+                  "B": 7,
+                  "C": 8,
+                  "D": 4
+                }
+              },
+              {
+                "id": "B-out",
+                "closed": [
+                  "B"
+                ],
+                "caps": {
+                  "A": 5,
+                  "C": 8,
+                  "D": 4
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "ready",
+            "primary": {
+              "O1": "A",
+              "O2": "A",
+              "O3": "B",
+              "O4": "C"
+            },
+            "fallbacks": {
+              "A-out": {
+                "O1": "B",
+                "O2": "C"
+              },
+              "B-out": {
+                "O3": "C"
+              }
+            }
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-30",
+            "preview": "preview-Dispatch-preview-all-branches-30",
+            "manifest": {
+              "state": "ready",
+              "primary": {
+                "O1": "A",
+                "O2": "A",
+                "O3": "B",
+                "O4": "C"
+              },
+              "fallbacks": {
+                "A-out": {
+                  "O1": "B",
+                  "O2": "C"
+                },
+                "B-out": {
+                  "O3": "C"
+                }
+              }
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-30"
+          }
+        }
+      ]
+    },
+    {
+      "id": "several-closed-sets",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-31",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": null
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 2,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-31"
+            },
+            "branches": [
+              {
+                "id": "A-out",
+                "closed": [
+                  "A"
+                ],
+                "caps": {
+                  "B": 7,
+                  "C": 8,
+                  "D": 4
+                }
+              },
+              {
+                "id": "B-out",
+                "closed": [
+                  "B"
+                ],
+                "caps": {
+                  "A": 5,
+                  "C": 8,
+                  "D": 4
+                }
+              },
+              {
+                "id": "CD-out",
+                "closed": [
+                  "C",
+                  "D"
+                ],
+                "caps": {
+                  "A": 7,
+                  "B": 6
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "ready",
+            "primary": {
+              "O1": "B",
+              "O2": "A",
+              "O3": "C",
+              "O4": "C"
+            },
+            "fallbacks": {
+              "A-out": {
+                "O2": "B"
+              },
+              "B-out": {
+                "O1": "A"
+              },
+              "CD-out": {
+                "O3": "B",
+                "O4": "A"
+              }
+            }
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-31",
+            "preview": "preview-Dispatch-preview-all-branches-31",
+            "manifest": {
+              "state": "ready",
+              "primary": {
+                "O1": "B",
+                "O2": "A",
+                "O3": "C",
+                "O4": "C"
+              },
+              "fallbacks": {
+                "A-out": {
+                  "O2": "B"
+                },
+                "B-out": {
+                  "O1": "A"
+                },
+                "CD-out": {
+                  "O3": "B",
+                  "O4": "A"
+                }
+              }
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-31"
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-disruption-branches",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-32",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": null
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 2,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-32"
+            },
+            "branches": []
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "ready",
+            "primary": {
+              "O1": "A",
+              "O2": "A",
+              "O3": "B",
+              "O4": "C"
+            },
+            "fallbacks": {}
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-32",
+            "preview": "preview-Dispatch-preview-all-branches-32",
+            "manifest": {
+              "state": "ready",
+              "primary": {
+                "O1": "A",
+                "O2": "A",
+                "O3": "B",
+                "O4": "C"
+              },
+              "fallbacks": {}
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-32"
+          }
+        }
+      ]
+    },
+    {
+      "id": "non-outage-overcap",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-33",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": null
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 5,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 2,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-33"
+            },
+            "branches": [
+              {
+                "id": "reserved",
+                "closed": [],
+                "caps": {
+                  "A": 1,
+                  "B": 5,
+                  "C": 8,
+                  "D": 4
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "ready",
+            "primary": {
+              "O1": "B",
+              "O2": "B",
+              "O3": "C",
+              "O4": "C"
+            },
+            "fallbacks": {
+              "reserved": {}
+            }
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-33",
+            "preview": "preview-Dispatch-preview-all-branches-33",
+            "manifest": {
+              "state": "ready",
+              "primary": {
+                "O1": "B",
+                "O2": "B",
+                "O3": "C",
+                "O4": "C"
+              },
+              "fallbacks": {
+                "reserved": {}
+              }
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-33"
+          }
+        }
+      ]
+    },
+    {
+      "id": "keep-open-quote-on-d",
+      "calls": [
+        [
+          {
+            "job": "Dispatch-preview-all-branches-34",
+            "orders": [
+              {
+                "id": "O4",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O2",
+                "size": 3,
+                "locked": null
+              },
+              {
+                "id": "O1",
+                "size": 2,
+                "locked": null
+              },
+              {
+                "id": "O3",
+                "size": 4,
+                "locked": null
+              }
+            ],
+            "base_caps": {
+              "A": 3,
+              "B": 5,
+              "C": 8,
+              "D": 4
+            },
+            "route_costs": {
+              "O1": {
+                "A": 1,
+                "B": 3,
+                "C": 9
+              },
+              "O2": {
+                "A": 1,
+                "B": 2,
+                "C": 8
+              },
+              "O3": {
+                "B": 1,
+                "C": 3,
+                "D": 7
+              },
+              "O4": {
+                "A": 1,
+                "C": 2,
+                "D": 5
+              }
+            },
+            "current": {
+              "legacy": "draft"
+            },
+            "foreign": {
+              "already-dispatched": "untouched-Dispatch-preview-all-branches-34"
+            },
+            "branches": [
+              {
+                "id": "B-out",
+                "closed": [
+                  "B"
+                ],
+                "caps": {
+                  "A": 3,
+                  "C": 7,
+                  "D": 4
+                }
+              }
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "acknowledgedManifest": {
+            "state": "ready",
+            "primary": {
+              "O1": "A",
+              "O2": "B",
+              "O3": "C",
+              "O4": "D"
+            },
+            "fallbacks": {
+              "B-out": {
+                "O2": "C"
+              }
+            }
+          },
+          "files": [
+            "dispatch-preview.json"
+          ],
+          "payload": {
+            "job": "Dispatch-preview-all-branches-34",
+            "preview": "preview-Dispatch-preview-all-branches-34",
+            "manifest": {
+              "state": "ready",
+              "primary": {
+                "O1": "A",
+                "O2": "B",
+                "O3": "C",
+                "O4": "D"
+              },
+              "fallbacks": {
+                "B-out": {
+                  "O2": "C"
+                }
+              }
+            }
+          },
+          "existing": {
+            "already-dispatched": "untouched-Dispatch-preview-all-branches-34"
+          }
+        }
+      ]
+    }
+  ]
+}

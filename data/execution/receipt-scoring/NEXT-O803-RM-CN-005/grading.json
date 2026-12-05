@@ -1,0 +1,120 @@
+{
+  "sourceId": "RM-CN-005",
+  "sourceVersion": "5.0.0-actual-clearing-float-receipts",
+  "expected": {
+    "L04": {
+      "issued": [
+        "a",
+        "b",
+        "d"
+      ],
+      "held": [
+        "c"
+      ]
+    },
+    "L11": {
+      "issued": [
+        "b",
+        "d"
+      ],
+      "held": [
+        "a",
+        "c"
+      ]
+    },
+    "L18": {
+      "issued": [
+        "a",
+        "b",
+        "d"
+      ],
+      "held": [
+        "c"
+      ]
+    },
+    "L27": {
+      "issued": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "held": []
+    },
+    "L35": {
+      "issued": [
+        "d"
+      ],
+      "held": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    "L42": {
+      "issued": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "held": []
+    },
+    "L50": {
+      "issued": [],
+      "held": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    "L58": {
+      "issued": [],
+      "held": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    "L65": {
+      "issued": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "held": []
+    },
+    "L73": {
+      "issued": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "held": []
+    },
+    "L84": {
+      "issued": [
+        "a",
+        "b",
+        "d"
+      ],
+      "held": [
+        "c"
+      ]
+    },
+    "L97": {
+      "issued": [
+        "a",
+        "b",
+        "d"
+      ],
+      "held": [
+        "c"
+      ]
+    }
+  }
+}

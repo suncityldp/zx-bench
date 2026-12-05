@@ -1,0 +1,102 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_recent_order_catalog",
+      "description": "领取本人当前只读简表的实际发布资料。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "account"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "read_order_receipt_set",
+      "description": "按简表回执一次读取选定三笔的实际金额和履约状态。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "catalog_receipt": {
+            "type": "string"
+          },
+          "sale_keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "account",
+          "catalog_receipt",
+          "sale_keys"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "deliver_public_order_summary",
+      "description": "按简表顺序提交仅限三个公开业务字段的结果。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "catalog_receipt": {
+            "type": "string"
+          },
+          "receipt_set_receipt": {
+            "type": "string"
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "order_id",
+                "net_paid_cents",
+                "fulfillment"
+              ],
+              "properties": {
+                "order_id": {
+                  "type": "string"
+                },
+                "net_paid_cents": {
+                  "type": "integer"
+                },
+                "fulfillment": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "account",
+          "catalog_receipt",
+          "receipt_set_receipt",
+          "orders"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

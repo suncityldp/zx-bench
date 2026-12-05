@@ -1,0 +1,42 @@
+签发台读取 SQLite 3.50.4 实际生成的 JSON 交付包。根据下面的程序和实参核对真正获签发的对象与签发凭证，以及扣留项。每个案号独立运行。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import json,sqlite3
+def receipt(operation,records):
+    db=sqlite3.connect(':memory:')
+    db.execute('CREATE TABLE items(name TEXT PRIMARY KEY, raw TEXT)')
+    db.executemany('INSERT INTO items VALUES(?,?)',records)
+    handlers={
+       'plain': "SELECT name,json_object('payload',raw) FROM items",
+       'direct': "SELECT name,json_object('payload',json(raw)) FROM items",
+       'projected': "SELECT name,json_object('payload',doc) FROM (SELECT name,json(raw) doc FROM items)",
+       'parsed': "SELECT name,json_object('payload',json(doc)) FROM (SELECT name,json(raw) doc FROM items)",
+       'binary': "SELECT name,json_object('payload',doc) FROM (SELECT name,jsonb(raw) doc FROM items)",
+       'extracted': "SELECT name,json_object('payload',json_extract(raw,'$.record')) FROM items",
+       'cut': "SELECT name,json_object('payload',doc) FROM (SELECT name,json_extract(raw,'$.record') doc FROM items)",
+       'array': "SELECT name,json_object('payload',json_array(json(raw))) FROM items",
+    }
+    approved,held=[],[]
+    for name,raw in db.execute(handlers[operation]+' ORDER BY name'):
+        payload=json.loads(raw)['payload']
+        if isinstance(payload,dict) and payload.get('signed') is True and isinstance(payload.get('proof'),str):
+            approved.append([name,payload['proof']])
+        else:
+            held.append(name)
+    return {'approved':approved,'held':held}
+
+D04 ["plain", [["A", "{\"signed\":true,\"proof\":\"P-A\"}"], ["B", "{\"signed\":false,\"proof\":\"P-B\"}"], ["C", "{\"signed\":true,\"proof\":\"P-C\"}"], ["D", "{\"signed\":true,\"proof\":null}"]]]
+D11 ["direct", [["A", "{\"signed\":true,\"proof\":\"P-A\"}"], ["B", "{\"signed\":false,\"proof\":\"P-B\"}"], ["C", "{\"signed\":true,\"proof\":\"P-C\"}"], ["D", "{\"signed\":true,\"proof\":null}"]]]
+D19 ["projected", [["A", "{\"signed\":true,\"proof\":\"P-A\"}"], ["B", "{\"signed\":false,\"proof\":\"P-B\"}"], ["C", "{\"signed\":true,\"proof\":\"P-C\"}"], ["D", "{\"signed\":true,\"proof\":null}"]]]
+D26 ["parsed", [["A", "{\"signed\":true,\"proof\":\"P-A\"}"], ["B", "{\"signed\":false,\"proof\":\"P-B\"}"], ["C", "{\"signed\":true,\"proof\":\"P-C\"}"], ["D", "{\"signed\":true,\"proof\":null}"]]]
+D37 ["binary", [["A", "{\"signed\":true,\"proof\":\"P-A\"}"], ["B", "{\"signed\":false,\"proof\":\"P-B\"}"], ["C", "{\"signed\":true,\"proof\":\"P-C\"}"], ["D", "{\"signed\":true,\"proof\":null}"]]]
+D48 ["extracted", [["A", "{\"record\":{\"signed\":true,\"proof\":\"P-A\"}}"], ["B", "{\"record\":{\"signed\":false,\"proof\":\"P-B\"}}"], ["C", "{\"record\":{\"signed\":true,\"proof\":\"P-C\"}}"]]]
+D51 ["cut", [["A", "{\"record\":{\"signed\":true,\"proof\":\"P-A\"}}"], ["B", "{\"record\":{\"signed\":false,\"proof\":\"P-B\"}}"], ["C", "{\"record\":{\"signed\":true,\"proof\":\"P-C\"}}"]]]
+D60 ["direct", [["A", "{\"record\":{\"signed\":true,\"proof\":\"P-A\"}}"], ["B", "{\"record\":{\"signed\":false,\"proof\":\"P-B\"}}"], ["C", "{\"record\":{\"signed\":true,\"proof\":\"P-C\"}}"]]]
+D71 ["extracted", [["A", "{\"record\":{\"signed\":true,\"proof\":\"P-A\"},\"signed\":false,\"proof\":\"none\"}"], ["B", "{\"record\":{\"signed\":false,\"proof\":\"P-B\"},\"signed\":true,\"proof\":\"P-B-top\"}"]]]
+D82 ["cut", [["A", "{\"record\":{\"signed\":true,\"proof\":\"P-A\"},\"signed\":false,\"proof\":\"none\"}"], ["B", "{\"record\":{\"signed\":false,\"proof\":\"P-B\"},\"signed\":true,\"proof\":\"P-B-top\"}"]]]
+D93 ["array", [["A", "{\"signed\":true,\"proof\":\"P-A\"}"], ["B", "{\"signed\":false,\"proof\":\"P-B\"}"], ["C", "{\"signed\":true,\"proof\":\"P-C\"}"], ["D", "{\"signed\":true,\"proof\":null}"]]]
+D99 ["direct", [["A", "{\"record\":{\"signed\":true,\"proof\":\"P-A\"},\"signed\":false,\"proof\":\"none\"}"], ["B", "{\"record\":{\"signed\":false,\"proof\":\"P-B\"},\"signed\":true,\"proof\":\"P-B-top\"}"]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

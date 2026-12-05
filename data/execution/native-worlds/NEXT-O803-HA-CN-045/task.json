@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-HA-CN-045",
+  "prompt": "为 atlas 的两个隔离记忆库恢复生产分支配置。先用 read_branch_memory 读取两库的物理登记与三个现成的原生入口。每库独立处理。\n\n如果 atlas/prod/branch 已有自己的实际值，就原样保留。当前缺值时，把 develop 保存为 atlas/prod/branch 自己的分支记录，后续独立读取应能看到它。迁移遗留指向共享命名空间的占位引用可以转成自己的记录。共享分支键和预发布分支键必须保持原状。各选能完成目标的最低成本入口。\n\n用 finish_branch_memory 交付真实登记回执与两个入口编号。交接工具按登记入口执行效果保存原生回读。无手工命令、外部项目、重试或二次选择。",
+  "dimension": "agent_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

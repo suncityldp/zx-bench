@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "# 读取公司名册实际导出的凭据\r\n\r\n海岬公司核对三条离线导出路径。一条按工牌号，一条按用工主体与工牌号，第三条只保留其键在该表独立出现的凭据。三条路径都从同一份原输入生成自己的结果。缺失工牌的记录来自不同接入器，下方给出的 Python 值和 dtype 就是实际导入状态。\r\n\r\n请按运行于 pandas 3.0.1、NumPy 2.4.3 的完整程序恢复 report。只依据实际导出结果判断各表包含哪些凭据。\r\n\r\n交付一个 JSON 对象。键为 badge_desk、company_desk、independent，每项填程序实际返回的 [凭据,在岗类型] 二维数组，保留实际顺序。允许一个 JSON 围栏，无需修订导出逻辑。\r\n\r\n~~~python\r\nimport numpy as np\r\nimport pandas as pd\r\n\r\nsource = [\r\n    (\"E01\", \"full\", None),\r\n    (\"E02\", \"part\", np.nan),\r\n    (\"E03\", \"full\", pd.NA),\r\n    (\"E04\", \"full\", None),\r\n    (\"E05\", \"full\", np.nan),\r\n    (\"E06\", \"part\", pd.NA),\r\n    (\"E07\", \"full\", \"A14\"),\r\n    (\"E08\", \"part\", \"A14\"),\r\n    (\"E09\", \"full\", \"007\")\r\n]\r\n\r\nroster = pd.DataFrame(source, columns=[\"receipt\", \"role\", \"badge\"], dtype=object)\r\nroster = roster.assign(employer=\"cape\")\r\n\r\ndef capture(table):\r\n    return table[[\"receipt\", \"role\"]].values.tolist()\r\n\r\nreport = {\r\n    \"badge_desk\": capture(roster.drop_duplicates(subset=[\"badge\"], keep=\"last\")),\r\n    \"company_desk\": capture(roster.drop_duplicates(subset=[\"employer\",\"badge\"], keep=\"last\")),\r\n    \"independent\": capture(roster.drop_duplicates(subset=[\"employer\",\"badge\"], keep=False))\r\n}\r\n~~~\r\n"
+  }
+]

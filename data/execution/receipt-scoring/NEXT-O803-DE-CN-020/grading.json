@@ -1,0 +1,135 @@
+{
+  "sourceId": "DE-CN-020",
+  "sourceVersion": "5.0.0-invoice-native-converter-signoff",
+  "expected": {
+    "A04": {
+      "published": [
+        "B"
+      ],
+      "held": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ]
+    },
+    "A11": {
+      "published": [
+        "A",
+        "C"
+      ],
+      "held": [
+        "B",
+        "D",
+        "E"
+      ]
+    },
+    "A19": {
+      "published": [],
+      "held": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ]
+    },
+    "A27": {
+      "published": [
+        "B"
+      ],
+      "held": [
+        "A",
+        "C",
+        "D",
+        "E"
+      ]
+    },
+    "A31": {
+      "published": [],
+      "held": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ]
+    },
+    "A42": {
+      "published": [
+        "A",
+        "D"
+      ],
+      "held": [
+        "B",
+        "C",
+        "E"
+      ]
+    },
+    "A53": {
+      "published": [],
+      "held": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ]
+    },
+    "A65": {
+      "published": [
+        "A",
+        "C"
+      ],
+      "held": [
+        "B",
+        "D",
+        "E"
+      ]
+    },
+    "A73": {
+      "published": [
+        "A",
+        "C"
+      ],
+      "held": [
+        "B",
+        "D",
+        "E"
+      ]
+    },
+    "A81": {
+      "published": [
+        "A",
+        "C"
+      ],
+      "held": [
+        "B",
+        "D",
+        "E"
+      ]
+    },
+    "A92": {
+      "published": [
+        "B",
+        "E"
+      ],
+      "held": [
+        "A",
+        "C",
+        "D"
+      ]
+    },
+    "A99": {
+      "published": [
+        "B",
+        "E"
+      ],
+      "held": [
+        "A",
+        "C",
+        "D"
+      ]
+    }
+  }
+}

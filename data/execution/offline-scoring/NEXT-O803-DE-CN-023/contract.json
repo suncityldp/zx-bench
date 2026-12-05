@@ -1,0 +1,37 @@
+{
+  "sourceId": "DE-CN-023",
+  "sourceVersion": "2.0.0-contract-archive-aliases",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "counterparty": [
+      "C1",
+      "approved",
+      "93"
+    ],
+    "intake": [
+      "C1",
+      "approved",
+      "93"
+    ],
+    "current": [
+      "C3",
+      "draft",
+      "140"
+    ],
+    "signed_revision": [
+      "C2",
+      "approved",
+      "88"
+    ],
+    "certified_alias": [
+      "C3",
+      "draft",
+      "140"
+    ],
+    "export": [
+      "C3",
+      "draft",
+      "140"
+    ]
+  }
+}

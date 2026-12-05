@@ -1,0 +1,18 @@
+{
+  "python": "python",
+  "normal-application": {
+    "program": "from datetime import datetime, timezone\nfrom zoneinfo import ZoneInfo\n\nraw = {\n    \"north\": [\n        [\"D11\",\"rapid\",\"cached\",1,101,\"T8\",False],\n        [\"D42\",\"rapid\",\"cached\",0,115,\"T8\",False],\n        [\"R05\",\"meter\",\"fresh\",0,94,\"T8\",False],\n        [\"R63\",\"meter\",\"fresh\",1,130,\"T8\",False],\n        [\"R75\",\"safe\",\"cached\",1,145,\"T8\",False],\n        [\"S12\",\"shared\",\"cached\",1,82,\"T8\",True],\n        [\"X48\",\"fixed\",\"cached\",1,118,\"T4\",False],\n    ],\n    \"south\": [\n        [\"D24\",\"rush\",\"cached\",0,80,\"T8\",False],\n        [\"D58\",\"rush\",\"cached\",1,129,\"T8\",False],\n        [\"S67\",\"stream\",\"fresh\",1,121,\"T8\",False],\n        [\"S81\",\"stream\",\"fresh\",0,75,\"T8\",False],\n        [\"T72\",\"other\",\"cached\",1,108,\"T4\",False],\n    ],\n}\n\ndef collect(rows):\n    index = {}\n    for code, provider, cache, fold, fare, terminal, shared in rows:\n        zone = (ZoneInfo(\"America/New_York\") if cache == \"cached\"\n                else ZoneInfo.no_cache(\"America/New_York\"))\n        local = datetime(2026, 11, 1, 1, 20, tzinfo=zone, fold=fold)\n        index[provider, local] = {\n            \"code\": code, \"utc\": local.astimezone(timezone.utc).isoformat(),\n            \"fare\": fare, \"terminal\": terminal, \"shared\": shared,\n        }\n    return {row[\"code\"]: row for row in index.values()}\n\navailable = {region: collect(rows) for region, rows in raw.items()}",
+    "request": {
+      "north": {
+        "clock": "2026-11-01T01:40:00-04:00",
+        "terminal": "T8",
+        "minutes": 40
+      },
+      "south": {
+        "clock": "2026-11-01T01:40:00-04:00",
+        "terminal": "T8",
+        "minutes": 40
+      }
+    }
+  }
+}

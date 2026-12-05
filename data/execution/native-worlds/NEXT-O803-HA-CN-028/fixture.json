@@ -1,0 +1,5 @@
+{
+  "verified-engineering-notice": {
+    "algorithm": "const migration = new Array(4);\nmigration[1] = {id:'A7',state:'retired'};\nmigration[2] = {id:'A12',state:'active'};\nmigration[3] = {id:'A11',state:'retired'};\nconst currentBinding = {id:'A9',state:'active'};\n\nfunction replay(steps, binding) {\n  const at = steps.findIndex(step => step?.state !== 'retired');\n  const observed = at === -1 ? undefined : steps[at];\n  return (observed ?? binding).id;\n}\nconst target = replay(migration,currentBinding);\nglobalThis.result = target;\n"
+  }
+}

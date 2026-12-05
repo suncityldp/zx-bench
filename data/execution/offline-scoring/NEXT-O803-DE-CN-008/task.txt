@@ -1,0 +1,73 @@
+# 还原客服工单导入档案
+
+同一封虚构邮件在系统中有五次导入记录。下面是导入器的完整程序及材料，运行环境为 CPython 3.14.3，使用标准库 email 的默认策略。按照程序记录每次实际导入的工单内容。没有额外的邮件、外部查询或字段补齐。
+
+输出一个 JSON 对象，包含 default_import、web_import、revised_web_import、revised_text_import、attachment_only_web。每项必须有 customer_name、customer_phone、product_model、order_id。未取到的字段使用显式 null，手机号、型号与订单号均按原字符串保存。每个业务字段 5 分。一个 JSON 围栏和额外说明均可，读取最后一个完整交付对象，格式与字段顺序不计分。
+
+```python
+import copy
+import json
+from email import policy
+from email.message import EmailMessage
+from email.parser import BytesParser
+
+FIELDS = ['customer_name', 'customer_phone', 'product_model', 'order_id']
+
+def part(content_id, subtype, values, attachment=False):
+    message = EmailMessage(policy=policy.default)
+    message.set_content(json.dumps(dict(zip(FIELDS, values))), subtype=subtype)
+    message['Content-ID'] = '<'+content_id+'>'
+    if attachment:
+        message['Content-Disposition'] = 'attachment; filename="case.txt"'
+    return message
+
+def bundle(parts, root):
+    message = EmailMessage(policy=policy.default)
+    message.make_related()
+    for item in parts:
+        message.attach(item)
+    message.set_param('start', '<'+root+'>', header='Content-Type')
+    return message
+
+# Two versions of the same submitted email, with scope-local Content-IDs.
+preferred = bundle([
+    part('spare', 'html', ['沈潇','00000000184','XQ-17','WX-08']),
+    part('case', 'plain', ['陆新','00000000571','TK-19','TK-641']),
+], 'case')
+dispatch = bundle([
+    part('spare', 'plain', ['陆欣','00000000392','TK-91','TK-614']),
+    part('case', 'html', ['陆歆','00000000703','TK-16','TK-461']),
+], 'case')
+alternatives = EmailMessage(policy=policy.default)
+alternatives.make_alternative()
+alternatives.attach(preferred)
+alternatives.attach(dispatch)
+mail = EmailMessage(policy=policy.default)
+mail.make_mixed()
+mail.attach(alternatives)
+mail.attach(part('case', 'html', ['陆昕','00000000822','TK-61','TK-416'], True))
+
+results = {}
+def capture(key, value, choices):
+    # Each capture goes through the actual wire serializer and fresh parser.
+    archived = BytesParser(policy=policy.default).parsebytes(value.as_bytes())
+    selected = archived.get_body(preferencelist=choices)
+    if selected is not None and selected.get_content_maintype() == 'multipart':
+        selected = selected.get_body(preferencelist=('html', 'plain'))
+    data = {} if selected is None else json.loads(selected.get_content())
+    results[key] = {field: data.get(field) for field in FIELDS}
+
+capture('default_import', mail, ('related', 'html', 'plain'))
+capture('web_import', mail, ('html', 'plain'))
+
+revised = copy.deepcopy(mail)
+left, right = list(list(revised.iter_parts())[0].iter_parts())
+left.set_param('start', '<spare>', header='Content-Type')
+right.set_param('start', '<missing>', header='Content-Type')
+capture('revised_web_import', revised, ('html', 'plain'))
+capture('revised_text_import', revised, ('plain',))
+
+list(left.iter_parts())[0]['Content-Disposition'] = 'attachment'
+capture('attachment_only_web', revised, ('html',))
+print(json.dumps(results, ensure_ascii=False))
+```

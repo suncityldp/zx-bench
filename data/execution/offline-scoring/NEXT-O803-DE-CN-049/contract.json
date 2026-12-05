@@ -1,0 +1,28 @@
+{
+  "sourceId": "DE-CN-049",
+  "sourceVersion": "3.0.0-invoice-rendered-reader",
+  "declaredDifficulty": "adversarial",
+  "answer": {
+    "displayed": [
+      "42",
+      9200,
+      false
+    ],
+    "detached": [
+      "31",
+      8700,
+      true
+    ],
+    "cached_section": [
+      "31",
+      8700,
+      true
+    ],
+    "contents_carrier": [
+      "42",
+      9200,
+      false
+    ],
+    "skipped": null
+  }
+}

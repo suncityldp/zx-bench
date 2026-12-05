@@ -1,0 +1,75 @@
+# 补交目录 CSV
+
+目录服务的连接 R 执行了指定查询，导出文件遗失。按 R 的最后一条 SELECT 实际返回的数据补交完整 CSV。表头为 SKU,产品名,描述,价格,标签。保留实际文本，包括字段内逗号、引号和换行。价格用元，分号分隔标签。记录、列顺序和等效的价格或引号形式均可。只交付 CSV，可用 csv 围栏。评分检查实际导出的商品集合与字段。
+
+SQLite 3.50.4，main 和 price 是分开的本地数据库文件，均为 WAL。W 和 R 为两个独立连接，分别用同样的别名 price 附加同一个价格文件。W 先完成初始化，R 在第1步之前完成 ATTACH，两连接均工作在自动提交模式，直到各自显式 BEGIN。无共享缓存、其他进程、并发语句或驱动重试。每条 SELECT 的结果全部读完后才执行下一条。第5步的 UPDATE 若出错，驱动记录错误，仍按原顺序执行列出的后续 SQL。除此以外无隐含操作。
+
+### 初始化（W）
+
+```sql
+PRAGMA main.journal_mode=WAL;
+PRAGMA price.journal_mode=WAL;
+CREATE TABLE main.product(sku TEXT PRIMARY KEY,name TEXT,description TEXT,tags TEXT,enabled INTEGER);
+CREATE TABLE price.quote(sku TEXT,revision INTEGER,price TEXT,visible INTEGER,PRIMARY KEY(sku,revision));
+INSERT INTO main.product VALUES
+('A','弧形,台灯','带"暖光"罩','办公;照明',1),
+('B','折叠本','封面' || char(10) || '可擦写','办公',1),
+('C','木架','未经上蜡','家居',1),
+('D','织袋','适配大号','收纳',1),
+('E','钢笔','附墨囊','办公;书写',1),
+('F','保温杯','含杯套','出行',1),
+('G','灯罩','乳白','照明',0);
+INSERT INTO price.quote VALUES
+('A',1,'49.00',1),('B',1,'12.00',1),('C',1,'20.00',1),('D',1,'8.00',1),
+('E',1,'16.00',1),('F',1,'29.00',1),('G',1,'7.00',1);
+```
+
+### 第1步，连接 R
+
+```sql
+BEGIN DEFERRED;
+SELECT name FROM main.product WHERE sku='A';
+```
+
+### 第2步，连接 W
+
+```sql
+BEGIN;
+UPDATE main.product SET description='附充电线' WHERE sku='A';
+UPDATE main.product SET enabled=0 WHERE sku='F';
+UPDATE main.product SET enabled=1 WHERE sku='G';
+INSERT INTO price.quote VALUES ('A',2,'42.00',1),('B',2,'10.00',0),('C',2,'23.00',1);
+COMMIT;
+```
+
+### 第3步，连接 R
+
+```sql
+SAVEPOINT preflight;
+SELECT price FROM price.quote WHERE sku='A' ORDER BY revision DESC LIMIT 1;
+```
+
+### 第4步，连接 W
+
+```sql
+BEGIN;
+UPDATE price.quote SET visible=0 WHERE sku='C';
+UPDATE price.quote SET visible=1 WHERE sku='B' AND revision=2;
+INSERT INTO price.quote VALUES ('D',2,'6.00',1),('F',2,'27.00',1);
+COMMIT;
+```
+
+### 第5步，连接 R
+
+```sql
+UPDATE price.quote SET visible=0 WHERE sku='A' AND revision=1;
+ROLLBACK TO preflight;
+RELEASE preflight;
+WITH visible AS (
+  SELECT sku, price, row_number() OVER (PARTITION BY sku ORDER BY revision DESC) AS rn
+  FROM price.quote WHERE visible=1
+)
+SELECT p.sku,p.name,p.description,v.price,p.tags
+FROM main.product p JOIN visible v ON v.sku=p.sku AND v.rn=1
+WHERE p.enabled=1 ORDER BY p.sku;
+```

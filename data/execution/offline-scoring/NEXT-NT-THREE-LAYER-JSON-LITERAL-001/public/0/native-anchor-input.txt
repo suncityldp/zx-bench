@@ -1,0 +1,9 @@
+只处理本题合成输入。
+inputText是已由下方JSON解码后的原字符串。先对这个字符串做3次JSON字符串序列化，每次把上次结果整个当字符串再序列化：双引号/反斜线/控制字符按JSON规则转义；非ASCII字符原样保留，斜线/不转义。result存第3次序列化后的字符串值，不是把它解析回来。codePointLength为原字符串Unicode码点数，CR与LF各算1，🙂算1。
+输入：
+{
+  "inputText": "path=a/b~c\r\nquoted=\"x\"\t尾🙂",
+  "layers": 3
+}
+只输出指定原生格式，无围栏或解释；对象键顺序不限。
+JSON对象result,codePointLength。

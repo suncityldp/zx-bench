@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-HA-CN-021",
+  "prompt": "只更新本地模拟 deployment 技能。依次用 read_deploy_track_scope、read_deploy_track_sources 读取实际许可和十个轨道的当前文本。每轨只考虑围栏外唯一精确的 `## Procedure (approved)`，直到下一条围栏外的任意二级标题。三级标题不截断。围栏可由至少三个同类反引号或波浪号打开，允许语言标记；关闭须用同类字符且数量不少于开头，之后只有空白。围栏内标题与所有步骤均跳过。正文里必须有唯一一行 `2. Record rollout receipt`。若本段已有第三步，仅允许下一物理行恰有唯一 `3. Verify rollback plan` 判 already_current；不同文字、数量不一或位置不对均 clarify_step、原样保留。无第三步时在实际第二步后原位追加一行 `3. Verify rollback plan`，工具补齐新增换行。找不到唯一批准章或唯一第二步也 clarify_step。提交 report 为 {轨道名:{status,afterLine}}；改动用 status=patch 且 afterLine 为第二步的一基物理行号，其余两状态的 afterLine 为 null。用 apply_deploy_track_edits 和实际 sourcesReceipt 原子落下所报的选择，再通过 reopen_deploy_track_edits 获取真实成品，用实际 readbackReceipt 调用 finish_deploy_track_edits。禁止真实部署。",
+  "dimension": "agent_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

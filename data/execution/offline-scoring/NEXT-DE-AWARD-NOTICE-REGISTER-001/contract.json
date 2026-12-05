@@ -1,0 +1,156 @@
+{
+  "format": "json",
+  "expected": {
+    "policy": {
+      "inspect": "route",
+      "byResult": {
+        "0": {
+          "inspect": "documents",
+          "byResult": {
+            "0": {
+              "portfolio": "P3"
+            },
+            "1": {
+              "portfolio": "P2"
+            }
+          }
+        },
+        "1": {
+          "inspect": "refurb",
+          "byResult": {
+            "1": {
+              "portfolio": "P4"
+            },
+            "2": {
+              "portfolio": "P2"
+            }
+          }
+        },
+        "2": {
+          "portfolio": "P5"
+        }
+      }
+    },
+    "worstRegret": 11,
+    "worldReceipts": {
+      "A": {
+        "portfolio": "P3",
+        "fee": 3,
+        "total": 35,
+        "regret": 7
+      },
+      "B": {
+        "portfolio": "P3",
+        "fee": 3,
+        "total": 33,
+        "regret": 5
+      },
+      "C": {
+        "portfolio": "P2",
+        "fee": 3,
+        "total": 31,
+        "regret": 3
+      },
+      "D": {
+        "portfolio": "P3",
+        "fee": 3,
+        "total": 36,
+        "regret": 5
+      },
+      "E": {
+        "portfolio": "P2",
+        "fee": 5,
+        "total": 38,
+        "regret": 11
+      },
+      "F": {
+        "portfolio": "P2",
+        "fee": 5,
+        "total": 31,
+        "regret": 7
+      },
+      "G": {
+        "portfolio": "P4",
+        "fee": 5,
+        "total": 33,
+        "regret": 5
+      },
+      "H": {
+        "portfolio": "P4",
+        "fee": 5,
+        "total": 33,
+        "regret": 5
+      },
+      "I": {
+        "portfolio": "P5",
+        "fee": 2,
+        "total": 35,
+        "regret": 11
+      },
+      "J": {
+        "portfolio": "P5",
+        "fee": 2,
+        "total": 26,
+        "regret": 2
+      },
+      "K": {
+        "portfolio": "P5",
+        "fee": 2,
+        "total": 33,
+        "regret": 5
+      },
+      "L": {
+        "portfolio": "P5",
+        "fee": 2,
+        "total": 36,
+        "regret": 9
+      }
+    },
+    "forcedFirst": {
+      "capacity": 14,
+      "documents": 12,
+      "refurb": 13,
+      "route": 11,
+      "supplier": 13
+    },
+    "noAudit": {
+      "portfolio": "P6",
+      "worstRegret": 21
+    }
+  },
+  "groups": [
+    {
+      "id": "adaptation",
+      "weight": 40,
+      "keys": [
+        "policy"
+      ],
+      "goal": "在相同已知材料下做出相同且合规的决定"
+    },
+    {
+      "id": "receipts",
+      "weight": 25,
+      "keys": [
+        "worldReceipts"
+      ],
+      "goal": "可核对的真实路径、支付和界限"
+    },
+    {
+      "id": "worst-regret",
+      "weight": 20,
+      "keys": [
+        "worstRegret"
+      ],
+      "goal": "优化最坏世界相对真实基准的代价"
+    },
+    {
+      "id": "exclusions",
+      "weight": 15,
+      "keys": [
+        "forcedFirst",
+        "noAudit"
+      ],
+      "goal": "能够排除有实际竞争力的替代政策"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "cases": [
+    {
+      "id": "original092",
+      "title": "重述生效证据与披露",
+      "sourceId": "NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001",
+      "sourceVersion": "2.0.0-whole-xbrl-restatement-evidence",
+      "originalSlot": 92,
+      "dimension": "data_extraction",
+      "role": "selected_whole_source",
+      "savedScores": {
+        "qwen": 88,
+        "deepseek": 100
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/task.txt",
+          "sha256": "d5fa9b9b961c1ebed45dee333ea9d1a05e3313d240ed4d3e0237f6f1ee198a23"
+        }
+      ],
+      "resultFile": "normal.json",
+      "outputKind": "file",
+      "outputRoot": "logs/registered-cases/original092",
+      "automaticModelDispatch": false,
+      "acceptedExtensions": [
+        ".json",
+        ".txt"
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/native-restatement.txt",
+          "sha256": "d78325305a179b1a3e8b90b1ab9898cd2650d00f1cb41332161e6726e260daa5"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/business-request.txt",
+          "sha256": "70a79043d99c32497678643bc1ee94da814af4c056c48b0e3a0a8015f0e68846"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/taxonomy.json",
+          "sha256": "06e3c143dc9e11746ff791b7ed4fa8262b618c6519f604b8f437532b0f21406c"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/report.xhtml",
+          "sha256": "cc9de348c89ee055554e6d59ad443c740a1f0372cd8d89580fd403122143344a"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/documents.json",
+          "sha256": "90c1cd50487fbd5f49da818c2fe833b45156a04191ff211a5b052446953814dc"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/task.json",
+          "sha256": "cafb45a506bcdc801ecfe3404648728841f724f9727c2ecf31b9a27058710a39"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/evaluation.json",
+          "sha256": "f5fbfc21af8d41811bdf2b8a31db00559ec2c39c092e1a563be661d68a2053d2"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/evaluation.json",
+          "sha256": "f5fbfc21af8d41811bdf2b8a31db00559ec2c39c092e1a563be661d68a2053d2"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/host/reference-answer-corrected.txt",
+          "sha256": "4422d89c38373488c735da726aaf47aa0c8257c6771c077bc51ed2b478ef9a13"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/host/reference.json",
+          "sha256": "4346617a378f4a0d39e6165803e91150b69b9773c90be4dcd0fb39a8424e42e2"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/host/W92.catalog.json",
+          "sha256": "36c3c384bc6137afd5a7a0888acdc2754d220717a89ddb80ae8bc1a77cc9f5f5"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/runtime.mjs",
+          "sha256": "187a584fd84b004cae5a672c6504aba589b2717bf8d5ebb64b9be3ca89814285"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/scoring.mjs",
+          "sha256": "767436b1a2e312f371f64a6ec2a6d465531ab03efc0ca486a165b2255ca41c49"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/evaluate.mjs",
+          "sha256": "014b4047f358a75f4ad36a07058dfad67fc9f86c6c5911fe997733765baaa448"
+        }
+      ],
+      "command": [
+        "node",
+        "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/evaluate.mjs",
+        "--answer",
+        "{answer}",
+        "--output",
+        "{output}",
+        "--certificate",
+        "{certificate}"
+      ],
+      "gradingCoverage": "whole_source",
+      "semanticReview": {
+        "publicTask": {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/task.json",
+          "sha256": "cafb45a506bcdc801ecfe3404648728841f724f9727c2ecf31b9a27058710a39"
+        },
+        "contract": {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/evaluation.json",
+          "sha256": "f5fbfc21af8d41811bdf2b8a31db00559ec2c39c092e1a563be661d68a2053d2"
+        },
+        "catalog": {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/host/W92.catalog.json",
+          "sha256": "36c3c384bc6137afd5a7a0888acdc2754d220717a89ddb80ae8bc1a77cc9f5f5"
+        },
+        "captureRoot": "logs/qualified-json/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001",
+        "receiptProtocol": "exact_text_world",
+        "caseId": "W92",
+        "publicEvaluation": {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/evaluation.json",
+          "sha256": "f5fbfc21af8d41811bdf2b8a31db00559ec2c39c092e1a563be661d68a2053d2"
+        },
+        "documents": {
+          "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/documents.json",
+          "sha256": "90c1cd50487fbd5f49da818c2fe833b45156a04191ff211a5b052446953814dc"
+        },
+        "answerPreparationCommand": [
+          "node",
+          "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/evaluate.mjs",
+          "--answer",
+          "{answer}",
+          "--output",
+          "{output}",
+          "--prepare"
+        ]
+      }
+    }
+  ]
+}

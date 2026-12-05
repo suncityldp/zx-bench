@@ -1,0 +1,8 @@
+{
+  "systemPrompt": "在隔离的 Python 工作区完成 SVG 图表，使用 save_run_solver 保存并检查可交付文件。",
+  "artifact": "solution/answer.svg",
+  "tool": "save_run_solver",
+  "answer": "solution/answer.svg",
+  "replyLimit": 8,
+  "minutes": 40
+}

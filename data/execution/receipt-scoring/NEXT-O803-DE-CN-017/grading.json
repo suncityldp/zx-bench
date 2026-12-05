@@ -1,0 +1,162 @@
+{
+  "sourceId": "DE-CN-017",
+  "sourceVersion": "5.0.0-invoice-tracking-actual-commit-provenance",
+  "expected": {
+    "S14": {
+      "publish": false,
+      "current": [
+        "P"
+      ],
+      "registry": [
+        "P"
+      ],
+      "events": [
+        "move"
+      ]
+    },
+    "S21": {
+      "publish": true,
+      "current": [
+        "Q"
+      ],
+      "registry": [
+        "Q"
+      ],
+      "events": [
+        "move"
+      ]
+    },
+    "S28": {
+      "publish": true,
+      "current": [
+        null
+      ],
+      "registry": [
+        "Q"
+      ],
+      "events": [
+        "move"
+      ]
+    },
+    "S35": {
+      "publish": false,
+      "current": [
+        "P"
+      ],
+      "registry": [
+        "P"
+      ],
+      "events": [
+        "move"
+      ]
+    },
+    "S42": {
+      "publish": true,
+      "current": [
+        "Q"
+      ],
+      "registry": [
+        "Q"
+      ],
+      "events": [
+        "move",
+        "bind"
+      ]
+    },
+    "S49": {
+      "publish": true,
+      "current": [
+        "P"
+      ],
+      "registry": [
+        "P"
+      ],
+      "events": [
+        "move",
+        "bind"
+      ]
+    },
+    "S56": {
+      "publish": false,
+      "current": [
+        "P"
+      ],
+      "registry": [
+        "P"
+      ],
+      "events": [
+        "move",
+        "bind"
+      ]
+    },
+    "S63": {
+      "publish": true,
+      "current": [
+        "R"
+      ],
+      "registry": [
+        "Q",
+        "R"
+      ],
+      "events": [
+        "move",
+        "bind",
+        "new"
+      ]
+    },
+    "S70": {
+      "publish": true,
+      "current": [
+        "Q"
+      ],
+      "registry": [
+        "Q"
+      ],
+      "events": [
+        "move",
+        "bind"
+      ]
+    },
+    "S77": {
+      "publish": true,
+      "current": [
+        null
+      ],
+      "registry": [
+        "Q"
+      ],
+      "events": [
+        "move",
+        "bind"
+      ]
+    },
+    "S84": {
+      "publish": true,
+      "current": [
+        "P"
+      ],
+      "registry": [
+        "P",
+        "Q"
+      ],
+      "events": [
+        "move",
+        "new"
+      ]
+    },
+    "S91": {
+      "publish": true,
+      "current": [
+        "P"
+      ],
+      "registry": [
+        "P",
+        "Q"
+      ],
+      "events": [
+        "move",
+        "new"
+      ]
+    }
+  }
+}

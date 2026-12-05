@@ -1,0 +1,79 @@
+{
+  "sourceId": "HP-044",
+  "sourceVersion": "4.0.0-charter-archive-release-path-evidence",
+  "declaredDifficulty": "adversarial",
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834",
+  "history": [
+    "C2",
+    "C3",
+    "C4"
+  ],
+  "exhibits": {
+    "company": {
+      "version": "V1",
+      "paths": {
+        "A": [
+          [
+            "e1",
+            "e2"
+          ]
+        ],
+        "RT": [
+          [
+            "e3",
+            "e4"
+          ]
+        ]
+      }
+    },
+    "carry": {
+      "version": "V2",
+      "paths": {
+        "AT": [
+          [
+            "q1",
+            "q2"
+          ]
+        ],
+        "AR": [
+          [
+            "q3",
+            "q4"
+          ]
+        ]
+      }
+    },
+    "renewed": {
+      "version": "V3",
+      "paths": {
+        "ART": [
+          [
+            "s5",
+            "s6"
+          ]
+        ]
+      }
+    },
+    "savedEntry": {
+      "version": "V2",
+      "paths": {
+        "AT": [
+          [
+            "q1",
+            "q2"
+          ]
+        ],
+        "AR": [
+          [
+            "q3",
+            "q4"
+          ]
+        ]
+      }
+    },
+    "future": {
+      "version": null,
+      "paths": {}
+    }
+  }
+}

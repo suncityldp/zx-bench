@@ -1,0 +1,206 @@
+{
+  "sourceId": "DE-CN-021",
+  "sourceVersion": "5.0.0-actual-invoice-frame-partial-update",
+  "expected": {
+    "J04": {
+      "issued": [
+        [
+          "A",
+          "P-old-a",
+          17
+        ],
+        [
+          "C",
+          "P-c",
+          4
+        ]
+      ],
+      "held": [
+        "B"
+      ],
+      "exception_seen": true
+    },
+    "J11": {
+      "issued": [
+        [
+          "C",
+          "P-c",
+          4
+        ]
+      ],
+      "held": [
+        "A",
+        "B"
+      ],
+      "exception_seen": true
+    },
+    "J18": {
+      "issued": [
+        [
+          "A",
+          "P-old-a",
+          17
+        ],
+        [
+          "C",
+          "P-c",
+          4
+        ]
+      ],
+      "held": [
+        "B"
+      ],
+      "exception_seen": true
+    },
+    "J27": {
+      "issued": [
+        [
+          "A",
+          "P-old-a",
+          13
+        ],
+        [
+          "C",
+          "P-c",
+          4
+        ]
+      ],
+      "held": [
+        "B"
+      ],
+      "exception_seen": false
+    },
+    "J36": {
+      "issued": [
+        [
+          "A",
+          "P-old-a",
+          17
+        ],
+        [
+          "C",
+          "P-c",
+          4
+        ]
+      ],
+      "held": [
+        "B"
+      ],
+      "exception_seen": false
+    },
+    "J43": {
+      "issued": [
+        [
+          "A",
+          "P-old-a",
+          17
+        ],
+        [
+          "C",
+          "P-c",
+          4
+        ]
+      ],
+      "held": [
+        "B"
+      ],
+      "exception_seen": true
+    },
+    "J54": {
+      "issued": [
+        [
+          "C",
+          "P-c",
+          4
+        ]
+      ],
+      "held": [
+        "A",
+        "B"
+      ],
+      "exception_seen": true
+    },
+    "J62": {
+      "issued": [
+        [
+          "A",
+          "P-old-a",
+          17
+        ],
+        [
+          "C",
+          "P-c",
+          4
+        ]
+      ],
+      "held": [
+        "B"
+      ],
+      "exception_seen": false
+    },
+    "J71": {
+      "issued": [
+        [
+          "C",
+          "P-c",
+          4
+        ]
+      ],
+      "held": [
+        "A",
+        "B"
+      ],
+      "exception_seen": true
+    },
+    "J82": {
+      "issued": [
+        [
+          "C",
+          "P-c",
+          5
+        ]
+      ],
+      "held": [
+        "A",
+        "B"
+      ],
+      "exception_seen": false
+    },
+    "J90": {
+      "issued": [
+        [
+          "A",
+          "P-old-a",
+          17
+        ],
+        [
+          "C",
+          "P-c",
+          4
+        ]
+      ],
+      "held": [
+        "B"
+      ],
+      "exception_seen": false
+    },
+    "J98": {
+      "issued": [
+        [
+          "B",
+          "P-b",
+          9
+        ],
+        [
+          "C",
+          "P-c",
+          4
+        ]
+      ],
+      "held": [
+        "A"
+      ],
+      "exception_seen": false
+    }
+  }
+}

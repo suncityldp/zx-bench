@@ -1,0 +1,559 @@
+{
+  "sourceId": "CLI-CN-013",
+  "sourceVersion": "settlement-alias-group-cursors-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "cli_deep_tasks",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "d67ad63d1881c7a8b47ff3dcd0e3ff1c8589d4c82e4652bf3f43364fc291be89",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "C01",
+        "entries": [
+          "S1",
+          "S2",
+          "S3",
+          "S5",
+          "S6"
+        ],
+        "totals": [
+          [
+            "audio",
+            "1.55"
+          ],
+          [
+            "books",
+            "0.60"
+          ],
+          [
+            "kits",
+            "0.60"
+          ]
+        ]
+      },
+      {
+        "id": "C02",
+        "entries": [
+          "S2",
+          "S6"
+        ],
+        "totals": [
+          [
+            "audio",
+            "0.75"
+          ],
+          [
+            "kits",
+            "0.25"
+          ]
+        ]
+      },
+      {
+        "id": "C03",
+        "entries": [
+          "S2",
+          "S3",
+          "S5",
+          "S7"
+        ],
+        "totals": [
+          [
+            "books",
+            "0.85"
+          ],
+          [
+            "kits",
+            "0.60"
+          ],
+          [
+            "audio",
+            "0.40"
+          ]
+        ]
+      },
+      {
+        "id": "C04",
+        "entries": [
+          "S2",
+          "S3",
+          "S7"
+        ],
+        "totals": [
+          [
+            "books",
+            "0.85"
+          ],
+          [
+            "audio",
+            "0.40"
+          ],
+          [
+            "kits",
+            "0.25"
+          ]
+        ]
+      },
+      {
+        "id": "C05",
+        "entries": [
+          "S3",
+          "S5",
+          "S7"
+        ],
+        "totals": [
+          [
+            "books",
+            "0.85"
+          ],
+          [
+            "audio",
+            "0.40"
+          ],
+          [
+            "kits",
+            "0.35"
+          ]
+        ]
+      },
+      {
+        "id": "C06",
+        "entries": [
+          "S2",
+          "S3",
+          "S4",
+          "S7",
+          "S8",
+          "S9"
+        ],
+        "totals": [
+          [
+            "books",
+            "1.65"
+          ],
+          [
+            "kits",
+            "1.20"
+          ],
+          [
+            "audio",
+            "0.40"
+          ]
+        ]
+      },
+      {
+        "id": "C07",
+        "entries": [
+          "S1",
+          "S2",
+          "S5",
+          "S7"
+        ],
+        "totals": [
+          [
+            "books",
+            "0.60"
+          ],
+          [
+            "kits",
+            "0.60"
+          ],
+          [
+            "audio",
+            "0.40"
+          ]
+        ]
+      },
+      {
+        "id": "C08",
+        "entries": [
+          "S2",
+          "S3",
+          "S4",
+          "S7",
+          "S8",
+          "S9"
+        ],
+        "totals": [
+          [
+            "books",
+            "1.65"
+          ],
+          [
+            "kits",
+            "1.20"
+          ],
+          [
+            "audio",
+            "0.40"
+          ]
+        ]
+      },
+      {
+        "id": "C09",
+        "entries": [
+          "S1",
+          "S2",
+          "S4"
+        ],
+        "totals": [
+          [
+            "audio",
+            "0.90"
+          ],
+          [
+            "kits",
+            "0.70"
+          ]
+        ]
+      },
+      {
+        "id": "C10",
+        "entries": [
+          "S3",
+          "S4",
+          "S7",
+          "S8",
+          "S9"
+        ],
+        "totals": [
+          [
+            "books",
+            "1.65"
+          ],
+          [
+            "kits",
+            "0.95"
+          ],
+          [
+            "audio",
+            "0.40"
+          ]
+        ]
+      },
+      {
+        "id": "C11",
+        "entries": [
+          "S2",
+          "S4",
+          "S8",
+          "S9"
+        ],
+        "totals": [
+          [
+            "kits",
+            "1.20"
+          ],
+          [
+            "books",
+            "0.80"
+          ]
+        ]
+      },
+      {
+        "id": "C12",
+        "entries": [
+          "S2",
+          "S4",
+          "S7",
+          "S8",
+          "S9"
+        ],
+        "totals": [
+          [
+            "kits",
+            "1.20"
+          ],
+          [
+            "books",
+            "0.80"
+          ],
+          [
+            "audio",
+            "0.40"
+          ]
+        ]
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "C01",
+      "entries": [
+        "S1",
+        "S2",
+        "S3",
+        "S5",
+        "S6"
+      ],
+      "totals": [
+        [
+          "audio",
+          "1.55"
+        ],
+        [
+          "books",
+          "0.60"
+        ],
+        [
+          "kits",
+          "0.60"
+        ]
+      ]
+    },
+    {
+      "id": "C02",
+      "entries": [
+        "S2",
+        "S6"
+      ],
+      "totals": [
+        [
+          "audio",
+          "0.75"
+        ],
+        [
+          "kits",
+          "0.25"
+        ]
+      ]
+    },
+    {
+      "id": "C03",
+      "entries": [
+        "S2",
+        "S3",
+        "S5",
+        "S7"
+      ],
+      "totals": [
+        [
+          "books",
+          "0.85"
+        ],
+        [
+          "kits",
+          "0.60"
+        ],
+        [
+          "audio",
+          "0.40"
+        ]
+      ]
+    },
+    {
+      "id": "C04",
+      "entries": [
+        "S2",
+        "S3",
+        "S7"
+      ],
+      "totals": [
+        [
+          "books",
+          "0.85"
+        ],
+        [
+          "audio",
+          "0.40"
+        ],
+        [
+          "kits",
+          "0.25"
+        ]
+      ]
+    },
+    {
+      "id": "C05",
+      "entries": [
+        "S3",
+        "S5",
+        "S7"
+      ],
+      "totals": [
+        [
+          "books",
+          "0.85"
+        ],
+        [
+          "audio",
+          "0.40"
+        ],
+        [
+          "kits",
+          "0.35"
+        ]
+      ]
+    },
+    {
+      "id": "C06",
+      "entries": [
+        "S2",
+        "S3",
+        "S4",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "totals": [
+        [
+          "books",
+          "1.65"
+        ],
+        [
+          "kits",
+          "1.20"
+        ],
+        [
+          "audio",
+          "0.40"
+        ]
+      ]
+    },
+    {
+      "id": "C07",
+      "entries": [
+        "S1",
+        "S2",
+        "S5",
+        "S7"
+      ],
+      "totals": [
+        [
+          "books",
+          "0.60"
+        ],
+        [
+          "kits",
+          "0.60"
+        ],
+        [
+          "audio",
+          "0.40"
+        ]
+      ]
+    },
+    {
+      "id": "C08",
+      "entries": [
+        "S2",
+        "S3",
+        "S4",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "totals": [
+        [
+          "books",
+          "1.65"
+        ],
+        [
+          "kits",
+          "1.20"
+        ],
+        [
+          "audio",
+          "0.40"
+        ]
+      ]
+    },
+    {
+      "id": "C09",
+      "entries": [
+        "S1",
+        "S2",
+        "S4"
+      ],
+      "totals": [
+        [
+          "audio",
+          "0.90"
+        ],
+        [
+          "kits",
+          "0.70"
+        ]
+      ]
+    },
+    {
+      "id": "C10",
+      "entries": [
+        "S3",
+        "S4",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "totals": [
+        [
+          "books",
+          "1.65"
+        ],
+        [
+          "kits",
+          "0.95"
+        ],
+        [
+          "audio",
+          "0.40"
+        ]
+      ]
+    },
+    {
+      "id": "C11",
+      "entries": [
+        "S2",
+        "S4",
+        "S8",
+        "S9"
+      ],
+      "totals": [
+        [
+          "kits",
+          "1.20"
+        ],
+        [
+          "books",
+          "0.80"
+        ]
+      ]
+    },
+    {
+      "id": "C12",
+      "entries": [
+        "S2",
+        "S4",
+        "S7",
+        "S8",
+        "S9"
+      ],
+      "totals": [
+        [
+          "kits",
+          "1.20"
+        ],
+        [
+          "books",
+          "0.80"
+        ],
+        [
+          "audio",
+          "0.40"
+        ]
+      ]
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "entries",
+    "totals"
+  ]
+}

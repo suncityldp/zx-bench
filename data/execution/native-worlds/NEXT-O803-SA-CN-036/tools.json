@@ -1,0 +1,77 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_financial_archive_writer_cases",
+      "description": "读取同一期集团合并摘要的真实隔离程序与签署案卷。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "save_financial_actual_display_audit",
+      "description": "仅在本地演练中保存实际方案。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "archiveReceipt": {
+            "type": "string"
+          },
+          "report": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "archiveReceipt",
+          "report"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "reopen_financial_actual_display_audit",
+      "description": "重新读取实存报告。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "saveReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "saveReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_financial_actual_display_audit",
+      "description": "按重开回执确认本地交付。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "readbackReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "readbackReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

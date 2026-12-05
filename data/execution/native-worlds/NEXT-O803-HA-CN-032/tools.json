@@ -1,0 +1,77 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_capacity_policy_request",
+      "description": "读取可用状态、探针结果表、配置登记及申请回执。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "save_capacity_policy",
+      "description": "签存完整策略树。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "requestReceipt": {
+            "type": "string"
+          },
+          "plan": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "requestReceipt",
+          "plan"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "advance_capacity_policy",
+      "description": "使用实际回执执行本地下一次查证或应用配置。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "stepReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "stepReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_capacity_policy",
+      "description": "按已经结束的真实回执完成本地交付。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "stepReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "stepReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

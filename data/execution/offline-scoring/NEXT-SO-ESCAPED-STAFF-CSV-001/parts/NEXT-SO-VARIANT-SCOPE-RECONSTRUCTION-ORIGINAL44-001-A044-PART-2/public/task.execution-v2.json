@@ -1,0 +1,639 @@
+{
+  "files": [
+    {
+      "file_id": "A",
+      "metadata_names": [
+        "id",
+        "profile",
+        "active",
+        "score",
+        "risk",
+        "status",
+        "tags",
+        "memo",
+        "trace"
+      ],
+      "physical_schema": "required group payload (VARIANT(1)) {\n required binary metadata;\n optional binary value;\n optional group typed_value {\n  required group id { optional binary value; optional binary typed_value (STRING); }\n  required group active { optional binary value; optional boolean typed_value; }\n  required group profile {\n   optional binary value;\n   optional group typed_value {\n    required group score { optional binary value; optional int64 typed_value; }\n    required group risk { optional binary value; optional int64 typed_value; }\n    required group status { optional binary value; optional binary typed_value (STRING); }\n    required group tags {\n     optional binary value;\n     optional group typed_value (LIST) {\n      repeated group list { required group element { optional binary value; optional binary typed_value (STRING); } }\n     }\n    }\n   }\n  }\n }\n}",
+      "row_groups": [
+        {
+          "group_id": "A1",
+          "descriptor": {
+            "row_count": 2,
+            "fields": {
+              "payload.profile.score": {
+                "typed_kind": "INT64",
+                "value_physical_null_count": 2,
+                "typed_value_physical_null_count": 1,
+                "typed_min": 10,
+                "typed_max": 10
+              },
+              "payload.profile.risk": {
+                "typed_kind": "INT64",
+                "value_physical_null_count": 2,
+                "typed_value_physical_null_count": 1,
+                "typed_min": 20,
+                "typed_max": 20
+              }
+            }
+          },
+          "rows": [
+            {
+              "row_key": "A1/0",
+              "payload": {
+                "value": {
+                  "tag": "object",
+                  "fields": [
+                    [
+                      3,
+                      {
+                        "tag": "integer",
+                        "value": 901
+                      }
+                    ],
+                    [
+                      8,
+                      {
+                        "tag": "string",
+                        "value": "file-row-a"
+                      }
+                    ]
+                  ]
+                },
+                "typed_value": {
+                  "id": {
+                    "value": null,
+                    "typed_value": "a"
+                  },
+                  "active": {
+                    "value": null,
+                    "typed_value": false
+                  },
+                  "profile": {
+                    "value": {
+                      "tag": "object",
+                      "fields": [
+                        [
+                          7,
+                          {
+                            "tag": "string",
+                            "value": "profile-a"
+                          }
+                        ]
+                      ]
+                    },
+                    "typed_value": {
+                      "score": {
+                        "value": null,
+                        "typed_value": 10
+                      },
+                      "risk": {
+                        "value": null,
+                        "typed_value": 20
+                      },
+                      "status": {
+                        "value": null,
+                        "typed_value": null
+                      },
+                      "tags": {
+                        "value": null,
+                        "typed_value": []
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "row_key": "A1/1",
+              "payload": {
+                "value": null,
+                "typed_value": null
+              }
+            }
+          ]
+        },
+        {
+          "group_id": "A2",
+          "descriptor": {
+            "row_count": 2,
+            "fields": {
+              "payload.profile.score": {
+                "typed_kind": "INT64",
+                "value_physical_null_count": 2,
+                "typed_value_physical_null_count": 0,
+                "typed_min": 20,
+                "typed_max": 60
+              },
+              "payload.profile.risk": {
+                "typed_kind": "INT64",
+                "value_physical_null_count": 2,
+                "typed_value_physical_null_count": 0,
+                "typed_min": 5,
+                "typed_max": 30
+              }
+            }
+          },
+          "rows": [
+            {
+              "row_key": "A2/0",
+              "payload": {
+                "value": {
+                  "tag": "object",
+                  "fields": [
+                    [
+                      3,
+                      {
+                        "tag": "integer",
+                        "value": 901
+                      }
+                    ],
+                    [
+                      8,
+                      {
+                        "tag": "string",
+                        "value": "file-row-c"
+                      }
+                    ]
+                  ]
+                },
+                "typed_value": {
+                  "id": {
+                    "value": null,
+                    "typed_value": "c"
+                  },
+                  "active": {
+                    "value": null,
+                    "typed_value": true
+                  },
+                  "profile": {
+                    "value": {
+                      "tag": "object",
+                      "fields": [
+                        [
+                          7,
+                          {
+                            "tag": "string",
+                            "value": "profile-c"
+                          }
+                        ]
+                      ]
+                    },
+                    "typed_value": {
+                      "score": {
+                        "value": null,
+                        "typed_value": 60
+                      },
+                      "risk": {
+                        "value": null,
+                        "typed_value": 30
+                      },
+                      "status": {
+                        "value": {
+                          "tag": "null"
+                        },
+                        "typed_value": null
+                      },
+                      "tags": {
+                        "value": null,
+                        "typed_value": [
+                          {
+                            "value": {
+                              "tag": "null"
+                            },
+                            "typed_value": null
+                          },
+                          {
+                            "value": null,
+                            "typed_value": "audit"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "row_key": "A2/1",
+              "payload": {
+                "value": {
+                  "tag": "object",
+                  "fields": [
+                    [
+                      3,
+                      {
+                        "tag": "integer",
+                        "value": 901
+                      }
+                    ],
+                    [
+                      8,
+                      {
+                        "tag": "string",
+                        "value": "file-row-d"
+                      }
+                    ]
+                  ]
+                },
+                "typed_value": {
+                  "id": {
+                    "value": null,
+                    "typed_value": "d"
+                  },
+                  "active": {
+                    "value": null,
+                    "typed_value": true
+                  },
+                  "profile": {
+                    "value": {
+                      "tag": "object",
+                      "fields": [
+                        [
+                          7,
+                          {
+                            "tag": "string",
+                            "value": "profile-d"
+                          }
+                        ]
+                      ]
+                    },
+                    "typed_value": {
+                      "score": {
+                        "value": null,
+                        "typed_value": 20
+                      },
+                      "risk": {
+                        "value": null,
+                        "typed_value": 5
+                      },
+                      "status": {
+                        "value": null,
+                        "typed_value": ""
+                      },
+                      "tags": {
+                        "value": null,
+                        "typed_value": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file_id": "B",
+      "metadata_names": [
+        "memo",
+        "risk",
+        "score",
+        "profile",
+        "id",
+        "active",
+        "status",
+        "tags",
+        "trace"
+      ],
+      "physical_schema": "required group payload (VARIANT(1)) {\n required binary metadata;\n optional binary value;\n optional group typed_value {\n  required group id { optional binary value; optional binary typed_value (STRING); }\n  required group active { optional binary value; optional boolean typed_value; }\n  required group profile {\n   optional binary value;\n   optional group typed_value {\n    required group score { optional binary value; optional binary typed_value (STRING); }\n    required group risk { optional binary value; optional int64 typed_value; }\n    required group status { optional binary value; optional binary typed_value (STRING); }\n    required group tags {\n     optional binary value;\n     optional group typed_value (LIST) {\n      repeated group list { required group element { optional binary value; optional binary typed_value (STRING); } }\n     }\n    }\n   }\n  }\n }\n}",
+      "row_groups": [
+        {
+          "group_id": "B1",
+          "descriptor": {
+            "row_count": 2,
+            "fields": {
+              "payload.profile.score": {
+                "typed_kind": "STRING",
+                "value_physical_null_count": 2,
+                "typed_value_physical_null_count": 0,
+                "typed_min": "75",
+                "typed_max": "80"
+              },
+              "payload.profile.risk": {
+                "typed_kind": "INT64",
+                "value_physical_null_count": 2,
+                "typed_value_physical_null_count": 0,
+                "typed_min": 1,
+                "typed_max": 2
+              }
+            }
+          },
+          "rows": [
+            {
+              "row_key": "B1/0",
+              "payload": {
+                "value": {
+                  "tag": "object",
+                  "fields": [
+                    [
+                      2,
+                      {
+                        "tag": "integer",
+                        "value": 901
+                      }
+                    ],
+                    [
+                      8,
+                      {
+                        "tag": "string",
+                        "value": "file-row-e"
+                      }
+                    ]
+                  ]
+                },
+                "typed_value": {
+                  "id": {
+                    "value": null,
+                    "typed_value": "e"
+                  },
+                  "active": {
+                    "value": null,
+                    "typed_value": true
+                  },
+                  "profile": {
+                    "value": {
+                      "tag": "object",
+                      "fields": [
+                        [
+                          0,
+                          {
+                            "tag": "string",
+                            "value": "profile-e"
+                          }
+                        ]
+                      ]
+                    },
+                    "typed_value": {
+                      "score": {
+                        "value": null,
+                        "typed_value": "75"
+                      },
+                      "risk": {
+                        "value": null,
+                        "typed_value": 1
+                      },
+                      "status": {
+                        "value": null,
+                        "typed_value": "ok"
+                      },
+                      "tags": {
+                        "value": null,
+                        "typed_value": [
+                          {
+                            "value": null,
+                            "typed_value": ""
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "row_key": "B1/1",
+              "payload": {
+                "value": {
+                  "tag": "object",
+                  "fields": [
+                    [
+                      2,
+                      {
+                        "tag": "integer",
+                        "value": 901
+                      }
+                    ],
+                    [
+                      8,
+                      {
+                        "tag": "string",
+                        "value": "file-row-f"
+                      }
+                    ]
+                  ]
+                },
+                "typed_value": {
+                  "id": {
+                    "value": null,
+                    "typed_value": "f"
+                  },
+                  "active": {
+                    "value": null,
+                    "typed_value": false
+                  },
+                  "profile": {
+                    "value": {
+                      "tag": "object",
+                      "fields": [
+                        [
+                          0,
+                          {
+                            "tag": "string",
+                            "value": "profile-f"
+                          }
+                        ]
+                      ]
+                    },
+                    "typed_value": {
+                      "score": {
+                        "value": null,
+                        "typed_value": "80"
+                      },
+                      "risk": {
+                        "value": null,
+                        "typed_value": 2
+                      },
+                      "status": {
+                        "value": {
+                          "tag": "integer",
+                          "value": 7
+                        },
+                        "typed_value": null
+                      },
+                      "tags": {
+                        "value": null,
+                        "typed_value": []
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "group_id": "B2",
+          "descriptor": {
+            "row_count": 2,
+            "fields": {
+              "payload.profile.score": {
+                "typed_kind": "STRING",
+                "value_physical_null_count": 1,
+                "typed_value_physical_null_count": 1,
+                "typed_min": "10",
+                "typed_max": "10"
+              },
+              "payload.profile.risk": {
+                "typed_kind": "INT64",
+                "value_physical_null_count": 2,
+                "typed_value_physical_null_count": 0,
+                "typed_min": 3,
+                "typed_max": 9
+              }
+            }
+          },
+          "rows": [
+            {
+              "row_key": "B2/0",
+              "payload": {
+                "value": {
+                  "tag": "object",
+                  "fields": [
+                    [
+                      2,
+                      {
+                        "tag": "integer",
+                        "value": 901
+                      }
+                    ],
+                    [
+                      8,
+                      {
+                        "tag": "string",
+                        "value": "file-row-g"
+                      }
+                    ]
+                  ]
+                },
+                "typed_value": {
+                  "id": {
+                    "value": null,
+                    "typed_value": "g"
+                  },
+                  "active": {
+                    "value": null,
+                    "typed_value": true
+                  },
+                  "profile": {
+                    "value": {
+                      "tag": "object",
+                      "fields": [
+                        [
+                          0,
+                          {
+                            "tag": "string",
+                            "value": "profile-g"
+                          }
+                        ]
+                      ]
+                    },
+                    "typed_value": {
+                      "score": {
+                        "value": {
+                          "tag": "integer",
+                          "value": 70
+                        },
+                        "typed_value": null
+                      },
+                      "risk": {
+                        "value": null,
+                        "typed_value": 3
+                      },
+                      "status": {
+                        "value": null,
+                        "typed_value": null
+                      },
+                      "tags": {
+                        "value": {
+                          "tag": "null"
+                        },
+                        "typed_value": null
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "row_key": "B2/1",
+              "payload": {
+                "value": {
+                  "tag": "object",
+                  "fields": [
+                    [
+                      2,
+                      {
+                        "tag": "integer",
+                        "value": 901
+                      }
+                    ],
+                    [
+                      8,
+                      {
+                        "tag": "string",
+                        "value": "file-row-h"
+                      }
+                    ]
+                  ]
+                },
+                "typed_value": {
+                  "id": {
+                    "value": null,
+                    "typed_value": "h"
+                  },
+                  "active": {
+                    "value": null,
+                    "typed_value": true
+                  },
+                  "profile": {
+                    "value": {
+                      "tag": "object",
+                      "fields": [
+                        [
+                          0,
+                          {
+                            "tag": "string",
+                            "value": "profile-h"
+                          }
+                        ]
+                      ]
+                    },
+                    "typed_value": {
+                      "score": {
+                        "value": null,
+                        "typed_value": "10"
+                      },
+                      "risk": {
+                        "value": null,
+                        "typed_value": 9
+                      },
+                      "status": {
+                        "value": {
+                          "tag": "null"
+                        },
+                        "typed_value": null
+                      },
+                      "tags": {
+                        "value": null,
+                        "typed_value": [
+                          {
+                            "value": null,
+                            "typed_value": "audit"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "query": {
+    "meaning": "payload is an object, its profile member is an object, profile.score is a Variant integer >=50, and profile.risk is a Variant integer <=10. All clauses must hold on the same row; no string/numeric/boolean casts. Missing or Variant-null fields do not satisfy an integer test."
+  }
+}

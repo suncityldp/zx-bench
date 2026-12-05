@@ -16,8 +16,10 @@ const builtinProgramPath=path.join(root,'data/execution/program-native-artifacts
 const source11Binding=()=>path.join(localBenchmarkWorkspace()??root,'data/execution/source11-native.json');
 function nativeRegistryFor(id:string):string|undefined {
  const local=localBenchmarkWorkspace();
- const optionalRegistryPath=path.join(local??root,'data/execution/native-artifacts.json');
- const nativeRegistries=local?[optionalRegistryPath,builtinProgramPath]:[builtinProgramPath,optionalRegistryPath];
+ const bundledNativePath=path.join(root,'data/execution/native-artifacts.json');
+ const nativeRegistries=local
+  ?[path.join(local,'data/execution/native-artifacts.json'),builtinProgramPath,bundledNativePath]
+  :[builtinProgramPath,bundledNativePath];
  return nativeRegistries.find(file=>fs.existsSync(file)&&read(file).sources.some((entry:{sourceId:string})=>entry.sourceId===id));
 }
 const read=(p:string)=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
@@ -86,7 +88,7 @@ export async function selectSource11Pack(config:EvalRunConfig,dimensionIds?:stri
  const sourceScope=binding.originalOrdinal?'original120:'+binding.originalOrdinal:binding.experimentId??binding.releaseId;
  const formallyReleased=binding.formalAdoption===true;
  const scenario={id,dimension:binding.dimension,category:isSource11?'native_signed_archive_register':'qualified_native_physical_artifact',difficulty:'adversarial',language:binding.language??(binding.artifactKind==='svg_file'?'svg':'json'),locale:binding.locale??'zh-CN',status:'valid',tier:'public_dev',
-  promptTemplate:JSON.stringify({task:pub,delivery:contract}),grader:isSource11?'source11_native_register':'qualified_native_artifact',graderVersion:isSource11?'source11_native_register_v1':'qualified_native_artifact_v1',
+  promptTemplate:binding.promptOverride ? checked(binding.promptOverride).toString('utf8') : JSON.stringify({task:pub,delivery:contract}),grader:isSource11?'source11_native_register':'qualified_native_artifact',graderVersion:isSource11?'source11_native_register_v1':'qualified_native_artifact_v1',
   scoring:{type:'weighted_axes',authoritative:isSource11?'frozen-source-grade-answer.py':'frozen-source-normal-grader'},requirements:{[isSource11?'source11':'nativeSource']:{binding:bindingRef,integrationRevision:binding.integrationRevision,
    systemPrompt:contract.systemPrompt,tools,systemPromptHash:snapshotHash(contract.systemPrompt),toolSchemaHash:snapshotHash(tools)}},
   scenarioVersion:binding.sourceVersion,scenarioHash:'',reviewStatus:binding.reviewStatus??'codex_independent_fixed_instance_reviewed',goldSource:binding.qualification.path,

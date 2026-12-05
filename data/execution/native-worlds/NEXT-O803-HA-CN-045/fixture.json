@@ -1,0 +1,106 @@
+{
+  "normal-application": {
+    "version": "git version 2.56.0.windows.3",
+    "records": {
+      "fresh": {
+        "M-13": {
+          "returnCode": 0,
+          "commandMessage": "",
+          "production": "develop",
+          "shared": null,
+          "staging": "canary",
+          "productionOwned": true
+        },
+        "M-41": {
+          "returnCode": 0,
+          "commandMessage": "",
+          "production": "develop",
+          "shared": null,
+          "staging": "canary",
+          "productionOwned": true
+        },
+        "M-67": {
+          "returnCode": 0,
+          "commandMessage": "",
+          "production": "develop",
+          "shared": null,
+          "staging": "canary",
+          "productionOwned": true
+        }
+      },
+      "migrated": {
+        "M-13": {
+          "returnCode": 0,
+          "commandMessage": "",
+          "production": "develop",
+          "shared": "develop",
+          "staging": "canary",
+          "productionOwned": false
+        },
+        "M-41": {
+          "returnCode": 128,
+          "commandMessage": "fatal: update_ref failed for ref 'refs/memory/atlas/prod/branch': cannot lock ref 'refs/memory/atlas/prod/branch': dangling symref already exists",
+          "production": null,
+          "shared": null,
+          "staging": "canary",
+          "productionOwned": false
+        },
+        "M-67": {
+          "returnCode": 0,
+          "commandMessage": "",
+          "production": "develop",
+          "shared": null,
+          "staging": "canary",
+          "productionOwned": true
+        }
+      }
+    },
+    "production": "refs/memory/atlas/prod/branch",
+    "shared": "refs/memory/shared/branch",
+    "staging": "refs/memory/atlas/staging/branch",
+    "zero": "0000000000000000000000000000000000000000",
+    "develop": "0ce661d9bfbd175ed2848bff855d59112ad0ed2a",
+    "refs": {
+      "production": "refs/memory/atlas/prod/branch",
+      "shared": "refs/memory/shared/branch",
+      "staging": "refs/memory/atlas/staging/branch"
+    },
+    "initial": {
+      "fresh": {
+        "production": {
+          "reference": "physically absent",
+          "readValue": null
+        },
+        "shared": null,
+        "staging": "canary"
+      },
+      "migrated": {
+        "production": {
+          "reference": "symbolic ref to refs/memory/shared/branch",
+          "readValue": null
+        },
+        "shared": null,
+        "staging": "canary"
+      }
+    },
+    "plans": {
+      "M-13": {
+        "command": "git update-ref PROD NEW 0000000000000000000000000000000000000000",
+        "scope": "脚本以此命令作原子条件保存。"
+      },
+      "M-41": {
+        "command": "git update-ref --no-deref PROD NEW 0000000000000000000000000000000000000000",
+        "scope": "脚本以此命令作原子条件保存。"
+      },
+      "M-67": {
+        "command": "git update-ref --no-deref PROD NEW",
+        "scope": "在原生写入租约内重读。若读到已有值则退出，不执行 Git 命令。否则执行命令，然后释放租约。此租约期间本库不存在其他写入者。"
+      }
+    },
+    "costs": {
+      "M-13": 1,
+      "M-41": 2,
+      "M-67": 3
+    }
+  }
+}

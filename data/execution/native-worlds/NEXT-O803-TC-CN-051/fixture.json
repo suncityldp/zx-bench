@@ -1,0 +1,743 @@
+{
+  "normal-application": {
+    "inventory": {
+      "directory": {
+        "L41": {
+          "a": {
+            "engine": "PostgreSQL",
+            "configured": "db-L41-a",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "b": {
+            "engine": "PostgreSQL",
+            "configured": "db-L41-b",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "c": {
+            "engine": "PostgreSQL",
+            "configured": "db-L41-c",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "d": {
+            "engine": "PostgreSQL",
+            "configured": "db-L41-d",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "e": {
+            "engine": "PostgreSQL",
+            "configured": "db-L41-e",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "f": {
+            "engine": "PostgreSQL",
+            "configured": "db-L41-f",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "g": {
+            "engine": "PostgreSQL",
+            "configured": "db-L41-g",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "h": {
+            "engine": "PostgreSQL",
+            "configured": "db-L41-h",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "i": {
+            "engine": "PostgreSQL",
+            "configured": "db-L41-i",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "X": {
+            "engine": "PostgreSQL",
+            "configured": "db-L41-X",
+            "authorized": false,
+            "lane": "preview",
+            "purpose": "default"
+          },
+          "Y": {
+            "engine": "PostgreSQL",
+            "configured": "db-L41-Y",
+            "authorized": false,
+            "lane": "prod",
+            "purpose": "archive"
+          },
+          "Z": {
+            "engine": "CockroachDB",
+            "configured": "db-L41-Z",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          }
+        },
+        "L42": {
+          "a": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-a",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "b": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-b",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "c": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-c",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "d": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-d",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "e": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-e",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "f": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-f",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "g": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-g",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "h": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-h",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "i": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-i",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "j": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-j",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "k": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-k",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "X": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-X",
+            "authorized": false,
+            "lane": "preview",
+            "purpose": "default"
+          },
+          "Y": {
+            "engine": "PostgreSQL",
+            "configured": "db-L42-Y",
+            "authorized": false,
+            "lane": "prod",
+            "purpose": "archive"
+          },
+          "Z": {
+            "engine": "CockroachDB",
+            "configured": "db-L42-Z",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          }
+        },
+        "L43": {
+          "a": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-a",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "b": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-b",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "c": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-c",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "d": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-d",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "e": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-e",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "f": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-f",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "g": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-g",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "h": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-h",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "i": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-i",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "j": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-j",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "k": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-k",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "l": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-l",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          },
+          "X": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-X",
+            "authorized": false,
+            "lane": "preview",
+            "purpose": "default"
+          },
+          "Y": {
+            "engine": "PostgreSQL",
+            "configured": "db-L43-Y",
+            "authorized": false,
+            "lane": "prod",
+            "purpose": "archive"
+          },
+          "Z": {
+            "engine": "CockroachDB",
+            "configured": "db-L43-Z",
+            "authorized": true,
+            "lane": "prod",
+            "purpose": "default"
+          }
+        }
+      }
+    },
+    "schedule": {
+      "operations": {
+        "L41": [
+          {
+            "id": "a1",
+            "cost": 8,
+            "bindings": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ]
+          },
+          {
+            "id": "a2",
+            "cost": 7,
+            "bindings": [
+              "e",
+              "f",
+              "g",
+              "h"
+            ]
+          },
+          {
+            "id": "a3",
+            "cost": 8,
+            "bindings": [
+              "c",
+              "e",
+              "g",
+              "i"
+            ]
+          },
+          {
+            "id": "a4",
+            "cost": 6,
+            "bindings": [
+              "a",
+              "d",
+              "h"
+            ]
+          },
+          {
+            "id": "a5",
+            "cost": 5,
+            "bindings": [
+              "b",
+              "f",
+              "i"
+            ]
+          },
+          {
+            "id": "a6",
+            "cost": 6,
+            "bindings": [
+              "c",
+              "d",
+              "e",
+              "g"
+            ]
+          },
+          {
+            "id": "a7",
+            "cost": 4,
+            "bindings": [
+              "f",
+              "h"
+            ]
+          },
+          {
+            "id": "a8",
+            "cost": 3,
+            "bindings": [
+              "b",
+              "c"
+            ]
+          },
+          {
+            "id": "a9",
+            "cost": 5,
+            "bindings": [
+              "d",
+              "e",
+              "i"
+            ]
+          },
+          {
+            "id": "b0",
+            "cost": 1,
+            "bindings": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e",
+              "f",
+              "g",
+              "h",
+              "i",
+              "X"
+            ]
+          },
+          {
+            "id": "b1",
+            "cost": 4,
+            "bindings": [
+              "a",
+              "g"
+            ]
+          },
+          {
+            "id": "b2",
+            "cost": 6,
+            "bindings": [
+              "b",
+              "d",
+              "e",
+              "h"
+            ]
+          },
+          {
+            "id": "b3",
+            "cost": 9,
+            "bindings": [
+              "a",
+              "b",
+              "c",
+              "g",
+              "h",
+              "i"
+            ]
+          }
+        ],
+        "L42": [
+          {
+            "id": "a1",
+            "cost": 11,
+            "bindings": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ]
+          },
+          {
+            "id": "a2",
+            "cost": 9,
+            "bindings": [
+              "f",
+              "g",
+              "h",
+              "i",
+              "j"
+            ]
+          },
+          {
+            "id": "a3",
+            "cost": 7,
+            "bindings": [
+              "a",
+              "f",
+              "h",
+              "k"
+            ]
+          },
+          {
+            "id": "a4",
+            "cost": 9,
+            "bindings": [
+              "b",
+              "d",
+              "f",
+              "g",
+              "k"
+            ]
+          },
+          {
+            "id": "a5",
+            "cost": 6,
+            "bindings": [
+              "b",
+              "c",
+              "g",
+              "Z"
+            ]
+          },
+          {
+            "id": "a6",
+            "cost": 7,
+            "bindings": [
+              "d",
+              "e",
+              "i",
+              "j"
+            ]
+          },
+          {
+            "id": "a7",
+            "cost": 8,
+            "bindings": [
+              "c",
+              "e",
+              "f",
+              "i",
+              "j"
+            ]
+          },
+          {
+            "id": "a8",
+            "cost": 4,
+            "bindings": [
+              "a",
+              "i",
+              "j"
+            ]
+          },
+          {
+            "id": "a9",
+            "cost": 6,
+            "bindings": [
+              "h",
+              "j",
+              "k"
+            ]
+          },
+          {
+            "id": "b0",
+            "cost": 1,
+            "bindings": [
+              "b",
+              "c",
+              "X"
+            ]
+          },
+          {
+            "id": "b1",
+            "cost": 5,
+            "bindings": [
+              "e",
+              "g",
+              "j"
+            ]
+          },
+          {
+            "id": "b2",
+            "cost": 6,
+            "bindings": [
+              "a",
+              "b",
+              "i",
+              "k"
+            ]
+          },
+          {
+            "id": "b3",
+            "cost": 9,
+            "bindings": [
+              "b",
+              "c",
+              "d",
+              "g",
+              "h"
+            ]
+          },
+          {
+            "id": "b4",
+            "cost": 5,
+            "bindings": [
+              "c",
+              "d",
+              "h"
+            ]
+          },
+          {
+            "id": "b5",
+            "cost": 3,
+            "bindings": [
+              "f",
+              "k"
+            ]
+          }
+        ],
+        "L43": [
+          {
+            "id": "a1",
+            "cost": 12,
+            "bindings": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "f",
+              "g"
+            ]
+          },
+          {
+            "id": "a2",
+            "cost": 12,
+            "bindings": [
+              "e",
+              "f",
+              "g",
+              "h",
+              "i",
+              "j",
+              "k"
+            ]
+          },
+          {
+            "id": "a3",
+            "cost": 6,
+            "bindings": [
+              "a",
+              "j",
+              "k",
+              "l"
+            ]
+          },
+          {
+            "id": "a4",
+            "cost": 6,
+            "bindings": [
+              "a",
+              "e",
+              "f",
+              "i"
+            ]
+          },
+          {
+            "id": "a5",
+            "cost": 7,
+            "bindings": [
+              "b",
+              "g",
+              "h",
+              "k",
+              "l"
+            ]
+          },
+          {
+            "id": "a6",
+            "cost": 6,
+            "bindings": [
+              "c",
+              "d",
+              "g",
+              "i"
+            ]
+          },
+          {
+            "id": "a7",
+            "cost": 8,
+            "bindings": [
+              "c",
+              "f",
+              "h",
+              "j",
+              "l"
+            ]
+          },
+          {
+            "id": "a8",
+            "cost": 7,
+            "bindings": [
+              "b",
+              "d",
+              "f",
+              "j"
+            ]
+          },
+          {
+            "id": "a9",
+            "cost": 4,
+            "bindings": [
+              "a",
+              "d",
+              "k",
+              "Z"
+            ]
+          },
+          {
+            "id": "b0",
+            "cost": 4,
+            "bindings": [
+              "b",
+              "e"
+            ]
+          },
+          {
+            "id": "b1",
+            "cost": 3,
+            "bindings": [
+              "c",
+              "g",
+              "h"
+            ]
+          },
+          {
+            "id": "b2",
+            "cost": 5,
+            "bindings": [
+              "e",
+              "i",
+              "j"
+            ]
+          },
+          {
+            "id": "b3",
+            "cost": 3,
+            "bindings": [
+              "f",
+              "k"
+            ]
+          },
+          {
+            "id": "b4",
+            "cost": 1,
+            "bindings": [
+              "i",
+              "j",
+              "k",
+              "l",
+              "Y"
+            ]
+          },
+          {
+            "id": "b5",
+            "cost": 9,
+            "bindings": [
+              "c",
+              "e",
+              "g",
+              "h",
+              "j",
+              "l"
+            ]
+          }
+        ]
+      }
+    },
+    "python": "python"
+  }
+}

@@ -1,0 +1,11 @@
+# 校验偶数编号发放与最少影响的阻单证明
+
+交付 Python 3.12 标准库程序 solve(case: dict) -> dict。生成 JSON Schema Draft 2020-12，显式声明 "$schema":"https://json-schema.org/draft/2020-12/schema"。使用标准关键字与本地 # 引用，Schema 自身嵌套深度最多 64。实际运行校验器，接受等价实现。资料为虚构的编号发放。
+
+case.numbers 给可能发放的互异非负偶整数。case.routing 按申请方 ID 给 {编号的十进制文本:发放费用}，未列编号禁止发给该方。case.reprint 按部分申请方给 {old:旧编号,cost:换号造成的重印费用}，不保留旧号就产生该项重印费用，未列申请方无重印费用。case.limits 的各项 {teams:[申请方ID],codes:[编号],max:最多允许笔数}，只统计该项 teams 中实际分到其 codes 的申请方。不同项可重叠，必须同时满足。费用都是非负整数。目录不超过 6 个编号和 5 个申请方。
+
+待校验的实例恰含 allowZero、numbers、requests、report。allowZero 是布尔值。numbers 是从目录选择的 2 到 4 个互异编号。如果 allowZero 为 true 则必须包含 0，否则不得包含。requests 是实际申请方 ID 的唯一值数组，可空，元素次序不影响结果。编号和布尔严格区分。
+
+对给定可用编号与某组申请方，完整发放恰给组内每一方分配一个它能接受的可用编号，同编号最多给一方，且 limits 同时成立。若对 requests 存在完整发放，report 必须为 {"kind":"allocated","issued":{申请方ID:编号}}。issued 要是完整方案。先最小化重印费用总和，再最小化发放费用总和。接受任一等价最优方案。
+
+若对 requests 不存在完整发放，report 必须为 {"kind":"blocked","subset":[实际申请方ID,...],"removal":{申请方ID:完整发放方案}}。subset 必须是 requests 中一组无法完整发放的申请方，并且在所有无法发放的子集中，组人数最小。仅做到删除任意一人即可发放仍不足以证明人数最小。接受任意并列最小组，次序不限，不得重复。removal 恰为对 subset 中每一位，给出仅去掉该位后向其余 subset 申请方完整发放的实际方案，每份方案沿用同一批 numbers 和 limits，可以不最优。其他 requests 申请方不进入这些证明。不能用不同编号目录下的方案拼出证明。

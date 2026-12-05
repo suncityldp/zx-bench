@@ -1,0 +1,472 @@
+{
+  "sourceId": "TC-CN-017",
+  "sourceVersion": "procurement-nested-settlement-checkpoint-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "tool_cli_workflow",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "4a6ab3fc575be5611f80a18bdec21466f3f26bcf275ccd8b95333cfa5b893781",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "P01",
+        "current": [
+          2,
+          179000
+        ],
+        "approvals": [
+          [
+            2,
+            179000
+          ]
+        ],
+        "notices": [
+          [
+            2,
+            179000
+          ]
+        ]
+      },
+      {
+        "id": "P02",
+        "current": [
+          2,
+          179000
+        ],
+        "approvals": [
+          [
+            2,
+            179000
+          ]
+        ],
+        "notices": [
+          [
+            2,
+            179000
+          ]
+        ]
+      },
+      {
+        "id": "P03",
+        "current": [
+          3,
+          181000
+        ],
+        "approvals": [
+          [
+            3,
+            181000
+          ]
+        ],
+        "notices": [
+          [
+            3,
+            181000
+          ]
+        ]
+      },
+      {
+        "id": "P04",
+        "current": [
+          1,
+          180000
+        ],
+        "approvals": [
+          [
+            1,
+            180000
+          ]
+        ],
+        "notices": []
+      },
+      {
+        "id": "P05",
+        "current": [
+          2,
+          179000
+        ],
+        "approvals": [
+          [
+            2,
+            179000
+          ]
+        ],
+        "notices": [
+          [
+            2,
+            179000
+          ]
+        ]
+      },
+      {
+        "id": "P06",
+        "current": [
+          3,
+          181000
+        ],
+        "approvals": [
+          [
+            3,
+            181000
+          ]
+        ],
+        "notices": [
+          [
+            3,
+            181000
+          ]
+        ]
+      },
+      {
+        "id": "P07",
+        "current": [
+          2,
+          179000
+        ],
+        "approvals": [
+          [
+            2,
+            179000
+          ]
+        ],
+        "notices": [
+          [
+            2,
+            179000
+          ]
+        ]
+      },
+      {
+        "id": "P08",
+        "current": [
+          3,
+          181000
+        ],
+        "approvals": [
+          [
+            3,
+            181000
+          ]
+        ],
+        "notices": [
+          [
+            2,
+            179000
+          ],
+          [
+            3,
+            181000
+          ]
+        ]
+      },
+      {
+        "id": "P09",
+        "current": [
+          1,
+          180000
+        ],
+        "approvals": [
+          [
+            1,
+            180000
+          ]
+        ],
+        "notices": []
+      },
+      {
+        "id": "P10",
+        "current": [
+          2,
+          179000
+        ],
+        "approvals": [
+          [
+            2,
+            179000
+          ]
+        ],
+        "notices": [
+          [
+            2,
+            179000
+          ]
+        ]
+      },
+      {
+        "id": "P11",
+        "current": [
+          1,
+          180000
+        ],
+        "approvals": [
+          [
+            1,
+            180000
+          ]
+        ],
+        "notices": [
+          [
+            1,
+            180000
+          ]
+        ]
+      },
+      {
+        "id": "P12",
+        "current": [
+          2,
+          179000
+        ],
+        "approvals": [
+          [
+            2,
+            179000
+          ]
+        ],
+        "notices": [
+          [
+            2,
+            179000
+          ]
+        ]
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "P01",
+      "current": [
+        2,
+        179000
+      ],
+      "approvals": [
+        [
+          2,
+          179000
+        ]
+      ],
+      "notices": [
+        [
+          2,
+          179000
+        ]
+      ]
+    },
+    {
+      "id": "P02",
+      "current": [
+        2,
+        179000
+      ],
+      "approvals": [
+        [
+          2,
+          179000
+        ]
+      ],
+      "notices": [
+        [
+          2,
+          179000
+        ]
+      ]
+    },
+    {
+      "id": "P03",
+      "current": [
+        3,
+        181000
+      ],
+      "approvals": [
+        [
+          3,
+          181000
+        ]
+      ],
+      "notices": [
+        [
+          3,
+          181000
+        ]
+      ]
+    },
+    {
+      "id": "P04",
+      "current": [
+        1,
+        180000
+      ],
+      "approvals": [
+        [
+          1,
+          180000
+        ]
+      ],
+      "notices": []
+    },
+    {
+      "id": "P05",
+      "current": [
+        2,
+        179000
+      ],
+      "approvals": [
+        [
+          2,
+          179000
+        ]
+      ],
+      "notices": [
+        [
+          2,
+          179000
+        ]
+      ]
+    },
+    {
+      "id": "P06",
+      "current": [
+        3,
+        181000
+      ],
+      "approvals": [
+        [
+          3,
+          181000
+        ]
+      ],
+      "notices": [
+        [
+          3,
+          181000
+        ]
+      ]
+    },
+    {
+      "id": "P07",
+      "current": [
+        2,
+        179000
+      ],
+      "approvals": [
+        [
+          2,
+          179000
+        ]
+      ],
+      "notices": [
+        [
+          2,
+          179000
+        ]
+      ]
+    },
+    {
+      "id": "P08",
+      "current": [
+        3,
+        181000
+      ],
+      "approvals": [
+        [
+          3,
+          181000
+        ]
+      ],
+      "notices": [
+        [
+          2,
+          179000
+        ],
+        [
+          3,
+          181000
+        ]
+      ]
+    },
+    {
+      "id": "P09",
+      "current": [
+        1,
+        180000
+      ],
+      "approvals": [
+        [
+          1,
+          180000
+        ]
+      ],
+      "notices": []
+    },
+    {
+      "id": "P10",
+      "current": [
+        2,
+        179000
+      ],
+      "approvals": [
+        [
+          2,
+          179000
+        ]
+      ],
+      "notices": [
+        [
+          2,
+          179000
+        ]
+      ]
+    },
+    {
+      "id": "P11",
+      "current": [
+        1,
+        180000
+      ],
+      "approvals": [
+        [
+          1,
+          180000
+        ]
+      ],
+      "notices": [
+        [
+          1,
+          180000
+        ]
+      ]
+    },
+    {
+      "id": "P12",
+      "current": [
+        2,
+        179000
+      ],
+      "approvals": [
+        [
+          2,
+          179000
+        ]
+      ],
+      "notices": [
+        [
+          2,
+          179000
+        ]
+      ]
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "current",
+    "approvals",
+    "notices"
+  ]
+}

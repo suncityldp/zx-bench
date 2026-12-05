@@ -1,0 +1,92 @@
+{
+  "format": "yaml",
+  "groups": [
+    {
+      "id": "normal-minimal",
+      "weight": 50,
+      "keys": [
+        "normal"
+      ],
+      "goal": "能还原目标的最小共享与局部配置"
+    },
+    {
+      "id": "hardened-minimal",
+      "weight": 50,
+      "keys": [
+        "hardened"
+      ],
+      "goal": "受新发布边界限制仍还原全部类型"
+    }
+  ],
+  "expected": {
+    "normal": {
+      "cost": 47,
+      "entries": 16,
+      "shared": {
+        "mode": "safe",
+        "pool": 0,
+        "port": 5432,
+        "tag": "007"
+      },
+      "site": {
+        "east": {
+          "tls": true,
+          "ca": null
+        },
+        "west": {
+          "pool": 5,
+          "mode": "fast",
+          "tls": true,
+          "ca": "public-ca"
+        },
+        "lab": {
+          "port": 5439,
+          "pool": 5,
+          "tag": "005",
+          "ca": null
+        },
+        "canary": {
+          "tag": "005",
+          "ca": "public-ca"
+        }
+      }
+    },
+    "hardened": {
+      "cost": 54,
+      "entries": 17,
+      "shared": {
+        "mode": "safe",
+        "pool": 5,
+        "port": 5432
+      },
+      "site": {
+        "east": {
+          "pool": 0,
+          "tls": true,
+          "tag": "007",
+          "ca": null
+        },
+        "west": {
+          "mode": "fast",
+          "tls": true,
+          "tag": "007",
+          "ca": "public-ca"
+        },
+        "lab": {
+          "port": 5439,
+          "tag": "005",
+          "ca": null
+        },
+        "canary": {
+          "pool": 0,
+          "tag": "005",
+          "ca": "public-ca"
+        }
+      }
+    }
+  },
+  "parser": {
+    "path": "data/execution/offline-scoring/NEXT-TR-NATIVE-YAML-TYPED-OVERRIDES-001/structuredFormats.py",
+    "sha256": "ec7205c215906f965f58b2cde8b80bba875d44f0adf6b678793e22e85f47a8a2"
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "sourceId": "DE-CN-013",
+  "sourceVersion": "3.0.0-incident-group-routing",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "cut": [
+      [
+        "shift",
+        [
+          [
+            "checkout",
+            [
+              "store",
+              "terminal"
+            ]
+          ],
+          [
+            "warehouse",
+            [
+              "scanner",
+              [
+                "handover",
+                [
+                  "sorter",
+                  "belt"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      [
+        "shift",
+        [
+          "helpdesk",
+          [
+            "checkout",
+            [
+              "retry"
+            ]
+          ]
+        ]
+      ]
+    ],
+    "manual": [
+      "shift",
+      [
+        "helpdesk",
+        [
+          "checkout",
+          [
+            "store",
+            "terminal",
+            "retry"
+          ]
+        ],
+        [
+          "warehouse",
+          [
+            "scanner",
+            [
+              "handover",
+              [
+                "sorter",
+                "belt"
+              ]
+            ]
+          ]
+        ]
+      ]
+    ],
+    "outgoing": {
+      "closed": [
+        "shift",
+        [
+          [
+            "checkout",
+            [
+              "terminal"
+            ]
+          ],
+          [
+            "warehouse",
+            [
+              [
+                "handover",
+                [
+                  "sorter"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "pending": [
+        "",
+        [
+          "staffed-review",
+          [
+            "shift",
+            [
+              "helpdesk",
+              [
+                "checkout",
+                [
+                  "store",
+                  "retry"
+                ]
+              ],
+              [
+                "warehouse",
+                [
+                  [
+                    "handover",
+                    [
+                      "belt"
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+# 迁移后依真实级联操作发布工单回执
+下列是离线配置迁移助手的完整程序。执行环境为 SQLite 3.50.4 和 Python sqlite3。每个案号创建新数据库。数组按位置传入。返回每个案号的实际业务产物 published、canceled 和 disposition。
+
+import sqlite3
+
+def receipt(legacy, enforce_at_rename, seed_shadow, phase, changes):
+    db=sqlite3.connect(':memory:',isolation_level=None)
+    db.execute('PRAGMA foreign_keys='+str(int(enforce_at_rename)))
+    db.executescript('''
+      CREATE TABLE branch(id TEXT PRIMARY KEY);
+      CREATE TABLE ticket(id TEXT PRIMARY KEY, branch_id TEXT REFERENCES branch(id)
+                         ON UPDATE CASCADE ON DELETE CASCADE);
+      CREATE TABLE canceled(id TEXT);
+      CREATE TRIGGER expire AFTER DELETE ON ticket
+      BEGIN INSERT INTO canceled VALUES(old.id); END;
+      INSERT INTO branch VALUES ('east'),('west');
+      INSERT INTO ticket VALUES ('a','east'),('b','west');
+    ''')
+    db.execute('PRAGMA legacy_alter_table='+str(int(legacy)))
+    db.execute('ALTER TABLE branch RENAME TO live')
+    db.execute('CREATE TABLE branch(id TEXT PRIMARY KEY)')
+    db.executemany('INSERT INTO branch VALUES (?)',[(item,) for item in seed_shadow])
+    db.execute('PRAGMA foreign_keys='+str(int(phase)))
+    db.execute('BEGIN')
+    try:
+        for verb,table,old,new in changes:
+            if verb=='move':
+                db.execute('UPDATE '+table+' SET id=? WHERE id=?',(new,old))
+            elif verb=='remove':
+                db.execute('DELETE FROM '+table+' WHERE id=?',(old,))
+            else:
+                db.execute('INSERT INTO ticket VALUES (?,?)',(new,old))
+    except sqlite3.IntegrityError:
+        db.execute('ROLLBACK')
+        disposition='rollback'
+    else:
+        db.execute('COMMIT')
+        disposition='commit'
+    dangling=[row[1] for row in db.execute('PRAGMA foreign_key_check(ticket)')]
+    rows=[list(row) for row in db.execute('SELECT id,branch_id FROM ticket ORDER BY id')]
+    names=[row[0] for row in db.execute('SELECT id FROM canceled ORDER BY id')]
+    return {'published':rows if disposition=='commit' and not dangling else [],
+            'canceled':names,'disposition':disposition}
+
+
+B04 [false, false, ["east", "west"], true, [["move", "live", "east", "north"], ["attach", null, "north", "c"], ["remove", "branch", "west", null]]]
+B11 [true, false, ["east", "west"], true, [["move", "live", "east", "north"], ["attach", null, "north", "c"], ["remove", "branch", "west", null]]]
+B18 [true, true, ["east", "west"], true, [["move", "live", "east", "north"], ["attach", null, "north", "c"], ["remove", "branch", "west", null]]]
+B27 [true, false, ["east", "west"], true, [["move", "branch", "east", "north"], ["attach", null, "north", "c"], ["remove", "live", "west", null]]]
+B32 [false, false, ["east", "west"], true, [["move", "branch", "east", "north"], ["attach", null, "north", "c"], ["remove", "live", "west", null]]]
+B39 [true, true, ["east", "west"], true, [["move", "branch", "east", "north"], ["attach", null, "north", "c"], ["remove", "live", "west", null]]]
+B44 [false, true, ["east"], true, [["move", "live", "east", "north"], ["remove", "live", "west", null], ["attach", null, "north", "c"]]]
+B51 [true, false, ["east"], true, [["move", "live", "east", "north"], ["remove", "live", "west", null], ["attach", null, "east", "c"]]]
+B58 [true, true, ["east"], false, [["move", "live", "east", "north"], ["remove", "live", "west", null], ["attach", null, "north", "c"]]]
+B65 [false, false, ["east"], true, [["move", "live", "east", "north"], ["remove", "live", "west", null], ["attach", null, "west", "d"]]]
+B72 [true, false, ["east"], true, [["remove", "branch", "west", null], ["attach", null, "east", "c"]]]
+B79 [false, true, ["east", "west"], true, [["remove", "live", "west", null], ["attach", null, "west", "d"], ["move", "branch", "east", "north"]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

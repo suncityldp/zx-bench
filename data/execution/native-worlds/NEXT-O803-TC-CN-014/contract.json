@@ -1,0 +1,20 @@
+{
+  "sourceId": "TC-CN-014",
+  "sourceVersion": "4.0.0-airport-fold-quote-index",
+  "expected": {
+    "north": {
+      "code": "R63",
+      "utc": "2026-11-01T06:20:00+00:00",
+      "fare": 130,
+      "terminal": "T8",
+      "shared": false
+    },
+    "south": {
+      "code": "S67",
+      "utc": "2026-11-01T06:20:00+00:00",
+      "fare": 121,
+      "terminal": "T8",
+      "shared": false
+    }
+  }
+}

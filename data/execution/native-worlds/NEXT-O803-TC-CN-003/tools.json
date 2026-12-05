@@ -1,0 +1,77 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_overtime_clock_and_mailbox_cases",
+      "description": "读取真实合成工时程序、案例和模拟邮件的签发要求。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "save_hr_overtime_delivery_audit",
+      "description": "仅在本地演练中保存实际方案。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "payrollReceipt": {
+            "type": "string"
+          },
+          "report": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "payrollReceipt",
+          "report"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "reopen_hr_overtime_delivery_audit",
+      "description": "重新读取实存报告。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "saveReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "saveReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_hr_overtime_delivery_audit",
+      "description": "按重开回执确认本地交付。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "readbackReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "readbackReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

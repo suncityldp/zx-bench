@@ -1,0 +1,66 @@
+[
+  {
+    "key": "fields",
+    "options": [
+      [
+        395,
+        333,
+        333,
+        360,
+        317,
+        327,
+        315,
+        322,
+        350,
+        314,
+        333,
+        360,
+        384,
+        317,
+        364,
+        284
+      ]
+    ],
+    "weight": 25,
+    "core": true
+  },
+  {
+    "key": "bounds",
+    "options": [
+      [
+        [
+          55,
+          92
+        ],
+        [
+          51,
+          89
+        ]
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "errors",
+    "options": [
+      160
+    ],
+    "weight": 25,
+    "core": true
+  },
+  {
+    "key": "checks",
+    "options": [
+      [
+        [
+          8,
+          11,
+          15
+        ]
+      ]
+    ],
+    "weight": 30,
+    "core": true
+  }
+]

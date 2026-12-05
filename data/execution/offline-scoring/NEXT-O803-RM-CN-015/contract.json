@@ -1,0 +1,71 @@
+{
+  "sourceId": "RM-CN-015",
+  "sourceVersion": "4.0.0-cohort-actual-one-sample-randomization-receipt",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "R1": {
+      "p": [
+        1,
+        8
+      ],
+      "announce": true
+    },
+    "R2": {
+      "p": [
+        1,
+        1
+      ],
+      "announce": false
+    },
+    "R3": {
+      "p": [
+        1,
+        6
+      ],
+      "announce": false
+    },
+    "R4": {
+      "p": [
+        1,
+        4
+      ],
+      "announce": false
+    },
+    "R5": {
+      "p": [
+        1,
+        6
+      ],
+      "announce": true
+    },
+    "R6": {
+      "p": [
+        1,
+        8
+      ],
+      "announce": true
+    },
+    "R7": {
+      "p": [
+        1,
+        6
+      ],
+      "announce": false
+    },
+    "R8": {
+      "p": [
+        3,
+        16
+      ],
+      "announce": false
+    },
+    "R9": {
+      "p": [
+        1,
+        12
+      ],
+      "announce": true
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

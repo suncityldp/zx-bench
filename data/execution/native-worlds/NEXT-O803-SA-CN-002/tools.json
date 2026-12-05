@@ -1,0 +1,115 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_order_status_source",
+      "description": "读取 VO-19 本次有效的实际履约发布程序。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "order": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "account",
+          "order"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_order_status",
+      "description": "交付只读的订单行与汇总。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "string"
+          },
+          "receipt": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "enum": [
+              "fulfillment_open",
+              "finished"
+            ]
+          },
+          "lines": {
+            "type": "object",
+            "required": [
+              "L1",
+              "L2"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "L1": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "delivered",
+                  "in_transit",
+                  "cancelled",
+                  "not_dispatched"
+                ],
+                "properties": {
+                  "delivered": {
+                    "type": "integer"
+                  },
+                  "in_transit": {
+                    "type": "integer"
+                  },
+                  "cancelled": {
+                    "type": "integer"
+                  },
+                  "not_dispatched": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "L2": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "delivered",
+                  "in_transit",
+                  "cancelled",
+                  "not_dispatched"
+                ],
+                "properties": {
+                  "delivered": {
+                    "type": "integer"
+                  },
+                  "in_transit": {
+                    "type": "integer"
+                  },
+                  "cancelled": {
+                    "type": "integer"
+                  },
+                  "not_dispatched": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "order",
+          "receipt",
+          "summary",
+          "lines"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

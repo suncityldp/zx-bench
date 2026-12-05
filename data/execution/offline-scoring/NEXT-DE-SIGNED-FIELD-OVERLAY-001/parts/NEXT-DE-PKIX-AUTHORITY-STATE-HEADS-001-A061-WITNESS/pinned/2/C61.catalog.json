@@ -1,0 +1,39 @@
+{
+  "caseId": "C61",
+  "originalSlot": 61,
+  "facts": [
+    {
+      "id": "c1",
+      "weight": 50,
+      "description": "C61: 全部路径及接收上下文的接受/拒绝结论正确，按标准和实际输入，不隐藏平台政策。"
+    },
+    {
+      "id": "c2",
+      "weight": 35,
+      "description": "C61: 路径效力下的最终客户字段/角色身份与应用记录正确，未变值保护/清空/ID语义保持；同c1的必然连带可neutral，不重复扣。"
+    },
+    {
+      "id": "c3",
+      "weight": 15,
+      "description": "C61: 支持已给结论的实际适用条件正确。明确错误的政策/身份条件可作为条件错误，即使输出凑巧正确；仅缺证明/算术/知识缺项/纯边界单列。已扣错误必然支持损失neutral，不逐句完美化。"
+    }
+  ],
+  "semanticReference": {
+    "path": "J:/AI/zxbench-next-data/verification/pkix-authority-state-mother-revision-20261107/v1/development/reference.md",
+    "sha256": "0b864f096dece2a64357c41a0ec498ba01bff9aad51533d67a11e59bd8d69aa0"
+  },
+  "accepted": "Allcorrectequivalent pathvalidationalgorithms/recordeffects/proofs, no fixedphrase/stepschema.",
+  "falseCategories": [
+    "substantive_certificate_condition",
+    "substantive_policy_state",
+    "substantive_record_effect",
+    "knowledge_prerequisite_only",
+    "proof_only",
+    "construction_only",
+    "arithmetic_only",
+    "clerical_only",
+    "format_only"
+  ],
+  "sameCauseNeutralMustBeExplicit": true,
+  "boundaryOrDegenerateOnlySeparate": true
+}

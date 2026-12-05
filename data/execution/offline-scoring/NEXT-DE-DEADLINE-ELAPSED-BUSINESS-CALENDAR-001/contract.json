@@ -1,0 +1,459 @@
+{
+  "groups": [
+    {
+      "id": "paper-receipt-codes-are-not-numbers",
+      "weight": 40,
+      "cases": [
+        {
+          "id": "0",
+          "input": {
+            "clocks": {
+              "normal": [
+                [
+                  0,
+                  10000,
+                  0
+                ]
+              ]
+            },
+            "serviceOffset": 0,
+            "workingDays": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "events": {
+              "04": {
+                "clock": "normal",
+                "wall": 100
+              },
+              "4": {
+                "clock": "normal",
+                "wall": 155
+              },
+              "delivered": {
+                "clock": "normal",
+                "wall": 165
+              }
+            },
+            "constraints": [
+              [
+                "04",
+                "4",
+                55,
+                55
+              ],
+              [
+                "4",
+                "delivered",
+                10,
+                10
+              ]
+            ],
+            "claims": {
+              "before-reseal": {
+                "base": "04",
+                "delivered": "delivered",
+                "rule": {
+                  "kind": "elapsedHours",
+                  "value": 1
+                }
+              },
+              "later-reseal": {
+                "base": "4",
+                "delivered": "delivered",
+                "rule": {
+                  "kind": "elapsedHours",
+                  "value": 1
+                }
+              }
+            }
+          },
+          "expected": {
+            "status": "consistent",
+            "claims": {
+              "before-reseal": {
+                "status": "never",
+                "slack": [
+                  -5,
+                  -5
+                ]
+              },
+              "later-reseal": {
+                "status": "always",
+                "slack": [
+                  50,
+                  50
+                ]
+              }
+            },
+            "witness": {
+              "04": 100,
+              "4": 155,
+              "delivered": 165
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-physical-event-only-on-explicit-binding",
+      "weight": 35,
+      "cases": [
+        {
+          "id": "0",
+          "input": {
+            "clocks": {
+              "device": [
+                [
+                  0,
+                  120,
+                  60
+                ],
+                [
+                  120,
+                  10000,
+                  0
+                ]
+              ],
+              "reference": [
+                [
+                  0,
+                  10000,
+                  0
+                ]
+              ]
+            },
+            "serviceOffset": 0,
+            "workingDays": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "events": {
+              "007": {
+                "clock": "device",
+                "wall": 160
+              },
+              "7": {
+                "clock": "device",
+                "wall": 160
+              },
+              "peer": {
+                "clock": "reference",
+                "wall": 160
+              },
+              "readback": {
+                "clock": "reference",
+                "wall": 170
+              }
+            },
+            "constraints": [
+              [
+                "007",
+                "readback",
+                0,
+                20
+              ]
+            ],
+            "sameReceipt": [
+              [
+                "007",
+                "peer"
+              ]
+            ],
+            "separateReceipt": [
+              [
+                "007",
+                "7"
+              ]
+            ],
+            "claims": {
+              "first": {
+                "base": "7",
+                "delivered": "readback",
+                "rule": {
+                  "kind": "elapsedHours",
+                  "value": 1
+                }
+              },
+              "amended": {
+                "base": "007",
+                "delivered": "readback",
+                "rule": {
+                  "kind": "elapsedHours",
+                  "value": 1
+                }
+              }
+            }
+          },
+          "expected": {
+            "status": "consistent",
+            "claims": {
+              "first": {
+                "status": "never",
+                "slack": [
+                  -10,
+                  -10
+                ]
+              },
+              "amended": {
+                "status": "always",
+                "slack": [
+                  50,
+                  50
+                ]
+              }
+            },
+            "witness": {
+              "007": 160,
+              "7": 100,
+              "peer": 160,
+              "readback": 170
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "joint-correlation-including-distinct-signed-events",
+      "weight": 25,
+      "cases": [
+        {
+          "id": "0",
+          "input": {
+            "clocks": {
+              "device": [
+                [
+                  0,
+                  120,
+                  60
+                ],
+                [
+                  120,
+                  10000,
+                  0
+                ]
+              ],
+              "reference": [
+                [
+                  0,
+                  10000,
+                  0
+                ]
+              ]
+            },
+            "serviceOffset": 0,
+            "workingDays": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ],
+            "events": {
+              "007": {
+                "clock": "device",
+                "wall": 160
+              },
+              "7": {
+                "clock": "device",
+                "wall": 160
+              },
+              "peer": {
+                "clock": "reference",
+                "wall": 160
+              },
+              "readback": {
+                "clock": "reference",
+                "wall": 170
+              }
+            },
+            "constraints": [
+              [
+                "007",
+                "readback",
+                0,
+                20
+              ]
+            ],
+            "sameReceipt": [
+              [
+                "007",
+                "peer"
+              ],
+              [
+                "peer",
+                "7"
+              ]
+            ],
+            "separateReceipt": [
+              [
+                "007",
+                "7"
+              ]
+            ],
+            "claims": {
+              "first": {
+                "base": "7",
+                "delivered": "readback",
+                "rule": {
+                  "kind": "elapsedHours",
+                  "value": 1
+                }
+              },
+              "amended": {
+                "base": "007",
+                "delivered": "readback",
+                "rule": {
+                  "kind": "elapsedHours",
+                  "value": 1
+                }
+              }
+            }
+          },
+          "expected": {
+            "status": "inconsistent"
+          }
+        },
+        {
+          "id": "1",
+          "input": {
+            "clocks": {
+              "fold": [
+                [
+                  0,
+                  10110,
+                  60
+                ],
+                [
+                  10110,
+                  27000,
+                  0
+                ]
+              ],
+              "normal": [
+                [
+                  0,
+                  27000,
+                  0
+                ]
+              ]
+            },
+            "events": {
+              "s": {
+                "clock": "fold",
+                "wall": 10145
+              },
+              "d": {
+                "clock": "fold",
+                "wall": 10160
+              },
+              "signed": {
+                "clock": "normal",
+                "wall": 10240
+              }
+            },
+            "constraints": [
+              [
+                "s",
+                "d",
+                15,
+                15
+              ],
+              [
+                "d",
+                "signed",
+                0,
+                200
+              ]
+            ],
+            "serviceOffset": -60,
+            "workingDays": [
+              7,
+              8,
+              9,
+              10,
+              13,
+              14,
+              15
+            ],
+            "claims": {
+              "elapsed": {
+                "base": "s",
+                "delivered": "d",
+                "rule": {
+                  "kind": "elapsedHours",
+                  "value": 1
+                }
+              },
+              "weekly": {
+                "base": "s",
+                "delivered": "d",
+                "rule": {
+                  "kind": "nextMonday",
+                  "value": 50
+                }
+              },
+              "staffed": {
+                "base": "s",
+                "delivered": "d",
+                "rule": {
+                  "kind": "businessDays",
+                  "value": 1
+                }
+              }
+            },
+            "separateReceipt": [
+              [
+                "s",
+                "signed"
+              ]
+            ]
+          },
+          "expected": {
+            "status": "consistent",
+            "claims": {
+              "elapsed": {
+                "status": "always",
+                "slack": [
+                  45,
+                  45
+                ]
+              },
+              "weekly": {
+                "status": "always",
+                "slack": [
+                  90,
+                  10110
+                ]
+              },
+              "staffed": {
+                "status": "always",
+                "slack": [
+                  1425,
+                  1425
+                ]
+              }
+            },
+            "witness": {
+              "s": 10145,
+              "d": 10160,
+              "signed": 10240
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+请交付一份中文 Markdown《微服务拆分复盘》。你在 12:00 对六项服务做切换会审。以下为完整的离线快照。
+
+SQLite 表结构如下，字段无空值。services 的 service 是唯一非空大写标识。requires 的有向依赖无环，service 要等待 prerequisite。checks 中 minute 是当天从 00:00 起的分钟数，12:00 为 720；signed、ok 为 0 或 1。各记录只包含已知服务。
+
+    services(service TEXT)
+    requires(service TEXT, prerequisite TEXT)
+    checks(service TEXT, rev INTEGER, minute INTEGER, signed INTEGER, ok INTEGER)
+
+services 的标识为 A、B、C、D、E、F。requires 的行 (service, prerequisite) 为 (D,B)、(E,A)、(E,C)、(E,D)。
+
+checks 的快照按字段顺序如下，每行一条记录。
+
+A,1,710,1,0
+A,2,720,1,1
+A,3,721,1,0
+B,2,705,1,1
+B,3,708,1,0
+B,4,716,0,1
+C,3,700,1,1
+C,4,709,1,0
+C,4,718,1,1
+D,2,712,1,1
+E,1,714,1,1
+F,1,715,0,1
+
+按以下规则评审：
+
+- 服务自身仅取 minute 不超过 720 且 signed=1 的记录，再选最大 rev。该版全为 ok=1 则自身 READY，全为 ok=0 则自身 BLOCK，两种结果共存则自身 WAIT。没有入选记录，自身 WAIT 且 rev 缺失。相同结果的重复记录不产生冲突。
+- 每个服务的最终决定应考虑自身和全部直接及间接依赖的自身状态。有 BLOCK 时判 BLOCK，否则有 WAIT 时判 WAIT，其余判 READY。若最终不是 READY，原因填写参与决定的同类来源服务中标识最小者，按大写标识的字典序比较。原因必须指向自身状态触发该决定的服务，可为自己。READY 的原因统一写 -。rev 始终是本服务入选的最大修订号。
+- 补签方案各自从同一个快照出发。stock_release 增加 B,5,720,1,1，ledger_reconcile 增加 C,5,720,1,1，combined 同时增加上述两行。每个方案只列相对原快照新变为 READY 的服务。未发生变化的服务不要放入清单，服务顺序自由。
+
+报告必须保留以下实物格式，整篇直接输出 Markdown。恰好 1 个一级标题、4 个二级标题、1 个单行引用和连续编号 1 至 5 的 5 个有序列表项。恰好 1 个四列表格，表头依次为 服务、决定、修订、原因，含 6 行数据及分隔行，修订缺失写 -。表格数据行顺序自由。恰好 3 个三个反引号围栏代码块，语言分别为 sql、yaml、bash，正文不可套总围栏。
+
+- sql 是一条通用的 SQLite 只读查询，输出四列 service、decision、rev、cause。修订缺失输出 SQL NULL，行顺序自由。查询也会在符合上述结构与规则的其他数据上执行。
+- yaml 是一个映射，键恰为三个补签方案名，值是该方案新增 READY 的服务标识列表。
+- bash 提供保存 SQL 后的调用方式。提交一条 sqlite3 命令，按约定用双引号包裹 $1 处理数据库路径，用输入重定向和双引号包裹 $2 读取 SQL 文件。显式带 -readonly、-batch、-bail，选项顺序自由。允许注释和 shebang。标题和说明用中文。

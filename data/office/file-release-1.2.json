@@ -1,0 +1,1041 @@
+{
+  "version": "ZXBench Office Files 1.2",
+  "scoring": "office-fixed-checks-v1",
+  "includedInOverallScore": false,
+  "candidateImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+  "parentReleaseSha256": "1eccd103d532607697c5c13a257b07fbf2fe20cc2999e7a370e2ed447d159a94",
+  "frequencySha256": "19191145d61731c45c5db330a5f431c52ffa449126e9e1ae2c2029310a1bf443",
+  "frequencyFile": "releases/office-files-1.2/occupations.json",
+  "sourcesFile": "releases/office-files-1.2/sources.json",
+  "sourcesSha256": "23347d9282609f3d83dbf8c5bbcc12a2577f734d9bc09136596d307debe4405d",
+  "cases": [
+    {
+      "id": "OFF-V2-001",
+      "title": "售后设备多源证据归因",
+      "directory": "file-expansion-v2/OFF-V2-001",
+      "manifestSha256": "8d52379dd1ea69aadc886bc781e8c398055a1b58cab3bd55c860d00656b86802",
+      "rubric": {
+        "sha256": "735be3ebce5d0cf0de64e574b2f317d92c084fe10ea6b45b8f180f1e63b1b61c",
+        "possible": 183,
+        "file": "releases/office-files-1.0/rubrics/735be3ebce5d0cf0de64e574b2f317d92c084fe10ea6b45b8f180f1e63b1b61c.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "medium",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 79.78142076502732,
+        "deepseek-v4_1-flash": 84.15300546448087
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-002",
+      "title": "保修索赔追偿与分摊",
+      "directory": "file-expansion-v2/OFF-V2-002",
+      "manifestSha256": "74513b4e8550bee20d8e3a40902e300a9c86abba5aa3017bce3ca2fea75bf5cd",
+      "rubric": {
+        "sha256": "70ce61a74047d46ce50c70afda45585256947354bbeb7bbecb9aacd68170f8b3",
+        "possible": 340,
+        "file": "releases/office-files-1.0/rubrics/70ce61a74047d46ce50c70afda45585256947354bbeb7bbecb9aacd68170f8b3.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 88.23529411764706,
+        "deepseek-v4_1-flash": 88.23529411764706
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-003",
+      "title": "按站点与岗位还原生效控制项",
+      "directory": "file-expansion-v2/OFF-V2-003",
+      "manifestSha256": "b46c9892dc051da84e178f0eedda7e4da60b728325d8221d4c69281531b4264d",
+      "rubric": {
+        "sha256": "a0ee3d0e655616070249cdf4e1506a5d57e457530ec0a1eab875951afb8a780d",
+        "possible": 631,
+        "file": "releases/office-files-1.0/rubrics/a0ee3d0e655616070249cdf4e1506a5d57e457530ec0a1eab875951afb8a780d.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "hard",
+      "sourceDifficulty": "hard",
+      "calibration": {
+        "qwen3_8-flash": 45.16640253565769,
+        "deepseek-v4_1-flash": 18.54199683042789
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-004",
+      "title": "复查文书与整改状态追溯",
+      "directory": "file-expansion-v2/OFF-V2-004",
+      "manifestSha256": "96121d91dd722e5132843e047d49959f50a4a3183d4f39276897b5ca84a0d206",
+      "rubric": {
+        "sha256": "63239ab7745747240156c543091b9d560b24281e093c614c675652656138c764",
+        "possible": 126,
+        "file": "releases/office-files-1.0/rubrics/63239ab7745747240156c543091b9d560b24281e093c614c675652656138c764.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 85.71428571428571,
+        "deepseek-v4_1-flash": 88.0952380952381
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-005",
+      "title": "从受控文件还原仓库现行作业流程",
+      "directory": "file-expansion-v2/OFF-V2-005",
+      "manifestSha256": "d69928836cd1bdb82c564b8ea1758708c147482b22a06596220fc2e93a2c65e6",
+      "rubric": {
+        "sha256": "755a242cf43207dfcb59771119eaa59b4d0bf91dfd5dc22e089cfa63116857a9",
+        "possible": 434,
+        "file": "releases/office-files-1.0/rubrics/755a242cf43207dfcb59771119eaa59b4d0bf91dfd5dc22e089cfa63116857a9.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "medium",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 77.88018433179724,
+        "deepseek-v4_1-flash": 84.7926267281106
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-006",
+      "title": "订阅服务补偿对账",
+      "directory": "file-expansion-v2/OFF-V2-006",
+      "manifestSha256": "619a752190d25969a6821c8b7f9381537ef9228045069d6d5c4f2e828dd9c626",
+      "rubric": {
+        "sha256": "ae3bf690a6f05761d54f44d6944882bc9c67693275305adc75fa51e9d55b7d3c",
+        "possible": 121,
+        "file": "releases/office-files-1.0/rubrics/ae3bf690a6f05761d54f44d6944882bc9c67693275305adc75fa51e9d55b7d3c.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 85.9504132231405,
+        "deepseek-v4_1-flash": 88.4297520661157
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-008",
+      "title": "库存盘亏与效期预警分表",
+      "directory": "file-expansion-v2/OFF-V2-008",
+      "manifestSha256": "d66dcef14985aa9b03652605c7a16e5a255d07d74cb43f4801a27d2fcc7f756f",
+      "rubric": {
+        "sha256": "854b2243672f750ab9a871e9a0403d95101ce4a513f04fea388cb792be7349a7",
+        "possible": 14,
+        "file": "releases/office-files-1.0/rubrics/854b2243672f750ab9a871e9a0403d95101ce4a513f04fea388cb792be7349a7.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "easy",
+      "calibration": {
+        "qwen3_8-flash": 85.71428571428571,
+        "deepseek-v4_1-flash": 100
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-009",
+      "title": "报价明细转表与分类小计",
+      "directory": "file-expansion-v2/OFF-V2-009",
+      "manifestSha256": "53fbaa74b59fb79cb49a02a952a00d4aabe2fc7a340aeaac7d974822b442a5a2",
+      "rubric": {
+        "sha256": "16ea600cc2337f8609f8e967c50f116662e943bea185e6773ebb0a3b4fcf0dbf",
+        "possible": 19,
+        "file": "releases/office-files-1.0/rubrics/16ea600cc2337f8609f8e967c50f116662e943bea185e6773ebb0a3b4fcf0dbf.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "medium",
+      "sourceDifficulty": "easy",
+      "calibration": {
+        "qwen3_8-flash": 84.21052631578948,
+        "deepseek-v4_1-flash": 84.21052631578948
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-010",
+      "title": "从翻新手册编写工序与材料清单",
+      "directory": "file-expansion-v2/OFF-V2-010",
+      "manifestSha256": "3d3d43692b48010d2a11f84a20faa1c61f7b17834ec3c559730c70fcd86001df",
+      "rubric": {
+        "sha256": "e0040c8bb8427ddef95c7de781d922d137d601ea5eb284f8c7cf448df3d1e98b",
+        "possible": 15,
+        "file": "releases/office-files-1.0/rubrics/e0040c8bb8427ddef95c7de781d922d137d601ea5eb284f8c7cf448df3d1e98b.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "easy",
+      "calibration": {
+        "qwen3_8-flash": 93.33333333333333,
+        "deepseek-v4_1-flash": 100
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-011",
+      "title": "服务通道工单日报",
+      "directory": "file-expansion-v2/OFF-V2-011",
+      "manifestSha256": "180301950111a8812dc2b39882ff7a53f78c1452fd4078785e83e109d9a1b6e9",
+      "rubric": {
+        "sha256": "6233f76281f7ba7651fca064edb1c7cb28b3014e99b846695f85ffdc2a4540ac",
+        "possible": 273,
+        "file": "releases/office-files-1.0/rubrics/6233f76281f7ba7651fca064edb1c7cb28b3014e99b846695f85ffdc2a4540ac.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 92.67399267399267,
+        "deepseek-v4_1-flash": 93.04029304029304
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-012",
+      "title": "从需求与设计拆解项目任务",
+      "directory": "file-expansion-v2/OFF-V2-012",
+      "manifestSha256": "3750c35959137851769d149e8e0efaa01d07f0216458a99e7e4ed79b084dda71",
+      "rubric": {
+        "sha256": "7db302bba12abc45d9d8a4b3330998a8fd0b5febc4d90f3b656249d2b1f05732",
+        "possible": 153,
+        "file": "releases/office-files-1.0/rubrics/7db302bba12abc45d9d8a4b3330998a8fd0b5febc4d90f3b656249d2b1f05732.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "easy",
+      "calibration": {
+        "qwen3_8-flash": 86.9281045751634,
+        "deepseek-v4_1-flash": 85.62091503267973
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-013",
+      "title": "季度运营四象限董事会简报",
+      "directory": "file-expansion-v2/OFF-V2-013",
+      "manifestSha256": "ad93555abf6683574084564871976a89fa7d9cff0204b99e958b88165915eafd",
+      "rubric": {
+        "sha256": "5f955621297b91dd6ae6e5d77e20a5ffbca2a9675d43e67c0a09ca403fc97ffa",
+        "possible": 54,
+        "file": "releases/office-files-1.0/rubrics/5f955621297b91dd6ae6e5d77e20a5ffbca2a9675d43e67c0a09ca403fc97ffa.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 94.44444444444444,
+        "deepseek-v4_1-flash": 96.29629629629629
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-014",
+      "title": "按模板修订社区研讨会演示稿",
+      "directory": "file-expansion-v2/OFF-V2-014",
+      "manifestSha256": "8c60f0212f4c7866411782a2a40b6e4b152581d8fa31a6c19a392d84ba1fcfb7",
+      "rubric": {
+        "sha256": "bd92b69a38d48bfd14f8caaa2f29f1835f316c7a64ed3ca3c80e996cee287092",
+        "possible": 71,
+        "file": "releases/office-files-1.0/rubrics/bd92b69a38d48bfd14f8caaa2f29f1835f316c7a64ed3ca3c80e996cee287092.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "hard",
+      "sourceDifficulty": "hard",
+      "calibration": {
+        "qwen3_8-flash": 0,
+        "deepseek-v4_1-flash": 70.4225352112676
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-015",
+      "title": "编写命令行与接口使用手册",
+      "directory": "file-expansion-v2/OFF-V2-015",
+      "manifestSha256": "36b1d61966822df8808d4db6d7e293d7b7f065292fd278327d5020275766d838",
+      "rubric": {
+        "sha256": "c3ec4ecd2fb6860919e54dbb8ce5659ea32229e0b9681e73f1449514056e1165",
+        "possible": 51,
+        "file": "releases/office-files-1.0/rubrics/c3ec4ecd2fb6860919e54dbb8ce5659ea32229e0b9681e73f1449514056e1165.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "easy",
+      "calibration": {
+        "qwen3_8-flash": 94.11764705882354,
+        "deepseek-v4_1-flash": 100
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-018",
+      "title": "基金资料概要和费率表标准化",
+      "directory": "file-expansion-v2/OFF-V2-018",
+      "manifestSha256": "069e8b591e3f1cf2aee6e41d99e32693e1f1f56303ede383a9c2176b9e0b34c3",
+      "rubric": {
+        "sha256": "a7222b5ea7f38739916574b70a3f9eabb8c15fbc63f340df79f6a971c356e162",
+        "possible": 353,
+        "file": "releases/office-files-1.0/rubrics/a7222b5ea7f38739916574b70a3f9eabb8c15fbc63f340df79f6a971c356e162.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "easy",
+      "calibration": {
+        "qwen3_8-flash": 85.55240793201133,
+        "deepseek-v4_1-flash": 92.35127478753542
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-020",
+      "title": "订单成交分配与收盘对账",
+      "directory": "file-expansion-v2/OFF-V2-020",
+      "manifestSha256": "83693379c73a97ba12789202b10adf743b8a27087acb5e1a0da480867364d142",
+      "rubric": {
+        "sha256": "5ace40f4b129cb212aaa1b2eaae48b1ddb1e4a28bee9493df624ac2c838dacfb",
+        "possible": 609,
+        "file": "releases/office-files-1.0/rubrics/5ace40f4b129cb212aaa1b2eaae48b1ddb1e4a28bee9493df624ac2c838dacfb.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "medium",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 85.22167487684729,
+        "deepseek-v4_1-flash": 82.26600985221675
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-021",
+      "title": "多来源财经事件归档与摘要",
+      "directory": "file-expansion-v2/OFF-V2-021",
+      "manifestSha256": "2a12e60f80fbce178afe7d1553a70570ebee475b91e04aef5026b616445fd91a",
+      "rubric": {
+        "sha256": "43dbebd1fc1361ea8a8e578aa7781aaafc746c5f3110bfdeee96bef29d076b27",
+        "possible": 167,
+        "file": "releases/office-files-1.0/rubrics/43dbebd1fc1361ea8a8e578aa7781aaafc746c5f3110bfdeee96bef29d076b27.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "hard",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 0,
+        "deepseek-v4_1-flash": 85.02994011976048
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-022",
+      "title": "组合估值与限额复核",
+      "directory": "file-expansion-v2/OFF-V2-022",
+      "manifestSha256": "84d3bf00d6e26dedca67482fbfb45936edaa4ce06f2f4d10a9b71355b8d21287",
+      "rubric": {
+        "sha256": "865fa601cb650dce7cf8aac9a1a141c8b65f9d1716ff335594583cf31fd99447",
+        "possible": 799,
+        "file": "releases/office-files-1.0/rubrics/865fa601cb650dce7cf8aac9a1a141c8b65f9d1716ff335594583cf31fd99447.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 85.98247809762202,
+        "deepseek-v4_1-flash": 84.35544430538172
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-023",
+      "title": "盘后持仓与损益核算",
+      "directory": "file-expansion-v2/OFF-V2-023",
+      "manifestSha256": "690975375afea50254cd88f0167c92007c7416d62ae14eaba15bb9578c07c30b",
+      "rubric": {
+        "sha256": "8e9381d1e31c3f1fd71b13768bab733ab1b80c3fd0afedb4c10125c846bc890e",
+        "possible": 775,
+        "file": "releases/office-files-1.0/rubrics/8e9381d1e31c3f1fd71b13768bab733ab1b80c3fd0afedb4c10125c846bc890e.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "hard",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 56.774193548387096,
+        "deepseek-v4_1-flash": 51.225806451612904
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-025",
+      "title": "多页导出候选记录去重与汇总",
+      "directory": "file-expansion-v2/OFF-V2-025",
+      "manifestSha256": "14f28bbed125f7b80043d006e122e868caff3fd05a2269d59ab45742da3cc714",
+      "rubric": {
+        "sha256": "57a49e630811b16fbb08036c982bc642ca08e224b372f992b0a58e7d64a6fb26",
+        "possible": 988,
+        "file": "releases/office-files-1.0/rubrics/57a49e630811b16fbb08036c982bc642ca08e224b372f992b0a58e7d64a6fb26.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 86.1336032388664,
+        "deepseek-v4_1-flash": 89.27125506072875
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-026",
+      "title": "按交易日历复核指标与例外",
+      "directory": "file-expansion-v2/OFF-V2-026",
+      "manifestSha256": "c5ac558979767c894c3c16b67de3fea9d52b72934c19c4dd437d3b57cd7bf3c3",
+      "rubric": {
+        "sha256": "2192c2e7909d0c8fb6ebd59e40641c31268bc569d2df8cdf49213027a7b8c2db",
+        "possible": 2467,
+        "file": "releases/office-files-1.0/rubrics/2192c2e7909d0c8fb6ebd59e40641c31268bc569d2df8cdf49213027a7b8c2db.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "medium",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 65.13984596676124,
+        "deepseek-v4_1-flash": 80.46209971625456
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-027",
+      "title": "按编辑交接单完成笔记和内容计划",
+      "directory": "file-expansion-v2/OFF-V2-027",
+      "manifestSha256": "5d452cd91cd29b4e6857721a5c40c08709156f080f5ef97b395b0d5f3be2321b",
+      "rubric": {
+        "sha256": "b26707c03545c595d49e28e23a629f8013d4db3338efd54a5b77eef89358ac29",
+        "possible": 41,
+        "file": "releases/office-files-1.0/rubrics/b26707c03545c595d49e28e23a629f8013d4db3338efd54a5b77eef89358ac29.json"
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "medium",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 82.92682926829268,
+        "deepseek-v4_1-flash": 80.48780487804878
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-028",
+      "title": "整理邮件票据附件并重建归档清单",
+      "directory": "file-expansion-v2/OFF-V2-028",
+      "manifestSha256": "78a7f0a1a624cb92cd6534659817ce5376b6d542a226c75f89b46a99937cbecf",
+      "rubric": {
+        "file": "releases/office-files-1.0/rubrics/2a6c96f543ab21212b3f5c93ced65fe9578ed4c981047b91c56a42bcd8d83bde.json",
+        "sha256": "2a6c96f543ab21212b3f5c93ced65fe9578ed4c981047b91c56a42bcd8d83bde",
+        "possible": 175
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "hard",
+      "sourceDifficulty": "hard",
+      "calibration": {
+        "qwen3_8-flash": 0,
+        "deepseek-v4_1-flash": 47.42857142857143
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-029",
+      "title": "交付包只读核对与差异审计",
+      "directory": "file-expansion-v2/OFF-V2-029",
+      "manifestSha256": "fc122c65a5fd8b747acb54f6f50ffeecc2e9e16a3744fb3f9df7bf09e815163a",
+      "rubric": {
+        "file": "releases/office-files-1.0/rubrics/43f9e0e0cf17d3a3a0aecdef28c76809aca249e58e19d2cec51b838ec5c2c091.json",
+        "sha256": "43f9e0e0cf17d3a3a0aecdef28c76809aca249e58e19d2cec51b838ec5c2c091",
+        "possible": 108
+      },
+      "verifierImageId": "sha256:688e0343f220f0a7db11949bad6fe3f099f034ec04a5b7b6d03bc9fb9ff1e56e",
+      "difficulty": "easy",
+      "sourceDifficulty": "hard",
+      "calibration": {
+        "qwen3_8-flash": 90.74074074074075,
+        "deepseek-v4_1-flash": 89.81481481481481
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-031",
+      "title": "补全设施监测周报及待办事项",
+      "directory": "file-expansion-v2/OFF-V2-031",
+      "manifestSha256": "0442b4b7de16089e4d851b597c62fe996a3ca648566d98c935b9c1325570c906",
+      "rubric": {
+        "file": "releases/office-files-1.0/rubrics/20da7daf0d0c7e9c961901a0392446c923a46edf6b5c8c334a1b3292695d1be4.json",
+        "sha256": "20da7daf0d0c7e9c961901a0392446c923a46edf6b5c8c334a1b3292695d1be4",
+        "possible": 90
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "hard",
+      "sourceDifficulty": "hard",
+      "calibration": {
+        "qwen3_8-flash": 0,
+        "deepseek-v4_1-flash": 86.66666666666667
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-032",
+      "title": "按日历变更同步待办及提醒",
+      "directory": "file-expansion-v2/OFF-V2-032",
+      "manifestSha256": "e55453a08788879880c048d67ba4dd77ef1a40962a5ea9a00161257491a65a91",
+      "rubric": {
+        "file": "releases/office-files-1.0/rubrics/c7c7251678edea7569196c2ce51b94bc82719cd1b4bf22cfdc0b4988ca96d694.json",
+        "sha256": "c7c7251678edea7569196c2ce51b94bc82719cd1b4bf22cfdc0b4988ca96d694",
+        "possible": 57
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "medium",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 85.96491228070175,
+        "deepseek-v4_1-flash": 71.9298245614035
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-033",
+      "title": "接手编辑交班并恢复内容制作进度",
+      "directory": "file-expansion-v2/OFF-V2-033",
+      "manifestSha256": "c823cdeabf96d24c8c7daa66e297bb44a7c91391510e24555626e377211bf158",
+      "rubric": {
+        "file": "releases/office-files-1.0/rubrics/a99d95f2753d37edc0ea2a8a6bafec4d3502de78edd0f9f50b98cc7aa1ca87fa.json",
+        "sha256": "a99d95f2753d37edc0ea2a8a6bafec4d3502de78edd0f9f50b98cc7aa1ca87fa",
+        "possible": 70
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "hard",
+      "sourceDifficulty": "hard",
+      "calibration": {
+        "qwen3_8-flash": 28.571428571428573,
+        "deepseek-v4_1-flash": 28.571428571428573
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-V2-034",
+      "title": "从员工手册及更新通知登记生效条款",
+      "directory": "file-expansion-v2/OFF-V2-034",
+      "manifestSha256": "a7caa87be00e529b2858c33e2a37bbc475969f2fb196fdb19a2f2e5f3ecda0be",
+      "rubric": {
+        "file": "releases/office-files-1.0/rubrics/4e157351c07517cf76ce8f5d58ffbc12d7f4d9f195421a671928c2fefc2deb50.json",
+        "sha256": "4e157351c07517cf76ce8f5d58ffbc12d7f4d9f195421a671928c2fefc2deb50",
+        "possible": 68
+      },
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b",
+      "difficulty": "easy",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 91.17647058823529,
+        "deepseek-v4_1-flash": 92.6470588235294
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-XL-005",
+      "title": "按员工汇总十二个月的半日考勤",
+      "directory": "file-formulas-v1/OFF-XL-005",
+      "manifestSha256": "b13a2fd00dd8e504d6967f91dee553693338645071bd605b5988852f785d6007",
+      "rubric": {
+        "sha256": "cd5b158064a2cf2e8251d9868a27c416b681769a1e85c5a8640399fee4a3acb6",
+        "possible": 144,
+        "file": "releases/office-files-1.0/rubrics/cd5b158064a2cf2e8251d9868a27c416b681769a1e85c5a8640399fee4a3acb6.json"
+      },
+      "verifierImageId": "sha256:e9ca65c7e93305ca94f265d7b8ef3d14eba3f076a5a1a75ca3dbe745dd4af601",
+      "difficulty": "medium",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 69.44444444444444,
+        "deepseek-v4_1-flash": 69.44444444444444
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-XL-006",
+      "title": "工资扣补余额滚动核算",
+      "directory": "file-formulas-v1/OFF-XL-006",
+      "manifestSha256": "97421691ae722338237e8d07287e3d928f7c57749345c0305b52a62bcc6d3fe4",
+      "rubric": {
+        "sha256": "10947220758c59d101fd79983360edac2e4dde1e1477557658bc3fb3249ddb63",
+        "possible": 70,
+        "file": "releases/office-files-1.0/rubrics/10947220758c59d101fd79983360edac2e4dde1e1477557658bc3fb3249ddb63.json"
+      },
+      "verifierImageId": "sha256:e9ca65c7e93305ca94f265d7b8ef3d14eba3f076a5a1a75ca3dbe745dd4af601",
+      "difficulty": "medium",
+      "sourceDifficulty": "medium",
+      "calibration": {
+        "qwen3_8-flash": 31.428571428571427,
+        "deepseek-v4_1-flash": 100
+      },
+      "split": "historical"
+    },
+    {
+      "id": "OFF-R-001",
+      "title": "周转箱跨库盘点和责任移交",
+      "directory": "releases/office-files-1.2/cases/OFF-R-001",
+      "manifestSha256": "cf0f69e13b011330d29b5755fae2e326e2f4320771aa7f16ed58c37eba6fe056",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-001/private/rubric.json",
+        "sha256": "9c6a49b848d43ff671aba7666772171385700e7e427dbe77141e571fd5b9cded",
+        "possible": 20
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-002",
+      "title": "设备维修补偿款复核",
+      "directory": "releases/office-files-1.2/cases/OFF-R-002",
+      "manifestSha256": "0c922e005be130125a7306359f2494d05203b05304220d20cf7c36e4049371c9",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-002/private/rubric.json",
+        "sha256": "493922bd9c2f8eeba4b0770a34c967c7bf84eaba83245631aa94391109fb526d",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-N-003",
+      "title": "依据复查记录整理餐饮检查整改台账",
+      "directory": "releases/office-files-1.1/cases/OFF-N-003",
+      "manifestSha256": "1e6289ca6994964185314ba1b09c4016a546bb9f8742d08106532b73041a7380",
+      "rubric": {
+        "file": "releases/office-files-1.1/cases/OFF-N-003/private/rubric.json",
+        "sha256": "e95f28851af9aaf4933e59841060ee92d8324543738b5911d1b4ba9376df7657",
+        "possible": 89
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "preregistered",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-004",
+      "title": "冷库改造款跨期归集",
+      "directory": "releases/office-files-1.2/cases/OFF-R-004",
+      "manifestSha256": "70556fab3ce89156c3dfbca2e0c16a25b4ce49ae7e2376ca19c253f8c871cf48",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-004/private/rubric.json",
+        "sha256": "10e2992c3d7f63b1a8cb0b7cd9547617e063e4aea2e66e01026441d7a27ae57a",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-N-031",
+      "title": "按订单与物料为未结订单行分配到货库存",
+      "directory": "releases/office-files-1.1.1/cases/OFF-N-031",
+      "manifestSha256": "aab75c61029d114c377c2826b34824f8f06512b29fd0b092476174eb0da417c4",
+      "rubric": {
+        "file": "releases/office-files-1.1.1/cases/OFF-N-031/private/rubric.json",
+        "sha256": "0782bfb613bcc6855d1ecc7369d3c6525e8d2e59d0fda23e61c1e25b1728d304",
+        "possible": 23
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "preregistered",
+      "split": "development",
+      "verifierImageId": "sha256:e9ca65c7e93305ca94f265d7b8ef3d14eba3f076a5a1a75ca3dbe745dd4af601"
+    },
+    {
+      "id": "OFF-R-006",
+      "title": "移动电源租赁方案预算",
+      "directory": "releases/office-files-1.2/cases/OFF-R-006",
+      "manifestSha256": "192de522fc019f20b66d38da7751a714461c9a824c6d42ae6be12b61e761cda0",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-006/private/rubric.json",
+        "sha256": "db48cb2aab077ca1032b82cdaeb2ae25b98757f19b47fb283558db05fa404285",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-N-007",
+      "title": "按驱动规格编制标签打印工单判别表",
+      "directory": "releases/office-files-1.1/cases/OFF-N-007",
+      "manifestSha256": "23741a17665824e538dd8723f65206c64c24344008316ca0e851fd57ac25d495",
+      "rubric": {
+        "file": "releases/office-files-1.1/cases/OFF-N-007/private/rubric.json",
+        "sha256": "5fe7175c91a6e487deec0e666c6473b1a005e16fde60bfb5eb12824f4b4b2dda",
+        "possible": 61
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "preregistered",
+      "split": "holdout",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-008",
+      "title": "雨水回用试点的阶段拨款",
+      "directory": "releases/office-files-1.2/cases/OFF-R-008",
+      "manifestSha256": "d253cd5936f3fd118c94ec3f9a0114881ba312e76d7dc9d871004337059147aa",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-008/private/rubric.json",
+        "sha256": "d442830f2af8beba6e03be8bab3017bb212a073d32c4828cf5e5472614098d96",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-009",
+      "title": "图书馆夜间活动问卷改版",
+      "directory": "releases/office-files-1.2/cases/OFF-R-009",
+      "manifestSha256": "d3fa10967836032d677c0e478c1b7fe7141546e0cdf6cb430839963f547c25a2",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-009/private/rubric.json",
+        "sha256": "410c67718405a62beb415192dc2e27be33d3644afc6f12d97b9fc24ecc0bc37a",
+        "possible": 20
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-010",
+      "title": "共享音棚钥匙交接操作卡",
+      "directory": "releases/office-files-1.2/cases/OFF-R-010",
+      "manifestSha256": "0cfabf7da3e853eff7558a6f8a752bf53d2238a3615814b1608194058e3eb90a",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-010/private/rubric.json",
+        "sha256": "ec741fbe34a8c90e0c7e12dd40cf750f021b128aa02c913d56c4abeb52d5bc61",
+        "possible": 20
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-N-011",
+      "title": "核对证券成交回报与订单执行台账",
+      "directory": "releases/office-files-1.1/cases/OFF-N-011",
+      "manifestSha256": "17dbf29a5d4968b0ec2ba447d99c0ac9bd7c5af50ea5ad8158ef4f4f9c65e97f",
+      "rubric": {
+        "file": "releases/office-files-1.1/cases/OFF-N-011/private/rubric.json",
+        "sha256": "ba28022dc9ba3bd428849c9041de4b60d787ac3982c470cd63c2b4f8a51d7121",
+        "possible": 49
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "preregistered",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-012",
+      "title": "自提柜夜间运营去留",
+      "directory": "releases/office-files-1.2/cases/OFF-R-012",
+      "manifestSha256": "e8e91755bfeac23ff151baea685d1feaf1e1a8818aadcbf054d524e24ce79634",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-012/private/rubric.json",
+        "sha256": "82d67a57b5242ff1e096a9af66365682f321933124604b6963bbffbd7a4fb2d0",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-N-013",
+      "title": "按投资账本重建证券持仓和成本",
+      "directory": "releases/office-files-1.1/cases/OFF-N-013",
+      "manifestSha256": "62df27580fd47088ce3bcdf9400e8918905cedecbe978b31b541431e003597c1",
+      "rubric": {
+        "file": "releases/office-files-1.1/cases/OFF-N-013/private/rubric.json",
+        "sha256": "6c7078d923b9c3ec0720a8ed2de0ff02510af9e9c1737647a3dd1abc0f11e231",
+        "possible": 25
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "preregistered",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-014",
+      "title": "市集雨棚事故的事实核稿",
+      "directory": "releases/office-files-1.2/cases/OFF-R-014",
+      "manifestSha256": "164246ed81daf83a2580a254ef8a9e274f64d7183cc09336c676f88868cb719c",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-014/private/rubric.json",
+        "sha256": "0d293dd03380ca09bf3dd6702ed34661bd44190a021a90bbef6485decfd58094",
+        "possible": 20
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-015",
+      "title": "借展材料分函与保密处理",
+      "directory": "releases/office-files-1.2/cases/OFF-R-015",
+      "manifestSha256": "402681a76c1a53aaff0c76af8f681b0011a8b0a23cd0bf971643a9ff6c5f82ef",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-015/private/rubric.json",
+        "sha256": "13cd61ca2bb185700a21be0ea7b726ee85336b7ef6a16f7d98a8e51d77b5e866",
+        "possible": 20
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-N-016",
+      "title": "核验数字档案移交包及文件清单",
+      "directory": "releases/office-files-1.1/cases/OFF-N-016",
+      "manifestSha256": "12c173ba78d432cbd7bb6fff31bf1e18b0a37da9db3f95883247a53d2e8a5ef5",
+      "rubric": {
+        "file": "releases/office-files-1.1/cases/OFF-N-016/private/rubric.json",
+        "sha256": "e663b76a01c67629b0e5fafb16fe0987b55158abeaf8cfe9ffba98cabe327ce8",
+        "possible": 52
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "preregistered",
+      "split": "holdout",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-017",
+      "title": "巡回修复课堂排期",
+      "directory": "releases/office-files-1.2/cases/OFF-R-017",
+      "manifestSha256": "95548d6f9745c264863fd6687eb1aa4f8ddd161a658648d701bfe086695f453a",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-017/private/rubric.json",
+        "sha256": "c5959013a6fca3c18e1835ee4b8c7aef8fbc6d53061cb985c6bdc6c1dc4adb8b",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-018",
+      "title": "流动放映队两周线路与差旅",
+      "directory": "releases/office-files-1.2/cases/OFF-R-018",
+      "manifestSha256": "ba6e1383fe1ef1b60b5960043748720cf19fb3f2c99fef9128370861cc26fc8f",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-018/private/rubric.json",
+        "sha256": "f3916d00abd8b40294cae9ec0c4945b2914c18013931307b959da7c4eab0461f",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-019",
+      "title": "夜间阅览室临时闭馆通告",
+      "directory": "releases/office-files-1.2/cases/OFF-R-019",
+      "manifestSha256": "389dfcd3c71ddd73b09e5536863095a8e9db39631837560f738ca6c0961e999b",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-019/private/rubric.json",
+        "sha256": "1b968c8b1c718298f8bfdd6ac309262f3f2295870fa33a7575fff652cfa4f303",
+        "possible": 20
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-020",
+      "title": "跨班设备巡查工时归属",
+      "directory": "releases/office-files-1.2/cases/OFF-R-020",
+      "manifestSha256": "8e8fedd6f17e0a9db780e1a948e25d7974002fa6fa74add6ce9a8650810d6fd6",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-020/private/rubric.json",
+        "sha256": "99fed3bb1605ff15125508d6ce291b53da96dce3930fd93f4f364a6cee7cc8d3",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-021",
+      "title": "驻场技术员跨场津贴",
+      "directory": "releases/office-files-1.2/cases/OFF-R-021",
+      "manifestSha256": "ba7f8652b8d0411a14a697fd2cf1b888ff6bd697ed059599a2dd9ff17b5ae8fc",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-021/private/rubric.json",
+        "sha256": "7a23543ee6c44706ad0a21397bcbcffeb8f7faa069652fbaa1754e69ed7cfbd4",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-022",
+      "title": "短期展览现金与收入核对",
+      "directory": "releases/office-files-1.2/cases/OFF-R-022",
+      "manifestSha256": "74999795d1232c6a9b2c91f7e7543010ff88baf795d80122ce094b4cd8780c27",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-022/private/rubric.json",
+        "sha256": "46c14f78e56c0155d59c74641c911f52d5c3b15e49092a2fe7399240f60e5d21",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-023",
+      "title": "公交接驳点漏刷分析",
+      "directory": "releases/office-files-1.2/cases/OFF-R-023",
+      "manifestSha256": "004e5b31ab1d8cc85599f2f8950def572ae33df4d2234308719528543487de7b",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-023/private/rubric.json",
+        "sha256": "c5c41b209305f5a2b144c1a2913950c31af3f519812ca9fa365fa52116c7fb77",
+        "possible": 20
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-024",
+      "title": "展厅翻译工量与预算承诺",
+      "directory": "releases/office-files-1.2/cases/OFF-R-024",
+      "manifestSha256": "b515db25a5f171a48c0c2ad702e4b7afd91ecc7bd97161605cee3ec98ec5ac7c",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-024/private/rubric.json",
+        "sha256": "cd92308f55f5d5843bd685fe4496e501bcfbf0302d907639acfba69585783250",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-025",
+      "title": "瓶装线批次切换与延期",
+      "directory": "releases/office-files-1.2/cases/OFF-R-025",
+      "manifestSha256": "bac55aa0c7fe1cf4eac8cf04d4c7f1cfea44ee3655f073a66242b0e7001d2aa1",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-025/private/rubric.json",
+        "sha256": "a38d1fd9fa5a973da25f97b1a567edbe9a40fd13d50dbfbd460bef153865c617",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-026",
+      "title": "分拣台返工和有效吞吐",
+      "directory": "releases/office-files-1.2/cases/OFF-R-026",
+      "manifestSha256": "81a127350c305dfae5dd72ffbd27d479716ee33750fed3ebdaec70173f8acd06",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-026/private/rubric.json",
+        "sha256": "137b8bc9368328f2e2a4f2215c4b61ce6507a2afab9a4c0909dfa277b08293b4",
+        "possible": 20
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-027",
+      "title": "门店售后备件保供分配",
+      "directory": "releases/office-files-1.2/cases/OFF-R-027",
+      "manifestSha256": "b4e6fa3a106fd4a64a24e1c598a52acfffe2d38264ac4da500380c5cd02a0931",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-027/private/rubric.json",
+        "sha256": "7ccf0f0d3c365d27257040b93af8d18fc77ef7479d02955c3442ec6e96965649",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-028",
+      "title": "宣传物料增印与改投",
+      "directory": "releases/office-files-1.2/cases/OFF-R-028",
+      "manifestSha256": "af331fba9c22842086d80f5a7a38f2398ded3651b056402ca842c528f7415b51",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-028/private/rubric.json",
+        "sha256": "c39252b6aaf69ed69551e9e7e183bddd82870f58e850767e55f8586bc5fd2ca8",
+        "possible": 20
+      },
+      "difficulty": "medium",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-029",
+      "title": "冷链试剂补库与到期冲销",
+      "directory": "releases/office-files-1.2/cases/OFF-R-029",
+      "manifestSha256": "39c0e36515393f02f945fd81c9e4df03bd8994b4cab67efdc7bf54008ef6710d",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-029/private/rubric.json",
+        "sha256": "6e58f2b46d83e6c88f73f86c7c31c5508bd8304a89d00e951699b1c76e06b9c2",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    },
+    {
+      "id": "OFF-R-030",
+      "title": "布景道具装车配载单",
+      "directory": "releases/office-files-1.2/cases/OFF-R-030",
+      "manifestSha256": "e9f9732a87201fdbebe46144696b6f2244f00fe6da80a9148f8ba442cbe0533e",
+      "rubric": {
+        "file": "releases/office-files-1.2/cases/OFF-R-030/private/rubric.json",
+        "sha256": "40c8fcc807a420d300091a6f837810d764b356b42e09b0479d7fbb681b8166b5",
+        "possible": 20
+      },
+      "difficulty": "hard",
+      "sourceDifficulty": "author-assigned",
+      "split": "development",
+      "verifierImageId": "sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b"
+    }
+  ],
+  "selection": "24 independently authored workplace tasks replace GDPval adaptations. Prior answers are retained in the 1.1.1 release.",
+  "calibrationSummary": {
+    "paired": 0,
+    "anchors": 0,
+    "challenge": 0
+  },
+  "calibrationRuns": {},
+  "separateCases": []
+}

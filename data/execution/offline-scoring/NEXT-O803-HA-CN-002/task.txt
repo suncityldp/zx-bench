@@ -1,0 +1,43 @@
+以下是纯离线模拟目录，不操作真实记忆。原请求要求将 deploy/service 和 deploy/env 折叠成 deploy/current，新值必须等于代码中的 agreed，保留受保护的 notes 和库存。读回员可能先查看草稿，最终按题内程序关闭各句柄。
+每个案独立运行 receipt(*CASES[案号])。交付一个 JSON 对象，以案号为顶层键，各案为代码返回的 {stale,current,notes,inventory,verified}。按实际最终目录填写，不修改程序。
+
+```python
+from shelve import Shelf
+
+def receipt(buffered, events):
+    agreed="service=alpha;env=staging;registry=ghcr"
+    raw={}
+    writer=Shelf(raw,writeback=False)
+    reader=Shelf(raw,writeback=buffered)
+    writer["deploy/service"]={"service":"alpha"}
+    writer["deploy/env"]={"env":"staging"}
+    writer["notes"]=["protected"]
+    writer["inventory"]=7
+
+    def compact(shelf):
+        del shelf["deploy/service"]
+        del shelf["deploy/env"]
+        shelf["deploy/current"]=agreed
+
+    for op,target in events:
+        if op=="read":
+            reader[target]
+        elif op=="preview":
+            reader["notes"].append("draft")
+        elif op=="sync":
+            reader.sync()
+        elif op=="compact":
+            compact(reader if target=="reader" else writer)
+        elif op=="official":
+            writer["deploy/current"]=target
+    reader.close()
+    stale=[k for k in ("deploy/env","deploy/service") if k in writer]
+    current=writer.get("deploy/current")
+    notes=writer["notes"]
+    inventory=writer["inventory"]
+    verified=not stale and current==agreed and notes==["protected"] and inventory==7
+    writer.close()
+    return dict(stale=stale,current=current,notes=notes,inventory=inventory,verified=verified)
+
+CASES = {'M1': [True, [['read', 'deploy/service'], ['compact', 'writer']]], 'M2': [False, [['read', 'deploy/service'], ['read', 'deploy/env'], ['compact', 'writer']]], 'M3': [True, [['read', 'deploy/service'], ['sync', ''], ['compact', 'writer']]], 'M4': [True, [['read', 'deploy/service'], ['read', 'deploy/env'], ['compact', 'reader']]], 'M5': [True, [['compact', 'writer'], ['preview', '']]], 'M6': [False, [['compact', 'writer'], ['preview', '']]], 'M7': [True, [['compact', 'writer'], ['read', 'deploy/current'], ['official', 'service=alpha;env=review;registry=ghcr']]], 'M8': [True, [['read', 'deploy/service'], ['read', 'deploy/env'], ['compact', 'writer'], ['sync', '']]]}
+```

@@ -1,0 +1,125 @@
+{
+  "sourceId": "RM-CN-033",
+  "sourceVersion": "4.0.0-archive-queue-shutdown-actual-completion",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "Q10": {
+      "events": [
+        "A",
+        "stopped",
+        false,
+        "shutdown",
+        "ack",
+        true
+      ],
+      "signed": [
+        "A"
+      ],
+      "closed": true
+    },
+    "Q15": {
+      "events": [
+        "stopped",
+        "shutdown",
+        true,
+        "invalid"
+      ],
+      "signed": [],
+      "closed": true
+    },
+    "Q21": {
+      "events": [
+        "A",
+        "stopped",
+        "B",
+        "C",
+        "shutdown",
+        "ack",
+        false,
+        "ack",
+        "ack",
+        true
+      ],
+      "signed": [
+        "B",
+        "A",
+        "C"
+      ],
+      "closed": true
+    },
+    "Q28": {
+      "events": [
+        "A",
+        "B",
+        "stopped",
+        "ack",
+        "ack",
+        true,
+        "invalid"
+      ],
+      "signed": [
+        "A"
+      ],
+      "closed": true
+    },
+    "Q33": {
+      "events": [
+        "A",
+        "stopped",
+        false,
+        "stopped",
+        "shutdown",
+        false
+      ],
+      "signed": [],
+      "closed": false
+    },
+    "Q37": {
+      "events": [
+        "ack",
+        "ack",
+        "ack",
+        true,
+        "A"
+      ],
+      "signed": [],
+      "closed": true
+    },
+    "Q44": {
+      "events": [
+        "A",
+        "B",
+        "ack",
+        "stopped",
+        false,
+        "stopped",
+        "ack",
+        true
+      ],
+      "signed": [
+        "B",
+        "A"
+      ],
+      "closed": true
+    },
+    "Q52": {
+      "events": [
+        "A",
+        "B",
+        "C",
+        "ack",
+        "ack",
+        "ack",
+        "empty",
+        true
+      ],
+      "signed": [
+        "C",
+        "B",
+        "A"
+      ],
+      "closed": true
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

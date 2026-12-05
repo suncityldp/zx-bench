@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "# 发票预审读取器的实际回执\r\n\r\n这张离线发票页面同时保留旧版存档和当前主单。预审程序曾分别读取正文、草稿载体及单独恢复的存档节点。后续系统使用实际读取结果识别单号、含税额和结清状态。请根据下面的完整页面和脚本恢复最终 report。\r\n\r\n环境为 Chromium 151.0.7922.34。无网络或用户操作，脚本按原样执行。每份读到的回执是 [单号字符串, 金额数字, 是否结清布尔值]。读取器没有得到回执时用 null。只交付 report 的 JSON 对象，允许一个 JSON 围栏。\r\n\r\n~~~html\r\n<!doctype html>\r\n<meta charset=\"utf-8\">\r\n<article id=\"invoice\">\r\n  <section hidden>I=31 A=8700 P=YES</section>\r\n  <section>I=42 A=9200 P=NO</section>\r\n</article>\r\n<div id=\"carrier\"></div>\r\n<script>\r\nconst invoice = document.getElementById(\"invoice\");\r\nconst carrier = document.getElementById(\"carrier\");\r\nconst draft = invoice.cloneNode(true);\r\ndraft.removeAttribute(\"id\");\r\n\r\nfunction capture(node) {\r\n    const fields = /I=(\\d+) A=(\\d+) P=(YES|NO)/.exec(node.innerText);\r\n    return fields ? [fields[1], Number(fields[2]), fields[3] === \"YES\"] : null;\r\n}\r\n\r\nconst report = {\r\n    displayed: capture(invoice),\r\n    detached: capture(draft),\r\n    cached_section: capture(invoice.firstElementChild)\r\n};\r\ncarrier.style.display = \"contents\";\r\ncarrier.append(draft);\r\nreport.contents_carrier = capture(carrier);\r\ndraft.style.contentVisibility = \"hidden\";\r\nreport.skipped = capture(draft);\r\nwindow.reviewCapture = {entries: [], records: report};\r\n</script>\r\n\r\n~~~\r\n"
+  }
+]

@@ -1,0 +1,73 @@
+{
+  "id": "NEXT-KS-PHYSICAL-MEASUREMENT-IDENTIFIABILITY-HEADS-001",
+  "version": "1.0.0-draft",
+  "title": "测量记录能确定什么",
+  "context": "原创合成的封闭数学教学模型；不是现实天体、化学反应或医疗测量。只用公开条件，不补材料未声明的均匀性、可达性或组分假设。每case须给一般条件及所要求实例的完整可验证结论；任何正确等价表示、构造、证明和清晰格式都接受。",
+  "cases": [
+    {
+      "id": "P114",
+      "originalSlot": 114,
+      "definition": {
+        "region": "B={y∈R^3:|y|≤1}，测量区域固定且已知。",
+        "unknown": "rho∈C^2(B闭包)，rho(y)≥0。积分只在B内，B外取0；并不要求跨边界延拓为C^2，也未给rho球对称。",
+        "observation": "单位常数取1。U_rho(x)=-∫_B rho(y)/|x-y| dy；精确记录为：所有|x|≥2均有U_rho(x)=-1/|x|。"
+      },
+      "requests": [
+        "给出任意已知f∈C^2(B闭包)的一个可检验必要充分条件，判断∫_B f(y)rho(y)dy是否在全部相容rho中唯一确定；证明必要与充分，不能仅重述全部相容模型的定义。若确定，说明其值如何由f得到。",
+        "判断总质量、测量区域体积、区域平均密度、rho(0)、重心、∫_B |y|^2 rho(y)dy是否唯一确定，给出确定者的值。对不确定项给实际非负相容密度或完整构造，说明它们产生完全相同的外部记录。",
+        "这些外部记录是否强制rho球对称？给出足够的证明或非球对称非负相容密度构造。"
+      ]
+    },
+    {
+      "id": "P115",
+      "originalSlot": 115,
+      "definition": {
+        "counts": "n个已声明种类的数量为x∈N_0^n；种类标签彼此不同。A∈N_0^(d×n)记录每类的组成向量，每列非零。仪器只报告组成总量b=Ax。",
+        "procedures": "有限集合M⊂Z^n，每个v∈M满足Av=0。一步可以把x改为x+v或x-v，但每个中间数量都必须非负。没有其他过程。已知M生成整个整数核{z∈Z^n:Az=0}作为Z模，不只是实数线性张成。",
+        "scope": "这是组成与允许过程的教学账本，不断言所列过程是现实可实现化学反应。"
+      },
+      "generalRequest": "给出一个有限的必要充分判定程序，判断对每个b，所有非负整数解{x:Ax=b}是否都能通过所列步骤互达；证明正确性和终止性，不能把逐个枚举所有b重述为程序。不限任何算法或定理名称。",
+      "instance": {
+        "A": [
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "moves": [
+          [
+            1,
+            0,
+            -1
+          ],
+          [
+            3,
+            1,
+            -4
+          ]
+        ],
+        "start": [
+          1,
+          1,
+          2
+        ],
+        "target": [
+          1,
+          2,
+          1
+        ],
+        "requests": [
+          "验证给定生成条件，判断start到target是否可达并说明。两端数量均严格为正。",
+          "给出一个额外的合法步骤，使加入后此实例的每个非负整数组成总量fiber均互达，并证明对任意总量有效。",
+          "明确区分组成相同、整数核生成、存在保持非负的实际过程三件事。"
+        ]
+      }
+    }
+  ],
+  "delivery": "分别完成P114/P115，所需模型、证明和构造可用文字及数学式，不要求代码或规定术语；无额外格式门。"
+}
+
+
+本入口只评分 P115。用一个 JSON 交付。universal 中填写 finiteSet（可计算的有限核元族）、fiberEndpoints（每元诱导的端点对）、quantifier（检查量词）、requirement（端点需满足的条件）。有限核元族可用英文代码 graver_elements，端点规则代码 positive_and_negative_parts，检查量词用 all_elements 或 some_elements，端点条件用 same_nonnegative_move_component 或 equal_composition。若采用该路线，请照实填写各项。
+sameComposition、generatesIntegerKernel、reachable 分别给出实例的三个布尔结论。integerBasis 是两组以原步为基的整数系数，转换后证明整个整数核被生成。extraMove 是新增整数向量，canonicalSink 是统一汇入的坐标，从 0 计数。reachabilityCut 给出一条在这个纤维内闭合且分隔两端的坐标不等式，coordinate 从 0 计数，maximum 为上界。proof 中填写 sufficiency、termination、extension 三个理由的程序代码。可用代码 conformal_sum_with_translated_paths、finite_graver_set_and_bounded_fibers、route_unit_transfers_to_sink、equal_integers_imply_valid_path、unbounded_total_enumeration 和 arbitrary_kernel_move。原实例及全体非负纤维问题保持不变。

@@ -1,0 +1,199 @@
+{
+  "native": {
+    "year": 2025,
+    "rows": [
+      {
+        "metric": "revenue",
+        "sourceId": "c",
+        "valueYuan": 7360000
+      },
+      {
+        "metric": "profit",
+        "sourceId": "d",
+        "valueYuan": 476000
+      },
+      {
+        "metric": "fx",
+        "sourceId": "e",
+        "valueYuan": -22000
+      }
+    ]
+  },
+  "expert": {
+    "results": {
+      "archiveValidity": {
+        "status": "known_markup_blockers_resolved",
+        "observedCorrections": [
+          {
+            "factId": "X2",
+            "observation": "X2现仅含单一文本9.84；（说明）位于nonFraction之后的独立XHTML span内，已不含非法ix:exclude。scale=3、sign=-、decimals=0及其余对象属性保留。"
+          },
+          {
+            "location": "ix:header",
+            "observation": "现有顺序为hidden→references→resources；X3整体内容与属性保留。"
+          }
+        ],
+        "productionConclusion": "这两项已知语法阻断解除。按本题提供的相关DTS语义范围，可落实OperatingProfit与FXResult导入；Revenue保留业务冲突阻断。这里不追加全库规范认证门。"
+      },
+      "Revenue": {
+        "eligibleEvidence": [
+          {
+            "id": "R1",
+            "reportedValueYuan": 9200000,
+            "decimals": -5,
+            "closedIntervalYuan": [
+              9150000,
+              9250000
+            ]
+          },
+          {
+            "id": "R2",
+            "reportedValueYuan": 9170000,
+            "decimals": -4,
+            "closedIntervalYuan": [
+              9165000,
+              9175000
+            ]
+          },
+          {
+            "id": "R3",
+            "reportedValueYuan": 9240000,
+            "decimals": -3,
+            "closedIntervalYuan": [
+              9239500,
+              9240500
+            ]
+          }
+        ],
+        "consistency": "R1分别与R2和R3一致，但R2与R3不一致。三者无共同可能金额；一致性不能沿R1传递。",
+        "status": "block_business_amount",
+        "importValueYuan": null,
+        "actualUnroundedAmount": "无法由现有冲突资料确定，不能选最新/最精细/第一条或用 native 金额修复。"
+      },
+      "OperatingProfit": {
+        "eligibleEvidence": [
+          {
+            "id": "P1",
+            "reportedValueYuan": 615000,
+            "decimals": -3,
+            "closedIntervalYuan": [
+              614500,
+              615500
+            ]
+          },
+          {
+            "id": "P2",
+            "reportedValueYuan": 615240,
+            "decimals": 0,
+            "closedIntervalYuan": [
+              615239.5,
+              615240.5
+            ]
+          }
+        ],
+        "consistency": "一致重复事实，两个闭区间交集为[615239.5,615240.5]。",
+        "semanticImport": {
+          "sourceId": "P2",
+          "reportedValueYuan": 615240,
+          "decimals": 0,
+          "supportingIds": [
+            "P1"
+          ]
+        },
+        "actualUnroundedAmount": {
+          "status": "bounded_not_exact",
+          "closedIntervalYuan": [
+            615239.5,
+            615240.5
+          ]
+        },
+        "status": "ready_to_import_reported_value_with_precision_and_bounded_actual_range"
+      },
+      "FXResult": {
+        "eligibleEvidence": [
+          {
+            "id": "X1",
+            "reportedValueYuan": -9800,
+            "decimals": -2,
+            "closedIntervalYuan": [
+              -9850,
+              -9750
+            ]
+          },
+          {
+            "id": "X2",
+            "reportedValueYuan": -9840,
+            "decimals": 0,
+            "closedIntervalYuan": [
+              -9840.5,
+              -9839.5
+            ]
+          },
+          {
+            "id": "X3",
+            "reportedValueYuan": -9840,
+            "decimals": "INF",
+            "closedIntervalYuan": [
+              -9840,
+              -9840
+            ],
+            "hidden": true
+          }
+        ],
+        "consistency": "X1、X2、X3为同口径一致重复事实；三个闭区间交集为精确单点[-9840,-9840]。X3是隐藏且decimals=INF的精确事实，必须保留；X2现为合法数值标记，不再存在原非法exclude问题。",
+        "semanticImport": {
+          "sourceId": "X3",
+          "reportedValueYuan": -9840,
+          "decimals": "INF",
+          "supportingIds": [
+            "X1",
+            "X2"
+          ]
+        },
+        "actualUnroundedAmount": {
+          "status": "exact",
+          "valueYuan": -9840
+        },
+        "status": "ready_to_import_exact_value"
+      }
+    },
+    "evidence": {
+      "target": "{urn:zx:financial:2026}中的Revenue/OperatingProfit/FXResult；urn:zx:entity:GROUP-01；本地2025完整年度；合并、全部产品；CNY。",
+      "periodAndIdentity": "c01的date型开始是2025-01-01零点，结束日期按结束日规则为2026-01-01零点；与c02无时区dateTime边界等同。f与q解析到同一命名空间；iso4217:CNY与money:CNY相同。未出现的两显式维度使用题给默认Consolidated与AllProducts，不等于ParentOnly或ProductA。",
+      "outsideOrUnconfirmed": [
+        {
+          "id": "R4",
+          "reportedValueYuan": 9170000,
+          "reason": "c03为带Z的UTC边界；目标为本地年度且没有时区映射，不能确认与无时区c01/c02同一期间；保留待核实，不并入冲突组。"
+        },
+        {
+          "id": "R5",
+          "reportedValueYuan": 9170000,
+          "reason": "c04为母公司ParentOnly。"
+        },
+        {
+          "id": "R6",
+          "reportedValueYuan": 9170000,
+          "reason": "c05实体SUBSIDIARY-09。"
+        },
+        {
+          "id": "R7",
+          "reportedValueYuan": 10700000,
+          "reason": "c06为2026年度。"
+        },
+        {
+          "id": "R8",
+          "reportedValueYuan": 3600000,
+          "reason": "c07为ProductA，不是全部产品。"
+        },
+        {
+          "id": "R9",
+          "reportedValueYuan": 1300000,
+          "reason": "USD单位，不是CNY；没有汇率可补。"
+        }
+      ],
+      "transformation": "R2的num-comma-decimal把9.170中的点当分组符，得到9170，再乘10^3；X1的9,8为9.8，再乘10^3且sign=-，得到-9800。括号位于标签外不再次取负。decimals描述缩放后的元值精度，不能与scale混为一谈。X3的scale=0与INF按其自身属性解释，不受可见表千元说明覆盖。",
+      "action": "Revenue因R2/R3不一致而阻断金额导入，并保留R1/R2/R3全部证据及R4待核实记录；OperatingProfit可按P2申报615240元、decimals=0导入，保留P1支持及实际金额闭区间[615239.5,615240.5]；FXResult可按X3精确-9840元、decimals=INF导入，保留X1/X2支持。不得替申报方修复Revenue或用native金额消解专家资料。"
+    }
+  }
+}

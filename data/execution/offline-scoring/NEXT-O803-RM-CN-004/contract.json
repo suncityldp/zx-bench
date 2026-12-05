@@ -1,0 +1,56 @@
+{
+  "sourceId": "RM-CN-004",
+  "sourceVersion": "2.0.0-joint-stress-quote",
+  "declaredDifficulty": "adversarial",
+  "assets": [
+    "cash",
+    "x_up",
+    "x_down",
+    "y_up",
+    "y_down",
+    "joint"
+  ],
+  "prices": [
+    "1",
+    "26",
+    "46/3",
+    "153",
+    "25",
+    "869/3"
+  ],
+  "minimumCapital": "869",
+  "requiredPayments": [
+    727,
+    887,
+    628,
+    668,
+    1052,
+    1252
+  ],
+  "stressPoints": [
+    [
+      -2,
+      5
+    ],
+    [
+      -2,
+      7
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      3,
+      7
+    ]
+  ]
+}

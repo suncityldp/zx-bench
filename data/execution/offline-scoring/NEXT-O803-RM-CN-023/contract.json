@@ -1,0 +1,315 @@
+{
+  "sourceId": "RM-CN-023",
+  "sourceVersion": "4.0.0-stage-live-merge-certified-cue-readback",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "S03": {
+      "sheet": [
+        "T1",
+        "H2",
+        "R3",
+        "T4",
+        "H4",
+        "H6"
+      ],
+      "visited": [
+        [
+          "T1",
+          true
+        ],
+        [
+          "H2",
+          true
+        ],
+        [
+          "R3",
+          true
+        ],
+        [
+          "T4",
+          true
+        ],
+        [
+          "H4",
+          true
+        ],
+        [
+          "R6",
+          true
+        ],
+        [
+          "T7",
+          true
+        ],
+        [
+          "H6",
+          true
+        ]
+      ],
+      "release": true
+    },
+    "S06": {
+      "sheet": [
+        "T1",
+        "H2",
+        "H4",
+        "T4"
+      ],
+      "visited": [
+        [
+          "H2",
+          true
+        ],
+        [
+          "T1",
+          false
+        ],
+        [
+          "T4",
+          true
+        ],
+        [
+          "H4",
+          true
+        ],
+        [
+          "H6",
+          true
+        ]
+      ],
+      "release": false
+    },
+    "S12": {
+      "sheet": [
+        "T1",
+        "H2",
+        "R3",
+        "T4",
+        "H4",
+        "R6",
+        "H6",
+        "T7",
+        "R8"
+      ],
+      "visited": [
+        [
+          "R3",
+          true
+        ],
+        [
+          "T1",
+          true
+        ],
+        [
+          "H2",
+          true
+        ],
+        [
+          "T4",
+          true
+        ],
+        [
+          "H4",
+          true
+        ],
+        [
+          "R6",
+          true
+        ],
+        [
+          "T7",
+          true
+        ],
+        [
+          "H6",
+          false
+        ],
+        [
+          "R8",
+          true
+        ],
+        [
+          "T9",
+          false
+        ]
+      ],
+      "release": false
+    },
+    "S14": {
+      "sheet": [
+        "R3",
+        "R6"
+      ],
+      "visited": [
+        [
+          "R3",
+          true
+        ]
+      ],
+      "release": false
+    },
+    "S18": {
+      "sheet": [
+        "T1",
+        "H2",
+        "R3",
+        "T4",
+        "H4",
+        "H6",
+        "R6",
+        "T7",
+        "R8",
+        "T9",
+        "R12"
+      ],
+      "visited": [
+        [
+          "T1",
+          true
+        ],
+        [
+          "H2",
+          true
+        ],
+        [
+          "R3",
+          true
+        ],
+        [
+          "T4",
+          true
+        ],
+        [
+          "H4",
+          true
+        ],
+        [
+          "R6",
+          true
+        ],
+        [
+          "T7",
+          true
+        ],
+        [
+          "H6",
+          true
+        ],
+        [
+          "R8",
+          false
+        ],
+        [
+          "T9",
+          false
+        ],
+        [
+          "R12",
+          false
+        ]
+      ],
+      "release": false
+    },
+    "S24": {
+      "sheet": [
+        "T1",
+        "H2",
+        "R3",
+        "H4",
+        "T4"
+      ],
+      "visited": [
+        [
+          "H2",
+          true
+        ],
+        [
+          "T1",
+          true
+        ],
+        [
+          "R3",
+          true
+        ],
+        [
+          "T4",
+          true
+        ],
+        [
+          "H4",
+          true
+        ],
+        [
+          "R6",
+          false
+        ],
+        [
+          "H6",
+          true
+        ]
+      ],
+      "release": true
+    },
+    "S31": {
+      "sheet": [
+        "T1",
+        "H2",
+        "H4"
+      ],
+      "visited": [
+        [
+          "H2",
+          true
+        ],
+        [
+          "T1",
+          true
+        ],
+        [
+          "T4",
+          true
+        ],
+        [
+          "H4",
+          true
+        ]
+      ],
+      "release": true
+    },
+    "S34": {
+      "sheet": [
+        "H2",
+        "R3",
+        "H4",
+        "H6",
+        "R6",
+        "R8",
+        "R12"
+      ],
+      "visited": [
+        [
+          "H2",
+          true
+        ],
+        [
+          "R3",
+          true
+        ],
+        [
+          "H4",
+          true
+        ],
+        [
+          "R6",
+          true
+        ],
+        [
+          "H6",
+          true
+        ]
+      ],
+      "release": false
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

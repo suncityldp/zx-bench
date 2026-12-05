@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-HA-CN-032",
+  "prompt": "为隔离设备交付一份能保证选中可用容量配置的查证策略。整个流程是离线模拟，不访问真实设备。\n\n调用 read_capacity_policy_request，取得签收事实和实际 requestReceipt。事实包含设备状态编号、各配置的可用状态、各探针费用和输出表。每个状态同等可能。输出表的第 i 个字符是实际状态 i 下的单次返回，同个探针同一条路径至多使用一次；每条路径最多三次。查证费只在使用时发生。\n\n选一棵预先固定的策略树。内部节点是 {probe,branches}，branches 按真正的输出字母给后继。叶子是 {config}。每种状态都必须走到实际可用的配置。先使所有状态中的最大查证费用最低；若并列，使各状态费用之和最低。以整棵策略计算，允许任一满足这两级目标的树。\n\n用 save_capacity_policy 的 plan 提交策略树，以及实际 requestReceipt。用返回的 stepReceipt 调用 advance_capacity_policy，每回至多执行一次实际查证。走到叶子时会立即应用该配置。重复至返回 done=true，再用返回的实际 stepReceipt 调用 finish_capacity_policy 本地交付。计划只能提交一次。",
+  "dimension": "agent_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

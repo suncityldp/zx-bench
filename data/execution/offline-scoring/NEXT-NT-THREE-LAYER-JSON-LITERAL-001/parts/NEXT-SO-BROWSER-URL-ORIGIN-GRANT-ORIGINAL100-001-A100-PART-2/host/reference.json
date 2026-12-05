@@ -1,0 +1,124 @@
+{
+  "decisions": [
+    {
+      "id": "J313",
+      "origin": "https://[2001:db8::1]",
+      "allow": true
+    },
+    {
+      "id": "J316",
+      "origin": "https://portal.example",
+      "allow": false
+    },
+    {
+      "id": "J324",
+      "origin": "null",
+      "allow": false
+    },
+    {
+      "id": "J319",
+      "origin": "https://portal.example",
+      "allow": false
+    },
+    {
+      "id": "J315",
+      "origin": "https://fass.example",
+      "allow": false
+    },
+    {
+      "id": "J303",
+      "origin": "https://foreign.example",
+      "allow": false
+    },
+    {
+      "id": "J309",
+      "origin": "https://192.0.2.1",
+      "allow": true
+    },
+    {
+      "id": "J314",
+      "origin": "https://xn--fa-hia.example",
+      "allow": true
+    },
+    {
+      "id": "J317",
+      "origin": "https://portal.example",
+      "allow": true
+    },
+    {
+      "id": "J320",
+      "origin": "https://portal.example",
+      "allow": true
+    },
+    {
+      "id": "J307",
+      "origin": "https://portal.example",
+      "allow": true
+    },
+    {
+      "id": "J301",
+      "origin": "https://portal.example",
+      "allow": true
+    },
+    {
+      "id": "J318",
+      "origin": "https://portal.example",
+      "allow": false
+    },
+    {
+      "id": "J310",
+      "origin": "https://192.0.2.1",
+      "allow": true
+    },
+    {
+      "id": "J304",
+      "origin": "https://portal.example",
+      "allow": true
+    },
+    {
+      "id": "J312",
+      "origin": null,
+      "allow": false
+    },
+    {
+      "id": "J302",
+      "origin": "https://portal.example.",
+      "allow": false
+    },
+    {
+      "id": "J306",
+      "origin": "https://portal.example",
+      "allow": true
+    },
+    {
+      "id": "J322",
+      "origin": "https://portal.example",
+      "allow": true
+    },
+    {
+      "id": "J305",
+      "origin": "https://portal.example",
+      "allow": true
+    },
+    {
+      "id": "J311",
+      "origin": "https://192.0.2.1",
+      "allow": true
+    },
+    {
+      "id": "J323",
+      "origin": "https://portal.example",
+      "allow": false
+    },
+    {
+      "id": "J321",
+      "origin": "https://portal.example:444",
+      "allow": false
+    },
+    {
+      "id": "J308",
+      "origin": "https://portal.example",
+      "allow": true
+    }
+  ]
+}

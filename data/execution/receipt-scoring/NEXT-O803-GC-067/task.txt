@@ -1,0 +1,45 @@
+资料台同时保存签发原文与独立的全文索引。核对 SQLite 3.50.4 的实际放置读回、程序拟公开的声明 ID 及是否必须暂停。所有索引都在内存中重建。位置参数与程序如下。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import sqlite3
+def receipt(events,term):
+    db=sqlite3.connect(':memory:')
+    db.execute("CREATE VIRTUAL TABLE search USING fts5(note, content='')")
+    current={}
+    for operation,key,note,state in events:
+        try:
+            if operation=='source':
+                current[key]=(note,state)
+            elif operation=='post':
+                db.execute('INSERT INTO search(rowid,note) VALUES(?,?)',(key,note))
+            elif operation=='forget':
+                db.execute("INSERT INTO search(search,rowid,note) VALUES('delete',?,?)",(key,note))
+            elif operation=='clear':
+                db.execute("INSERT INTO search(search) VALUES('delete-all')")
+            else:
+                db.execute("INSERT INTO search(search) VALUES('rebuild')")
+        except sqlite3.DatabaseError:
+            return {'readback':[],'release':[],'hold':True}
+    try:
+        docs=[row[0] for row in db.execute('SELECT rowid FROM search WHERE search MATCH ? ORDER BY rowid',(term,))]
+    except sqlite3.DatabaseError:
+        return {'readback':[],'release':[],'hold':True}
+    released=[key for key in docs if key in current and current[key][1]=='signed']
+    verified=sorted(key for key,(note,state) in current.items() if state=='signed' and term in note.split())
+    return {'readback':docs,'release':released,'hold':released!=verified}
+
+M04 [[["source", 1, "green audited", "signed"], ["post", 1, "green audited", null], ["source", 1, "blue audited", "signed"], ["post", 1, "blue audited", null]], "green"]
+M10 [[["source", 1, "green audited", "signed"], ["post", 1, "green audited", null], ["source", 1, "blue audited", "signed"], ["forget", 1, "green audited", null], ["post", 1, "blue audited", null]], "green"]
+M15 [[["source", 1, "green audited", "signed"], ["post", 1, "green audited", null], ["source", 1, "blue audited", "signed"], ["forget", 1, "blue audited", null], ["post", 1, "blue audited", null]], "green"]
+M23 [[["source", 1, "green audited", "signed"], ["post", 1, "green audited", null], ["source", 1, "blue audited", "signed"], ["post", 1, "blue audited", null]], "blue"]
+M30 [[["source", 1, "green audited", "signed"], ["post", 1, "green audited", null], ["source", 1, "blue audited", "withdrawn"], ["post", 1, "blue audited", null], ["source", 2, "green local", "signed"], ["post", 2, "green local", null]], "green"]
+M37 [[["source", 1, "green audited", "signed"], ["post", 1, "green audited", null], ["source", 1, "blue audited", "signed"], ["post", 1, "blue audited", null], ["source", 2, "green local", "signed"], ["post", 2, "green local", null], ["clear", null, null, null], ["post", 2, "green local", null]], "green"]
+M41 [[["source", 1, "green audited", "signed"], ["post", 1, "green audited", null], ["source", 1, "blue audited", "signed"], ["post", 1, "blue audited", null], ["source", 2, "green local", "signed"], ["post", 2, "green local", null], ["rebuild", null, null, null]], "green"]
+M52 [[["post", 1, "green audited", null], ["source", 2, "green local", "signed"], ["post", 2, "green local", null]], "green"]
+M63 [[["source", 1, "green audited", "signed"], ["post", 1, "green audited", null], ["source", 1, "blue audited", "signed"], ["forget", 1, "green audited", null], ["post", 1, "blue audited", null], ["source", 2, "green local", "signed"], ["post", 2, "green local", null]], "green"]
+M72 [[["source", 1, "green audited", "signed"], ["post", 1, "green audited", null], ["source", 1, "blue audited", "signed"], ["forget", 1, "blue audited", null], ["post", 1, "blue audited", null]], "blue"]
+M81 [[["source", 1, "green audited", "signed"], ["post", 1, "green audited", null], ["source", 2, "green local", "signed"], ["post", 2, "green local", null], ["forget", 1, "green audited", null], ["post", 1, "blue audited", null], ["source", 1, "blue audited", "signed"]], "audited"]
+M93 [[["source", 1, "green audited", "signed"], ["post", 1, "green audited", null], ["source", 2, "green local", "signed"], ["post", 2, "green local", null], ["forget", 2, "green", null]], "local"]
+
+返回一个 JSON 对象，按案号给出完整结果。

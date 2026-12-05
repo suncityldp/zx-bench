@@ -1,0 +1,188 @@
+{
+  "sourceId": "DE-CN-055",
+  "sourceVersion": "5.0.0-actual-approval-feed-capture-receipts",
+  "expected": {
+    "P04": {
+      "published": [
+        [
+          "K",
+          "P-Z"
+        ],
+        [
+          "L",
+          "P-A"
+        ],
+        [
+          "Q",
+          "P-B"
+        ]
+      ],
+      "held": []
+    },
+    "P13": {
+      "published": [
+        [
+          "L",
+          "P-A"
+        ],
+        [
+          "Q",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "K"
+      ]
+    },
+    "P21": {
+      "published": [
+        [
+          "L",
+          "P-A"
+        ],
+        [
+          "Q",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "K"
+      ]
+    },
+    "P29": {
+      "published": [
+        [
+          "K",
+          "P-Z"
+        ],
+        [
+          "L",
+          "P-A"
+        ],
+        [
+          "Q",
+          "P-B"
+        ]
+      ],
+      "held": []
+    },
+    "P37": {
+      "published": [
+        [
+          "K",
+          "P-Z"
+        ],
+        [
+          "L",
+          "P-A"
+        ]
+      ],
+      "held": [
+        "Q"
+      ]
+    },
+    "P49": {
+      "published": [
+        [
+          "L",
+          "P-A"
+        ],
+        [
+          "Q",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "K"
+      ]
+    },
+    "P58": {
+      "published": [
+        [
+          "Q",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "K",
+        "L"
+      ]
+    },
+    "P63": {
+      "published": [
+        [
+          "L",
+          "P-A"
+        ],
+        [
+          "Q",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "K"
+      ]
+    },
+    "P74": {
+      "published": [
+        [
+          "K",
+          "P-Z"
+        ],
+        [
+          "L",
+          "P-A"
+        ],
+        [
+          "Q",
+          "p-c"
+        ]
+      ],
+      "held": []
+    },
+    "P85": {
+      "published": [
+        [
+          "K",
+          "P-Z"
+        ],
+        [
+          "Q",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "L"
+      ]
+    },
+    "P92": {
+      "published": [
+        [
+          "K",
+          "P-Z"
+        ],
+        [
+          "L",
+          "P-ſ"
+        ],
+        [
+          "Q",
+          "P-B"
+        ]
+      ],
+      "held": []
+    },
+    "P98": {
+      "published": [
+        [
+          "Q",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "K",
+        "L"
+      ]
+    }
+  }
+}

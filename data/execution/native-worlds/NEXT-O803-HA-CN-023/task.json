@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-HA-CN-023",
+  "prompt": "给模拟技能 release-review 补上缺少的正式二级小节。应用用 CommonMark 解析 Markdown，只认根层真正的 h2 标题。已有同名正式小节且正文一致就保留；有同名正式小节的内容冲突或重复则暂缓。先用 skill_view 读真实文件。\n\n批准的完整小节如下。有缺项时只把缺项交给 skill_manage。工具会先加一个空行，再将传入内容原样追加，旧文件字节原样保留。\n\n## Pitfalls\n- 不要跳过失败。\n## Verification\n- 核对最终结果。\n\n用 finish_skill_review 带实际当前回执交付 patched、already_complete 或 existing_conflict。不要修改原正文、例子或其余内容。",
+  "dimension": "agent_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

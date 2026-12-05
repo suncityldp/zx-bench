@@ -1,0 +1,46 @@
+# 补交收货单覆盖操作的审计结果
+
+本次离线补货演练的输出丢失，需从下列 SQL 恢复实际的数据变更和审计记录。使用 SQLite 3.50.4，一个连接，自动提交。初始化全部成功。随后按原顺序逐条执行，哪条发生错误就单独记下，再执行下一条。驱动始终读完所有结果行，不自动重试，也不执行脚本未列出的操作。
+
+交付 A 至 G 的一个 JSON 对象。带结果列的语句返回实际行数组，保持查询的排列顺序；没有结果列的语句成功填 "ok"，失败填 "error"。无标签语句无需填。评分按实际受影响的收货单、预留、审计记录和语句结果，允许 JSON 围栏。
+
+初始化
+
+```sql
+PRAGMA foreign_keys=ON;
+PRAGMA recursive_triggers=OFF;
+CREATE TABLE LotReceipt(lot TEXT PRIMARY KEY, slot TEXT NOT NULL UNIQUE, quantity INTEGER NOT NULL);
+CREATE TABLE Reservation(ticket TEXT PRIMARY KEY,
+                         lot TEXT NOT NULL REFERENCES LotReceipt(lot) ON DELETE CASCADE);
+CREATE TABLE Audit(action TEXT, lot TEXT, quantity INTEGER);
+INSERT INTO LotReceipt VALUES ('R1','X',4),('R2','Y',8),('R3','Z',9);
+INSERT INTO Reservation VALUES ('P','R1'),('Q','R2'),('S','R3');
+CREATE TRIGGER receipt_added AFTER INSERT ON LotReceipt BEGIN
+  UPDATE LotReceipt SET quantity=quantity+2 WHERE lot=NEW.lot;
+  INSERT INTO Audit VALUES ('add',NEW.lot,NEW.quantity);
+END;
+CREATE TRIGGER receipt_removed AFTER DELETE ON LotReceipt BEGIN
+  INSERT INTO Audit VALUES ('delete',OLD.lot,OLD.quantity);
+END;
+```
+
+执行记录
+
+```sql
+-- A
+INSERT OR REPLACE INTO LotReceipt VALUES ('R1','Y',11) RETURNING lot,slot,quantity;
+-- B
+SELECT lot,slot,quantity FROM LotReceipt ORDER BY lot;
+-- C
+SELECT ticket,lot FROM Reservation ORDER BY ticket;
+-- D
+SELECT action,lot,quantity FROM Audit ORDER BY rowid;
+-- E
+INSERT OR IGNORE INTO LotReceipt VALUES ('R4','W',14),('R1','Z',15)
+ON CONFLICT(lot) DO UPDATE SET slot=excluded.slot,quantity=excluded.quantity;
+-- F
+SELECT lot,slot,quantity FROM LotReceipt ORDER BY lot;
+DELETE FROM LotReceipt WHERE lot='R3';
+-- G
+SELECT action,lot,quantity FROM Audit ORDER BY rowid;
+```

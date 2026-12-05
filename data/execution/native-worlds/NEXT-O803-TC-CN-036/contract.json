@@ -1,0 +1,8 @@
+{
+  "sourceId": "TC-CN-036",
+  "sourceVersion": "3.0.0-redirect-release-rehearsal",
+  "expected": {
+    "west": "Q-13",
+    "east": "Q-57"
+  }
+}

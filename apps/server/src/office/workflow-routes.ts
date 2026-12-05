@@ -59,7 +59,7 @@ export async function registerOfficeWorkflowRoutes(app:FastifyInstance, workflow
     };
     scope.get('/api/office/workflow',async(_req,reply)=>handle(reply,'catalog'));
     scope.get<{Querystring:{suite?:FileSuite}}>('/api/office/file-results',{
-      schema:{querystring:body({suite:{enum:['v1','v2','formal','formal-1.1','formal-1.1.1']}},[])},
+      schema:{querystring:body({suite:{enum:['v1','v2','formal','formal-1.1','formal-1.1.1','formal-1.2']}},[])},
     },async(req,reply)=>{
       const data=await officeFileResults(id=>workflow.call('get',{id}),req.query.suite);
       if(!data)return reply.code(503).send({success:false,error:'OFFICE_RESOURCES_NOT_INSTALLED'});

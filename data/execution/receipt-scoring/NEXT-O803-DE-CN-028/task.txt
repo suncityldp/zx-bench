@@ -1,0 +1,53 @@
+报价台最终只认工作连接关闭后由另一连接读到的报价和公告。环境为 CPython 3.14 / SQLite 3.50.4。用给出的完整程序和位置参数计算每案真实持久记录，每案清空数据库重新开始。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import sqlite3
+def receipt(mode, explicit, duplicate, deny_after):
+    uri='file:case-memory?mode=memory&cache=shared'
+    keeper=sqlite3.connect(uri,uri=True,autocommit=True)
+    keeper.executescript('''
+      CREATE TABLE bid(id TEXT PRIMARY KEY, price INTEGER NOT NULL);
+      CREATE TABLE notice(id TEXT, price INTEGER);
+      CREATE TRIGGER alert AFTER INSERT ON bid
+         BEGIN INSERT INTO notice VALUES(new.id,new.price); END;
+      INSERT INTO bid VALUES('baseline',9);
+      DELETE FROM notice;
+    ''')
+    options={'legacy':sqlite3.LEGACY_TRANSACTION_CONTROL,'automatic':True,'managed':False}
+    worker=sqlite3.connect(uri,uri=True,autocommit=options[mode])
+    try:
+        with worker:
+            worker.execute("INSERT INTO bid VALUES('pre',5)")
+            actions=["INSERT INTO bid VALUES('A',7)",
+                     "INSERT INTO bid VALUES('baseline',1)" if duplicate else "INSERT INTO bid VALUES('B',8)",
+                     "INSERT INTO bid VALUES('C',6)"]
+            if explicit:
+                actions.insert(0,'BEGIN')
+            worker.executescript(';'.join(actions)+';')
+            if deny_after:
+                raise ValueError('review did not authorize finalization')
+            worker.execute("INSERT INTO bid VALUES('post',4)")
+    except (ValueError,sqlite3.Error):
+        pass
+    finally:
+        worker.close()
+    actual=[list(row) for row in keeper.execute('SELECT * FROM bid ORDER BY id')]
+    marks=[list(row) for row in keeper.execute('SELECT * FROM notice ORDER BY rowid')]
+    keeper.close()
+    return {'durable_bids':actual,'published_notices':marks}
+
+C04 ["legacy", false, false, true]
+C11 ["managed", false, false, true]
+C19 ["automatic", false, false, true]
+C29 ["legacy", false, true, false]
+C35 ["managed", false, true, false]
+C46 ["automatic", false, true, false]
+C52 ["legacy", true, true, false]
+C60 ["managed", true, false, false]
+C71 ["automatic", true, false, false]
+C80 ["legacy", true, false, false]
+C88 ["managed", false, false, false]
+C96 ["automatic", true, false, true]
+
+返回一个 JSON 对象，按案号给出完整结果。

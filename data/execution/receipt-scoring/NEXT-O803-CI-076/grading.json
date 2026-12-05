@@ -1,0 +1,196 @@
+{
+  "sourceId": "CI-076",
+  "sourceVersion": "5.0.0-actual-archive-path-scope-citations",
+  "expected": {
+    "L07": {
+      "citable": [
+        [
+          "doc/a/signed.yml",
+          "S1"
+        ],
+        [
+          "doc/signed.yml",
+          "S2"
+        ],
+        [
+          "doc/a/extra/signed.yml",
+          "S5"
+        ],
+        [
+          "doc/./a/signed.yml",
+          "S8"
+        ]
+      ],
+      "publish": true
+    },
+    "L13": {
+      "citable": [
+        [
+          "doc/a/signed.yml",
+          "S1"
+        ],
+        [
+          "x/doc/a/signed.yml",
+          "S3"
+        ],
+        [
+          "/doc/a/signed.yml",
+          "S4"
+        ],
+        [
+          "doc/./a/signed.yml",
+          "S8"
+        ]
+      ],
+      "publish": true
+    },
+    "L19": {
+      "citable": [
+        [
+          "x/doc/a/signed.yml",
+          "S3"
+        ],
+        [
+          "/doc/a/signed.yml",
+          "S4"
+        ],
+        [
+          "signed.yml",
+          "S9"
+        ]
+      ],
+      "publish": true
+    },
+    "L25": {
+      "citable": [
+        [
+          "doc/a/signed.yml",
+          "S1"
+        ],
+        [
+          "doc/signed.yml",
+          "S2"
+        ],
+        [
+          "x/doc/a/signed.yml",
+          "S3"
+        ],
+        [
+          "doc/a/extra/signed.yml",
+          "S5"
+        ],
+        [
+          "doc/./a/signed.yml",
+          "S8"
+        ],
+        [
+          "signed.yml",
+          "S9"
+        ]
+      ],
+      "publish": true
+    },
+    "L31": {
+      "citable": [
+        [
+          "doc/a/signed.yml",
+          "S1"
+        ],
+        [
+          "x/doc/a/signed.yml",
+          "S3"
+        ],
+        [
+          "/doc/a/signed.yml",
+          "S4"
+        ],
+        [
+          "DOC/A/SIGNED.YML",
+          "S6"
+        ],
+        [
+          "doc/./a/signed.yml",
+          "S8"
+        ]
+      ],
+      "publish": true
+    },
+    "L37": {
+      "citable": [
+        [
+          "/doc/a/signed.yml",
+          "S4"
+        ]
+      ],
+      "publish": true
+    },
+    "L43": {
+      "citable": [
+        [
+          "/doc/a/signed.yml",
+          "S4"
+        ]
+      ],
+      "publish": true
+    },
+    "L49": {
+      "citable": [],
+      "publish": false
+    },
+    "L55": {
+      "citable": [
+        [
+          "x/doc/a/signed.yml",
+          "S3"
+        ],
+        [
+          "/doc/a/signed.yml",
+          "S4"
+        ],
+        [
+          "doc/a/extra/signed.yml",
+          "S5"
+        ]
+      ],
+      "publish": true
+    },
+    "L61": {
+      "citable": [
+        [
+          "doc/signed.yml",
+          "S2"
+        ],
+        [
+          "doc/a/extra/signed.yml",
+          "S5"
+        ],
+        [
+          "signed.yml",
+          "S9"
+        ]
+      ],
+      "publish": true
+    },
+    "L67": {
+      "citable": [],
+      "publish": false
+    },
+    "L73": {
+      "citable": [
+        [
+          "doc/a/signed.yml",
+          "S1"
+        ],
+        [
+          "x/doc/a/signed.yml",
+          "S3"
+        ],
+        [
+          "doc/./a/signed.yml",
+          "S8"
+        ]
+      ],
+      "publish": true
+    }
+  }
+}

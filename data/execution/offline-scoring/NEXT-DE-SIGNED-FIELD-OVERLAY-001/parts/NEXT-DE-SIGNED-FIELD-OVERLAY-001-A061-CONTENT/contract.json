@@ -1,0 +1,62 @@
+{
+  "id": "NEXT-DE-SIGNED-FIELD-OVERLAY-001",
+  "requirements": {
+    "format": "json",
+    "dialect": "2020-12",
+    "formatAssertions": true,
+    "family": "A",
+    "output_policy": "raw_only",
+    "schema": {
+      "type": "object",
+      "required": [
+        "customerId",
+        "name",
+        "phone",
+        "address",
+        "contact",
+        "appliedIds"
+      ],
+      "properties": {
+        "customerId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "null"
+        },
+        "address": {
+          "type": "string"
+        },
+        "contact": {
+          "type": "string"
+        },
+        "appliedIds": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertions": [
+      {
+        "pointer": "",
+        "expected": {
+          "customerId": "C4",
+          "name": "新公司",
+          "phone": null,
+          "address": "甲路1号",
+          "contact": "李禾",
+          "appliedIds": [
+            "c1",
+            "c2"
+          ]
+        },
+        "description": "Complete logical result under the exact published operational contract"
+      }
+    ]
+  },
+  "graderVersion": "structured_contract_v2"
+}

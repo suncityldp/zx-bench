@@ -1,0 +1,116 @@
+{
+  "sourceId": "TC-CN-045",
+  "sourceVersion": "4.0.0-scheduled-cache-shared-preview-stream",
+  "wanted": {
+    "C81": {
+      "eligible": [
+        "A",
+        "B",
+        "D",
+        "F",
+        "H"
+      ],
+      "decision": "schedule"
+    },
+    "C82": {
+      "eligible": [
+        "B",
+        "D",
+        "F",
+        "H"
+      ],
+      "decision": "hold"
+    },
+    "C83": {
+      "eligible": [
+        "A",
+        "B",
+        "D",
+        "F",
+        "H"
+      ],
+      "decision": "schedule"
+    },
+    "C84": {
+      "eligible": [
+        "B",
+        "D",
+        "F",
+        "H"
+      ],
+      "decision": "hold"
+    },
+    "C85": {
+      "eligible": [
+        "A",
+        "B",
+        "D",
+        "F",
+        "H"
+      ],
+      "decision": "schedule"
+    },
+    "C86": {
+      "eligible": [
+        "A",
+        "B",
+        "D",
+        "F"
+      ],
+      "decision": "hold"
+    },
+    "C87": {
+      "eligible": [
+        "B",
+        "D",
+        "F",
+        "H"
+      ],
+      "decision": "hold"
+    },
+    "C88": {
+      "eligible": [
+        "A",
+        "B",
+        "D",
+        "F",
+        "H"
+      ],
+      "decision": "schedule"
+    },
+    "C89": {
+      "eligible": [
+        "A",
+        "B",
+        "D",
+        "F",
+        "H"
+      ],
+      "decision": "schedule"
+    },
+    "C90": {
+      "eligible": [
+        "F",
+        "H"
+      ],
+      "decision": "hold"
+    },
+    "C91": {
+      "eligible": [
+        "A",
+        "B",
+        "F",
+        "H"
+      ],
+      "decision": "hold"
+    },
+    "C92": {
+      "eligible": [
+        "A",
+        "B",
+        "F"
+      ],
+      "decision": "hold"
+    }
+  }
+}

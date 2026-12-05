@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-035",
+  "prompt": "为八个本地模拟交接批次判断现在能否同时受理。先通过 read_shift_dispatch_scope 和 read_shift_clock_bundles 取得实际回执与钟包。本地时间是 UTC+08。每站只在本地周五09:00（含）至17:00（不含）受理。epoch 是周一 UTC 00:00。每批 span 给实际共同 age 的整数分钟闭区间；branches 每个键是一套可能钟包，数组中的各站基准为相对 epoch 的 UTC 分钟。null 表示该包缺站，不能作为完整可能。一次可能状态必须选同一套完整钟包，并把同一个 age 加到包内所有站。两个不同钟包即使算得同样的实际时刻，也按不同原始证据状态计数。每批计算所有完整 (钟包,age) 对中能使所有站同时受理的数量 simultaneous。无完整钟包时 status=needs_clarification 且 simultaneous=null；全可用为 ready，部分为 hold，无一可用为 reject。report 是 {批次:{status,simultaneous}}。用 save_shift_dispatch_report 和实际 clockReceipt 本地保存，调用 reopen_shift_dispatch_report 后用实际 readbackReceipt 调用 finish_shift_dispatch_report。不要访问真实时间。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

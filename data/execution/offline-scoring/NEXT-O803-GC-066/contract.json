@@ -1,0 +1,13 @@
+{
+  "sourceId": "GC-066",
+  "sourceVersion": "2.0.0-cause-receipt-correction",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "bestCost": 23,
+    "readings": {
+      "read1": "ambiguous",
+      "read2": "ambiguous",
+      "read3": "WEATHER"
+    }
+  }
+}

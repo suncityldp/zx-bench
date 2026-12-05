@@ -1,0 +1,59 @@
+{
+  "sourceId": "IF-CN-016",
+  "sourceVersion": "2.0.0-ledger-branch-snapshot-replay",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "live": {
+      "opening": [
+        8,
+        5
+      ],
+      "accepted": [
+        "R1",
+        "R2"
+      ],
+      "closing": [
+        10,
+        3
+      ]
+    },
+    "fork": {
+      "opening": [
+        7,
+        5
+      ],
+      "accepted": [],
+      "closing": [
+        7,
+        5
+      ]
+    },
+    "flat": {
+      "opening": [
+        7,
+        12
+      ],
+      "accepted": [
+        "R2"
+      ],
+      "closing": [
+        17,
+        2
+      ]
+    },
+    "sealed": {
+      "opening": [
+        10,
+        12
+      ],
+      "accepted": [
+        "R1",
+        "R2"
+      ],
+      "closing": [
+        12,
+        10
+      ]
+    }
+  }
+}

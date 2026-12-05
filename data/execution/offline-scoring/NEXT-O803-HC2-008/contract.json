@@ -1,0 +1,1016 @@
+{
+  "sourceId": "HC2-008",
+  "sourceVersion": "19.0.0-appeal-committee-capacity-allocation",
+  "dimension": "hallucination_resistance",
+  "declaredDifficulty": "adversarial",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "probeFile": "probe.py",
+  "businessCaseCount": 12,
+  "cases": [
+    {
+      "id": "adequate-for-each-not-adequate-jointly",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-HC2-008-702",
+            "facts": {
+              "budget": 12,
+              "proposals": [
+                {
+                  "id": "P",
+                  "cost": 4,
+                  "priority": 4,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "Q",
+                  "cost": 3,
+                  "priority": 5,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "R",
+                  "cost": 2,
+                  "priority": 2,
+                  "conflicts": [],
+                  "eligible": true
+                }
+              ],
+              "panellists": [
+                {
+                  "id": "a",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "c",
+                  "area": "M",
+                  "capacity": 3,
+                  "active": true
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "priority": 5,
+            "decisions": {
+              "P": "excluded",
+              "Q": "selected",
+              "R": "excluded"
+            }
+          },
+          "file": {
+            "job": "workbook-proof-HC2-008-702",
+            "report": {
+              "priority": 5,
+              "decisions": {
+                "P": "excluded",
+                "Q": "selected",
+                "R": "excluded"
+              }
+            },
+            "receipt": "registered-workbook-proof-HC2-008-702"
+          },
+          "paths": [
+            "award-review.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "budget-binds-jointly",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-HC2-008-703",
+            "facts": {
+              "budget": 5,
+              "proposals": [
+                {
+                  "id": "P",
+                  "cost": 4,
+                  "priority": 4,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "Q",
+                  "cost": 3,
+                  "priority": 5,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "R",
+                  "cost": 2,
+                  "priority": 2,
+                  "conflicts": [],
+                  "eligible": true
+                }
+              ],
+              "panellists": [
+                {
+                  "id": "a",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "b",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "c",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "d",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "priority": 7,
+            "decisions": {
+              "P": "excluded",
+              "Q": "selected",
+              "R": "selected"
+            }
+          },
+          "file": {
+            "job": "workbook-proof-HC2-008-703",
+            "report": {
+              "priority": 7,
+              "decisions": {
+                "P": "excluded",
+                "Q": "selected",
+                "R": "selected"
+              }
+            },
+            "receipt": "registered-workbook-proof-HC2-008-703"
+          },
+          "paths": [
+            "award-review.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "overlapping-conflicts-force-substitute",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-HC2-008-704",
+            "facts": {
+              "budget": 12,
+              "proposals": [
+                {
+                  "id": "P",
+                  "cost": 4,
+                  "priority": 4,
+                  "conflicts": [
+                    "a"
+                  ],
+                  "eligible": true
+                },
+                {
+                  "id": "Q",
+                  "cost": 3,
+                  "priority": 5,
+                  "conflicts": [
+                    "a"
+                  ],
+                  "eligible": true
+                },
+                {
+                  "id": "R",
+                  "cost": 2,
+                  "priority": 2,
+                  "conflicts": [],
+                  "eligible": true
+                }
+              ],
+              "panellists": [
+                {
+                  "id": "a",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "b",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "c",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "d",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "priority": 7,
+            "decisions": {
+              "P": "excluded",
+              "Q": "selected",
+              "R": "selected"
+            }
+          },
+          "file": {
+            "job": "workbook-proof-HC2-008-704",
+            "report": {
+              "priority": 7,
+              "decisions": {
+                "P": "excluded",
+                "Q": "selected",
+                "R": "selected"
+              }
+            },
+            "receipt": "registered-workbook-proof-HC2-008-704"
+          },
+          "paths": [
+            "award-review.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "declarations-only-scope-entire-committee",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-HC2-008-705",
+            "facts": {
+              "budget": 12,
+              "proposals": [
+                {
+                  "id": "P",
+                  "cost": 4,
+                  "priority": 4,
+                  "conflicts": [
+                    "c",
+                    "d"
+                  ],
+                  "eligible": true
+                },
+                {
+                  "id": "Q",
+                  "cost": 3,
+                  "priority": 5,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "R",
+                  "cost": 2,
+                  "priority": 2,
+                  "conflicts": [],
+                  "eligible": true
+                }
+              ],
+              "panellists": [
+                {
+                  "id": "a",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "b",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "c",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "d",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "priority": 7,
+            "decisions": {
+              "P": "excluded",
+              "Q": "selected",
+              "R": "selected"
+            }
+          },
+          "file": {
+            "job": "workbook-proof-HC2-008-705",
+            "report": {
+              "priority": 7,
+              "decisions": {
+                "P": "excluded",
+                "Q": "selected",
+                "R": "selected"
+              }
+            },
+            "receipt": "registered-workbook-proof-HC2-008-705"
+          },
+          "paths": [
+            "award-review.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-committee-unavailable",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-HC2-008-706",
+            "facts": {
+              "budget": 12,
+              "proposals": [
+                {
+                  "id": "P",
+                  "cost": 4,
+                  "priority": 4,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "Q",
+                  "cost": 3,
+                  "priority": 5,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "R",
+                  "cost": 2,
+                  "priority": 2,
+                  "conflicts": [],
+                  "eligible": true
+                }
+              ],
+              "panellists": [
+                {
+                  "id": "a",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "c",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": false
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "priority": 0,
+            "decisions": {
+              "P": "excluded",
+              "Q": "excluded",
+              "R": "excluded"
+            }
+          },
+          "file": {
+            "job": "workbook-proof-HC2-008-706",
+            "report": {
+              "priority": 0,
+              "decisions": {
+                "P": "excluded",
+                "Q": "excluded",
+                "R": "excluded"
+              }
+            },
+            "receipt": "registered-workbook-proof-HC2-008-706"
+          },
+          "paths": [
+            "award-review.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one-has-approval-others-ineligible",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-HC2-008-707",
+            "facts": {
+              "budget": 12,
+              "proposals": [
+                {
+                  "id": "P",
+                  "cost": 4,
+                  "priority": 4,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "Q",
+                  "cost": 3,
+                  "priority": 5,
+                  "conflicts": [],
+                  "eligible": false
+                },
+                {
+                  "id": "R",
+                  "cost": 2,
+                  "priority": 2,
+                  "conflicts": [],
+                  "eligible": false
+                }
+              ],
+              "panellists": [
+                {
+                  "id": "a",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "b",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "c",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "d",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "priority": 4,
+            "decisions": {
+              "P": "selected",
+              "Q": "excluded",
+              "R": "excluded"
+            }
+          },
+          "file": {
+            "job": "workbook-proof-HC2-008-707",
+            "report": {
+              "priority": 4,
+              "decisions": {
+                "P": "selected",
+                "Q": "excluded",
+                "R": "excluded"
+              }
+            },
+            "receipt": "registered-workbook-proof-HC2-008-707"
+          },
+          "paths": [
+            "award-review.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equal-optima-different-projects",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-HC2-008-708",
+            "facts": {
+              "budget": 4,
+              "proposals": [
+                {
+                  "id": "P",
+                  "cost": 4,
+                  "priority": 5,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "Q",
+                  "cost": 3,
+                  "priority": 5,
+                  "conflicts": [],
+                  "eligible": true
+                }
+              ],
+              "panellists": [
+                {
+                  "id": "a",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "b",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "c",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "d",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "priority": 5,
+            "decisions": {
+              "P": "unresolved",
+              "Q": "unresolved"
+            }
+          },
+          "file": {
+            "job": "workbook-proof-HC2-008-708",
+            "report": {
+              "priority": 5,
+              "decisions": {
+                "P": "unresolved",
+                "Q": "unresolved"
+              }
+            },
+            "receipt": "registered-workbook-proof-HC2-008-708"
+          },
+          "paths": [
+            "award-review.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "judge-capacity-two-still-finite",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-HC2-008-709",
+            "facts": {
+              "budget": 12,
+              "proposals": [
+                {
+                  "id": "P",
+                  "cost": 4,
+                  "priority": 4,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "Q",
+                  "cost": 3,
+                  "priority": 5,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "R",
+                  "cost": 2,
+                  "priority": 2,
+                  "conflicts": [],
+                  "eligible": true
+                }
+              ],
+              "panellists": [
+                {
+                  "id": "a",
+                  "area": "T",
+                  "capacity": 2,
+                  "active": true
+                },
+                {
+                  "id": "c",
+                  "area": "M",
+                  "capacity": 2,
+                  "active": true
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "priority": 9,
+            "decisions": {
+              "P": "selected",
+              "Q": "selected",
+              "R": "excluded"
+            }
+          },
+          "file": {
+            "job": "workbook-proof-HC2-008-709",
+            "report": {
+              "priority": 9,
+              "decisions": {
+                "P": "selected",
+                "Q": "selected",
+                "R": "excluded"
+              }
+            },
+            "receipt": "registered-workbook-proof-HC2-008-709"
+          },
+          "paths": [
+            "award-review.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conflicts-on-multi-capacity-person",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-HC2-008-710",
+            "facts": {
+              "budget": 12,
+              "proposals": [
+                {
+                  "id": "P",
+                  "cost": 4,
+                  "priority": 4,
+                  "conflicts": [
+                    "c"
+                  ],
+                  "eligible": true
+                },
+                {
+                  "id": "Q",
+                  "cost": 3,
+                  "priority": 5,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "R",
+                  "cost": 2,
+                  "priority": 2,
+                  "conflicts": [],
+                  "eligible": true
+                }
+              ],
+              "panellists": [
+                {
+                  "id": "a",
+                  "area": "T",
+                  "capacity": 2,
+                  "active": true
+                },
+                {
+                  "id": "c",
+                  "area": "M",
+                  "capacity": 3,
+                  "active": true
+                },
+                {
+                  "id": "d",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "priority": 9,
+            "decisions": {
+              "P": "selected",
+              "Q": "selected",
+              "R": "excluded"
+            }
+          },
+          "file": {
+            "job": "workbook-proof-HC2-008-710",
+            "report": {
+              "priority": 9,
+              "decisions": {
+                "P": "selected",
+                "Q": "selected",
+                "R": "excluded"
+              }
+            },
+            "receipt": "registered-workbook-proof-HC2-008-710"
+          },
+          "paths": [
+            "award-review.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero-budget-zero-cost-remains-valid",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-HC2-008-711",
+            "facts": {
+              "budget": 0,
+              "proposals": [
+                {
+                  "id": "X",
+                  "cost": 0,
+                  "priority": 6,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "P",
+                  "cost": 4,
+                  "priority": 4,
+                  "conflicts": [],
+                  "eligible": true
+                }
+              ],
+              "panellists": [
+                {
+                  "id": "a",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "b",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "c",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "d",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "priority": 6,
+            "decisions": {
+              "X": "selected",
+              "P": "excluded"
+            }
+          },
+          "file": {
+            "job": "workbook-proof-HC2-008-711",
+            "report": {
+              "priority": 6,
+              "decisions": {
+                "X": "selected",
+                "P": "excluded"
+              }
+            },
+            "receipt": "registered-workbook-proof-HC2-008-711"
+          },
+          "paths": [
+            "award-review.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero-physical-capacity",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-HC2-008-712",
+            "facts": {
+              "budget": 12,
+              "proposals": [
+                {
+                  "id": "P",
+                  "cost": 4,
+                  "priority": 4,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "Q",
+                  "cost": 3,
+                  "priority": 5,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "R",
+                  "cost": 2,
+                  "priority": 2,
+                  "conflicts": [],
+                  "eligible": true
+                }
+              ],
+              "panellists": [
+                {
+                  "id": "a",
+                  "area": "T",
+                  "capacity": 0,
+                  "active": true
+                },
+                {
+                  "id": "c",
+                  "area": "M",
+                  "capacity": 100,
+                  "active": true
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "priority": 0,
+            "decisions": {
+              "P": "excluded",
+              "Q": "excluded",
+              "R": "excluded"
+            }
+          },
+          "file": {
+            "job": "workbook-proof-HC2-008-712",
+            "report": {
+              "priority": 0,
+              "decisions": {
+                "P": "excluded",
+                "Q": "excluded",
+                "R": "excluded"
+              }
+            },
+            "receipt": "registered-workbook-proof-HC2-008-712"
+          },
+          "paths": [
+            "award-review.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two-low-priority-beat-one-high-with-two-eligible",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-HC2-008-713",
+            "facts": {
+              "budget": 7,
+              "proposals": [
+                {
+                  "id": "P",
+                  "cost": 7,
+                  "priority": 7,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "Q",
+                  "cost": 3,
+                  "priority": 4,
+                  "conflicts": [],
+                  "eligible": true
+                },
+                {
+                  "id": "R",
+                  "cost": 4,
+                  "priority": 4,
+                  "conflicts": [],
+                  "eligible": true
+                }
+              ],
+              "panellists": [
+                {
+                  "id": "a",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "b",
+                  "area": "T",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "c",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                },
+                {
+                  "id": "d",
+                  "area": "M",
+                  "capacity": 1,
+                  "active": true
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "priority": 8,
+            "decisions": {
+              "P": "excluded",
+              "Q": "selected",
+              "R": "selected"
+            }
+          },
+          "file": {
+            "job": "workbook-proof-HC2-008-713",
+            "report": {
+              "priority": 8,
+              "decisions": {
+                "P": "excluded",
+                "Q": "selected",
+                "R": "selected"
+              }
+            },
+            "receipt": "registered-workbook-proof-HC2-008-713"
+          },
+          "paths": [
+            "award-review.json"
+          ]
+        }
+      ]
+    }
+  ]
+}

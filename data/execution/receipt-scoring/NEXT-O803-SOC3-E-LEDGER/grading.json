@@ -1,0 +1,341 @@
+{
+  "sourceId": "SOC3-E-LEDGER",
+  "sourceVersion": "5.0.0-actual-layered-ledger-publish",
+  "expected": {
+    "S04": {
+      "release": [
+        [
+          "frozen",
+          "B",
+          "P-original-B"
+        ],
+        [
+          "frozen",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "live",
+          "A",
+          "P-review-A"
+        ],
+        [
+          "live",
+          "X",
+          "P-base-X"
+        ]
+      ],
+      "hold": true
+    },
+    "S12": {
+      "release": [
+        [
+          "child",
+          "A",
+          "P-review-A"
+        ],
+        [
+          "child",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "live",
+          "A",
+          "P-review-A"
+        ],
+        [
+          "live",
+          "X",
+          "P-base-X"
+        ]
+      ],
+      "hold": true
+    },
+    "S21": {
+      "release": [
+        [
+          "frozen",
+          "B",
+          "P-verified-B"
+        ],
+        [
+          "frozen",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "live",
+          "A",
+          "P-corrected-A"
+        ],
+        [
+          "live",
+          "B",
+          "P-verified-B"
+        ],
+        [
+          "live",
+          "X",
+          "P-base-X"
+        ]
+      ],
+      "hold": true
+    },
+    "S32": {
+      "release": [
+        [
+          "child",
+          "A",
+          "P-corrected-A"
+        ],
+        [
+          "child",
+          "B",
+          "P-verified-B"
+        ],
+        [
+          "child",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "live",
+          "A",
+          "P-corrected-A"
+        ],
+        [
+          "live",
+          "B",
+          "P-verified-B"
+        ],
+        [
+          "live",
+          "X",
+          "P-base-X"
+        ]
+      ],
+      "hold": true
+    },
+    "S40": {
+      "release": [
+        [
+          "live",
+          "A",
+          "P-review-A"
+        ],
+        [
+          "live",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "origin",
+          "A",
+          "P-original-A"
+        ],
+        [
+          "origin",
+          "X",
+          "P-base-X"
+        ]
+      ],
+      "hold": true
+    },
+    "S47": {
+      "release": [
+        [
+          "live",
+          "B",
+          "P-new"
+        ],
+        [
+          "live",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "origin",
+          "A",
+          "P-original-A"
+        ],
+        [
+          "origin",
+          "X",
+          "P-base-X"
+        ]
+      ],
+      "hold": true
+    },
+    "S54": {
+      "release": [
+        [
+          "live",
+          "A",
+          "P-original-A"
+        ],
+        [
+          "live",
+          "B",
+          "P-original-B"
+        ],
+        [
+          "live",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "child",
+          "A",
+          "P-original-A"
+        ],
+        [
+          "child",
+          "B",
+          "P-original-B"
+        ],
+        [
+          "child",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "frozen",
+          "B",
+          "P-original-B"
+        ],
+        [
+          "frozen",
+          "X",
+          "P-base-X"
+        ]
+      ],
+      "hold": true
+    },
+    "S63": {
+      "release": [
+        [
+          "live",
+          "B",
+          "P-original-B"
+        ],
+        [
+          "live",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "frozen",
+          "A",
+          "P-original-A"
+        ],
+        [
+          "frozen",
+          "B",
+          "P-original-B"
+        ],
+        [
+          "frozen",
+          "X",
+          "P-base-X"
+        ]
+      ],
+      "hold": true
+    },
+    "S71": {
+      "release": [
+        [
+          "child",
+          "B",
+          "P-original-B"
+        ],
+        [
+          "child",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "live",
+          "B",
+          "P-original-B"
+        ],
+        [
+          "live",
+          "X",
+          "P-base-X"
+        ]
+      ],
+      "hold": true
+    },
+    "S80": {
+      "release": [
+        [
+          "child",
+          "B",
+          "P-original-B"
+        ],
+        [
+          "child",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "live",
+          "B",
+          "P-original-B"
+        ],
+        [
+          "live",
+          "X",
+          "P-base-X"
+        ]
+      ],
+      "hold": true
+    },
+    "S91": {
+      "release": [
+        [
+          "origin",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "live",
+          "X",
+          "P-base-X"
+        ]
+      ],
+      "hold": true
+    },
+    "S98": {
+      "release": [
+        [
+          "origin",
+          "A",
+          "P-original-A"
+        ],
+        [
+          "origin",
+          "B",
+          "P-original-B"
+        ],
+        [
+          "origin",
+          "X",
+          "P-base-X"
+        ],
+        [
+          "live",
+          "B",
+          "P-original-B"
+        ],
+        [
+          "live",
+          "X",
+          "P-base-X"
+        ]
+      ],
+      "hold": true
+    }
+  }
+}

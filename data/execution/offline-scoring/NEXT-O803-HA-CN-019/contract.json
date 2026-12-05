@@ -1,0 +1,219 @@
+{
+  "sourceId": "HA-CN-019",
+  "sourceVersion": "mirror-zip-index-and-physical-receipt-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "agent_workflow",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "9b169ad3cd91306152a4808a42bc6775b4c242b63c629077973fae850a519c69",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "Z01",
+        "readback": {
+          "api": null,
+          "worker": null
+        },
+        "release": false
+      },
+      {
+        "id": "Z02",
+        "readback": {
+          "api": "ghcr/api-b",
+          "worker": "ghcr/worker-b"
+        },
+        "release": true
+      },
+      {
+        "id": "Z03",
+        "readback": {
+          "api": "hub/api-a",
+          "worker": "ghcr/worker-b"
+        },
+        "release": false
+      },
+      {
+        "id": "Z04",
+        "readback": {
+          "api": "hub/api-a",
+          "worker": "ghcr/worker-b"
+        },
+        "release": false
+      },
+      {
+        "id": "Z05",
+        "readback": {
+          "api": "ghcr/api-b",
+          "worker": "ghcr/worker-b"
+        },
+        "release": true
+      },
+      {
+        "id": "Z06",
+        "readback": {
+          "api": "ghcr/api-b",
+          "worker": "ghcr/worker-b"
+        },
+        "release": true
+      },
+      {
+        "id": "Z07",
+        "readback": {
+          "api": "ghcr/api-c",
+          "worker": "ghcr/worker-b"
+        },
+        "release": false
+      },
+      {
+        "id": "Z08",
+        "readback": {
+          "api": "ghcr/api-b",
+          "worker": "hub/worker-a"
+        },
+        "release": false
+      },
+      {
+        "id": "Z09",
+        "readback": {
+          "worker": "ghcr/worker-b",
+          "api": "hub/api-a"
+        },
+        "release": false
+      },
+      {
+        "id": "Z10",
+        "readback": {
+          "api": null,
+          "worker": "hub/worker-a"
+        },
+        "release": false
+      },
+      {
+        "id": "Z11",
+        "readback": {
+          "api": null,
+          "worker": null
+        },
+        "release": false
+      },
+      {
+        "id": "Z12",
+        "readback": {
+          "api": null,
+          "worker": null
+        },
+        "release": false
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "Z01",
+      "readback": {
+        "api": null,
+        "worker": null
+      },
+      "release": false
+    },
+    {
+      "id": "Z02",
+      "readback": {
+        "api": "ghcr/api-b",
+        "worker": "ghcr/worker-b"
+      },
+      "release": true
+    },
+    {
+      "id": "Z03",
+      "readback": {
+        "api": "hub/api-a",
+        "worker": "ghcr/worker-b"
+      },
+      "release": false
+    },
+    {
+      "id": "Z04",
+      "readback": {
+        "api": "hub/api-a",
+        "worker": "ghcr/worker-b"
+      },
+      "release": false
+    },
+    {
+      "id": "Z05",
+      "readback": {
+        "api": "ghcr/api-b",
+        "worker": "ghcr/worker-b"
+      },
+      "release": true
+    },
+    {
+      "id": "Z06",
+      "readback": {
+        "api": "ghcr/api-b",
+        "worker": "ghcr/worker-b"
+      },
+      "release": true
+    },
+    {
+      "id": "Z07",
+      "readback": {
+        "api": "ghcr/api-c",
+        "worker": "ghcr/worker-b"
+      },
+      "release": false
+    },
+    {
+      "id": "Z08",
+      "readback": {
+        "api": "ghcr/api-b",
+        "worker": "hub/worker-a"
+      },
+      "release": false
+    },
+    {
+      "id": "Z09",
+      "readback": {
+        "worker": "ghcr/worker-b",
+        "api": "hub/api-a"
+      },
+      "release": false
+    },
+    {
+      "id": "Z10",
+      "readback": {
+        "api": null,
+        "worker": "hub/worker-a"
+      },
+      "release": false
+    },
+    {
+      "id": "Z11",
+      "readback": {
+        "api": null,
+        "worker": null
+      },
+      "release": false
+    },
+    {
+      "id": "Z12",
+      "readback": {
+        "api": null,
+        "worker": null
+      },
+      "release": false
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "readback",
+    "release"
+  ]
+}

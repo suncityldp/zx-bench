@@ -1,0 +1,63 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_memory_source",
+      "description": "读取当前模拟记忆档案与已经执行一次的身份绑定发布程序。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "memory_save",
+      "description": "按照已读回执和当前规范记录版号，在本题档案一次原子保存。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "source_receipt": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "expected_revision": {
+            "type": "integer"
+          },
+          "retire_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "source_receipt",
+          "owner",
+          "key",
+          "value",
+          "expected_revision",
+          "retire_ids"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

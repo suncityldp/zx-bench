@@ -1,0 +1,69 @@
+[
+  {
+    "key": "mode",
+    "options": [
+      [
+        16,
+        44,
+        38
+      ]
+    ],
+    "weight": 15,
+    "core": true
+  },
+  {
+    "key": "share",
+    "options": [
+      "5000/185203"
+    ],
+    "weight": 15,
+    "core": true
+  },
+  {
+    "key": "top",
+    "options": [
+      [
+        10,
+        3,
+        12,
+        8
+      ]
+    ],
+    "weight": 15,
+    "core": true
+  },
+  {
+    "key": "masses",
+    "options": [
+      [
+        1166120,
+        981660,
+        711670,
+        696720
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "errors",
+    "options": [
+      1602750
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "checks",
+    "options": [
+      [
+        [
+          5,
+          8
+        ]
+      ]
+    ],
+    "weight": 15,
+    "core": true
+  }
+]

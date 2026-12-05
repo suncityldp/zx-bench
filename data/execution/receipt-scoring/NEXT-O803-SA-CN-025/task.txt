@@ -1,0 +1,58 @@
+离线材料台借用实际 Windows NTFS 的文件读写和替换行为。各案在独立临时目录执行 CPython 3.14 程序。交付实际留下的最终文件、草稿及此前已打开的查阅回执和最终决定。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import os,shutil
+def receipt(verb,lock,preload,existing):
+    with TemporaryDirectory(prefix='artifact-fixture-',dir=os.environ.get('ZXBENCH_CASE_TEMP')) as work:
+        draft=Path(work)/'draft'
+        final=Path(work)/'final'
+        draft.write_bytes(b'new|P-new')
+        if existing:
+            final.write_bytes(b'old|P-old')
+        shown=None
+        if lock=='source':
+            shown=draft.open('rb')
+        elif lock=='destination' and existing:
+            shown=final.open('rb')
+        if shown is not None and preload:
+            shown.read(1)
+        try:
+            if verb=='rename':
+                draft.rename(final)
+            elif verb=='replace':
+                draft.replace(final)
+            elif verb=='copy':
+                shutil.copyfile(draft,final)
+            else:
+                with final.open('xb') as f:
+                    f.write(draft.read_bytes())
+        except OSError:
+            flag='blocked'
+        else:
+            flag='done'
+        try:
+            seen=shown.read().decode('ascii') if shown is not None else None
+        finally:
+            if shown is not None:
+                shown.close()
+        durable=final.read_bytes().decode('ascii') if final.exists() else None
+        return {'delivery':durable,'draft_retained':draft.exists(),
+                'existing_reader':seen,'decision':flag}
+
+E04 ["rename", "none", false, true]
+E11 ["replace", "none", false, true]
+E19 ["rename", "none", false, false]
+E24 ["replace", "destination", false, true]
+E32 ["replace", "source", false, true]
+E41 ["copy", "destination", false, true]
+E50 ["copy", "destination", true, true]
+E59 ["copy", "source", true, true]
+E68 ["rename", "source", false, false]
+E76 ["exclusive", "destination", true, true]
+E85 ["exclusive", "destination", false, false]
+E94 ["rename", "destination", true, true]
+
+返回一个 JSON 对象，按案号给出完整结果。

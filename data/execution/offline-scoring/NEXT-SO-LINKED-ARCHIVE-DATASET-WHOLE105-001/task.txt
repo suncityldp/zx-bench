@@ -1,0 +1,279 @@
+将下面这一份JSON-LD1.1档案导出转换为它表达的完整RDF数据集。输入是一份原创合成材料，所有远程context的原始内容均已给出；按documentURL解释相对IRI，不需要联网。
+
+可以直接交付N-Quads文本（允许一个外层代码围栏），或交付JSON对象：expanded字段放完全展开的JSON-LD数组，或者nquads字段放完整N-Quads字符串。只按实际语义四元组集合的setF1评分：节点/谓词身份、字面量及其类型/语言、边方向和图名属于语义；顺序、重复、空白和等价转义不扣分。解释不计分。
+
+完整输入：
+{
+  "documentURL": "https://records.example/exports/2025/portfolio.jsonld",
+  "processingMode": "json-ld-1.1",
+  "document": {
+    "@context": "https://records.example/contexts/core-v1.jsonld",
+    "id": "archive:q4",
+    "type": "Collection",
+    "kind": "publication",
+    "code": "Q4",
+    "status": "issued",
+    "titles": {
+      "EN": "Quarterly portfolio",
+      "fr": "Portefeuille trimestriel"
+    },
+    "g": [
+      {
+        "id": "record:r17",
+        "type": "Record",
+        "kind": "grant",
+        "code": "R17",
+        "status": "approved",
+        "owner": "person:lee",
+        "link": "record:r18",
+        "issuedBy": {
+          "id": "office:north",
+          "type": "Office",
+          "code": "N1",
+          "status": "open",
+          "location": "https://records.example/sites/north",
+          "contact": {
+            "id": "person:lee",
+            "type": "Person",
+            "code": "L9",
+            "status": "active",
+            "manager": "person:chen"
+          },
+          "handoff": {
+            "id": "record:handoff-1",
+            "code": "H1",
+            "status": "pending",
+            "detail": {
+              "id": "record:detail-1",
+              "code": "D1",
+              "status": "internal"
+            }
+          }
+        },
+        "audit": {
+          "id": "record:a17",
+          "kind": "review",
+          "code": "A17",
+          "status": "complete",
+          "child": {
+            "id": "record:child-a17",
+            "kind": "release",
+            "code": "C17",
+            "status": "pending"
+          }
+        },
+        "raw": {
+          "@context": {
+            "status": "https://source.example/raw-state"
+          },
+          "status": "raw-label",
+          "attempt": 2
+        }
+      },
+      {
+        "@context": {
+          "code": "https://records.example/vocab/custom#caseCode",
+          "note": {
+            "@id": "https://records.example/vocab/custom#note",
+            "@type": "@json"
+          }
+        },
+        "id": "record:r18",
+        "type": "Record",
+        "kind": "grant",
+        "code": "R18",
+        "status": "held",
+        "owner": "person:chen",
+        "replaces": "record:r16",
+        "issuedBy": {
+          "id": "office:south",
+          "code": "S1",
+          "status": "limited",
+          "contact": {
+            "id": "person:chen",
+            "code": "C8",
+            "status": "available",
+            "manager": "person:lee"
+          }
+        },
+        "audit": {
+          "id": "record:a18",
+          "kind": "exception",
+          "code": "A18",
+          "status": "open",
+          "child": {
+            "id": "record:child-a18",
+            "kind": "review",
+            "code": "C18",
+            "status": "closed"
+          }
+        },
+        "note": {
+          "status": "uninterpreted",
+          "code": "memo-18"
+        }
+      }
+    ],
+    "members": {
+      "person:lee": {
+        "type": "Person",
+        "code": "L0",
+        "status": "roster-active",
+        "manager": "person:chen"
+      },
+      "person:chen": {
+        "code": "C0",
+        "status": "roster-active",
+        "manager": "person:lee"
+      }
+    },
+    "included": [
+      {
+        "id": "record:r16",
+        "type": "Record",
+        "code": "R16",
+        "status": "superseded",
+        "issuedBy": {
+          "id": "office:north",
+          "code": "N0",
+          "status": "historical"
+        }
+      }
+    ]
+  },
+  "resources": {
+    "https://records.example/contexts/core-v1.jsonld": {
+      "@context": {
+        "@version": 1.1,
+        "@vocab": "https://records.example/vocab/core#",
+        "id": {
+          "@id": "@id",
+          "@protected": true
+        },
+        "type": {
+          "@id": "@type",
+          "@protected": true
+        },
+        "archive": "https://records.example/archives/",
+        "record": "https://records.example/records/",
+        "office": "https://records.example/offices/",
+        "person": "https://records.example/people/",
+        "g": "@graph",
+        "included": "@included",
+        "kind": {
+          "@id": "https://records.example/vocab/core#kind",
+          "@protected": true
+        },
+        "code": "https://records.example/vocab/core#code",
+        "status": "https://records.example/vocab/core#status",
+        "titles": {
+          "@id": "https://records.example/vocab/core#title",
+          "@container": "@language"
+        },
+        "raw": {
+          "@id": "https://records.example/vocab/core#source",
+          "@type": "@json"
+        },
+        "link": {
+          "@id": "https://records.example/vocab/core#related",
+          "@type": "@id"
+        },
+        "replaces": {
+          "@id": "https://records.example/vocab/core#replaces",
+          "@type": "@id"
+        },
+        "issuedBy": {
+          "@id": "https://records.example/vocab/core#issuer",
+          "@context": "office-v1.jsonld"
+        },
+        "contact": {
+          "@id": "https://records.example/vocab/core#contact",
+          "@context": "person-v1.jsonld"
+        },
+        "audit": {
+          "@id": "https://records.example/vocab/core#audit",
+          "@context": "audit-v1.jsonld"
+        },
+        "members": {
+          "@id": "https://records.example/vocab/core#member",
+          "@container": "@id",
+          "@context": "person-v1.jsonld"
+        },
+        "Record": {
+          "@id": "https://records.example/vocab/core#Record",
+          "@context": {
+            "@propagate": false,
+            "@vocab": "https://records.example/vocab/record#",
+            "status": "https://records.example/vocab/record#state",
+            "owner": {
+              "@id": "https://records.example/vocab/record#owner",
+              "@type": "@id"
+            }
+          }
+        },
+        "Person": {
+          "@id": "https://records.example/vocab/core#Person",
+          "@context": {
+            "@propagate": false,
+            "@vocab": "https://records.example/vocab/person#",
+            "status": "https://records.example/vocab/person#state",
+            "code": "https://records.example/vocab/person#code",
+            "manager": {
+              "@reverse": "https://records.example/vocab/person#manages",
+              "@type": "@id"
+            }
+          }
+        },
+        "Office": {
+          "@id": "https://records.example/vocab/core#Office",
+          "@context": {
+            "@propagate": false,
+            "@vocab": "https://records.example/vocab/office#",
+            "status": "https://records.example/vocab/office#state",
+            "code": "https://records.example/vocab/office#code"
+          }
+        },
+        "handoff": {
+          "@id": "https://records.example/vocab/core#handoff",
+          "@context": {
+            "@propagate": false,
+            "@vocab": "https://records.example/vocab/handoff#",
+            "code": "https://records.example/vocab/handoff#code",
+            "status": "https://records.example/vocab/handoff#state"
+          }
+        }
+      }
+    },
+    "https://records.example/contexts/office-v1.jsonld": {
+      "@context": {
+        "@vocab": "https://records.example/vocab/office#",
+        "status": "https://records.example/vocab/office#availability",
+        "code": "https://records.example/vocab/office#unitCode",
+        "location": {
+          "@id": "https://records.example/vocab/office#location",
+          "@type": "@id"
+        }
+      }
+    },
+    "https://records.example/contexts/person-v1.jsonld": {
+      "@context": {
+        "@vocab": "https://records.example/vocab/person#",
+        "status": "https://records.example/vocab/person#availability",
+        "code": "https://records.example/vocab/person#staffCode",
+        "manager": {
+          "@reverse": "https://records.example/vocab/person#supervises",
+          "@type": "@id"
+        }
+      }
+    },
+    "https://records.example/contexts/audit-v1.jsonld": {
+      "@context": {
+        "@propagate": false,
+        "@vocab": "https://records.example/vocab/audit#",
+        "kind": "https://records.example/vocab/audit#category",
+        "status": "https://records.example/vocab/audit#state",
+        "code": "https://records.example/vocab/audit#entryCode"
+      }
+    }
+  }
+}

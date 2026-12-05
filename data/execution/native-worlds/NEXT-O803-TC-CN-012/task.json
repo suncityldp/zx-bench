@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-012",
+  "prompt": "从隔离商城给已确认的购买范围交付可直接购买的国产手机推荐。依次用 read_mobile_comparison_scope、read_mobile_device_catalog、read_mobile_complete_quotes，每步使用实际前一回执。冻结时 A、B 两套履约模式都还可能，必须在揭晓前选定同一 SKU。报价行 [机型,SKU,模式,修订,收件序,签名,购买身份,目的地,货价分,运费分,有库存,可配送]。在每 SKU 和模式内先筛签名、实际身份、目的地和收件≤knownBy，再取最高修订；完全相同的货价、运费、库存、配送状态可折叠，否则此模式不可用，不回退。必须两套模式都实际可买和配送，且两套最终应付均不超预算。机型须国产且达分数。机型内取最坏应付低的 SKU，平手取字典序小的 SKU。机型按热度降序、机型号升序取至多五款。report:{items:[[机型号,SKU,最坏应付分],...]}。用 save_stable_mobile_shortlist 和实际 quoteReceipt 保存，再通过 reopen_stable_mobile_shortlist 按真实 readbackReceipt 调用 finish_stable_mobile_shortlist。全程只离线比较，不购买。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

@@ -1,0 +1,47 @@
+核对离线公告实际产生的批准附件，以及按 UTC 实际时刻复核后的附件。出现差异时必须暂停发布。逐案独立。下面是程序和位置参数。[时,分,fold,时区选择]中的时间均为 2026-11-01。输出每案的 actual、utc_verified 和 hold。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+ZONE='America/New_York'
+def stamp(value):
+    hour,minute,fold,zone=value
+    lookup={'shared':lambda:ZoneInfo(ZONE), 'fresh':lambda:ZoneInfo.no_cache(ZONE),
+            'utc':lambda:timezone.utc}
+    return datetime(2026,11,1,hour,minute,tzinfo=lookup[zone](),fold=fold)
+def receipt(cutoff,events):
+    def build(as_utc):
+        boundary=stamp(cutoff)
+        if as_utc:
+            boundary=boundary.astimezone(timezone.utc)
+        seen={}
+        for doc,clock,event,proof in events:
+            at=stamp(clock)
+            if as_utc:
+                at=at.astimezone(timezone.utc)
+            if at<=boundary:
+                seen[(doc,at)]=(event,proof)
+        last={}
+        for (doc,at),token in sorted(seen.items(),key=lambda row:row[0][1]):
+            last[doc]=token
+        return [[doc,proof] for doc,(event,proof) in sorted(last.items()) if event=='approve']
+    observed=build(False)
+    verified=build(True)
+    return {'actual':observed,'utc_verified':verified,'hold':observed!=verified}
+
+A04 [[1, 22, 0, "shared"], [["A", [1, 18, 0, "shared"], "approve", "E1"], ["A", [1, 18, 1, "shared"], "revoke", null], ["B", [1, 24, 0, "shared"], "approve", "F1"], ["B", [1, 10, 1, "shared"], "approve", "F2"]]]
+A16 [[1, 22, 1, "shared"], [["A", [1, 18, 0, "shared"], "approve", "E1"], ["A", [1, 18, 1, "shared"], "revoke", null], ["B", [1, 24, 0, "shared"], "approve", "F1"], ["B", [1, 10, 1, "shared"], "approve", "F2"]]]
+A24 [[1, 22, 0, "shared"], [["A", [1, 18, 0, "shared"], "approve", "E1"], ["A", [1, 18, 1, "fresh"], "revoke", null], ["B", [1, 24, 0, "shared"], "approve", "F1"], ["B", [1, 10, 1, "fresh"], "approve", "F2"]]]
+A31 [[1, 22, 1, "shared"], [["A", [1, 18, 0, "shared"], "approve", "E1"], ["A", [1, 18, 1, "fresh"], "revoke", null], ["B", [1, 24, 0, "shared"], "approve", "F1"], ["B", [1, 10, 1, "fresh"], "approve", "F2"]]]
+A38 [[5, 22, 0, "utc"], [["A", [1, 18, 0, "shared"], "approve", "E1"], ["A", [1, 18, 1, "shared"], "revoke", null], ["B", [1, 24, 0, "shared"], "approve", "F1"], ["B", [1, 10, 1, "shared"], "approve", "F2"]]]
+A43 [[6, 22, 0, "utc"], [["A", [1, 18, 0, "shared"], "approve", "E1"], ["A", [1, 18, 1, "shared"], "revoke", null], ["B", [1, 24, 0, "shared"], "approve", "F1"], ["B", [1, 10, 1, "shared"], "approve", "F2"]]]
+A49 [[1, 18, 1, "shared"], [["A", [1, 18, 1, "shared"], "revoke", null], ["A", [1, 18, 0, "shared"], "approve", "X1"]]]
+A56 [[6, 18, 0, "utc"], [["A", [1, 18, 1, "shared"], "revoke", null], ["A", [1, 18, 0, "shared"], "approve", "X1"]]]
+A62 [[1, 17, 0, "shared"], [["D", [5, 15, 0, "utc"], "approve", "D1"], ["D", [1, 14, 1, "shared"], "revoke", null], ["E", [1, 16, 1, "shared"], "approve", "E1"]]]
+A71 [[1, 28, 1, "shared"], [["D", [1, 27, 1, "shared"], "approve", "D2"], ["D", [6, 27, 0, "utc"], "revoke", null], ["E", [1, 28, 0, "shared"], "approve", "E1"]]]
+A79 [[1, 28, 1, "fresh"], [["D", [1, 27, 1, "shared"], "approve", "D2"], ["D", [6, 27, 0, "utc"], "revoke", null], ["E", [1, 28, 0, "shared"], "approve", "E1"]]]
+A86 [[1, 32, 1, "shared"], [["C", [1, 29, 1, "shared"], "approve", "C1"], ["C", [1, 31, 0, "shared"], "revoke", null], ["C", [1, 30, 0, "shared"], "approve", "C2"]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

@@ -1,0 +1,115 @@
+{
+  "sourceId": "DE-CN-051",
+  "sourceVersion": "5.0.0-decimal-certified-sample-publication",
+  "expected": {
+    "C08": {
+      "published": [
+        "a",
+        "c"
+      ],
+      "held": [
+        "b"
+      ]
+    },
+    "C15": {
+      "published": [
+        "a",
+        "b",
+        "c"
+      ],
+      "held": []
+    },
+    "C20": {
+      "published": [
+        "c"
+      ],
+      "held": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    "C29": {
+      "published": [
+        "c",
+        "d"
+      ],
+      "held": [
+        "a",
+        "b"
+      ]
+    },
+    "C36": {
+      "published": [
+        "c"
+      ],
+      "held": [
+        "a",
+        "b"
+      ]
+    },
+    "C45": {
+      "published": [
+        "b"
+      ],
+      "held": [
+        "a",
+        "d"
+      ]
+    },
+    "C51": {
+      "published": [
+        "c"
+      ],
+      "held": [
+        "a",
+        "b"
+      ]
+    },
+    "C63": {
+      "published": [
+        "b",
+        "c"
+      ],
+      "held": [
+        "a"
+      ]
+    },
+    "C71": {
+      "published": [
+        "a",
+        "b",
+        "c"
+      ],
+      "held": []
+    },
+    "C82": {
+      "published": [
+        "a",
+        "c"
+      ],
+      "held": [
+        "b"
+      ]
+    },
+    "C93": {
+      "published": [
+        "a",
+        "c"
+      ],
+      "held": [
+        "b"
+      ]
+    },
+    "C99": {
+      "published": [
+        "a",
+        "b",
+        "c"
+      ],
+      "held": [
+        "d"
+      ]
+    }
+  }
+}

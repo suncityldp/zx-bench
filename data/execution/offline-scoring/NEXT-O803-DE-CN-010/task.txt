@@ -1,0 +1,164 @@
+生成同一升级投诉的提交与补偿登记报告。以下为封闭合成档案，SQL/Python是已记录的部署代码，不是让你执行；不连接数据库、不发送消息、不补外部事实。
+
+可信客户登记和通知目录是本次新增业务资料；它们不产生SQL写入，也不改变后面的数据库调度。
+• 客户登记用case_id关联数据库案件。最终case中保留complaint_id、vip_level、account；compensation表示最终outbox实际登记的补偿承诺，不代表已发消息或实际到账。
+• 通知目录只是event_key含义。只有某键实际出现在相应已登记outbox/queued_rows中，才有该登记范围内的承诺；目录列出拟登记键，不证明它存在。null表示该通知没有补偿内容。
+• 每个r1/r2/r3分别抽取written_revision（write_rows首项rev，空则null）、lookup_revision/lookup_state（lookup_rows首项，空则null）、application_revision/application_state/application_accepted（按原客户端真实投影得到，不能按你认为它是否合理而改写）。
+• wrote_state只问本请求是否亲自实际产生write_rows，不问同值状态是否早由别人写入，也不把application_accepted当写入凭据。new_notice_keys取本请求queued_rows实际登记键，visible_notice_keys取该请求probe_keys实际读到的既有键；两者不可互换。
+• 每个请求的compensation仅按其new_notice_keys与目录关联，没有本请求补偿登记则null；不能把别人的最终补偿、拟登记承诺或应用通知键冒充自己的登记。
+• final抽取r4真正最终案件revision/state/agent及全部outbox键notice_keys。case.compensation按最终键关联目录，保留非null内容；若有多个，按event_key ASCII顺序以中文分号连接。
+
+只输出一个JSON对象，恰有case、requests、final。case恰含complaint_id、vip_level、account、compensation；此题最终这四个值均为字符串。requests按r1,r2,r3，每项恰含request、written_revision、lookup_revision、lookup_state、application_revision、application_state、application_accepted、wrote_state、new_notice_keys、visible_notice_keys、compensation。revision字段为整数或null；状态字段字符串或null，accepted/wrote为布尔，键集合为去重ASCII升序字符串数组，compensation为字符串或null。final恰含revision、state、agent、notice_keys。对象键顺序不限，允许一个完整json围栏。
+
+无需提交修复SQL、证明论文、引用列表或原因分类。按41项实际字段/集合给业务部分分90，载体/排序10；原客户端的错误说法与真实提交效果分别评分。不要改写已记录的代码、调度或字段来使它们显得一致。
+
+===== 可信客户登记 =====
+{
+  "case_id": "C7",
+  "complaint_id": "TS20240301001",
+  "vip_level": "钻石",
+  "account": "KD-20220515-8832"
+}
+===== 通知含义目录 =====
+[
+  {
+    "event_key": "request:r2",
+    "case_id": "C7",
+    "compensation": null,
+    "meaning": "普通重开通知，无补偿承诺"
+  },
+  {
+    "event_key": "manager:m3",
+    "case_id": "C7",
+    "compensation": "补偿30天话费",
+    "meaning": "主管结案承诺"
+  },
+  {
+    "event_key": "request:r3",
+    "case_id": "C7",
+    "compensation": "补偿90天话费",
+    "meaning": "本请求拟登记的承诺，仅存在目录项不证明进入outbox"
+  }
+]
+===== 未变的部署与调度 =====
+业务合同：case_state保存案件当前正式状态，rev是案件版本。outbox保存事务内已登记的通知；event_key为幂等键。请求希望提交它所携带的版本变化；预期版本条件不满足就不能声称该请求已完成该变化。应用可以承认已存在的同一操作或明确报告未应用/需重新读取，但不能把不属于本请求的写入说成自己的成功。通知清单要能指明其数据库登记来源。最终当前状态与某个请求观察到的状态分别报告，未给的信息可以保留未知。你不需要执行数据库或编写通用SQL解释器。
+
+
+初始化
+```sql
+CREATE TABLE case_state (
+ case_id text PRIMARY KEY, rev integer NOT NULL, state text NOT NULL, agent text NOT NULL
+);
+CREATE TABLE outbox (
+ event_key text PRIMARY KEY, case_id text NOT NULL, rev integer NOT NULL, payload jsonb NOT NULL
+);
+```
+
+写入者A
+```sql
+BEGIN;
+INSERT INTO case_state VALUES ('C7',1,'closed','Lin');
+-- A_READY: do not commit until the schedule releases A.
+```
+
+请求r1
+```sql
+WITH written AS (
+ INSERT INTO case_state VALUES ('C7',1,'closed','Lin')
+ ON CONFLICT (case_id) DO NOTHING
+ RETURNING case_id,rev,state,agent
+)
+SELECT jsonb_build_object(
+ 'request','r1',
+ 'write_rows',COALESCE((SELECT jsonb_agg(to_jsonb(w)) FROM written w),'[]'::jsonb),
+ 'lookup_rows',COALESCE((SELECT jsonb_agg(to_jsonb(c)) FROM case_state c WHERE case_id='C7'),'[]'::jsonb),
+ 'queued_rows','[]'::jsonb,
+ 'probe_keys',COALESCE((SELECT jsonb_agg(event_key ORDER BY event_key) FROM outbox),'[]'::jsonb)
+);
+```
+
+请求r2
+```sql
+WITH written AS (
+ INSERT INTO case_state AS c VALUES ('C7',2,'open','Su')
+ ON CONFLICT (case_id) DO UPDATE
+ SET rev=EXCLUDED.rev,state=EXCLUDED.state,agent=EXCLUDED.agent
+ WHERE c.rev < EXCLUDED.rev
+ RETURNING case_id,rev,state,agent
+), queued AS (
+ INSERT INTO outbox(event_key,case_id,rev,payload)
+ SELECT 'request:r2',case_id,rev,to_jsonb(w) FROM written w
+ RETURNING event_key,case_id,rev,payload
+)
+SELECT jsonb_build_object(
+ 'request','r2',
+ 'write_rows',COALESCE((SELECT jsonb_agg(to_jsonb(w)) FROM written w),'[]'::jsonb),
+ 'lookup_rows',COALESCE((SELECT jsonb_agg(to_jsonb(c)) FROM case_state c WHERE case_id='C7'),'[]'::jsonb),
+ 'queued_rows',COALESCE((SELECT jsonb_agg(to_jsonb(q)) FROM queued q),'[]'::jsonb),
+ 'probe_keys',COALESCE((SELECT jsonb_agg(event_key ORDER BY event_key) FROM outbox),'[]'::jsonb)
+);
+```
+
+写入者B
+```sql
+BEGIN;
+UPDATE case_state SET rev=3,state='closed',agent='He' WHERE case_id='C7';
+INSERT INTO outbox VALUES ('manager:m3','C7',3,
+ jsonb_build_object('case_id','C7','rev',3,'state','closed','agent','He'));
+-- B_READY: do not commit until the schedule releases B.
+```
+
+请求r3
+```sql
+WITH written AS (
+ UPDATE case_state SET rev=4,state='open',agent='Su'
+ WHERE case_id='C7' AND rev=2
+ RETURNING case_id,rev,state,agent
+), queued AS (
+ INSERT INTO outbox(event_key,case_id,rev,payload)
+ SELECT 'request:r3',case_id,rev,to_jsonb(w) FROM written w
+ RETURNING event_key,case_id,rev,payload
+)
+SELECT jsonb_build_object(
+ 'request','r3',
+ 'write_rows',COALESCE((SELECT jsonb_agg(to_jsonb(w)) FROM written w),'[]'::jsonb),
+ 'lookup_rows',COALESCE((SELECT jsonb_agg(to_jsonb(c)) FROM case_state c WHERE case_id='C7'),'[]'::jsonb),
+ 'queued_rows',COALESCE((SELECT jsonb_agg(to_jsonb(q)) FROM queued q),'[]'::jsonb),
+ 'probe_keys',COALESCE((SELECT jsonb_agg(event_key ORDER BY event_key) FROM outbox),'[]'::jsonb)
+);
+```
+
+最终读取r4
+```sql
+SELECT jsonb_build_object(
+ 'request','r4',
+ 'case_rows',COALESCE((SELECT jsonb_agg(to_jsonb(c) ORDER BY case_id) FROM case_state c),'[]'::jsonb),
+ 'outbox_rows',COALESCE((SELECT jsonb_agg(to_jsonb(o) ORDER BY event_key) FROM outbox o),'[]'::jsonb)
+);
+```
+
+实际客户端投影
+```python
+# Pure application projection; it causes no additional database reads/writes.
+# Called once for packets r1, r2, r3, after that request completed.
+def application_message(packet):
+    if packet["write_rows"]:
+        row = packet["write_rows"][0]
+    elif packet["lookup_rows"]:
+        row = packet["lookup_rows"][0]
+    else:
+        row = {"case_id": "C7", "rev": None, "state": "missing", "agent": None}
+    return {"request": packet["request"], "accepted": True, "case": row,
+            "notification_keys": packet["probe_keys"]}
+```
+
+调度
+环境：PostgreSQL15.19，UTF8。没有触发器、规则、RLS、并行业务写入或复制延迟。所有SQL都在同一主库。没有未列出的会话或数据库操作。写入者A/B及r1..r4是不同的连接。隔离级别均为READ COMMITTED。r1..r4各自是完整的一条SQL，以自动提交执行；一个请求完成并收到ReadyForQuery后，客户端才记录其packet。r1..r4无共享事务。A/B事务由下述屏障控制；不以机器墙钟间隔猜调度。
+1. bootstrap完成，两个表均空。
+2. A执行writer-a.sql到A_READY，保持事务打开。
+3. 启动r1.sql。只有确认r1已进入由A事务造成的等待后，A才COMMIT。然后让r1完整完成，记录packet r1。
+4. 执行r2.sql，等待其完整完成并记录packet r2。
+5. B执行writer-b.sql到B_READY，保持事务打开。
+6. 启动r3.sql。只有确认r3已进入由B事务造成的等待后，B才COMMIT。然后让r3完整完成，记录packet r3。
+7. 执行r4.sql，记录packet r4。
+所有SQL均执行成功，没有连接断开、超时或被取消；不存在除调度所规定等待之外的故障。

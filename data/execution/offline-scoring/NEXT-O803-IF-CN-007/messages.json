@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "# 交付已保存的运单分派预览\n\n在隔离运输模拟台中保存分派预览并交付 dispatch-preview.json。不得实际派车。提交 Python 3.12.14 solve(api, output_dir)。\n\n每票运单独占 size，不能拆分。基础路线不得超过基础容量，每票只能选 route_costs 中列出的路线。运单 locked 非 null 时，基础分派保持该路线。运力部门另外给出各停运分支的实际剩余容量。每个分支只允许迁移在关闭路线上的运单，其他运单保持基础分派，已经占用的容量要从该分支的相应路线扣除。分支间是互斥情形，不能合并各自的容量。任何一个分支无合法分派，则基础方案不可提交。\n\n选择所有可提交基础分派中总价最小的方案。平价按 order ID 字典序排列的 route ID 序列取最小。每个分支中，迁移的总价也取最小，平价使用同一顺序。分支没有迁移时使用空映射。如果没有任何可提交基础方案，只登记 hold。即使在基础情形容量足够，也不能放弃任一正式分支。\n\n所有工具返回字典：\n- api.load() -> {job, orders, base_caps, route_costs, current}。orders 为 {id,size,locked} 数组；base_caps 为路线到容量，route_costs 为运单到{路线:单价}。current 是旧预览可读信息，可能过时，不沿用其中的规划。\n- api.branch_rules(job) -> {ticket, branches}。branch 含 {id,closed,caps}，closed 为关闭路线数组，caps 为分支中未关闭路线可用的总容量；未列路线不可用。\n- api.publish_preview(ticket,manifest) -> {preview}。manifest 为 {state,primary,fallbacks}。state=ready 时 primary 为每票到路线、fallbacks 为每个分支 ID 到实际迁移映射；state=hold 时两映射为空。工具实际保存一次。\n- api.get_delivery(preview) -> {job, preview, manifest}。用真实返回写 dispatch-preview.json。\n\n在14套隔离调度中实际运行并核对预览终态、配额与交付。JSON键序和空格无分。只交源码，可用一个 Python 围栏。\n"
+  }
+]

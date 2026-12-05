@@ -1,0 +1,33 @@
+{
+  "sourceId": "MX3-01-P4",
+  "sourceVersion": "6.0.0-adaptive-inspection-proof-p4",
+  "expected": {
+    "budget": 11,
+    "first": "u",
+    "policy": {
+      "0": {
+        "query": "z",
+        "plans": {
+          "0": "AEFHI",
+          "1": "CEGHI"
+        }
+      },
+      "1": {
+        "query": "x",
+        "plans": {
+          "0": "AEFHI",
+          "1": "FGH",
+          "2": "AEGHI"
+        }
+      }
+    },
+    "below": {
+      "u": 6,
+      "v": 6,
+      "w": 7,
+      "x": 7,
+      "y": 7,
+      "z": 6
+    }
+  }
+}

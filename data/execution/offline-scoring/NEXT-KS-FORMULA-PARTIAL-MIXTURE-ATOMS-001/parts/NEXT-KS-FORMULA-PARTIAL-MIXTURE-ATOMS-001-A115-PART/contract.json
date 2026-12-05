@@ -1,0 +1,76 @@
+{
+  "id": "NEXT-KS-FORMULA-PARTIAL-MIXTURE-ATOMS-001",
+  "requirements": {
+    "format": "json",
+    "dialect": "2020-12",
+    "formatAssertions": true,
+    "family": "A",
+    "output_policy": "raw_only",
+    "schema": {
+      "type": "object",
+      "required": [
+        "waterFormula",
+        "knownWaterMolecules",
+        "knownAtomTotals",
+        "unknownSpeciesMolecules",
+        "allSampleAtomTotals",
+        "allMoleculesAreWater"
+      ],
+      "properties": {
+        "waterFormula": {
+          "type": "string"
+        },
+        "knownWaterMolecules": {
+          "type": "integer"
+        },
+        "knownAtomTotals": {
+          "type": "object",
+          "required": [
+            "H",
+            "O"
+          ],
+          "properties": {
+            "H": {
+              "type": "integer"
+            },
+            "O": {
+              "type": "integer"
+            }
+          },
+          "additionalProperties": false
+        },
+        "unknownSpeciesMolecules": {
+          "type": "integer"
+        },
+        "allSampleAtomTotals": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "allMoleculesAreWater": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertions": [
+      {
+        "pointer": "",
+        "expected": {
+          "waterFormula": "H2O",
+          "knownWaterMolecules": 3,
+          "knownAtomTotals": {
+            "H": 10,
+            "O": 7
+          },
+          "unknownSpeciesMolecules": 4,
+          "allSampleAtomTotals": null,
+          "allMoleculesAreWater": false
+        },
+        "description": "Complete logical answer within the exact supplied teaching model, not an external-world factual certification"
+      }
+    ]
+  },
+  "graderVersion": "structured_contract_v2"
+}

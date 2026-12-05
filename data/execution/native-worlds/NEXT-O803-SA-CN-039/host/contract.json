@@ -1,0 +1,230 @@
+{
+  "sourceId": "SA-CN-039",
+  "sourceVersion": "2.0.0-paired-kiosk-weather",
+  "single": {
+    "guaranteed": [],
+    "conditional": [
+      1,
+      2,
+      3
+    ],
+    "indeterminate": [
+      0,
+      6,
+      7,
+      8
+    ]
+  },
+  "optimum": [
+    {
+      "pair": [
+        0,
+        6
+      ],
+      "pair_support": {
+        "A": "unknown",
+        "B": "unknown",
+        "C": "no"
+      },
+      "rank": [
+        0,
+        4,
+        -4
+      ]
+    },
+    {
+      "pair": [
+        2,
+        8
+      ],
+      "pair_support": {
+        "A": "unknown",
+        "B": "unknown",
+        "C": "unknown"
+      },
+      "rank": [
+        0,
+        4,
+        -4
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "pair": [
+        0,
+        6
+      ],
+      "pair_support": {
+        "A": "unknown",
+        "B": "unknown",
+        "C": "no"
+      },
+      "rank": [
+        0,
+        4,
+        -4
+      ]
+    },
+    {
+      "pair": [
+        2,
+        8
+      ],
+      "pair_support": {
+        "A": "unknown",
+        "B": "unknown",
+        "C": "unknown"
+      },
+      "rank": [
+        0,
+        4,
+        -4
+      ]
+    },
+    {
+      "pair": [
+        2,
+        6
+      ],
+      "pair_support": {
+        "A": "unknown",
+        "B": "no",
+        "C": "unknown"
+      },
+      "rank": [
+        0,
+        3,
+        -2
+      ]
+    },
+    {
+      "pair": [
+        1,
+        6
+      ],
+      "pair_support": {
+        "A": "unknown",
+        "B": "no",
+        "C": "unknown"
+      },
+      "rank": [
+        0,
+        3,
+        -3
+      ]
+    },
+    {
+      "pair": [
+        2,
+        7
+      ],
+      "pair_support": {
+        "A": "unknown",
+        "B": "no",
+        "C": "unknown"
+      },
+      "rank": [
+        0,
+        3,
+        -3
+      ]
+    },
+    {
+      "pair": [
+        3,
+        8
+      ],
+      "pair_support": {
+        "A": "no",
+        "B": "unknown",
+        "C": "unknown"
+      },
+      "rank": [
+        0,
+        3,
+        -3
+      ]
+    },
+    {
+      "pair": [
+        1,
+        7
+      ],
+      "pair_support": {
+        "A": "unknown",
+        "B": "no",
+        "C": "unknown"
+      },
+      "rank": [
+        0,
+        3,
+        -4
+      ]
+    },
+    {
+      "pair": [
+        0,
+        7
+      ],
+      "pair_support": {
+        "A": "unknown",
+        "B": "unknown",
+        "C": "no"
+      },
+      "rank": [
+        0,
+        2,
+        -5
+      ]
+    },
+    {
+      "pair": [
+        1,
+        8
+      ],
+      "pair_support": {
+        "A": "unknown",
+        "B": "no",
+        "C": "unknown"
+      },
+      "rank": [
+        0,
+        2,
+        -5
+      ]
+    },
+    {
+      "pair": [
+        3,
+        6
+      ],
+      "pair_support": {
+        "A": "no",
+        "B": "no",
+        "C": "unknown"
+      },
+      "rank": [
+        0,
+        1,
+        -1
+      ]
+    },
+    {
+      "pair": [
+        3,
+        7
+      ],
+      "pair_support": {
+        "A": "no",
+        "B": "no",
+        "C": "unknown"
+      },
+      "rank": [
+        0,
+        1,
+        -2
+      ]
+    }
+  ]
+}

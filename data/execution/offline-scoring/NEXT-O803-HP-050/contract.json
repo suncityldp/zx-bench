@@ -1,0 +1,72 @@
+{
+  "sourceId": "HP-050",
+  "sourceVersion": "4.0.0-river-sounding-actual-neighbor-clearance",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "P04": {
+      "proofs": [
+        "n0",
+        "m1r",
+        "s1"
+      ],
+      "clear": true
+    },
+    "P11": {
+      "proofs": [
+        "n1",
+        "m2",
+        "s2"
+      ],
+      "clear": false
+    },
+    "P16": {
+      "proofs": [
+        "n1",
+        "m0",
+        "s0"
+      ],
+      "clear": false
+    },
+    "P22": {
+      "proofs": [
+        "n1",
+        "m2",
+        "s2"
+      ],
+      "clear": false
+    },
+    "P27": {
+      "proofs": [
+        "n2",
+        "m1",
+        "s2"
+      ],
+      "clear": false
+    },
+    "P35": {
+      "proofs": [
+        "n0",
+        null,
+        "s1"
+      ],
+      "clear": false
+    },
+    "P44": {
+      "proofs": [
+        null,
+        "m0",
+        "s0"
+      ],
+      "clear": false
+    },
+    "P52": {
+      "proofs": [
+        "n2",
+        "m1r",
+        "s2"
+      ],
+      "clear": true
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

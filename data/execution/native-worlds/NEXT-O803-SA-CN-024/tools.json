@@ -1,0 +1,77 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_transfer_notice_commit_exercise",
+      "description": "读取合成转账状态核对程序及真实独立执行参数。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "save_durable_transfer_status_audit",
+      "description": "仅在本地演练中保存实际方案。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "exerciseReceipt": {
+            "type": "string"
+          },
+          "report": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "exerciseReceipt",
+          "report"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "reopen_durable_transfer_status_audit",
+      "description": "重新读取实存报告。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "saveReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "saveReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_durable_transfer_status_audit",
+      "description": "按重开回执确认本地交付。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "readbackReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "readbackReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

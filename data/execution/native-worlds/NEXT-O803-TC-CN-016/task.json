@@ -1,0 +1,4 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-016",
+  "prompt": "# 交付两份证据可复核的会议简报\n\n在隔离档案中给 cust-27 和 cust-84 各保存一份会议简报。用 read_meeting_scope 读取实际客户、命题和截点，再用该回执调用 read_brief_evidence。各客户独立核查。\n\n证据行先筛 signed=true、seen 不晚于实际截点，再按 id 取最高 revision。最高版按 state、audiences、needs、claim、stance 的整体内容去重。最高版有冲突或 state 为 withdrawn 时，该 id 不可用，不取旧版。确定有效版之后，还须其 audiences 包含正在核查的客户。授权不能跨客户拼接。\n\n证据的 needs 是若干组。使用一行时，每组至少要有一个 id 已经得到证明。needs=[] 的行直接成立。对给定证据集合，可以反复加入集合内前提已满足的行。只有能按此方法加入的行才成立，仅靠环互相引用不能成立。claim 非空且 stance 为 supports 或 disputes 的行，分别支持或反驳该命题。其他行只供作前提。支持和反驳分别独立检查。\n\n每项命题分别交付 supporting 和 disputing。存在相应证据时填能使至少一条相应行成立的最小证据 id 集合，计集合中不同 id 的数量，同一 id 供多个前提只计一次。接受任一同样小的证明，数组顺序不限。无相应证明填 null。status 在仅支持时填 supported、仅反驳填 disputed、两种都有填 contested、两种都没有填 unestablished。\n\n最后用 deliver_meeting_briefs 提交实际档案回执和 briefs 对象。briefs 的键是两个客户，各客户对象的键是实际命题 id，每项含 status、supporting、disputing。工具保存两份内容并给出交付回执。题内只有本地模拟档案，无真实发送。\n"
+}

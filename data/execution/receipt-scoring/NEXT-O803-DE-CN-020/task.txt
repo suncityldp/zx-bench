@@ -1,0 +1,42 @@
+离线结算按 SQLite 3.50.4 与 CPython 3.14 sqlite3 实际返回的签发标记决定是否放行。每案独立建库。下面给出程序及位置参数。输出实际放行和扣留的发票，不把颜色字串直接视为签发凭证。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import sqlite3
+sqlite3.register_converter('DECL',lambda raw:raw==b'green')
+sqlite3.register_converter('QUEUE',lambda raw:raw==b'review')
+def receipt(types,arrange,alias,raw,finish):
+    flags={'none':0,'declared':sqlite3.PARSE_DECLTYPES,'alias':sqlite3.PARSE_COLNAMES,
+           'both':sqlite3.PARSE_DECLTYPES|sqlite3.PARSE_COLNAMES}
+    db=sqlite3.connect(':memory:',detect_types=flags[types])
+    db.row_factory=sqlite3.Row
+    db.execute('CREATE TABLE invoices(code TEXT, source DECL, note TEXT)')
+    db.executemany('INSERT INTO invoices VALUES(?,?,?)',raw)
+    layout={'first':('source','note'),'second':('note','source')}
+    a,b=layout[arrange]
+    cursor=db.execute('SELECT code,'+a+' AS "release ['+alias+']",'
+                      +b+' AS "release" FROM invoices ORDER BY code')
+    published=[]
+    held=[]
+    for row in cursor:
+        actual=row['release'] if finish=='name' else row[1]
+        if actual is True:
+            published.append(row['code'])
+        else:
+            held.append(row['code'])
+    return {'published':published,'held':held}
+
+A04 ["both", "first", "QUEUE", [["A", "green", "review"], ["B", "review", "green"], ["C", "green", null], ["D", null, "review"], ["E", "held", "green"]], "name"]
+A11 ["both", "first", "OTHER", [["A", "green", "review"], ["B", "review", "green"], ["C", "green", null], ["D", null, "review"], ["E", "held", "green"]], "name"]
+A19 ["declared", "first", "QUEUE", [["A", "green", "review"], ["B", "review", "green"], ["C", "green", null], ["D", null, "review"], ["E", "held", "green"]], "name"]
+A27 ["alias", "first", "QUEUE", [["A", "green", "review"], ["B", "review", "green"], ["C", "green", null], ["D", null, "review"], ["E", "held", "green"]], "name"]
+A31 ["none", "first", "QUEUE", [["A", "green", "review"], ["B", "review", "green"], ["C", "green", null], ["D", null, "review"], ["E", "held", "green"]], "name"]
+A42 ["both", "second", "QUEUE", [["A", "green", "review"], ["B", "review", "green"], ["C", "green", null], ["D", null, "review"], ["E", "held", "green"]], "name"]
+A53 ["both", "second", "OTHER", [["A", "green", "review"], ["B", "review", "green"], ["C", "green", null], ["D", null, "review"], ["E", "held", "green"]], "name"]
+A65 ["declared", "first", "QUEUE", [["A", "green", "review"], ["B", "review", "green"], ["C", "green", null], ["D", null, "review"], ["E", "held", "green"]], "position"]
+A73 ["declared", "second", "QUEUE", [["A", "green", "review"], ["B", "review", "green"], ["C", "green", null], ["D", null, "review"], ["E", "held", "green"]], "name"]
+A81 ["both", "first", "OTHER", [["A", "green", "review"], ["B", "review", "green"], ["C", "green", null], ["D", null, "review"], ["E", "held", "green"]], "position"]
+A92 ["alias", "second", "DECL", [["A", "green", "review"], ["B", "review", "green"], ["C", "green", null], ["D", null, "review"], ["E", "held", "green"]], "name"]
+A99 ["both", "second", "DECL", [["A", "green", "review"], ["B", "review", "green"], ["C", "green", null], ["D", null, "review"], ["E", "held", "green"]], "name"]
+
+返回一个 JSON 对象，按案号给出完整结果。

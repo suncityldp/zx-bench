@@ -1,0 +1,33 @@
+从实际 CSV 导入回执核对商品、评论和是否中止。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，不访问其他数据。案号后的数组用于位置参数解包。返回一个 JSON 对象，按案号给出实际完整返回值。
+
+
+import csv,io
+BASE='item,rating,comment\nA,2,old\nB,4,ok\n'
+def receipt(fragment, strict, override):
+    source = io.StringIO(BASE + fragment, newline='')
+    reader = csv.DictReader(source, restkey='overflow', restval=None, strict=strict)
+    saved, rejected = {}, []
+    try:
+        for row in reader:
+            item=row['item']
+            if row.get('overflow') or row['comment'] is None or row['rating'] not in {'1','2','3','4','5'}:
+                rejected.append(reader.line_num)
+            elif override or item not in saved:
+                saved[item]=[int(row['rating']),row['comment']]
+    except csv.Error:
+        return {'rows':[], 'rejected':rejected, 'abort_at':reader.line_num}
+    return {'rows':[[key,*saved[key]] for key in sorted(saved)], 'rejected':rejected, 'abort_at':None}
+
+C13 ["A,5,\"good,still\"\nC,1,closed\n", true, true]
+C19 ["A,5,good,still\nC,1,closed\n", true, true]
+C27 ["A,5,\"good\nstill\"\nC,1\n", true, true]
+C31 ["A,5,\"good\nstill\nC,1\n", true, true]
+C38 ["A,5,\"good\nstill\nC,1\n", false, true]
+C46 ["A,5,\"good\"x\nC,1,closed\n", true, true]
+C52 ["A,5,\"good\"x\nC,1,closed\n", false, true]
+C59 ["A,5,new\nC,1,closed\n", true, false]
+C66 ["A,5,new\nC,1,closed\n", true, true]
+C72 ["A,5,\nC,1,\n", true, true]
+C78 ["A,5\nC,1,\n", true, true]
+C86 ["A,3,\"ready \"\"for dispatch\"\"\"\nD,4,ok\n", true, true]

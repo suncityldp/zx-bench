@@ -1,0 +1,9 @@
+beautifulsoup4==4.14.3
+html5lib==1.1
+jsonschema==4.26.0
+referencing==0.37.0
+sympy==1.14.0
+markdown-it-py==4.0.0
+PyYAML==6.0.3
+lxml==6.0.2
+PyMuPDF==1.27.2.3

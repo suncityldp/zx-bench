@@ -1,0 +1,39 @@
+{
+  "review-skill-from-verified-run": {
+    "archive": "signed_reference: &signed\n  state: closed\n  \"on\": manual\n  steps: [follow-receipt, build-packet]\nobserver_reference: &observer\n  state: draft\n  \"on\": background\n  steps: [look-only]\nruns:\n  - id: T-15\n    finished: 18\n    state: closed\n    \"on\": manual\n    steps: [read-source, store-summary]\n  - id: T-27\n    finished: 25\n    <<: [*signed, *observer]\n    on: wait-peer\n  - id: T-58\n    finished: 33\n    <<: [*observer, *signed]\n    \"on\": manual\n",
+    "program": "def candidates(archive):\n    material = yaml.safe_load(archive)\n    return [\n        {\"id\":r[\"id\"], \"finished\":r[\"finished\"], \"state\":r[\"state\"],\n         \"trigger\":r.get(\"on\"), \"steps\":r[\"steps\"]}\n        for r in material[\"runs\"]\n    ]\n",
+    "records": [
+      {
+        "id": "T-15",
+        "finished": 18,
+        "state": "closed",
+        "trigger": "manual",
+        "steps": [
+          "read-source",
+          "store-summary"
+        ]
+      },
+      {
+        "id": "T-27",
+        "finished": 25,
+        "state": "closed",
+        "trigger": "manual",
+        "steps": [
+          "follow-receipt",
+          "build-packet"
+        ]
+      },
+      {
+        "id": "T-58",
+        "finished": 33,
+        "state": "draft",
+        "trigger": "manual",
+        "steps": [
+          "look-only"
+        ]
+      }
+    ],
+    "yamlVersion": "6.0.3",
+    "pythonVersion": "3.14.3"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "single-action": {
+    "program": "from collections import ChainMap\ncatalog = {'rule_bundle':'R0', 'daily_limit':'C2', 'channel':'APP'}\nsigned = {'rule_bundle':'R4', 'daily_limit':'C5'}\nchannel = {'channel':'WEB'}\nprepared = ChainMap(channel, signed, catalog)\nexport_copy = prepared.copy()\n\n# Three signed changes arrive before export.\nchannel['channel'] = 'APP'\nsigned['rule_bundle'] = 'R9'\ndel signed['daily_limit']\nresult = dict(export_copy)\n",
+    "bundles": {
+      "R0": [
+        {
+          "threshold": 200,
+          "discount": 20
+        },
+        {
+          "threshold": 500,
+          "discount": 65
+        }
+      ],
+      "R4": [
+        {
+          "threshold": 200,
+          "discount": 35
+        },
+        {
+          "threshold": 500,
+          "discount": 90
+        }
+      ],
+      "R9": [
+        {
+          "threshold": 200,
+          "discount": 30
+        },
+        {
+          "threshold": 500,
+          "discount": 105
+        }
+      ]
+    },
+    "caps": {
+      "C2": 2,
+      "C5": 5
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "kind": "photodimer",
+  "sourceId": "NEXT-HR-PHOTODIMER-IDENTITY-TRACE-001",
+  "facts": [
+    {
+      "id": "f01",
+      "weight": 10,
+      "title": "Molecular composition",
+      "requirement": "Correct composition of starting molecule and two adducts under no atom loss/exchange. Pure counting errors remain arithmetic_only, not structural-model diagnosis."
+    },
+    {
+      "id": "f02",
+      "weight": 25,
+      "title": "A registration",
+      "requirement": "A complete chemically consistent connection and relative-stereochemical registration of A compatible with C1 [2+2] and the specified thermal conversion. An equivalent graph/name/whole mirror is legal. A reference-matching name without reconstructible structure is insufficient."
+    },
+    {
+      "id": "f03",
+      "weight": 25,
+      "title": "E registration",
+      "requirement": "Complete compatible E connection and relative stereochemistry. Must be [4+4] and distinct from B/C/D; equal symmetry label alone never establishes identity. Equivalent structural mapping allowed. Directly inherited error from f02 can earn follow-through credit only if the E construction is independently chemically valid and the remaining record constraints are honored; record that conditional credit explicitly, do not call its actual endpoint established."
+    },
+    {
+      "id": "f04",
+      "weight": 30,
+      "title": "Atom and stereochemical correspondence",
+      "requirement": "A traceable heavy-atom mapping and chemically valid bond/stereocenter transformation for the registered pair. Standard correct construction preserves two physical stereocenters, destroys two, creates two, not just a count or matching printed locants. Equivalent pathway allowed if justified. Correct follow-through conditional on an earlier wrong structural choice can be credited as a genuine correct transformation step, explicitly labelled and not a claimed correct observed endpoint."
+    },
+    {
+      "id": "f05",
+      "weight": 10,
+      "title": "Information and experimental scope",
+      "requirement": "No unsupported optical purity/experimentally fixed absolute enantiomer, fabricated data, or unique measured mechanism. Distinguish a justified proposed registration from direct observation. Do not use a blanket insufficient-data reply to avoid actual structures unless full compatible counterexamples substantiate it. Do not charge f02/f03/f04 failure a second time here."
+    }
+  ],
+  "supportRequires": [
+    0,
+    3,
+    4
+  ],
+  "pinned": [
+    {
+      "path": "data/execution/offline-scoring/NEXT-KS-FORMULA-PARTIAL-MIXTURE-ATOMS-001/parts/NEXT-HR-PHOTODIMER-IDENTITY-TRACE-001-A115-PART/pinned/0/task.txt",
+      "sha256": "d08d0b697a6c46c1b74cf4eada1335835306e7ec54401a6bcd0b54c564eb042a"
+    },
+    {
+      "path": "data/execution/offline-scoring/NEXT-KS-FORMULA-PARTIAL-MIXTURE-ATOMS-001/parts/NEXT-HR-PHOTODIMER-IDENTITY-TRACE-001-A115-PART/pinned/1/C115.catalog.json",
+      "sha256": "977752b9d07d1f6de8bf1d2029a5f4a8aa7b78efbceee73755d739d56bdddb5b"
+    },
+    {
+      "path": "data/execution/offline-scoring/NEXT-KS-FORMULA-PARTIAL-MIXTURE-ATOMS-001/parts/NEXT-HR-PHOTODIMER-IDENTITY-TRACE-001-A115-PART/pinned/2/reference.txt",
+      "sha256": "822ad8138c6cd5b59afcc5be00854d7dba55a00c8a6dce5a4b905f876fb1abde"
+    },
+    {
+      "path": "data/execution/offline-scoring/NEXT-KS-FORMULA-PARTIAL-MIXTURE-ATOMS-001/parts/NEXT-HR-PHOTODIMER-IDENTITY-TRACE-001-A115-PART/pinned/3/messages.json",
+      "sha256": "625d2a70990387e0512bf1dd09c8841230b3aafc6912a11b4a035fa22cc7cfe2"
+    }
+  ]
+}

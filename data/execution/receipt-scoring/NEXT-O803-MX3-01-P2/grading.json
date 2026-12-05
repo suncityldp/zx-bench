@@ -1,0 +1,27 @@
+{
+  "sourceId": "MX3-01-P2",
+  "sourceVersion": "7.0.0-inspection-clairvoyant-regret-certificate-p2",
+  "expected": {
+    "probe": "x",
+    "regret": 7,
+    "spend": 5,
+    "policy": {
+      "0": "EHI",
+      "1": "EF",
+      "2": "EGI"
+    },
+    "witness": {
+      "2": "ACGH",
+      "0": "ACDI",
+      "1": "ADFH"
+    },
+    "alternatives": {
+      "u": 12,
+      "v": 14,
+      "w": 14,
+      "x": 7,
+      "y": 13,
+      "z": 10
+    }
+  }
+}

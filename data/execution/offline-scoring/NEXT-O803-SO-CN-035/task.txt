@@ -1,0 +1,17 @@
+请编写一份自包含的XML Schema 1.0（XSD），描述图书入库单。输出含XML声明的完整XSD原文，不附代码围栏或说明；Schema自身使用http://www.w3.org/2001/XMLSchema。可任选合法前缀或类型分解方式，只按实际XML校验行为判定。
+
+完整业务结构如下；未列出的属性和子元素在各层均禁止：
+1. 目标命名空间是urn:zxbench:book-receipt:v1。所有业务元素都在该命名空间；业务属性均不带命名空间。业务文档的根是bookReceipt，必须可直接校验该根元素。允许声明供它引用的类型或全局元素。
+2. bookReceipt为仅元素内容，依次包含1至任意多个batch。根具有三个必需属性receiptNo、warehouse、currency。前两者为长度至少1的xs:string，currency是显式必填且固定值CNY。receiptNo前导零是字符串内容，不作数字转换。
+3. 每个batch为仅元素内容，先有1至任意多个book，之后0至任意多个return，不交错。batch只有必需的batchNo属性，类型为长度至少1的xs:string。同一张bookReceipt内的batchNo必须唯一。
+4. book为仅元素内容，四个子元素恰按bookTitle、isbn、quantity、supplier顺序各出现一次。bookTitle和supplier为长度至少1的xs:string，不去首尾空白；isbn恰好13个ASCII数字，不计算ISBN校验位；quantity为xs:positiveInteger，接受其合法词法和值空间，不设上界。book只有必需的lineNo属性，类型为长度至少1的xs:string。
+5. return为仅元素内容，两个子元素恰按refLineNo、quantity顺序各出现一次。refLineNo为长度至少1的xs:string，quantity为xs:positiveInteger。return只有必需的returnNo属性，类型为长度至少1的xs:string。所有简单值子元素不能带业务属性或子元素。
+6. 每个batch内的book/@lineNo必须唯一；每个batch内的return/@returnNo必须唯一。不同batch可以复用完全相同的lineNo或returnNo。所有这些标识按xs:string的值比较，01和1不同，不trim。
+7. 每条return/refLineNo必须引用它所在batch中的某条book/@lineNo，不能指向另一批的图书。一个book可以有多条不同returnNo的退货记录；本题不要求退货数量之和小于原数量，也不限制不同图书使用相同ISBN。
+8. 支持任意多个批次、图书与退货。普通元素间排版空白允许，任意非空白游离文本不允许。不得使用XSD1.1断言、自定义扩展、远程/本地外部import/include/redefine或DTD。
+
+该XML必须有效（不同批复用01和R01）：
+<r:bookReceipt xmlns:r="urn:zxbench:book-receipt:v1" receiptNo="0007" warehouse="W1" currency="CNY"><r:batch batchNo="B01"><r:book lineNo="01"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo="R01"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch><r:batch batchNo="B02"><r:book lineNo="01"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo="R01"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>
+
+该XML必须无效（B01的退货借用了B02的B）：
+<r:bookReceipt xmlns:r="urn:zxbench:book-receipt:v1" receiptNo="0007" warehouse="W1" currency="CNY"><r:batch batchNo="B01"><r:book lineNo="A"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo="R1"><r:refLineNo>B</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch><r:batch batchNo="B02"><r:book lineNo="B"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book></r:batch></r:bookReceipt>

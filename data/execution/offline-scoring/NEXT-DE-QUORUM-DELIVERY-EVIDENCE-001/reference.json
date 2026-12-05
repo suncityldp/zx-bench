@@ -1,0 +1,40 @@
+{
+  "orders": [
+    {
+      "orderId": "o1",
+      "sourceEventId": "e13",
+      "recipient": "陈澄",
+      "phone": null,
+      "postalCode": null,
+      "addressLines": ["杭州", "园区8号楼2层"],
+      "uncertainFields": []
+    },
+    {
+      "orderId": "o2",
+      "sourceEventId": null,
+      "recipient": "常明",
+      "phone": "13822223333",
+      "postalCode": null,
+      "addressLines": null,
+      "uncertainFields": ["addressLines", "postalCode", "sourceEventId"]
+    },
+    {
+      "orderId": "o3",
+      "sourceEventId": "e31",
+      "recipient": "周宁",
+      "phone": "13933334444",
+      "postalCode": "100011",
+      "addressLines": ["北京", "1号院"],
+      "uncertainFields": []
+    },
+    {
+      "orderId": "o4",
+      "sourceEventId": null,
+      "recipient": null,
+      "phone": "13744445555",
+      "postalCode": "310000",
+      "addressLines": ["杭州", "共同收货点"],
+      "uncertainFields": ["recipient", "sourceEventId"]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+书商订单的正式 XML 记录得从真实挂接后的目录读回。环境 lxml 6.0.2。下面是完整操作和位置参数。每案独立。返回每个目录实际存在的订单以及能证明签发的凭证。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from copy import copy
+from lxml import etree as E
+def receipt(actions):
+    request=E.fromstring(b'<paper id="A"><sig>P-A</sig></paper>')
+    following=E.fromstring(b'<paper id="B"><sig>P-B</sig></paper>')
+    quiet=E.fromstring(b'<paper id="C"><sig>P-C</sig></paper>')
+    live=E.Element('start')
+    selected=E.Element('finish')
+    archive=E.Element('history')
+    live.extend([request,following,quiet])
+    containers={'start':live,'finish':selected,'history':archive}
+    records={'A':request,'B':following,'C':quiet}
+    for op,key,value in actions:
+        item=records[key]
+        if op=='move':
+            containers[value].append(item)
+        elif op=='duplicate':
+            containers[value].append(copy(item))
+        elif op=='after':
+            records[value].addnext(item)
+        elif op=='proof':
+            item.find('sig').text=value
+        elif op=='cancel':
+            if item.getparent() is not None:
+                item.getparent().remove(item)
+    certified={}
+    for scope,container in containers.items():
+        lines=[]
+        for item in container:
+            token=item.findtext('sig')
+            if token and token.startswith('P-'):
+                lines.append([item.get('id'),token])
+        certified[scope]=lines
+    return certified
+
+H04 [[["move", "A", "finish"], ["proof", "A", "P-latest"], ["move", "B", "history"]]]
+H11 [[["duplicate", "A", "finish"], ["proof", "A", "P-latest"], ["move", "B", "history"]]]
+H18 [[["move", "A", "finish"], ["duplicate", "A", "history"], ["proof", "A", "P-latest"]]]
+H23 [[["duplicate", "A", "finish"], ["cancel", "A", null], ["move", "B", "history"]]]
+H34 [[["move", "A", "finish"], ["cancel", "A", null], ["move", "B", "history"]]]
+H41 [[["move", "A", "finish"], ["move", "B", "history"], ["after", "A", "B"], ["proof", "A", "P-latest"]]]
+H55 [[["duplicate", "A", "finish"], ["move", "B", "history"], ["after", "A", "B"], ["proof", "A", "P-latest"]]]
+H64 [[["move", "A", "finish"], ["move", "A", "history"], ["move", "B", "history"], ["proof", "A", "P-latest"]]]
+H72 [[["duplicate", "A", "finish"], ["move", "A", "history"], ["move", "B", "history"], ["proof", "A", "denied"]]]
+H81 [[["duplicate", "A", "finish"], ["move", "A", "finish"], ["after", "B", "A"], ["proof", "B", "P-wide"]]]
+H93 [[["duplicate", "C", "history"], ["after", "C", "A"], ["proof", "C", "denied"], ["move", "B", "history"]]]
+H99 [[["duplicate", "A", "finish"], ["duplicate", "A", "history"], ["cancel", "A", null]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

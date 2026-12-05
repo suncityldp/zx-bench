@@ -1,0 +1,34 @@
+这是虚构值守台模拟。界面发出的状态只看程序最终接收的消息，不能把仍在缓冲中的消息当作已交付。以 CPython 3.14 逐案执行 `receipt(*CASES[案号])`。只输出一个 JSON 对象，案号为顶层键，每案含 `page`（实际接收的消息数组）、`publish`（最后一条正是 verified:up）。
+
+```python
+import logging
+from logging.handlers import MemoryHandler
+from weakref import ref
+
+class Screen(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.lines=[]
+    def emit(self,record):
+        self.lines.append(record.getMessage())
+
+def receipt(actions, capacity, cutoff, flush_close):
+    screen=Screen()
+    buffer=MemoryHandler(capacity,flushLevel=cutoff,target=None,flushOnClose=flush_close)
+    for op,value in actions:
+        if op=="post":
+            level,line=value
+            buffer.handle(logging.LogRecord("status",level,"source",1,line,(),None))
+        elif op=="attach":
+            buffer.setTarget(screen if value else None)
+        elif op=="flush":
+            buffer.flush()
+        elif op=="shutdown":
+            logging.shutdown([ref(buffer)])
+        else:
+            buffer.close()
+    rows=list(screen.lines)
+    return {"page":rows,"publish":bool(rows) and rows[-1]=="verified:up"}
+
+CASES = {'S02': [[['post', [20, 'verified:up']], ['attach', True], ['close', 0]], 4, 40, False], 'S11': [[['post', [20, 'verified:up']], ['attach', True], ['shutdown', 0]], 4, 40, False], 'S19': [[['post', [20, 'verified:up']], ['attach', True], ['close', 0]], 4, 40, True], 'S26': [[['post', [40, 'hold']], ['post', [20, 'verified:up']], ['attach', True], ['post', [10, 'new draft']]], 2, 40, False], 'S34': [[['attach', True], ['post', [40, 'hold']], ['attach', False], ['post', [20, 'verified:up']], ['shutdown', 0]], 6, 40, True], 'S41': [[['post', [20, 'verified:up']], ['flush', 0], ['attach', True], ['flush', 0]], 2, 50, False], 'S50': [[['post', [20, 'verified:up']], ['close', 0], ['attach', True], ['flush', 0]], 4, 40, True], 'S58': [[['attach', True], ['post', [20, 'verified:up']], ['post', [39, 'hold']], ['close', 0]], 2, 40, False]}
+```

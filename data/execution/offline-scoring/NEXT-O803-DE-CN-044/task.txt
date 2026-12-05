@@ -1,0 +1,46 @@
+# 重复时刻中三张结算草案的有效合同条款
+
+合同运营同事正在核对客户 C7 的北区 BASE 服务包。主合同和各条补充材料已经放进下列完整的离线程序。秋季调时当日归档程序有三个实际运行路径，业务同事需要核对每条路径最后交给结算的条款。请按程序的真实行为恢复三张草案。本题中的时间、签署状态和合同范围以程序为准。运行版本为 CPython 3.14.3。所有签收时刻都落在同一个纽约当地重复时段，程序注释列明两次对应的 UTC 偏移。
+
+交付一个 JSON 对象，键为 shared、separate、normalized，值为各自 export 的完整返回值。金额单位为人民币元/月，账期为自然日，截止日用 ISO 日期。允许 JSON 围栏，可直接提交 JSON。请恢复现有运行的输出，无需改程序。
+
+~~~python
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+zone_name = 'America/New_York'
+shared_zone = ZoneInfo(zone_name)
+
+# With fold 0 the offset is -04:00; with fold 1 it is -05:00.
+# Each tuple is minute within 01:00–01:59, then fold, on 2026-11-01.
+def moment(pair, mode):
+    minute, fold = pair
+    zone = ZoneInfo.no_cache(zone_name) if mode == 'separate' else shared_zone
+    result = datetime(2026, 11, 1, 1, minute, tzinfo=zone, fold=fold)
+    return result.astimezone(timezone.utc) if mode == 'normalized' else result
+
+base = {'monthly_fee': 50000, 'payment_terms_days': 30, 'service_end': '2026-12-31'}
+# id, scope, signed, revision, recorded_at, deadline, changed field, value
+records = [
+    ('A0','North/BASE',True,1,(12,0),(40,0),'monthly_fee',52000),
+    ('A1','North/BASE',True,2,(20,1),(40,0),'monthly_fee',56000),
+    ('B1','North/BASE',True,1,(45,0),(30,1),'payment_terms_days',45),
+    ('B2','North/BASE',True,2,(32,1),(30,1),'payment_terms_days',60),
+    ('C0','North/BASE',True,1,(5,0),(25,1),'service_end','2027-01-15'),
+    ('C1','North/BASE',True,2,(25,1),(25,1),'service_end','2027-01-31'),
+    ('D1','South/BASE',True,9,(5,0),(25,1),'monthly_fee',1),
+    ('D2','North/BASE',False,9,(5,0),(25,1),'payment_terms_days',90),
+]
+
+def export(mode):
+    clauses = dict(base)
+    selected_revisions = {}
+    for _, scope, signed, revision, received, cutoff, field, value in records:
+        if not signed or scope != 'North/BASE':
+            continue
+        receipt, deadline = moment(received, mode), moment(cutoff, mode)
+        if (receipt < deadline or receipt == deadline) and revision > selected_revisions.get(field, 0):
+            selected_revisions[field] = revision
+            clauses[field] = value
+    return clauses
+~~~

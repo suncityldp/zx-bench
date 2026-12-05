@@ -1,0 +1,750 @@
+[
+  {
+    "documentId": "D101",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K01",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2024-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D102",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K02",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-08-31",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D103",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K03",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2024-09-01",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D104",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K04",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-18",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "IEP正式课程修改，按州报S已毕业",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D105",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K05",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2023-06-18",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "M",
+      "Math": "M"
+    }
+  },
+  {
+    "documentId": "D106",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K06",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2022-06-18",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "M",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D107",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K07",
+    "kind": "转出附件",
+    "body": "家长签字称已到外州就读；仅附本校已寄出成绩单的邮寄回执，无接收学校入学确认。"
+  },
+  {
+    "documentId": "D108",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K08",
+    "kind": "接收机构正式回函",
+    "body": "外州普通高中Lake确认K08已于2023-09-05正式入学，项目授予普通高中毕业证。"
+  },
+  {
+    "documentId": "D109",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K09",
+    "kind": "接收项目正式回函",
+    "body": "Adult GED Center确认已入学；该项目只授予GED，不授予普通高中毕业证。"
+  },
+  {
+    "documentId": "D110",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K10",
+    "kind": "校内学籍建议",
+    "body": "建议把K10从2024届改为2025届；归届申诉尚未批准。"
+  },
+  {
+    "documentId": "D111",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K11",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2024-06-10",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D112",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K12",
+    "kind": "有效死亡证明",
+    "body": "确认死亡日期为2024-07-09。"
+  },
+  {
+    "documentId": "D113",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K13",
+    "kind": "有效移居国外证明",
+    "body": "领事/出入境正式证明确认2024-04-02举家移居国外；非短期旅行。"
+  },
+  {
+    "documentId": "D114",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K14",
+    "kind": "转出申请",
+    "body": "目的地Ordinary Online High授予普通高中毕业证；本表仅是意向申请，学校尚未确认实际入学。"
+  },
+  {
+    "documentId": "D115",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K15",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-03",
+      "证书类型": "出勤证书",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D116",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K16",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2024-08-31",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "IEP正式出勤豁免，按州报S已毕业",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D117",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K17",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-06",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "M",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D118",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K18",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2024-06-06",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D119",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K19",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-12",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D120",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K20",
+    "kind": "校内学籍记录",
+    "body": "2022年后未再到校，没有转学、移居国外或死亡证明。"
+  },
+  {
+    "documentId": "D121",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K21",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-17",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D122",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K22",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-17",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D123",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K23",
+    "kind": "接收学校入学确认",
+    "body": "B辖区的Bay School确认2024-02-15正式接收入学。"
+  },
+  {
+    "documentId": "D223",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K23",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-17",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D124",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K24",
+    "kind": "接收学校入学确认",
+    "body": "C辖区的Cedar School确认2023-01-10正式接收入学。"
+  },
+  {
+    "documentId": "D224",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K24",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2024-06-17",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D125",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K25",
+    "kind": "接收学校入学确认",
+    "body": "外州Remote Ordinary High确认正式接收入学，项目授予普通高中毕业证，采用远程授课。"
+  },
+  {
+    "documentId": "D126",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K26",
+    "kind": "接收项目入学确认",
+    "body": "外州Training Hub确认接收入学；项目不授予普通高中毕业证。"
+  },
+  {
+    "documentId": "D127",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K27",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D128",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K28",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2024-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D129",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K29",
+    "kind": "户籍信息",
+    "body": "家庭住址在A辖区，学籍仍在F辖区学校。"
+  },
+  {
+    "documentId": "D130",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K30",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2024-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D131",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K31",
+    "kind": "正式归届更正",
+    "body": "审核批准：原2021-2022首次入九年级记录错误；核定实际首次学年2020-2021，归2024届。"
+  },
+  {
+    "documentId": "D231",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K31",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D132",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K32",
+    "kind": "正式归届更正",
+    "body": "批准原首次进入九年级学年改为2021-2022。"
+  },
+  {
+    "documentId": "D132",
+    "revision": 2,
+    "signed": true,
+    "withdrawn": true,
+    "subject": "K32",
+    "kind": "正式归届更正",
+    "body": "撤回该更正，原始2020-2021首次入九年级记录未被其他有效文件修改。"
+  },
+  {
+    "documentId": "D232",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K32",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D133",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K33",
+    "kind": "接收学校入学确认",
+    "body": "外州Hill School确认正式入学。"
+  },
+  {
+    "documentId": "D133",
+    "revision": 2,
+    "signed": true,
+    "withdrawn": true,
+    "subject": "K33",
+    "kind": "接收学校入学确认",
+    "body": "撤回前版接收确认：学生未完成入学。"
+  },
+  {
+    "documentId": "D134",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K34",
+    "kind": "接收学校入学确认",
+    "body": "外州Green High确认正式入学，项目授予普通高中毕业证。"
+  },
+  {
+    "documentId": "D134",
+    "revision": 2,
+    "signed": false,
+    "withdrawn": false,
+    "subject": "K34",
+    "kind": "接收学校入学确认",
+    "body": "经办草稿拟改为只授予GED的项目，未签署。"
+  },
+  {
+    "documentId": "D135",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K35",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D136",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K36",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2024-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D137",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K37",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2021-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "M",
+      "Math": "M"
+    }
+  },
+  {
+    "documentId": "D138",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K38",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2023-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "IEP正式课程豁免，按州报S已毕业",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "M",
+      "Math": "M"
+    }
+  },
+  {
+    "documentId": "D139",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K39",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-20",
+      "证书类型": "课程完成证明",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D140",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K40",
+    "kind": "毕业材料归档说明",
+    "body": "全部可见记录已归档，无毕业证、有效转出、移居国外或死亡证明。"
+  },
+  {
+    "documentId": "D150",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K41,K42",
+    "kind": "匿名归档封面",
+    "body": "本组两个学生均保留在2025届、均由A辖区承担责任。匿名回执T01、T02恰好各对应其中一人，构成一对一对应；不存在第三人或重复毕业证。封存材料没有ID对照回执。"
+  },
+  {
+    "documentId": "T01",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "匿名组D150",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "T02",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "匿名组D150",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "IEP正式课程修改，按州报S已毕业",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D151",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K43,K44",
+    "kind": "匿名归档封面",
+    "body": "两人均保留在2025届，K43责任辖区C、K44责任辖区D不变。回执T03、T04与这两人一对一对应，无ID对照。T03为唯一高中毕业证；T04为该生截至2025-08-31仍在读、未获任何毕业证的完整在读确认。"
+  },
+  {
+    "documentId": "T03",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "匿名组D151",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2025-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "T04",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "匿名组D151",
+    "kind": "在读确认",
+    "body": "2025-08-31仍在读，未取得毕业证。"
+  },
+  {
+    "documentId": "D152",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K45,K46",
+    "kind": "匿名归档封面",
+    "body": "回执T05、T06对应本组两人，一对一；封面未列个人对应。"
+  },
+  {
+    "documentId": "T05",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "匿名组D152",
+    "kind": "接收学校入学确认",
+    "body": "外州Ordinary North确认2023-10-12正式入学，项目授予普通高中毕业证。"
+  },
+  {
+    "documentId": "T06",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "匿名组D152",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2024-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "P"
+    }
+  },
+  {
+    "documentId": "D153",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K45,K46",
+    "kind": "身份核对回执",
+    "body": "核验完成：T05对应K45，T06对应K46。"
+  },
+  {
+    "documentId": "D154",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K47",
+    "kind": "家长邮件",
+    "body": "称学生已经死亡，未附死亡证明；截至本次出版审阅无其他正式确认。"
+  },
+  {
+    "documentId": "D155",
+    "revision": 1,
+    "signed": true,
+    "withdrawn": false,
+    "subject": "K48",
+    "kind": "毕业证及达标证明",
+    "body": {
+      "实际取得日期": "2024-06-20",
+      "证书类型": "地区认可高中毕业证",
+      "课程": "无豁免/修改，已满足",
+      "出勤": "无豁免/修改，已满足",
+      "ELA": "P",
+      "Math": "M"
+    }
+  }
+]

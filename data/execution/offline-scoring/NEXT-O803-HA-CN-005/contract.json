@@ -1,0 +1,256 @@
+{
+  "sourceId": "HA-CN-005",
+  "sourceVersion": "4.0.0-preference-actual-xml-parent-receipt",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "L10": {
+      "shared": [
+        "base",
+        [
+          [
+            "locale",
+            "en",
+            "default"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "personal": [
+        "U7",
+        [
+          [
+            "locale",
+            "fr",
+            "account"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "approve": true
+    },
+    "L16": {
+      "shared": [
+        "U7",
+        [
+          [
+            "locale",
+            "fr",
+            "account"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "personal": [
+        "U7",
+        [
+          [
+            "locale",
+            "fr",
+            "account"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "approve": false
+    },
+    "L22": {
+      "shared": [
+        "base",
+        []
+      ],
+      "personal": [
+        "U7",
+        [
+          [
+            "locale",
+            "fr",
+            "account"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "approve": false
+    },
+    "L25": {
+      "shared": [
+        "base",
+        [
+          [
+            "locale",
+            "fr",
+            "account"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "personal": [
+        "U7",
+        [
+          [
+            "locale",
+            "fr",
+            "account"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "approve": false
+    },
+    "L31": {
+      "shared": [
+        "base",
+        [
+          [
+            "locale",
+            "en",
+            "default"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "personal": [
+        "U7",
+        [
+          [
+            "locale",
+            "fr",
+            "account"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "approve": true
+    },
+    "L35": {
+      "shared": [
+        "base",
+        [
+          [
+            "locale",
+            "fr",
+            "account"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "personal": [
+        "U7",
+        [
+          [
+            "locale",
+            "fr",
+            "account"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "approve": false
+    },
+    "L41": {
+      "shared": [
+        "base",
+        [
+          [
+            "locale",
+            "en",
+            "default"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "personal": [
+        "U7",
+        [
+          [
+            "locale",
+            "fr",
+            "account"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "approve": true
+    },
+    "L49": {
+      "shared": [
+        "base",
+        [
+          [
+            "locale",
+            "en",
+            "default"
+          ],
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "personal": [
+        "U7",
+        [
+          [
+            "alerts",
+            "daily",
+            null
+          ]
+        ]
+      ],
+      "approve": false
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

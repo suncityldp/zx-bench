@@ -1,7 +1,7 @@
 import {useEffect, useState} from 'react';
 import {Alert, Card, Select, Spin, Table, Typography} from 'antd';
 
-type OfficeFileReport = {suite:'v1'|'v2'|'formal'|'formal-1.1'|'formal-1.1.1';release?:{version:string;separateCases:{id:string;title:string;reason:string}[]};cases:{id:string;title:string;difficulty?:string;split?:string;
+type OfficeFileReport = {suite:'v1'|'v2'|'formal'|'formal-1.1'|'formal-1.1.1'|'formal-1.2';release?:{version:string;separateCases:{id:string;title:string;reason:string}[]};cases:{id:string;title:string;difficulty?:string;split?:string;
     calibration?:Record<string,number>;frequency?:{taskId:number;occupation:string;statement:string;date:string;n:number;moreThanWeeklyOrHigherPct:number}}[];
     heldCases:{id:string;title:string}[];runs:{id:string;caseId?:string;product?:string;provenance?:string;measurementIssue?:string;delivered?:boolean;timeLimited?:boolean;
     score:{totalScore:number|null;earned?:number;possible?:number}|null}[];modelScores:{
@@ -13,7 +13,7 @@ type Suite = OfficeFileReport['suite'];
 const modelName=(name:string)=>({'qwen3_8-flash':'Qwen3.8 Flash','deepseek-v4_1-flash':'DeepSeek V4.1 Flash'}[name]??name);
 
 export default function OfficeFileScores(){
-  const [suite,setSuite]=useState<Suite>('formal-1.1.1');
+  const [suite,setSuite]=useState<Suite>('formal-1.2');
   const [fileReport,setReport]=useState<OfficeFileReport>();
   const [error,setError]=useState('');
   useEffect(()=>{
@@ -30,7 +30,7 @@ export default function OfficeFileScores(){
     return ()=>controller.abort();
   },[suite]);
   return <Card title="办公文件交付 · 独立百分制" extra={<Select<Suite> aria-label="办公题集" value={suite} onChange={setSuite}
-    options={[{value:'formal-1.1.1',label:'正式办公成绩 1.1.1'},{value:'formal-1.1',label:'1.1 勘误前记录'},{value:'formal',label:'正式办公成绩 1.0'},{value:'v2',label:'扩展题库校准成绩'},{value:'v1',label:'六题历史成绩'}]}/>}>
+    options={[{value:'formal-1.2',label:'办公文件 1.2'},{value:'formal-1.1.1',label:'历史成绩 1.1.1'},{value:'formal-1.1',label:'1.1 勘误前记录'},{value:'formal',label:'正式办公成绩 1.0'},{value:'v2',label:'扩展题库校准成绩'},{value:'v1',label:'六题历史成绩'}]}/>}>
     {error&&<Alert type="info" message={error}/>}
     {!error&&!fileReport&&<Spin/>}
     {fileReport&&<>

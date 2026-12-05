@@ -1,0 +1,2991 @@
+{
+  "groups": [
+    {
+      "id": "smallest-customer-impact-proof",
+      "weight": 40,
+      "input": {
+        "numbers": [
+          0,
+          2,
+          4,
+          6,
+          8
+        ],
+        "routing": {
+          "a": {
+            "0": 0
+          },
+          "b": {
+            "0": 0
+          },
+          "c": {
+            "2": 0,
+            "4": 1
+          },
+          "d": {
+            "2": 0,
+            "4": 1
+          },
+          "e": {
+            "2": 0,
+            "4": 1
+          }
+        },
+        "reprint": {},
+        "limits": []
+      },
+      "checks": [
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              2,
+              4,
+              6
+            ],
+            "requests": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "c",
+                "d",
+                "e"
+              ],
+              "removal": {
+                "c": {
+                  "d": 2,
+                  "e": 4
+                },
+                "d": {
+                  "c": 2,
+                  "e": 4
+                },
+                "e": {
+                  "c": 2,
+                  "d": 4
+                }
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              2,
+              4,
+              6
+            ],
+            "requests": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "a",
+                "b"
+              ],
+              "removal": {
+                "a": {
+                  "b": 0
+                },
+                "b": {
+                  "a": 0
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              2,
+              4,
+              6
+            ],
+            "requests": [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              8,
+              4
+            ],
+            "requests": [
+              "e",
+              "c",
+              "a",
+              "b",
+              "d"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "a"
+              ],
+              "removal": {
+                "a": {}
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              8,
+              4
+            ],
+            "requests": [
+              "e",
+              "c",
+              "a",
+              "b",
+              "d"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              4,
+              8
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              4,
+              6,
+              2,
+              8
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              8,
+              4
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              4,
+              2,
+              0
+            ],
+            "requests": [
+              "a",
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "a": 0,
+                "c": 2
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              4,
+              2,
+              0
+            ],
+            "requests": [
+              "a",
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "a": 0,
+                "c": 4
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              8,
+              6
+            ],
+            "requests": [
+              "c",
+              "e"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "c"
+              ],
+              "removal": {
+                "c": {}
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              8,
+              6
+            ],
+            "requests": [
+              "c",
+              "e"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              8,
+              6
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              8,
+              2
+            ],
+            "requests": [
+              "d",
+              "b",
+              "a",
+              "c"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "b"
+              ],
+              "removal": {
+                "b": {}
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              8,
+              2
+            ],
+            "requests": [
+              "d",
+              "b",
+              "a",
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              8,
+              2
+            ],
+            "requests": [
+              "b",
+              "a"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "b"
+              ],
+              "removal": {
+                "b": {}
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              8,
+              2
+            ],
+            "requests": [
+              "b",
+              "a"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              6,
+              2,
+              0,
+              4
+            ],
+            "requests": [
+              "d",
+              "e",
+              "b"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "d": 2,
+                "e": 4,
+                "b": 0
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              4,
+              0,
+              2
+            ],
+            "requests": [
+              "e",
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "a",
+                "b"
+              ],
+              "removal": {
+                "a": {
+                  "b": 0
+                },
+                "b": {
+                  "a": 0
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              4,
+              0,
+              2
+            ],
+            "requests": [
+              "e",
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              2,
+              0,
+              4
+            ],
+            "requests": [
+              "b",
+              "a"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "b",
+                "a"
+              ],
+              "removal": {
+                "b": {
+                  "a": 0
+                },
+                "a": {
+                  "b": 0
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              2,
+              0,
+              4
+            ],
+            "requests": [
+              "b",
+              "a"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              8,
+              0,
+              4
+            ],
+            "requests": [
+              "e",
+              "c",
+              "b",
+              "a"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "e",
+                "c"
+              ],
+              "removal": {
+                "e": {
+                  "c": 4
+                },
+                "c": {
+                  "e": 4
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              8,
+              0,
+              4
+            ],
+            "requests": [
+              "e",
+              "c",
+              "b",
+              "a"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              4
+            ],
+            "requests": [
+              "a",
+              "d"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "a"
+              ],
+              "removal": {
+                "a": {}
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              4
+            ],
+            "requests": [
+              "a",
+              "d"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              8,
+              4,
+              6
+            ],
+            "requests": [
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "c": 2
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              8,
+              4,
+              6
+            ],
+            "requests": [
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "c": 4
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              6,
+              2,
+              0
+            ],
+            "requests": [
+              "a",
+              "d",
+              "b",
+              "e",
+              "c"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "a",
+                "b"
+              ],
+              "removal": {
+                "a": {
+                  "b": 0
+                },
+                "b": {
+                  "a": 0
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              6,
+              2,
+              0
+            ],
+            "requests": [
+              "a",
+              "d",
+              "b",
+              "e",
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              6,
+              4
+            ],
+            "requests": [
+              "a"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "a": 0
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              2,
+              0,
+              8,
+              4
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              2,
+              0
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              8,
+              4
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              6,
+              4,
+              8
+            ],
+            "requests": [
+              "b"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "b": 0
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              2,
+              0
+            ],
+            "requests": [
+              "e",
+              "d",
+              "b"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "e",
+                "d"
+              ],
+              "removal": {
+                "e": {
+                  "d": 2
+                },
+                "d": {
+                  "e": 2
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              2,
+              0
+            ],
+            "requests": [
+              "e",
+              "d",
+              "b"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              8,
+              6
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "id": "printing-after-fee-optimization",
+      "weight": 35,
+      "input": {
+        "numbers": [
+          0,
+          2,
+          4,
+          6,
+          8
+        ],
+        "routing": {
+          "a": {
+            "0": 0,
+            "2": 1
+          },
+          "b": {
+            "2": 0,
+            "0": 1
+          },
+          "c": {
+            "4": 0,
+            "2": 1
+          },
+          "d": {
+            "6": 0,
+            "4": 1
+          }
+        },
+        "reprint": {
+          "a": {
+            "old": 2,
+            "cost": 18
+          },
+          "b": {
+            "old": 0,
+            "cost": 13
+          },
+          "c": {
+            "old": 4,
+            "cost": 7
+          }
+        },
+        "limits": [
+          {
+            "teams": [
+              "a",
+              "c"
+            ],
+            "codes": [
+              2,
+              4
+            ],
+            "max": 1
+          },
+          {
+            "teams": [
+              "b",
+              "d"
+            ],
+            "codes": [
+              0,
+              6
+            ],
+            "max": 2
+          }
+        ]
+      },
+      "checks": [
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              2,
+              4,
+              6
+            ],
+            "requests": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "a": 0,
+                "b": 2,
+                "c": 4,
+                "d": 6
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              4,
+              2,
+              8
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              2,
+              8,
+              4
+            ],
+            "requests": [
+              "a",
+              "b"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "a": 2,
+                "b": 0
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              2,
+              8,
+              4
+            ],
+            "requests": [
+              "a",
+              "b"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "a": 0,
+                "b": 2
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              4,
+              8,
+              2
+            ],
+            "requests": [
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "c": 4
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              4,
+              8,
+              2
+            ],
+            "requests": [
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "c": 2
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              4,
+              2
+            ],
+            "requests": [
+              "a"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "a": 2
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              4
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              8
+            ],
+            "requests": [
+              "c",
+              "a"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "c"
+              ],
+              "removal": {
+                "c": {}
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              8
+            ],
+            "requests": [
+              "c",
+              "a"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              2,
+              4,
+              0,
+              8
+            ],
+            "requests": [
+              "a",
+              "b",
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "a": 0,
+                "b": 2,
+                "c": 4
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              8,
+              2,
+              6,
+              0
+            ],
+            "requests": [
+              "a",
+              "d",
+              "b"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "a": 2,
+                "d": 6,
+                "b": 0
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              8,
+              2,
+              6,
+              0
+            ],
+            "requests": [
+              "a",
+              "d",
+              "b"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "a": 0,
+                "d": 6,
+                "b": 2
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              6,
+              0
+            ],
+            "requests": [
+              "c",
+              "b"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "c"
+              ],
+              "removal": {
+                "c": {}
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              6,
+              0
+            ],
+            "requests": [
+              "c",
+              "b"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              4,
+              2,
+              8,
+              6
+            ],
+            "requests": [
+              "c",
+              "a",
+              "d"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "c",
+                "a"
+              ],
+              "removal": {
+                "c": {
+                  "a": 2
+                },
+                "a": {
+                  "c": 4
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              4,
+              2,
+              8,
+              6
+            ],
+            "requests": [
+              "c",
+              "a",
+              "d"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              4,
+              8,
+              2
+            ],
+            "requests": [
+              "d",
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "d": 4,
+                "c": 2
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              8,
+              4
+            ],
+            "requests": [
+              "a",
+              "c",
+              "d",
+              "b"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "a"
+              ],
+              "removal": {
+                "a": {}
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              8,
+              4
+            ],
+            "requests": [
+              "a",
+              "c",
+              "d",
+              "b"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              2,
+              0,
+              8
+            ],
+            "requests": [
+              "a",
+              "b",
+              "c"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "a",
+                "b",
+                "c"
+              ],
+              "removal": {
+                "a": {
+                  "b": 0,
+                  "c": 2
+                },
+                "b": {
+                  "a": 0,
+                  "c": 2
+                },
+                "c": {
+                  "a": 2,
+                  "b": 0
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              2,
+              0,
+              8
+            ],
+            "requests": [
+              "a",
+              "b",
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              2,
+              6
+            ],
+            "requests": [
+              "b",
+              "a"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "b": 0,
+                "a": 2
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              2,
+              6
+            ],
+            "requests": [
+              "b",
+              "a"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "b": 2,
+                "a": 0
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              8,
+              6,
+              0,
+              2
+            ],
+            "requests": [
+              "b",
+              "a",
+              "d",
+              "c"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "b",
+                "a",
+                "c"
+              ],
+              "removal": {
+                "b": {
+                  "a": 0,
+                  "c": 2
+                },
+                "a": {
+                  "b": 0,
+                  "c": 2
+                },
+                "c": {
+                  "b": 0,
+                  "a": 2
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              8,
+              6,
+              0,
+              2
+            ],
+            "requests": [
+              "b",
+              "a",
+              "d",
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              4,
+              8,
+              0
+            ],
+            "requests": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "a",
+                "b"
+              ],
+              "removal": {
+                "a": {
+                  "b": 0
+                },
+                "b": {
+                  "a": 0
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              4,
+              8,
+              0
+            ],
+            "requests": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              8,
+              6
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              4,
+              2
+            ],
+            "requests": [
+              "b",
+              "c"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "b": 2,
+                "c": 4
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              2,
+              4,
+              0
+            ],
+            "requests": [
+              "c",
+              "b",
+              "a",
+              "d"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "c",
+                "b",
+                "a",
+                "d"
+              ],
+              "removal": {
+                "c": {
+                  "b": 0,
+                  "a": 2,
+                  "d": 4
+                },
+                "b": {
+                  "c": 2,
+                  "a": 0,
+                  "d": 4
+                },
+                "a": {
+                  "c": 2,
+                  "b": 0,
+                  "d": 4
+                },
+                "d": {
+                  "c": 4,
+                  "b": 2,
+                  "a": 0
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              2,
+              4,
+              0
+            ],
+            "requests": [
+              "c",
+              "b",
+              "a",
+              "d"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              8
+            ],
+            "requests": [
+              "c",
+              "d",
+              "b",
+              "a"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "c"
+              ],
+              "removal": {
+                "c": {}
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              8
+            ],
+            "requests": [
+              "c",
+              "d",
+              "b",
+              "a"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              6,
+              8,
+              4
+            ],
+            "requests": [
+              "c",
+              "d",
+              "a",
+              "b"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "c",
+                "a"
+              ],
+              "removal": {
+                "c": {
+                  "a": 2
+                },
+                "a": {
+                  "c": 4
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              6,
+              8,
+              4
+            ],
+            "requests": [
+              "c",
+              "d",
+              "a",
+              "b"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              6,
+              0,
+              4,
+              2
+            ],
+            "requests": [
+              "d"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "d": 6
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              6,
+              0,
+              4,
+              2
+            ],
+            "requests": [
+              "d"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "d": 4
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              2,
+              0,
+              6,
+              8
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "id": "overlapping-distribution-caps",
+      "weight": 25,
+      "input": {
+        "numbers": [
+          0,
+          2,
+          4,
+          6,
+          8
+        ],
+        "routing": {
+          "red": {
+            "0": 0,
+            "2": 1,
+            "4": 2
+          },
+          "gold": {
+            "2": 0,
+            "4": 1,
+            "6": 2
+          },
+          "green": {
+            "4": 0,
+            "6": 1,
+            "8": 2
+          },
+          "blue": {
+            "0": 0,
+            "6": 1,
+            "8": 2
+          }
+        },
+        "reprint": {
+          "red": {
+            "old": 0,
+            "cost": 6
+          },
+          "gold": {
+            "old": 6,
+            "cost": 11
+          }
+        },
+        "limits": [
+          {
+            "teams": [
+              "red",
+              "gold",
+              "green"
+            ],
+            "codes": [
+              0,
+              2,
+              4,
+              6
+            ],
+            "max": 2
+          },
+          {
+            "teams": [
+              "gold",
+              "blue"
+            ],
+            "codes": [
+              6,
+              8
+            ],
+            "max": 1
+          }
+        ]
+      },
+      "checks": [
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              2,
+              4,
+              6
+            ],
+            "requests": [
+              "red",
+              "gold",
+              "green",
+              "blue"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "red",
+                "gold",
+                "green"
+              ],
+              "removal": {
+                "red": {
+                  "gold": 6,
+                  "green": 4
+                },
+                "gold": {
+                  "red": 0,
+                  "green": 4
+                },
+                "green": {
+                  "red": 0,
+                  "gold": 6
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              2,
+              4,
+              6
+            ],
+            "requests": [
+              "red",
+              "gold",
+              "green",
+              "blue"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              4,
+              8,
+              2
+            ],
+            "requests": [
+              "green",
+              "gold",
+              "red",
+              "blue"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "green",
+                "gold",
+                "red",
+                "blue"
+              ],
+              "removal": {
+                "green": {
+                  "gold": 4,
+                  "red": 2,
+                  "blue": 8
+                },
+                "gold": {
+                  "green": 4,
+                  "red": 2,
+                  "blue": 8
+                },
+                "red": {
+                  "green": 4,
+                  "gold": 2,
+                  "blue": 8
+                },
+                "blue": {
+                  "green": 8,
+                  "gold": 4,
+                  "red": 2
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              4,
+              8,
+              2
+            ],
+            "requests": [
+              "green",
+              "gold",
+              "red",
+              "blue"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              8,
+              4
+            ],
+            "requests": [
+              "gold",
+              "green"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "gold": 4,
+                "green": 8
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              6,
+              4,
+              0,
+              2
+            ],
+            "requests": [
+              "gold",
+              "red"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "gold": 6,
+                "red": 0
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              6,
+              4,
+              0,
+              2
+            ],
+            "requests": [
+              "gold",
+              "red"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "gold": 2,
+                "red": 4
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              8,
+              0
+            ],
+            "requests": [
+              "green",
+              "blue",
+              "red",
+              "gold"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "gold"
+              ],
+              "removal": {
+                "gold": {}
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              8,
+              0
+            ],
+            "requests": [
+              "green",
+              "blue",
+              "red",
+              "gold"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              4,
+              0,
+              8,
+              6
+            ],
+            "requests": [
+              "red"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "red": 0
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              4,
+              0,
+              8,
+              6
+            ],
+            "requests": [
+              "red"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "red": 4
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              4,
+              0,
+              6
+            ],
+            "requests": [],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              8
+            ],
+            "requests": [
+              "red",
+              "gold",
+              "green",
+              "blue"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "red",
+                "gold"
+              ],
+              "removal": {
+                "red": {
+                  "gold": 2
+                },
+                "gold": {
+                  "red": 2
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              8
+            ],
+            "requests": [
+              "red",
+              "gold",
+              "green",
+              "blue"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              6,
+              2,
+              8,
+              0
+            ],
+            "requests": [
+              "blue"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "blue": 0
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              6,
+              2,
+              8,
+              0
+            ],
+            "requests": [
+              "blue"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "blue": 8
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              8,
+              2
+            ],
+            "requests": [
+              "red"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "red": 2
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              8,
+              2,
+              4
+            ],
+            "requests": [
+              "green",
+              "gold",
+              "red",
+              "blue"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "green": 8,
+                "gold": 2,
+                "red": 4,
+                "blue": 6
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              4
+            ],
+            "requests": [
+              "gold",
+              "red",
+              "blue"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "gold",
+                "red",
+                "blue"
+              ],
+              "removal": {
+                "gold": {
+                  "red": 4,
+                  "blue": 0
+                },
+                "red": {
+                  "gold": 4,
+                  "blue": 0
+                },
+                "blue": {
+                  "gold": 4,
+                  "red": 0
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              4
+            ],
+            "requests": [
+              "gold",
+              "red",
+              "blue"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              2,
+              8,
+              4
+            ],
+            "requests": [
+              "red",
+              "gold",
+              "green"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "red": 0,
+                "gold": 2,
+                "green": 8
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              2,
+              8,
+              4
+            ],
+            "requests": [
+              "red",
+              "gold",
+              "green"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "red": 4,
+                "gold": 2,
+                "green": 8
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              4
+            ],
+            "requests": [
+              "gold",
+              "blue",
+              "red",
+              "green"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "gold",
+                "green"
+              ],
+              "removal": {
+                "gold": {
+                  "green": 4
+                },
+                "green": {
+                  "gold": 4
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              4
+            ],
+            "requests": [
+              "gold",
+              "blue",
+              "red",
+              "green"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              4
+            ],
+            "requests": [
+              "red",
+              "gold",
+              "blue",
+              "green"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "red",
+                "gold",
+                "blue"
+              ],
+              "removal": {
+                "red": {
+                  "gold": 4,
+                  "blue": 6
+                },
+                "gold": {
+                  "red": 4,
+                  "blue": 6
+                },
+                "blue": {
+                  "red": 4,
+                  "gold": 6
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              4
+            ],
+            "requests": [
+              "red",
+              "gold",
+              "blue",
+              "green"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              8,
+              2,
+              4
+            ],
+            "requests": [
+              "green"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "green": 4
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              6,
+              8,
+              2,
+              4
+            ],
+            "requests": [
+              "green"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "green": 8
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              6,
+              4
+            ],
+            "requests": [
+              "red"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "red": 0
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              0,
+              6,
+              4
+            ],
+            "requests": [
+              "red"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "red": 4
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              4,
+              8,
+              2
+            ],
+            "requests": [
+              "gold",
+              "green",
+              "blue"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "gold": 2,
+                "green": 4,
+                "blue": 8
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              8
+            ],
+            "requests": [
+              "gold",
+              "red",
+              "green",
+              "blue"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "gold",
+                "red"
+              ],
+              "removal": {
+                "gold": {
+                  "red": 2
+                },
+                "red": {
+                  "gold": 2
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              8
+            ],
+            "requests": [
+              "gold",
+              "red",
+              "green",
+              "blue"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              4,
+              8,
+              6
+            ],
+            "requests": [
+              "blue"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "blue": 6
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              4,
+              8,
+              6
+            ],
+            "requests": [
+              "blue"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "blue": 8
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              4,
+              6,
+              0
+            ],
+            "requests": [
+              "gold",
+              "blue",
+              "green",
+              "red"
+            ],
+            "report": {
+              "kind": "blocked",
+              "subset": [
+                "gold",
+                "green",
+                "red"
+              ],
+              "removal": {
+                "gold": {
+                  "green": 4,
+                  "red": 0
+                },
+                "green": {
+                  "gold": 6,
+                  "red": 0
+                },
+                "red": {
+                  "gold": 6,
+                  "green": 4
+                }
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": true,
+            "numbers": [
+              4,
+              6,
+              0
+            ],
+            "requests": [
+              "gold",
+              "blue",
+              "green",
+              "red"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {}
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              4,
+              6,
+              2,
+              8
+            ],
+            "requests": [
+              "green",
+              "gold"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "green": 4,
+                "gold": 6
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              4,
+              6,
+              2,
+              8
+            ],
+            "requests": [
+              "green",
+              "gold"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "green": 8,
+                "gold": 4
+              }
+            }
+          },
+          false
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              8
+            ],
+            "requests": [
+              "gold"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "gold": 2
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              6,
+              4
+            ],
+            "requests": [
+              "red",
+              "gold"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "red": 2,
+                "gold": 6
+              }
+            }
+          },
+          true
+        ],
+        [
+          {
+            "allowZero": false,
+            "numbers": [
+              2,
+              6,
+              4
+            ],
+            "requests": [
+              "red",
+              "gold"
+            ],
+            "report": {
+              "kind": "allocated",
+              "issued": {
+                "red": 4,
+                "gold": 2
+              }
+            }
+          },
+          false
+        ]
+      ]
+    }
+  ]
+}

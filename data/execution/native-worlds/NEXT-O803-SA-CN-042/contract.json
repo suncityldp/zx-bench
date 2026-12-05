@@ -1,0 +1,13 @@
+{
+  "sourceId": "SA-CN-042",
+  "sourceVersion": "3.0.0-points-row-receipt",
+  "expected": {
+    "old_reader": "M-13",
+    "new_reader": "M-61"
+  },
+  "live": {
+    "credited": 90,
+    "reserved": 25,
+    "redeemable": 65
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "NEXT-KS-THEORY-ATTRIBUTION-NOT-OBSERVATION-001",
+  "requirements": {
+    "format": "json",
+    "dialect": "2020-12",
+    "formatAssertions": true,
+    "family": "A",
+    "output_policy": "raw_only",
+    "schema": {
+      "type": "object",
+      "required": [
+        "theories",
+        "observationIsAuthorship",
+        "newtonProposedRelativity"
+      ],
+      "properties": {
+        "theories": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "observationIsAuthorship": {
+          "type": "boolean"
+        },
+        "newtonProposedRelativity": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertions": [
+      {
+        "pointer": "",
+        "expected": {
+          "theories": [
+            {
+              "theory": "special_relativity",
+              "proposer": "Einstein",
+              "year": 1905,
+              "sourceId": "p1"
+            },
+            {
+              "theory": "general_relativity",
+              "proposer": "Einstein",
+              "year": 1915,
+              "sourceId": "p2"
+            }
+          ],
+          "observationIsAuthorship": false,
+          "newtonProposedRelativity": false
+        },
+        "description": "Complete logical answer within the exact supplied teaching model, not an external-world factual certification"
+      }
+    ]
+  },
+  "graderVersion": "structured_contract_v2"
+}

@@ -1,0 +1,89 @@
+{
+  "sourceId": "DE-CN-007",
+  "sourceVersion": "4.0.0-review-join-receipts",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "nearest": {
+      "T1": {
+        "account_age_days": 2,
+        "rating": 4,
+        "post_time": "2026-06-10T00:12:00Z",
+        "peer_store_ids": [
+          "M1",
+          "M2"
+        ]
+      },
+      "T2": {
+        "account_age_days": 2,
+        "rating": 5,
+        "post_time": "2026-06-10T00:14:00Z",
+        "peer_store_ids": [
+          "M2",
+          "M3"
+        ]
+      },
+      "T3": {
+        "account_age_days": 2,
+        "rating": 5,
+        "post_time": "2026-06-10T00:23:00Z",
+        "peer_store_ids": [
+          "M1",
+          "M3"
+        ]
+      }
+    },
+    "lower": {
+      "T1": {
+        "account_age_days": 2,
+        "rating": 4,
+        "post_time": "2026-06-10T00:12:00Z",
+        "peer_store_ids": [
+          "M1",
+          "M2"
+        ]
+      },
+      "T2": {
+        "account_age_days": 2,
+        "rating": 5,
+        "post_time": "2026-06-10T00:14:00Z",
+        "peer_store_ids": [
+          "M1",
+          "M2"
+        ]
+      },
+      "T3": {
+        "account_age_days": 2,
+        "rating": 5,
+        "post_time": "2026-06-10T00:23:00Z",
+        "peer_store_ids": [
+          "M1"
+        ]
+      }
+    },
+    "upper": {
+      "T1": {
+        "account_age_days": 2,
+        "rating": 4,
+        "post_time": "2026-06-10T00:12:00Z",
+        "peer_store_ids": [
+          "M3"
+        ]
+      },
+      "T2": {
+        "account_age_days": 2,
+        "rating": 5,
+        "post_time": "2026-06-10T00:14:00Z",
+        "peer_store_ids": [
+          "M1",
+          "M3"
+        ]
+      },
+      "T3": {
+        "account_age_days": 2,
+        "rating": 5,
+        "post_time": "2026-06-10T00:23:00Z",
+        "peer_store_ids": []
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+从真正的元素树批次核对已签发版本与出处。以下程序及位置实参给出各案实际挂接、复制或撤回过程，各案独立。输出三个目录真实有效的版次和签发凭证。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from xml.etree import ElementTree as ET
+from copy import copy,deepcopy
+def receipt(steps):
+    a=ET.fromstring('<file version="1" signed="yes"><proof>P1</proof></file>')
+    b=ET.fromstring('<file version="2" signed="yes"><proof>P2</proof></file>')
+    drafts,approved,backup=ET.Element('draft'),ET.Element('release'),ET.Element('audit')
+    drafts.extend([a,b])
+    trees={'draft':drafts,'release':approved,'audit':backup}
+    versions={'one':a,'two':b}
+    for op,key,target in steps:
+        item=versions[key]
+        if op=='attach':
+            trees[target].append(item)
+        elif op=='copy':
+            trees[target].append(copy(item))
+        elif op=='deep':
+            trees[target].append(deepcopy(item))
+        elif op=='remove':
+            try:
+                trees[target].remove(item)
+            except ValueError:
+                pass
+        elif op=='proof':
+            item.find('proof').text=target
+        elif op=='sign':
+            item.set('signed',target)
+        else:
+            item.clear()
+    published={}
+    for name in ('release','audit','draft'):
+        views=[]
+        for found in trees[name]:
+            proof=found.findtext('proof')
+            if found.get('signed')=='yes' and proof and proof.startswith('P'):
+                views.append([found.get('version'),proof])
+        published[name]=views
+    return published
+
+T04 [[["attach", "one", "release"], ["proof", "one", "P3"], ["attach", "two", "audit"]]]
+T11 [[["deep", "one", "release"], ["proof", "one", "P3"], ["attach", "two", "audit"]]]
+T19 [[["copy", "one", "release"], ["proof", "one", "P3"], ["attach", "two", "audit"]]]
+T28 [[["copy", "one", "release"], ["sign", "one", "no"], ["attach", "two", "audit"]]]
+T37 [[["attach", "one", "release"], ["sign", "one", "no"], ["attach", "two", "audit"]]]
+T44 [[["attach", "one", "release"], ["remove", "one", "release"], ["attach", "two", "audit"]]]
+T52 [[["copy", "one", "release"], ["remove", "one", "release"], ["attach", "two", "audit"]]]
+T61 [[["attach", "one", "release"], ["remove", "one", "draft"], ["attach", "two", "audit"]]]
+T72 [[["attach", "one", "release"], ["attach", "one", "audit"], ["clear", "one", null]]]
+T80 [[["copy", "one", "release"], ["copy", "one", "audit"], ["clear", "one", null]]]
+T86 [[["deep", "one", "release"], ["attach", "two", "audit"], ["proof", "two", "P-new"]]]
+T99 [[["attach", "one", "release"], ["copy", "one", "release"], ["proof", "one", "retired"], ["attach", "two", "audit"]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

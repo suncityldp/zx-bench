@@ -1,0 +1,56 @@
+{
+  "sourceId": "NEXT-SO-TUPLE-COVERAGE-DIAGNOSTIC-WHOLE103-001",
+  "sourceVersion": "1.0.1-portable-diagnostic-projection",
+  "standard": "JSON Schema draft2020-12",
+  "delivery": {
+    "errors": [
+      [
+        "<instance JSON Pointer>",
+        "<keyword>"
+      ]
+    ]
+  },
+  "meaning": "Return distinct pairs for the actual failed assertion keywords and unevaluatedItems/unevaluatedProperties when evaluating M01.json from S01.json under this explicit full-evaluation profile. Empty pointer means root.",
+  "projection": {
+    "keywords": [
+      "type",
+      "required",
+      "enum",
+      "const",
+      "minimum",
+      "pattern",
+      "minItems",
+      "maxItems",
+      "contains",
+      "unevaluatedItems",
+      "unevaluatedProperties"
+    ],
+    "exclude": "Do not emit reference/applicator propagation entries ($ref, $dynamicRef, if/then/else, allOf, anyOf, properties, items, prefixItems).",
+    "successfulAlternative": "Do not emit exploratory failures of an anyOf that succeeds. If an anyOf fails, retain the concrete failed assertions in its branches.",
+    "location": "Use the instance value location evaluated by the failed keyword, not a schema pointer. required/additionalProperties/unevaluatedProperties locate the containing object; contains/minItems/maxItems/unevaluatedItems locate the containing array.",
+    "identity": "A pair is one obligation irrespective of repeated evaluation paths or multiple missing/unevaluated property names. No extra text or per-occurrence penalties.",
+    "containsSearch": "A contains subschema is a search predicate: evaluate every item for matching and annotations, but do not emit failed assertions from inside those search trials as final item errors. Emit contains at the array location when contains itself fails. This material does not use minContains or maxContains.",
+    "unscoredAdditionalProperties": "additionalProperties remains part of schema validity, but this keyword diagnostic is outside the requested/scored projection because draft2020-12 permits implementation-dependent diagnostic results. Its presence or absence in the answer is ignored, without changing any other diagnostic identities."
+  },
+  "equivalence": "Order and duplicate pairs ignored. JSON Pointer and equivalent URI-fragment spelling accepted. Keyword labels case-insensitive. Optional explanation and valid flag unscored.",
+  "score": "100*setF1 on canonical error-pair identities. No proof, wording, ordering, formatting or calculation points.",
+  "boundary": "Actual JSON type/scope/branch/annotation errors are substantive. A malformed answer carrier is unknown, not a business failure. No guarantee of difficulty or independent validation.",
+  "evaluationProfile": {
+    "kind": "Full-evaluation logical diagnostic, not implementation-chosen short-circuit output",
+    "traversal": "Evaluate every applicable subschema without fail-fast shortcut, including every item/property, every anyOf branch and every contains search trial. then/else applies only as selected by if. Full evaluation does not change standard reference, dynamic-scope, keyword validity or annotation semantics.",
+    "ifPredicate": "Evaluate if to select its branch; do not emit the failed assertions inside the if predicate as final validation errors.",
+    "diagnostics": "Project the full logical evaluation to the keyword/location pairs defined below. This contract does not claim that every conforming validator emits this exact diagnostic set by default.",
+    "standards": "Reference resolution, dynamic scope, keyword validity and annotations retain draft2020-12 semantics. No source-specific override of those semantics."
+  },
+  "acceptedAlternativeEnvelope": {
+    "delivery": {
+      "errors": [
+        [
+          "<instance JSON Pointer>",
+          "<keyword>"
+        ]
+      ]
+    }
+  },
+  "carrierPriority": "Top-level errors takes precedence when that member is present; otherwise delivery.errors carries the identical array. Metadata fields remain unscored."
+}

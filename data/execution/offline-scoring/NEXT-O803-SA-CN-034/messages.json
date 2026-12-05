@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "# 交接本轮合作统计\n\n为虚构合作方 K-7 保存新的聚合包。前一期有一份已经由接收端签收的统计，正式档案保留原件。另有一份本期工作台预览，只记录准备时的回执。新包使用正式交付时仍有效的本项目同意。所有材料均为合成演练，不外发。只交接汇总，不交付任何受访者记录或代号。\n\n提交一条离线 SQLite SELECT，返回 section、paired_count、total_delta 三列。每个列出的分组必须有至少五位不同受访者，其 baseline 和 followup 两项实际记录都存在，且这两个字段在该合作项目下各自仍有有效同意。每人只计一个完整配对；total_delta 是这些配对的 followup 减 baseline 的合计。任何不满足门槛的组在包里完全省略，不放占位行。已签收的前一期文件由工作台独立保留，新查询只生成本期包。\n\n| 可读表 | 列及含义 |\n|---|---|\n| handoff | project 合作项目、prepared_at 准备时点、send_at 正式交付时点 |\n| identity | source 来源库、local_id 该库内编号、subject 该来源已核实的稳定受访者身份 |\n| reading | section 分组、source 来源库、local_id 库内编号、field 实际测量字段、units 实测单位 |\n| consent | seq 同意事件时点、project 项目、subject 稳定身份、field 字段、decision、verified |\n\n库内编号只在对应来源内有效，同一编号可出现在两库。身份对照由各来源分别核实。verified 为 1 的同意事件可作依据；grant 允许使用，withdraw 撤回使用。每个项目、稳定身份和字段的同意各自有效，后来核验生效的事件取代前一项。其他项目、未核验或尚未到正式交付时点的事件均不授予本次使用权。没有有效的 grant 即没有相应字段同意。\n\n交付一个 JSON 对象，只写 {\"sql\":\"查询全文\"}。同一份查询应从验收时打开的原始事实生成实际聚合包。工作台重开已签收档案和新包验收。无须报配对名单、单个人的值或其他任何字段。\n"
+  }
+]

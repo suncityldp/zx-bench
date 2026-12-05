@@ -1,6 +1,6 @@
 {
   "name": "zxbench-webui",
-  "version": "0.3.0-rc.2",
+  "version": "0.3.0-rc.3",
   "private": true,
   "description": "ZxBench Pro WebUI - 大模型评测系统",
   "scripts": {
@@ -61,6 +61,7 @@
     "test:tool-containers": "pnpm -r --filter \"./packages/*\" run build && node scripts/test-tool-containers.mjs",
     "setup:env": "node scripts/configure-server-env.mjs",
     "runtime:prepare": "node scripts/prepare-docker-images.mjs",
+    "runtime:scoring": "node scripts/prepare-scoring-images.mjs",
     "runtime:program": "node scripts/prepare-program-images.mjs",
     "runtime:export": "node scripts/export-docker-images.mjs",
     "deploy:check": "node scripts/check-deployment.mjs"
@@ -74,5 +75,9 @@
     "undici": "^7.30.0",
     "vitest": "^2.1.8"
   },
-  "packageManager": "pnpm@11.21.0+sha512.521705bce689924eac72f5a3587122f362689ef6571e55ba80076fd637c11132ecffada26fad4ea79c485bfddbfd3d5a2a5b05805a77e893de71ec8a6cca3bb1"
+  "packageManager": "pnpm@11.21.0+sha512.521705bce689924eac72f5a3587122f362689ef6571e55ba80076fd637c11132ecffada26fad4ea79c485bfddbfd3d5a2a5b05805a77e893de71ec8a6cca3bb1",
+  "dependencies": {
+    "jsonld": "9.0.0",
+    "mermaid": "11.17.2"
+  }
 }

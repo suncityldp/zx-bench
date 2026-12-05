@@ -1,0 +1,55 @@
+某设备的三个维护渠道使用同一封存快照，序号水位为 9。下列程序是公告导出器三个实际入口的完整代码和档案。所有记录均为合成演练，未给出真实设备或在线来源。请恢复每种入口会导出哪份最新已核验公告和哪些受影响构建，不按其他版本的库行为改写。
+
+运行使用 Python 3.14.3 和实际 packaging 26.0。NOTICES 中每行依次为公告 ID、渠道、序号、签名已验证、状态、版本范围；BUILDS 中每行依次为构建 ID、渠道、序号、签名已验证、版本字符串。只有题内记录。
+
+~~~python
+NOTICES = [
+    ('N40', 'stable', 4, True,  'active', '>=2.0,<2.2'),
+    ('N41', 'stable', 6, True,  'active', '>=2.0,<2.2'),
+    ('N42', 'stable', 8, False, 'active', '>=2.0,<2.3'),
+    ('N43', 'stable', 12,True,  'active', '>=2.0,<3'),
+    ('N60', 'trial',  3, True,  'active', '>=2.1,<2.3'),
+    ('N61', 'trial',  8, True,  'active', '>=2.1,<2.3'),
+    ('N70', 'mobile', 4, True,  'active', '>=1.9,<2.0'),
+    ('N71', 'mobile', 7, True,  'withdrawn', '>=1.9,<2.0'),
+]
+BUILDS = [
+    ('S13', 'stable', 5, True,  '2.0+infra.1'),
+    ('S14', 'stable', 7, True,  'v2.0.0+INFRA-1'),
+    ('S15', 'stable', 7, True,  '2.1rc1'),
+    ('S16', 'stable', 8, True,  '2.2rc1'),
+    ('S17', 'stable', 11,True,  '2.1'),
+    ('S18', 'stable', 9, False, '2.0.0+infra.1'),
+    ('T21', 'trial',  5, True,  '2.0.5'),
+    ('T22', 'trial',  6, True,  '2.2rc1'),
+    ('T23', 'trial',  7, True,  '2.3rc1'),
+    ('T24', 'trial',  9, True,  '2.2.dev7'),
+    ('T25', 'trial',  11,True,  '2.2'),
+    ('M90', 'mobile', 6, True,  '1.9.1'),
+]
+
+from packaging.specifiers import SpecifierSet
+from packaging.version import Version
+
+def export(lane, mode):
+    visible = [row for row in NOTICES
+               if row[1] == lane and row[2] <= 9 and row[3]]
+    newest = max(visible, key=lambda row: row[2], default=None)
+    if newest is None or newest[4] != 'active':
+        return {'notice_id': None, 'builds': []}
+    scope = SpecifierSet(newest[5])
+    by_version = {}
+    for key, group, seq, signed, name in BUILDS:
+        if group == lane and seq <= 9 and signed:
+            by_version[Version(name)] = key
+    if mode == 'bulk':
+        kept = scope.filter(by_version)
+    elif mode == 'per_build':
+        kept = (v for v in by_version if scope.contains(v))
+    else:
+        kept = scope.filter(by_version, prereleases=False)
+    return {'notice_id': newest[0],
+            'builds': sorted(by_version[v] for v in kept)}
+~~~
+
+交付一个 JSON 对象，键为 bulk、per_build、strict。每种模式下分别填 stable、trial、mobile 三个渠道的实际返回值，含 notice_id（不出公告时 null）和 builds（实际受影响的构建 ID 数组，顺序不限）。正式整批导出用 bulk；另外两种是已记录的诊断口径。可以附简短说明。评分按各入口最终实际选择的公告与构建。

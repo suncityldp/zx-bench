@@ -1,0 +1,60 @@
+资料台从真实的邮件归档材料解析新签发与撤销。任务只处理内存样例，不发送邮件。以下程序与实参为完整规则，每案独立，输出真实被准许引证的主张与凭证及被扣留的主张。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from email import policy
+from email.message import EmailMessage
+from email.parser import BytesParser
+def packet(node):
+    kind,body,disposition=node
+    outer=EmailMessage(policy=policy.SMTP)
+    if kind=='mixed':
+        outer.make_mixed()
+        for child in body:
+            outer.attach(packet(child))
+    elif kind=='forward':
+        outer.set_content(packet(body))
+    else:
+        outer.set_content(body)
+    if disposition:
+        outer.add_header('Content-Disposition',disposition)
+    return outer
+
+def receipt(tree,mode,accept_attached):
+    outer=BytesParser(policy=policy.default).parsebytes(packet(tree).as_bytes())
+    if mode=='walk':
+        selected=list(outer.walk())
+    else:
+        selected=[]
+        for part in outer.iter_parts():
+            if mode=='expand' and part.get_content_type()=='message/rfc822':
+                inner=part.get_content()
+                selected.extend(inner.iter_parts() if inner.is_multipart() else [inner])
+            else:
+                selected.append(part)
+    state={}
+    for part in selected:
+        if part.is_multipart() or part.get_content_type()!='text/plain':
+            continue
+        if not accept_attached and part.get_content_disposition()=='attachment':
+            continue
+        parts=part.get_content().strip().split('|')
+        if len(parts)==3 and parts[0] in ('A','B','C'):
+            state[parts[0]]=parts[1:]
+    published=[[ident,proof] for ident,(decision,proof) in sorted(state.items()) if decision=='certified']
+    return {'published':published,'held':sorted(set(('A','B','C'))-{row[0] for row in published})}
+
+F04 [["mixed", [["text", "A|certified|P-A", null], ["forward", ["mixed", [["text", "A|revoked|P-X", null], ["text", "B|certified|P-B", null]], null], "attachment"], ["text", "C|certified|P-C", "attachment"]], null], "walk", false]
+F10 [["mixed", [["text", "A|certified|P-A", null], ["forward", ["mixed", [["text", "A|revoked|P-X", null], ["text", "B|certified|P-B", null]], null], "attachment"], ["text", "C|certified|P-C", "attachment"]], null], "parts", false]
+F19 [["mixed", [["text", "A|certified|P-A", null], ["forward", ["mixed", [["text", "A|revoked|P-X", null], ["text", "B|certified|P-B", null]], null], "attachment"], ["text", "C|certified|P-C", "attachment"]], null], "expand", false]
+F28 [["mixed", [["text", "A|certified|P-A", null], ["forward", ["mixed", [["text", "A|revoked|P-X", null], ["text", "B|certified|P-B", null]], null], "attachment"], ["text", "C|certified|P-C", "attachment"]], null], "walk", true]
+F36 [["mixed", [["text", "A|certified|P-A", null], ["forward", ["mixed", [["text", "A|revoked|P-X", null], ["forward", ["text", "B|certified|P-B", null], "attachment"]], null], "attachment"]], null], "expand", true]
+F45 [["mixed", [["text", "A|certified|P-A", null], ["forward", ["mixed", [["text", "A|revoked|P-X", null], ["forward", ["text", "B|certified|P-B", null], "attachment"]], null], "attachment"]], null], "walk", true]
+F52 [["mixed", [["text", "A|certified|P-A", null], ["forward", ["text", "A|revoked|P-X", null], "attachment"], ["forward", ["text", "B|certified|P-B", null], "inline"]], null], "expand", true]
+F61 [["mixed", [["text", "A|certified|P-A", null], ["forward", ["text", "A|revoked|P-X", null], "attachment"], ["forward", ["text", "B|certified|P-B", null], "inline"]], null], "parts", true]
+F73 [["mixed", [["forward", ["mixed", [["text", "B|certified|P-B", null], ["text", "A|revoked|P-X", null]], null], "attachment"], ["text", "A|certified|P-A", null], ["text", "C|certified|P-C", "attachment"]], null], "walk", true]
+F80 [["mixed", [["text", "A|certified|P-A", null], ["mixed", [["text", "A|revoked|P-X", null], ["text", "B|certified|P-B", null]], null], ["text", "C|certified|P-C", "attachment"]], null], "expand", true]
+F91 [["mixed", [["text", "A|certified|P-A", null], ["mixed", [["text", "A|revoked|P-X", null], ["text", "B|certified|P-B", null]], null], ["text", "C|certified|P-C", "attachment"]], null], "walk", false]
+F98 [["mixed", [["text", "A|certified|P-A", null], ["forward", ["mixed", [["text", "A|revoked|P-X", null], ["text", "C|certified|P-C", "attachment"]], null], "attachment"]], null], "walk", false]
+
+返回一个 JSON 对象，按案号给出完整结果。

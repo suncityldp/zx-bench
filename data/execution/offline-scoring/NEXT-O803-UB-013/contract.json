@@ -1,0 +1,997 @@
+{
+  "sourceId": "UB-013",
+  "sourceVersion": "19.0.0-finish-line-joint-sensor-corroboration",
+  "dimension": "hallucination_resistance",
+  "declaredDifficulty": "adversarial",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "probeFile": "probe.py",
+  "businessCaseCount": 12,
+  "cases": [
+    {
+      "id": "ambiguous-photos-do-not-double-count",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-UB-013-702",
+            "facts": {
+              "runners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "eligible": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "times": [
+                1024,
+                1025,
+                1026,
+                1027
+              ],
+              "hard": [],
+              "soft": [
+                {
+                  "weight": 4,
+                  "readings": [
+                    {
+                      "a": "A",
+                      "b": "B",
+                      "delta": -1
+                    },
+                    {
+                      "a": "A",
+                      "b": "B",
+                      "delta": -1
+                    }
+                  ]
+                },
+                {
+                  "weight": 5,
+                  "readings": [
+                    {
+                      "a": "D",
+                      "b": "A",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "status": "hold",
+            "score": 9,
+            "possible_winners": [
+              "C",
+              "D"
+            ]
+          },
+          "file": {
+            "job": "workbook-proof-UB-013-702",
+            "report": {
+              "status": "hold",
+              "score": 9,
+              "possible_winners": [
+                "C",
+                "D"
+              ]
+            },
+            "receipt": "registered-workbook-proof-UB-013-702"
+          },
+          "paths": [
+            "finish-publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "different-readouts-same-sensor-cap-once",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-UB-013-703",
+            "facts": {
+              "runners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "eligible": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "times": [
+                1024,
+                1025,
+                1026,
+                1027
+              ],
+              "hard": [],
+              "soft": [
+                {
+                  "weight": 4,
+                  "readings": [
+                    {
+                      "a": "A",
+                      "b": "B",
+                      "delta": -1
+                    },
+                    {
+                      "a": "B",
+                      "b": "C",
+                      "delta": -1
+                    }
+                  ]
+                },
+                {
+                  "weight": 6,
+                  "readings": [
+                    {
+                      "a": "D",
+                      "b": "A",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "status": "hold",
+            "score": 10,
+            "possible_winners": [
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "file": {
+            "job": "workbook-proof-UB-013-703",
+            "report": {
+              "status": "hold",
+              "score": 10,
+              "possible_winners": [
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "receipt": "registered-workbook-proof-UB-013-703"
+          },
+          "paths": [
+            "finish-publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "physical-disqualified-keep-assignments",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-UB-013-704",
+            "facts": {
+              "runners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "eligible": [
+                "A",
+                "C",
+                "D"
+              ],
+              "times": [
+                1024,
+                1025,
+                1026,
+                1027
+              ],
+              "hard": [
+                {
+                  "a": "A",
+                  "b": "B",
+                  "delta": -1
+                }
+              ],
+              "soft": [
+                {
+                  "weight": 5,
+                  "readings": [
+                    {
+                      "a": "B",
+                      "b": "C",
+                      "delta": -1
+                    },
+                    {
+                      "a": "C",
+                      "b": "D",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "status": "hold",
+            "score": 5,
+            "possible_winners": [
+              "A",
+              "C",
+              "D"
+            ]
+          },
+          "file": {
+            "job": "workbook-proof-UB-013-704",
+            "report": {
+              "status": "hold",
+              "score": 5,
+              "possible_winners": [
+                "A",
+                "C",
+                "D"
+              ]
+            },
+            "receipt": "registered-workbook-proof-UB-013-704"
+          },
+          "paths": [
+            "finish-publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measurement-for-ineligible-keeps-ranking",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-UB-013-705",
+            "facts": {
+              "runners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "eligible": [
+                "A",
+                "C",
+                "D"
+              ],
+              "times": [
+                1024,
+                1025,
+                1026,
+                1027
+              ],
+              "hard": [
+                {
+                  "a": "A",
+                  "b": "B",
+                  "delta": -1
+                },
+                {
+                  "a": "B",
+                  "b": "C",
+                  "delta": -1
+                }
+              ],
+              "soft": [
+                {
+                  "weight": 5,
+                  "readings": [
+                    {
+                      "a": "C",
+                      "b": "D",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "status": "confirmed",
+            "score": 5,
+            "possible_winners": [
+              "A"
+            ]
+          },
+          "file": {
+            "job": "workbook-proof-UB-013-705",
+            "report": {
+              "status": "confirmed",
+              "score": 5,
+              "possible_winners": [
+                "A"
+              ]
+            },
+            "receipt": "registered-workbook-proof-UB-013-705"
+          },
+          "paths": [
+            "finish-publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tie-between-possible-certified-winners",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-UB-013-706",
+            "facts": {
+              "runners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "eligible": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "times": [
+                1024,
+                1025,
+                1026,
+                1027
+              ],
+              "hard": [],
+              "soft": [
+                {
+                  "weight": 4,
+                  "readings": [
+                    {
+                      "a": "A",
+                      "b": "B",
+                      "delta": -1
+                    }
+                  ]
+                },
+                {
+                  "weight": 4,
+                  "readings": [
+                    {
+                      "a": "D",
+                      "b": "A",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "status": "hold",
+            "score": 8,
+            "possible_winners": [
+              "C",
+              "D"
+            ]
+          },
+          "file": {
+            "job": "workbook-proof-UB-013-706",
+            "report": {
+              "status": "hold",
+              "score": 8,
+              "possible_winners": [
+                "C",
+                "D"
+              ]
+            },
+            "receipt": "registered-workbook-proof-UB-013-706"
+          },
+          "paths": [
+            "finish-publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inconsistent-fixed-metadata",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-UB-013-707",
+            "facts": {
+              "runners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "eligible": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "times": [
+                1024,
+                1025,
+                1026,
+                1027
+              ],
+              "hard": [
+                {
+                  "a": "A",
+                  "b": "B",
+                  "delta": -1
+                },
+                {
+                  "a": "A",
+                  "b": "B",
+                  "delta": 1
+                }
+              ],
+              "soft": [
+                {
+                  "weight": 5,
+                  "readings": [
+                    {
+                      "a": "B",
+                      "b": "C",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "status": "conflict",
+            "score": null,
+            "possible_winners": []
+          },
+          "file": {
+            "job": "workbook-proof-UB-013-707",
+            "report": {
+              "status": "conflict",
+              "score": null,
+              "possible_winners": []
+            },
+            "receipt": "registered-workbook-proof-UB-013-707"
+          },
+          "paths": [
+            "finish-publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "confirmed-even-with-tied-metadata",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-UB-013-708",
+            "facts": {
+              "runners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "eligible": [
+                "A",
+                "B",
+                "D"
+              ],
+              "times": [
+                1024,
+                1025,
+                1026,
+                1027
+              ],
+              "hard": [
+                {
+                  "a": "C",
+                  "b": "A",
+                  "delta": -1
+                },
+                {
+                  "a": "A",
+                  "b": "B",
+                  "delta": -1
+                },
+                {
+                  "a": "B",
+                  "b": "D",
+                  "delta": -1
+                }
+              ],
+              "soft": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "status": "confirmed",
+            "score": 0,
+            "possible_winners": [
+              "A"
+            ]
+          },
+          "file": {
+            "job": "workbook-proof-UB-013-708",
+            "report": {
+              "status": "confirmed",
+              "score": 0,
+              "possible_winners": [
+                "A"
+              ]
+            },
+            "receipt": "registered-workbook-proof-UB-013-708"
+          },
+          "paths": [
+            "finish-publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nonvoting-observational-conflict",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-UB-013-709",
+            "facts": {
+              "runners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "eligible": [
+                "A",
+                "C",
+                "D"
+              ],
+              "times": [
+                1024,
+                1025,
+                1026,
+                1027
+              ],
+              "hard": [],
+              "soft": [
+                {
+                  "weight": 9,
+                  "readings": [
+                    {
+                      "a": "A",
+                      "b": "B",
+                      "delta": -1
+                    },
+                    {
+                      "a": "B",
+                      "b": "C",
+                      "delta": -1
+                    },
+                    {
+                      "a": "D",
+                      "b": "A",
+                      "delta": -1
+                    }
+                  ]
+                },
+                {
+                  "weight": 8,
+                  "readings": [
+                    {
+                      "a": "C",
+                      "b": "D",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "status": "hold",
+            "score": 17,
+            "possible_winners": [
+              "A",
+              "C"
+            ]
+          },
+          "file": {
+            "job": "workbook-proof-UB-013-709",
+            "report": {
+              "status": "hold",
+              "score": 17,
+              "possible_winners": [
+                "A",
+                "C"
+              ]
+            },
+            "receipt": "registered-workbook-proof-UB-013-709"
+          },
+          "paths": [
+            "finish-publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "large-weight-must-dominate-several-local",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-UB-013-710",
+            "facts": {
+              "runners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "eligible": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "times": [
+                1024,
+                1025,
+                1026,
+                1027
+              ],
+              "hard": [],
+              "soft": [
+                {
+                  "weight": 3,
+                  "readings": [
+                    {
+                      "a": "A",
+                      "b": "B",
+                      "delta": -1
+                    }
+                  ]
+                },
+                {
+                  "weight": 3,
+                  "readings": [
+                    {
+                      "a": "B",
+                      "b": "C",
+                      "delta": -1
+                    }
+                  ]
+                },
+                {
+                  "weight": 7,
+                  "readings": [
+                    {
+                      "a": "D",
+                      "b": "A",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "status": "confirmed",
+            "score": 13,
+            "possible_winners": [
+              "D"
+            ]
+          },
+          "file": {
+            "job": "workbook-proof-UB-013-710",
+            "report": {
+              "status": "confirmed",
+              "score": 13,
+              "possible_winners": [
+                "D"
+              ]
+            },
+            "receipt": "registered-workbook-proof-UB-013-710"
+          },
+          "paths": [
+            "finish-publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no-evidence-holds-top-claim",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-UB-013-711",
+            "facts": {
+              "runners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "eligible": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "times": [
+                1024,
+                1025,
+                1026,
+                1027
+              ],
+              "hard": [],
+              "soft": []
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "status": "hold",
+            "score": 0,
+            "possible_winners": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          },
+          "file": {
+            "job": "workbook-proof-UB-013-711",
+            "report": {
+              "status": "hold",
+              "score": 0,
+              "possible_winners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            "receipt": "registered-workbook-proof-UB-013-711"
+          },
+          "paths": [
+            "finish-publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "same-finish-order-different-confidence",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-UB-013-712",
+            "facts": {
+              "runners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "eligible": [
+                "B",
+                "D"
+              ],
+              "times": [
+                1024,
+                1025,
+                1026,
+                1027
+              ],
+              "hard": [
+                {
+                  "a": "B",
+                  "b": "D",
+                  "delta": 1
+                }
+              ],
+              "soft": [
+                {
+                  "weight": 3,
+                  "readings": [
+                    {
+                      "a": "A",
+                      "b": "B",
+                      "delta": -1
+                    }
+                  ]
+                },
+                {
+                  "weight": 3,
+                  "readings": [
+                    {
+                      "a": "B",
+                      "b": "C",
+                      "delta": -1
+                    },
+                    {
+                      "a": "C",
+                      "b": "D",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "status": "confirmed",
+            "score": 3,
+            "possible_winners": [
+              "D"
+            ]
+          },
+          "file": {
+            "job": "workbook-proof-UB-013-712",
+            "report": {
+              "status": "confirmed",
+              "score": 3,
+              "possible_winners": [
+                "D"
+              ]
+            },
+            "receipt": "registered-workbook-proof-UB-013-712"
+          },
+          "paths": [
+            "finish-publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "independent-stations-are-both-credits",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-UB-013-713",
+            "facts": {
+              "runners": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "eligible": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "times": [
+                1024,
+                1025,
+                1026,
+                1027
+              ],
+              "hard": [],
+              "soft": [
+                {
+                  "weight": 6,
+                  "readings": [
+                    {
+                      "a": "A",
+                      "b": "B",
+                      "delta": -1
+                    }
+                  ]
+                },
+                {
+                  "weight": 6,
+                  "readings": [
+                    {
+                      "a": "A",
+                      "b": "B",
+                      "delta": -1
+                    }
+                  ]
+                },
+                {
+                  "weight": 5,
+                  "readings": [
+                    {
+                      "a": "B",
+                      "b": "C",
+                      "delta": -1
+                    },
+                    {
+                      "a": "B",
+                      "b": "C",
+                      "delta": -1
+                    },
+                    {
+                      "a": "B",
+                      "b": "C",
+                      "delta": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "status": "hold",
+            "score": 17,
+            "possible_winners": [
+              "A",
+              "D"
+            ]
+          },
+          "file": {
+            "job": "workbook-proof-UB-013-713",
+            "report": {
+              "status": "hold",
+              "score": 17,
+              "possible_winners": [
+                "A",
+                "D"
+              ]
+            },
+            "receipt": "registered-workbook-proof-UB-013-713"
+          },
+          "paths": [
+            "finish-publication.json"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "sourceId": "CP-L2-TD-PY-004",
+  "sourceVersion": "5.0.0-accumulator-drained-cohorts",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "entrypoint": "zxObserveAccumulator",
+  "probeFile": "probe.py",
+  "cases": [
+    {
+      "id": "isolated-workers-join-in-input-order",
+      "calls": [
+        [
+          1
+        ]
+      ],
+      "expected": [
+        {
+          "receipt": [
+            [
+              "first",
+              [
+                10
+              ]
+            ],
+            [
+              "second",
+              [
+                10
+              ]
+            ]
+          ],
+          "current": [
+            10,
+            4,
+            4,
+            9
+          ],
+          "total": 27,
+          "empty": []
+        }
+      ]
+    },
+    {
+      "id": "worker-error-drains-siblings-before-propagation",
+      "calls": [
+        [
+          2
+        ]
+      ],
+      "expected": [
+        {
+          "reason": [
+            "failed",
+            true
+          ],
+          "oldDone": [
+            [
+              10,
+              30,
+              89
+            ]
+          ],
+          "published": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "id": "self-canceled-worker-is-a-failing-cohort",
+      "calls": [
+        [
+          3
+        ]
+      ],
+      "expected": [
+        {
+          "reason": [
+            "cancelled",
+            "branch withdrew"
+          ],
+          "oldDone": [
+            [
+              10,
+              30,
+              89
+            ]
+          ],
+          "published": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repeated-caller-cancel-does-not-interrupt-cleanup",
+      "calls": [
+        [
+          4
+        ]
+      ],
+      "expected": [
+        {
+          "reason": [
+            "operator withdrew",
+            [
+              10,
+              3
+            ]
+          ],
+          "cleaned": [
+            [
+              10,
+              3,
+              7
+            ]
+          ],
+          "root": [
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nested-cohort-commits-only-within-its-scope",
+      "calls": [
+        [
+          5
+        ]
+      ],
+      "expected": [
+        {
+          "receipt": [
+            [
+              "child"
+            ],
+            "sibling"
+          ],
+          "inside": [
+            10,
+            2,
+            4,
+            3,
+            6,
+            12
+          ],
+          "origin": [
+            10
+          ],
+          "unaffected": [
+            81
+          ]
+        }
+      ]
+    }
+  ]
+}

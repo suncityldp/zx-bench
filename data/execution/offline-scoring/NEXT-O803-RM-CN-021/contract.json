@@ -1,0 +1,19 @@
+{
+  "sourceId": "RM-CN-021",
+  "sourceVersion": "4.0.0-survey-actual-tied-rank-publication",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "T01": "raise",
+    "T02": "hold",
+    "T03": "raise",
+    "T04": "hold",
+    "T05": "raise",
+    "T06": "raise",
+    "T07": "hold",
+    "T08": "lower",
+    "T09": "raise",
+    "T10": "hold",
+    "T11": "hold"
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

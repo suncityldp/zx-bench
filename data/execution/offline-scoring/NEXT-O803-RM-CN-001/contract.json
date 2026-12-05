@@ -1,0 +1,78 @@
+{
+  "sourceId": "RM-CN-001",
+  "sourceVersion": "2.0.0-shared-cache-checkout",
+  "declaredDifficulty": "adversarial",
+  "expected": {
+    "originalPayment": 737,
+    "maxRegret": 9,
+    "policy": {
+      "ask": "Q03",
+      "zero": {
+        "ask": "Q04",
+        "zero": {
+          "ask": "Q05",
+          "zero": {
+            "buy": "C"
+          },
+          "one": {
+            "buy": "A"
+          }
+        },
+        "one": {
+          "ask": "Q06",
+          "zero": {
+            "ask": "Q07",
+            "zero": {
+              "buy": "C"
+            },
+            "one": {
+              "buy": "A"
+            }
+          },
+          "one": {
+            "ask": "Q07",
+            "zero": {
+              "buy": "B"
+            },
+            "one": {
+              "buy": "C"
+            }
+          }
+        }
+      },
+      "one": {
+        "ask": "Q04",
+        "zero": {
+          "ask": "Q10",
+          "zero": {
+            "buy": "A"
+          },
+          "one": {
+            "buy": "C"
+          }
+        },
+        "one": {
+          "ask": "Q06",
+          "zero": {
+            "ask": "Q07",
+            "zero": {
+              "buy": "B"
+            },
+            "one": {
+              "buy": "C"
+            }
+          },
+          "one": {
+            "ask": "Q07",
+            "zero": {
+              "buy": "C"
+            },
+            "one": {
+              "buy": "A"
+            }
+          }
+        }
+      }
+    }
+  }
+}

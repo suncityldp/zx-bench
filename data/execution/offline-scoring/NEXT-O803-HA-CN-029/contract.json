@@ -1,0 +1,219 @@
+{
+  "sourceId": "HA-CN-029",
+  "sourceVersion": "backup-duplicate-tar-member-readback-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "agent_workflow",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "faaefd966094483dd4ed8b7517b41bb417a551cef873088104ac9dca7e405654",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "B01",
+        "versions": [
+          "V1",
+          "V3"
+        ],
+        "retired": false
+      },
+      {
+        "id": "B02",
+        "versions": [
+          "V2",
+          "V2"
+        ],
+        "retired": true
+      },
+      {
+        "id": "B03",
+        "versions": [
+          null,
+          "V3"
+        ],
+        "retired": false
+      },
+      {
+        "id": "B04",
+        "versions": [
+          null,
+          "V2"
+        ],
+        "retired": false
+      },
+      {
+        "id": "B05",
+        "versions": [
+          "V1",
+          "V1"
+        ],
+        "retired": true
+      },
+      {
+        "id": "B06",
+        "versions": [
+          "V1",
+          "V3"
+        ],
+        "retired": false
+      },
+      {
+        "id": "B07",
+        "versions": [
+          "V2",
+          "V2"
+        ],
+        "retired": true
+      },
+      {
+        "id": "B08",
+        "versions": [
+          "V3",
+          "V3"
+        ],
+        "retired": false
+      },
+      {
+        "id": "B09",
+        "versions": [
+          "V2",
+          null
+        ],
+        "retired": false
+      },
+      {
+        "id": "B10",
+        "versions": [
+          "V2",
+          "V3"
+        ],
+        "retired": false
+      },
+      {
+        "id": "B11",
+        "versions": [
+          "V2",
+          "V2"
+        ],
+        "retired": true
+      },
+      {
+        "id": "B12",
+        "versions": [
+          null,
+          "V1"
+        ],
+        "retired": false
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "B01",
+      "versions": [
+        "V1",
+        "V3"
+      ],
+      "retired": false
+    },
+    {
+      "id": "B02",
+      "versions": [
+        "V2",
+        "V2"
+      ],
+      "retired": true
+    },
+    {
+      "id": "B03",
+      "versions": [
+        null,
+        "V3"
+      ],
+      "retired": false
+    },
+    {
+      "id": "B04",
+      "versions": [
+        null,
+        "V2"
+      ],
+      "retired": false
+    },
+    {
+      "id": "B05",
+      "versions": [
+        "V1",
+        "V1"
+      ],
+      "retired": true
+    },
+    {
+      "id": "B06",
+      "versions": [
+        "V1",
+        "V3"
+      ],
+      "retired": false
+    },
+    {
+      "id": "B07",
+      "versions": [
+        "V2",
+        "V2"
+      ],
+      "retired": true
+    },
+    {
+      "id": "B08",
+      "versions": [
+        "V3",
+        "V3"
+      ],
+      "retired": false
+    },
+    {
+      "id": "B09",
+      "versions": [
+        "V2",
+        null
+      ],
+      "retired": false
+    },
+    {
+      "id": "B10",
+      "versions": [
+        "V2",
+        "V3"
+      ],
+      "retired": false
+    },
+    {
+      "id": "B11",
+      "versions": [
+        "V2",
+        "V2"
+      ],
+      "retired": true
+    },
+    {
+      "id": "B12",
+      "versions": [
+        null,
+        "V1"
+      ],
+      "retired": false
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "versions",
+    "retired"
+  ]
+}

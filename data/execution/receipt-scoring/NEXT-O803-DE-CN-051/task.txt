@@ -1,0 +1,41 @@
+仪器台生成测量证书，只交真实发布与扣留的样本编号，不要求抄写任何数值。程序还可用共享或副本状态执行校准。每个案号按位置调用一次，案号之间各自创建新的校准上下文。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from decimal import Decimal, Context, InvalidOperation, Rounded, Inexact, ROUND_HALF_EVEN
+
+def receipt(records):
+    published,held=[],[]
+    master=Context(prec=3,rounding=ROUND_HALF_EVEN,traps=[InvalidOperation])
+    for ident,isolated,reset,fused,reading,scale,diff,signoff in records:
+        execution=master.copy() if isolated else master
+        if reset:
+            execution.clear_flags()
+        x,m,q=Decimal(reading),Decimal(scale),Decimal(diff)
+        try:
+            value=execution.fma(x,m,q) if fused else execution.add(execution.multiply(x,m),q)
+        except InvalidOperation:
+            held.append(ident)
+            continue
+        if (not value.is_finite() or value<0 or execution.flags[InvalidOperation]
+            or execution.flags[Inexact] and signoff!='full'
+            or execution.flags[Rounded] and signoff=='none'):
+            held.append(ident)
+        else:
+            published.append(ident)
+    return {'published':published,'held':held}
+
+C08 [[["a", false, false, true, "2.50", "4.0", "0", "round"], ["b", false, false, true, "1.1", "2", "0", "none"], ["c", false, true, true, "1.1", "2", "0", "none"]]]
+C15 [[["a", true, false, true, "2.50", "4.0", "0", "round"], ["b", false, false, true, "1.1", "2", "0", "none"], ["c", false, true, true, "1.1", "2", "0", "none"]]]
+C20 [[["a", false, false, true, "1.135", "1.1", "0", "none"], ["b", false, false, true, "1.1", "2", "0", "none"], ["c", true, true, true, "1.1", "2", "0", "none"], ["d", false, false, true, "1.1", "2", "0", "none"]]]
+C29 [[["a", false, false, true, "1.135", "1.1", "0", "none"], ["b", false, false, true, "1.1", "2", "0", "round"], ["c", false, true, true, "1.1", "2", "0", "none"], ["d", false, false, true, "1.1", "2", "0", "none"]]]
+C36 [[["a", false, false, true, "sNaN", "1.0", "0", "full"], ["b", false, false, true, "1.1", "2", "0", "full"], ["c", false, true, true, "1.1", "2", "0", "none"]]]
+C45 [[["a", false, false, true, "sNaN", "1.0", "0", "full"], ["b", true, true, true, "1.1", "2", "0", "full"], ["d", false, false, true, "1.1", "2", "0", "full"]]]
+C51 [[["a", false, false, true, "Infinity", "0", "0", "full"], ["b", false, false, true, "1.1", "2", "0", "none"], ["c", false, true, true, "1.1", "2", "0", "none"]]]
+C63 [[["a", false, false, true, "NaN", "1", "0", "full"], ["b", false, false, true, "1.1", "2", "0", "none"], ["c", false, true, true, "1.1", "2", "0", "none"]]]
+C71 [[["a", false, false, true, "1.24", "1.24", "-1.53", "full"], ["b", false, false, true, "1.1", "2", "0", "none"], ["c", false, true, true, "1.1", "2", "0", "none"]]]
+C82 [[["a", false, false, false, "1.24", "1.24", "-1.53", "full"], ["b", false, false, true, "1.1", "2", "0", "none"], ["c", false, true, true, "1.1", "2", "0", "none"]]]
+C93 [[["a", false, false, true, "1.234", "1", "0", "full"], ["b", true, false, true, "1.1", "2", "0", "round"], ["c", false, true, true, "1.1", "2", "0", "none"]]]
+C99 [[["a", false, false, true, "1.234", "1", "0", "full"], ["b", true, true, true, "1.1", "2", "0", "round"], ["c", true, true, true, "1.1", "2", "0", "none"], ["d", false, false, true, "1.1", "2", "0", "round"]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

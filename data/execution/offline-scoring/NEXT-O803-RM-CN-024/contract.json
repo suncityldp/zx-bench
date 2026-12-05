@@ -1,0 +1,64 @@
+{
+  "sourceId": "RM-CN-024",
+  "sourceVersion": "4.0.0-sealed-audit-actual-nullable-announcements",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "A10": {
+      "remaining": [
+        "D4",
+        "D6",
+        "D9",
+        "D10"
+      ],
+      "ready": false
+    },
+    "A15": {
+      "remaining": [
+        "D4",
+        "D6",
+        "D9",
+        "D10"
+      ],
+      "ready": false
+    },
+    "A22": {
+      "remaining": [],
+      "ready": false
+    },
+    "A30": {
+      "remaining": [],
+      "ready": false
+    },
+    "A37": {
+      "remaining": [
+        "D2",
+        "D3",
+        "D8"
+      ],
+      "ready": false
+    },
+    "A44": {
+      "remaining": [
+        "D1",
+        "D4",
+        "D6"
+      ],
+      "ready": true
+    },
+    "A51": {
+      "remaining": [],
+      "ready": false
+    },
+    "A58": {
+      "remaining": [
+        "D1",
+        "D4",
+        "D6",
+        "D9",
+        "D10"
+      ],
+      "ready": false
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

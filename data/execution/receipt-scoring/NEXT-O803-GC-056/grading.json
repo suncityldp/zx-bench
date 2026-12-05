@@ -1,0 +1,103 @@
+{
+  "sourceId": "GC-056",
+  "sourceVersion": "5.0.0-actual-projection-buffer-signoff",
+  "expected": {
+    "F04": {
+      "released": [
+        "fixed"
+      ],
+      "held": [
+        "live",
+        "view"
+      ]
+    },
+    "F11": {
+      "released": [
+        "live",
+        "fixed",
+        "view"
+      ],
+      "held": []
+    },
+    "F22": {
+      "released": [
+        "still"
+      ],
+      "held": [
+        "live",
+        "fixed"
+      ]
+    },
+    "F31": {
+      "released": [
+        "live",
+        "fixed",
+        "still"
+      ],
+      "held": []
+    },
+    "F40": {
+      "released": [
+        "live",
+        "view",
+        "fixed"
+      ],
+      "held": []
+    },
+    "F51": {
+      "released": [],
+      "held": [
+        "live",
+        "view",
+        "fixed"
+      ]
+    },
+    "F60": {
+      "released": [
+        "live",
+        "fixed",
+        "view"
+      ],
+      "held": []
+    },
+    "F69": {
+      "released": [
+        "live",
+        "fixed"
+      ],
+      "held": [
+        "still"
+      ]
+    },
+    "F77": {
+      "released": [],
+      "held": [
+        "live",
+        "fixed",
+        "view"
+      ]
+    },
+    "F84": {
+      "released": [
+        "live",
+        "fixed"
+      ],
+      "held": []
+    },
+    "F91": {
+      "released": [],
+      "held": [
+        "live",
+        "fixed"
+      ]
+    },
+    "F98": {
+      "released": [],
+      "held": [
+        "live",
+        "fixed",
+        "view"
+      ]
+    }
+  }
+}

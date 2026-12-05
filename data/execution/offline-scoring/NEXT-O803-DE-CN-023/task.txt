@@ -1,0 +1,46 @@
+# ZX-48 采购合同的实际归档回执
+
+隔离档案系统采用了下方完整的 CPython 3.14 代码。归档里的合同内容由三个字符串组成，依次是合同版本、批准状态、金额（万元）。这份合成资料只用于核查脚本实际读取的记录，不作法律判断。代码在内存中读包，不解包到文件系统。没有其他文件、系统设置或归档修改。
+
+恢复实际 report，交付一个 JSON 对象。保留代码里的键和数组元素顺序，每个元素是代码实际返回的字符串，包括金额。允许单层 report 包装或 JSON 围栏。评分看回执到底引用了哪份内容以及它的实际批准状态，无需解释或修复程序。
+
+```python
+import io
+import tarfile
+
+buffer = io.BytesIO()
+with tarfile.open(fileobj=buffer, mode="w") as archive:
+    def add_file(name, record):
+        data = record.encode()
+        hdr = tarfile.TarInfo(name)
+        hdr.size = len(data)
+        archive.addfile(hdr, io.BytesIO(data))
+
+    def add_alias(name, kind, target):
+        hdr = tarfile.TarInfo(name)
+        hdr.type = kind
+        hdr.linkname = target
+        archive.addfile(hdr)
+
+    add_file("docs/contract", "C1:approved:93")
+    add_alias("docs/fixed", tarfile.LNKTYPE, "docs/contract")
+    add_alias("docs/live", tarfile.SYMTYPE, "contract")
+    add_file("docs/contract", "C2:approved:88")
+    add_alias("docs/fixed-v2", tarfile.LNKTYPE, "docs/contract")
+    add_alias("docs/via-live", tarfile.LNKTYPE, "docs/live")
+    add_file("docs/contract", "C3:draft:140")
+
+buffer.seek(0)
+with tarfile.open(fileobj=buffer, mode="r:") as archive:
+    position = archive.getmembers()
+    refs = {
+        "counterparty": "docs/fixed",
+        "intake": position[0],
+        "current": "docs/live",
+        "signed_revision": "docs/fixed-v2",
+        "certified_alias": "docs/via-live",
+        "export": "docs/contract",
+    }
+    report = {key: archive.extractfile(member).read().decode().split(":")
+              for key, member in refs.items()}
+```

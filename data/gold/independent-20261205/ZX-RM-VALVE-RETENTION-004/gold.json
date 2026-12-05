@@ -1,0 +1,38 @@
+[
+  {
+    "key": "length",
+    "options": [
+      9
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "count",
+    "options": [
+      2
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "word",
+    "options": [
+      "002110121"
+    ],
+    "weight": 30,
+    "core": true
+  },
+  {
+    "key": "without",
+    "options": [
+      [
+        11,
+        null,
+        null
+      ]
+    ],
+    "weight": 30,
+    "core": true
+  }
+]

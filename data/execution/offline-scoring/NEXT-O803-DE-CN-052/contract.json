@@ -1,0 +1,77 @@
+{
+  "sourceId": "DE-CN-052",
+  "sourceVersion": "4.0.0-financial-restatement-carrier",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "A": [
+      [
+        "restated",
+        8820
+      ],
+      [
+        "held",
+        null
+      ],
+      [
+        "restated",
+        18
+      ]
+    ],
+    "B": [
+      [
+        "restated",
+        8820
+      ],
+      [
+        "original",
+        718
+      ],
+      [
+        "restated",
+        18
+      ]
+    ],
+    "C": [
+      [
+        "original",
+        9012
+      ],
+      [
+        "original",
+        718
+      ],
+      [
+        "original",
+        -41
+      ]
+    ],
+    "D": [
+      [
+        "original",
+        9012
+      ],
+      [
+        "original",
+        718
+      ],
+      [
+        "held",
+        null
+      ]
+    ],
+    "E": [
+      [
+        "restated",
+        8820
+      ],
+      [
+        "original",
+        718
+      ],
+      [
+        "original",
+        -41
+      ]
+    ]
+  }
+}

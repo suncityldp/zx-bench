@@ -1,0 +1,55 @@
+# 气象请求入口的实际放行清单
+
+归档了十份离线气象请求的 Body 载荷。入口逐份用下方同一份 XSD 1.0 做验证。验证器为 lxml 6.0.2 的 XMLSchema，未做业务补全、内容重写或跨批次比对。请按实际验证结果恢复哪些完整载荷能被入口接受。
+
+每份载荷把对应行的 XML 片段放在同一个默认命名空间为 urn:weather 的 payload 根元素内。片段顺序即文档顺序。批次隔离，只有当前载荷里的路由参与验证。不访问外部服务。交付一个 JSON 对象 {"accepted":[...]}，值为实际放行的编号，顺序忽略。每个判断等权，允许 JSON 围栏，无需错误代码或解释。
+
+```xml
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:w="urn:weather"
+           targetNamespace="urn:weather" elementFormDefault="qualified">
+  <xs:element name="payload">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="route" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="city" type="xs:token" use="required"/>
+            <xs:attribute name="id" type="xs:positiveInteger"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="dispatch" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:attribute name="city" type="xs:token"/>
+            <xs:attribute name="id" type="xs:positiveInteger"/>
+            <xs:attribute name="channel" type="xs:token" use="required"/>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:key name="routeInCity">
+      <xs:selector xpath="w:route"/>
+      <xs:field xpath="@city"/><xs:field xpath="@id"/>
+    </xs:key>
+    <xs:keyref name="dispatchRoute" refer="w:routeInCity">
+      <xs:selector xpath="w:dispatch"/>
+      <xs:field xpath="@city"/><xs:field xpath="@id"/>
+    </xs:keyref>
+    <xs:unique name="oneDispatch">
+      <xs:selector xpath="w:dispatch"/>
+      <xs:field xpath="@city"/><xs:field xpath="@id"/><xs:field xpath="@channel"/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>
+```
+
+|批次|片段|
+|---|---|
+|A|`<route city="North Bay" id="007"/><route city="Harbor" id="7"/><dispatch city=" North   Bay " id="7" channel="wind"/>`|
+|B|`<route city="North Bay" id="007"/><route city="Harbor" id="7"/><dispatch city="East" id="7" channel="wind"/>`|
+|C|`<route city="North Bay" id="007"/><route city="Harbor" id="7"/><dispatch city="Harbor" channel="wind"/><dispatch city="Harbor" channel="wind"/>`|
+|D|`<route city="North Bay" id="007"/><route city="Harbor" id="7"/><dispatch id="999" channel="wind"/>`|
+|E|`<route city="North Bay"/><dispatch city="North Bay" channel="wind"/>`|
+|F|`<route city="North Bay" id="007"/><route city="Harbor" id="7"/><route city="North  Bay" id="+7"/><dispatch city="North Bay" id="7" channel="wind"/>`|
+|G|`<route city="North Bay" id="007"/><route city="Harbor" id="7"/><dispatch city="Harbor" id="7" channel="wind"/><dispatch city="Harbor" id="007" channel=" wind "/>`|
+|H|`<route city="North Bay" id="007"/><route city="Harbor" id="7"/><dispatch city="Harbor" id="7" channel="wind"/><dispatch city="Harbor" id="007" channel="rain"/>`|
+|I|`<route city="North Bay" id="007"/><route city="Harbor" id="7"/><dispatch city="Harbor" id="7" channel="wind"/><dispatch city="North Bay" id="7" channel="wind"/>`|
+|J|`<route city="North Bay" id="007"/><route city="Harbor" id="7"/><dispatch city="Harbor" id="7" channel=""/><dispatch city="Harbor" id="007" channel=" "/>`|

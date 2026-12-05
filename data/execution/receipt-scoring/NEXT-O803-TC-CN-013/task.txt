@@ -1,0 +1,38 @@
+模拟材料台只按实际解析到的参数生成文件清单。下列完整程序与位置实参不运行实际投递，也不读外部文件。交付真实渲染清单及是否暂停。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import argparse
+def receipt(parts,style,abbrev,reserved):
+    parser=argparse.ArgumentParser(allow_abbrev=abbrev,exit_on_error=False,add_help=False)
+    parser.add_argument('--scope',choices=('pilot','public'),default='pilot')
+    parser.add_argument('--profile',choices=('red','blue'),default='red')
+    parser.add_argument('--proof',action='store_true')
+    parser.add_argument('--limit',type=int,default=2)
+    parser.add_argument('files',nargs='*')
+    if reserved:
+        parser.add_argument('-1',action='store_true')
+    actual=[]
+    try:
+        result,left=(parser.parse_known_intermixed_args(parts) if style=='mixed'
+                  else parser.parse_known_args(parts))
+    except (argparse.ArgumentError,SystemExit):
+        return {'rendered':[],'hold':True}
+    if not left and result.proof and result.limit>=0:
+        actual=[[value,result.scope,result.profile] for value in result.files[:result.limit]]
+    return {'rendered':actual,'hold':not bool(actual)}
+
+T04 [["a", "--proof", "b", "--scope", "public", "c"], "known", true, false]
+T11 [["a", "--proof", "b", "--scope", "public", "c"], "mixed", true, false]
+T18 [["--proo", "a", "b"], "known", true, false]
+T26 [["--pro", "a", "b"], "mixed", true, false]
+T34 [["--proo", "a", "b"], "mixed", false, false]
+T43 [["--proof", "-2", "file"], "known", true, false]
+T52 [["--proof", "-2", "file"], "known", true, true]
+T60 [["--proof", "--limit", "-1", "file"], "known", true, true]
+T73 [["--proof", "--", "-1", "-2", "file"], "mixed", true, true]
+T81 [["file", "--profile=blue", "--proof", "--", "a"], "mixed", true, false]
+T93 [["a", "--prof", "blue", "--scope", "public", "b", "--proof"], "mixed", true, false]
+T98 [["--proof", "--limit=1", "a", "--scope=pilot", "b"], "known", true, false]
+
+返回一个 JSON 对象，按案号给出完整结果。

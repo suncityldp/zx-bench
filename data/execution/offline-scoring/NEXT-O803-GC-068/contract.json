@@ -1,0 +1,49 @@
+{
+  "sourceId": "GC-068",
+  "sourceVersion": "3.0.0-roster-missing-identity",
+  "declaredDifficulty": "adversarial",
+  "answer": {
+    "badge_desk": [
+      [
+        "E04",
+        "full"
+      ],
+      [
+        "E05",
+        "full"
+      ],
+      [
+        "E06",
+        "part"
+      ],
+      [
+        "E08",
+        "part"
+      ],
+      [
+        "E09",
+        "full"
+      ]
+    ],
+    "company_desk": [
+      [
+        "E06",
+        "part"
+      ],
+      [
+        "E08",
+        "part"
+      ],
+      [
+        "E09",
+        "full"
+      ]
+    ],
+    "independent": [
+      [
+        "E09",
+        "full"
+      ]
+    ]
+  }
+}

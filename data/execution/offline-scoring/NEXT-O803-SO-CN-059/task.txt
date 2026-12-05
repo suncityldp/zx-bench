@@ -1,0 +1,281 @@
+# 发布包校验的实际回执
+
+归档、发布和预览入口分别使用下方 schemas 中 archive、publish 和 preview 的根 Schema。三个资源都按其 $id 登记到同一个本地 Registry，各入口独立调用 Draft202012Validator 验证 bundles 中每份完整档案。输入保持原样，无预处理、默认值、其他 Schema 或联网。运行器为 Python jsonschema 4.26.0。
+
+交付一个 JSON 对象，archive、publish、preview 各列出该入口实际通过的档案编号，顺序不限。允许单层 report 包装或一个 JSON 围栏。这里要核对实际放行结果，以便审查发布策略覆盖到了哪些节点。无需修改 Schema，也无须解释。
+
+```json
+{
+  "schemas": {
+    "archive": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:release-bundle:node",
+      "$dynamicAnchor": "bundle",
+      "$anchor": "vaultNode",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "record"
+            },
+            "status": {
+              "enum": [
+                "open",
+                "sealed"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "status",
+            "live",
+            "vault"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "folder"
+            },
+            "status": {
+              "enum": [
+                "open",
+                "sealed"
+              ]
+            },
+            "live": {
+              "type": "array",
+              "items": {
+                "$dynamicRef": "#bundle"
+              }
+            },
+            "vault": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:release-bundle:node#vaultNode"
+              }
+            },
+            "checked_archive": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:release-bundle:node#bundle"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "publish": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:release-bundle:publish",
+      "$dynamicAnchor": "bundle",
+      "$ref": "urn:release-bundle:node",
+      "not": {
+        "properties": {
+          "status": {
+            "const": "sealed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    },
+    "preview": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:release-bundle:preview",
+      "$ref": "urn:release-bundle:node",
+      "not": {
+        "properties": {
+          "status": {
+            "const": "sealed"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    }
+  },
+  "bundles": {
+    "A": {
+      "kind": "folder",
+      "status": "open",
+      "live": [
+        {
+          "kind": "record",
+          "status": "open"
+        }
+      ],
+      "vault": [
+        {
+          "kind": "record",
+          "status": "sealed"
+        }
+      ]
+    },
+    "B": {
+      "kind": "record",
+      "status": "sealed"
+    },
+    "C": {
+      "kind": "folder",
+      "status": "open",
+      "live": [
+        {
+          "kind": "record",
+          "status": "sealed"
+        }
+      ],
+      "vault": []
+    },
+    "D": {
+      "kind": "folder",
+      "status": "open",
+      "live": [],
+      "vault": [
+        {
+          "kind": "folder",
+          "status": "sealed",
+          "live": [
+            {
+              "kind": "record",
+              "status": "open"
+            }
+          ],
+          "vault": []
+        }
+      ]
+    },
+    "E": {
+      "kind": "folder",
+      "status": "open",
+      "live": [],
+      "vault": [
+        {
+          "kind": "folder",
+          "status": "sealed",
+          "live": [
+            {
+              "kind": "record",
+              "status": "sealed"
+            }
+          ],
+          "vault": []
+        }
+      ]
+    },
+    "F": {
+      "kind": "folder",
+      "status": "open",
+      "live": [],
+      "vault": [
+        {
+          "kind": "folder",
+          "status": "sealed",
+          "live": [],
+          "vault": [
+            {
+              "kind": "folder",
+              "status": "sealed",
+              "live": [
+                {
+                  "kind": "record",
+                  "status": "sealed"
+                }
+              ],
+              "vault": []
+            }
+          ]
+        }
+      ]
+    },
+    "G": {
+      "kind": "folder",
+      "status": "open",
+      "live": [],
+      "vault": [
+        {
+          "kind": "folder",
+          "status": "sealed",
+          "live": [],
+          "vault": [
+            {
+              "kind": "record",
+              "status": "sealed"
+            }
+          ]
+        }
+      ]
+    },
+    "H": {
+      "kind": "folder",
+      "status": "open",
+      "live": [
+        {
+          "kind": "folder",
+          "status": "open",
+          "live": [],
+          "vault": [
+            {
+              "kind": "record",
+              "status": "sealed"
+            }
+          ]
+        }
+      ],
+      "vault": []
+    },
+    "I": {
+      "kind": "folder",
+      "status": "open",
+      "live": [],
+      "vault": [
+        {
+          "kind": "record",
+          "status": "draft"
+        }
+      ]
+    },
+    "J": {
+      "kind": "folder",
+      "status": "open",
+      "live": [],
+      "vault": [],
+      "checked_archive": [
+        {
+          "kind": "record",
+          "status": "sealed"
+        }
+      ]
+    },
+    "K": {
+      "kind": "folder",
+      "status": "open",
+      "live": [],
+      "vault": [],
+      "checked_archive": [
+        {
+          "kind": "folder",
+          "status": "open",
+          "live": [],
+          "vault": [
+            {
+              "kind": "record",
+              "status": "sealed"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
+```

@@ -1,0 +1,173 @@
+{
+  "sourceId": "DE-CN-012",
+  "sourceVersion": "4.0.0-ticket-board-actual-partial-policy-refresh",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "T05": {
+      "board": [
+        [
+          "T1",
+          "ready",
+          "desk"
+        ],
+        [
+          "T2",
+          "ready",
+          "night"
+        ],
+        [
+          "T3",
+          "hold",
+          null
+        ]
+      ],
+      "release": false
+    },
+    "T09": {
+      "board": [
+        [
+          "T1",
+          "ready",
+          "desk"
+        ],
+        [
+          "T2",
+          null,
+          "night"
+        ],
+        [
+          "T3",
+          "hold",
+          null
+        ]
+      ],
+      "release": false
+    },
+    "T14": {
+      "board": [
+        [
+          "T1",
+          "ready",
+          "desk"
+        ],
+        [
+          "T2",
+          "ready",
+          "night"
+        ],
+        [
+          "T3",
+          "hold",
+          null
+        ]
+      ],
+      "release": false
+    },
+    "T22": {
+      "board": [
+        [
+          "T1",
+          "ready",
+          "desk"
+        ],
+        [
+          "T2",
+          "ready",
+          "day"
+        ],
+        [
+          "T3",
+          "ready",
+          "day"
+        ]
+      ],
+      "release": true
+    },
+    "T31": {
+      "board": [
+        [
+          "T1",
+          "ready",
+          "desk"
+        ],
+        [
+          "T2",
+          "ready",
+          "night"
+        ],
+        [
+          "T3",
+          "hold",
+          "day"
+        ]
+      ],
+      "release": false
+    },
+    "T39": {
+      "board": [
+        [
+          "T1",
+          "ready",
+          "desk"
+        ],
+        [
+          "T2",
+          "ready",
+          "night"
+        ],
+        [
+          "T3",
+          "hold",
+          "day"
+        ]
+      ],
+      "release": false
+    },
+    "T46": {
+      "board": [
+        [
+          "T1",
+          "ready",
+          "desk"
+        ],
+        [
+          "T2",
+          null,
+          "night"
+        ],
+        [
+          "T3",
+          "ready",
+          "day"
+        ]
+      ],
+      "release": false
+    },
+    "T53": {
+      "board": [
+        [
+          "T1",
+          "ready",
+          "desk"
+        ],
+        [
+          "T2",
+          null,
+          "night"
+        ],
+        [
+          "T3",
+          "ready",
+          "day"
+        ],
+        [
+          "T9",
+          "ready",
+          "day"
+        ]
+      ],
+      "release": false
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

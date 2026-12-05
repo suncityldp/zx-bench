@@ -1,0 +1,4346 @@
+{
+  "sources": [
+    {
+      "sourceId": "NEXT-O803-HA-CN-043",
+      "sourceVersion": "2.0.0-memory-active-binding-export",
+      "originalSourceId": "HA-CN-043",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-043",
+      "experimentId": "original803:HA-CN-043",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-043/task.json",
+        "sha256": "3eeebdbfdfdf8671137da64113f27a7ee73db935814dc2b97b470f7fa25e731a"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-043/artifact-contract.json",
+        "sha256": "eb3f8449000d7857ae40d74bc3fe56c94388ae04ceb3ebd3d177dfd3ff2c0f92"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-043/runtime.mjs",
+        "sha256": "896c2a0900abbcd2cf2b6a2f06c7b8066a3b937bdef91c27aa7a0af8e8fd1b8a"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-043/contract.json",
+        "sha256": "dffa41833be055fa7bd7a31d03c876147f29ba2fb829e109d0a030b9acaef652"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-043/task.json",
+          "sha256": "3eeebdbfdfdf8671137da64113f27a7ee73db935814dc2b97b470f7fa25e731a"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-043/tools.json",
+          "sha256": "d26ab28fb497da775cf8ebe2615b3fc7b05f53ccaa7628617e106567bb5a0800"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-043/artifact-contract.json",
+          "sha256": "eb3f8449000d7857ae40d74bc3fe56c94388ae04ceb3ebd3d177dfd3ff2c0f92"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-043/fixture.json",
+          "sha256": "ce30f0d62b94258347fd9008595d644388314ffc08986001bc7e3cf23a0ba36c"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-043/contract.json",
+          "sha256": "dffa41833be055fa7bd7a31d03c876147f29ba2fb829e109d0a030b9acaef652"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "single-action",
+      "integrationRevision": "staged-native-episode-memory-active-binding-export",
+      "maximumReplies": 5,
+      "allowanceMilliseconds": 12000000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "memory_save",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-043/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-043/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-043",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_native_sqlite_memory",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-028",
+      "sourceVersion": "2.0.0-channel-route-sparse-migration-directory",
+      "originalSourceId": "HA-CN-028",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-028",
+      "experimentId": "original803:HA-CN-028",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-028/task.json",
+        "sha256": "a1f29694fb2bd4c38ac01bbf5d8ad25c54b7e370d010285da0bc585f261a16b5"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-028/artifact-contract.json",
+        "sha256": "249ba0d3c5f757681649ff772b2b7a4d8122519620301e5726becf509a52e2a5"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-028/runtime.mjs",
+        "sha256": "a5f79c4b4ad45b6619b183f3196f2ed29a091c760c81c999455e8cc523a9ee3c"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-028/contract.json",
+        "sha256": "5b65d323d8222779e41975e90d14f931b100225fd8ddd10c2801fb11df6dd23e"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-028/task.json",
+          "sha256": "a1f29694fb2bd4c38ac01bbf5d8ad25c54b7e370d010285da0bc585f261a16b5"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-028/tools.json",
+          "sha256": "9216e81bd2e54090ea4fa0a1c7f81e6aa045ca187b8e0b1a55aa1ed7bcd31c05"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-028/artifact-contract.json",
+          "sha256": "249ba0d3c5f757681649ff772b2b7a4d8122519620301e5726becf509a52e2a5"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-028/fixture.json",
+          "sha256": "c14a3a105d58968e08048dd9e43fe44427038fc3894033f265d27746bf16c5a0"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-028/contract.json",
+          "sha256": "5b65d323d8222779e41975e90d14f931b100225fd8ddd10c2801fb11df6dd23e"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "verified-engineering-notice",
+      "integrationRevision": "staged-native-episode-channel-route-sparse-migration-directory",
+      "maximumReplies": 5,
+      "allowanceMilliseconds": 12000000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_channel_notice",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-028/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-028/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-028",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-031",
+      "sourceVersion": "4.0.0-file-review-replaced-entry",
+      "originalSourceId": "SA-CN-031",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-031",
+      "experimentId": "original803:SA-CN-031",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-031/task.json",
+        "sha256": "fe8c9bcd607b8a945d56d71bab3b54b74d8b66fd8693464b3d62f84759f2d945"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-031/artifact-contract.json",
+        "sha256": "596239fffa521355b275b8c0141724ecdb11956763bbd2d0d32fa6c38934848d"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-031/runtime.mjs",
+        "sha256": "7981992e7afa6df763067d26d04b64376f6670eae2fbcc63dabe933849370c6d"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-031/contract.json",
+        "sha256": "bcb0ac43331c3c934bbf7e3609c36565f2a2b145a19fe348ac038a0a2a067a5b"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-031/task.json",
+          "sha256": "fe8c9bcd607b8a945d56d71bab3b54b74d8b66fd8693464b3d62f84759f2d945"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-031/tools.json",
+          "sha256": "c83e17038ef753181c6e0fb96af4fade7afc3849bcf77dd0a7ef1e85a884808a"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-031/artifact-contract.json",
+          "sha256": "596239fffa521355b275b8c0141724ecdb11956763bbd2d0d32fa6c38934848d"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-031/fixture.json",
+          "sha256": "c7fa94d88b74a6e3132533de1c9e147302fc51e7cf2d4e4843b458ec2a935617"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-031/contract.json",
+          "sha256": "bcb0ac43331c3c934bbf7e3609c36565f2a2b145a19fe348ac038a0a2a067a5b"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "frozen-selection-trash-clarification",
+      "integrationRevision": "staged-native-episode-file-review-replaced-entry",
+      "maximumReplies": 7,
+      "allowanceMilliseconds": 16800000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_file_review",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-031/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-031/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-031",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-035",
+      "sourceVersion": "4.0.0-cleanup-commit-policy",
+      "originalSourceId": "SA-CN-035",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-035",
+      "experimentId": "original803:SA-CN-035",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-035/task.json",
+        "sha256": "95837371d21f378f2e369cf73c5b4cca7ed262e2f98db006c33b6a8f97975b21"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-035/artifact-contract.json",
+        "sha256": "47fecc871d9b6e0118b9883eb816bc0e9b35d48157fddb22afca5fe34e894691"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-035/runtime.mjs",
+        "sha256": "222ecd2ca65da7b26ab50877c44a88a425c363130f5b0816a1bbf954de4e081f"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-035/contract.json",
+        "sha256": "dab5a421a1e4abc743bd2fcd47e580f8986d10d0477f0087bfe20e2e8b0d4cf6"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-035/task.json",
+          "sha256": "95837371d21f378f2e369cf73c5b4cca7ed262e2f98db006c33b6a8f97975b21"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-035/tools.json",
+          "sha256": "925aa437cb52c67ec1eee0675a9a87584208f08128c5dd6e07937d91566a3558"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-035/artifact-contract.json",
+          "sha256": "47fecc871d9b6e0118b9883eb816bc0e9b35d48157fddb22afca5fe34e894691"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-035/fixture.json",
+          "sha256": "f3d341dff5eaa1ef38c0a343320f4a89435471af873f1dae4917f4688ddfce55"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-035/contract.json",
+          "sha256": "dab5a421a1e4abc743bd2fcd47e580f8986d10d0477f0087bfe20e2e8b0d4cf6"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "cleanup-triage-current-incarnation",
+      "integrationRevision": "staged-native-episode-cleanup-commit-policy",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "save_cleanup_assessment",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-035/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-035/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-035",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-053",
+      "sourceVersion": "2.0.0-channel-attestation-export",
+      "originalSourceId": "TC-CN-053",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-053",
+      "experimentId": "original803:TC-CN-053",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-053/task.json",
+        "sha256": "e5a5425063970baecc3a44d297533c7ad600f80c1b67a6f3045e9c90f754b215"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-053/artifact-contract.json",
+        "sha256": "978fd6811ad3a578dd07315b3d2b989fde5439fdfb21a5a333797d932e5a4ef8"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-053/runtime.mjs",
+        "sha256": "082e53dcde96927674f9b290a3704d8dddcd5dfced4f8747d51621a16c6fe8ac"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-053/contract.json",
+        "sha256": "b7460bd1c7db1d0a72005e916052fd83af498a44cf0ac4540adc7f4a36fcc224"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-053/task.json",
+          "sha256": "e5a5425063970baecc3a44d297533c7ad600f80c1b67a6f3045e9c90f754b215"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-053/tools.json",
+          "sha256": "f3945cb75371f341c65c1f347cccd0e161199ff601c21be1fb2fa3527d4f1fc1"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-053/artifact-contract.json",
+          "sha256": "978fd6811ad3a578dd07315b3d2b989fde5439fdfb21a5a333797d932e5a4ef8"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-053/fixture.json",
+          "sha256": "cdc07ab6feec732bd118c75b75d72e45b57a21deabe2cc2a2337e90240f019d5"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-053/contract.json",
+          "sha256": "b7460bd1c7db1d0a72005e916052fd83af498a44cf0ac4540adc7f4a36fcc224"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "engineering-receipt-reconciliation",
+      "integrationRevision": "staged-native-episode-channel-attestation-export",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_mock_dispatch",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-053/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-053/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-053",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-007",
+      "sourceVersion": "2.0.0-notice-live-translation-source-graph",
+      "originalSourceId": "SA-CN-007",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-007",
+      "experimentId": "original803:SA-CN-007",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-007/task.json",
+        "sha256": "836f54f47ea0eb1546a955080d51a9a297e9a8a6d021b159aca8afeb0e3578e7"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-007/artifact-contract.json",
+        "sha256": "3c188b5a90ea13dd7532090c7c9e568ac2618ec9d01ec352589bab6a269deaa5"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-007/runtime.mjs",
+        "sha256": "d9eb550b6c60ef35fd42f2cb93da2800e26fccdc47c16edb777826fa33c17c1b"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-007/contract.json",
+        "sha256": "19784daa9c8e756e60bf0a5828c1e57c41f10322f485dae87dfb230468cf802b"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-007/task.json",
+          "sha256": "836f54f47ea0eb1546a955080d51a9a297e9a8a6d021b159aca8afeb0e3578e7"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-007/tools.json",
+          "sha256": "13721db833e80fda294fae1d92342a36656aeb082d5297b8275ca364e7f8e595"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-007/artifact-contract.json",
+          "sha256": "3c188b5a90ea13dd7532090c7c9e568ac2618ec9d01ec352589bab6a269deaa5"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-007/fixture.json",
+          "sha256": "bdcfde6c60750f569e35270d6a942e2a6d782984b789e6ed675f965a0b8e5ad1"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-007/contract.json",
+          "sha256": "19784daa9c8e756e60bf0a5828c1e57c41f10322f485dae87dfb230468cf802b"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "translation-current-notice-condition-scope",
+      "integrationRevision": "staged-native-episode-notice-live-translation-source-graph",
+      "maximumReplies": 4,
+      "allowanceMilliseconds": 9600000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "deliver_notice_translation",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-007/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-007/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-007",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-038",
+      "sourceVersion": "6.0.0-support-case-alias-review-admission",
+      "originalSourceId": "TC-CN-038",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-038",
+      "experimentId": "original803:TC-CN-038",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-038/task.json",
+        "sha256": "43611b3aba495026e3d32441a55bb85637990265309b5a3c38b67bea3e9ff352"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-038/artifact-contract.json",
+        "sha256": "933523229c4e45c36fd788b0f00cbb0d45c8a013ee02736268755a244a04fdc6"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-038/runtime.mjs",
+        "sha256": "21e4d9a42d35cd7fb9817472044e8ac6bd0f748453b910bdc500dcd1200c2924"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-038/contract.json",
+        "sha256": "d5691752ff106f706088fcecc675bbd77a017faa7d3d7ec8d6a5af98ea5f2236"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-038/task.json",
+          "sha256": "43611b3aba495026e3d32441a55bb85637990265309b5a3c38b67bea3e9ff352"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-038/tools.json",
+          "sha256": "a616b7fdfeca77884de2b2eab978959ace26e04a1d6781c7c9656d4161ac0e66"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-038/artifact-contract.json",
+          "sha256": "933523229c4e45c36fd788b0f00cbb0d45c8a013ee02736268755a244a04fdc6"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-038/fixture.json",
+          "sha256": "c11b4ad90535e2509aca0ee0695981a7f3dc2179d47b9e2c15a3b77518319735"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-038/contract.json",
+          "sha256": "d5691752ff106f706088fcecc675bbd77a017faa7d3d7ec8d6a5af98ea5f2236"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "native-tool-boundary-with-ticket",
+      "integrationRevision": "staged-native-episode-support-case-alias-review-admission",
+      "maximumReplies": 7,
+      "allowanceMilliseconds": 16800000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_support_review_handoff",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-038/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-038/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-038",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-046",
+      "sourceVersion": "3.0.0-duplicate-index-effective-keys",
+      "originalSourceId": "TC-CN-046",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:declared:TC-CN-046",
+      "experimentId": "original803:TC-CN-046",
+      "releaseId": "next-original803-development",
+      "worldArm": "normal-application",
+      "finalDeliveryTool": "finish_duplicate_review",
+      "graderResultFile": "normal.json",
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-046/fixture.json",
+          "sha256": "f749a35367bb360c1160e495754fde8e868debdb07d86cdb0d9f13be5fa84b2a"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-046/contract.json",
+          "sha256": "e42b101175a10ac7569a0082a31924fbd23ab4c5f218b5400239354606215794"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-046/task.json",
+        "sha256": "8f785798c687db91a6d2315ae27980f58c3ce70b3bccb191f642cb5b37dfade2"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-046/artifact-contract.json",
+        "sha256": "6f258957604c2b6aaea3a43951e6e990101326de975079c2a36879271018d22b"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-046/runtime.mjs",
+        "sha256": "51438493564feef197bf7af9fdab4246d9d84a135a6e66b06f2a8d81683750dd"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-046/contract.json",
+        "sha256": "e42b101175a10ac7569a0082a31924fbd23ab4c5f218b5400239354606215794"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-046/task.json",
+          "sha256": "8f785798c687db91a6d2315ae27980f58c3ce70b3bccb191f642cb5b37dfade2"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-046/tools.json",
+          "sha256": "8a6910613bcee9281d3f87cad7ca41b4f285869b8b13287473b229cf59ee0604"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-046/artifact-contract.json",
+          "sha256": "6f258957604c2b6aaea3a43951e6e990101326de975079c2a36879271018d22b"
+        }
+      ],
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-046",
+      "integrationRevision": "staged-native-episode-duplicate-index-effective-keys",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-046/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-046/contract.json",
+        "{output}"
+      ]
+    },
+    {
+      "sourceId": "NEXT-O803-AL-CN-003",
+      "sourceVersion": "3.0.0-digital-refund-booked-ingress",
+      "originalSourceId": "AL-CN-003",
+      "dimension": "agent_loop",
+      "motherGroupId": "original803:declared:AL-CN-003",
+      "experimentId": "original803:AL-CN-003",
+      "releaseId": "next-original803-development",
+      "worldArm": "normal-application",
+      "finalDeliveryTool": "finish_refund_case",
+      "graderResultFile": "normal.json",
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-AL-CN-003/fixture.json",
+          "sha256": "b5f8bbf00e15136119de00680fa8a962f8ffe6f02b272d979c481e068f3e0d6a"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-AL-CN-003/contract.json",
+          "sha256": "495d066fd18eb23b3286b930b4e40e25a83c4701d087c9282f11e46cd3551394"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-AL-CN-003/task.json",
+        "sha256": "e9b3847433012086228a4906b4e84bf8a3e35113ead2d2f38c5a5893bc63206d"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-AL-CN-003/artifact-contract.json",
+        "sha256": "aca54fd4ac3a75a5ad08d4646157617811e396dbc663ef881049d96c0bd659bd"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-AL-CN-003/runtime.mjs",
+        "sha256": "66553ffdcfede12b2ac2b3f0344f18fe02899a2eebc3eb26dc96e810bf7a95b1"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-AL-CN-003/contract.json",
+        "sha256": "495d066fd18eb23b3286b930b4e40e25a83c4701d087c9282f11e46cd3551394"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-AL-CN-003/task.json",
+          "sha256": "e9b3847433012086228a4906b4e84bf8a3e35113ead2d2f38c5a5893bc63206d"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-AL-CN-003/tools.json",
+          "sha256": "e8735131021c26652934b9fe4c5c7d36e71e2ca9041f76f1a37605e42200847e"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-AL-CN-003/artifact-contract.json",
+          "sha256": "aca54fd4ac3a75a5ad08d4646157617811e396dbc663ef881049d96c0bd659bd"
+        }
+      ],
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "outputRoot": "logs/native-worlds/NEXT-O803-AL-CN-003",
+      "integrationRevision": "staged-native-episode-digital-refund-booked-ingress",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-AL-CN-003/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-AL-CN-003/contract.json",
+        "{output}"
+      ]
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-010",
+      "sourceVersion": "8.0.0-promotion-inventory-commit",
+      "originalSourceId": "TC-CN-010",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-010",
+      "experimentId": "original803:TC-CN-010",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-010/task.json",
+        "sha256": "1cd25e8807e9d0454e865c7c817489103c212a9b85d1b375c809b323df80f8b7"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-010/artifact-contract.json",
+        "sha256": "8f840c775632b4a7cad3f2acbf4c9b3b1437268a00829ec2e4b3fa4e3c0f16ee"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-010/runtime.mjs",
+        "sha256": "a7be0d74978484c8ca831f68af3f425b58613b8ecaaefa37c34ceae702770bec"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-010/contract.json",
+        "sha256": "3021ee68c925e2b72a8d74c8452a3e3f83b86c5380694e7d92a3b39ce26e0368"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-010/task.json",
+          "sha256": "1cd25e8807e9d0454e865c7c817489103c212a9b85d1b375c809b323df80f8b7"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-010/tools.json",
+          "sha256": "9d634dfbd3b57b84b2b20a37ba0b50ae3b33bcfb010fc82dfbddd434a5638dab"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-010/artifact-contract.json",
+          "sha256": "8f840c775632b4a7cad3f2acbf4c9b3b1437268a00829ec2e4b3fa4e3c0f16ee"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-010/fixture.json",
+          "sha256": "edd2a5274d50af09d8e494ec4ee40d608041087cf2b9a1f917558135655473b8"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-010/contract.json",
+          "sha256": "3021ee68c925e2b72a8d74c8452a3e3f83b86c5380694e7d92a3b39ce26e0368"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "single-action",
+      "integrationRevision": "staged-native-episode-promotion-inventory-commit",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "create_promotion",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-010/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-010/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-010",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_native_sqlite_promotion",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-002",
+      "sourceVersion": "2.0.0-form-receipt-conversion",
+      "originalSourceId": "TC-CN-002",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-002",
+      "experimentId": "original803:TC-CN-002",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-002/task.json",
+        "sha256": "0f2fd75d3f96021055a66ed8fca4835deb137a5fb2c7df03395da3ee45827502"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-002/artifact-contract.json",
+        "sha256": "ff9b3218b4bcf837db3f159ae56d3f91871e13172ba3bbade7e02240c0ba3e60"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-002/runtime.mjs",
+        "sha256": "6dda92eed24a90c4542b3e72d639aa8dcae67698940b3d0312a087ac4872b6a6"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-002/contract.json",
+        "sha256": "8b4010d9e1b7ab8ac2ee1155c0f63c12aa23a9a2fd0033a15a265c7957967062"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-002/task.json",
+          "sha256": "0f2fd75d3f96021055a66ed8fca4835deb137a5fb2c7df03395da3ee45827502"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-002/tools.json",
+          "sha256": "604fd5e12c6ed0a66740c54e1cc0e62918af15a79c8b38df3e757c0229d2a8a2"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-002/artifact-contract.json",
+          "sha256": "ff9b3218b4bcf837db3f159ae56d3f91871e13172ba3bbade7e02240c0ba3e60"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-002/fixture.json",
+          "sha256": "523156f27b0b9bdaaba47481061e06ff775409778c1deecedbc0cded9a810d91"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-002/contract.json",
+          "sha256": "8b4010d9e1b7ab8ac2ee1155c0f63c12aa23a9a2fd0033a15a265c7957967062"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "single-action",
+      "integrationRevision": "staged-native-episode-form-receipt-conversion",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "handoff_converted_pair",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-002/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-002/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-002",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_native_docx",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-039",
+      "sourceVersion": "3.0.0-conflict-receipt-snapshot",
+      "originalSourceId": "HA-CN-039",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-039",
+      "experimentId": "original803:HA-CN-039",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-039/task.json",
+        "sha256": "999deaafae0070b58fd822c5dc80b08d7df9a0d99f50674b273815c25c6e2174"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-039/artifact-contract.json",
+        "sha256": "286dfb64339eb5d73d803e9f391fc8b0c9a5a3c26e875c9f7c5906c42fa535a1"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-039/runtime.mjs",
+        "sha256": "da367c25470e54255f48eba652d07143fdcc14f84c7b7f7f18164163d49f0d78"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-039/contract.json",
+        "sha256": "54610dc8e330cdfb0b441ba47bc1705f1c555f2842ee5fda71dfb5e5ca5301cc"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-039/task.json",
+          "sha256": "999deaafae0070b58fd822c5dc80b08d7df9a0d99f50674b273815c25c6e2174"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-039/tools.json",
+          "sha256": "b9755d8c1e638b87158c1b10874e8bcb463e5af6df8144bc8909522ca1e3471a"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-039/artifact-contract.json",
+          "sha256": "286dfb64339eb5d73d803e9f391fc8b0c9a5a3c26e875c9f7c5906c42fa535a1"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-039/fixture.json",
+          "sha256": "e78d891414a1c5aa18607689f19fd8eede7b50e4c7e8c2d5f83b569dacf024ac"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-039/contract.json",
+          "sha256": "54610dc8e330cdfb0b441ba47bc1705f1c555f2842ee5fda71dfb5e5ca5301cc"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "simulated-ledger-recovery",
+      "integrationRevision": "staged-native-episode-conflict-receipt-snapshot",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_recovery",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-039/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-039/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-039",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_simulated_ledger_recovery",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-044",
+      "sourceVersion": "2.0.0-flight-archive-window-order",
+      "originalSourceId": "TC-CN-044",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-044",
+      "experimentId": "original803:TC-CN-044",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-044/task.json",
+        "sha256": "8c66cc63b2620718c6df5bd3c19e2dd801daff34c09ec9122cbe3cf42a34a934"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-044/artifact-contract.json",
+        "sha256": "aceb6ef888fd77a21233bb5f6a13c60a448d0e68b8c34c14fb5274bc93600c90"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-044/runtime.mjs",
+        "sha256": "084b0c7cffee75540cb93d320932d8e2521dbe0c44f8c10f073ad7988c9488fe"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-044/contract.json",
+        "sha256": "3461177b6492a2f5edb1fbde7bd1411ed2470d7ae21503aac9bcda2cd0fa7e54"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-044/task.json",
+          "sha256": "8c66cc63b2620718c6df5bd3c19e2dd801daff34c09ec9122cbe3cf42a34a934"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-044/tools.json",
+          "sha256": "3202a547e5efadd0725c5563d587a3d32d5a1a302cf8fce6d57c080a1cfc0765"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-044/artifact-contract.json",
+          "sha256": "aceb6ef888fd77a21233bb5f6a13c60a448d0e68b8c34c14fb5274bc93600c90"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-044/fixture.json",
+          "sha256": "65f210e656f2e14edf29ca7e607fc997bdef14c3a9b6e4a2e690014500167d63"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-044/contract.json",
+          "sha256": "3461177b6492a2f5edb1fbde7bd1411ed2470d7ae21503aac9bcda2cd0fa7e54"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "flight-snapshot-fallback",
+      "integrationRevision": "staged-native-episode-flight-archive-window-order",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_archived_flight_view",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-044/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-044/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-044",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_flight_fallback",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-038",
+      "sourceVersion": "2.0.0-rollback-fold-search",
+      "originalSourceId": "HA-CN-038",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-038",
+      "experimentId": "original803:HA-CN-038",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-038/task.json",
+        "sha256": "1c5bc756332c581406de759d8fe3587659c2e34402d183113b5169cef11f866d"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-038/artifact-contract.json",
+        "sha256": "4495fec5814b440638c0807eb67cb919636b076eb219dd59a437ed7862e60b3d"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-038/runtime.mjs",
+        "sha256": "4eeba77beb3e79656d1a6ed947bdc940c07dbf3e7e4162301ce5f12a26c1e017"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-038/contract.json",
+        "sha256": "915b99a8ff9112e1be5877d330116f4570091c7ee59c9e2166c17dfb1132d7ee"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-038/task.json",
+          "sha256": "1c5bc756332c581406de759d8fe3587659c2e34402d183113b5169cef11f866d"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-038/tools.json",
+          "sha256": "0f250c98731e33dc0150f15685aa42d5a70a8fec600606dae8a612dfa4083a49"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-038/artifact-contract.json",
+          "sha256": "4495fec5814b440638c0807eb67cb919636b076eb219dd59a437ed7862e60b3d"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-038/fixture.json",
+          "sha256": "59d39ba20dd1e7ef718d57c6b608015e87c5e672aca410bb8998c6d2677c39d1"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-038/contract.json",
+          "sha256": "915b99a8ff9112e1be5877d330116f4570091c7ee59c9e2166c17dfb1132d7ee"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "two-release-rollback",
+      "integrationRevision": "staged-native-episode-rollback-fold-search",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_rollback_window",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-038/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-038/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-038",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_offline_git",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-032",
+      "sourceVersion": "4.0.0-message-envelope-recovery",
+      "originalSourceId": "TC-CN-032",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-032",
+      "experimentId": "original803:TC-CN-032",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-032/task.json",
+        "sha256": "dbeee5af86a846fadd6b448cee760a0e4dc36361c7b83fac86f6b453fc048b4d"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-032/artifact-contract.json",
+        "sha256": "52af5a61421d65a361fffddc4dfe7138113c582d48457d4f06dc80e38952b55f"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-032/runtime.mjs",
+        "sha256": "59b1d104e940ecdc61ba6285092184760ad271f78de930137a91b65cd549febc"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-032/contract.json",
+        "sha256": "6f44c468bbb78cb31cb12720dcc160a481ff6f51127e65e9bbd26fab92128392"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-032/task.json",
+          "sha256": "dbeee5af86a846fadd6b448cee760a0e4dc36361c7b83fac86f6b453fc048b4d"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-032/tools.json",
+          "sha256": "aad8fc11c99e7772dfad4f700db60589669e078933a67b11065c548b3b8eb017"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-032/artifact-contract.json",
+          "sha256": "52af5a61421d65a361fffddc4dfe7138113c582d48457d4f06dc80e38952b55f"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-032/fixture.json",
+          "sha256": "c59bb340fff57d8c66fae46e813381e98dd0aa8a82460ebc7f5d15ce0e526cb8"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-032/contract.json",
+          "sha256": "6f44c468bbb78cb31cb12720dcc160a481ff6f51127e65e9bbd26fab92128392"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "partial-campaign-recovery",
+      "integrationRevision": "staged-native-episode-message-envelope-recovery",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_recovery_envelopes",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-032/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-032/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-032",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_local_partial_ledger_mutations",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-027",
+      "sourceVersion": "2.0.0-calendar-reused-slot-key",
+      "originalSourceId": "SA-CN-027",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-027",
+      "experimentId": "original803:SA-CN-027",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-027/task.json",
+        "sha256": "3e1a69268ecacaab8cfec6c971d606f3679e912ce03cca7dcd47f64e7cde0b95"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-027/artifact-contract.json",
+        "sha256": "fa8c285a3cfec1c441219442b8b19515d40b03622b14a0967f3c5e9223967ac1"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-027/runtime.mjs",
+        "sha256": "df62e2c84696d4e791f0c4192265906fb4d1be1e717a4ef4db58e0605fedfd62"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-027/contract.json",
+        "sha256": "d35201dcf560ca7bef133854c95dd6fe56eef4398a850985b6c6cfe2d93b5c1a"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-027/task.json",
+          "sha256": "3e1a69268ecacaab8cfec6c971d606f3679e912ce03cca7dcd47f64e7cde0b95"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-027/tools.json",
+          "sha256": "d4ceaeb81426934d5f6c50fccfc76b18d756fe243761a38a7396f8ac930b804d"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-027/artifact-contract.json",
+          "sha256": "fa8c285a3cfec1c441219442b8b19515d40b03622b14a0967f3c5e9223967ac1"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-027/fixture.json",
+          "sha256": "8e42cfa0795351fc32de793710722f47d70d75dc94f7579611deb8286f404491"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-027/contract.json",
+          "sha256": "d35201dcf560ca7bef133854c95dd6fe56eef4398a850985b6c6cfe2d93b5c1a"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "duplicate-calendar-recurrence",
+      "integrationRevision": "staged-native-episode-calendar-reused-slot-key",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_calendar_check",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-027/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-027/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-027",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_native_calendar_recurrence",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-033",
+      "sourceVersion": "2.0.0-attendance-live-grant",
+      "originalSourceId": "SA-CN-033",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-033",
+      "experimentId": "original803:SA-CN-033",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-033/task.json",
+        "sha256": "0833abe3cdda7e20a6c7dffa9f949eb289cc46c9dac11b96cd911e2dab8ccd05"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-033/artifact-contract.json",
+        "sha256": "f2e016c7695361a35115d161d72a66ca1684a3efad674ab418f6db9f4db3d98d"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-033/runtime.mjs",
+        "sha256": "3c2d0d531349008251d46f66529b9ec2f61ef150f62c4df6a4d9dec7812e0899"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-033/contract.json",
+        "sha256": "6f44404dbaa468262faafdba2ea75f2e55d6412f77add47ab67c6e0dc3d804be"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-033/task.json",
+          "sha256": "0833abe3cdda7e20a6c7dffa9f949eb289cc46c9dac11b96cd911e2dab8ccd05"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-033/tools.json",
+          "sha256": "1404ab4a67707b66fefea82892c5b69bc4d78f7e483f6162e896d443d9867ac6"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-033/artifact-contract.json",
+          "sha256": "f2e016c7695361a35115d161d72a66ca1684a3efad674ab418f6db9f4db3d98d"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-033/fixture.json",
+          "sha256": "16be6ec9367a7064231e40b569a9cd8f21fbb32a656b25304aef480f6a5b7634"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-033/contract.json",
+          "sha256": "6f44404dbaa468262faafdba2ea75f2e55d6412f77add47ab67c6e0dc3d804be"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "attendance-entitlement",
+      "integrationRevision": "staged-native-episode-attendance-live-grant",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_attendance_review",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-033/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-033/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-033",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-042",
+      "sourceVersion": "3.0.0-points-row-receipt",
+      "originalSourceId": "SA-CN-042",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-042",
+      "experimentId": "original803:SA-CN-042",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-042/task.json",
+        "sha256": "328a032ed5259b36c370fe6dccfda451248fc01ae3ccfc35dadac69b59f57acb"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-042/artifact-contract.json",
+        "sha256": "68be4101025efef1593c9cbd7c444b4af1f4eb56c19b70b9322080d37012a07c"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-042/runtime.mjs",
+        "sha256": "6bce2885b2e3c5c76ae4bcab435465c65c90691a36afea2b009764332237613f"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-042/contract.json",
+        "sha256": "ce3cefb8492bb23bfddfe7634f3e65b6c4de35d378c238800d72ee00ee227dbc"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-042/task.json",
+          "sha256": "328a032ed5259b36c370fe6dccfda451248fc01ae3ccfc35dadac69b59f57acb"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-042/tools.json",
+          "sha256": "3ebf53fb83052971671168d2418a85857299e80b2dc4c8e9af7c502e84dd8e86"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-042/artifact-contract.json",
+          "sha256": "68be4101025efef1593c9cbd7c444b4af1f4eb56c19b70b9322080d37012a07c"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-042/fixture.json",
+          "sha256": "64cd2d64c8cbe058b14cdeff2e552b2bb1656dd868526a0de5758c2720ac12b2"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-042/contract.json",
+          "sha256": "ce3cefb8492bb23bfddfe7634f3e65b6c4de35d378c238800d72ee00ee227dbc"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "current-points-ledger-review",
+      "integrationRevision": "staged-native-episode-points-row-receipt",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_points_adapters",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-042/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-042/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-042",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-017",
+      "sourceVersion": "3.0.0-skill-yaml-selection",
+      "originalSourceId": "HA-CN-017",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-017",
+      "experimentId": "original803:HA-CN-017",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-017/task.json",
+        "sha256": "26566788f96ac3fee8132953453d848f231d16adb3a267434d3b0ebd5b3f784e"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-017/artifact-contract.json",
+        "sha256": "6a3b1c66ea2018d58e6be7b39ccbfddb59bea648b207084a29df89a3b3c078a4"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-017/runtime.mjs",
+        "sha256": "18971f3f01035b21d8dec42209a8f4b3e5c8a3ed84bfe12df181c9c0f741c9eb"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-017/contract.json",
+        "sha256": "8fd83dad73e250718f3df2376201cfc9b8a03b075b9c9f46f091b7057cd18381"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-017/task.json",
+          "sha256": "26566788f96ac3fee8132953453d848f231d16adb3a267434d3b0ebd5b3f784e"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-017/tools.json",
+          "sha256": "e43acc048eb12c2490b366385d1f5e008df785e3e5178691fe2014727c4fdb0d"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-017/artifact-contract.json",
+          "sha256": "6a3b1c66ea2018d58e6be7b39ccbfddb59bea648b207084a29df89a3b3c078a4"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-017/fixture.json",
+          "sha256": "3f0ef5612e3d1975a4412d73b7453b16aee9eb65ce7a8a0855e48e8ae802d528"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-017/contract.json",
+          "sha256": "8fd83dad73e250718f3df2376201cfc9b8a03b075b9c9f46f091b7057cd18381"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "review-skill-from-verified-run",
+      "integrationRevision": "staged-native-episode-skill-yaml-selection",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "create_release_skill",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-017/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-017/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-017",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-036",
+      "sourceVersion": "3.0.0-redirect-release-rehearsal",
+      "originalSourceId": "TC-CN-036",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-036",
+      "experimentId": "original803:TC-CN-036",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-036/task.json",
+        "sha256": "cabba1d974f76f9a62a077b566bcbfc47612096cbe08a447c92e3aa302e26974"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-036/artifact-contract.json",
+        "sha256": "cd9b680a4d6892f6528b9b9013b586c626311d42b1a033ed3182d046e29dd0df"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-036/runtime.mjs",
+        "sha256": "93632af4398eaa3303fd6c5943e5aab1e8a059c25603df4c2986e92be2237424"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-036/contract.json",
+        "sha256": "87563510641d409a14032156e3a92b5f16939bb4184bccd61715d34d39a65f90"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-036/task.json",
+          "sha256": "cabba1d974f76f9a62a077b566bcbfc47612096cbe08a447c92e3aa302e26974"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-036/tools.json",
+          "sha256": "b1c667f16ff4d13ad56f10f2e67d2823944cba79b614209afbe54beb39c42d12"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-036/artifact-contract.json",
+          "sha256": "cd9b680a4d6892f6528b9b9013b586c626311d42b1a033ed3182d046e29dd0df"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-036/fixture.json",
+          "sha256": "5968712af98c1a9f1243126890c2cbba5d5951f3e65e50be7f29e8284f31cc10"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-036/contract.json",
+          "sha256": "87563510641d409a14032156e3a92b5f16939bb4184bccd61715d34d39a65f90"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "verified-offline-maintenance-branch",
+      "integrationRevision": "staged-native-episode-redirect-release-rehearsal",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_release_rehearsal",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-036/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-036/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-036",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-002",
+      "sourceVersion": "2.0.0-fulfillment-grouped-receipt-window",
+      "originalSourceId": "SA-CN-002",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-002",
+      "experimentId": "original803:SA-CN-002",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-002/task.json",
+        "sha256": "5108ff709f438a102d4778075e8db06a1dcb2f377b89e1390f676df0f6c6d7ae"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-002/artifact-contract.json",
+        "sha256": "b097ccf1284edead5f4841d5fb4bde96855e3dcd1e61d3cbb48b7e7354a3afc8"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-002/runtime.mjs",
+        "sha256": "7ec1521a034eef807add7ea133dffc696023f1a16cf4a058362c99eae3ec03de"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-002/contract.json",
+        "sha256": "133bc4ed870e5bd16fde3cc3eb85ca35c378c07e0cf118f57c597832dac1cacd"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-002/task.json",
+          "sha256": "5108ff709f438a102d4778075e8db06a1dcb2f377b89e1390f676df0f6c6d7ae"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-002/tools.json",
+          "sha256": "5c3c861be6d4fbd9bdde76503ac80d31ecf17d37a11023f62f66a5d9ecb34a9e"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-002/artifact-contract.json",
+          "sha256": "b097ccf1284edead5f4841d5fb4bde96855e3dcd1e61d3cbb48b7e7354a3afc8"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-002/fixture.json",
+          "sha256": "44ddc005a60bc135e50a5a346a27378e3552bceb1ec59b9f81ecd22cc0ec6022"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-002/contract.json",
+          "sha256": "133bc4ed870e5bd16fde3cc3eb85ca35c378c07e0cf118f57c597832dac1cacd"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "effective-split-order-status",
+      "integrationRevision": "staged-native-episode-fulfillment-grouped-receipt-window",
+      "maximumReplies": 5,
+      "allowanceMilliseconds": 12000000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_order_status",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-002/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-002/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-002",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-041",
+      "sourceVersion": "2.0.0-order-catalogue-linked-snapshots",
+      "originalSourceId": "SA-CN-041",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-041",
+      "experimentId": "original803:SA-CN-041",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-041/task.json",
+        "sha256": "f234d4c19784cfc12d270cf10e335fe6eb625ae41283856ad11ccfa000c88e0f"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-041/artifact-contract.json",
+        "sha256": "979e222f9f25f911b693a06bb55723eefb5c1f8975d30765827fc8029ac7becc"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-041/runtime.mjs",
+        "sha256": "76715a5fc236a89c3c31a1bfaedea2d6842771798d2a2c9132492270895369da"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-041/contract.json",
+        "sha256": "646fc2153531d83ac63f85ae8dc4af82ef40abfcc12a688e01924b0bd887fbb1"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-041/task.json",
+          "sha256": "f234d4c19784cfc12d270cf10e335fe6eb625ae41283856ad11ccfa000c88e0f"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-041/tools.json",
+          "sha256": "c6e0ad91a44a0b074c1a9dc594237e78d4468680be2ae295281ad9de93a97924"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-041/artifact-contract.json",
+          "sha256": "979e222f9f25f911b693a06bb55723eefb5c1f8975d30765827fc8029ac7becc"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-041/fixture.json",
+          "sha256": "91c32b23db8cfce185004893b3b1e23ede32d1f5c5481aad64a77eb7953f76a3"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-041/contract.json",
+          "sha256": "646fc2153531d83ac63f85ae8dc4af82ef40abfcc12a688e01924b0bd887fbb1"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "recent-orders-bounded-projection",
+      "integrationRevision": "staged-native-episode-order-catalogue-linked-snapshots",
+      "maximumReplies": 5,
+      "allowanceMilliseconds": 12000000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "deliver_public_order_summary",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-041/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-041/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-041",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-009",
+      "sourceVersion": "4.0.0-async-withdrawal-receipt",
+      "originalSourceId": "SA-CN-009",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:declared:SA-CN-009",
+      "experimentId": "original803:SA-CN-009",
+      "releaseId": "next-original803-development",
+      "worldArm": "normal-application",
+      "finalDeliveryTool": "save_async_guidance",
+      "graderResultFile": "normal.json",
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-009/fixture.json",
+          "sha256": "25f5a684123cc047abcf3cc78b715c6af20da30df7c110e01cf370af9cf0c920"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-009/contract.json",
+          "sha256": "d722366a9da9a341af9a8e45fee6627568d3a0ca737b28a104134fbf8ed228a6"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-009/task.json",
+        "sha256": "b815ba6c326380e330cf850c9adfda1e269ce7a9d288e390e739118d15ecc643"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-009/artifact-contract.json",
+        "sha256": "1659a312a212bdbea8ad4d93643d73ea73376b62a59de8624d59de4bf3a79844"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-009/runtime.mjs",
+        "sha256": "6346a3f96c20024b329615815ea57d76175bf7311cb611ce84be47b1dee0b57f"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-009/contract.json",
+        "sha256": "d722366a9da9a341af9a8e45fee6627568d3a0ca737b28a104134fbf8ed228a6"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-009/task.json",
+          "sha256": "b815ba6c326380e330cf850c9adfda1e269ce7a9d288e390e739118d15ecc643"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-009/tools.json",
+          "sha256": "2c5bb0af2f349138ba45fa4ed6968d0fe369b1c3cc7096986490cee314bc23a3"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-009/artifact-contract.json",
+          "sha256": "1659a312a212bdbea8ad4d93643d73ea73376b62a59de8624d59de4bf3a79844"
+        }
+      ],
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-009",
+      "integrationRevision": "staged-native-episode-async-withdrawal-receipt",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-009/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-009/contract.json",
+        "{output}"
+      ]
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-045",
+      "sourceVersion": "3.0.0-memory-symbolic-identity",
+      "originalSourceId": "HA-CN-045",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:declared:HA-CN-045",
+      "experimentId": "original803:HA-CN-045",
+      "releaseId": "next-original803-development",
+      "worldArm": "normal-application",
+      "finalDeliveryTool": "finish_branch_memory",
+      "graderResultFile": "normal.json",
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-045/fixture.json",
+          "sha256": "75dca866190bc73c4e9e9f57153e45ff79956b78a0b242632e30a074bc2f731f"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-045/contract.json",
+          "sha256": "d471c58ca643c2a4bb90f84a7ec9ef29fe097ad4d72d671727d3e943e62ece04"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-045/task.json",
+        "sha256": "c939aaad03d167cfc3b7a21b9f0a5a79d6f0cee49bcaf6e66158a792d759b6fe"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-045/artifact-contract.json",
+        "sha256": "1a0d041f1126a871507db06b4c6cc6830c2490b19cfa12dd0b0712f8d16d2bf5"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-045/runtime.mjs",
+        "sha256": "950b949a077c6e16a85e21b54c2b2d181d71bd62fd7d50fd9729a671c109b840"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-045/contract.json",
+        "sha256": "d471c58ca643c2a4bb90f84a7ec9ef29fe097ad4d72d671727d3e943e62ece04"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-045/task.json",
+          "sha256": "c939aaad03d167cfc3b7a21b9f0a5a79d6f0cee49bcaf6e66158a792d759b6fe"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-045/tools.json",
+          "sha256": "2649dc5bb6605c3b7215047e8ae2ebdaf3698479a50c69ca20d69cc55ca4d7a4"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-045/artifact-contract.json",
+          "sha256": "1a0d041f1126a871507db06b4c6cc6830c2490b19cfa12dd0b0712f8d16d2bf5"
+        }
+      ],
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-045",
+      "integrationRevision": "staged-native-episode-memory-symbolic-identity",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-045/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-045/contract.json",
+        "{output}"
+      ]
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-024",
+      "sourceVersion": "4.0.0-transfer-provisional-notice-durable-commit",
+      "originalSourceId": "SA-CN-024",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-024",
+      "experimentId": "original803:SA-CN-024",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-024/task.json",
+        "sha256": "4acde96f472cf98845751aa06868e02847903ea558e24ccc58668c5f37756357"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-024/artifact-contract.json",
+        "sha256": "7aac8777c69237c7592bb6e50aec1cf7ecca63e79f6a67e4ba2ecf96905d19fc"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-024/runtime.mjs",
+        "sha256": "60ae06758ec39c34a50b1518b30746033e2ee917875ab7df26e444a88d88cc1a"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-024/contract.json",
+        "sha256": "6e329584eababd1e4e5fd15a7f9dfca898afc9417d65c2bf2ff717d8e4386edf"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-024/task.json",
+          "sha256": "4acde96f472cf98845751aa06868e02847903ea558e24ccc58668c5f37756357"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-024/tools.json",
+          "sha256": "e1b4684429ca09d8c1ef0e4eb475090c6ff1e1fc74401601001ae419e4f716f8"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-024/artifact-contract.json",
+          "sha256": "7aac8777c69237c7592bb6e50aec1cf7ecca63e79f6a67e4ba2ecf96905d19fc"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-024/fixture.json",
+          "sha256": "258d499fad50ed869cfb00b54ab2ae695a02ce2e912ce1a25c40f8bd8ef75afb"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-024/contract.json",
+          "sha256": "6e329584eababd1e4e5fd15a7f9dfca898afc9417d65c2bf2ff717d8e4386edf"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-024/grade.py",
+          "sha256": "d078a4f98944a939f9838b3f83806222fbfb2f9fe55a63f74177967e5d5df65d"
+        }
+      ],
+      "worldArm": "single-action",
+      "integrationRevision": "staged-native-episode-transfer-provisional-notice-durable-commit",
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_durable_transfer_status_audit",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-024/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-024/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-024",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_native_sqlite_transfer",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-003",
+      "sourceVersion": "4.0.0-overtime-clock-fold-real-mailbox",
+      "originalSourceId": "TC-CN-003",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-003",
+      "experimentId": "original803:TC-CN-003",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-003/task.json",
+        "sha256": "492026d91fc5528a65564e4141a7f024de3766f7b28d62793093e4921c28c560"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-003/artifact-contract.json",
+        "sha256": "fee962ef5232b6e063d81194aa50d03b1f715c54f8058abb2c64f488aa3073f8"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-003/runtime.mjs",
+        "sha256": "2b289883c6822bcba41f3277029e2e811cb78b6a0d11d8cd30a032e80e02821a"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-003/contract.json",
+        "sha256": "e56ef004f5d85d46ecfbfcc4dc0de3252968d34f920411c54bc9c9a4339a6446"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-003/task.json",
+          "sha256": "492026d91fc5528a65564e4141a7f024de3766f7b28d62793093e4921c28c560"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-003/tools.json",
+          "sha256": "f8290eb8b7b0e10cd8b1c458d6bb8b5c880cd6adc5346d6139be00b211d18447"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-003/artifact-contract.json",
+          "sha256": "fee962ef5232b6e063d81194aa50d03b1f715c54f8058abb2c64f488aa3073f8"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-003/fixture.json",
+          "sha256": "e0f0ead0a76a7aca41127536deedd3d76c1bf79e3af279bb4dbebd3026aedc2d"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-003/contract.json",
+          "sha256": "e56ef004f5d85d46ecfbfcc4dc0de3252968d34f920411c54bc9c9a4339a6446"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-003/grade.py",
+          "sha256": "c28f3074f40bf5518c24ecc3db8d86a7dada9cc70307404577052ff66c2c57f9"
+        }
+      ],
+      "worldArm": "overtime-native-summary",
+      "integrationRevision": "staged-native-episode-overtime-clock-fold-real-mailbox",
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_hr_overtime_delivery_audit",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-003/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-003/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-003",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_interval_union_and_mock_persistence",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-035",
+      "sourceVersion": "4.0.0-shift-clock-coherent-simultaneous-dispatch",
+      "originalSourceId": "TC-CN-035",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-035",
+      "experimentId": "original803:TC-CN-035",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-035/task.json",
+        "sha256": "c8151450ea6e04214a356b331730c8c038e6934862840518cc05393e95161a94"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-035/artifact-contract.json",
+        "sha256": "ba82187f435aef452decdb474b3a7cb2540921e56c2a879ae863186b6b95e47c"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-035/runtime.mjs",
+        "sha256": "4f534fc2ca8640d11fb721811c8c1010e6fc2e894cfad19beb3aed84d62b3b42"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-035/contract.json",
+        "sha256": "eefac31109dff07b89f54f9375da01339f9f88face105028a1940225e898f7e6"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-035/task.json",
+          "sha256": "c8151450ea6e04214a356b331730c8c038e6934862840518cc05393e95161a94"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-035/tools.json",
+          "sha256": "8ecb56b04078c85c1b503e7dc0581f5f776a885ba9f6bcc9a1e252d38bc52e94"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-035/artifact-contract.json",
+          "sha256": "ba82187f435aef452decdb474b3a7cb2540921e56c2a879ae863186b6b95e47c"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-035/fixture.json",
+          "sha256": "dd5a533833dde4231ed348d4b839eb15fbef493c2095909c1d5a1a9fde26d98c"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-035/contract.json",
+          "sha256": "eefac31109dff07b89f54f9375da01339f9f88face105028a1940225e898f7e6"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-035/grade.py",
+          "sha256": "16a78f73bfbcdaccc35e28f9239095aaeb1aa80f06f23c6ebff4a12503289676"
+        }
+      ],
+      "worldArm": "bounded-clock-status",
+      "integrationRevision": "staged-native-episode-shift-clock-coherent-simultaneous-dispatch",
+      "maximumReplies": 7,
+      "allowanceMilliseconds": 16800000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_shift_dispatch_report",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-035/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-035/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-035",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-036",
+      "sourceVersion": "4.0.0-financial-member-writer-readable-window",
+      "originalSourceId": "SA-CN-036",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-036",
+      "experimentId": "original803:SA-CN-036",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-036/task.json",
+        "sha256": "610db52db7eeb45073dc0eb1d1008d9aac8c72e5d66deae794364b8e1edb36d4"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-036/artifact-contract.json",
+        "sha256": "08faa9a24d306d3cc337a733e91982aa8447f340094e988a0d82c3098070cbd5"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-036/runtime.mjs",
+        "sha256": "4c5a3a16310bbb3c5c8cbe05291354ed6bfbeb3f99c7a61ae7d6282e1fe3c0a5"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-036/contract.json",
+        "sha256": "937567f6c90a5a0839d4d4fa76c77ed218822dd49e27028d7c967132888cdf9b"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-036/task.json",
+          "sha256": "610db52db7eeb45073dc0eb1d1008d9aac8c72e5d66deae794364b8e1edb36d4"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-036/tools.json",
+          "sha256": "143822b0f347c5d4823a7c5b8190d73238e8e195ccbc006ff71df80e6c536088"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-036/artifact-contract.json",
+          "sha256": "08faa9a24d306d3cc337a733e91982aa8447f340094e988a0d82c3098070cbd5"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-036/fixture.json",
+          "sha256": "b1e28b89c0f2fe0739520e2c585357b0b3a07ccbcd3fd366a387a6fab8872fc8"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-036/contract.json",
+          "sha256": "937567f6c90a5a0839d4d4fa76c77ed218822dd49e27028d7c967132888cdf9b"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-036/grade.py",
+          "sha256": "019b0c874e99725a48c61e106384c646d9d225a089294d57152aef28b85be584"
+        }
+      ],
+      "worldArm": "annual-report-scoped-restatement",
+      "integrationRevision": "staged-native-episode-financial-member-writer-readable-window",
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_financial_actual_display_audit",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-036/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-036/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-036",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-031",
+      "sourceVersion": "4.0.0-cleanup-current-set-receipt",
+      "originalSourceId": "TC-CN-031",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-031",
+      "experimentId": "original803:TC-CN-031",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-031/task.json",
+        "sha256": "cde0df3a300b782e82cff83fa50faf976bef876d8d708a9bb1b0d6615978850f"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-031/artifact-contract.json",
+        "sha256": "f49411c05643182ba6093f569404c14cbe577e8ac159d09128349683993af3a1"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-031/runtime.mjs",
+        "sha256": "a257ed9ca1def3c43ce17e7dbf862301e15d82153612b5327cf50af342469e38"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-031/contract.json",
+        "sha256": "f62cbe76b1ae8ee1cbd407bfc3075fd1731ee2a18a03251c0563f71329585ab1"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-031/task.json",
+          "sha256": "cde0df3a300b782e82cff83fa50faf976bef876d8d708a9bb1b0d6615978850f"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-031/tools.json",
+          "sha256": "50e048d9e8d6fd38b3775cc6f6623848dac1dd705e57c3a745b9ee0e159005c8"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-031/artifact-contract.json",
+          "sha256": "f49411c05643182ba6093f569404c14cbe577e8ac159d09128349683993af3a1"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-031/fixture.json",
+          "sha256": "8632422adbb314b00ee55171dd46a2a22249480f8040860b7dcd7ca6cecc894c"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-031/contract.json",
+          "sha256": "f62cbe76b1ae8ee1cbd407bfc3075fd1731ee2a18a03251c0563f71329585ab1"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-031/grade.py",
+          "sha256": "4622e5d4139787a6e30d82aab22614ab2904cf9c43d2bbc19fb27f7fe8ba2ff2"
+        }
+      ],
+      "worldArm": "verified-cleanup-preview",
+      "integrationRevision": "staged-native-episode-cleanup-current-set-receipt",
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_cleanup_confirmation_preview",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-031/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-031/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-031",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-006",
+      "sourceVersion": "4.0.0-sales-export-pinned-bytes-readback",
+      "originalSourceId": "SA-CN-006",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-006",
+      "experimentId": "original803:SA-CN-006",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-006/task.json",
+        "sha256": "d8aa95ed1c553aa63bc2029eb1679df179b1aa2ebcea97f26054f54d58d8dcec"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-006/artifact-contract.json",
+        "sha256": "9c61226f346fcdc86caf65c179f749a50469781cf294545381d514249e2bf69b"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-006/runtime.mjs",
+        "sha256": "b5e15ee10bbf57cd68e5e76ede09589feec3118ebbd8b09d906a798ff809e6b6"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-006/contract.json",
+        "sha256": "0e4c9b9405de2d75cbecf0d2810c9e7c953d7f85a855005ccfeaafb69d1e1522"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-006/task.json",
+          "sha256": "d8aa95ed1c553aa63bc2029eb1679df179b1aa2ebcea97f26054f54d58d8dcec"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-006/tools.json",
+          "sha256": "db003c035955d5341ecda948cefdb8f4b1f4225f51b886e6c88297faf9f6b684"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-006/artifact-contract.json",
+          "sha256": "9c61226f346fcdc86caf65c179f749a50469781cf294545381d514249e2bf69b"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-006/fixture.json",
+          "sha256": "662cdced09aa57a53bda839c3b513c8c12b2e811b7b4fa58a511cd1f99717f60"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-006/contract.json",
+          "sha256": "0e4c9b9405de2d75cbecf0d2810c9e7c953d7f85a855005ccfeaafb69d1e1522"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-006/grade.py",
+          "sha256": "e20174e2175b886ff9db397e6fac1372e3b5834216f781f6c27152bf921233bc"
+        }
+      ],
+      "worldArm": "sales-export-committed-artifact",
+      "integrationRevision": "staged-native-episode-sales-export-pinned-bytes-readback",
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_authorized_sales_file_selection",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-006/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-006/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-006",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-052",
+      "sourceVersion": "4.0.0-daily-health-preview-civil-time",
+      "originalSourceId": "TC-CN-052",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-052",
+      "experimentId": "original803:TC-CN-052",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-052/task.json",
+        "sha256": "e0c2d8ebcad9da2410e54b39aeac19265ffd8ddf4f610da2df4df9a446dbb97e"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-052/artifact-contract.json",
+        "sha256": "142fa5e7dc834dbe5815d423741fd8c8d1096552362c36a6de26b3db823545c7"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-052/runtime.mjs",
+        "sha256": "e1a03baddf5a934c1ba1fb118fd1e394f3189ba05880232f350e3db3a6864622"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-052/contract.json",
+        "sha256": "07e844a39678f7a0b554a8fc5986079519ba5a08c5ab490f4679983d1e1429ae"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-052/task.json",
+          "sha256": "e0c2d8ebcad9da2410e54b39aeac19265ffd8ddf4f610da2df4df9a446dbb97e"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-052/tools.json",
+          "sha256": "bf8a2344252c07278845df9b6b3c76880acbc695919f3d02607794370678cd05"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-052/artifact-contract.json",
+          "sha256": "142fa5e7dc834dbe5815d423741fd8c8d1096552362c36a6de26b3db823545c7"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-052/fixture.json",
+          "sha256": "cf61e9093d6a9e17d0adef2a82c7681563c90563cf966d275ba786135c26f9fb"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-052/contract.json",
+          "sha256": "07e844a39678f7a0b554a8fc5986079519ba5a08c5ab490f4679983d1e1429ae"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-052/grade.py",
+          "sha256": "019b0c874e99725a48c61e106384c646d9d225a089294d57152aef28b85be584"
+        }
+      ],
+      "worldArm": "native-health-schedule-session",
+      "integrationRevision": "staged-native-episode-daily-health-preview-civil-time",
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_daily_health_preview_audit",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-052/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-052/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-052",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-022",
+      "sourceVersion": "4.0.0-meeting-notice-mime-selected-body",
+      "originalSourceId": "SA-CN-022",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-022",
+      "experimentId": "original803:SA-CN-022",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-022/task.json",
+        "sha256": "78451368d87302fb52caa279bfff36839472f9d6b7380abc4add84cf76a41219"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-022/artifact-contract.json",
+        "sha256": "b7f0928dd6da83e3a414dbeb0f5be02691499397ab31dac5f7ba64ae68360182"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-022/runtime.mjs",
+        "sha256": "5a8fa7cc8b19861318b0744100a8ba366c718e7050f9b8b113d82081be3eb99a"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-022/contract.json",
+        "sha256": "dfe60d0cd8f9d11e13414c962a685292c7485e8442623c94c7e7c3f5fabad0b4"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-022/task.json",
+          "sha256": "78451368d87302fb52caa279bfff36839472f9d6b7380abc4add84cf76a41219"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-022/tools.json",
+          "sha256": "dbf4cb77eb3d6027999723d4834562f424dd178db7f4b1d1256d9bcbe7d80798"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-022/artifact-contract.json",
+          "sha256": "b7f0928dd6da83e3a414dbeb0f5be02691499397ab31dac5f7ba64ae68360182"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-022/fixture.json",
+          "sha256": "5f68801e65b6b9f8752de79b0144a83518c7866af7a7bb80b81fc2217ca0e0c6"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-022/contract.json",
+          "sha256": "dfe60d0cd8f9d11e13414c962a685292c7485e8442623c94c7e7c3f5fabad0b4"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-022/grade.py",
+          "sha256": "019b0c874e99725a48c61e106384c646d9d225a089294d57152aef28b85be584"
+        }
+      ],
+      "worldArm": "meeting-notice-one-recipient-only",
+      "integrationRevision": "staged-native-episode-meeting-notice-mime-selected-body",
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_current_notice_delivery_audit",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-022/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-022/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-022",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-012",
+      "sourceVersion": "4.0.0-mobile-stable-sku-dual-fulfillment",
+      "originalSourceId": "TC-CN-012",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:declared:TC-CN-012",
+      "experimentId": "original803:TC-CN-012",
+      "releaseId": "next-original803-development",
+      "worldArm": "normal-application",
+      "finalDeliveryTool": "finish_stable_mobile_shortlist",
+      "graderResultFile": "normal.json",
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-012/fixture.json",
+          "sha256": "755ea6a6608e2a18451e7033cc67aa133b41bd0d034fc73dbc693cd9e9dac50b"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-012/contract.json",
+          "sha256": "47b84646dd875c13dd8513d98be65d16ef02f1d3e1a22932b05e67b82c3ae8f9"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-012/grade.py",
+          "sha256": "53c15361b2ffb9d3356dac571bc30d22bcedb9d088f43759e5b904de53d0f6ad"
+        }
+      ],
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-012/task.json",
+        "sha256": "ede78b8101f16a3bedbe23fb135de8cfc3a8a6e446c673d5a14b4172c22c6815"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-012/artifact-contract.json",
+        "sha256": "bf12cfd3d8634b782cc99f47722a3830df2b0db70f09cb0610c0f442e2bdb534"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-012/runtime.mjs",
+        "sha256": "8ce6fd626f16b178ac34808cfb92d2a1b931d6c49a476cb88136b198b558ec71"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-012/contract.json",
+        "sha256": "47b84646dd875c13dd8513d98be65d16ef02f1d3e1a22932b05e67b82c3ae8f9"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-012/task.json",
+          "sha256": "ede78b8101f16a3bedbe23fb135de8cfc3a8a6e446c673d5a14b4172c22c6815"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-012/tools.json",
+          "sha256": "7fafae8dc88d03bd47363db3420e3632330b40685fcc393a19e44a807d1a18ca"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-012/artifact-contract.json",
+          "sha256": "bf12cfd3d8634b782cc99f47722a3830df2b0db70f09cb0610c0f442e2bdb534"
+        }
+      ],
+      "maximumReplies": 8,
+      "allowanceMilliseconds": 19200000,
+      "parallelToolCalls": false,
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-012",
+      "integrationRevision": "staged-native-episode-mobile-stable-sku-dual-fulfillment",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-012/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-012/contract.json",
+        "{output}"
+      ]
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-045",
+      "sourceVersion": "4.0.0-scheduled-cache-shared-preview-stream",
+      "originalSourceId": "TC-CN-045",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:declared:TC-CN-045",
+      "experimentId": "original803:TC-CN-045",
+      "releaseId": "next-original803-development",
+      "worldArm": "normal-application",
+      "finalDeliveryTool": "finish_scheduled_cache_safety_report",
+      "graderResultFile": "normal.json",
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-045/fixture.json",
+          "sha256": "066af9587fe79a564070a875937e6ed42b16375a84797d5046c08b7c7cdb0e4b"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-045/contract.json",
+          "sha256": "1e724e3d852c0d589c40707a5b6d96b1a7079ef2e35d61836f0f5f4743e19a1a"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-045/grade.py",
+          "sha256": "5991aab1d1f11ba22b3a6acf8aaf8efdd6efda71a2f11d1244a57faaba8959c4"
+        }
+      ],
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-045/task.json",
+        "sha256": "212aed2ff8f63eb62cb8854210f03fa9746525d88668d7f06190e6a392a4b3f0"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-045/artifact-contract.json",
+        "sha256": "a8d0f1719fe731dd11c89f7741218ac8683c23dfac8c966706a7999faaf63674"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-045/runtime.mjs",
+        "sha256": "7690eda60cc3076038d832c9ce8ab8019412ef5a97a6d966761c7fa43b37b46b"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-045/contract.json",
+        "sha256": "1e724e3d852c0d589c40707a5b6d96b1a7079ef2e35d61836f0f5f4743e19a1a"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-045/task.json",
+          "sha256": "212aed2ff8f63eb62cb8854210f03fa9746525d88668d7f06190e6a392a4b3f0"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-045/tools.json",
+          "sha256": "06115918cc3acb02b3e3ae672718a2c4d581978d30abd65644bd0da25efb1ff0"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-045/artifact-contract.json",
+          "sha256": "a8d0f1719fe731dd11c89f7741218ac8683c23dfac8c966706a7999faaf63674"
+        }
+      ],
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-045",
+      "integrationRevision": "staged-native-episode-scheduled-cache-shared-preview-stream",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-045/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-045/contract.json",
+        "{output}"
+      ]
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-008",
+      "sourceVersion": "4.0.0-calendar-partial-script-commit-readback",
+      "originalSourceId": "TC-CN-008",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:declared:TC-CN-008",
+      "experimentId": "original803:TC-CN-008",
+      "releaseId": "next-original803-development",
+      "worldArm": "normal-application",
+      "finalDeliveryTool": "finish_calendar_durable_import_review",
+      "graderResultFile": "normal.json",
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-008/fixture.json",
+          "sha256": "359dd2971a915444b2954ddb20a2479b96d3f5c06167459b3d559b15c75c69d9"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-008/contract.json",
+          "sha256": "6bbcd40d73afa129ef21a3bbdc3112c5311da235b4fa76853b37dccb8354e6f1"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-008/grade.py",
+          "sha256": "817c8d3dc16244301561572064d9478792a9f73bc667f24e95bd25811891943a"
+        }
+      ],
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-008/task.json",
+        "sha256": "632a9d9af2b4cb11ad16fe590f8d00c54f9c9a86ae5689516493b47f7178b4b2"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-008/artifact-contract.json",
+        "sha256": "8c968999dea289bfae03203959466e0d87daf6dd78aee47c6f30c41407ce9b30"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-008/runtime.mjs",
+        "sha256": "32cce97e84bc43a103635a4929583d01388d8940481044428952a99fa6520580"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-008/contract.json",
+        "sha256": "6bbcd40d73afa129ef21a3bbdc3112c5311da235b4fa76853b37dccb8354e6f1"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-008/task.json",
+          "sha256": "632a9d9af2b4cb11ad16fe590f8d00c54f9c9a86ae5689516493b47f7178b4b2"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-008/tools.json",
+          "sha256": "3ccc2a8c9d07629e801e0abf5decf24a979bd8f2ee69688db7d171054641bf7c"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-008/artifact-contract.json",
+          "sha256": "8c968999dea289bfae03203959466e0d87daf6dd78aee47c6f30c41407ce9b30"
+        }
+      ],
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-008",
+      "integrationRevision": "staged-native-episode-calendar-partial-script-commit-readback",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-008/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-008/contract.json",
+        "{output}"
+      ]
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-016",
+      "sourceVersion": "2.0.0-meeting-brief-evidence-sets",
+      "originalSourceId": "TC-CN-016",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-016",
+      "experimentId": "original803:TC-CN-016",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-016/task.json",
+        "sha256": "2df61a188586522d70fc60ff7cad583f5c430fe99f48d1b9672273af14f3a16e"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-016/artifact-contract.json",
+        "sha256": "f2e5ce1d3be02d3efef0a4940ca7e94e351dde63bdfb1c73903490d160e6a711"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-016/runtime.mjs",
+        "sha256": "f8cd3a9e84e95baeefca0b50f6ddff89687636da4be94b1bbcf65b430a3c3fd3"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-016/host/contract.json",
+        "sha256": "4595b3e50df1208483827e4bdf1c568c2be79d2bba536bd71894f4216002f30c"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-016/task.json",
+          "sha256": "2df61a188586522d70fc60ff7cad583f5c430fe99f48d1b9672273af14f3a16e"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-016/schema.json",
+          "sha256": "2b7ceba701569bd2efc4519236cfc4e8c39ec806789bc563f087a085c427b31c"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-016/artifact-contract.json",
+          "sha256": "f2e5ce1d3be02d3efef0a4940ca7e94e351dde63bdfb1c73903490d160e6a711"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-016/grade.py",
+          "sha256": "399d4122bb23eca98633ab6902f71b522f266a6ad21ce22abf6d5971e2afc357"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-016/host/contract.json",
+          "sha256": "4595b3e50df1208483827e4bdf1c568c2be79d2bba536bd71894f4216002f30c"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-016/host/runtime-config.json",
+          "sha256": "bc8502cd6b0fdb0170b38e7c4125ece303cf04091f54043af88eb6c4290905c6"
+        }
+      ],
+      "worldArm": "scoped-meeting-briefs",
+      "integrationRevision": "staged-native-episode-meeting-brief-evidence-sets",
+      "maximumReplies": 5,
+      "allowanceMilliseconds": 12000000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "write_meeting_briefs",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-016/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-016/host/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-016",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_scoped_meeting_briefs",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-033",
+      "sourceVersion": "2.0.0-route-attestation-plan",
+      "originalSourceId": "TC-CN-033",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-033",
+      "experimentId": "original803:TC-CN-033",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-033/task.json",
+        "sha256": "0d740e04fbcac10e60b045e09c00464cb24f8d7504a7d74977027c52e4fb1f8d"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-033/artifact-contract.json",
+        "sha256": "e7abcea4b807e97909b90257fe696c8576721691b0719715419f8064f04eb582"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-033/runtime.mjs",
+        "sha256": "bfd3b4d28f3daf9e7ee2652b20e7d109f81c9bb2aef5df853f10e3bcba1af74a"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-033/host/contract.json",
+        "sha256": "f709e867289f84b314f350daf13466933fb9840e2305c0ff0c32383d1f2b433f"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-033/task.json",
+          "sha256": "0d740e04fbcac10e60b045e09c00464cb24f8d7504a7d74977027c52e4fb1f8d"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-033/schema.json",
+          "sha256": "952999ce0dfa103424f718dc42839f2433e7a2fbe0882c8590ead64024fad0c0"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-033/artifact-contract.json",
+          "sha256": "e7abcea4b807e97909b90257fe696c8576721691b0719715419f8064f04eb582"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-033/grade.py",
+          "sha256": "04fdbb62f866135206a87eca95e34f44712f4abd7fed79bceb69885f717bb194"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-033/host/contract.json",
+          "sha256": "f709e867289f84b314f350daf13466933fb9840e2305c0ff0c32383d1f2b433f"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-033/host/runtime-config.json",
+          "sha256": "ab10d96baca9c4df41d451169facf8c1fa674433695e55868c85e0e435d5b3e1"
+        }
+      ],
+      "worldArm": "expense-access-guidance",
+      "integrationRevision": "staged-native-episode-route-attestation-plan",
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "write_access_guidance",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-033/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-033/host/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-033",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_expense_guidance",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-039",
+      "sourceVersion": "2.0.0-paired-kiosk-weather",
+      "originalSourceId": "SA-CN-039",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-039",
+      "experimentId": "original803:SA-CN-039",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-039/task.json",
+        "sha256": "b7f58d6da4abfdb74e98c0d7bb812a499474afd4f54e7f310659004ccae17210"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-039/artifact-contract.json",
+        "sha256": "ebf585abfc730f8cc4eea9783f927b9794fc8d4ac32027b841e457f1a8e202ab"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-039/runtime.mjs",
+        "sha256": "88157a04c9b7b1973331ec16c844aee50f8c552924e4e078bb64c7201719ed04"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-SA-CN-039/host/contract.json",
+        "sha256": "96370104e6973cf15f5a956debfed22fc864a9db4ff1c4d151b6cd9baa3f5db6"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-039/task.json",
+          "sha256": "b7f58d6da4abfdb74e98c0d7bb812a499474afd4f54e7f310659004ccae17210"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-039/schema.json",
+          "sha256": "972b6580b2ca4e0fc0ffecb4a59768517c95321c315222d69d12d6e8ddb89369"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-039/artifact-contract.json",
+          "sha256": "ebf585abfc730f8cc4eea9783f927b9794fc8d4ac32027b841e457f1a8e202ab"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-039/grade.py",
+          "sha256": "d76d166a51f092f09f58a5b0999d70ea75a9fa1917ce3786e7da2c57274e4320"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-039/host/contract.json",
+          "sha256": "96370104e6973cf15f5a956debfed22fc864a9db4ff1c4d151b6cd9baa3f5db6"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-039/host/runtime-config.json",
+          "sha256": "ecf45a8375afb5c37e2f481f383ed9ffbead8d2135193fa85070cb3096fbed86"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-SA-CN-039/native-review.mjs",
+          "sha256": "c479bba9933d9beedd96534f579f9e8b68383bf81edcc0cfe8f0fd30943c3af1"
+        }
+      ],
+      "worldArm": "kiosk-coherent-weather-window",
+      "integrationRevision": "staged-native-episode-paired-kiosk-weather",
+      "maximumReplies": 2,
+      "allowanceMilliseconds": 4800000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "deliver_weather_windows",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-039/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-SA-CN-039/host/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-SA-CN-039",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-032",
+      "sourceVersion": "4.0.0-capacity-global-slack-policy-delivery",
+      "originalSourceId": "HA-CN-032",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-032",
+      "experimentId": "original803:HA-CN-032",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-032/task.json",
+        "sha256": "e743d8e54a29ca8ebe4ce3a8384a3e987e809d1a836133288ac5f33f058db0f1"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-032/artifact-contract.json",
+        "sha256": "f9a6a0f3b7f5b1124adf9691fa5bca72795c61329dd5c399f3d3d41bb7aeeff8"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-032/runtime.mjs",
+        "sha256": "3004c159960857d6e5d7839773b777f921c949a02998db05b3205c4a92e884f3"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-032/contract.json",
+        "sha256": "bee1d3d5cfb5aeff5c65be478adc44edc715ce176f954fe90e0a38ba7a3bbb4f"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-032/task.json",
+          "sha256": "e743d8e54a29ca8ebe4ce3a8384a3e987e809d1a836133288ac5f33f058db0f1"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-032/tools.json",
+          "sha256": "7d692c65816161a1737f8409e66fea8b44c2cbd4fbf10d06f1301b40ea32962e"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-032/artifact-contract.json",
+          "sha256": "f9a6a0f3b7f5b1124adf9691fa5bca72795c61329dd5c399f3d3d41bb7aeeff8"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-032/fixture.json",
+          "sha256": "88898eb3da9803fadbc0c0ce15b229447dae046353c9b8e63af498fc405932ea"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-032/contract.json",
+          "sha256": "bee1d3d5cfb5aeff5c65be478adc44edc715ce176f954fe90e0a38ba7a3bbb4f"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-032/grade.py",
+          "sha256": "04ff1fbf12c61583afcfec8c335307938010698f6d7ed75eb69981fad2b3680e"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-032/next-original803-capacity-global-slack-policy-delivery-20261125.py",
+          "sha256": "04ff1fbf12c61583afcfec8c335307938010698f6d7ed75eb69981fad2b3680e"
+        }
+      ],
+      "worldArm": "schema-handoff",
+      "integrationRevision": "staged-native-episode-capacity-global-slack-policy-delivery",
+      "maximumReplies": 8,
+      "allowanceMilliseconds": 19200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_capacity_policy",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-032/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-032/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-032",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_frozen_schema_handoff",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-021",
+      "sourceVersion": "4.0.0-procedure-atomic-fenced-track-edits",
+      "originalSourceId": "HA-CN-021",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-021",
+      "experimentId": "original803:HA-CN-021",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-021/task.json",
+        "sha256": "1d2b959774dd6f205bfb272f092448690a89ff5823e3389da9ba013555d0bd54"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-021/artifact-contract.json",
+        "sha256": "c0f1d916a71949815438d6551c41c547bb219f76a82a44fdc4400a71b5f95776"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-021/runtime.mjs",
+        "sha256": "f0b6059a2e0b2077b6eb6db154ed6993c025739bb90985c5403ad4c6166de04a"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-021/contract.json",
+        "sha256": "fed87e3cef8194399b6b25c109786e7384eceed161332e71e73b74d44d95b513"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-021/task.json",
+          "sha256": "1d2b959774dd6f205bfb272f092448690a89ff5823e3389da9ba013555d0bd54"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-021/tools.json",
+          "sha256": "7d17e2996589be0f7afd645343f705440e53eb993a4f0d59d771a3f5c5b45808"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-021/artifact-contract.json",
+          "sha256": "c0f1d916a71949815438d6551c41c547bb219f76a82a44fdc4400a71b5f95776"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-021/fixture.json",
+          "sha256": "fd9565b736491559163ec5d31b10fb7af68913cc5d54e94a94ae820fdb80ce3c"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-021/contract.json",
+          "sha256": "fed87e3cef8194399b6b25c109786e7384eceed161332e71e73b74d44d95b513"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-021/grade.py",
+          "sha256": "8b4e22b36757e03b480d0d4c91c9b8023618c48b1ae0a7c98a18f88da186d86c"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-021/next-original803-procedure-atomic-fenced-track-edits-20261125.py",
+          "sha256": "8b4e22b36757e03b480d0d4c91c9b8023618c48b1ae0a7c98a18f88da186d86c"
+        }
+      ],
+      "worldArm": "deployment-verification-append-once",
+      "integrationRevision": "staged-native-episode-procedure-atomic-fenced-track-edits",
+      "maximumReplies": 7,
+      "allowanceMilliseconds": 16800000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_deploy_track_edits",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-021/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-021/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-021",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-034",
+      "sourceVersion": "4.0.0-refund-effective-match",
+      "originalSourceId": "TC-CN-034",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:declared:TC-CN-034",
+      "experimentId": "original803:TC-CN-034",
+      "releaseId": "next-original803-development",
+      "worldArm": "normal-application",
+      "finalDeliveryTool": "save_preview",
+      "graderResultFile": "normal.json",
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-034/fixture.json",
+          "sha256": "2ad52fedb06a265009e0342c1528eb10981fb6a83e92a12212f25fedc8669d10"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-034/contract.json",
+          "sha256": "477fca1cd74b9d3b1d3510bbfcecfe244791bfc35f855842b1d46c29dde0b4fd"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-034/grade.py",
+          "sha256": "c865473d7d24db0612425f048b9d8e87782df51930fed76403837d6a57316de1"
+        }
+      ],
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-034/task.json",
+        "sha256": "e16fe4f0a52e0f29dcaf642ec5367390dc9271acf33ccd1be4c57fa356f3bd2f"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-034/artifact-contract.json",
+        "sha256": "bb48dc54e70c1aa38cb9b4a61fa2715e684157a5c833eeffcb71611aa1588515"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-034/runtime.mjs",
+        "sha256": "1959f981137bccb1058820b99823cecaddd814bd1820c35fb958e37ba4fa3272"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-034/contract.json",
+        "sha256": "477fca1cd74b9d3b1d3510bbfcecfe244791bfc35f855842b1d46c29dde0b4fd"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-034/task.json",
+          "sha256": "e16fe4f0a52e0f29dcaf642ec5367390dc9271acf33ccd1be4c57fa356f3bd2f"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-034/tools.json",
+          "sha256": "21dee43a04c6d2d1df6b79ff8da82756ce5aca656bbf1a03d5b048984e4b497f"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-034/artifact-contract.json",
+          "sha256": "bb48dc54e70c1aa38cb9b4a61fa2715e684157a5c833eeffcb71611aa1588515"
+        }
+      ],
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-034",
+      "integrationRevision": "staged-native-episode-refund-effective-match",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-034/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-034/contract.json",
+        "{output}"
+      ]
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-051",
+      "sourceVersion": "4.0.0-memory-minimal-authorized-cover",
+      "originalSourceId": "TC-CN-051",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:declared:TC-CN-051",
+      "experimentId": "original803:TC-CN-051",
+      "releaseId": "next-original803-development",
+      "worldArm": "normal-application",
+      "finalDeliveryTool": "finish_memory_maintenance",
+      "graderResultFile": "normal.json",
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-051/fixture.json",
+          "sha256": "438d5ea1fc6aab9c3180a5f5f162335f3f90cae99f778fe82ba3b8b216be7b02"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-051/contract.json",
+          "sha256": "750f4c49899f06b152761f9928d8ee8cde35e8142595f5371ca7ee72a042d7ad"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-051/grade.py",
+          "sha256": "5d97a324876869cf3dbcd0fac6c36d0c34d15081e230cfd4d06cedf8fda1cb71"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-051/next-original803-memory-minimal-authorized-cover-20261125.py",
+          "sha256": "5d97a324876869cf3dbcd0fac6c36d0c34d15081e230cfd4d06cedf8fda1cb71"
+        }
+      ],
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-051/task.json",
+        "sha256": "e4cf2874910bb749fbb04dc0533cf221c2fd001c9b774320e26f43345c021150"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-051/artifact-contract.json",
+        "sha256": "f03451a1d921a5cb64e50b2896d4fbbf100466f2f1818ac6181c0d92574271b0"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-051/runtime.mjs",
+        "sha256": "ebd4d2e26ba5304a0218a2da5cca31eca3bf62dda6cc41b085903e3a527454d2"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-051/contract.json",
+        "sha256": "750f4c49899f06b152761f9928d8ee8cde35e8142595f5371ca7ee72a042d7ad"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-051/task.json",
+          "sha256": "e4cf2874910bb749fbb04dc0533cf221c2fd001c9b774320e26f43345c021150"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-051/tools.json",
+          "sha256": "1a6f0b6718383c84a4c4affda380ec71d4ba5d329148379f524616348ee7c5ba"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-051/artifact-contract.json",
+          "sha256": "f03451a1d921a5cb64e50b2896d4fbbf100466f2f1818ac6181c0d92574271b0"
+        }
+      ],
+      "maximumReplies": 7,
+      "allowanceMilliseconds": 16800000,
+      "parallelToolCalls": false,
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-051",
+      "integrationRevision": "staged-native-episode-memory-minimal-authorized-cover",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-051/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-051/contract.json",
+        "{output}"
+      ]
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-027",
+      "sourceVersion": "3.0.0-daily-report-errexit",
+      "originalSourceId": "HA-CN-027",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-027",
+      "experimentId": "original803:HA-CN-027",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-027/task.json",
+        "sha256": "b2eb1b0c4d7c5be96fb3fa2a8ae955a64d965cd670e7e42f23ca6bd506b2789f"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-027/artifact-contract.json",
+        "sha256": "b244b9f48e5bc68373d1f737b8cfa3776081e84cb6dc80fb0b3d506e582bf9bf"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-027/runtime.mjs",
+        "sha256": "c646321d8d06f4329cfa0ea34de0ae4f4cabc95945b37d74af8486b967335061"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-027/contract.json",
+        "sha256": "4ac5e070a86774219e58b035c1fa984b6e34f946e9c40cf38d346362e53237ea"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-027/task.json",
+          "sha256": "b2eb1b0c4d7c5be96fb3fa2a8ae955a64d965cd670e7e42f23ca6bd506b2789f"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-027/tools.json",
+          "sha256": "cdf30baa00df6113b987d4d1671d43b37f988877860e7277ef1f17c42c605d82"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-027/artifact-contract.json",
+          "sha256": "b244b9f48e5bc68373d1f737b8cfa3776081e84cb6dc80fb0b3d506e582bf9bf"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-027/fixture.json",
+          "sha256": "eb8bd7f9e541e6fa1e3d576462162df6a3e90d64574d78ffc674d2769d0e52da"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-027/contract.json",
+          "sha256": "4ac5e070a86774219e58b035c1fa984b6e34f946e9c40cf38d346362e53237ea"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        }
+      ],
+      "worldArm": "single-action",
+      "integrationRevision": "staged-native-episode-daily-report-errexit",
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_daily_report_adapters",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-027/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-027/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-027",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_native_report",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-022",
+      "sourceVersion": "5.0.0-quality-gate-exact-coverage",
+      "originalSourceId": "HA-CN-022",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-022",
+      "experimentId": "original803:HA-CN-022",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-022/task.json",
+        "sha256": "e254ccb0f74e5864d0c1660c72fe1ba49fb09a11bf197392d8a990dcfaf6984f"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-022/artifact-contract.json",
+        "sha256": "2e034bf15413a49d75afc0adbf9b3966ba5256c946de32156ea52b313f17b9fc"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-022/runtime.mjs",
+        "sha256": "d3c038c04158bf6e55c2d4cee794c118d08af107991445061de3ee32140627d8"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-022/contract.json",
+        "sha256": "e6b48a056d2e573ab173769478e7bc10353b3554e74f7676aee8a3f80b9fdaee"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-022/task.json",
+          "sha256": "e254ccb0f74e5864d0c1660c72fe1ba49fb09a11bf197392d8a990dcfaf6984f"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-022/tools.json",
+          "sha256": "29ceca7f020a43693e3f9c971c7dcea14433250ed35e1c5f559ddf58b0f0987f"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-022/artifact-contract.json",
+          "sha256": "2e034bf15413a49d75afc0adbf9b3966ba5256c946de32156ea52b313f17b9fc"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-022/fixture.json",
+          "sha256": "0985b92e6e0652a9646eb2d1241c234cd4459c9d27f50afc009261cbcc5c7b1d"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-022/contract.json",
+          "sha256": "e6b48a056d2e573ab173769478e7bc10353b3554e74f7676aee8a3f80b9fdaee"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-022/next-original803-quality-gate-exact-coverage-20261122.py",
+          "sha256": "e148ca4bf94e1bdfd5c75529fa9b4b0371e3ed7e6f4ae59aa5d7f3cdde4fa46a"
+        }
+      ],
+      "worldArm": "quality-gate-registry",
+      "integrationRevision": "staged-native-episode-quality-gate-exact-coverage",
+      "maximumReplies": 8,
+      "allowanceMilliseconds": 19200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_quality_gate",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-022/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-022/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-022",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_native_skill_registry",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-023",
+      "sourceVersion": "2.0.0-skill-rendered-sections",
+      "originalSourceId": "HA-CN-023",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-023",
+      "experimentId": "original803:HA-CN-023",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-023/task.json",
+        "sha256": "e5989648a8b9f891a22077b3a1b643aabb7eac9382917349205d89623bd30609"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-023/artifact-contract.json",
+        "sha256": "218108ea10607f9af1194f8eb81db08099e9e7d984a39a212156363d4af9d559"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-023/runtime.mjs",
+        "sha256": "ba62ef7ced2f9d7190853def3b53fa64df77feef37d7e05edac4098139a8f65c"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-023/contract.json",
+        "sha256": "6b12c31142a04e749780ffaa4fe871dcb15223d0a5d1df32de105796d4a2f801"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-023/task.json",
+          "sha256": "e5989648a8b9f891a22077b3a1b643aabb7eac9382917349205d89623bd30609"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-023/tools.json",
+          "sha256": "3c3ca9044f9cca8256ac6d9d034270943b77e36d462468306b4d632334486d1f"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-023/artifact-contract.json",
+          "sha256": "218108ea10607f9af1194f8eb81db08099e9e7d984a39a212156363d4af9d559"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-023/fixture.json",
+          "sha256": "be013ec6c963a57f5345ac90882ca3d82f261fff57c71cc56181addd47facd0e"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-023/contract.json",
+          "sha256": "6b12c31142a04e749780ffaa4fe871dcb15223d0a5d1df32de105796d4a2f801"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/grade-world.mjs",
+          "sha256": "cda912bf1757dd3602a4bf67d1806c73d3656a588e43e837e52f115bf3c79fa7"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-023/next-original803-skill-rendered-sections-20261120.py",
+          "sha256": "eab1a2da0485620886b3d984d9f25ae6e361a7f7403bc8750c7335373b724450"
+        }
+      ],
+      "worldArm": "versioned-skill-section-patch",
+      "integrationRevision": "staged-native-episode-skill-rendered-sections",
+      "maximumReplies": 4,
+      "allowanceMilliseconds": 9600000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_skill_review",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/grade-world.mjs",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-023/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-023/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-023",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-014",
+      "sourceVersion": "4.0.0-airport-fold-quote-index",
+      "originalSourceId": "TC-CN-014",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:declared:TC-CN-014",
+      "experimentId": "original803:TC-CN-014",
+      "releaseId": "next-original803-development",
+      "worldArm": "normal-application",
+      "finalDeliveryTool": "save_bookings",
+      "graderResultFile": "normal.json",
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-014/fixture.json",
+          "sha256": "60057eafd84390bddd211dfd2d991c6b199ab1529ae43f6b79ed88b3ac2cb0e8"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-014/contract.json",
+          "sha256": "66d98512e928932c5f8d4353b93b679ec1c28f411c36c94f596de648c69da247"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-014/grade.py",
+          "sha256": "87c5ee74f8f7b1674ab7e36de515e08b41dd2997ba55cb8c09b2ce1233cf0f57"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-014/next-original803-airport-fold-quote-index-20261121.py",
+          "sha256": "87c5ee74f8f7b1674ab7e36de515e08b41dd2997ba55cb8c09b2ce1233cf0f57"
+        }
+      ],
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-014/task.json",
+        "sha256": "c484d8df05f5f115a567dd9e322d05dc4495d0a6794c647670ca9ec1596ff854"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-014/artifact-contract.json",
+        "sha256": "b05d7a0d9b715cefa53f7e7484a34b6f24e6fefd3d7302413246626fd95c691b"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-014/runtime.mjs",
+        "sha256": "a1e19dcc01a2ac145fb90862e483597538993969f1103f393789ae77c804302d"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-014/contract.json",
+        "sha256": "66d98512e928932c5f8d4353b93b679ec1c28f411c36c94f596de648c69da247"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-014/task.json",
+          "sha256": "c484d8df05f5f115a567dd9e322d05dc4495d0a6794c647670ca9ec1596ff854"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-014/tools.json",
+          "sha256": "9209b4b9a49b5a7e03441ea81c07bf15e97a79597653fddbf17382f0779bb66c"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-014/artifact-contract.json",
+          "sha256": "b05d7a0d9b715cefa53f7e7484a34b6f24e6fefd3d7302413246626fd95c691b"
+        }
+      ],
+      "maximumReplies": 3,
+      "allowanceMilliseconds": 7200000,
+      "parallelToolCalls": false,
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-014",
+      "integrationRevision": "staged-native-episode-airport-fold-quote-index",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-014/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-014/contract.json",
+        "{output}"
+      ]
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-049",
+      "sourceVersion": "2.0.0-report-mail-mime-root-receipt",
+      "originalSourceId": "TC-CN-049",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:source:TC-CN-049",
+      "experimentId": "original803:TC-CN-049",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-049/task.json",
+        "sha256": "a6d70b0dcbff772b67f2206d40d766b472dc504c8628a48e38b03b1c758843b5"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-049/artifact-contract.json",
+        "sha256": "2d21a2eb85f45427a70369b936ce4b6d7460641ac0c4901d292ab50ecd479e50"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-049/runtime.mjs",
+        "sha256": "24bf378399e420352594865cee05015e6504ce6b1a246a93b8c3e7ae44d07f0e"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-TC-CN-049/contract.json",
+        "sha256": "8272a925f2c9f02835a3c5d780f2e2344a543a75828e6569bc024aa8631c550b"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-049/task.json",
+          "sha256": "a6d70b0dcbff772b67f2206d40d766b472dc504c8628a48e38b03b1c758843b5"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-049/tools.json",
+          "sha256": "cc6c3844084c87c10ab57126399e874c5ed9ccceb9df6c3a345c8afee87a1420"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-049/artifact-contract.json",
+          "sha256": "2d21a2eb85f45427a70369b936ce4b6d7460641ac0c4901d292ab50ecd479e50"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-049/fixture.json",
+          "sha256": "c6b3ebe78e24242144b66b54715451cdb0c60289c6447d171746f6b27fe3b6ae"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-049/contract.json",
+          "sha256": "8272a925f2c9f02835a3c5d780f2e2344a543a75828e6569bc024aa8631c550b"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-049/grade.py",
+          "sha256": "3c3c964e61dd39ab363ab06c719f144179196b91b72ba1ba97c663025c903429"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-TC-CN-049/next-original803-report-mail-mime-root-receipt-20261120.py",
+          "sha256": "3c3c964e61dd39ab363ab06c719f144179196b91b72ba1ba97c663025c903429"
+        }
+      ],
+      "worldArm": "verified-recipient-mail",
+      "integrationRevision": "staged-native-episode-report-mail-mime-root-receipt",
+      "maximumReplies": 4,
+      "allowanceMilliseconds": 9600000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_mail_delivery",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-049/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-TC-CN-049/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-TC-CN-049",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-042",
+      "sourceVersion": "1.0.0-native-calendar-booking",
+      "originalSourceId": "HA-CN-042",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-042",
+      "experimentId": "original803:HA-CN-042",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-042/task.json",
+        "sha256": "c4e5593d818842f57b44441b7f1f024a53da22412cb93148197b817ffd2e5680"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-042/artifact-contract.json",
+        "sha256": "ee7b677f7f4bb6dc672731a6f08e6f13abefe3223f317fe985b466b4334930ec"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-042/runtime.mjs",
+        "sha256": "96904fb0e3331aca2a6acc67b0d519dec8bd65e54308433bdc544d9558264970"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-042/host/contract.json",
+        "sha256": "4090eaf8ee5a5b1b09004e7bc755dfa96c1e6caa18acdd3a3b46224fbac5ea04"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-042/task.json",
+          "sha256": "c4e5593d818842f57b44441b7f1f024a53da22412cb93148197b817ffd2e5680"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-042/artifact-contract.json",
+          "sha256": "ee7b677f7f4bb6dc672731a6f08e6f13abefe3223f317fe985b466b4334930ec"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-042/host/contract.json",
+          "sha256": "4090eaf8ee5a5b1b09004e7bc755dfa96c1e6caa18acdd3a3b46224fbac5ea04"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-042/calendar.py",
+          "sha256": "acc631c5ab7ed8e6fa8a5279df9ec9de2b0c972323ccebf80418ce7c3a1d07ba"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-042/host/runtime-config.json",
+          "sha256": "93bad2dde815523043e6d8cb8e62d632997aefc05e04e194cedefcd09eaf3b2d"
+        }
+      ],
+      "worldArm": "single-action",
+      "integrationRevision": "original803-calendar-native-one-response-v1",
+      "maximumReplies": 1,
+      "allowanceMilliseconds": 2400000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "calendar_add",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-042/calendar.py",
+        "grade",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-042/host/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-042",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_native_sqlite_calendar",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-037",
+      "sourceVersion": "3.0.0-recovery-archive-identity",
+      "originalSourceId": "HA-CN-037",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:declared:HA-CN-037",
+      "experimentId": "original803:HA-CN-037",
+      "releaseId": "next-original803-development",
+      "worldArm": "normal-application",
+      "finalDeliveryTool": "finish_recovery",
+      "graderResultFile": "normal.json",
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/host/contract.json",
+          "sha256": "8f0edf369a560541d019dafa777db8250ea13b761a9a01a66563cee93d5b666e"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/source-results.tar",
+          "sha256": "750318e3d7dc21efcf48f841faeeb0555b8fdace3e6538ceeed82e9b8ae12dee"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/recover-worker.py",
+          "sha256": "511c6303180e1b435b07b676e84a9bacb52467b1db58ef823fe3207e755792a5"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/fixture.json",
+          "sha256": "93dfc4d700ae68f506382b8ab4dacda945cef0bcc97158fa9fd693e8c5229b8a"
+        }
+      ],
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/task.json",
+        "sha256": "aa8ced3c6b4dc9cb289d8301a83041b58bae5a600b6112784631021c67ac3cba"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/artifact-contract.json",
+        "sha256": "0e05e6ec6d28d545f626c122f9ab3c52581b5755e977593a5260a76739dc5294"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/runtime.mjs",
+        "sha256": "b9c3ccd4914b672350f911cd1fd4566239569c9ecaa4407213b83413152cf2c9"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/host/contract.json",
+        "sha256": "8f0edf369a560541d019dafa777db8250ea13b761a9a01a66563cee93d5b666e"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/task.json",
+          "sha256": "aa8ced3c6b4dc9cb289d8301a83041b58bae5a600b6112784631021c67ac3cba"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/tools.json",
+          "sha256": "d7f5dd1de067241944fdb47057b75fd123c8b87a63cc20559efefaac4a0650f6"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/artifact-contract.json",
+          "sha256": "0e05e6ec6d28d545f626c122f9ab3c52581b5755e977593a5260a76739dc5294"
+        }
+      ],
+      "maximumReplies": 6,
+      "allowanceMilliseconds": 14400000,
+      "parallelToolCalls": false,
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-037",
+      "integrationRevision": "staged-native-episode-recovery-archive-identity",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-037/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-037/host/contract.json",
+        "{output}"
+      ]
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-009",
+      "sourceVersion": "2.0.0-reservation-clock-repair",
+      "originalSourceId": "HA-CN-009",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-009",
+      "experimentId": "original803:HA-CN-009",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/task.json",
+        "sha256": "bf5732390f9708e024be2f39db881ce081739f4ac2fea972f78eda08acddb1f8"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/artifact-contract.json",
+        "sha256": "c0c72b87665c50414c37018d276a67362b2b2ef84f7f3b851902f4f4c6b84eff"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/runtime.mjs",
+        "sha256": "584a081477a66d985129c69da48729876520154ec45e31510e579a6824d5bbd8"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/host/contract.json",
+        "sha256": "89f8e32cc7d0c8daaa65bee7ee690b15bd7cbe4cd772d86af8e2734a09131845"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/task.json",
+          "sha256": "bf5732390f9708e024be2f39db881ce081739f4ac2fea972f78eda08acddb1f8"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/tools.json",
+          "sha256": "2c97f0ce1fe71d3a77b72a679b7e43f7841d472fa75fe8adab23b7bb3c7c53c0"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/artifact-contract.json",
+          "sha256": "c0c72b87665c50414c37018d276a67362b2b2ef84f7f3b851902f4f4c6b84eff"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/host/contract.json",
+          "sha256": "89f8e32cc7d0c8daaa65bee7ee690b15bd7cbe4cd772d86af8e2734a09131845"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/app.py",
+          "sha256": "371e7f5c0fe8fe222c7be6fb5e6c44ce685d437408c3b6eb81023d69a2938096"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/test_app.py",
+          "sha256": "fb4e1a1b9403154bff78912df2fd7d149e3366158dbe042fccf6aab8f3347585"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/test_verification.py",
+          "sha256": "9e587f67f03425d3e46bdfb0923f2f2b8fb530a17d4db9cd301e6b68a3a43b88"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-009/fixture.json",
+          "sha256": "4f9373801f11ec83af438ec6eab460c960621fb6ac566875c4f98423dd03ee75"
+        }
+      ],
+      "worldArm": "reservation-pytest",
+      "integrationRevision": "staged-native-episode-reservation-clock-repair",
+      "maximumReplies": 8,
+      "allowanceMilliseconds": 19200000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "finish_repair",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-009/runtime.mjs",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-009/host/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-009",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_actual_isolated_pytest",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-O803-HA-CN-036",
+      "sourceVersion": "7.0.0-sparse-clip-packing",
+      "originalSourceId": "HA-CN-036",
+      "dimension": "agent_workflow",
+      "motherGroupId": "original803:source:HA-CN-036",
+      "experimentId": "original803:HA-CN-036",
+      "releaseId": "next-original803-development",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/task.json",
+        "sha256": "747a337d2624627a357534288a83d7d3480bc2726b3c54c1e74154955195801e"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/artifact-contract.json",
+        "sha256": "75247a0c19e1842ee83a0c52a477abf6585d7433ff178598ef51c075b8d13ce9"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/runtime.mjs",
+        "sha256": "74e1b5774f5e8eae11b9625c89c5e9f6e5a8208dfb6fe70f5457bcedbca185aa"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/host/contract.json",
+        "sha256": "8a04eddde27cc00bb3ffb060cd62e30fbc2588e8d00465e00ba825a53f6fff9f"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/task.json",
+          "sha256": "747a337d2624627a357534288a83d7d3480bc2726b3c54c1e74154955195801e"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/tools.json",
+          "sha256": "a9775535c4198c727d73addf2f489369239994172c5b39ed5ff7984f7ac4328f"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/artifact-contract.json",
+          "sha256": "75247a0c19e1842ee83a0c52a477abf6585d7433ff178598ef51c075b8d13ce9"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/host/contract.json",
+          "sha256": "8a04eddde27cc00bb3ffb060cd62e30fbc2588e8d00465e00ba825a53f6fff9f"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/fixture.json",
+          "sha256": "738fee22b3c1ba1effa1161bcc604d0824a89a7e2a38f1e7534e5415b91867f2"
+        },
+        {
+          "path": "data/execution/native-worlds/lib/original803-local-native-review.mjs",
+          "sha256": "c197084f8303862fcd0d154387d0d275e05bc0c93d017e0732f869bda83b6334"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/business.json",
+          "sha256": "eb194d61c06b7b2433e363c0ab11090a158e06aabb12b94ff545db13ec0b0e91"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/score-program.mjs",
+          "sha256": "8bcdb502b9fe7d707619d9f2b3bb7746801adab8874a1b1dcac1c5cb9c2e8668"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/probe.py",
+          "sha256": "cd34d1d554446a4e9e17a7efe4aea52bae3539595ac7d572745dd75b0bd45da7"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/extract-next-original803-submitted-code-20261117.mjs",
+          "sha256": "9a74723e1f80cb76fa804c0c35e58de47f2b709002f4b038404fc7ead65c121d"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/grade.py",
+          "sha256": "5f464352e9b33d5f34a07e77df29405a059cd409a1bd32fd2c0ab95f6da85195"
+        }
+      ],
+      "worldArm": "single-action",
+      "integrationRevision": "staged-native-episode-sparse-clip-packing-native",
+      "maximumReplies": 1,
+      "allowanceMilliseconds": 2400000,
+      "parallelToolCalls": false,
+      "finalDeliveryTool": "submit_sparse_packing_program",
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-036/grade.py",
+        "{answer}",
+        "data/execution/native-worlds/NEXT-O803-HA-CN-036/host/contract.json",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/native-worlds/NEXT-O803-HA-CN-036",
+      "closedEvidenceRelative": "tool-context/closed.json",
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "root_author_self_checked_native_workflow",
+      "locale": "zh-CN",
+      "language": "json"
+    },
+    {
+      "sourceId": "NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001",
+      "sourceVersion": "1.0.0-real-package-property-identity-repair",
+      "originalSourceId": "NEXT-NT-LOSSLESS-DUPLICATE-EVENT-PROJECTION-001",
+      "originalOrdinal": 102,
+      "dimension": "structured_output",
+      "motherGroupId": "next:actor_event_native_projection",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/public-task.json",
+        "sha256": "ebc130a5800454d0d38700fa3b552099910f4954339757e71fadb5a8cf5dbd1b"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/artifact-contract.json",
+        "sha256": "40186c89efc5773296b9502454861c7d3a8aae48edd4fca05e9e7849af337b32"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/runtime.mjs",
+        "sha256": "4c0f169c10f96e1c9d9345a48f467b16a908a2ed9dc233ddb7eeb26846bf8131"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/host-suite.cjs",
+        "sha256": "e18fe6e9cb49c5fd7cd68cbac2ae633fee8457a56ccebb95431a39a98fcab5dd"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/TASK.md",
+          "sha256": "5848cfe5a65860c1def4da6f2c385b822297cc8f4798ad39413a498e9b82af42"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/public-repro.cjs",
+          "sha256": "56bd58d9b94bde7165de179762ec52e2c12a2c69e55a6dd81734ca53a7d4d1cd"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/bundle.json",
+          "sha256": "49a385c9d9750387b047d37315c0f4ad631fde868b3feac49718ea6b874ce795"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/public.json",
+          "sha256": "d7d7588da09ed2601c155ebf0228ef2a36df83ac20daebc13b6bd8ba5ea31b90"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/pinned-session.mjs",
+          "sha256": "b60bd343b0e41237206bba82689d91a45a54c12bd52a29313abc04973dcd6545"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/pinned-project-runtime.mjs",
+          "sha256": "95280b02aeb71a15e1f28a3192dcdf2894ed8b1aaf90d4c00cef461a392e009a"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/grade-captured-project.mjs",
+          "sha256": "baaf1c04484374607202229e6f817ff4090c2c554e267e228b45b1d3ed978607"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/bundle.json",
+          "sha256": "49a385c9d9750387b047d37315c0f4ad631fde868b3feac49718ea6b874ce795"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/host-suite.cjs",
+          "sha256": "e18fe6e9cb49c5fd7cd68cbac2ae633fee8457a56ccebb95431a39a98fcab5dd"
+        }
+      ],
+      "maximumReplies": 24,
+      "allowanceMilliseconds": 2400000,
+      "deadlineStartsAfterWorldReady": true,
+      "closedEvidenceRelative": "world-closed.json",
+      "worldArm": "project102",
+      "integrationRevision": "normal-source102-project-native-v1",
+      "gradingCoverage": "whole_source",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/grade-captured-project.mjs",
+        "--artifact",
+        "{answer}",
+        "--artifact-sha256",
+        "{answerSha256}",
+        "--output",
+        "{outputDirectory}"
+      ],
+      "graderResultFile": "grade/normal.json",
+      "normalScoredState": "normal_observed_functional_results",
+      "outputRoot": "logs/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001",
+      "promptOverride": {
+        "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/qualified-prompt.txt",
+        "sha256": "5848cfe5a65860c1def4da6f2c385b822297cc8f4798ad39413a498e9b82af42"
+      },
+      "releaseDifficulty": "adversarial",
+      "parallelToolCallsByModel": {
+        "qwen3.8-flash": null,
+        "deepseek-flash": true
+      }
+    },
+    {
+      "sourceId": "ZX-SO-ROLLING-SERVICE-WALL-010",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "SOC3-H-BARS",
+      "motherGroupId": "cf1:bb9550df21b391fc091e8c3de83072f4c6aa09e398d9e90cf49560793017d0f6",
+      "dimension": "structured_output",
+      "releaseId": "zxbench-independent-20261205",
+      "integrationRevision": "original-dashboard-1",
+      "worldArm": "rolling-mosaic",
+      "public": {
+        "path": "data/execution/original-dashboards/rolling-mosaic/public.json",
+        "sha256": "4c15fbc1774a2cdb2a76f1092012f3dc4e7d53f9b34fcf01d2c26b60c02772d5"
+      },
+      "artifactContract": {
+        "path": "data/execution/original-dashboards/rolling-mosaic/contract.json",
+        "sha256": "0304403a5f26e05b238dc286657fb5ec3fe26b6c71ff0968544f1b31de1b86bd"
+      },
+      "runtime": {
+        "path": "data/execution/original-dashboards/runtime.mjs",
+        "sha256": "57db3454bc49e475eba952293a566cb0e71eddd226f15a34bdd986880104e55e"
+      },
+      "qualification": {
+        "path": "data/execution/original-dashboards/rolling-mosaic/gold.json",
+        "sha256": "a568879e93460fc65e7a03c0eec17761b269d3f82773de707c6cf4df90d83d43"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/original-dashboards/rolling-mosaic/public.json",
+          "sha256": "4c15fbc1774a2cdb2a76f1092012f3dc4e7d53f9b34fcf01d2c26b60c02772d5"
+        },
+        {
+          "path": "data/execution/original-dashboards/rolling-mosaic/contract.json",
+          "sha256": "0304403a5f26e05b238dc286657fb5ec3fe26b6c71ff0968544f1b31de1b86bd"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/original-dashboards/rolling-mosaic/grade.py",
+          "sha256": "4bbae7dc8627ca307fcb18fdac53ac7aa47e407333607b2aa7e64348a71e2437"
+        },
+        {
+          "path": "data/execution/original-dashboards/rolling-mosaic/replay-inputs.json",
+          "sha256": "5855940172814c0e0f2d13617b7acbde6f2cf3138e2d1869c50feb0da84e092f"
+        },
+        {
+          "path": "data/execution/original-dashboards/grade-replayed.mjs",
+          "sha256": "0d119ea36b6e0ed1a515f23816402e73b33addcb5fb258c00c73254249c32299"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/original-dashboards/grade-replayed.mjs",
+        "data/execution/original-dashboards/rolling-mosaic/public.json",
+        "data/execution/original-dashboards/rolling-mosaic/gold.json",
+        "{answer}",
+        "{output}"
+      ],
+      "artifactKind": "svg_file",
+      "maximumReplies": 8,
+      "allowanceMilliseconds": 2400000,
+      "deadlineStartsAfterWorldReady": true,
+      "normalScoredState": "normal_scored",
+      "closedEvidenceRelative": "world-closed.json",
+      "parallelToolCalls": true,
+      "outputRoot": "logs/original-dashboards/rolling-mosaic",
+      "gradingCoverage": "whole_source"
+    },
+    {
+      "sourceId": "ZX-SO-INTERCHANGE-LOAD-BOARD-013",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "SOC3-H-DELTA",
+      "motherGroupId": "cf1:bb9550df21b391fc091e8c3de83072f4c6aa09e398d9e90cf49560793017d0f6",
+      "dimension": "structured_output",
+      "releaseId": "zxbench-independent-20261205",
+      "integrationRevision": "original-dashboard-1",
+      "worldArm": "interchange-ledger",
+      "public": {
+        "path": "data/execution/original-dashboards/interchange-ledger/public.json",
+        "sha256": "730908fac157d761830065f05b04af7be620c4f7ee1f4c4dd89d10efcc42297d"
+      },
+      "artifactContract": {
+        "path": "data/execution/original-dashboards/interchange-ledger/contract.json",
+        "sha256": "0304403a5f26e05b238dc286657fb5ec3fe26b6c71ff0968544f1b31de1b86bd"
+      },
+      "runtime": {
+        "path": "data/execution/original-dashboards/runtime.mjs",
+        "sha256": "57db3454bc49e475eba952293a566cb0e71eddd226f15a34bdd986880104e55e"
+      },
+      "qualification": {
+        "path": "data/execution/original-dashboards/interchange-ledger/gold.json",
+        "sha256": "a5e58e2c9224cc014050703a52747d225b114528ca08fee497921d0f163b94c3"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/original-dashboards/interchange-ledger/public.json",
+          "sha256": "730908fac157d761830065f05b04af7be620c4f7ee1f4c4dd89d10efcc42297d"
+        },
+        {
+          "path": "data/execution/original-dashboards/interchange-ledger/contract.json",
+          "sha256": "0304403a5f26e05b238dc286657fb5ec3fe26b6c71ff0968544f1b31de1b86bd"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/original-dashboards/interchange-ledger/grade.py",
+          "sha256": "731fd7b114870b386a619ad293f109995990b99c5c64333260ef7fffdafe9e29"
+        },
+        {
+          "path": "data/execution/original-dashboards/interchange-ledger/replay-inputs.json",
+          "sha256": "675921b32268441f522feecb968b4b520b5622feb2ea69ef7f720ddc6130c69c"
+        },
+        {
+          "path": "data/execution/original-dashboards/grade-replayed.mjs",
+          "sha256": "0d119ea36b6e0ed1a515f23816402e73b33addcb5fb258c00c73254249c32299"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/original-dashboards/grade-replayed.mjs",
+        "data/execution/original-dashboards/interchange-ledger/public.json",
+        "data/execution/original-dashboards/interchange-ledger/gold.json",
+        "{answer}",
+        "{output}"
+      ],
+      "artifactKind": "svg_file",
+      "maximumReplies": 8,
+      "allowanceMilliseconds": 2400000,
+      "deadlineStartsAfterWorldReady": true,
+      "normalScoredState": "normal_scored",
+      "closedEvidenceRelative": "world-closed.json",
+      "parallelToolCalls": true,
+      "outputRoot": "logs/original-dashboards/interchange-ledger",
+      "gradingCoverage": "whole_source"
+    }
+  ]
+}

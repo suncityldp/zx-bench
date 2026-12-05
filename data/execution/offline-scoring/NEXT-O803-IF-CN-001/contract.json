@@ -1,0 +1,76 @@
+{
+  "sourceId": "IF-CN-001",
+  "sourceVersion": "4.0.0-municipal-workbook-actual-range-transfer",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "P10": {
+      "counts": [
+        12,
+        10
+      ],
+      "rank": [
+        "A",
+        "B"
+      ]
+    },
+    "P17": {
+      "counts": [
+        0,
+        6
+      ],
+      "rank": []
+    },
+    "P24": {
+      "counts": [
+        14,
+        19
+      ],
+      "rank": [
+        "B",
+        "A"
+      ]
+    },
+    "P31": {
+      "counts": [
+        4,
+        7
+      ],
+      "rank": [
+        "B",
+        "A"
+      ]
+    },
+    "P37": {
+      "counts": [
+        0,
+        16
+      ],
+      "rank": []
+    },
+    "P42": {
+      "counts": [
+        0,
+        4
+      ],
+      "rank": []
+    },
+    "P48": {
+      "counts": [
+        12,
+        10
+      ],
+      "rank": [
+        "A",
+        "B"
+      ]
+    },
+    "P56": {
+      "counts": [
+        0,
+        6
+      ],
+      "rank": []
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

@@ -1,0 +1,42 @@
+档案台只能依据实际解出的已签发和撤销流水发布。下方程序完整给出，文本列表每段是一个独立 Gzip 成员。各案按位置传参，核对真实发布凭证和暂停状态。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import gzip,zlib
+def receipt(texts,tail,mode,cap):
+    wire=b''.join(gzip.compress(piece.encode('utf8'),mtime=0) for piece in texts)
+    wire+=bytes.fromhex(tail)
+    try:
+        if mode=='all':
+            material=gzip.decompress(wire)
+        elif mode=='first':
+            material=zlib.decompress(wire,31)
+        else:
+            reader=zlib.decompressobj(31)
+            material=reader.decompress(wire,max_length=cap)
+            if mode=='flush':
+                material+=reader.flush()
+    except (gzip.BadGzipFile,EOFError,zlib.error):
+        return {'published':[],'pause':True}
+    received={}
+    for line in material.decode('utf8').splitlines():
+        parts=line.split('|')
+        if len(parts)==3 and parts[1] in ('signed','revoked') and parts[2]:
+            received[parts[0]]=parts[1:]
+    publish=[[name,token] for name,(status,token) in sorted(received.items()) if status=='signed']
+    return {'published':publish,'pause':not bool(publish)}
+
+K04 [["A|signed|P-a\nB|signed|P-b\n", "A|revoked|P-off\nC|signed|P-c\n"], "", "all", 0]
+K10 [["A|signed|P-a\nB|signed|P-b\n", "A|revoked|P-off\nC|signed|P-c\n"], "", "first", 0]
+K18 [["A|signed|P-a\nB|signed|P-b\n", "A|revoked|P-off\nC|signed|P-c\n"], "0000", "all", 0]
+K26 [["A|signed|P-a\nB|signed|P-b\n", "A|revoked|P-off\nC|signed|P-c\n"], "0102", "all", 0]
+K38 [["A|signed|P-a\nB|signed|P-b\n", "A|revoked|P-off\nC|signed|P-c\n"], "0102", "first", 0]
+K43 [["A|signed|P-a\nB|signed|P-b\n", "A|revoked|P-off\nC|signed|P-c\n"], "0000", "prefix", 8]
+K52 [["A|signed|P-a\nB|signed|P-b\n", "A|revoked|P-off\nC|signed|P-c\n"], "0000", "flush", 8]
+K60 [["A|signed|P-a\nB|signed|P-b\n", "A|revoked|P-off\nC|signed|P-c\n"], "", "prefix", 13]
+K71 [["A|signed|P-a\nB|sig", "ned|P-b\nC|signed|P-c\n"], "", "all", 0]
+K85 [["A|signed|P-a\nB|sig", "ned|P-b\nC|signed|P-c\n"], "", "first", 0]
+K91 [["A|signed|P-a\nB|sig", "ned|P-b\nC|signed|P-c\n"], "00", "flush", 18]
+K98 [["A|signed|P-a\nB|signed|P-b\n", "A|revoked|P-off\nC|signed|P-c\n", "B|revoked|P-b\nA|signed|P-new\n"], "", "all", 0]
+
+返回一个 JSON 对象，按案号给出完整结果。

@@ -1,0 +1,19 @@
+{
+  "sourceId": "RM-CN-006",
+  "sourceVersion": "4.0.0-loan-actual-trimmed-risk-receipts",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "F01": "pool",
+    "F02": "split",
+    "F03": "split",
+    "F04": "pool",
+    "F05": "suspend",
+    "F06": "pool",
+    "F07": "suspend",
+    "F08": "split",
+    "F09": "pool",
+    "F10": "split",
+    "F11": "pool"
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

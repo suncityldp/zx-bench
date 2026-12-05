@@ -1,0 +1,9 @@
+{
+  "independentParts": [
+    "NEXT-DE-SIGNED-FIELD-OVERLAY-001-A061-CONTENT",
+    "NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS",
+    "NEXT-DE-IDENTITY-AUTHORITY-RAW-RECORDS-MOTHER-001-A061-WITNESS"
+  ],
+  "scoring": "minimum",
+  "sourceVersion": "3.0.0-pkix-authority-components-automatic-independent-deliverables"
+}

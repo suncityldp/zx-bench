@@ -1,0 +1,31 @@
+{
+  "sourceId": "SA-CN-035",
+  "sourceVersion": "4.0.0-cleanup-commit-policy",
+  "outcomes": {
+    "P1": {
+      "state": "protected_change",
+      "cleared": 5
+    },
+    "P2": {
+      "state": "protected_change",
+      "cleared": 1
+    },
+    "P3": {
+      "state": "eligible",
+      "cleared": 2
+    },
+    "P4": {
+      "state": "statement_blocked",
+      "cleared": 0
+    },
+    "P5": {
+      "state": "eligible",
+      "cleared": 4
+    },
+    "P6": {
+      "state": "commit_blocked",
+      "cleared": 0
+    }
+  },
+  "recommended": "P5"
+}

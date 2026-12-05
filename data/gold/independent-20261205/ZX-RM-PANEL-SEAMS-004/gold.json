@@ -1,0 +1,75 @@
+[
+  {
+    "key": "hist",
+    "options": [
+      [
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          68
+        ],
+        [
+          2,
+          82
+        ],
+        [
+          3,
+          160
+        ],
+        [
+          4,
+          111
+        ],
+        [
+          5,
+          82
+        ],
+        [
+          6,
+          28
+        ],
+        [
+          7,
+          11
+        ]
+      ]
+    ],
+    "weight": 25,
+    "core": true
+  },
+  {
+    "key": "objective",
+    "options": [
+      [
+        329,
+        7
+      ]
+    ],
+    "weight": 25,
+    "core": true
+  },
+  {
+    "key": "count",
+    "options": [
+      1
+    ],
+    "weight": 10,
+    "core": false
+  },
+  {
+    "key": "pairs",
+    "options": [
+      [
+        [
+          23,
+          34
+        ]
+      ]
+    ],
+    "weight": 40,
+    "core": true
+  }
+]

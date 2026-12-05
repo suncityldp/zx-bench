@@ -1,0 +1,255 @@
+{
+  "sourceId": "GC-061",
+  "sourceVersion": "5.0.0-actual-timed-citation-match-readback",
+  "expected": {
+    "P04": {
+      "published": [
+        [
+          "D",
+          "W1"
+        ],
+        [
+          "E",
+          "X1"
+        ]
+      ],
+      "held": [
+        "A",
+        "B",
+        "C",
+        "F"
+      ],
+      "stopped": false
+    },
+    "P11": {
+      "published": [
+        [
+          "A",
+          "X2"
+        ],
+        [
+          "B",
+          "X4"
+        ],
+        [
+          "C",
+          "X4"
+        ],
+        [
+          "D",
+          "W2"
+        ],
+        [
+          "E",
+          "X1"
+        ],
+        [
+          "F",
+          "W2"
+        ]
+      ],
+      "held": [],
+      "stopped": false
+    },
+    "P18": {
+      "published": [
+        [
+          "C",
+          "X4"
+        ],
+        [
+          "D",
+          "W1"
+        ],
+        [
+          "E",
+          "X1"
+        ],
+        [
+          "F",
+          "W2"
+        ]
+      ],
+      "held": [
+        "A",
+        "B"
+      ],
+      "stopped": false
+    },
+    "P25": {
+      "published": [
+        [
+          "A",
+          "X1"
+        ],
+        [
+          "D",
+          "W1"
+        ]
+      ],
+      "held": [
+        "B",
+        "C",
+        "E",
+        "F"
+      ],
+      "stopped": false
+    },
+    "P32": {
+      "published": [
+        [
+          "B",
+          "X4"
+        ],
+        [
+          "C",
+          "X4"
+        ],
+        [
+          "D",
+          "W2"
+        ],
+        [
+          "E",
+          "X2"
+        ],
+        [
+          "F",
+          "W2"
+        ]
+      ],
+      "held": [
+        "A"
+      ],
+      "stopped": false
+    },
+    "P39": {
+      "published": [
+        [
+          "A",
+          "X1"
+        ],
+        [
+          "C",
+          "X4"
+        ],
+        [
+          "D",
+          "W1"
+        ],
+        [
+          "E",
+          "X2"
+        ],
+        [
+          "F",
+          "W2"
+        ]
+      ],
+      "held": [
+        "B"
+      ],
+      "stopped": false
+    },
+    "P46": {
+      "published": [
+        [
+          "E",
+          "X1"
+        ]
+      ],
+      "held": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "F"
+      ],
+      "stopped": false
+    },
+    "P53": {
+      "published": [
+        [
+          "A",
+          "X2"
+        ],
+        [
+          "E",
+          "X1"
+        ]
+      ],
+      "held": [
+        "B",
+        "C",
+        "D",
+        "F"
+      ],
+      "stopped": false
+    },
+    "P60": {
+      "published": [
+        [
+          "C",
+          "X4"
+        ],
+        [
+          "E",
+          "X1"
+        ]
+      ],
+      "held": [
+        "A",
+        "B",
+        "D",
+        "F"
+      ],
+      "stopped": false
+    },
+    "P67": {
+      "published": [],
+      "held": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "stopped": true
+    },
+    "P74": {
+      "published": [
+        [
+          "C",
+          "X4"
+        ],
+        [
+          "E",
+          "X1"
+        ],
+        [
+          "F",
+          "W2"
+        ]
+      ],
+      "held": [
+        "A",
+        "B",
+        "D"
+      ],
+      "stopped": false
+    },
+    "P81": {
+      "published": [],
+      "held": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "stopped": false
+    }
+  }
+}

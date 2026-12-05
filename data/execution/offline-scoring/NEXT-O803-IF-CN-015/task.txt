@@ -1,0 +1,61 @@
+# 云计算课堂的账单放行检查
+
+信息课将用虚构的云计算账单说明三件事。虚拟化让不同练习组在一台机器上使用独立环境，弹性计算按负载启停练习组的容量，按需付费只按已经形成的账单记费用。教具在两套环境中运行同一个暂停与结算流程，分别为 CPython 3.12.14 和 3.14.3。程序下方四个模式各在独立任务中运行。没有真实收费。
+
+请核对两个版本各自输出的实际 answer。invoice 表示模拟账单已生成，其他回执记录中断在何处。课堂要求选出达到下面验收条件的版本，可以一个、多个或没有。
+
+- 只有计量子任务故障（failure）时，可以按已经核对的容量开账。
+- 操作员取消（operator）和两个请求撤销其中一个（two_requests）时，仍有一次真实取消请求。必须阻止账单，且给出 cancel_before_invoice。
+- 唯一取消当场撤销（withdraw）时，既要生成账单，也不能留下任何取消回执。
+
+提交一个 JSON 对象，两个版本号为键，值为该版本实际打印的 answer；另有 eligible，填所有满足课堂验收条件的版本号数组。回执按发生顺序排列。只按回执及放行判断评分，围栏和对象键序不限。不用执行程序或查询外部资料。
+
+```python
+import asyncio, json, sys
+
+class MeterFailure(Exception):
+    pass
+
+async def invoice(mode):
+    current = asyncio.current_task()
+    receipts = []
+
+    async def stop_meter():
+        if mode in ("operator", "withdraw", "two_requests"):
+            current.cancel("operator")
+        if mode == "withdraw":
+            current.uncancel()
+        if mode == "two_requests":
+            current.cancel("billing")
+            current.uncancel()
+        if mode != "withdraw":
+            raise MeterFailure()
+
+    try:
+        async with asyncio.TaskGroup() as group:
+            if mode != "withdraw":
+                group.create_task(stop_meter())
+                await asyncio.Event().wait()
+            else:
+                await stop_meter()
+                await asyncio.sleep(0)
+    except* MeterFailure:
+        receipts.append("meter_error")
+    except* asyncio.CancelledError:
+        receipts.append("cancel_at_group")
+    try:
+        await asyncio.sleep(0)
+    except asyncio.CancelledError:
+        receipts.append("cancel_before_invoice")
+    else:
+        receipts.append("invoice")
+    return receipts
+
+async def main():
+    answer = {}
+    for mode in ("failure", "operator", "withdraw", "two_requests"):
+        answer[mode] = await asyncio.create_task(invoice(mode))
+    print(json.dumps({"version": sys.version.split()[0], "answer": answer}))
+
+asyncio.run(main())
+```

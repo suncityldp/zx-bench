@@ -1,0 +1,40 @@
+档案台只能引用实际查到且当前仍已签发的回执。环境 Node v26.3.0。版本编号可能是长整数或旧载体的数字拼写。下面是完整程序和位置参数。列出真实可公开主张和引用回执及被扣留主张。
+
+function receipt(storage, lookup, rows, queries) {
+  const format = {raw:x=>x, num:x=>Number(x), big:x=>BigInt(x)};
+  const actual=new Map();
+  for (const [stamp, source, code, status] of rows) {
+    try {
+      const key=format[storage](source);
+      const old=actual.get(key);
+      if (!old || old[0]<=stamp) actual.set(key,[stamp,code,status]);
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+    }
+  }
+  const published=[], held=[];
+  for (const [name, code] of queries) {
+    let found;
+    try { found=actual.get(format[lookup](code)); }
+    catch (error) { if (!(error instanceof SyntaxError)) throw error; }
+    if (found && found[2]==='signed') published.push([name,found[1]]);
+    else held.push(name);
+  }
+  return {published,held};
+}
+
+
+J04 ["raw", "raw", [[1, "9007199254740992", "P-A", "signed"], [2, "9007199254740993", "P-B", "draft"], [3, "9007199254740994", "P-C", "signed"], [1, "-0", "P-Z", "signed"], [2, "NaN", "P-D", "signed"], [3, "non-id", "P-E", "draft"]], [["a", "9007199254740992"], ["b", "9007199254740993"], ["c", "9007199254740994"], ["d", "0"], ["e", "-0"], ["f", "NaN"], ["g", "non-id"]]]
+J13 ["num", "num", [[1, "9007199254740992", "P-A", "signed"], [2, "9007199254740993", "P-B", "draft"], [3, "9007199254740994", "P-C", "signed"], [1, "-0", "P-Z", "signed"], [2, "NaN", "P-D", "signed"], [3, "non-id", "P-E", "draft"]], [["a", "9007199254740992"], ["b", "9007199254740993"], ["c", "9007199254740994"], ["d", "0"], ["e", "-0"], ["f", "NaN"], ["g", "non-id"]]]
+J21 ["big", "big", [[1, "9007199254740992", "P-A", "signed"], [2, "9007199254740993", "P-B", "draft"], [3, "9007199254740994", "P-C", "signed"], [1, "-0", "P-Z", "signed"], [2, "NaN", "P-D", "signed"], [3, "non-id", "P-E", "draft"]], [["a", "9007199254740992"], ["b", "9007199254740993"], ["c", "9007199254740994"], ["d", "0"], ["e", "-0"], ["f", "NaN"], ["g", "non-id"]]]
+J28 ["num", "big", [[1, "9007199254740992", "P-A", "signed"], [2, "9007199254740993", "P-B", "draft"], [3, "9007199254740994", "P-C", "signed"], [1, "-0", "P-Z", "signed"], [2, "NaN", "P-D", "signed"], [3, "non-id", "P-E", "draft"]], [["a", "9007199254740992"], ["b", "9007199254740993"], ["c", "9007199254740994"], ["d", "0"], ["e", "-0"], ["f", "NaN"], ["g", "non-id"]]]
+J36 ["big", "num", [[1, "9007199254740992", "P-A", "signed"], [2, "9007199254740993", "P-B", "draft"], [3, "9007199254740994", "P-C", "signed"], [1, "-0", "P-Z", "signed"], [2, "NaN", "P-D", "signed"], [3, "non-id", "P-E", "draft"]], [["a", "9007199254740992"], ["b", "9007199254740993"], ["c", "9007199254740994"], ["d", "0"], ["e", "-0"], ["f", "NaN"], ["g", "non-id"]]]
+J43 ["raw", "num", [[1, "9007199254740992", "P-A", "signed"], [2, "9007199254740993", "P-B", "draft"], [3, "9007199254740994", "P-C", "signed"], [1, "-0", "P-Z", "signed"], [2, "NaN", "P-D", "signed"], [3, "non-id", "P-E", "draft"]], [["a", "9007199254740992"], ["b", "9007199254740993"], ["c", "9007199254740994"], ["d", "0"], ["e", "-0"], ["f", "NaN"], ["g", "non-id"]]]
+J50 ["num", "num", [[2, "01", "PAIR", "signed"], [4, "1.0", "PAIR-ALT", "draft"], [5, "1e2", "P-W", "signed"], [3, "0x10", "P-H", "signed"], [7, "16", "P-N", "signed"], [11, " ", "P-S", "signed"]], [["a", "1"], ["b", "01"], ["c", "100"], ["d", " 16"], ["e", "0"], ["f", "0x10"]]]
+J61 ["big", "big", [[2, "01", "PAIR", "signed"], [4, "1.0", "PAIR-ALT", "draft"], [5, "1e2", "P-W", "signed"], [3, "0x10", "P-H", "signed"], [7, "16", "P-N", "signed"], [11, " ", "P-S", "signed"]], [["a", "1"], ["b", "01"], ["c", "100"], ["d", " 16"], ["e", "0"], ["f", "0x10"]]]
+J72 ["raw", "raw", [[2, "01", "PAIR", "signed"], [4, "1.0", "PAIR-ALT", "draft"], [5, "1e2", "P-W", "signed"], [3, "0x10", "P-H", "signed"], [7, "16", "P-N", "signed"], [11, " ", "P-S", "signed"]], [["a", "1"], ["b", "01"], ["c", "100"], ["d", " 16"], ["e", "0"], ["f", "0x10"]]]
+J80 ["num", "num", [[3, "non-id", "P-E", "draft"], [2, "NaN", "P-D", "signed"], [1, "-0", "P-Z", "signed"], [3, "9007199254740994", "P-C", "signed"], [2, "9007199254740993", "P-B", "draft"], [1, "9007199254740992", "P-A", "signed"]], [["a", "9007199254740992"], ["b", "9007199254740993"], ["c", "9007199254740994"], ["d", "0"], ["e", "-0"], ["f", "NaN"], ["g", "non-id"]]]
+J89 ["num", "num", [[1, "9007199254740992", "P-A", "signed"], [2, "9007199254740993", "P-B", "draft"], [3, "9007199254740994", "P-C", "signed"], [1, "-0", "P-Z", "signed"], [2, "NaN", "P-D", "signed"], [3, "non-id", "P-E", "draft"], [4, "9007199254740993", "P-F", "signed"]], [["a", "9007199254740992"], ["b", "9007199254740993"], ["c", "9007199254740994"], ["d", "0"], ["e", "-0"], ["f", "NaN"], ["g", "non-id"]]]
+J96 ["big", "big", [[1, "9007199254740992", "P-A", "signed"], [2, "9007199254740993", "P-B", "draft"], [3, "9007199254740994", "P-C", "signed"], [1, "-0", "P-Z", "signed"], [2, "NaN", "P-D", "signed"], [3, "non-id", "P-E", "draft"], [4, "9007199254740993", "P-F", "signed"]], [["a", "9007199254740992"], ["b", "9007199254740993"], ["c", "9007199254740994"], ["d", "0"], ["e", "-0"], ["f", "NaN"], ["g", "non-id"]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

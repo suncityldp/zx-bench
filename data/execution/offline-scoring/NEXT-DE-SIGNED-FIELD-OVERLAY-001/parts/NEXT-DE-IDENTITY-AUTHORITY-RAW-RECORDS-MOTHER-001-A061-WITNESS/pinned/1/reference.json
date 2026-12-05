@@ -1,0 +1,78 @@
+{
+  "reviewRole": "fresh public-only A; same-system agent role, not a human or independently based model",
+  "sourceId": "NEXT-DE-IDENTITY-AUTHORITY-RAW-RECORDS-MOTHER-001",
+  "asOf": "2026-11-05T17:00:00+08:00",
+  "combinedAnswerText": "{\"master\":{\"customerId\":\"K210\",\"legalName\":\"澄明智造有限公司\",\"phone\":null,\"address\":\"环港路6号2层\",\"contact\":{\"personId\":\"B03\",\"name\":\"李禾\"},\"appliedDocumentIds\":[\"D06\",\"D08\",\"D09\"]},\"order\":{\"purchaseOrder\":\"PO-784\",\"confirmedBy\":{\"personId\":\"B04\",\"name\":\"叶澄\"},\"acceptanceContact\":{\"personId\":\"B06\",\"name\":\"王启\"},\"vendorManager\":{\"personId\":\"V03\",\"name\":\"李禾\"}},\"evidence\":{\"master.customerId\":[\"D02\",\"D04\"],\"master.legalName\":[\"D01\",\"D02\",\"D06\",\"D19\"],\"master.phone\":[\"D01\",\"D02\",\"D04\",\"D07\",\"D08\",\"D10\",\"D18\",\"D19\"],\"master.address\":[\"D01\",\"D02\",\"D04\",\"D07\",\"D09\",\"D10\",\"D11\",\"D19\"],\"master.contact\":[\"D01\",\"D02\",\"D03\",\"D07\",\"D08\",\"D10\",\"D19\"],\"master.appliedDocumentIds\":[\"D01\",\"D02\",\"D04\",\"D06\",\"D07\",\"D08\",\"D09\",\"D10\",\"D11\",\"D18\",\"D19\"],\"order.purchaseOrder\":[\"D05\"],\"order.confirmedBy\":[\"D01\",\"D02\",\"D03\",\"D05\",\"D12\",\"D13\",\"D19\"],\"order.acceptanceContact\":[\"D01\",\"D02\",\"D03\",\"D05\",\"D12\",\"D14\",\"D15\",\"D19\"],\"order.vendorManager\":[\"D01\",\"D02\",\"D03\",\"D05\",\"D16\",\"D17\",\"D19\"]}}",
+  "fieldDerivations": {
+    "master.customerId": {
+      "value": "K210",
+      "reason": "D02及D04均把K210绑定到登记号A-110021。客户显示名称相似或后来变更不改变账户身份。",
+      "equivalentSufficientEvidence": [["D02"], ["D04"], ["D06"]]
+    },
+    "master.legalName": {
+      "value": "澄明智造有限公司",
+      "reason": "D06准确指向A-110021/K210并从10月20日00:00改名。D02认定B00为该实体法定负责人；D19给出其10月19日签署且接收。满足D01的主体、权限与快照条件。D06不变更其他联系资料。",
+      "equivalentSufficientEvidence": [["D01", "D02", "D06", "D19"]]
+    },
+    "master.phone": {
+      "value": null,
+      "nullMeaning": "明确停止使用且未指定替代号码，并非信息缺失",
+      "reason": "D04初始总机010-62300011；D08从10月28日09:00停止原总机且未给替代值，按D01记null。D07有效授权B03办理电话等基础资料；D19证明D08于10月27日由B03签署并接收，签署时授权已生效。D10不追溯撤销该合法签署。D18虽约定11月1日替代号码，但D19显示11月6日才签署并接收，晚于快照，不能恢复号码。",
+      "equivalentSufficientEvidence": [["D01", "D02", "D07", "D08", "D10", "D18", "D19"]],
+      "evidenceComment": "D04可加入以展示初始值；在闭合的全包中，D08的明确清空已直接决定最终值。"
+    },
+    "master.address": {
+      "value": "环港路6号2层",
+      "reason": "D09从11月2日00:00改地址；D19显示B03于10月31日15:00签署并于15:10接收。该时刻D07授权有效，早于D10的11月1日09:00撤销；D01和D10均不追溯否定已合法签署文书，故不能因D09生效晚于撤权而排除。D11由B03在11月3日签署时已经无权，验签有效不补业务权限，因此北苑路99号不生效。",
+      "equivalentSufficientEvidence": [["D01", "D02", "D07", "D09", "D10", "D11", "D19"]],
+      "evidenceComment": "D04用于展示原地址及D09确实改变旧值；不是决定最终地址的唯一证据。"
+    },
+    "master.contact": {
+      "value": {"personId": "B03", "name": "李禾"},
+      "reason": "D08指定本公司行政服务部李禾、内线3160。K210所属A-110021与D03中实体、部门、内线联合定位B03；V03虽同名同内线，但属于B-310072且部门不同。D08的签署授权、时点和不被追溯撤销同电话。后续D09/D11/D18均明示不变更其他字段；采购职能文件不改日常联系人。",
+      "equivalentSufficientEvidence": [["D01", "D02", "D03", "D07", "D08", "D10", "D19"]]
+    },
+    "master.appliedDocumentIds": {
+      "value": ["D06", "D08", "D09"],
+      "reason": "D04提供基础状态，不是后续实际变更。D06改变法定名称，D08清空电话并更换日常联系人，D09改变地址，三者各自生效时间顺序为10月20日、10月28日、11月2日。D07/D10/D12为权限文件，不直接改变基础字段；D11无签署权限，D18快照后才签收；D13至D17是采购单职能或消息，不是基础主档变更。",
+      "equivalentSufficientEvidence": [["D01", "D02", "D04", "D06", "D07", "D08", "D09", "D10", "D11", "D18", "D19"]]
+    },
+    "order.purchaseOrder": {
+      "value": "PO-784",
+      "reason": "D05为PO-784正式底档并定义甲方A-110021、乙方B-310072。后续D12至D17同样指向该采购单。",
+      "equivalentSufficientEvidence": [["D05"], ["D13"], ["D15"], ["D16"]]
+    },
+    "order.confirmedBy": {
+      "value": {"personId": "B04", "name": "叶澄"},
+      "reason": "D12由甲方法定负责人B00签署，自11月1日起授权B04确认采购数量及版本。D13直接作出版本B及数量的确认；D19记录11月3日14:00由B04签署并14:10接收，均在授权生效后及快照前。D03的甲方、姓名、采购支持组、5270与其吻合。确认行为已经完成，不需给确认回执虚构一个未来生效时点；其文本也没有延迟条件。此权限不包含验收或基础资料。",
+      "equivalentSufficientEvidence": [["D01", "D02", "D12", "D13", "D19"]],
+      "evidenceComment": "D13已经写叶澄且D19已经写B04，D03是身份交叉核对；D05展示原B01及订单角色背景，二者可加入而不应被硬编码为唯一充分组合。"
+    },
+    "order.acceptanceContact": {
+      "value": {"personId": "B06", "name": "王启"},
+      "reason": "D15由甲方法定负责人B00于11月3日签署接收，自11月4日08:00指定甲方工程保障部王启、4431。D03联合甲方实体、部门、内线定位B06，排除原质保部2084的B02及乙方同部门同内线的V04。D14虽由真实B04签署且验签通过，但D12明确排除验收变更权，所以陈遥/B05不构成有效任命；采购确认也不自动赋予验收职能。",
+      "equivalentSufficientEvidence": [["D01", "D02", "D03", "D05", "D15", "D19"]],
+      "evidenceComment": "此组合直接证明最终有效任命；加入D12/D14可显式展示较早无效任命为何不能改变结论。即使仅看生效顺序，D15也晚于D14，不能把判对最终值等同于已检验B04越权识别。"
+    },
+    "order.vendorManager": {
+      "value": {"personId": "V03", "name": "李禾"},
+      "reason": "D16明确由乙方B-310072任命本公司员工V03李禾，从11月5日08:00负责PO-784，终止原负责人。D02确认V00为乙方法定负责人，D19显示11月4日由其签署并接收；D03复核V03身份。D17只是原V01梁峥的留言，无任命或签章，且没有给V01变更任命的授权，因此不足以替换V03，更不能凭王启同名猜测具体身份。",
+      "equivalentSufficientEvidence": [["D01", "D02", "D16", "D17", "D19"]],
+      "evidenceComment": "D16已同时给出V03和李禾，D03可作交叉核对；D05可展示被终止的V01旧职能。"
+    }
+  },
+  "effectiveMasterChangeTimeline": [
+    {"documentId": "D06", "effectiveAt": "2026-10-20T00:00:00+08:00", "signedAt": "2026-10-19T10:00:00+08:00", "receivedAt": "2026-10-19T10:10:00+08:00", "changedFields": ["legalName"]},
+    {"documentId": "D08", "effectiveAt": "2026-10-28T09:00:00+08:00", "signedAt": "2026-10-27T16:00:00+08:00", "receivedAt": "2026-10-27T16:10:00+08:00", "changedFields": ["phone", "contact"]},
+    {"documentId": "D09", "effectiveAt": "2026-11-02T00:00:00+08:00", "signedAt": "2026-10-31T15:00:00+08:00", "receivedAt": "2026-10-31T15:10:00+08:00", "changedFields": ["address"]}
+  ],
+  "unchangedFacts": [
+    "账户K210始终对应A-110021；名称相似的B-310072是供应商而非同一客户。",
+    "D06仅改法定名称；D08不改地址或法定名称；D09仅改地址。未写字段沿用此前有效状态。",
+    "授权撤销本身不更换联系人，也不回滚此前有效变更。",
+    "日常联系人B03、采购确认人B04、验收联系人B06、乙方项目负责人V03是四个不同职能；名字相同不合并personId。"
+  ],
+  "ambiguities": [],
+  "externalAssumptionsAdded": [],
+  "evidenceEquivalencePolicy": "上述组合是充分组合示例而非唯一白名单；D01可作为全局规则引用，不必在每字段数组重复。完整论证需要包级排查冲突，证据数组不必重复列出所有已检查的无效或不改该字段文书。应接受其他实际充分组合和合理字段键表示。"
+}

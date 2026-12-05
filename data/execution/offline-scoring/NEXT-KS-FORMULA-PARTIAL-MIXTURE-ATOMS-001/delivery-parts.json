@@ -1,0 +1,9 @@
+{
+  "independentParts": [
+    "NEXT-KS-FORMULA-PARTIAL-MIXTURE-ATOMS-001-A115-PART",
+    "NEXT-KS-PHYSICAL-MEASUREMENT-IDENTIFIABILITY-HEADS-001-A115-PART",
+    "NEXT-HR-PHOTODIMER-IDENTITY-TRACE-001-A115-PART"
+  ],
+  "scoring": "minimum",
+  "sourceVersion": "4.0.0-photodimer-identity-components-automatic-structural-witness"
+}

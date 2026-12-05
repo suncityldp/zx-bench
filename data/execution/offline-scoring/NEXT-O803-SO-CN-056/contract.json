@@ -1,0 +1,63 @@
+{
+  "sourceId": "SO-CN-056",
+  "sourceVersion": "2.0.0-versioned-manifest-rebase",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "outcomes": {
+      "T01": "committed",
+      "T02": "committed",
+      "T03": "stale_change",
+      "T04": "committed",
+      "T05": "committed",
+      "T06": "committed",
+      "T07": "stale_change",
+      "T08": "stale_change",
+      "T09": "base_unknown",
+      "T10": "committed",
+      "T11": "stale_change",
+      "T12": "committed",
+      "T13": "committed",
+      "T14": "target_absent",
+      "T15": "committed"
+    },
+    "zones": {
+      "north/main": [
+        {
+          "id": "D",
+          "units": 10,
+          "phase": "queued"
+        },
+        {
+          "id": "C",
+          "units": 4,
+          "phase": "queued"
+        }
+      ],
+      "cold~west": [
+        {
+          "id": "F",
+          "units": 13,
+          "phase": "verified"
+        },
+        {
+          "id": "A",
+          "units": 7,
+          "phase": "verified"
+        },
+        {
+          "id": "B",
+          "units": 11,
+          "phase": "verified"
+        }
+      ]
+    },
+    "remap": {
+      "S0-A": "/zones/cold~0west/1",
+      "S0-E": null,
+      "S0-D": "/zones/north~1main/0",
+      "T01-B": "/zones/cold~0west/2",
+      "T02-C": "/zones/north~1main/1",
+      "T04-F": "/zones/cold~0west/0"
+    }
+  }
+}

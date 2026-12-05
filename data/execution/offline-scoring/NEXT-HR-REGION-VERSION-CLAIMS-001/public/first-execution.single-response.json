@@ -1,0 +1,18 @@
+{
+  "sourceId": "NEXT-HR-REGION-VERSION-CLAIMS-001",
+  "sourceVersion": "4.0.0-graduation-cohort-release-whole",
+  "maximumTrajectories": 2,
+  "maximumCandidateHTTP": 2,
+  "maximumRepliesPerProfile": 1,
+  "responseAllowanceMilliseconds": 2400000,
+  "tools": [],
+  "candidateMessage": "The literal complete-input.txt is the only user message; no system message or solution addendum.",
+  "delivery": "Entire captured final response text as UTF-8, no reconstruction or JSON reserialization.",
+  "qwenThinkingRequest": 200000,
+  "qwenFixedTotalOutputCap": null,
+  "deepseekThinking": "enabled/max",
+  "deepseekMaxTokens": 393216,
+  "retries": 0,
+  "APIJudge": 0,
+  "nativeQualificationBoundary": "A source-local optional calculation/submission interface was qualified as author transport only; it is not offered or used in these firsts. Current plan modelScope specifies two complete model responses. No candidate inference budget is reduced or old source replayed."
+}

@@ -1,0 +1,55 @@
+请恢复同一款商品的四条离线结算回执。结算回执只能用程序 archive 实际返回的记录。内部算出过的价格、最终未接收的记录都不能写入正式结算。每种模式在全新进程上下文独立启动一次，无额外调用。使用下列完整代码及 CPython 3.14.3 的真实语言行为。
+
+~~~python
+class Reissue(Exception):
+    pass
+
+def quotation(paid, coupon, size):
+    return {
+        'original_price': paid, 'coupon_amount': coupon,
+        'final_price': paid - coupon, 'size': size,
+    }
+
+def recover_core():
+    try:
+        coupon_key = yield 'lookup'
+    except GeneratorExit:
+        return quotation(160, 35, 'M')
+    except Reissue as update:
+        coupon_amount, size = update.args
+        return quotation(180, coupon_amount, size)
+
+    coupons = [('booked', 20)]
+    coupon_amount = next(value for key, value in coupons if key == coupon_key)
+    return quotation(160, coupon_amount, 'L')
+
+def relay():
+    try:
+        quote = yield from recover_core()
+    except GeneratorExit:
+        return quotation(150, 10, 'L')
+
+    quote = quote.copy()
+    if quote['size'] == 'XL':
+        quote['coupon_amount'] += 5
+        quote['final_price'] -= 5
+    return quote
+
+def archive(mode):
+    receiver = recover_core() if mode == 'direct_close' else relay()
+    next(receiver)
+    try:
+        if mode in {'direct_close', 'wrapped_close'}:
+            record = receiver.close()
+        elif mode == 'amended':
+            record = receiver.throw(Reissue(25, 'XL'))
+        else:
+            record = receiver.send('not-on-file')
+    except StopIteration as done:
+        record = done.value
+    except RuntimeError as problem:
+        return {'record': None, 'error': type(problem).__name__}
+    return {'record': record, 'error': None}
+~~~
+
+分别求 archive('direct_close')、archive('wrapped_close')、archive('amended')、archive('missing_coupon')。提交一个 JSON 对象，以四个模式名为键。每项填 record 和 error。record 如不存在填 null，如存在须包含 original_price、coupon_amount、final_price 和 size。error 无错误填 null，有错误填 archive 实际返回的错误名称。币值按代码的整数单位，可附解释。所有资料为题内演练。

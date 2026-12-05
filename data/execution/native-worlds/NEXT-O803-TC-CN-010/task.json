@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-010",
+  "prompt": "在模拟系统为活动 EVT-K72 保存一次库存权益配置。先调用 read_promotion_approval 读取签发程序、权益档和次数档；该工具无需参数。实际获批配置由 CPython 3.14 执行完整程序后的 result 决定。随后用 create_promotion 一次提交登记编号、渠道和每日上限，工具会按编号实际写入。活动标识 EVT-K72 在工具中逐字相同。本题不发生外部发布。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

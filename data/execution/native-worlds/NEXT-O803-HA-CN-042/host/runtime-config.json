@@ -1,0 +1,36 @@
+{
+  "sourceId": "HA-CN-042",
+  "python": "python",
+  "publicTask": {
+    "path": "data/execution/native-worlds/NEXT-O803-HA-CN-042/task.json",
+    "sha256": "c4e5593d818842f57b44441b7f1f024a53da22412cb93148197b817ffd2e5680"
+  },
+  "seed": [
+    {
+      "title": "B7",
+      "start": "2026-09-27T09:50",
+      "end": "2026-09-27T10:30",
+      "organizer": "U80",
+      "attendees": [
+        "U81"
+      ],
+      "room": "R29"
+    },
+    {
+      "title": "B8",
+      "start": "2026-09-27T09:20",
+      "end": "2026-09-27T10:00",
+      "organizer": "U80",
+      "attendees": [],
+      "room": "R17"
+    },
+    {
+      "title": "B9",
+      "start": "2026-09-27T10:35",
+      "end": "2026-09-27T10:50",
+      "organizer": "U80",
+      "attendees": [],
+      "room": "R42"
+    }
+  ]
+}

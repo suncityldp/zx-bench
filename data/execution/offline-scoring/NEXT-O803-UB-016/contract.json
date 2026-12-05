@@ -1,0 +1,50 @@
+{
+  "sourceId": "UB-016",
+  "sourceVersion": "3.0.0-quota-batch-binding-commit",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "one_by_one": {
+      "receipts": [
+        [
+          "E",
+          2,
+          0
+        ],
+        [
+          "N",
+          2,
+          1
+        ],
+        [
+          "W",
+          2,
+          1
+        ]
+      ],
+      "error": null,
+      "release": {
+        "N": 15,
+        "E": null,
+        "W": 8
+      }
+    },
+    "batch": {
+      "receipts": [],
+      "error": null,
+      "release": {
+        "N": 15,
+        "E": null,
+        "W": 8
+      }
+    },
+    "mixed": {
+      "receipts": [],
+      "error": "ProgrammingError",
+      "release": {
+        "N": 12,
+        "E": 7,
+        "W": 8
+      }
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "at": "2026-11-11T03:22:17.748391+00:00",
+  "sourceId": "NEXT-DE-CALENDAR-MAINTENANCE-WHOLE64-001",
+  "sourceVersion": "4.0.0-calendar-occurrence-and-session-whole",
+  "reference": {
+    "startUtc": "2026-10-23T21:30:00Z",
+    "endUtc": "2026-10-27T04:30:00Z",
+    "durationSeconds": 284400,
+    "pauseSeconds": 19500,
+    "activeSeconds": 264900,
+    "mergedPauses": [
+      {
+        "startUtc": "2026-10-23T21:30:00Z",
+        "endUtc": "2026-10-23T21:50:00Z"
+      },
+      {
+        "startUtc": "2026-10-24T00:30:00Z",
+        "endUtc": "2026-10-24T01:10:00Z"
+      },
+      {
+        "startUtc": "2026-10-24T21:45:00Z",
+        "endUtc": "2026-10-24T22:15:00Z"
+      },
+      {
+        "startUtc": "2026-10-24T23:30:00Z",
+        "endUtc": "2026-10-25T02:00:00Z"
+      },
+      {
+        "startUtc": "2026-10-26T01:30:00Z",
+        "endUtc": "2026-10-26T02:40:00Z"
+      },
+      {
+        "startUtc": "2026-10-27T04:15:00Z",
+        "endUtc": "2026-10-27T04:30:00Z"
+      }
+    ],
+    "series": [
+      {
+        "uid": "run-maint-A",
+        "occurrences": [
+          {
+            "recurrenceKey": "TZID=X-LAB:20261024T233000",
+            "startUtc": "2026-10-24T23:30:00Z",
+            "endUtc": "2026-10-25T02:00:00Z"
+          },
+          {
+            "recurrenceKey": "TZID=X-LAB:20261025T233000",
+            "startUtc": "2026-10-24T21:45:00Z",
+            "endUtc": "2026-10-24T22:15:00Z"
+          }
+        ]
+      },
+      {
+        "uid": "run-maint-B",
+        "occurrences": [
+          {
+            "recurrenceKey": "20261025T004500Z",
+            "startUtc": "2026-10-25T00:45:00Z",
+            "endUtc": "2026-10-25T01:30:00Z"
+          },
+          {
+            "recurrenceKey": "TZID=X-LAB:20261024T023000",
+            "startUtc": "2026-10-24T00:30:00Z",
+            "endUtc": "2026-10-24T01:00:00Z"
+          },
+          {
+            "recurrenceKey": "TZID=X-LAB:20261026T023000",
+            "startUtc": "2026-10-26T01:30:00Z",
+            "endUtc": "2026-10-26T02:00:00Z"
+          }
+        ]
+      },
+      {
+        "uid": "run-maint-C",
+        "occurrences": [
+          {
+            "recurrenceKey": "20261021T080000Z",
+            "startUtc": "2026-10-26T01:55:00Z",
+            "endUtc": "2026-10-26T02:25:00Z"
+          }
+        ]
+      },
+      {
+        "uid": "run-maint-D",
+        "occurrences": [
+          {
+            "recurrenceKey": "TZID=X-LAB:20261025T023000",
+            "startUtc": "2026-10-25T00:30:00Z",
+            "endUtc": "2026-10-25T01:00:00Z"
+          }
+        ]
+      },
+      {
+        "uid": "run-maint-E",
+        "occurrences": []
+      }
+    ]
+  },
+  "A": {
+    "path": "J:/AI/zxbench-next-data/verification/calendar-session-union-whole64-20261111/v1/review-A/freeze.json",
+    "sha256": "224d9e20c98421ebf826254417e621056dc573a65a05592e3892c8719b5d98c9"
+  },
+  "public": {
+    "path": "J:/AI/zxbench-next-data/verification/calendar-session-union-whole64-20261111/v1/public-freeze.final.json",
+    "sha256": "82f28f7660b6abc90e52b36786cec1a338386d43d23279bb7782fdf76e0f98ff"
+  },
+  "primaryScope": "Identity/applicability comparisons independent of scalar UTC/union/arithmetic. Correct ordinary work retains points; no proof penalty."
+}

@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='utf-8'?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:link="http://www.xbrl.org/2003/linkbase" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:a="urn:ledger:cashflow" xmlns:f="urn:ledger:desk" targetNamespace="urn:ledger:cashflow" elementFormDefault="qualified">
+  <xs:import namespace="http://www.xbrl.org/2003/instance" schemaLocation="http://www.xbrl.org/2003/xbrl-instance-2003-12-31.xsd"/>
+  <xs:import namespace="urn:ledger:desk" schemaLocation="D6.xsd"/>
+  <xs:annotation>
+    <xs:appinfo>
+      <link:roleType id="role1" roleURI="urn:ledger:role:r7">
+        <link:definition>Report relationship role 1</link:definition>
+        <link:usedOn>link:calculationLink</link:usedOn>
+      </link:roleType>
+      <link:roleType id="role2" roleURI="urn:ledger:role:r9">
+        <link:definition>Report relationship role 2</link:definition>
+        <link:usedOn>link:calculationLink</link:usedOn>
+      </link:roleType>
+      <link:linkbaseRef xlink:type="simple" xlink:href="D2.xml" xlink:arcrole="http://www.w3.org/1999/xlink/properties/linkbase" xlink:role="http://www.xbrl.org/2003/role/calculationLinkbaseRef"/>
+      <link:linkbaseRef xlink:type="simple" xlink:href="D3.xml" xlink:arcrole="http://www.w3.org/1999/xlink/properties/linkbase" xlink:role="http://www.xbrl.org/2003/role/calculationLinkbaseRef"/>
+      <link:linkbaseRef xlink:type="simple" xlink:href="D4.xml" xlink:arcrole="http://www.w3.org/1999/xlink/properties/linkbase" xlink:role="http://www.xbrl.org/2003/role/calculationLinkbaseRef"/>
+      <link:linkbaseRef xlink:type="simple" xlink:href="D5.xml" xlink:arcrole="http://www.w3.org/1999/xlink/properties/linkbase" xlink:role="http://www.xbrl.org/2003/role/calculationLinkbaseRef"/>
+    </xs:appinfo>
+  </xs:annotation>
+  <xs:element name="CashNet" id="c10" type="xbrli:monetaryItemType" substitutionGroup="xbrli:item" nillable="true" xbrli:periodType="duration" xbrli:balance="credit"/>
+  <xs:element name="Sales" id="c12" type="xbrli:monetaryItemType" substitutionGroup="xbrli:item" nillable="true" xbrli:periodType="duration" xbrli:balance="credit"/>
+  <xs:element name="Returns" id="c14" type="xbrli:monetaryItemType" substitutionGroup="xbrli:item" nillable="true" xbrli:periodType="duration" xbrli:balance="debit"/>
+  <xs:element name="Fees" id="c16" type="xbrli:monetaryItemType" substitutionGroup="xbrli:item" nillable="true" xbrli:periodType="duration" xbrli:balance="debit"/>
+  <xs:element name="PortfolioNet" id="c18" type="xbrli:monetaryItemType" substitutionGroup="xbrli:item" nillable="true" xbrli:periodType="duration" xbrli:balance="credit"/>
+  <xs:element name="CashBundle" id="c20" substitutionGroup="xbrli:tuple">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element ref="a:CashNet"/>
+        <xs:element ref="a:Sales"/>
+        <xs:element ref="a:Returns"/>
+        <xs:element ref="a:Fees"/>
+        <xs:element ref="a:PortfolioNet"/>
+        <xs:element ref="a:CashBundle"/>
+      </xs:choice>
+      <xs:attributeGroup ref="xbrli:tupleAttrs"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="Desk" id="c22" type="xs:token"/>
+</xs:schema>

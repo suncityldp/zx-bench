@@ -1,0 +1,1345 @@
+{
+  "sourceId": "GC-058",
+  "sourceVersion": "5.0.0-stratified-survey-signed-bounds-file",
+  "declaredDifficulty": "adversarial",
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834",
+  "probeFile": "probe.py",
+  "cases": [
+    {
+      "id": "case-1",
+      "calls": [
+        [
+          {
+            "bundle": "publication-GC-058-2713",
+            "cutoff": 3,
+            "primary": [
+              [
+                "k",
+                2,
+                [
+                  -3,
+                  -1,
+                  0,
+                  2
+                ]
+              ],
+              [
+                "p",
+                3,
+                [
+                  -2,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "w",
+                1,
+                [
+                  -3,
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "support": [
+              [
+                1,
+                "X",
+                "k",
+                -3,
+                2,
+                "signed"
+              ],
+              [
+                1,
+                "Y",
+                "p",
+                -2,
+                1,
+                "signed"
+              ],
+              [
+                2,
+                "W",
+                "w",
+                -3,
+                3,
+                "signed"
+              ]
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "record": {
+            "decision": "hold",
+            "low": -15,
+            "high": 10
+          },
+          "artifact": {
+            "bundle": "publication-GC-058-2713",
+            "signed": "issued-publication-GC-058-2713",
+            "actual": {
+              "decision": "hold",
+              "low": -15,
+              "high": 10
+            }
+          },
+          "trace": [
+            "queue",
+            "primary",
+            "companion",
+            "register",
+            "render"
+          ],
+          "files": [
+            "publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case-2",
+      "calls": [
+        [
+          {
+            "bundle": "publication-GC-058-2714",
+            "cutoff": 3,
+            "primary": [
+              [
+                "k",
+                2,
+                [
+                  -3,
+                  -1,
+                  0,
+                  2
+                ]
+              ],
+              [
+                "p",
+                3,
+                [
+                  -2,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "w",
+                1,
+                [
+                  -3,
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "support": [
+              [
+                1,
+                "X",
+                "k",
+                -3,
+                2,
+                "signed"
+              ],
+              [
+                1,
+                "Y",
+                "p",
+                -2,
+                1,
+                "signed"
+              ],
+              [
+                2,
+                "W",
+                "w",
+                -3,
+                3,
+                "signed"
+              ],
+              [
+                3,
+                "X",
+                "k",
+                2,
+                2,
+                "signed"
+              ]
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "record": {
+            "decision": "hold",
+            "low": -5,
+            "high": 10
+          },
+          "artifact": {
+            "bundle": "publication-GC-058-2714",
+            "signed": "issued-publication-GC-058-2714",
+            "actual": {
+              "decision": "hold",
+              "low": -5,
+              "high": 10
+            }
+          },
+          "trace": [
+            "queue",
+            "primary",
+            "companion",
+            "register",
+            "render"
+          ],
+          "files": [
+            "publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case-3",
+      "calls": [
+        [
+          {
+            "bundle": "publication-GC-058-2715",
+            "cutoff": 3,
+            "primary": [
+              [
+                "k",
+                2,
+                [
+                  -3,
+                  -1,
+                  0,
+                  2
+                ]
+              ],
+              [
+                "p",
+                3,
+                [
+                  -2,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "w",
+                1,
+                [
+                  -3,
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "support": [
+              [
+                1,
+                "X",
+                "k",
+                -3,
+                2,
+                "signed"
+              ],
+              [
+                1,
+                "Y",
+                "p",
+                -2,
+                1,
+                "signed"
+              ],
+              [
+                2,
+                "W",
+                "w",
+                -3,
+                3,
+                "signed"
+              ],
+              [
+                3,
+                "X",
+                "k",
+                2,
+                2,
+                "signed"
+              ],
+              [
+                3,
+                "Y",
+                "p",
+                0,
+                1,
+                "signed"
+              ]
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "record": {
+            "decision": "rise",
+            "low": 1,
+            "high": 10
+          },
+          "artifact": {
+            "bundle": "publication-GC-058-2715",
+            "signed": "issued-publication-GC-058-2715",
+            "actual": {
+              "decision": "rise",
+              "low": 1,
+              "high": 10
+            }
+          },
+          "trace": [
+            "queue",
+            "primary",
+            "companion",
+            "register",
+            "render"
+          ],
+          "files": [
+            "publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case-4",
+      "calls": [
+        [
+          {
+            "bundle": "publication-GC-058-2716",
+            "cutoff": 4,
+            "primary": [
+              [
+                "k",
+                2,
+                [
+                  -3,
+                  -1,
+                  0,
+                  2
+                ]
+              ],
+              [
+                "p",
+                3,
+                [
+                  -2,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "w",
+                1,
+                [
+                  -3,
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "support": [
+              [
+                1,
+                "X",
+                "k",
+                -3,
+                2,
+                "signed"
+              ],
+              [
+                1,
+                "Y",
+                "p",
+                -2,
+                1,
+                "signed"
+              ],
+              [
+                2,
+                "W",
+                "w",
+                -3,
+                3,
+                "signed"
+              ],
+              [
+                3,
+                "S",
+                "p",
+                -1,
+                0,
+                "signed"
+              ],
+              [
+                4,
+                "W",
+                "w",
+                0,
+                0,
+                "signed"
+              ]
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "record": {
+            "decision": "hold",
+            "low": -6,
+            "high": 4
+          },
+          "artifact": {
+            "bundle": "publication-GC-058-2716",
+            "signed": "issued-publication-GC-058-2716",
+            "actual": {
+              "decision": "hold",
+              "low": -6,
+              "high": 4
+            }
+          },
+          "trace": [
+            "queue",
+            "primary",
+            "companion",
+            "register",
+            "render"
+          ],
+          "files": [
+            "publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case-5",
+      "calls": [
+        [
+          {
+            "bundle": "publication-GC-058-2717",
+            "cutoff": 4,
+            "primary": [
+              [
+                "k",
+                2,
+                [
+                  -3,
+                  -1,
+                  0,
+                  2
+                ]
+              ],
+              [
+                "p",
+                3,
+                [
+                  -2,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "w",
+                1,
+                [
+                  -3,
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "support": [
+              [
+                1,
+                "X",
+                "k",
+                -3,
+                2,
+                "signed"
+              ],
+              [
+                1,
+                "Y",
+                "p",
+                -2,
+                1,
+                "signed"
+              ],
+              [
+                2,
+                "W",
+                "w",
+                -3,
+                3,
+                "signed"
+              ],
+              [
+                3,
+                "S",
+                "p",
+                -1,
+                0,
+                "signed"
+              ],
+              [
+                4,
+                "S",
+                "w",
+                0,
+                0,
+                "signed"
+              ]
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "record": {
+            "decision": "hold",
+            "low": -12,
+            "high": 7
+          },
+          "artifact": {
+            "bundle": "publication-GC-058-2717",
+            "signed": "issued-publication-GC-058-2717",
+            "actual": {
+              "decision": "hold",
+              "low": -12,
+              "high": 7
+            }
+          },
+          "trace": [
+            "queue",
+            "primary",
+            "companion",
+            "register",
+            "render"
+          ],
+          "files": [
+            "publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case-6",
+      "calls": [
+        [
+          {
+            "bundle": "publication-GC-058-2718",
+            "cutoff": 3,
+            "primary": [
+              [
+                "k",
+                2,
+                [
+                  -3,
+                  -1,
+                  0,
+                  2
+                ]
+              ],
+              [
+                "p",
+                3,
+                [
+                  -2,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "w",
+                1,
+                [
+                  -3,
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "support": [
+              [
+                1,
+                "X",
+                "k",
+                -3,
+                2,
+                "signed"
+              ],
+              [
+                1,
+                "Y",
+                "p",
+                -2,
+                1,
+                "signed"
+              ],
+              [
+                2,
+                "W",
+                "w",
+                -3,
+                3,
+                "signed"
+              ],
+              [
+                3,
+                "M",
+                "k",
+                1,
+                1,
+                "signed"
+              ]
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "record": {
+            "decision": "unknown",
+            "low": null,
+            "high": null
+          },
+          "artifact": {
+            "bundle": "publication-GC-058-2718",
+            "signed": "issued-publication-GC-058-2718",
+            "actual": {
+              "decision": "unknown",
+              "low": null,
+              "high": null
+            }
+          },
+          "trace": [
+            "queue",
+            "primary",
+            "companion",
+            "register",
+            "render"
+          ],
+          "files": [
+            "publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case-7",
+      "calls": [
+        [
+          {
+            "bundle": "publication-GC-058-2719",
+            "cutoff": 4,
+            "primary": [
+              [
+                "k",
+                2,
+                [
+                  -3,
+                  -1,
+                  0,
+                  2
+                ]
+              ],
+              [
+                "p",
+                3,
+                [
+                  -2,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "w",
+                1,
+                [
+                  -3,
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "support": [
+              [
+                1,
+                "X",
+                "k",
+                -3,
+                2,
+                "signed"
+              ],
+              [
+                1,
+                "Y",
+                "p",
+                -2,
+                1,
+                "signed"
+              ],
+              [
+                2,
+                "W",
+                "w",
+                -3,
+                3,
+                "signed"
+              ],
+              [
+                3,
+                "M",
+                "k",
+                1,
+                1,
+                "signed"
+              ],
+              [
+                4,
+                "M",
+                "k",
+                1,
+                1,
+                "draft"
+              ]
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "record": {
+            "decision": "hold",
+            "low": -15,
+            "high": 10
+          },
+          "artifact": {
+            "bundle": "publication-GC-058-2719",
+            "signed": "issued-publication-GC-058-2719",
+            "actual": {
+              "decision": "hold",
+              "low": -15,
+              "high": 10
+            }
+          },
+          "trace": [
+            "queue",
+            "primary",
+            "companion",
+            "register",
+            "render"
+          ],
+          "files": [
+            "publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case-8",
+      "calls": [
+        [
+          {
+            "bundle": "publication-GC-058-2720",
+            "cutoff": 4,
+            "primary": [
+              [
+                "k",
+                2,
+                [
+                  -3,
+                  -1,
+                  0,
+                  2
+                ]
+              ],
+              [
+                "p",
+                3,
+                [
+                  -2,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "w",
+                1,
+                [
+                  -3,
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "support": [
+              [
+                1,
+                "X",
+                "k",
+                -3,
+                2,
+                "signed"
+              ],
+              [
+                1,
+                "Y",
+                "p",
+                -2,
+                1,
+                "signed"
+              ],
+              [
+                2,
+                "W",
+                "w",
+                -3,
+                3,
+                "signed"
+              ],
+              [
+                5,
+                "X",
+                "k",
+                2,
+                2,
+                "signed"
+              ],
+              [
+                5,
+                "Y",
+                "p",
+                0,
+                1,
+                "signed"
+              ]
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "record": {
+            "decision": "hold",
+            "low": -15,
+            "high": 10
+          },
+          "artifact": {
+            "bundle": "publication-GC-058-2720",
+            "signed": "issued-publication-GC-058-2720",
+            "actual": {
+              "decision": "hold",
+              "low": -15,
+              "high": 10
+            }
+          },
+          "trace": [
+            "queue",
+            "primary",
+            "companion",
+            "register",
+            "render"
+          ],
+          "files": [
+            "publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case-9",
+      "calls": [
+        [
+          {
+            "bundle": "publication-GC-058-2721",
+            "cutoff": 4,
+            "primary": [
+              [
+                "k",
+                2,
+                [
+                  -3,
+                  -1,
+                  0,
+                  2
+                ]
+              ],
+              [
+                "p",
+                3,
+                [
+                  -2,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "w",
+                1,
+                [
+                  -3,
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "support": [
+              [
+                1,
+                "X",
+                "k",
+                -3,
+                2,
+                "signed"
+              ],
+              [
+                1,
+                "Y",
+                "p",
+                -2,
+                1,
+                "signed"
+              ],
+              [
+                2,
+                "W",
+                "w",
+                -3,
+                3,
+                "signed"
+              ],
+              [
+                3,
+                "X",
+                "k",
+                0,
+                0,
+                "signed"
+              ],
+              [
+                3,
+                "Y",
+                "p",
+                0,
+                0,
+                "signed"
+              ],
+              [
+                4,
+                "W",
+                "w",
+                0,
+                0,
+                "signed"
+              ]
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "record": {
+            "decision": "stable",
+            "low": 0,
+            "high": 0
+          },
+          "artifact": {
+            "bundle": "publication-GC-058-2721",
+            "signed": "issued-publication-GC-058-2721",
+            "actual": {
+              "decision": "stable",
+              "low": 0,
+              "high": 0
+            }
+          },
+          "trace": [
+            "queue",
+            "primary",
+            "companion",
+            "register",
+            "render"
+          ],
+          "files": [
+            "publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case-10",
+      "calls": [
+        [
+          {
+            "bundle": "publication-GC-058-2722",
+            "cutoff": 4,
+            "primary": [
+              [
+                "k",
+                2,
+                [
+                  -3,
+                  -1,
+                  0,
+                  2
+                ]
+              ],
+              [
+                "p",
+                3,
+                [
+                  -2,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "w",
+                1,
+                [
+                  -3,
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "support": [
+              [
+                1,
+                "X",
+                "k",
+                -3,
+                2,
+                "signed"
+              ],
+              [
+                1,
+                "Y",
+                "p",
+                -2,
+                1,
+                "signed"
+              ],
+              [
+                2,
+                "W",
+                "w",
+                -3,
+                3,
+                "signed"
+              ],
+              [
+                3,
+                "X",
+                "k",
+                -3,
+                -1,
+                "signed"
+              ],
+              [
+                3,
+                "Y",
+                "p",
+                -2,
+                -1,
+                "signed"
+              ],
+              [
+                4,
+                "W",
+                "w",
+                -3,
+                0,
+                "signed"
+              ]
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "record": {
+            "decision": "fall",
+            "low": -15,
+            "high": -8
+          },
+          "artifact": {
+            "bundle": "publication-GC-058-2722",
+            "signed": "issued-publication-GC-058-2722",
+            "actual": {
+              "decision": "fall",
+              "low": -15,
+              "high": -8
+            }
+          },
+          "trace": [
+            "queue",
+            "primary",
+            "companion",
+            "register",
+            "render"
+          ],
+          "files": [
+            "publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case-11",
+      "calls": [
+        [
+          {
+            "bundle": "publication-GC-058-2723",
+            "cutoff": 4,
+            "primary": [
+              [
+                "k",
+                2,
+                [
+                  -3,
+                  -1,
+                  0,
+                  2
+                ]
+              ],
+              [
+                "p",
+                3,
+                [
+                  -2,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "w",
+                1,
+                [
+                  -3,
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "support": [
+              [
+                1,
+                "X",
+                "k",
+                -3,
+                2,
+                "signed"
+              ],
+              [
+                1,
+                "Y",
+                "p",
+                -2,
+                1,
+                "signed"
+              ],
+              [
+                2,
+                "W",
+                "w",
+                -3,
+                3,
+                "signed"
+              ],
+              [
+                3,
+                "X",
+                "k",
+                0,
+                2,
+                "signed"
+              ],
+              [
+                3,
+                "M",
+                "k",
+                -3,
+                0,
+                "signed"
+              ]
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "record": {
+            "decision": "hold",
+            "low": -9,
+            "high": 6
+          },
+          "artifact": {
+            "bundle": "publication-GC-058-2723",
+            "signed": "issued-publication-GC-058-2723",
+            "actual": {
+              "decision": "hold",
+              "low": -9,
+              "high": 6
+            }
+          },
+          "trace": [
+            "queue",
+            "primary",
+            "companion",
+            "register",
+            "render"
+          ],
+          "files": [
+            "publication.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case-12",
+      "calls": [
+        [
+          {
+            "bundle": "publication-GC-058-2724",
+            "cutoff": 5,
+            "primary": [
+              [
+                "k",
+                2,
+                [
+                  -3,
+                  -1,
+                  0,
+                  2
+                ]
+              ],
+              [
+                "p",
+                3,
+                [
+                  -2,
+                  0,
+                  1
+                ]
+              ],
+              [
+                "w",
+                1,
+                [
+                  -3,
+                  0,
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "support": [
+              [
+                1,
+                "X",
+                "k",
+                -3,
+                2,
+                "signed"
+              ],
+              [
+                1,
+                "Y",
+                "p",
+                -2,
+                1,
+                "signed"
+              ],
+              [
+                2,
+                "W",
+                "w",
+                -3,
+                3,
+                "signed"
+              ],
+              [
+                3,
+                "X",
+                "k",
+                0,
+                2,
+                "signed"
+              ],
+              [
+                3,
+                "M",
+                "k",
+                -3,
+                0,
+                "signed"
+              ],
+              [
+                5,
+                "M",
+                "k",
+                2,
+                2,
+                "draft"
+              ]
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "record": {
+            "decision": "hold",
+            "low": -9,
+            "high": 10
+          },
+          "artifact": {
+            "bundle": "publication-GC-058-2724",
+            "signed": "issued-publication-GC-058-2724",
+            "actual": {
+              "decision": "hold",
+              "low": -9,
+              "high": 10
+            }
+          },
+          "trace": [
+            "queue",
+            "primary",
+            "companion",
+            "register",
+            "render"
+          ],
+          "files": [
+            "publication.json"
+          ]
+        }
+      ]
+    }
+  ]
+}

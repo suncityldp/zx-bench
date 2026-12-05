@@ -1,0 +1,190 @@
+{
+  "sourceId": "HC3-004",
+  "sourceVersion": "5.0.0-all-optimal-dependent-package-decisions",
+  "expected": {
+    "B10": {
+      "score": [
+        8,
+        19
+      ],
+      "certain": [
+        "d"
+      ],
+      "possible": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "f"
+      ]
+    },
+    "B17": {
+      "score": [
+        8,
+        19
+      ],
+      "certain": [
+        "a",
+        "b",
+        "d"
+      ],
+      "possible": [
+        "a",
+        "b",
+        "d"
+      ]
+    },
+    "B24": {
+      "score": [
+        6,
+        13
+      ],
+      "certain": [
+        "b"
+      ],
+      "possible": [
+        "a",
+        "b",
+        "f"
+      ]
+    },
+    "B31": {
+      "score": [
+        8,
+        19
+      ],
+      "certain": [
+        "d",
+        "f"
+      ],
+      "possible": [
+        "b",
+        "c",
+        "d",
+        "f"
+      ]
+    },
+    "B38": {
+      "score": [
+        8,
+        19
+      ],
+      "certain": [
+        "c",
+        "d",
+        "f"
+      ],
+      "possible": [
+        "c",
+        "d",
+        "f"
+      ]
+    },
+    "B45": {
+      "score": [
+        8,
+        19
+      ],
+      "certain": [
+        "d"
+      ],
+      "possible": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "f"
+      ]
+    },
+    "B52": {
+      "score": [
+        8,
+        19
+      ],
+      "certain": [
+        "d"
+      ],
+      "possible": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "f"
+      ]
+    },
+    "B59": {
+      "score": [
+        4,
+        18
+      ],
+      "certain": [
+        "a",
+        "d",
+        "f"
+      ],
+      "possible": [
+        "a",
+        "d",
+        "f"
+      ]
+    },
+    "B66": {
+      "score": [
+        5,
+        20
+      ],
+      "certain": [
+        "b",
+        "c",
+        "d"
+      ],
+      "possible": [
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    "B73": {
+      "score": [
+        8,
+        19
+      ],
+      "certain": [
+        "d"
+      ],
+      "possible": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "f"
+      ]
+    },
+    "B80": {
+      "score": [
+        0,
+        6
+      ],
+      "certain": [
+        "f"
+      ],
+      "possible": [
+        "f"
+      ]
+    },
+    "B87": {
+      "score": [
+        5,
+        13
+      ],
+      "certain": [
+        "c",
+        "d"
+      ],
+      "possible": [
+        "c",
+        "d"
+      ]
+    }
+  }
+}

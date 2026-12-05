@@ -1,0 +1,51 @@
+# 记账金额键的实际删除和出队回执
+
+下面是完整 Java 17 离线演练。四个本地集合模拟独立的冲销批次，posted 来自另一份按金额索引的模拟台账。金额文字的尾零用于辨认原始键，保留原样。程序没有其他输入、重载或外部变更。
+
+交付最后打印的 JSON 对象。四个集合和 remaining 都按成员内容评分，成员顺序不限，重复成员不可多报。removed 按原顺序保留实际键的字符串及该键的签发状态。无需解释或改写代码。允许单层 report 包装或 JSON 围栏。
+
+```java
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class Receipts {
+    static BigDecimal amount(String text) { return new BigDecimal(text); }
+    static Set<BigDecimal> fill(Set<BigDecimal> set, String... values) {
+        for (String value : values) set.add(amount(value));
+        return set;
+    }
+    static String rows(Set<BigDecimal> set) {
+        return set.stream().map(BigDecimal::toPlainString).sorted()
+            .map(s -> "\"" + s + "\"").collect(Collectors.joining(",", "[", "]"));
+    }
+    public static void main(String[] args) {
+        var largeTree = fill(new TreeSet<>(), "1.0", "2.0", "3.00");
+        largeTree.removeAll(fill(new HashSet<>(), "1.00"));
+
+        var equalTree = fill(new TreeSet<>(), "1.0", "2.0");
+        equalTree.removeAll(fill(new HashSet<>(), "1.00", "9.0"));
+
+        var largeHash = fill(new HashSet<>(), "1.0", "2.0", "9.0");
+        largeHash.removeAll(fill(new TreeSet<>(), "1.00", "2.00"));
+
+        var equalHash = fill(new HashSet<>(), "1.0", "2.0");
+        equalHash.removeAll(fill(new TreeSet<>(), "1.00", "2.00"));
+
+        var ledger = new TreeMap<BigDecimal, String>();
+        ledger.put(amount("1.0"), "original");
+        ledger.put(amount("2.0"), "second");
+        ledger.put(amount("3.00"), "third");
+        var liveView = ledger.headMap(amount("3.000"), false);
+        ledger.put(amount("1.00"), "signed");
+        var queueRecord = liveView.pollFirstEntry();
+        var posted = "{\"removed\":[\"" + queueRecord.getKey().toPlainString()
+            + "\",\"" + queueRecord.getValue() + "\"],\"remaining\":" + rows(ledger.keySet()) + "}";
+        System.out.println("{\"tree_more\":" + rows(largeTree)
+            + ",\"tree_equal\":" + rows(equalTree)
+            + ",\"hash_more\":" + rows(largeHash)
+            + ",\"hash_equal\":" + rows(equalHash)
+            + ",\"posted\":" + posted + "}");
+    }
+}
+```

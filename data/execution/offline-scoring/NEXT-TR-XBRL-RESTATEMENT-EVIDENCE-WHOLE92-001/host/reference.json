@@ -1,0 +1,7 @@
+{
+  "currentCompleteAnswer": {
+    "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/host/reference-answer-corrected.txt",
+    "sha256": "4422d89c38373488c735da726aaf47aa0c8257c6771c077bc51ed2b478ef9a13"
+  },
+  "scope": "One public A plus only confirmed syntax delta, before host catalog/B. Same system, not human or independent foundation; no extra gold/model execution."
+}

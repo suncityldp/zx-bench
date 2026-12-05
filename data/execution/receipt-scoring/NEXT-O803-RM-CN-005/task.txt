@@ -1,0 +1,45 @@
+资金台收到压力测试的暂存金额和出账请求。按 CPython 3.14 实际余额检查决定哪笔出账成功，并按实际结果扣减后续资金。只交真实签发和扣留的请求，不要求计算报告上的数值。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import math
+def receipt(raw,approach,requests):
+    books={name:[float(value) for value in values] for name,values in raw.items()}
+    def balance(values):
+        if approach=='sum':
+            return sum(values)
+        if approach=='fsum':
+            return math.fsum(values)
+        live=0.0
+        for item in values:
+            live+=item
+        return live
+    done=[]
+    held=[]
+    for name,account,amount in requests:
+        try:
+            available=balance(books[account])
+        except (ValueError,OverflowError):
+            held.append(name)
+            continue
+        if math.isfinite(available) and available>=amount:
+            done.append(name)
+            books[account].append(-amount)
+        else:
+            held.append(name)
+    return {'issued':done,'held':held}
+
+L04 [{"e": ["1e16", "1", "-1e16"], "w": ["1e16", "3", "-1e16", "1"]}, "sum", [["a", "e", 1], ["b", "w", 2], ["c", "e", 1], ["d", "w", 1]]]
+L11 [{"e": ["1e16", "1", "-1e16"], "w": ["1e16", "3", "-1e16", "1"]}, "linear", [["a", "e", 1], ["b", "w", 2], ["c", "e", 1], ["d", "w", 1]]]
+L18 [{"e": ["1e16", "1", "-1e16"], "w": ["1e16", "3", "-1e16", "1"]}, "fsum", [["a", "e", 1], ["b", "w", 2], ["c", "e", 1], ["d", "w", 1]]]
+L27 [{"e": ["1e16", "1", "1", "1", "-1e16"], "w": ["1e16", "2", "-1e16", "-1"]}, "sum", [["a", "e", 1], ["b", "e", 1], ["c", "e", 1], ["d", "w", 1]]]
+L35 [{"e": ["1e16", "1", "1", "1", "-1e16"], "w": ["1e16", "2", "-1e16", "-1"]}, "linear", [["a", "e", 1], ["b", "e", 1], ["c", "e", 1], ["d", "w", 1]]]
+L42 [{"e": ["1e16", "1", "1", "1", "-1e16"], "w": ["1e16", "2", "-1e16", "-1"]}, "fsum", [["a", "e", 1], ["b", "e", 1], ["c", "e", 1], ["d", "w", 1]]]
+L50 [{"e": ["1e308", "1e308", "-1e308"], "w": ["Infinity", "-Infinity"]}, "sum", [["a", "e", 1], ["b", "w", 2], ["c", "e", 1], ["d", "w", 1]]]
+L58 [{"e": ["1e308", "1e308", "-1e308"], "w": ["Infinity", "-Infinity"]}, "fsum", [["a", "e", 1], ["b", "w", 2], ["c", "e", 1], ["d", "w", 1]]]
+L65 [{"e": ["1e16", "-1e16", "3"], "w": ["1e16", "3", "-1e16"]}, "linear", [["a", "e", 1], ["b", "w", 2], ["c", "e", 1], ["d", "w", 1]]]
+L73 [{"e": ["1e16", "-1e16", "3"], "w": ["1e16", "3", "-1e16"]}, "sum", [["a", "e", 1], ["b", "w", 2], ["c", "e", 1], ["d", "w", 1]]]
+L84 [{"e": ["1e16", "0.75", "-1e16"], "w": ["1e16", "3", "-1e16"]}, "sum", [["a", "e", 0.5], ["b", "e", 0.25], ["c", "e", 0.25], ["d", "w", 3]]]
+L97 [{"e": ["-1e16", "1", "1e16", "0.5"], "w": ["1e16", "3", "-1e16"]}, "fsum", [["a", "e", 0.5], ["b", "e", 1], ["c", "e", 0.25], ["d", "w", 3]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

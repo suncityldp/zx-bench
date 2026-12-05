@@ -1,0 +1,80 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_mail_directory",
+      "description": "读取实际目录、邮件组包代码及发送范围。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "department": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "department"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "queue_report_mail",
+      "description": "把一个完整路径生成的实际邮件保存到本题离线发件箱。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "directory_receipt": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": "string"
+          },
+          "packet": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        },
+        "required": [
+          "directory_receipt",
+          "recipient",
+          "packet"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_mail_delivery",
+      "description": "保存这次实际离线入队的回执。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "mail_receipt": {
+            "type": "string"
+          },
+          "recipient": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mail_receipt",
+          "recipient"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

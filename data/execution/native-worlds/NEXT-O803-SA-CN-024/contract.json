@@ -1,0 +1,54 @@
+{
+  "sourceId": "SA-CN-024",
+  "sourceVersion": "4.0.0-transfer-provisional-notice-durable-commit",
+  "wanted": {
+    "T61": {
+      "notice": true,
+      "status": "unconfirmed"
+    },
+    "T62": {
+      "notice": true,
+      "status": "confirmed"
+    },
+    "T63": {
+      "notice": true,
+      "status": "unconfirmed"
+    },
+    "T64": {
+      "notice": true,
+      "status": "unconfirmed"
+    },
+    "T65": {
+      "notice": true,
+      "status": "confirmed"
+    },
+    "T66": {
+      "notice": true,
+      "status": "confirmed"
+    },
+    "T67": {
+      "notice": true,
+      "status": "unconfirmed"
+    },
+    "T68": {
+      "notice": true,
+      "status": "confirmed"
+    },
+    "T69": {
+      "notice": true,
+      "status": "confirmed"
+    },
+    "T70": {
+      "notice": true,
+      "status": "unconfirmed"
+    },
+    "T71": {
+      "notice": false,
+      "status": "unconfirmed"
+    },
+    "T72": {
+      "notice": true,
+      "status": "confirmed"
+    }
+  }
+}

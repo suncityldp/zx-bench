@@ -1,0 +1,33 @@
+{
+  "sourceId": "SO-CN-022",
+  "sourceVersion": "2.0.0-session-completion-receipts",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "group": {
+      "handed_off": null,
+      "stored": []
+    },
+    "gather": {
+      "handed_off": null,
+      "stored": [
+        "S4"
+      ]
+    },
+    "shield": {
+      "handed_off": null,
+      "stored": [
+        "S4"
+      ]
+    },
+    "recover": {
+      "handed_off": "S4",
+      "stored": [
+        "S4"
+      ]
+    },
+    "cancel": {
+      "handed_off": null,
+      "stored": []
+    }
+  }
+}

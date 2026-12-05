@@ -1,0 +1,20 @@
+{
+  "attendance-entitlement": {
+    "code": "from copy import deepcopy\nfrom weakref import ref\n\nclass Grant:\n    def __init__(self, mode, aggregate):\n        self.mode = mode\n        self.aggregate = aggregate\n\ngrant = Grant('individual', 'SUM-12')\nrequest = dict(subject='E11', team='NorthLab', month='2026-06',\n               saved=grant, execution_grant=ref(grant))\nfrozen = deepcopy(request)\n\n# 财务发布窗口关闭后，人事撤回逐人范围并发出新版可公开汇总。\ngrant.mode = 'aggregate_only'\ngrant.aggregate = 'SUM-24'\n\neffective = frozen['execution_grant']()\nresult = dict(mode=effective.mode, aggregate=effective.aggregate)\n",
+    "summaries": [
+      {
+        "id": "SUM-12",
+        "markedEmployees": 8,
+        "daysInScope": 17,
+        "lateEntries": 6
+      },
+      {
+        "id": "SUM-24",
+        "markedEmployees": 8,
+        "daysInScope": 20,
+        "lateEntries": 7
+      }
+    ],
+    "python": "3.14.3"
+  }
+}

@@ -1,0 +1,39 @@
+# 发票预审读取器的实际回执
+
+这张离线发票页面同时保留旧版存档和当前主单。预审程序曾分别读取正文、草稿载体及单独恢复的存档节点。后续系统使用实际读取结果识别单号、含税额和结清状态。请根据下面的完整页面和脚本恢复最终 report。
+
+环境为 Chromium 151.0.7922.34。无网络或用户操作，脚本按原样执行。每份读到的回执是 [单号字符串, 金额数字, 是否结清布尔值]。读取器没有得到回执时用 null。只交付 report 的 JSON 对象，允许一个 JSON 围栏。
+
+~~~html
+<!doctype html>
+<meta charset="utf-8">
+<article id="invoice">
+  <section hidden>I=31 A=8700 P=YES</section>
+  <section>I=42 A=9200 P=NO</section>
+</article>
+<div id="carrier"></div>
+<script>
+const invoice = document.getElementById("invoice");
+const carrier = document.getElementById("carrier");
+const draft = invoice.cloneNode(true);
+draft.removeAttribute("id");
+
+function capture(node) {
+    const fields = /I=(\d+) A=(\d+) P=(YES|NO)/.exec(node.innerText);
+    return fields ? [fields[1], Number(fields[2]), fields[3] === "YES"] : null;
+}
+
+const report = {
+    displayed: capture(invoice),
+    detached: capture(draft),
+    cached_section: capture(invoice.firstElementChild)
+};
+carrier.style.display = "contents";
+carrier.append(draft);
+report.contents_carrier = capture(carrier);
+draft.style.contentVisibility = "hidden";
+report.skipped = capture(draft);
+window.reviewCapture = {entries: [], records: report};
+</script>
+
+~~~

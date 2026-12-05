@@ -1,0 +1,16 @@
+{
+  "sourceId": "TC-CN-044",
+  "sourceVersion": "2.0.0-flight-archive-window-order",
+  "reference": {
+    "2026-08-21": {
+      "id": "F1",
+      "state": "scheduled",
+      "time": "11:30"
+    },
+    "2026-08-22": {
+      "id": "G1",
+      "state": "scheduled",
+      "time": "10:25"
+    }
+  }
+}

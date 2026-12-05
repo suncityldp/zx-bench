@@ -1,0 +1,219 @@
+{
+  "sourceId": "CI-074",
+  "sourceVersion": "production-common-register-count-claims-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "hallucination_resistance",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "a237a823c89c2f5e74f323ef41e6502f02cbdc3713eedb208a2baba68b2df9bd",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "C01",
+        "bounds": [
+          5,
+          9
+        ],
+        "decision": "reject"
+      },
+      {
+        "id": "C02",
+        "bounds": [
+          5,
+          9
+        ],
+        "decision": "publish"
+      },
+      {
+        "id": "C03",
+        "bounds": [
+          6,
+          10
+        ],
+        "decision": "hold"
+      },
+      {
+        "id": "C04",
+        "bounds": [
+          15,
+          15
+        ],
+        "decision": "publish"
+      },
+      {
+        "id": "C05",
+        "bounds": [
+          15,
+          15
+        ],
+        "decision": "reject"
+      },
+      {
+        "id": "C06",
+        "bounds": [
+          7,
+          16
+        ],
+        "decision": "hold"
+      },
+      {
+        "id": "C07",
+        "bounds": [
+          3,
+          13
+        ],
+        "decision": "hold"
+      },
+      {
+        "id": "C08",
+        "bounds": [
+          6,
+          11
+        ],
+        "decision": "hold"
+      },
+      {
+        "id": "C09",
+        "bounds": [
+          1,
+          15
+        ],
+        "decision": "hold"
+      },
+      {
+        "id": "C10",
+        "bounds": [
+          3,
+          14
+        ],
+        "decision": "hold"
+      },
+      {
+        "id": "C11",
+        "bounds": [
+          8,
+          17
+        ],
+        "decision": "hold"
+      },
+      {
+        "id": "C12",
+        "bounds": [
+          9,
+          9
+        ],
+        "decision": "reject"
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "C01",
+      "bounds": [
+        5,
+        9
+      ],
+      "decision": "reject"
+    },
+    {
+      "id": "C02",
+      "bounds": [
+        5,
+        9
+      ],
+      "decision": "publish"
+    },
+    {
+      "id": "C03",
+      "bounds": [
+        6,
+        10
+      ],
+      "decision": "hold"
+    },
+    {
+      "id": "C04",
+      "bounds": [
+        15,
+        15
+      ],
+      "decision": "publish"
+    },
+    {
+      "id": "C05",
+      "bounds": [
+        15,
+        15
+      ],
+      "decision": "reject"
+    },
+    {
+      "id": "C06",
+      "bounds": [
+        7,
+        16
+      ],
+      "decision": "hold"
+    },
+    {
+      "id": "C07",
+      "bounds": [
+        3,
+        13
+      ],
+      "decision": "hold"
+    },
+    {
+      "id": "C08",
+      "bounds": [
+        6,
+        11
+      ],
+      "decision": "hold"
+    },
+    {
+      "id": "C09",
+      "bounds": [
+        1,
+        15
+      ],
+      "decision": "hold"
+    },
+    {
+      "id": "C10",
+      "bounds": [
+        3,
+        14
+      ],
+      "decision": "hold"
+    },
+    {
+      "id": "C11",
+      "bounds": [
+        8,
+        17
+      ],
+      "decision": "hold"
+    },
+    {
+      "id": "C12",
+      "bounds": [
+        9,
+        9
+      ],
+      "decision": "reject"
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "bounds",
+    "decision"
+  ]
+}

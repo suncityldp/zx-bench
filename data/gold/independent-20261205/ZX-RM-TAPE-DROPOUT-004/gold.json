@@ -1,0 +1,57 @@
+[
+  {
+    "key": "ambiguous",
+    "options": [
+      268
+    ],
+    "weight": 15,
+    "core": false
+  },
+  {
+    "key": "objective",
+    "options": [
+      [
+        6,
+        1211,
+        50
+      ]
+    ],
+    "weight": 35,
+    "core": true
+  },
+  {
+    "key": "count",
+    "options": [
+      2
+    ],
+    "weight": 15,
+    "core": false
+  },
+  {
+    "key": "panel",
+    "options": [
+      [
+        [
+          2,
+          4
+        ],
+        [
+          6,
+          8
+        ]
+      ],
+      [
+        [
+          3,
+          5
+        ],
+        [
+          7,
+          9
+        ]
+      ]
+    ],
+    "weight": 35,
+    "core": true
+  }
+]

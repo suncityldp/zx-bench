@@ -1,0 +1,23 @@
+{
+  "sourceId": "HA-CN-036",
+  "sourceVersion": "7.0.0-sparse-clip-packing",
+  "declaredDifficulty": "adversarial",
+  "originalScorer": {
+    "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/score-program.mjs",
+    "sha256": "8bcdb502b9fe7d707619d9f2b3bb7746801adab8874a1b1dcac1c5cb9c2e8668"
+  },
+  "originalContract": {
+    "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/business.json",
+    "sha256": "eb194d61c06b7b2433e363c0ab11090a158e06aabb12b94ff545db13ec0b0e91"
+  },
+  "runtimeInputs": [
+    {
+      "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/probe.py",
+      "sha256": "cd34d1d554446a4e9e17a7efe4aea52bae3539595ac7d572745dd75b0bd45da7"
+    },
+    {
+      "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/extract-next-original803-submitted-code-20261117.mjs",
+      "sha256": "9a74723e1f80cb76fa804c0c35e58de47f2b709002f4b038404fc7ead65c121d"
+    }
+  ]
+}

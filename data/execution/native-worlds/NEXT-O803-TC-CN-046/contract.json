@@ -1,0 +1,146 @@
+{
+  "sourceId": "TC-CN-046",
+  "sourceVersion": "3.0.0-duplicate-index-effective-keys",
+  "before": [
+    {
+      "id": "R10",
+      "workspace": "test",
+      "namespace": " Zulu ",
+      "request_id": " r9 ",
+      "payload": "p-10",
+      "receipt": "received",
+      "state": "ready",
+      "flag": null
+    },
+    {
+      "id": "R11",
+      "workspace": "test",
+      "namespace": "zULU",
+      "request_id": " r9",
+      "payload": "p-10",
+      "receipt": "accepted",
+      "state": "ready",
+      "flag": null
+    },
+    {
+      "id": "R12",
+      "workspace": "test",
+      "namespace": "zulu",
+      "request_id": "r9",
+      "payload": "p-10",
+      "receipt": "received",
+      "state": "ready",
+      "flag": null
+    },
+    {
+      "id": "R20",
+      "workspace": "test",
+      "namespace": "Åke",
+      "request_id": "unit",
+      "payload": "p-20",
+      "receipt": "accepted",
+      "state": "ready",
+      "flag": null
+    },
+    {
+      "id": "R21",
+      "workspace": "test",
+      "namespace": "åke",
+      "request_id": "unit",
+      "payload": "p-20",
+      "receipt": "received",
+      "state": "ready",
+      "flag": null
+    },
+    {
+      "id": "R30",
+      "workspace": "test",
+      "namespace": "Res\u0000a",
+      "request_id": "g3",
+      "payload": "p-30",
+      "receipt": "accepted",
+      "state": "ready",
+      "flag": null
+    },
+    {
+      "id": "R31",
+      "workspace": "test",
+      "namespace": "rES\u0000b",
+      "request_id": "g3",
+      "payload": "p-30",
+      "receipt": "received",
+      "state": "ready",
+      "flag": null
+    },
+    {
+      "id": "R40",
+      "workspace": "test",
+      "namespace": "Hills",
+      "request_id": null,
+      "payload": "p-40",
+      "receipt": "accepted",
+      "state": "ready",
+      "flag": null
+    },
+    {
+      "id": "R41",
+      "workspace": "test",
+      "namespace": "hills",
+      "request_id": null,
+      "payload": "p-40",
+      "receipt": "received",
+      "state": "ready",
+      "flag": null
+    },
+    {
+      "id": "R50",
+      "workspace": "test",
+      "namespace": "Red",
+      "request_id": "r8",
+      "payload": "p-v1",
+      "receipt": "accepted",
+      "state": "ready",
+      "flag": null
+    },
+    {
+      "id": "R51",
+      "workspace": "test",
+      "namespace": "RED",
+      "request_id": "r8 ",
+      "payload": "p-v2",
+      "receipt": "accepted",
+      "state": "ready",
+      "flag": null
+    },
+    {
+      "id": "R52",
+      "workspace": "test",
+      "namespace": "red",
+      "request_id": "r8",
+      "payload": "p-v2",
+      "receipt": "received",
+      "state": "ready",
+      "flag": "duplicate"
+    },
+    {
+      "id": "R53",
+      "workspace": "test",
+      "namespace": "red",
+      "request_id": "r8",
+      "payload": "p-v2",
+      "receipt": "received",
+      "state": "held",
+      "flag": null
+    },
+    {
+      "id": "R54",
+      "workspace": "production",
+      "namespace": "RED",
+      "request_id": "r8",
+      "payload": "p-v2",
+      "receipt": "received",
+      "state": "ready",
+      "flag": null
+    }
+  ]
+}

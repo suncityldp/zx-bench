@@ -1,0 +1,52 @@
+# 重复本地时间下的合同档案
+
+一份合成合同档案正在重放工资条款。机房切换时钟后，有些收件记录的本地显示时间重复。下面的完整程序从同一批记录生成三份台账，交接时需比对每份实际选中的合同字段。档案与人员都是题内合成数据。只以题面 CPython 和 tzdata 的实际执行结果为准。
+
+交付 report JSON 对象，各台账保留程序内的人员顺序和全部合同字段，键顺序不限。工资直接取程序实际选中的金额，不换算。可用一个 JSON 围栏，无需修改程序或解释。
+ CPython 3.14.3，tzdata 2025.3。
+
+```python
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo, reset_tzpath
+
+reset_tzpath(())
+office = ZoneInfo("America/New_York")
+
+def received(minute, fold):
+    return datetime(2026, 11, 1, 1, minute, fold=fold, tzinfo=office)
+
+limit = received(45,0)
+
+contracts = [
+    ("E17","R17b","林亦","H17b","2026-04-06",5000,3),
+    ("E22","R22","林亦","H22","2026-08-10",5200,0),
+]
+editions = [
+    ("R17b","H17b",received(25,0),5100,True),
+    ("R17b","H17a",received(30,0),7200,True),
+    ("R22","H22",received(10,0),5300,True),
+    ("R22","H22",received(44,0),7800,False),
+    ("R17b","H17b",received(25,1),5800,True),
+    ("R22","H22",received(35,1),6300,True),
+]
+
+def archive(mode):
+    rows = []
+    for employee, relationship, name, contract, start, original, probation in contracts:
+        choices = [(stamp,salary) for rel,base,stamp,salary,signed in editions
+                   if rel==relationship and base==contract and signed]
+        if mode=="indexed":
+            choices = list(dict(choices).items())
+        if mode=="wall":
+            allowed = [(stamp,salary) for stamp,salary in choices if stamp<=limit]
+        else:
+            allowed = [(stamp.astimezone(timezone.utc),salary) for stamp,salary in choices
+                       if stamp.astimezone(timezone.utc)<=limit.astimezone(timezone.utc)]
+        salary = max(allowed,key=lambda item:item[0])[1] if allowed else original
+        rows.append({"employee_id":employee,"employment_id":relationship,"employee_name":name,
+                     "contract_start":start,"base_salary":salary,"probation_months":probation,
+                     "salary_state":"known"})
+    return rows
+
+report = {mode:archive(mode) for mode in ("wall","timeline","indexed")}
+```

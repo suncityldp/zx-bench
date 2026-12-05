@@ -1,0 +1,52 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_recovery_register",
+      "description": "读取隔离账本登记和获准恢复程序。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_recovery",
+      "description": "执行交接并保存模拟恢复结果。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "C-14",
+              "C-33",
+              "C-59"
+            ]
+          },
+          "billing": {
+            "type": "string",
+            "enum": [
+              "C-14",
+              "C-33",
+              "C-59"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "delivery",
+          "billing"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

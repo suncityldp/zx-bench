@@ -1,0 +1,24 @@
+{
+  "sourceId": "NEXT-SO-VARIANT-SCOPE-RECONSTRUCTION-ORIGINAL44-001",
+  "version": "1.0.1-schema-notation",
+  "delivery": [
+    "JSON outputs object",
+    "Python3.12 standard library solve(task) module"
+  ],
+  "caseWeights": [
+    50,
+    50
+  ],
+  "caseTargets": [
+    "complete typed nested records",
+    "complete metadata-only pruning decisions"
+  ],
+  "equality": "Object key order ignored; array order and member presence preserved; bool distinct from numbers; equal numeric values accepted.",
+  "extraOutputs": "contract unknown; no subset selected",
+  "missingDeliverable": "that deliverable false, other deliverable retains credit",
+  "incorrectBusinessValue": "valid answer, wrong deliverable; not execution unknown",
+  "proofOrExplanationScoring": false,
+  "programInterfaceReusedFrom": "J:/AI/zxbench-next-data/verification/arc2-relational-induction-original34-20261109/v1/grade-answer.py",
+  "referenceExpected": "host/reference-expected.json",
+  "candidateHTTP": 0
+}

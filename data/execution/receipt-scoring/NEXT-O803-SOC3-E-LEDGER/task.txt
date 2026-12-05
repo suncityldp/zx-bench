@@ -1,0 +1,54 @@
+版本资料台持有原始签发、临时层和复核版，决定最后哪些材料可以出版。按完成后的实际数据视图核对下列程序。各案独立，输入数组按位置调用。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from collections import ChainMap
+def receipt(actions, checklist):
+    source={'A':'P-original-A','B':'P-original-B','C':'hold'}
+    active=ChainMap({'A':'hold'},source,{'X':'P-base-X'})
+    editions={'live':active}
+    for op,name,key,value in actions:
+        if op=='copy':
+            editions[name]=editions[key].copy()
+            continue
+        if op=='child':
+            editions[name]=editions[key].new_child()
+            continue
+        if op=='parent':
+            editions[name]=editions[key].parents
+            continue
+        view=editions[name]
+        if op=='update':
+            view[key]=value
+        elif op=='keep':
+            view.setdefault(key,value)
+        elif op=='origin':
+            source[key]=value
+        elif op=='drop':
+            try:
+                del view[key]
+            except KeyError:
+                pass
+        else:
+            view.clear()
+    published=[]
+    for view,key in checklist:
+        current=editions[view].get(key)
+        if current and current.startswith('P-'):
+            published.append([view,key,current])
+    return {'release':published,'hold':len(published)!=len(checklist)}
+
+S04 [[["copy", "frozen", "live", null], ["update", "live", "A", "P-review-A"], ["update", "live", "B", "hold"]], [["frozen", "A"], ["frozen", "B"], ["frozen", "C"], ["frozen", "X"], ["live", "A"], ["live", "B"], ["live", "C"], ["live", "X"]]]
+S12 [[["child", "child", "live", null], ["update", "live", "A", "P-review-A"], ["update", "live", "B", "hold"]], [["child", "A"], ["child", "B"], ["child", "C"], ["child", "X"], ["live", "A"], ["live", "B"], ["live", "C"], ["live", "X"]]]
+S21 [[["copy", "frozen", "live", null], ["origin", "live", "B", "P-verified-B"], ["origin", "live", "A", "P-corrected-A"], ["drop", "live", "A", null]], [["frozen", "A"], ["frozen", "B"], ["frozen", "C"], ["frozen", "X"], ["live", "A"], ["live", "B"], ["live", "C"], ["live", "X"]]]
+S32 [[["child", "child", "live", null], ["origin", "live", "B", "P-verified-B"], ["origin", "live", "A", "P-corrected-A"], ["drop", "live", "A", null]], [["child", "A"], ["child", "B"], ["child", "C"], ["child", "X"], ["live", "A"], ["live", "B"], ["live", "C"], ["live", "X"]]]
+S40 [[["parent", "origin", "live", null], ["update", "origin", "B", "hold"], ["update", "live", "A", "P-review-A"]], [["live", "A"], ["live", "B"], ["live", "C"], ["live", "X"], ["origin", "A"], ["origin", "B"], ["origin", "C"], ["origin", "X"]]]
+S47 [[["parent", "origin", "live", null], ["drop", "origin", "B", null], ["keep", "live", "B", "P-new"]], [["live", "A"], ["live", "B"], ["live", "C"], ["live", "X"], ["origin", "A"], ["origin", "B"], ["origin", "C"], ["origin", "X"]]]
+S54 [[["copy", "frozen", "live", null], ["child", "child", "live", null], ["clear", "live", null, null]], [["live", "A"], ["live", "B"], ["live", "C"], ["live", "X"], ["child", "A"], ["child", "B"], ["child", "C"], ["child", "X"], ["frozen", "A"], ["frozen", "B"], ["frozen", "C"], ["frozen", "X"]]]
+S63 [[["copy", "frozen", "live", null], ["clear", "frozen", null, null]], [["live", "A"], ["live", "B"], ["live", "C"], ["live", "X"], ["frozen", "A"], ["frozen", "B"], ["frozen", "C"], ["frozen", "X"]]]
+S71 [[["child", "child", "live", null], ["drop", "child", "A", null], ["keep", "child", "B", "P-new"]], [["child", "A"], ["child", "B"], ["child", "C"], ["child", "X"], ["live", "A"], ["live", "B"], ["live", "C"], ["live", "X"]]]
+S80 [[["child", "child", "live", null], ["update", "child", "C", "P-C"], ["clear", "child", null, null]], [["child", "A"], ["child", "B"], ["child", "C"], ["child", "X"], ["live", "A"], ["live", "B"], ["live", "C"], ["live", "X"]]]
+S91 [[["parent", "origin", "live", null], ["clear", "origin", null, null]], [["origin", "A"], ["origin", "B"], ["origin", "C"], ["origin", "X"], ["live", "A"], ["live", "B"], ["live", "C"], ["live", "X"]]]
+S98 [[["parent", "origin", "live", null], ["drop", "origin", "X", null], ["keep", "live", "C", "P-C"]], [["origin", "A"], ["origin", "B"], ["origin", "C"], ["origin", "X"], ["live", "A"], ["live", "B"], ["live", "C"], ["live", "X"]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

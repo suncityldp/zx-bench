@@ -1,0 +1,57 @@
+{
+  "id": "NEXT-DE-INCIDENT-EVIDENCE-TRIAGE-001",
+  "requirements": {
+    "format": "json",
+    "dialect": "2020-12",
+    "formatAssertions": true,
+    "family": "A",
+    "output_policy": "raw_only",
+    "schema": {
+      "type": "object",
+      "required": [
+        "assetId",
+        "outageConfirmed",
+        "priority",
+        "isRepeatIssue",
+        "confirmedAffectedUsers",
+        "recoveryAt"
+      ],
+      "properties": {
+        "assetId": {
+          "type": "string"
+        },
+        "outageConfirmed": {
+          "type": "boolean"
+        },
+        "priority": {
+          "type": "string"
+        },
+        "isRepeatIssue": {
+          "type": "boolean"
+        },
+        "confirmedAffectedUsers": {
+          "type": "integer"
+        },
+        "recoveryAt": {
+          "type": "null"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertions": [
+      {
+        "pointer": "",
+        "expected": {
+          "assetId": "srv-9",
+          "outageConfirmed": true,
+          "priority": "P2",
+          "isRepeatIssue": false,
+          "confirmedAffectedUsers": 80,
+          "recoveryAt": null
+        },
+        "description": "Complete logical result under the exact public record-semantics contract"
+      }
+    ]
+  },
+  "graderVersion": "structured_contract_v2"
+}

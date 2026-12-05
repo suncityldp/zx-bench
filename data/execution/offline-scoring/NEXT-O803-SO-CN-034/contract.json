@@ -1,0 +1,64 @@
+{
+  "sourceId": "SO-CN-034",
+  "sourceVersion": "2.0.0-restock-replacement-audit",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "A": [
+      [
+        "R1",
+        "Y",
+        11
+      ]
+    ],
+    "B": [
+      [
+        "R1",
+        "Y",
+        13
+      ],
+      [
+        "R3",
+        "Z",
+        9
+      ]
+    ],
+    "C": [
+      [
+        "S",
+        "R3"
+      ]
+    ],
+    "D": [
+      [
+        "add",
+        "R1",
+        11
+      ]
+    ],
+    "E": "error",
+    "F": [
+      [
+        "R1",
+        "Y",
+        13
+      ],
+      [
+        "R3",
+        "Z",
+        9
+      ]
+    ],
+    "G": [
+      [
+        "add",
+        "R1",
+        11
+      ],
+      [
+        "delete",
+        "R3",
+        9
+      ]
+    ]
+  }
+}

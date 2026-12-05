@@ -1,0 +1,12 @@
+{
+  "format": "one_json_object",
+  "field": "bindings",
+  "itemFields": {
+    "sumFact": "actual instance fact ID of a bound calculation summation",
+    "contributors": "all contributing actual instance fact IDs"
+  },
+  "orderIrrelevant": true,
+  "emptyListAllowed": true,
+  "numericConsistencyProofOrWordingPoints": 0,
+  "scoring": "F1 over set tokens (sumFact,binding) and (sumFact,contributingFactId). Duplicate copies of an identical token count once. Invalid JSON or shape is delivery unknown. Unknown IDs are false-positive tokens, not transport unknown. No token count or expected answer IDs disclosed."
+}

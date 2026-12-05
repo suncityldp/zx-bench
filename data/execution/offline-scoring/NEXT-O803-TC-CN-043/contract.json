@@ -1,0 +1,132 @@
+{
+  "sourceId": "TC-CN-043",
+  "sourceVersion": "4.0.0-current-weather-bz2-physical-packet-readback",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "O12": {
+      "seen": [
+        [
+          "A",
+          1,
+          "mist"
+        ],
+        [
+          "B",
+          2,
+          "frost"
+        ]
+      ],
+      "state": "hold"
+    },
+    "O17": {
+      "seen": [
+        [
+          "A",
+          1,
+          "mist"
+        ],
+        [
+          "B",
+          2,
+          "frost"
+        ],
+        [
+          "A",
+          4,
+          "clear"
+        ],
+        [
+          "B",
+          5,
+          "snow"
+        ]
+      ],
+      "state": "publish"
+    },
+    "O22": {
+      "seen": [],
+      "state": "unreadable"
+    },
+    "O29": {
+      "seen": [
+        [
+          "A",
+          4,
+          "clear"
+        ],
+        [
+          "B",
+          5,
+          "snow"
+        ]
+      ],
+      "state": "publish"
+    },
+    "O34": {
+      "seen": [
+        [
+          "A",
+          1,
+          "mist"
+        ],
+        [
+          "A",
+          4,
+          "clear"
+        ],
+        [
+          "B",
+          5,
+          "snow"
+        ]
+      ],
+      "state": "publish"
+    },
+    "O41": {
+      "seen": [
+        [
+          "A",
+          4,
+          "clear"
+        ],
+        [
+          "B",
+          5,
+          "snow"
+        ]
+      ],
+      "state": "publish"
+    },
+    "O45": {
+      "seen": [
+        [
+          "A",
+          1,
+          "mist"
+        ],
+        [
+          "B",
+          2,
+          "frost"
+        ]
+      ],
+      "state": "hold"
+    },
+    "O52": {
+      "seen": [
+        [
+          "A",
+          4,
+          "clear"
+        ],
+        [
+          "B",
+          5,
+          "snow"
+        ]
+      ],
+      "state": "publish"
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

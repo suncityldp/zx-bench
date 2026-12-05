@@ -1,0 +1,12 @@
+# 核定资助评审可公开的选择范围
+
+模拟评审台的 facts 有 budget、proposals、panellists。proposal 为 {id,eligible,cost,priority,conflicts}，eligible=false 不得选择。panellist 为 {id,area,capacity,active}。一项可选提案要同时安排一名 T 区和一名 M 区委员；同一位委员在全部选择的提案中可服务的项目数至多 capacity，active=false 不参与，conflicts 中的委员不能参加该项目。单个项目的局部人数足够不保证全局有足够席位。选中提案的 cost 合计不能超过 budget。空选择有效。
+
+在所有满足条件的联合方案中最大化选中项目 priority 之和。仅以此为最优条件，保留所有同优结果；委员会不同但选择同一批项目不改变项目集合的判定。每个项目在全部最优方案为 selected，在部分为 unresolved，从不出现为 excluded。payload 为 {priority, decisions}。priority 是全局真实最优合计，decisions 为 ID 到状态。请交付实际 award-review.json。
+
+提交 Python 3.12.14 的 solve(api, output_dir)。工具在离线模拟台中实际运行，外层均为字典：
+- api.open_case() -> {job}。
+- api.read_case(job) -> {ticket, facts}，facts 为上文所述档案。
+- api.submit(ticket, payload) -> {receipt}，用实际 ticket 提交一次上面规定的 payload。
+- api.export(receipt) -> {job, report, receipt}，把真实返回对象写入 award-review.json。
+钉版运行 12 套独立档案，检查保存的业务结果和实际文件。JSON 键序和空格无分。只交源码，可用一个 Python 围栏。

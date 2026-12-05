@@ -1,0 +1,72 @@
+{
+  "files": [
+    {
+      "path": "public/archive/P401.pdf",
+      "sha256": "5c522863a603936fece3bb804ceda655c0cef413da8de80bae24cff4a2e0f69e"
+    },
+    {
+      "path": "public/archive/P402.pdf",
+      "sha256": "e3c49cb9333aa42c4fb3be7eb4af1a82c82f3170cba0cbd6ab3c4de198883c4d"
+    },
+    {
+      "path": "public/archive/P403.pdf",
+      "sha256": "01988e7f33d759e8195c92a6e75f3bbb6999ba83ab7767434cb648ec8fb718a4"
+    },
+    {
+      "path": "public/archive/P404.pdf",
+      "sha256": "0c102bc705981037879d4c492464465594576425d4ebfb2710b3766b3833550d"
+    },
+    {
+      "path": "public/archive/V101.pdf",
+      "sha256": "af47e3e6a1816794cc50a53f19bbc59885b3851fa699e7c833525edd145524b3"
+    },
+    {
+      "path": "public/archive/V112.pdf",
+      "sha256": "5b29ffcff05ef0022375229137fca2e00ec4a4bfd1dfc07f3a4f586a4794e4b3"
+    },
+    {
+      "path": "public/archive/V113.pdf",
+      "sha256": "ba926a5947d54a394e75ad086345f52127460545b27dd0e8e002293d5830765f"
+    },
+    {
+      "path": "public/archive/V114.pdf",
+      "sha256": "02b5f61abc357fb41568acf8bc1ae150c6ac262304505db533fd662b4eae0457"
+    },
+    {
+      "path": "public/archive/V201.pdf",
+      "sha256": "a099acba6192dc3e766374ee99584e5108bea3901f36f6b46355c3fbc43407ac"
+    },
+    {
+      "path": "public/archive/V202.pdf",
+      "sha256": "93bc3b49cbd41ed9dace1527ebeb46b773904ddf84e3e02fe52cc45349cd6f0d"
+    },
+    {
+      "path": "public/archive/V301.pdf",
+      "sha256": "a695569c9da14a7846288c0e211dc28009474c7d2196ffb78baaf7239fd7bdf8"
+    },
+    {
+      "path": "public/archive/V305.pdf",
+      "sha256": "183e7fad44585d286988ca69380d8ea422bfb8a44bfb76eb928749d13db9f019"
+    },
+    {
+      "path": "public/archive-signer.pem",
+      "sha256": "00c2265e6c7260a9948f0e66184d2a24104289a49d7b5065966dafc2c64ba52d"
+    },
+    {
+      "path": "public/gateway.csv",
+      "sha256": "a93c6c116287e99eddb804e58a33c6e63ab03b634c64ade991b55b0ca4f155d2"
+    },
+    {
+      "path": "public/queries.json",
+      "sha256": "a21b1173417bbc7d96705e64156b3d3b4b5c3c5d26b32c112e1147ba257b32d8"
+    },
+    {
+      "path": "public/revocations.json",
+      "sha256": "ba0ee418502a0d2866f9a29e02e2cd33e7bb1db67c925df3ca382eeb18f57e05"
+    },
+    {
+      "path": "public/signature-completion.csv",
+      "sha256": "c1f2d8cf6b24442d7115660856838788233132acacdbf3ab088223b28b7438c9"
+    }
+  ]
+}

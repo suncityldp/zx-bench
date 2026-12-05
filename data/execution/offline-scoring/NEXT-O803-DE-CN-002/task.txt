@@ -1,0 +1,43 @@
+# 评价归档的实际导出字段
+
+离线归档程序会在取出评价正文时同步应用审核变更。四份报表由下面的 Node.js 26.3.0 程序一次生成。请恢复 report 实际传给后续服务的结果，以便核对星级、来源记录、评价人和版本是否随正文导出。全部输入和执行顺序均已列出。
+
+交付一个 JSON 对象，按脚本的四个键保留实际字段。字段顺序不限，source_ids 保留原顺序；没有实际导出的字段不要补写。允许 JSON 围栏。按实际字段存在性和值评分。无需修复或解释。
+
+```javascript
+function review() {
+    const row = {};
+    Object.defineProperty(row, "comment", {
+        enumerable: true,
+        get() {
+            Object.defineProperty(this, "rating", {enumerable: false});
+            Object.defineProperty(this, "source_ids", {enumerable: true});
+            delete this.reviewer;
+            this.edition = "revised";
+            return "正文已遮蔽";
+        }
+    });
+    row.rating = 4;
+    row.reviewer = "buyer-7";
+    Object.defineProperty(row, "source_ids", {
+        value: ["REV-7","MOD-9"], enumerable: false, configurable: true
+    });
+    return row;
+}
+
+function wire(row) {
+    return JSON.parse(JSON.stringify(row));
+}
+const prepared = review();
+const descriptor_copy = Object.defineProperties({}, Object.getOwnPropertyDescriptors(prepared));
+const copied = {...descriptor_copy};
+const unchanged_origin = wire(prepared);
+const reused = wire(prepared);
+
+const report = {
+    fresh_wire: wire(review()),
+    fresh_spread: {...review()},
+    copy_check: {copied, unchanged_origin},
+    reused
+};
+```

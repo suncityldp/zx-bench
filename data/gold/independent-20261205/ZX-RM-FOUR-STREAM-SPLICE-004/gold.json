@@ -1,0 +1,39 @@
+[
+  {
+    "key": "minimum",
+    "options": [
+      23
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "count",
+    "options": [
+      2
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "word",
+    "options": [
+      "222311112233331120000003"
+    ],
+    "weight": 35,
+    "core": true
+  },
+  {
+    "key": "first",
+    "options": [
+      [
+        24,
+        26,
+        23,
+        25
+      ]
+    ],
+    "weight": 25,
+    "core": true
+  }
+]

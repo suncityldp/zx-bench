@@ -1,0 +1,116 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_cleanup_candidates",
+      "description": "读取只读归档审查所需的数据库定义、初始数据及方案。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "save_cleanup_assessment",
+      "description": "保存只读审查摘要，不操作数据库。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "P1": {
+                "type": "string",
+                "enum": [
+                  "protected_change",
+                  "statement_blocked",
+                  "commit_blocked",
+                  "eligible"
+                ]
+              },
+              "P2": {
+                "type": "string",
+                "enum": [
+                  "protected_change",
+                  "statement_blocked",
+                  "commit_blocked",
+                  "eligible"
+                ]
+              },
+              "P3": {
+                "type": "string",
+                "enum": [
+                  "protected_change",
+                  "statement_blocked",
+                  "commit_blocked",
+                  "eligible"
+                ]
+              },
+              "P4": {
+                "type": "string",
+                "enum": [
+                  "protected_change",
+                  "statement_blocked",
+                  "commit_blocked",
+                  "eligible"
+                ]
+              },
+              "P5": {
+                "type": "string",
+                "enum": [
+                  "protected_change",
+                  "statement_blocked",
+                  "commit_blocked",
+                  "eligible"
+                ]
+              },
+              "P6": {
+                "type": "string",
+                "enum": [
+                  "protected_change",
+                  "statement_blocked",
+                  "commit_blocked",
+                  "eligible"
+                ]
+              }
+            },
+            "required": [
+              "P1",
+              "P2",
+              "P3",
+              "P4",
+              "P5",
+              "P6"
+            ],
+            "additionalProperties": false
+          },
+          "recommended": {
+            "type": "string",
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4",
+              "P5",
+              "P6",
+              "none"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "results",
+          "recommended"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

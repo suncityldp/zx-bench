@@ -1,0 +1,26 @@
+{
+  "sourceId": "TC-CN-002",
+  "sourceVersion": "2.0.0-form-receipt-conversion",
+  "expected": {
+    "marine": [
+      "Marine clearance",
+      "M-19"
+    ],
+    "rail": [
+      "Rail clearance",
+      "R-48"
+    ]
+  },
+  "verifiedDOCX": {
+    "marine": {
+      "P-11": "c9902122e49081f72fd17e43d4c19718c6559146dbfcff7a7f7ff7e87b8046cc",
+      "P-27": "4a0f9df2f2177b6cec9477bdceb5620b0e4249f01e4a7092e6eaac5f9282d7d4",
+      "P-42": "14a5c58b97bb428ddd4d55b7f7484a8ac652f12923bb6493b735c1444df70460"
+    },
+    "rail": {
+      "P-11": "3f7a817b57077f758f1b573f4e85397e0472d5663b51b9cd03243cca36c421f4",
+      "P-27": "131e75fb7f5c8d5efa3abbbe15a9e31f841878c87c55e4a1159f6c4c0a13e416",
+      "P-42": "3cb72a2951b2369b5db46d1c326054bc24d738d51ab7f756f3f5bd46727ce262"
+    }
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "sourceId": "PR-ELITE-003",
+  "sourceVersion": "7.0.0-bank-checkpoint-delivery",
+  "declaredDifficulty": "adversarial",
+  "expectedImageId": "sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+  "entrypoint": "observeBankDelivery",
+  "probeFile": "probe.js",
+  "cases": [
+    {
+      "id": "replay",
+      "calls": [
+        [
+          "replay"
+        ]
+      ],
+      "expected": [
+        {
+          "watermark": 3,
+          "received": [
+            {
+              "seq": 2,
+              "postings": [
+                [
+                  "B",
+                  3,
+                  2
+                ]
+              ]
+            },
+            {
+              "seq": 3,
+              "postings": [
+                [
+                  "A",
+                  7,
+                  9
+                ]
+              ]
+            }
+          ],
+          "balances": [
+            {
+              "id": "A",
+              "balance": 9
+            },
+            {
+              "id": "B",
+              "balance": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isolated-subscribers",
+      "calls": [
+        [
+          "isolated-subscribers"
+        ]
+      ],
+      "expected": [
+        {
+          "before": [
+            [
+              1
+            ],
+            [
+              1,
+              2
+            ]
+          ],
+          "watermark": 2,
+          "slow": [
+            1,
+            2
+          ],
+          "fast": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bounded-watermark",
+      "calls": [
+        [
+          "bounded-watermark"
+        ]
+      ],
+      "expected": [
+        {
+          "before": [],
+          "between": [
+            1
+          ],
+          "finalWatermark": 2
+        }
+      ]
+    },
+    {
+      "id": "new-subscriber",
+      "calls": [
+        [
+          "new-subscriber"
+        ]
+      ],
+      "expected": [
+        {
+          "beforeNewFinished": [
+            1
+          ],
+          "newCalls": [
+            1
+          ],
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "external-stop",
+      "calls": [
+        [
+          "external-stop"
+        ]
+      ],
+      "expected": [
+        {
+          "before": [],
+          "exports": [
+            [
+              1,
+              [
+                1
+              ]
+            ]
+          ],
+          "later": 2,
+          "delivered": [
+            1
+          ],
+          "balance": 1
+        }
+      ]
+    },
+    {
+      "id": "stop-during-reentrant-consumption",
+      "calls": [
+        [
+          "stop-during-reentrant-consumption"
+        ]
+      ],
+      "expected": [
+        {
+          "before": [],
+          "exported": [
+            [
+              1,
+              [
+                {
+                  "seq": 1,
+                  "postings": [
+                    [
+                      "A",
+                      10,
+                      12
+                    ]
+                  ]
+                }
+              ]
+            ]
+          ],
+          "peer": [
+            1,
+            2
+          ],
+          "balance": 8,
+          "last": 2
+        }
+      ]
+    },
+    {
+      "id": "cancel-unstarted-and-rewatch",
+      "calls": [
+        [
+          "cancel-unstarted-and-rewatch"
+        ]
+      ],
+      "expected": [
+        {
+          "first": 1,
+          "last": 1,
+          "calls": [
+            1
+          ],
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "rejection-and-detached-postings",
+      "calls": [
+        [
+          "rejection-and-detached-postings"
+        ]
+      ],
+      "expected": [
+        {
+          "last": 2,
+          "damaged": [
+            999,
+            999
+          ],
+          "intact": [
+            {
+              "seq": 1,
+              "postings": [
+                [
+                  "A",
+                  10,
+                  7
+                ],
+                [
+                  "B",
+                  0,
+                  3
+                ]
+              ]
+            },
+            {
+              "seq": 2,
+              "postings": [
+                [
+                  "B",
+                  3,
+                  4
+                ]
+              ]
+            }
+          ],
+          "balance": 4
+        }
+      ]
+    }
+  ]
+}

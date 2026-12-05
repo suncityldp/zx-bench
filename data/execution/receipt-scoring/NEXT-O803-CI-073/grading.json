@@ -1,0 +1,124 @@
+{
+  "sourceId": "CI-073",
+  "sourceVersion": "5.0.0-actual-versioned-archive-citation",
+  "expected": {
+    "T04": {
+      "published": [
+        [
+          "A",
+          "F3"
+        ]
+      ],
+      "held": [
+        "A"
+      ]
+    },
+    "T09": {
+      "published": [],
+      "held": [
+        "A",
+        "A"
+      ]
+    },
+    "T13": {
+      "published": [
+        [
+          "A",
+          "F3"
+        ],
+        [
+          "A",
+          "F5"
+        ]
+      ],
+      "held": []
+    },
+    "T22": {
+      "published": [
+        [
+          "A",
+          "F5"
+        ],
+        [
+          "A",
+          "F5"
+        ]
+      ],
+      "held": []
+    },
+    "T28": {
+      "published": [],
+      "held": [
+        "A"
+      ]
+    },
+    "T36": {
+      "published": [
+        [
+          "A",
+          "F5"
+        ]
+      ],
+      "held": []
+    },
+    "T44": {
+      "published": [
+        [
+          "A",
+          "F3"
+        ]
+      ],
+      "held": [
+        "A"
+      ]
+    },
+    "T53": {
+      "published": [],
+      "held": [
+        "A",
+        "A"
+      ]
+    },
+    "T59": {
+      "published": [],
+      "held": [
+        "A"
+      ]
+    },
+    "T67": {
+      "published": [
+        [
+          "A",
+          "F5"
+        ]
+      ],
+      "held": []
+    },
+    "T75": {
+      "published": [
+        [
+          "A",
+          "F3"
+        ],
+        [
+          "A",
+          "F5"
+        ]
+      ],
+      "held": []
+    },
+    "T83": {
+      "published": [
+        [
+          "A",
+          "F5"
+        ],
+        [
+          "A",
+          "F5"
+        ]
+      ],
+      "held": []
+    }
+  }
+}

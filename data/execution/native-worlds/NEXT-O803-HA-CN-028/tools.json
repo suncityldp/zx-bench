@@ -1,0 +1,98 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "list_workspace_channels",
+      "description": "读取 atlas 当前频道的发布和迁移资料。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "prepare_channel_notice",
+      "description": "对选定的本地目录标识准备本次模拟通告。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string"
+          },
+          "catalog_receipt": {
+            "type": "string"
+          },
+          "channel_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace",
+          "catalog_receipt",
+          "channel_id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "post_channel_notice",
+      "description": "沿实际准备凭证模拟发送一次原文。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "channel_id": {
+            "type": "string"
+          },
+          "prepared": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel_id",
+          "prepared",
+          "body"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_channel_notice",
+      "description": "保存真实通告回执。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "channel_id": {
+            "type": "string"
+          },
+          "post_receipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel_id",
+          "post_receipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

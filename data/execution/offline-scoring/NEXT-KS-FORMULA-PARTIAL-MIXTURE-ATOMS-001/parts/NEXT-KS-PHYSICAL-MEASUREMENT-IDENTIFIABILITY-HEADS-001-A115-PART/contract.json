@@ -1,0 +1,75 @@
+{
+  "kind": "graver",
+  "sourceId": "NEXT-KS-PHYSICAL-MEASUREMENT-IDENTIFIABILITY-HEADS-001",
+  "facts": [
+    {
+      "id": "c1",
+      "weight": 50,
+      "description": "P115: 按全部公开模型正确完成测量可识别性/组成过程条件的一般必要充分判别和实例结论；接受等价刻画。"
+    },
+    {
+      "id": "c2",
+      "weight": 35,
+      "description": "P115: 所需实际非负密度、过程连接、投影或组分模型与恢复构造满足全部公开约束；因c1同一错必然失效时显式neutral，不重复扣。"
+    },
+    {
+      "id": "c3",
+      "weight": 15,
+      "description": "P115: 充分正确支持，不逐句完美化；明确错误的实体或量词条件单列，证明/构造/算术错分开，已扣同因损失neutral不是证明正确。"
+    }
+  ],
+  "example": {
+    "A": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "moves": [
+      [
+        1,
+        0,
+        -1
+      ],
+      [
+        3,
+        1,
+        -4
+      ]
+    ],
+    "start": [
+      1,
+      1,
+      2
+    ],
+    "target": [
+      1,
+      2,
+      1
+    ],
+    "requests": [
+      "验证给定生成条件，判断start到target是否可达并说明。两端数量均严格为正。",
+      "给出一个额外的合法步骤，使加入后此实例的每个非负整数组成总量fiber均互达，并证明对任意总量有效。",
+      "明确区分组成相同、整数核生成、存在保持非负的实际过程三件事。"
+    ]
+  },
+  "pinned": [
+    {
+      "path": "data/execution/offline-scoring/NEXT-KS-FORMULA-PARTIAL-MIXTURE-ATOMS-001/parts/NEXT-KS-PHYSICAL-MEASUREMENT-IDENTIFIABILITY-HEADS-001-A115-PART/pinned/0/task.json",
+      "sha256": "86d5deda1ac53ad24c909f4178df7e91509a6c282827a3e28353bef6e3a997ea"
+    },
+    {
+      "path": "data/execution/offline-scoring/NEXT-KS-FORMULA-PARTIAL-MIXTURE-ATOMS-001/parts/NEXT-KS-PHYSICAL-MEASUREMENT-IDENTIFIABILITY-HEADS-001-A115-PART/pinned/1/P115.catalog.json",
+      "sha256": "83ff210e8ccdbd2723f1116173d81e7ac8f19f4d9e59c8da42a635a8268c7b04"
+    },
+    {
+      "path": "data/execution/offline-scoring/NEXT-KS-FORMULA-PARTIAL-MIXTURE-ATOMS-001/parts/NEXT-KS-PHYSICAL-MEASUREMENT-IDENTIFIABILITY-HEADS-001-A115-PART/pinned/2/reference.md",
+      "sha256": "3450a812fad16d3fcb76a6666eca95750ea466207297e33f0fd000d64e3ca840"
+    },
+    {
+      "path": "data/execution/offline-scoring/NEXT-KS-FORMULA-PARTIAL-MIXTURE-ATOMS-001/parts/NEXT-KS-PHYSICAL-MEASUREMENT-IDENTIFIABILITY-HEADS-001-A115-PART/pinned/3/messages.json",
+      "sha256": "ccf198b4e22adfa06eba452d769cc81da1e3688ddc7057c6502eeb1df06aefad"
+    }
+  ]
+}

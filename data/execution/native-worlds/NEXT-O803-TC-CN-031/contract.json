@@ -1,0 +1,126 @@
+{
+  "sourceId": "TC-CN-031",
+  "sourceVersion": "4.0.0-cleanup-current-set-receipt",
+  "wanted": {
+    "G51": {
+      "preview": [
+        "b",
+        "c"
+      ],
+      "current": [
+        "b",
+        "c"
+      ],
+      "action": "confirm"
+    },
+    "G52": {
+      "preview": [
+        "a",
+        "b"
+      ],
+      "current": [
+        "b",
+        "c"
+      ],
+      "action": "refresh"
+    },
+    "G53": {
+      "preview": [
+        "a",
+        "b"
+      ],
+      "current": [
+        "b",
+        "c"
+      ],
+      "action": "refresh"
+    },
+    "G54": {
+      "preview": [
+        "a",
+        "b"
+      ],
+      "current": [
+        "b",
+        "c"
+      ],
+      "action": "refresh"
+    },
+    "G55": {
+      "preview": [
+        "b",
+        "c"
+      ],
+      "current": [
+        "b",
+        "c"
+      ],
+      "action": "confirm"
+    },
+    "G56": {
+      "preview": [
+        "a",
+        "b"
+      ],
+      "current": [
+        "a",
+        "b"
+      ],
+      "action": "confirm"
+    },
+    "G57": {
+      "preview": [
+        "b",
+        "c"
+      ],
+      "current": [
+        "b",
+        "c"
+      ],
+      "action": "confirm"
+    },
+    "G58": {
+      "preview": [
+        "b",
+        "c"
+      ],
+      "current": [
+        "b",
+        "c"
+      ],
+      "action": "confirm"
+    },
+    "G59": {
+      "preview": [],
+      "current": [],
+      "action": "no_candidates"
+    },
+    "G60": {
+      "preview": [
+        "a",
+        "b"
+      ],
+      "current": [],
+      "action": "refresh"
+    },
+    "G61": {
+      "preview": [
+        "a",
+        "b"
+      ],
+      "current": [
+        "a",
+        "b"
+      ],
+      "action": "confirm"
+    },
+    "G62": {
+      "preview": [
+        "a",
+        "b"
+      ],
+      "current": [],
+      "action": "refresh"
+    }
+  }
+}

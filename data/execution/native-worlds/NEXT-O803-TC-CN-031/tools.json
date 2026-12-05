@@ -1,0 +1,77 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_cleanup_snapshot_exercise",
+      "description": "读取合成 SQLite 程序及十二种实际调度参数。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "save_cleanup_confirmation_preview",
+      "description": "仅在本地演练中保存实际方案。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "exerciseReceipt": {
+            "type": "string"
+          },
+          "report": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "exerciseReceipt",
+          "report"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "reopen_cleanup_confirmation_preview",
+      "description": "重新读取实存报告。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "saveReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "saveReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_cleanup_confirmation_preview",
+      "description": "按重开回执确认本地交付。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "readbackReceipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "readbackReceipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

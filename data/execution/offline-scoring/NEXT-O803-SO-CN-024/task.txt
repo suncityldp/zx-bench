@@ -1,0 +1,59 @@
+# 补交教学平台的关系迁移回执
+
+一次教学平台迁移在离线数据库中演练。按下方实际 SQL 补交运行回执，供工程师确认表间关系在变更中如何影响数据。使用 SQLite 3.50.4，只有一个连接，启用外键，默认自动提交。初始化逐条成功。随后按给定顺序逐条发送命令；某条失败，记录该错误并原样继续下一条，驱动不自动提交或回滚，也不重复执行。SQL 端无其他语句、触发器或连接。
+
+交付一个 JSON 对象，键为 A 至 K。对于 SELECT，值为按实际查询顺序排列的行数组，其中 SQL NULL 用 JSON null。其余命令成功填 "ok"，失败填 "error"，无需错误码。无标签的命令只用于继续演练，无需报告。评分关注实际约束检查、跨表变更，以及失败后仍然可读或可继续提交的状态。允许 JSON 围栏。
+
+初始化：
+
+```sql
+PRAGMA foreign_keys=ON;
+CREATE TABLE Course(
+  campus TEXT, code TEXT, PRIMARY KEY(campus,code)
+) WITHOUT ROWID;
+CREATE TABLE Enrollment(
+  student TEXT, campus TEXT, code TEXT, role TEXT NOT NULL,
+  PRIMARY KEY(student,campus,code),
+  FOREIGN KEY(campus,code) REFERENCES Course(campus,code)
+    MATCH FULL ON UPDATE CASCADE ON DELETE SET NULL DEFERRABLE INITIALLY DEFERRED
+);
+CREATE UNIQUE INDEX one_certified_lead ON Enrollment(campus,code) WHERE role='lead';
+CREATE TABLE Certificate(
+  student TEXT, campus TEXT, code TEXT,
+  PRIMARY KEY(student,campus,code),
+  FOREIGN KEY(student,campus,code) REFERENCES Enrollment(student,campus,code)
+    MATCH FULL ON UPDATE CASCADE DEFERRABLE INITIALLY DEFERRED
+) WITHOUT ROWID;
+INSERT INTO Course VALUES ('east','alg');
+INSERT INTO Enrollment VALUES ('u1','east','alg','lead'),('u2','east','alg','observer');
+INSERT INTO Certificate VALUES ('u1','east','alg');
+```
+
+后续顺序：
+
+```sql
+-- A
+INSERT INTO Enrollment VALUES ('u1','east',NULL,'observer'),('u1','east',NULL,'observer');
+-- B
+INSERT INTO Enrollment VALUES ('u4','east','alg','lead');
+SAVEPOINT batch;
+-- C
+INSERT INTO Certificate VALUES ('u3','east','alg');
+-- D
+RELEASE batch;
+-- E
+INSERT INTO Enrollment VALUES ('u3','east','alg','observer');
+-- F
+RELEASE batch;
+-- G
+UPDATE Course SET campus='north',code='algebra' WHERE campus='east' AND code='alg';
+-- H
+DELETE FROM Course WHERE campus='north' AND code='algebra';
+-- I
+SELECT student,campus,code FROM Certificate ORDER BY student,campus,code;
+DELETE FROM Certificate;
+-- J
+DELETE FROM Course WHERE campus='north' AND code='algebra';
+-- K
+SELECT student,campus,code,role FROM Enrollment ORDER BY rowid;
+```

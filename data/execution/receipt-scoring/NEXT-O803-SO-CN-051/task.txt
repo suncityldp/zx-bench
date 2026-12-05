@@ -1,0 +1,58 @@
+归档台按以下程序执行签发、撤销和延迟清理。核对最后实际存在的文件、是否向上层报告失败、以及是否需要拦下已经产生的版次。每案用数组中的位置参数重新执行。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from contextlib import ExitStack
+def receipt(motions,defer,denied):
+    document={'draft.json'}
+    def write_if_clean(error,value,tb):
+        if error is None and 'draft.json' in document:
+            document.add('edition.json')
+    def withdraw(error,value,tb):
+        if error is not None:
+            document.discard('draft.json')
+            document.discard('edition.json')
+            document.add('withdrawal.json')
+    def recover(error,value,tb):
+        if error is ValueError:
+            document.add('manual-note.json')
+            return True
+        return False
+    def untyped():
+        document.add('audit.json')
+        return True
+    actions={'write':write_if_clean,'withdraw':withdraw,'recover':recover}
+    returned='clean'
+    later=None
+    try:
+        with ExitStack() as stack:
+            for action in motions:
+                if action=='note':
+                    stack.callback(untyped)
+                elif action=='park':
+                    later=stack.pop_all()
+                else:
+                    stack.push(actions[action])
+            if denied:
+                raise ValueError('disturbed approvals')
+    except ValueError:
+        returned='denied'
+    if defer and later is not None:
+        later.close()
+    return {'files':sorted(document),'terminal':returned,
+            'must_withhold':returned=='denied' and 'edition.json' in document}
+
+K04 [["write", "withdraw", "recover"], false, true]
+K11 [["recover", "write", "withdraw"], false, true]
+K23 [["write", "withdraw", "note"], false, true]
+K29 [["write", "note"], false, true]
+K35 [["withdraw", "write", "park"], true, true]
+K43 [["withdraw", "write", "park"], false, true]
+K51 [["write", "park", "withdraw", "note"], true, true]
+K60 [["withdraw", "park", "write", "recover"], true, true]
+K69 [["write", "park", "withdraw", "recover"], true, true]
+K77 [["write", "park", "withdraw", "recover"], false, false]
+K84 [["write", "note", "park", "write", "withdraw"], true, false]
+K93 [["withdraw", "note", "write", "recover"], false, true]
+
+返回一个 JSON 对象，按案号给出完整结果。

@@ -1,0 +1,85 @@
+{
+  "sourceId": "UB-023",
+  "sourceVersion": "4.0.0-archive-byob-physical-receipt-window",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "B10": {
+      "record": [
+        2,
+        3
+      ],
+      "remaining": [
+        4,
+        8
+      ],
+      "signed": false
+    },
+    "B16": {
+      "record": [
+        2,
+        3,
+        4
+      ],
+      "remaining": [
+        8
+      ],
+      "signed": true
+    },
+    "B24": {
+      "record": [
+        7,
+        6,
+        2,
+        3,
+        4,
+        5
+      ],
+      "remaining": [
+        8
+      ],
+      "signed": false
+    },
+    "B26": {
+      "record": [
+        2,
+        3,
+        0
+      ],
+      "remaining": [],
+      "signed": false
+    },
+    "B31": {
+      "record": [],
+      "remaining": [],
+      "signed": false
+    },
+    "B36": {
+      "record": [],
+      "remaining": [],
+      "signed": false
+    },
+    "B41": {
+      "record": [
+        2,
+        3,
+        4,
+        8
+      ],
+      "remaining": [
+        9,
+        10
+      ],
+      "signed": false
+    },
+    "B55": {
+      "record": [
+        2,
+        3,
+        4
+      ],
+      "remaining": [],
+      "signed": true
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

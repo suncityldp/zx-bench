@@ -1,0 +1,115 @@
+{
+  "operation": {
+    "format": "json",
+    "expected": {
+      "observationalClasses": {
+        "A": [
+          "A",
+          "H"
+        ],
+        "B": [
+          "B"
+        ],
+        "C": [
+          "C"
+        ],
+        "D": [
+          "D"
+        ],
+        "E": [
+          "E"
+        ],
+        "F": [
+          "F"
+        ],
+        "G": [
+          "G"
+        ]
+      },
+      "oneSession": null,
+      "twoSessions": {
+        "cost": 8,
+        "sessions": {
+          "R": [
+            "LLR",
+            "RR"
+          ],
+          "RL": [
+            "LLR"
+          ]
+        },
+        "observations": {
+          "A": {
+            "R": "10",
+            "RL": "1"
+          },
+          "B": {
+            "R": "00",
+            "RL": "0"
+          },
+          "C": {
+            "R": "11",
+            "RL": "0"
+          },
+          "D": {
+            "R": "10",
+            "RL": "0"
+          },
+          "E": {
+            "R": "01",
+            "RL": "1"
+          },
+          "F": {
+            "R": "11",
+            "RL": "1"
+          },
+          "G": {
+            "R": "01",
+            "RL": "0"
+          }
+        }
+      }
+    },
+    "unordered": [
+      "/observationalClasses/A",
+      "/observationalClasses/B",
+      "/observationalClasses/C",
+      "/observationalClasses/D",
+      "/observationalClasses/E",
+      "/observationalClasses/F",
+      "/observationalClasses/G",
+      "/twoSessions/sessions/R",
+      "/twoSessions/sessions/RL"
+    ],
+    "groups": [
+      {
+        "id": "state-equivalence",
+        "weight": 35,
+        "keys": [
+          "observationalClasses"
+        ]
+      },
+      {
+        "id": "single-session-limits",
+        "weight": 25,
+        "keys": [
+          "oneSession"
+        ]
+      },
+      {
+        "id": "minimal-restoring-pack",
+        "weight": 40,
+        "keys": [
+          "twoSessions"
+        ]
+      }
+    ]
+  },
+  "baselineGrader": [
+    "node",
+    "@baseline-entry",
+    "@baseline-task",
+    "{answer}",
+    "{output}"
+  ]
+}

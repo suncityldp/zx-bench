@@ -1,0 +1,33 @@
+{
+  "sourceId": "CP-L3-JV-006",
+  "sourceVersion": "2.0.0-config-future-publication-receipts",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "first": [
+      "v1",
+      "v1",
+      "v1",
+      "v1:cache"
+    ],
+    "gap": [
+      "failed",
+      "failed",
+      "fallback",
+      "v1",
+      "v1:cache"
+    ],
+    "current": [
+      "v2",
+      "v2",
+      "failed",
+      "fallback",
+      "v1",
+      "local-preview"
+    ],
+    "stop": [
+      "cancelled",
+      "failed",
+      "fallback"
+    ]
+  }
+}

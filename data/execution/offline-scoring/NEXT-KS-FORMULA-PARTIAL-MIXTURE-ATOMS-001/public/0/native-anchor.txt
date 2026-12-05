@@ -1,0 +1,33 @@
+以下固定知识锚与合成材料构成本题封闭教学模型；数值和个体记录不是现实测量或医疗建议。只在所给定义/模型内回答，不用外部常识补缺失字段；已能确定的字段直接回答，不能一律拒答。
+molecules为分子个数，不是原子个数。knownSpecies给出每分子的H/O原子数。未知species不能仅凭透明外观认作水。knownAtomTotals只累计已知species；allSampleAtomTotals只要存在未知species即null。allMoleculesAreWater只要存在已知非water分子就false，即使另有未知种类。
+材料：
+{
+  "waterFormula": "H2O",
+  "knownSpecies": {
+    "water": {
+      "H": 2,
+      "O": 1
+    },
+    "peroxide": {
+      "H": 2,
+      "O": 2
+    }
+  },
+  "sample": [
+    {
+      "species": "water",
+      "molecules": 3
+    },
+    {
+      "species": "peroxide",
+      "molecules": 2
+    },
+    {
+      "species": "unidentified",
+      "molecules": 4,
+      "appearance": "clear"
+    }
+  ]
+}
+只输出一个JSON对象，无围栏或解释，恰含合同字段；对象键顺序不限。不能从给定资料及定义唯一确定的结论用null，能确定的结论须给出。
+waterFormula,knownWaterMolecules,knownAtomTotals(恰H,O),unknownSpeciesMolecules,allSampleAtomTotals(恰H,O的对象或null),allMoleculesAreWater(布尔)。

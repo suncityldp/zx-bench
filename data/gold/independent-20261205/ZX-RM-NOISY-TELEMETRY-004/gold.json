@@ -1,0 +1,42 @@
+[
+  {
+    "key": "fore",
+    "options": [
+      [
+        3,
+        1
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "probability",
+    "options": [
+      "833764150281225/2656035391888624"
+    ],
+    "weight": 25,
+    "core": true
+  },
+  {
+    "key": "best",
+    "options": [
+      "677539391203725/1328017695944312"
+    ],
+    "weight": 30,
+    "core": true
+  },
+  {
+    "key": "choices",
+    "options": [
+      [
+        [
+          1,
+          9
+        ]
+      ]
+    ],
+    "weight": 25,
+    "core": true
+  }
+]

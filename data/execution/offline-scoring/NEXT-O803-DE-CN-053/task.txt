@@ -1,0 +1,55 @@
+# 核对合同修订队列的实际留档
+
+下方给出虚构供应合同的全部演练记录以及两个归档入口的完整程序。结清台账只用这些记录。两个入口从同一原件独立开始，按代码分别保存原始工作记录和后续结清回执。运行 Python，jsonpatch 1.33、jsonpointer 3.1.1。没有 HTTP 层、额外事务或档案更正。
+
+请根据实际运行恢复 report。每条生效行是 [计划编号,净额]，保留实际顺序。posted_first 缺失时按程序填 null。交付 JSON 对象，可用一个 JSON 围栏，不修程序。
+
+~~~python
+from copy import deepcopy
+from jsonpatch import JsonPatch, JsonPatchTestFailed
+
+original = {
+    "schedule": [
+        {"id":"N", "charge":150, "credit":20},
+        {"id":"S", "charge":120, "credit":5},
+        {"id":"W", "charge":200, "credit":15}
+    ],
+    "stamp":"pending",
+    "posted":{}
+}
+
+amendments = {
+    "preview": [
+        {"op":"move", "from":"/schedule/0", "path":"/schedule/2"},
+        {"op":"replace", "path":"/schedule/0/credit", "value":60},
+        {"op":"test", "path":"/stamp", "value":"signed"}
+    ],
+    "close": [
+        {"op":"test", "path":"/schedule/1/id", "value":"W"},
+        {"op":"copy", "from":"/schedule/0", "path":"/posted/first"},
+        {"op":"replace", "path":"/schedule/0/credit", "value":45}
+    ]
+}
+
+def line(term):
+    return [term["id"], max(0, term["charge"]-term["credit"])]
+
+report = {}
+for mode, in_place in [("workbench", True), ("isolated", False)]:
+    dossier = deepcopy(original)
+    history = {}
+    for phase, patch in amendments.items():
+        try:
+            dossier = JsonPatch(patch).apply(dossier, in_place=in_place)
+            status = "applied"
+        except JsonPatchTestFailed:
+            status = "held"
+        posted = dossier["posted"].get("first")
+        history[phase] = {
+            "status": status,
+            "operative": [line(term) for term in dossier["schedule"]],
+            "posted_first": None if posted is None else line(posted)
+        }
+    report[mode] = history
+
+~~~

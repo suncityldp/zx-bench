@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-052",
+  "prompt": "核查当前会话的模拟健康检查正式预演。目标固定是当前会话、每日当地 08:00、仅模拟 GET 本地健康地址，不真正访问任何服务。用 read_daily_health_preview_cases 获取 CPython 3.14 的完整程序及 cases。程序按指定开始日和 IANA 时区从真实本地 08:00 开始产生前两次预演。不存在本地 08:00 的整个日期不应登记。按原样逐案运行 schedule，报告实际 nextRuns 两个 UTC 字符串及 decision。当实际预演与正确本地日序列相等才 accept，否则 hold。report 顶层直接用 J81 等案号作键，各值为 {nextRuns,decision}；UTC 字符串使用程序所定 YYYY-MM-DDTHH:MMZ。用真实 scheduleReceipt 保存 save_daily_health_preview_audit，再重开 reopen_daily_health_preview_audit，按实际回执调用 finish_daily_health_preview_audit。所有会话和时刻仅用于离线演练。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

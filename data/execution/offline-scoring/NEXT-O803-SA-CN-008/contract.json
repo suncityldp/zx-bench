@@ -1,0 +1,35 @@
+{
+  "sourceId": "SA-CN-008",
+  "sourceVersion": "3.0.0-report-mime-root-readbacks",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "plain": {
+      "receipt": "P17",
+      "action": "release",
+      "fields": [
+        "收款1270",
+        "退货45",
+        "六月结算",
+        "复核到账"
+      ]
+    },
+    "rich": {
+      "receipt": "H32",
+      "action": "release",
+      "fields": [
+        "收款1310",
+        "退货48",
+        "七月结算",
+        "补登两笔"
+      ]
+    },
+    "envelope": {
+      "receipt": "R31",
+      "action": "hold",
+      "fields": []
+    },
+    "attachment_ids": [
+      "D07"
+    ]
+  }
+}

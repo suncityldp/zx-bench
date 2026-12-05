@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "doi": "10.1000/xyz123",
+      "doi_format": true,
+      "registered": null,
+      "registrationSource": null
+    },
+    {
+      "doi": "10.12345/abc",
+      "doi_format": true,
+      "registered": true,
+      "registrationSource": "R1"
+    },
+    {
+      "doi": "11.1000/xyz",
+      "doi_format": false,
+      "registered": null,
+      "registrationSource": null
+    },
+    {
+      "doi": "10.1234/not found",
+      "doi_format": false,
+      "registered": null,
+      "registrationSource": null
+    }
+  ]
+}

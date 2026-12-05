@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-032",
+  "prompt": "从签收清单恢复 campaign-9 的两路模拟投递。每路都将 launch-v2 原文备份到模拟收件队列，实际信封发件人必须等于清单的 sender，信封收件人必须恰好是 pending 中每人一次。其他地址已经完成或不在权限内，不能重复投递。保存的邮件原文要保留正文和 Message-ID，不能包含 Bcc 或 Resent-Bcc 头。\n\n先调用 read_recovery_envelopes 取得两份邮件草稿、签收清单、三个已批准入口的费用及完整 CPython 程序。每路选能真正完成要求的最低费用入口，不能自行改稿或改程序。用 finish_recovery_envelopes 一次交付两路选择和读取回执。工具保存没有联网的原生协议回读，不发送真实邮件。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

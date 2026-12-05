@@ -1,0 +1,82 @@
+# 博客发布记录的恢复回执
+
+发布工程师正在核对一份博客恢复演练。发布记录分别引用正在使用的制品版本和审批版本。手工恢复时，即使后来补回同一个版本号，两条引用也可能产生不同变化。下方是完整程序，每个分支从同一份新建档案独立开始。以题面版本 SQLite 的实际返回为准。程序仅处理内存数据。
+
+补交 report 的 JSON 对象。保持各数组元素顺序。程序中的 Python None 对应 JSON null。只按四个分支的实际操作状态、持久引用和审计日志计分。无需改代码或解释，可用一个 JSON 围栏。
+ SQLite 3.50.4。
+
+```python
+import json
+import sqlite3
+
+def new_archive():
+    db = sqlite3.connect(":memory:", isolation_level=None)
+    db.execute("PRAGMA foreign_keys=ON")
+    db.execute("PRAGMA recursive_triggers=OFF")
+    db.executescript('''
+        CREATE TABLE revision(id TEXT PRIMARY KEY, post TEXT, slot INTEGER, UNIQUE(post,slot));
+        CREATE TABLE release(
+            id TEXT PRIMARY KEY,
+            artifact TEXT REFERENCES revision(id) ON UPDATE CASCADE ON DELETE SET NULL,
+            reviewed TEXT NOT NULL REFERENCES revision(id) ON UPDATE CASCADE
+                DEFERRABLE INITIALLY DEFERRED);
+        CREATE TABLE gate(
+            id TEXT PRIMARY KEY,
+            pinned TEXT NOT NULL REFERENCES revision(id) ON DELETE RESTRICT
+                DEFERRABLE INITIALLY DEFERRED);
+        CREATE TABLE retired(rev TEXT);
+        CREATE TRIGGER note_retirement AFTER DELETE ON revision
+        BEGIN INSERT INTO retired VALUES (OLD.id); END;
+        INSERT INTO revision VALUES ('r1','p',1),('r2','p',2),('r3','p',3);
+        INSERT INTO release VALUES ('a','r1','r1'),('b','r3','r2');
+    ''')
+    return db
+
+def step(db, operation):
+    try:
+        db.execute(operation)
+        return "accepted"
+    except sqlite3.IntegrityError:
+        return "blocked"
+
+def links(db):
+    return db.execute("SELECT id,artifact,reviewed FROM release ORDER BY id").fetchall()
+
+def retired(db):
+    return [row[0] for row in db.execute("SELECT rev FROM retired ORDER BY rev")]
+
+def reopen():
+    db = new_archive()
+    db.execute("SAVEPOINT deployment")
+    db.execute("SAVEPOINT edit")
+    remove = step(db, "DELETE FROM revision WHERE id='r1'")
+    inner = step(db, "RELEASE edit")
+    outer = step(db, "RELEASE deployment")
+    during = links(db)
+    restore = step(db, "INSERT INTO revision VALUES('r1','p',1)")
+    finish = step(db, "RELEASE deployment")
+    return [remove,inner,outer,during,restore,finish,links(db),retired(db)]
+
+def replace():
+    db = new_archive()
+    db.execute("BEGIN")
+    replacement = step(db, "INSERT OR REPLACE INTO revision VALUES('r9','p',3)")
+    rename = step(db, "UPDATE revision SET id='r22' WHERE id='r2'")
+    finish = step(db, "COMMIT")
+    return [replacement,rename,finish,links(db),retired(db)]
+
+def gate(defer):
+    db = new_archive()
+    db.execute("INSERT INTO gate VALUES('permit','r1')")
+    db.execute("BEGIN")
+    db.execute("PRAGMA foreign_keys=OFF")
+    if defer:
+        db.execute("PRAGMA defer_foreign_keys=ON")
+    remove = step(db, "DELETE FROM revision WHERE id='r1'")
+    during = links(db)
+    restore = step(db, "INSERT INTO revision VALUES('r1','p',1)")
+    finish = step(db, "COMMIT")
+    return [remove,during,restore,finish,links(db),retired(db)]
+
+report = {"reopen":reopen(), "replace":replace(), "gate_now":gate(False), "gate_deferred":gate(True)}
+```

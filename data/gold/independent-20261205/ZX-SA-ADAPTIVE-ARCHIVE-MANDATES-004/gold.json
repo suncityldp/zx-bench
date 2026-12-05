@@ -1,0 +1,242 @@
+[
+  {
+    "key": "rosters",
+    "options": [
+      366
+    ],
+    "weight": 4,
+    "core": false
+  },
+  {
+    "key": "grant0",
+    "options": [
+      70
+    ],
+    "weight": 2,
+    "core": true
+  },
+  {
+    "key": "grant1",
+    "options": [
+      138
+    ],
+    "weight": 2,
+    "core": true
+  },
+  {
+    "key": "grant2",
+    "options": [
+      25
+    ],
+    "weight": 2,
+    "core": true
+  },
+  {
+    "key": "grant3",
+    "options": [
+      72
+    ],
+    "weight": 2,
+    "core": true
+  },
+  {
+    "key": "grant4",
+    "options": [
+      108
+    ],
+    "weight": 2,
+    "core": true
+  },
+  {
+    "key": "grant5",
+    "options": [
+      51
+    ],
+    "weight": 2,
+    "core": true
+  },
+  {
+    "key": "grant6",
+    "options": [
+      36
+    ],
+    "weight": 2,
+    "core": true
+  },
+  {
+    "key": "grant7",
+    "options": [
+      99
+    ],
+    "weight": 2,
+    "core": true
+  },
+  {
+    "key": "grant8",
+    "options": [
+      96
+    ],
+    "weight": 2,
+    "core": true
+  },
+  {
+    "key": "grant9",
+    "options": [
+      46
+    ],
+    "weight": 2,
+    "core": true
+  },
+  {
+    "key": "grant10",
+    "options": [
+      151
+    ],
+    "weight": 2,
+    "core": true
+  },
+  {
+    "key": "grant11",
+    "options": [
+      27
+    ],
+    "weight": 2,
+    "core": true
+  },
+  {
+    "key": "start0",
+    "options": [
+      1146
+    ],
+    "weight": 5,
+    "core": true
+  },
+  {
+    "key": "start1",
+    "options": [
+      1276
+    ],
+    "weight": 5,
+    "core": true
+  },
+  {
+    "key": "start2",
+    "options": [
+      1047
+    ],
+    "weight": 5,
+    "core": true
+  },
+  {
+    "key": "start3",
+    "options": [
+      1708
+    ],
+    "weight": 5,
+    "core": true
+  },
+  {
+    "key": "start4",
+    "options": [
+      922
+    ],
+    "weight": 5,
+    "core": true
+  },
+  {
+    "key": "start5",
+    "options": [
+      1155
+    ],
+    "weight": 5,
+    "core": true
+  },
+  {
+    "key": "start6",
+    "options": [
+      1500
+    ],
+    "weight": 5,
+    "core": true
+  },
+  {
+    "key": "start7",
+    "options": [
+      1105
+    ],
+    "weight": 5,
+    "core": true
+  },
+  {
+    "key": "firstSeat",
+    "options": [
+      3
+    ],
+    "weight": 8,
+    "core": true
+  },
+  {
+    "key": "after0",
+    "options": [
+      -1
+    ],
+    "weight": 3,
+    "core": true
+  },
+  {
+    "key": "after1",
+    "options": [
+      5
+    ],
+    "weight": 3,
+    "core": true
+  },
+  {
+    "key": "after2",
+    "options": [
+      2
+    ],
+    "weight": 3,
+    "core": true
+  },
+  {
+    "key": "after3",
+    "options": [
+      7
+    ],
+    "weight": 3,
+    "core": true
+  },
+  {
+    "key": "after4",
+    "options": [
+      5
+    ],
+    "weight": 3,
+    "core": true
+  },
+  {
+    "key": "after5",
+    "options": [
+      -1
+    ],
+    "weight": 3,
+    "core": true
+  },
+  {
+    "key": "after6",
+    "options": [
+      2
+    ],
+    "weight": 3,
+    "core": true
+  },
+  {
+    "key": "after7",
+    "options": [
+      5
+    ],
+    "weight": 3,
+    "core": true
+  }
+]

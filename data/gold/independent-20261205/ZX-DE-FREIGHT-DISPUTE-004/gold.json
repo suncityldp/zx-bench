@@ -1,0 +1,62 @@
+[
+  {
+    "key": "roads",
+    "options": [
+      [
+        5,
+        13,
+        10,
+        2
+      ]
+    ],
+    "weight": 15,
+    "core": true
+  },
+  {
+    "key": "shares",
+    "options": [
+      [
+        "2950173/3676400",
+        "287773/367640",
+        "267277/367640",
+        "373371/525200"
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "interval",
+    "options": [
+      [
+        111,
+        116,
+        120
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "risk",
+    "options": [
+      "920687/3676400"
+    ],
+    "weight": 25,
+    "core": true
+  },
+  {
+    "key": "checks",
+    "options": [
+      [
+        [
+          5,
+          11,
+          12
+        ]
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  }
+]

@@ -1,0 +1,293 @@
+{
+  "sourceId": "DE-CN-038",
+  "sourceVersion": "2.0.0-order-audit-possible-histories",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "desk": {
+      "O1": {
+        "end_states": [
+          "delivered",
+          "held",
+          "ready",
+          "shipped"
+        ],
+        "always": [],
+        "sometimes": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "paths": {
+          "delivered": [
+            "A",
+            "B",
+            "D",
+            "F",
+            "G"
+          ],
+          "held": [
+            "A"
+          ],
+          "ready": [
+            "A",
+            "B"
+          ],
+          "shipped": [
+            "A",
+            "B",
+            "D",
+            "F"
+          ]
+        }
+      },
+      "O2": {
+        "end_states": [
+          "delivered",
+          "held",
+          "lost"
+        ],
+        "always": [],
+        "sometimes": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "paths": {
+          "delivered": [
+            "B",
+            "C",
+            "D",
+            "E",
+            "F",
+            "G"
+          ],
+          "held": [
+            "B"
+          ],
+          "lost": [
+            "A",
+            "D",
+            "H"
+          ]
+        }
+      },
+      "O3": {
+        "end_states": [
+          "delivered",
+          "returned",
+          "shipped"
+        ],
+        "always": [
+          "A",
+          "B"
+        ],
+        "sometimes": [
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "paths": {
+          "delivered": [
+            "A",
+            "B",
+            "C"
+          ],
+          "returned": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "shipped": [
+            "A",
+            "B",
+            "E",
+            "F"
+          ]
+        }
+      },
+      "O4": {
+        "end_states": [
+          "delivered",
+          "ready",
+          "shipped"
+        ],
+        "always": [],
+        "sometimes": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "paths": {
+          "delivered": [
+            "A",
+            "F",
+            "H"
+          ],
+          "ready": [
+            "A",
+            "B"
+          ],
+          "shipped": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ]
+        }
+      }
+    },
+    "audit": {
+      "O1": {
+        "end_states": [
+          "held",
+          "ready"
+        ],
+        "always": [
+          "A"
+        ],
+        "sometimes": [
+          "B"
+        ],
+        "paths": {
+          "held": [
+            "A"
+          ],
+          "ready": [
+            "A",
+            "B"
+          ]
+        }
+      },
+      "O2": {
+        "end_states": [
+          "delivered",
+          "held",
+          "packed",
+          "shipped"
+        ],
+        "always": [
+          "A"
+        ],
+        "sometimes": [
+          "B",
+          "D",
+          "E",
+          "F",
+          "G",
+          "I"
+        ],
+        "paths": {
+          "delivered": [
+            "A",
+            "B",
+            "I",
+            "D",
+            "E",
+            "F",
+            "G"
+          ],
+          "held": [
+            "A",
+            "B"
+          ],
+          "packed": [
+            "A",
+            "B",
+            "I"
+          ],
+          "shipped": [
+            "A",
+            "B",
+            "I",
+            "D"
+          ]
+        }
+      },
+      "O3": {
+        "end_states": [
+          "returned",
+          "shipped"
+        ],
+        "always": [
+          "A"
+        ],
+        "sometimes": [
+          "B",
+          "C",
+          "D"
+        ],
+        "paths": {
+          "returned": [
+            "A",
+            "C",
+            "D"
+          ],
+          "shipped": [
+            "A",
+            "B"
+          ]
+        }
+      },
+      "O4": {
+        "end_states": [
+          "delivered",
+          "packed",
+          "ready",
+          "shipped"
+        ],
+        "always": [],
+        "sometimes": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "H"
+        ],
+        "paths": {
+          "delivered": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E",
+            "H"
+          ],
+          "packed": [
+            "A",
+            "B",
+            "C"
+          ],
+          "ready": [
+            "A",
+            "B"
+          ],
+          "shipped": [
+            "A",
+            "F"
+          ]
+        }
+      }
+    }
+  }
+}

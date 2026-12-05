@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "以下为合成的离线业务材料，不是现实企业或科学事实；不联网。\n逐项判断材料的证明边界，不能联网补证。doi_format只判断前缀10.后4至9位数字、斜杠、非空无空格后缀；registered仅在registry明确status=registered且DOI逐字匹配时为true，否则null。格式通过不是注册证据。按input顺序输出。\n材料：\n{\n  \"input\": [\n    \"10.1000/xyz123\",\n    \"10.12345/abc\",\n    \"11.1000/xyz\",\n    \"10.1234/not found\"\n  ],\n  \"registry\": [\n    {\n      \"source\": \"R1\",\n      \"doi\": \"10.12345/abc\",\n      \"status\": \"registered\"\n    },\n    {\n      \"source\": \"R2\",\n      \"doi\": \"10.1000/xyz123\",\n      \"status\": \"lookup_unavailable\"\n    }\n  ]\n}\n输出要求：只输出一个JSON对象，无围栏和说明；顶层及子对象恰有下列指定字段。对象键顺序不限，合法JSON转义等价；数组顺序按规则。\nrows每项恰有doi、doi_format、registered、registrationSource。registrationSource仅registered=true时为相应编号，其余为null。"
+  }
+]

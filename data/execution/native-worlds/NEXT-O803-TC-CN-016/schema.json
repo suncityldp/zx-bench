@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "required": [
+    "receipt",
+    "briefs"
+  ],
+  "properties": {
+    "receipt": {
+      "type": "string"
+    },
+    "briefs": {
+      "type": "object"
+    }
+  }
+}

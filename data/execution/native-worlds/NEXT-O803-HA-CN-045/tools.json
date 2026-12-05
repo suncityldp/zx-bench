@@ -1,0 +1,52 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_branch_memory",
+      "description": "读取分支记忆登记、后端及入口。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_branch_memory",
+      "description": "完成两个记忆库的独立交付。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "fresh": {
+            "type": "string",
+            "enum": [
+              "M-13",
+              "M-41",
+              "M-67"
+            ]
+          },
+          "migrated": {
+            "type": "string",
+            "enum": [
+              "M-13",
+              "M-41",
+              "M-67"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "fresh",
+          "migrated"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

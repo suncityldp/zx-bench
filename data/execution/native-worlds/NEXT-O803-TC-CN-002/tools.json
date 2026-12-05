@@ -1,0 +1,52 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_conversion_register",
+      "description": "读取两个已获准表单的格式、值与转换入口代码。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "handoff_converted_pair",
+      "description": "将两个所选入口生成的实际可编辑 DOCX 保存到模拟交接区。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "marine": {
+            "type": "string",
+            "enum": [
+              "P-11",
+              "P-27",
+              "P-42"
+            ]
+          },
+          "rail": {
+            "type": "string",
+            "enum": [
+              "P-11",
+              "P-27",
+              "P-42"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "marine",
+          "rail"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

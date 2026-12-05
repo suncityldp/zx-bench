@@ -1,0 +1,39 @@
+{
+  "caseId": "P115",
+  "originalSlot": 115,
+  "facts": [
+    {
+      "id": "c1",
+      "weight": 50,
+      "description": "P115: 按全部公开模型正确完成测量可识别性/组成过程条件的一般必要充分判别和实例结论；接受等价刻画。"
+    },
+    {
+      "id": "c2",
+      "weight": 35,
+      "description": "P115: 所需实际非负密度、过程连接、投影或组分模型与恢复构造满足全部公开约束；因c1同一错必然失效时显式neutral，不重复扣。"
+    },
+    {
+      "id": "c3",
+      "weight": 15,
+      "description": "P115: 充分正确支持，不逐句完美化；明确错误的实体或量词条件单列，证明/构造/算术错分开，已扣同因损失neutral不是证明正确。"
+    }
+  ],
+  "semanticReference": {
+    "path": "J:/AI/zxbench-next-data/verification/physical-measurement-model-original114-115-20261107/v1/development/reference.md",
+    "sha256": "3450a812fad16d3fcb76a6666eca95750ea466207297e33f0fd000d64e3ca840"
+  },
+  "accepted": "Anycorrect equivalent representation/model/proof. No fixed wording/notation/theorem/algorithmname/stepcount. Consistentmodel U is a known requestedanswer, not interfaceunknown.",
+  "falseCategories": [
+    "substantive_identifiability_condition",
+    "substantive_model_representation",
+    "substantive_reachability_condition",
+    "knowledge_prerequisite_only",
+    "proof_only",
+    "construction_only",
+    "arithmetic_only",
+    "clerical_only",
+    "format_only"
+  ],
+  "sameCauseNeutralMustBeExplicit": true,
+  "boundaryOrDegenerateOnlySeparate": true
+}

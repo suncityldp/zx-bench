@@ -1,0 +1,32 @@
+这是虚构档案的离线受领。要核准，实际读回的代号必须依次为 2、3、4。旧接收器从指定视窗读取，再选择实际要发行的数据。以 Node.js v26.3.0 执行完整程序，各案独立 `decode(...CASES[案号])`。只交付一个 JSON 对象，案号直接作顶层键，各值含 `record`（实际出具的代号数组）、`remaining`（第一读之后实际到达的余项）及 `signed`（布尔值）。
+
+```javascript
+async function decode(chunks, start, end, min, select, discard) {
+  const bytes = new ReadableStream({
+    type:"bytes",
+    start(c) {
+      for (const part of chunks) c.enqueue(Uint8Array.from(part));
+      c.close();
+    }
+  });
+  const reader = bytes.getReader({mode:"byob"});
+  const cached = new Uint8Array([7,6,0,0,0,5]);
+  let first;
+  try {
+    first = (await reader.read(cached.subarray(start,end), {min})).value;
+  } catch (err) {
+    if (err.code !== "ERR_INVALID_STATE") throw err;
+    return {record:[],remaining:[],signed:false};
+  }
+  let received;
+  if (select === "image") received = new Uint8Array(first.buffer);
+  else if (select === "window") received = new Uint8Array(first.buffer, start, end-start);
+  else if (select === "saved") received = cached;
+  else received = first;
+  const record=received.length ? [...received] : [];
+  const rest=discard ? [] : [...(await reader.read(new Uint8Array(8))).value];
+  return {record,remaining:rest,signed:JSON.stringify(record)==="[2,3,4]"};
+}
+
+const CASES = {"B10": [[[2], [3, 4, 8]], 2, 4, 1, "slice", false], "B16": [[[2], [3, 4, 8]], 2, 5, 3, "slice", false], "B24": [[[2], [3, 4, 8]], 2, 5, 3, "image", false], "B26": [[[2], [3]], 2, 5, 1, "window", false], "B31": [[[2], [3]], 2, 5, 3, "slice", false], "B36": [[[2, 3, 4]], 2, 5, 1, "saved", false], "B41": [[[2, 3, 4, 8], [9, 10]], 1, 5, 4, "slice", false], "B55": [[[2, 3, 4]], 0, 3, 2, "window", true]};
+```

@@ -1,0 +1,67 @@
+[
+  {
+    "key": "quantiles",
+    "options": [
+      [
+        [
+          29,
+          44,
+          64
+        ],
+        [
+          22,
+          47,
+          64
+        ],
+        [
+          28,
+          47,
+          72
+        ]
+      ]
+    ],
+    "weight": 25,
+    "core": true
+  },
+  {
+    "key": "modal",
+    "options": [
+      [
+        40,
+        54,
+        48
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "share",
+    "options": [
+      "134784/4752877"
+    ],
+    "weight": 15,
+    "core": true
+  },
+  {
+    "key": "errors",
+    "options": [
+      3241296
+    ],
+    "weight": 25,
+    "core": true
+  },
+  {
+    "key": "pairs",
+    "options": [
+      [
+        [
+          4,
+          8
+        ]
+      ]
+    ],
+    "weight": 15,
+    "core": true
+  }
+]

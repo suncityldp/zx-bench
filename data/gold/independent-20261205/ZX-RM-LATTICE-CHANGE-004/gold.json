@@ -1,0 +1,69 @@
+[
+  {
+    "key": "totals",
+    "options": [
+      [
+        7,
+        45,
+        157,
+        421,
+        934,
+        1820,
+        3210,
+        5304
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "before",
+    "options": [
+      [
+        -18,
+        -5,
+        5
+      ]
+    ],
+    "weight": 15,
+    "core": true
+  },
+  {
+    "key": "after",
+    "options": [
+      [
+        -16,
+        -3,
+        7
+      ]
+    ],
+    "weight": 15,
+    "core": true
+  },
+  {
+    "key": "added",
+    "options": [
+      2881
+    ],
+    "weight": 10,
+    "core": true
+  },
+  {
+    "key": "modes",
+    "options": [
+      [
+        4
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "frequency",
+    "options": [
+      101
+    ],
+    "weight": 20,
+    "core": true
+  }
+]

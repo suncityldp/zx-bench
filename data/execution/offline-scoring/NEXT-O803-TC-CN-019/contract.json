@@ -1,0 +1,459 @@
+{
+  "sourceId": "TC-CN-019",
+  "sourceVersion": "month-close-backup-cursor-receipt-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "tool_cli_workflow",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "9173aeb8eaf07be793caa458240d645a5d61f1ed1870f77c23648b17395a7f1c",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "F01",
+        "captured": {
+          "sales": [
+            9,
+            120
+          ],
+          "marketing": [
+            9,
+            30
+          ],
+          "labor": [
+            9,
+            20
+          ]
+        },
+        "report": "7/12"
+      },
+      {
+        "id": "F02",
+        "captured": {
+          "sales": [
+            10,
+            130
+          ],
+          "marketing": [
+            10,
+            40
+          ],
+          "labor": [
+            10,
+            30
+          ]
+        },
+        "report": null
+      },
+      {
+        "id": "F03",
+        "captured": {
+          "sales": [
+            9,
+            120
+          ],
+          "marketing": [
+            9,
+            30
+          ],
+          "labor": [
+            9,
+            20
+          ]
+        },
+        "report": "7/12"
+      },
+      {
+        "id": "F04",
+        "captured": {
+          "sales": [
+            10,
+            130
+          ],
+          "marketing": [
+            10,
+            40
+          ],
+          "labor": [
+            10,
+            30
+          ]
+        },
+        "report": null
+      },
+      {
+        "id": "F05",
+        "captured": {
+          "sales": [
+            9,
+            120
+          ],
+          "marketing": [
+            9,
+            30
+          ],
+          "labor": [
+            9,
+            20
+          ]
+        },
+        "report": "7/12"
+      },
+      {
+        "id": "F06",
+        "captured": {
+          "sales": [
+            9,
+            120
+          ],
+          "marketing": [
+            10,
+            40
+          ],
+          "labor": [
+            10,
+            30
+          ]
+        },
+        "report": null
+      },
+      {
+        "id": "F07",
+        "captured": {
+          "sales": [
+            9,
+            120
+          ],
+          "marketing": [
+            9,
+            30
+          ],
+          "labor": [
+            9,
+            20
+          ]
+        },
+        "report": "7/12"
+      },
+      {
+        "id": "F08",
+        "captured": {
+          "sales": [
+            9,
+            120
+          ],
+          "marketing": [
+            10,
+            40
+          ],
+          "labor": [
+            10,
+            30
+          ]
+        },
+        "report": null
+      },
+      {
+        "id": "F09",
+        "captured": {
+          "sales": [
+            9,
+            120
+          ],
+          "marketing": [
+            9,
+            30
+          ],
+          "labor": [
+            9,
+            20
+          ]
+        },
+        "report": "7/12"
+      },
+      {
+        "id": "F10",
+        "captured": {
+          "sales": [
+            9,
+            120
+          ],
+          "marketing": [
+            10,
+            40
+          ],
+          "labor": [
+            10,
+            30
+          ]
+        },
+        "report": null
+      },
+      {
+        "id": "F11",
+        "captured": {
+          "sales": [
+            9,
+            120
+          ],
+          "marketing": [
+            9,
+            30
+          ],
+          "labor": [
+            11,
+            40
+          ]
+        },
+        "report": null
+      },
+      {
+        "id": "F12",
+        "captured": {
+          "sales": [
+            10,
+            130
+          ],
+          "marketing": [
+            10,
+            40
+          ],
+          "labor": [
+            10,
+            30
+          ]
+        },
+        "report": null
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "F01",
+      "captured": {
+        "sales": [
+          9,
+          120
+        ],
+        "marketing": [
+          9,
+          30
+        ],
+        "labor": [
+          9,
+          20
+        ]
+      },
+      "report": "7/12"
+    },
+    {
+      "id": "F02",
+      "captured": {
+        "sales": [
+          10,
+          130
+        ],
+        "marketing": [
+          10,
+          40
+        ],
+        "labor": [
+          10,
+          30
+        ]
+      },
+      "report": null
+    },
+    {
+      "id": "F03",
+      "captured": {
+        "sales": [
+          9,
+          120
+        ],
+        "marketing": [
+          9,
+          30
+        ],
+        "labor": [
+          9,
+          20
+        ]
+      },
+      "report": "7/12"
+    },
+    {
+      "id": "F04",
+      "captured": {
+        "sales": [
+          10,
+          130
+        ],
+        "marketing": [
+          10,
+          40
+        ],
+        "labor": [
+          10,
+          30
+        ]
+      },
+      "report": null
+    },
+    {
+      "id": "F05",
+      "captured": {
+        "sales": [
+          9,
+          120
+        ],
+        "marketing": [
+          9,
+          30
+        ],
+        "labor": [
+          9,
+          20
+        ]
+      },
+      "report": "7/12"
+    },
+    {
+      "id": "F06",
+      "captured": {
+        "sales": [
+          9,
+          120
+        ],
+        "marketing": [
+          10,
+          40
+        ],
+        "labor": [
+          10,
+          30
+        ]
+      },
+      "report": null
+    },
+    {
+      "id": "F07",
+      "captured": {
+        "sales": [
+          9,
+          120
+        ],
+        "marketing": [
+          9,
+          30
+        ],
+        "labor": [
+          9,
+          20
+        ]
+      },
+      "report": "7/12"
+    },
+    {
+      "id": "F08",
+      "captured": {
+        "sales": [
+          9,
+          120
+        ],
+        "marketing": [
+          10,
+          40
+        ],
+        "labor": [
+          10,
+          30
+        ]
+      },
+      "report": null
+    },
+    {
+      "id": "F09",
+      "captured": {
+        "sales": [
+          9,
+          120
+        ],
+        "marketing": [
+          9,
+          30
+        ],
+        "labor": [
+          9,
+          20
+        ]
+      },
+      "report": "7/12"
+    },
+    {
+      "id": "F10",
+      "captured": {
+        "sales": [
+          9,
+          120
+        ],
+        "marketing": [
+          10,
+          40
+        ],
+        "labor": [
+          10,
+          30
+        ]
+      },
+      "report": null
+    },
+    {
+      "id": "F11",
+      "captured": {
+        "sales": [
+          9,
+          120
+        ],
+        "marketing": [
+          9,
+          30
+        ],
+        "labor": [
+          11,
+          40
+        ]
+      },
+      "report": null
+    },
+    {
+      "id": "F12",
+      "captured": {
+        "sales": [
+          10,
+          130
+        ],
+        "marketing": [
+          10,
+          40
+        ],
+        "labor": [
+          10,
+          30
+        ]
+      },
+      "report": null
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "captured",
+    "report"
+  ]
+}

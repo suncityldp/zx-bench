@@ -1,0 +1,35 @@
+这是合成两城办件公报。下方程序实际迁移工作表中的一块报数表，然后重新读取成品。请核对刊登渠道获得的两城数字与公报是否放行。以 CPython 3.14、openpyxl 3.1.5 执行 `publish(*CASES[案号])`。只交付一个 JSON 对象，案号直接作顶层键，各值含 `counts`（[A,B] 两城最终报数）、`rank`（实际刊登的名次序列）。
+
+```python
+from io import BytesIO
+from openpyxl import Workbook, load_workbook
+
+CELLS={"A2":6,"A3":8,"A4":3,"B2":4,"B3":7,
+       "C2":"=$A2+B2","C3":"=$A3+B3",
+       "D2":"=B$2+C2","D3":"=B$2+C3",
+       "F2":"=D2+B2","F3":"=D3+B3"}
+
+def valuation(sheet, ref):
+    value=sheet[ref.replace("$","")].value
+    if value is None: return 0
+    if isinstance(value,int): return value
+    return sum(valuation(sheet,x) for x in value[1:].split("+"))
+
+def publish(rowshift,colshift,translate,source,official):
+    b=Workbook()
+    s=b.active
+    for cell,value in CELLS.items():
+        s[cell]=value
+    s.move_range("B2:D3",rows=rowshift,cols=colshift,translate=translate)
+    raw=BytesIO()
+    b.save(raw)
+    raw.seek(0)
+    s=load_workbook(raw).active
+    col=chr(ord("D")+colshift)
+    refs=["F2","F3"] if source=="desk" else [f"{col}{i+rowshift}" for i in [2,3]]
+    a,b=[valuation(s,r) for r in refs]
+    rank=[] if min(a,b)<=0 or a+b!=official else sorted(["A","B"],key=lambda k: (-(a if k=="A" else b),k))
+    return {"counts":[a,b],"rank":rank}
+
+CASES = {'P10': [1, 0, True, 'parcel', 22], 'P17': [1, 0, False, 'parcel', 16], 'P24': [0, 1, True, 'parcel', 33], 'P31': [0, 1, False, 'parcel', 11], 'P37': [1, 0, True, 'desk', 18], 'P42': [1, 0, False, 'desk', 14], 'P48': [1, 1, True, 'parcel', 22], 'P56': [1, 1, False, 'desk', 0]}
+```

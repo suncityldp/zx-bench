@@ -1,0 +1,163 @@
+{
+  "sourceId": "UB-022",
+  "sourceVersion": "6.0.0-charter-element-handoff",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "et_transfer": {
+      "register": [
+        [
+          "A",
+          "A17",
+          "每月测报"
+        ],
+        [
+          "B",
+          "B09",
+          "每日复核"
+        ]
+      ],
+      "annex": [
+        [
+          "A",
+          "A17",
+          "每月测报"
+        ]
+      ]
+    },
+    "et_proof": {
+      "register": [
+        [
+          "A",
+          "A18",
+          "每周测报"
+        ],
+        [
+          "B",
+          "B09",
+          "每日复核"
+        ]
+      ],
+      "annex": [
+        [
+          "A",
+          "A18",
+          "每周测报"
+        ],
+        [
+          "A",
+          "A18",
+          "每周测报"
+        ]
+      ]
+    },
+    "et_handoff": {
+      "register": [
+        [
+          "A",
+          "A18",
+          "每季测报"
+        ],
+        [
+          "B",
+          "B09",
+          "每日复核"
+        ],
+        [
+          "A",
+          "A18",
+          "每季测报"
+        ]
+      ],
+      "annex": [
+        [
+          "A",
+          "A18",
+          "每季测报"
+        ]
+      ]
+    },
+    "lx_transfer": {
+      "register": [
+        [
+          "B",
+          "B09",
+          "每日复核"
+        ]
+      ],
+      "annex": [
+        [
+          "A",
+          "A17",
+          "每月测报"
+        ]
+      ]
+    },
+    "lx_proof": {
+      "register": [
+        [
+          "B",
+          "B09",
+          "每日复核"
+        ]
+      ],
+      "annex": [
+        [
+          "A",
+          "A17",
+          "每月测报"
+        ],
+        [
+          "A",
+          "A18",
+          "每周测报"
+        ]
+      ]
+    },
+    "lx_handoff": {
+      "register": [
+        [
+          "B",
+          "B09",
+          "每日复核"
+        ],
+        [
+          "A",
+          "A17",
+          "每季测报"
+        ]
+      ],
+      "annex": [
+        [
+          "A",
+          "A18",
+          "每周测报"
+        ]
+      ]
+    },
+    "sealed": {
+      "et": [
+        [
+          "A",
+          "A17",
+          "每月测报"
+        ]
+      ],
+      "lx": [
+        [
+          "A",
+          "A17",
+          "每月测报"
+        ]
+      ]
+    }
+  },
+  "weights": {
+    "et_transfer": 12,
+    "et_proof": 16,
+    "et_handoff": 17,
+    "lx_transfer": 12,
+    "lx_proof": 16,
+    "lx_handoff": 17,
+    "sealed": 10
+  }
+}

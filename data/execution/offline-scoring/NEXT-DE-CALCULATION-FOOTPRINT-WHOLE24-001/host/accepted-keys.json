@@ -1,0 +1,69 @@
+{
+  "sourceId": "NEXT-DE-CALCULATION-FOOTPRINT-WHOLE24-001",
+  "sourceVersion": "1.0.1-valid-nil-authored-instance",
+  "bindings": [
+    {
+      "sumFact": "f101",
+      "contributors": [
+        "f107",
+        "f139",
+        "f157",
+        "f179",
+        "f257"
+      ]
+    },
+    {
+      "sumFact": "f139",
+      "contributors": [
+        "f149",
+        "f151"
+      ]
+    },
+    {
+      "sumFact": "f179",
+      "contributors": [
+        "f181",
+        "f193",
+        "f197",
+        "f211",
+        "f223"
+      ]
+    },
+    {
+      "sumFact": "f227",
+      "contributors": [
+        "f179"
+      ]
+    },
+    {
+      "sumFact": "f239",
+      "contributors": [
+        "f241",
+        "f251"
+      ]
+    }
+  ],
+  "tokens": [
+    "[\"f101\",\"binding\"]",
+    "[\"f101\",\"f107\"]",
+    "[\"f101\",\"f139\"]",
+    "[\"f101\",\"f157\"]",
+    "[\"f101\",\"f179\"]",
+    "[\"f101\",\"f257\"]",
+    "[\"f139\",\"binding\"]",
+    "[\"f139\",\"f149\"]",
+    "[\"f139\",\"f151\"]",
+    "[\"f179\",\"binding\"]",
+    "[\"f179\",\"f181\"]",
+    "[\"f179\",\"f193\"]",
+    "[\"f179\",\"f197\"]",
+    "[\"f179\",\"f211\"]",
+    "[\"f179\",\"f223\"]",
+    "[\"f227\",\"binding\"]",
+    "[\"f227\",\"f179\"]",
+    "[\"f239\",\"binding\"]",
+    "[\"f239\",\"f241\"]",
+    "[\"f239\",\"f251\"]"
+  ],
+  "zeroArithmeticProofStylePoints": true
+}

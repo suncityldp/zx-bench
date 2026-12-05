@@ -1,0 +1,20 @@
+{
+  "sourceId": "GC-063",
+  "sourceVersion": "4.0.0-training-actual-signed-rank-zero-receipts",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "E01": "raise",
+    "E02": "hold",
+    "E03": "hold",
+    "E04": "raise",
+    "E05": "hold",
+    "E06": "raise",
+    "E07": "raise",
+    "E08": "hold",
+    "E09": "raise",
+    "E10": "hold",
+    "E11": "lower",
+    "E12": "hold"
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

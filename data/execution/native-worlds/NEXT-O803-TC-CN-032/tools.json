@@ -1,0 +1,52 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_recovery_envelopes",
+      "description": "读取签收清单、原始草稿及离线协议回读程序。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_recovery_envelopes",
+      "description": "记录各入口的实际离线信封及备份原文。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "East": {
+            "type": "string",
+            "enum": [
+              "R1",
+              "R2",
+              "R3"
+            ]
+          },
+          "West": {
+            "type": "string",
+            "enum": [
+              "R1",
+              "R2",
+              "R3"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "East",
+          "West"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

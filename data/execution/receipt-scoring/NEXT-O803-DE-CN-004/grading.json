@@ -1,0 +1,222 @@
+{
+  "sourceId": "DE-CN-004",
+  "sourceVersion": "5.0.0-review-csv-actual-record-boundaries",
+  "expected": {
+    "C13": {
+      "rows": [
+        [
+          "A",
+          5,
+          "good,still"
+        ],
+        [
+          "B",
+          4,
+          "ok"
+        ],
+        [
+          "C",
+          1,
+          "closed"
+        ]
+      ],
+      "rejected": [],
+      "abort_at": null
+    },
+    "C19": {
+      "rows": [
+        [
+          "A",
+          2,
+          "old"
+        ],
+        [
+          "B",
+          4,
+          "ok"
+        ],
+        [
+          "C",
+          1,
+          "closed"
+        ]
+      ],
+      "rejected": [
+        4
+      ],
+      "abort_at": null
+    },
+    "C27": {
+      "rows": [
+        [
+          "A",
+          5,
+          "good\nstill"
+        ],
+        [
+          "B",
+          4,
+          "ok"
+        ]
+      ],
+      "rejected": [
+        6
+      ],
+      "abort_at": null
+    },
+    "C31": {
+      "rows": [],
+      "rejected": [],
+      "abort_at": 3
+    },
+    "C38": {
+      "rows": [
+        [
+          "A",
+          5,
+          "good\nstill\nC,1\n"
+        ],
+        [
+          "B",
+          4,
+          "ok"
+        ]
+      ],
+      "rejected": [],
+      "abort_at": null
+    },
+    "C46": {
+      "rows": [],
+      "rejected": [],
+      "abort_at": 3
+    },
+    "C52": {
+      "rows": [
+        [
+          "A",
+          5,
+          "goodx"
+        ],
+        [
+          "B",
+          4,
+          "ok"
+        ],
+        [
+          "C",
+          1,
+          "closed"
+        ]
+      ],
+      "rejected": [],
+      "abort_at": null
+    },
+    "C59": {
+      "rows": [
+        [
+          "A",
+          2,
+          "old"
+        ],
+        [
+          "B",
+          4,
+          "ok"
+        ],
+        [
+          "C",
+          1,
+          "closed"
+        ]
+      ],
+      "rejected": [],
+      "abort_at": null
+    },
+    "C66": {
+      "rows": [
+        [
+          "A",
+          5,
+          "new"
+        ],
+        [
+          "B",
+          4,
+          "ok"
+        ],
+        [
+          "C",
+          1,
+          "closed"
+        ]
+      ],
+      "rejected": [],
+      "abort_at": null
+    },
+    "C72": {
+      "rows": [
+        [
+          "A",
+          5,
+          ""
+        ],
+        [
+          "B",
+          4,
+          "ok"
+        ],
+        [
+          "C",
+          1,
+          ""
+        ]
+      ],
+      "rejected": [],
+      "abort_at": null
+    },
+    "C78": {
+      "rows": [
+        [
+          "A",
+          2,
+          "old"
+        ],
+        [
+          "B",
+          4,
+          "ok"
+        ],
+        [
+          "C",
+          1,
+          ""
+        ]
+      ],
+      "rejected": [
+        4
+      ],
+      "abort_at": null
+    },
+    "C86": {
+      "rows": [
+        [
+          "A",
+          3,
+          "ready \"for dispatch\""
+        ],
+        [
+          "B",
+          4,
+          "ok"
+        ],
+        [
+          "D",
+          4,
+          "ok"
+        ]
+      ],
+      "rejected": [],
+      "abort_at": null
+    }
+  }
+}

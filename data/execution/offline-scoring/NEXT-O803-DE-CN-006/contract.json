@@ -1,0 +1,89 @@
+{
+  "sourceId": "NEXT-O803-DE-CN-006",
+  "originalSourceId": "DE-CN-006",
+  "sourceVersion": "1.0.0-return-context-export",
+  "dimension": "data_extraction",
+  "expected": {
+    "native": {
+      "product_name": "索尼 WH-1000XM5 耳机",
+      "price": 2499,
+      "return_id": "TH20240109003",
+      "refund_amount": 2499,
+      "final_rating": 3
+    },
+    "reports": [
+      {
+        "queryId": "Q1",
+        "rows": [
+          {
+            "rowId": "R02",
+            "seller": "S2",
+            "amountCents": 1200,
+            "status": "settled",
+            "policyLabel": "export:S2-ONLY",
+            "baseLabel": "verified:B21"
+          },
+          {
+            "rowId": "R01",
+            "seller": "S1",
+            "amountCents": 248700,
+            "status": "settled",
+            "policyLabel": "export:S1-REVISED",
+            "baseLabel": "B12"
+          }
+        ]
+      },
+      {
+        "queryId": "Q2",
+        "rows": [
+          {
+            "rowId": "M01",
+            "seller": "S3",
+            "amountCents": 3300,
+            "status": "settled",
+            "policyLabel": "unmapped",
+            "baseLabel": "none"
+          }
+        ]
+      },
+      {
+        "queryId": "Q3",
+        "rows": []
+      },
+      {
+        "queryId": "Q4",
+        "rows": [
+          {
+            "rowId": "R04",
+            "seller": "S3",
+            "amountCents": 8800,
+            "status": "settled",
+            "policyLabel": "export:S3-P2",
+            "baseLabel": "B31"
+          }
+        ]
+      },
+      {
+        "queryId": "Q5",
+        "rows": [
+          {
+            "rowId": "M02",
+            "seller": "S1",
+            "amountCents": 249900,
+            "status": "settled",
+            "policyLabel": "export:S1-P2",
+            "baseLabel": "verified:B13"
+          }
+        ]
+      },
+      {
+        "queryId": "Q6",
+        "rows": []
+      }
+    ]
+  },
+  "businessPoints": 100,
+  "formatPoints": 0,
+  "obligation": "保留同一退货评论五项原事实；完整提取现行同档案导出程序的六个请求结果，分清文档/命名空间/卖家及模板导入关系。",
+  "measurement": "Native20 and six complete same-archive packet reports80; per-report record identity/order65% and correct selected-record payload35%. One wrong record selection loses only that packet. No prose/proof/format points."
+}

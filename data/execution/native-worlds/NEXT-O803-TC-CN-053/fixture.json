@@ -1,0 +1,25 @@
+{
+  "engineering-receipt-reconciliation": {
+    "program": "const internal = {\n  workspace: 'COBALT', slug: 'engineering', audience: 'staff', active: true,\n};\nconst a = {\n  ...internal, id: 'ROOM-Q2',\n  get attestation() {\n    Object.defineProperty(this, 'verified', { enumerable: true });\n    return 'inspection-202';\n  },\n};\nObject.defineProperty(a, 'verified', {\n  value: true, configurable: true, enumerable: false,\n});\nconst b = {\n  ...internal, id: 'ROOM-K8',\n  get attestation() {\n    Object.defineProperty(this, 'verified', {\n      value: true, enumerable: true,\n    });\n    return 'inspection-202';\n  },\n};\nconst exported = [a, b].map(entry => ({ ...entry }));\nglobalThis.result = JSON.parse(JSON.stringify(exported));\n",
+    "exported": [
+      {
+        "workspace": "COBALT",
+        "slug": "engineering",
+        "audience": "staff",
+        "active": true,
+        "id": "ROOM-Q2",
+        "attestation": "inspection-202",
+        "verified": true
+      },
+      {
+        "workspace": "COBALT",
+        "slug": "engineering",
+        "audience": "staff",
+        "active": true,
+        "id": "ROOM-K8",
+        "attestation": "inspection-202"
+      }
+    ],
+    "runtime": "v26.3.0"
+  }
+}

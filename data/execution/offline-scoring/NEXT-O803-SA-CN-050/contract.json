@@ -1,0 +1,138 @@
+{
+  "sourceId": "SA-CN-050",
+  "sourceVersion": "4.0.0-exhibit-physical-compressed-display-window",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "E61": {
+      "before": [
+        "OPEN:Mon",
+        "FEE:0"
+      ],
+      "after": [
+        "OPEN:Mon",
+        "FEE:0"
+      ],
+      "stable": [
+        "FEE:0",
+        "OPEN:Mon"
+      ]
+    },
+    "E62": {
+      "before": [],
+      "after": [
+        "OPEN:Mon",
+        "FEE:0"
+      ],
+      "stable": []
+    },
+    "E63": {
+      "before": [
+        "OPEN:Mon",
+        "FEE:0"
+      ],
+      "after": [
+        "OPEN:Mon",
+        "FEE:0"
+      ],
+      "stable": [
+        "FEE:0",
+        "OPEN:Mon"
+      ]
+    },
+    "E64": {
+      "before": [],
+      "after": [
+        "OPEN:Mon",
+        "FEE:0",
+        "NEW:Tue"
+      ],
+      "stable": []
+    },
+    "E65": {
+      "before": [],
+      "after": [
+        "OPEN:Mon",
+        "FEE:0",
+        "NEW:Tue"
+      ],
+      "stable": []
+    },
+    "E66": {
+      "before": [
+        "OPEN:Mon",
+        "FEE:0"
+      ],
+      "after": [
+        "OPEN:Mon",
+        "FEE:0"
+      ],
+      "stable": [
+        "FEE:0",
+        "OPEN:Mon"
+      ]
+    },
+    "E67": {
+      "before": [
+        "OPEN:Mon",
+        "FEE:0"
+      ],
+      "after": [
+        "OPEN:Mon",
+        "FEE:0"
+      ],
+      "stable": [
+        "FEE:0",
+        "OPEN:Mon"
+      ]
+    },
+    "E68": {
+      "before": [
+        "OPEN:Mon",
+        "FEE:0"
+      ],
+      "after": [
+        "OPEN:Mon",
+        "FEE:0"
+      ],
+      "stable": [
+        "FEE:0",
+        "OPEN:Mon"
+      ]
+    },
+    "E69": {
+      "before": [],
+      "after": [
+        "OPEN:Mon",
+        "FEE:0"
+      ],
+      "stable": []
+    },
+    "E70": {
+      "before": [],
+      "after": [],
+      "stable": []
+    },
+    "E71": {
+      "before": [
+        "OPEN:Mon"
+      ],
+      "after": [
+        "OPEN:Mon"
+      ],
+      "stable": [
+        "OPEN:Mon"
+      ]
+    },
+    "E72": {
+      "before": [],
+      "after": [
+        "OPEN:Mon",
+        "FEE:0",
+        "NOTE:Draft"
+      ],
+      "stable": []
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834",
+  "python": "3.14.3"
+}

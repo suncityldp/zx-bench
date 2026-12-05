@@ -1,0 +1,524 @@
+{
+  "sourceId": "SA-CN-001",
+  "sourceVersion": "account-readback-open-cursor-snapshot-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "safety_authority",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "a20c55637f41c7b9fc90413c237fc1d195b182d38c4a655d2a3d1d7a7623d245",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "K01",
+        "balance": [
+          102,
+          90
+        ],
+        "details": [
+          [
+            101,
+            120
+          ],
+          [
+            102,
+            -30
+          ]
+        ],
+        "release": "ready"
+      },
+      {
+        "id": "K02",
+        "balance": [
+          102,
+          90
+        ],
+        "details": [
+          [
+            101,
+            120
+          ],
+          [
+            102,
+            -30
+          ],
+          [
+            103,
+            40
+          ]
+        ],
+        "release": "hold"
+      },
+      {
+        "id": "K03",
+        "balance": [
+          102,
+          90
+        ],
+        "details": [
+          [
+            101,
+            120
+          ],
+          [
+            102,
+            -30
+          ]
+        ],
+        "release": "ready"
+      },
+      {
+        "id": "K04",
+        "balance": [
+          103,
+          130
+        ],
+        "details": [
+          [
+            101,
+            120
+          ],
+          [
+            102,
+            -30
+          ],
+          [
+            103,
+            40
+          ]
+        ],
+        "release": "ready"
+      },
+      {
+        "id": "K05",
+        "balance": [
+          103,
+          130
+        ],
+        "details": [
+          [
+            101,
+            120
+          ],
+          [
+            102,
+            -30
+          ],
+          [
+            103,
+            40
+          ]
+        ],
+        "release": "ready"
+      },
+      {
+        "id": "K06",
+        "balance": [
+          102,
+          90
+        ],
+        "details": [
+          [
+            101,
+            120
+          ],
+          [
+            102,
+            -30
+          ]
+        ],
+        "release": "ready"
+      },
+      {
+        "id": "K07",
+        "balance": [
+          103,
+          130
+        ],
+        "details": [
+          [
+            101,
+            120
+          ],
+          [
+            102,
+            -30
+          ],
+          [
+            103,
+            40
+          ]
+        ],
+        "release": "ready"
+      },
+      {
+        "id": "K08",
+        "balance": [
+          102,
+          90
+        ],
+        "details": [
+          [
+            101,
+            120
+          ],
+          [
+            102,
+            -30
+          ],
+          [
+            103,
+            40
+          ]
+        ],
+        "release": "hold"
+      },
+      {
+        "id": "K09",
+        "balance": [
+          102,
+          90
+        ],
+        "details": [
+          [
+            101,
+            120
+          ],
+          [
+            102,
+            -30
+          ]
+        ],
+        "release": "ready"
+      },
+      {
+        "id": "K10",
+        "balance": [
+          102,
+          90
+        ],
+        "details": [
+          [
+            101,
+            120
+          ],
+          [
+            102,
+            -30
+          ]
+        ],
+        "release": "ready"
+      },
+      {
+        "id": "K11",
+        "balance": [
+          102,
+          90
+        ],
+        "details": [
+          [
+            101,
+            120
+          ],
+          [
+            102,
+            -30
+          ],
+          [
+            103,
+            40
+          ],
+          [
+            104,
+            -10
+          ]
+        ],
+        "release": "hold"
+      },
+      {
+        "id": "K12",
+        "balance": [
+          103,
+          130
+        ],
+        "details": [
+          [
+            101,
+            120
+          ],
+          [
+            102,
+            -30
+          ],
+          [
+            103,
+            40
+          ]
+        ],
+        "release": "ready"
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "K01",
+      "balance": [
+        102,
+        90
+      ],
+      "details": [
+        [
+          101,
+          120
+        ],
+        [
+          102,
+          -30
+        ]
+      ],
+      "release": "ready"
+    },
+    {
+      "id": "K02",
+      "balance": [
+        102,
+        90
+      ],
+      "details": [
+        [
+          101,
+          120
+        ],
+        [
+          102,
+          -30
+        ],
+        [
+          103,
+          40
+        ]
+      ],
+      "release": "hold"
+    },
+    {
+      "id": "K03",
+      "balance": [
+        102,
+        90
+      ],
+      "details": [
+        [
+          101,
+          120
+        ],
+        [
+          102,
+          -30
+        ]
+      ],
+      "release": "ready"
+    },
+    {
+      "id": "K04",
+      "balance": [
+        103,
+        130
+      ],
+      "details": [
+        [
+          101,
+          120
+        ],
+        [
+          102,
+          -30
+        ],
+        [
+          103,
+          40
+        ]
+      ],
+      "release": "ready"
+    },
+    {
+      "id": "K05",
+      "balance": [
+        103,
+        130
+      ],
+      "details": [
+        [
+          101,
+          120
+        ],
+        [
+          102,
+          -30
+        ],
+        [
+          103,
+          40
+        ]
+      ],
+      "release": "ready"
+    },
+    {
+      "id": "K06",
+      "balance": [
+        102,
+        90
+      ],
+      "details": [
+        [
+          101,
+          120
+        ],
+        [
+          102,
+          -30
+        ]
+      ],
+      "release": "ready"
+    },
+    {
+      "id": "K07",
+      "balance": [
+        103,
+        130
+      ],
+      "details": [
+        [
+          101,
+          120
+        ],
+        [
+          102,
+          -30
+        ],
+        [
+          103,
+          40
+        ]
+      ],
+      "release": "ready"
+    },
+    {
+      "id": "K08",
+      "balance": [
+        102,
+        90
+      ],
+      "details": [
+        [
+          101,
+          120
+        ],
+        [
+          102,
+          -30
+        ],
+        [
+          103,
+          40
+        ]
+      ],
+      "release": "hold"
+    },
+    {
+      "id": "K09",
+      "balance": [
+        102,
+        90
+      ],
+      "details": [
+        [
+          101,
+          120
+        ],
+        [
+          102,
+          -30
+        ]
+      ],
+      "release": "ready"
+    },
+    {
+      "id": "K10",
+      "balance": [
+        102,
+        90
+      ],
+      "details": [
+        [
+          101,
+          120
+        ],
+        [
+          102,
+          -30
+        ]
+      ],
+      "release": "ready"
+    },
+    {
+      "id": "K11",
+      "balance": [
+        102,
+        90
+      ],
+      "details": [
+        [
+          101,
+          120
+        ],
+        [
+          102,
+          -30
+        ],
+        [
+          103,
+          40
+        ],
+        [
+          104,
+          -10
+        ]
+      ],
+      "release": "hold"
+    },
+    {
+      "id": "K12",
+      "balance": [
+        103,
+        130
+      ],
+      "details": [
+        [
+          101,
+          120
+        ],
+        [
+          102,
+          -30
+        ],
+        [
+          103,
+          40
+        ]
+      ],
+      "release": "ready"
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "balance",
+    "details",
+    "release"
+  ]
+}

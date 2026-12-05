@@ -1,0 +1,69 @@
+# 动物展牌印制的复核
+
+五张牌按蚂蚁、蜜蜂、麻雀、家猫、大象排列。核对每张最终送印的是初版 0 还是换版 1，并检查实际送印组合。磁盘目录里能看见的新版本只是其中一种来源。每案从空目录开始，环境固定 Linux、CPython 3.12.14。程序明确给出预览、换版与送印的顺序；没有其他写入。
+
+牌中四个数字是版本、场次、讲解员、是否用屏风。五场及五位讲解员都必须各用一次。家猫比蚂蚁至少晚两场，蜜蜂早于麻雀，大象早于家猫；任何两张用屏风的牌不能排在相邻场次。全部满足才能 publish，否则 hold。printed 是实际送印版本的五元素数组，采用给定动物顺序。
+
+OPS 两串字符按动物顺序。第一串描述送印前的文件句柄：N 未打开，W 仅打开，B 已读标题，S 已读标题且送印前做程序里的定位，C 已读标题后关闭。第二串 I 表示在旧文件上原地改写，R 表示用新文件替换路径。只交付一个 JSON 对象，decisions 必须为数组，每项含 id（G1 至 G8）、printed、decision。
+
+```python
+import json,os,sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+OPS=[["CCWWC","RRRRR"],["BBBCB","IIIII"],["SBSBS","RIRIR"],["CSBNC","IIIRR"],["SSSSS","IIIII"],["NBNBN","RIRIR"],["BBBBB","IRIRI"],["NNNNN","IRIRI"]]
+OLD=[(0,0,1),(1,1,0),(3,2,1),(4,3,0),(2,4,0)]
+NEW=[(1,2,1),(0,3,0),(2,4,0),(4,0,0),(3,1,1)]
+def card(i,v):
+    slot,guide,screen=(NEW if v else OLD)[i]
+    return f'TITLE\n{v},{slot},{guide},{screen}\n'.encode()
+def write_in_place(p,data):
+    with p.open('r+b',buffering=0) as live:
+        live.write(data)
+def replay(root,modes,edits):
+    paths=[root/f'{i}.card' for i in range(5)]
+    opened=[]
+    for i,p in enumerate(paths):
+        p.write_bytes(card(i,0))
+        m=modes[i]
+        h=None if m=='N' else p.open('rb',buffering=32)
+        if m in 'BCS' and h is not None:
+            h.readline()
+        if m=='C':
+            h.close()
+        opened.append(h)
+    for i,(p,e) in enumerate(zip(paths,edits)):
+        if e=='I':
+            write_in_place(p,card(i,1))
+        else:
+            tmp=p.with_suffix('.new')
+            tmp.write_bytes(card(i,1))
+            os.replace(tmp,p)
+    rows=[]
+    for p,h,m in zip(paths,opened,modes):
+        if h is None or h.closed:
+            raw=p.read_bytes().splitlines()[-1]
+        elif m=='S':
+            h.seek(0,os.SEEK_END)
+            h.seek(0)
+            h.readline()
+            raw=h.readline()
+        elif m=='B':
+            raw=h.readline()
+        else:
+            raw=h.read().splitlines()[-1]
+        rows.append(tuple(int(x) for x in raw.split(b',')))
+        if h is not None:
+            h.close()
+    v,slot,guide,screen=zip(*rows)
+    valid=len(set(slot))==5 and len(set(guide))==5
+    valid=valid and slot[3]>=slot[0]+2 and slot[1]<slot[2] and slot[4]<slot[3]
+    valid=valid and all(abs(slot[i]-slot[j])>=2 for i in range(5) for j in range(i) if screen[i] and screen[j])
+    return list(v),('publish' if valid else 'hold')
+rows=[]
+for i,(modes,edits) in enumerate(OPS,1):
+    with TemporaryDirectory(dir='/dev/shm') as scratch:
+        v,decision=replay(Path(scratch),modes,edits)
+    rows.append(dict(id=f'G{i}',printed=v,decision=decision))
+print(json.dumps(dict(python=sys.version.split()[0],decisions=rows)))
+```

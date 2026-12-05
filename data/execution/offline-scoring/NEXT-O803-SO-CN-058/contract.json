@@ -1,0 +1,225 @@
+{
+  "sourceId": "SO-CN-058",
+  "sourceVersion": "2.0.0-settlement-snapshot-invariants",
+  "declaredDifficulty": "adversarial",
+  "expected": {
+    "snapshots": {
+      "R1": {
+        "book": {
+          "A": 260,
+          "B": 200,
+          "C": 300,
+          "D": 400
+        },
+        "settled": {
+          "pA2": [
+            "A",
+            160
+          ],
+          "pB": [
+            "B",
+            200
+          ],
+          "pC": [
+            "C",
+            300
+          ],
+          "pD": [
+            "D",
+            400
+          ]
+        },
+        "held": [
+          "D"
+        ],
+        "usableTotal": 500
+      },
+      "R2": {
+        "book": {
+          "A": 260,
+          "B": 200,
+          "C": 300,
+          "D": 400
+        },
+        "settled": {
+          "pA2": [
+            "A",
+            160
+          ],
+          "pB": [
+            "B",
+            200
+          ],
+          "pC": [
+            "C",
+            300
+          ],
+          "pD": [
+            "D",
+            400
+          ]
+        },
+        "held": [
+          "D"
+        ],
+        "usableTotal": 500
+      },
+      "O2": {
+        "book": {
+          "A": 260,
+          "B": 0,
+          "C": 480,
+          "D": 0
+        },
+        "settled": {
+          "pA2": [
+            "A",
+            160
+          ],
+          "pB": [
+            "C",
+            180
+          ],
+          "pC": [
+            "C",
+            300
+          ]
+        },
+        "held": [
+          "C",
+          "D"
+        ],
+        "usableTotal": 0
+      },
+      "R3": {
+        "book": {
+          "A": 260,
+          "B": 200,
+          "C": 300,
+          "D": 400
+        },
+        "settled": {
+          "pA2": [
+            "A",
+            160
+          ],
+          "pB": [
+            "B",
+            200
+          ],
+          "pC": [
+            "C",
+            300
+          ],
+          "pD": [
+            "D",
+            400
+          ]
+        },
+        "held": [
+          "D"
+        ],
+        "usableTotal": 500
+      },
+      "W3": {
+        "book": {
+          "A": 260,
+          "B": 0,
+          "C": 480,
+          "D": 0
+        },
+        "settled": {
+          "pA2": [
+            "A",
+            160
+          ],
+          "pB": [
+            "C",
+            180
+          ],
+          "pC": [
+            "C",
+            300
+          ],
+          "pE": [
+            "E",
+            70
+          ]
+        },
+        "held": [
+          "C",
+          "D"
+        ],
+        "usableTotal": 0
+      },
+      "O3": {
+        "book": {
+          "A": 260,
+          "B": 0,
+          "C": 480,
+          "D": 0
+        },
+        "settled": {
+          "pA2": [
+            "A",
+            160
+          ],
+          "pB": [
+            "C",
+            180
+          ],
+          "pC": [
+            "C",
+            300
+          ]
+        },
+        "held": [
+          "C",
+          "D"
+        ],
+        "usableTotal": 0
+      },
+      "FINAL": {
+        "book": {
+          "A": 260,
+          "B": 0,
+          "C": 480,
+          "D": 0,
+          "E": 0
+        },
+        "settled": {
+          "pA2": [
+            "A",
+            160
+          ],
+          "pB": [
+            "C",
+            180
+          ],
+          "pC": [
+            "C",
+            300
+          ],
+          "pE": [
+            "E",
+            70
+          ]
+        },
+        "held": [
+          "D"
+        ],
+        "usableTotal": 480
+      }
+    },
+    "events": {
+      "READER_DELETE": {
+        "code": "busy_snapshot",
+        "inTransaction": true
+      },
+      "WRITER_COMMIT": {
+        "code": "foreign_key",
+        "inTransaction": true
+      }
+    }
+  }
+}

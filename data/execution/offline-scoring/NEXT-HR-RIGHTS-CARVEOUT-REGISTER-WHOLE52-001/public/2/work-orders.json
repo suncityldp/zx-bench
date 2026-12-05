@@ -1,0 +1,46 @@
+{
+  "purpose": "Synthetic operational records applying the actual supplied agreement, not assertions about what the real companies did.",
+  "assumptions": "Each record supplies its factual circumstances. Evaluate only the specified assertion or requested action under the supplied documents, without assuming additional facts or external law.",
+  "orders": [
+    {
+      "id": "J01",
+      "record": "业务的一份资产登记把一款由外部供应商著作权持有、项目公司仅获有效非独占许可的字体列入Company IP。登记员将著作权主体保留为该外部供应商，未因列入Company IP而改填项目公司。",
+      "question": "仅就此条给定记录，按收购协议的术语，该著作权人填报是否得到支持？"
+    },
+    {
+      "id": "J02",
+      "record": "项目公司订购金额重要的通用、非定制办公SaaS，按标准终端用户合同取得非独占使用权，软件不嵌入任何Company Product。登记员认为单凭这些事实，该合同就必须作为入站IP许可类Material Contract列示。",
+      "question": "只评估该入站IP许可类别的列示依据，不假设其他独立列示事由；该结论是否由协议要求？"
+    },
+    {
+      "id": "J03",
+      "record": "独立承包人为业务单独开发核心专有模块。该成果不是works made for hire；项目公司取得永久、全球、非独占使用许可，但未取得任何让与或其他权利链文件。登记员将这一安排标记为尚未满足协议对Contributor权利归集的陈述。",
+      "question": "仅按这些已给事实，这项登记判断是否与协议相符？"
+    },
+    {
+      "id": "J04",
+      "record": "核查R1首次发行企业在资料所记更名下延续的同一法人。仅为应用协议，假设该法人在交割时仍有含Gearbox的法定名称：交割后第25天已提交全部必要更名申请并完成自身能够采取的更名行动，此后持续推进；主管机关在第80天核准。稽核仅因第31天法定名称尚未改毕而登记一项违反更名期限的事项。",
+      "question": "这项仅基于第31天名称仍未改毕的违约登记，是否得到协议支持？"
+    },
+    {
+      "id": "J05",
+      "record": "Arc Games在2024年Gearbox交易交割前已发于其自有社交账号的旧新闻帖中保留Gearbox标志。该帖未在交割后重发、改写或另行推广；第181天仍可浏览。稽核将这条未删旧帖标记为无需仅据此采取删帖行动。",
+      "question": "仅针对这条旧帖，所述稽核处置是否与协议相符？"
+    },
+    {
+      "id": "J06",
+      "record": "Gearbox Software LLC在其可控制官网上，于2024年Gearbox交易交割后新建的促销活动页面使用Gearbox图样。第181天页面仍在线；其最早可行的撤除日期早已过去，没有另行授权。稽核援引该交易协议要求该公司停止这一用途。",
+      "question": "协议是否支持所述停止使用要求？"
+    },
+    {
+      "id": "J07",
+      "record": "Gunfire Games一款在市场上销售的既有产品，其内嵌历史职员表含Gearbox标志。2024年Gearbox交易交割后第181天，公司具备发布补丁更改职员表的技术能力。稽核允许保留这项既有职员表中的标志。",
+      "question": "仅针对这项产品内既有职员表，所述保留处置是否与协议相符？"
+    },
+    {
+      "id": "J08",
+      "record": "项目公司的Proprietary Software源代码已交由独立商业托管机构，合同允许其在约定商业触发条件下向外部客户交付源码；这不是给参与开发维护并受书面保密义务约束的雇员、承包人或顾问的披露。登记员确认该安排与协议对现有源码披露、托管及相关权利的陈述相符。",
+      "question": "只按给定现有安排，这项确认是否与协议相符？"
+    }
+  ]
+}

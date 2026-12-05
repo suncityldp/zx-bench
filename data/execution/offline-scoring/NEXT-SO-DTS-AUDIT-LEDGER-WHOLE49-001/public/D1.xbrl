@@ -1,0 +1,149 @@
+<?xml version='1.0' encoding='utf-8'?>
+<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:link="http://www.xbrl.org/2003/linkbase" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:a="urn:ledger:cashflow" xmlns:b="urn:ledger:cashflow" xmlns:f="urn:ledger:desk" xmlns:cur="http://www.xbrl.org/2003/iso4217" xmlns:money="http://www.xbrl.org/2003/iso4217">
+  <link:schemaRef xlink:type="simple" xlink:href="D0.xsd"/>
+  <xbrli:context id="K1">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:ledger:entity">AC17</xbrli:identifier>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-03-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="K2">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:ledger:entity">AC17</xbrli:identifier>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01T00:00:00</xbrli:startDate>
+      <xbrli:endDate>2026-04-01T00:00:00</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="K3">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:ledger:entity">AC18</xbrli:identifier>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-03-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="K4">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:ledger:entity">AC17</xbrli:identifier>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-04-01</xbrli:startDate>
+      <xbrli:endDate>2026-06-30</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="K5">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:ledger:entity">AC17</xbrli:identifier>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-04-01T00:00:00</xbrli:startDate>
+      <xbrli:endDate>2026-07-01T00:00:00</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="K6">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:ledger:entity">AC17</xbrli:identifier>
+      <xbrli:segment>
+        <a:Desk>West</a:Desk>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-03-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="K7">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:ledger:entity">AC17</xbrli:identifier>
+      <xbrli:segment>
+        <a:Desk>West</a:Desk>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01T00:00:00</xbrli:startDate>
+      <xbrli:endDate>2026-04-01T00:00:00</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:context id="K8">
+    <xbrli:entity>
+      <xbrli:identifier scheme="urn:ledger:entity">AC17</xbrli:identifier>
+      <xbrli:segment>
+        <f:Desk>West</f:Desk>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2026-01-01</xbrli:startDate>
+      <xbrli:endDate>2026-03-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <xbrli:unit id="U1">
+    <xbrli:measure>cur:USD</xbrli:measure>
+  </xbrli:unit>
+  <xbrli:unit id="U2">
+    <xbrli:measure>money:USD</xbrli:measure>
+  </xbrli:unit>
+  <xbrli:unit id="U3">
+    <xbrli:measure>cur:EUR</xbrli:measure>
+  </xbrli:unit>
+  <a:PortfolioNet id="F003" contextRef="K1" unitRef="U1" decimals="INF">1200</a:PortfolioNet>
+  <a:CashBundle id="B1">
+    <a:CashNet id="F011" contextRef="K1" unitRef="U1" decimals="INF">500</a:CashNet>
+    <a:Sales id="F013" contextRef="K1" unitRef="U1" decimals="INF">600</a:Sales>
+    <a:Fees id="F017" contextRef="K1" unitRef="U1" decimals="INF">100</a:Fees>
+    <a:Returns id="F019" contextRef="K1" unitRef="U1" decimals="INF">25</a:Returns>
+    <a:CashBundle id="B2">
+      <a:CashNet id="F023" contextRef="K1" unitRef="U1" decimals="INF">50</a:CashNet>
+      <a:Sales id="F029" contextRef="K2" unitRef="U2" decimals="INF">60</a:Sales>
+      <a:Fees id="F031" contextRef="K1" unitRef="U1" decimals="INF">10</a:Fees>
+      <a:Returns id="F037" contextRef="K1" unitRef="U1" decimals="INF">5</a:Returns>
+      <a:Returns id="F041" contextRef="K2" unitRef="U2" decimals="INF">7</a:Returns>
+    </a:CashBundle>
+  </a:CashBundle>
+  <a:CashBundle id="B3">
+    <a:CashNet id="F043" contextRef="K1" unitRef="U1" decimals="INF">100</a:CashNet>
+    <a:Sales id="F047" contextRef="K1" unitRef="U1" decimals="INF">300</a:Sales>
+    <a:Fees id="F053" contextRef="K1" unitRef="U1" decimals="INF">50</a:Fees>
+    <a:Fees id="F059" contextRef="K2" unitRef="U2" decimals="INF">55</a:Fees>
+    <a:PortfolioNet id="F143" contextRef="K1" unitRef="U1" decimals="INF">100</a:PortfolioNet>
+  </a:CashBundle>
+  <a:CashBundle id="B4">
+    <a:CashNet id="F061" contextRef="K1" unitRef="U1" xsi:nil="true"/>
+    <a:Sales id="F067" contextRef="K1" unitRef="U1" decimals="INF">30</a:Sales>
+    <a:Fees id="F071" contextRef="K1" unitRef="U1" decimals="INF">10</a:Fees>
+    <a:PortfolioNet id="F073" contextRef="K1" unitRef="U1" decimals="INF">0</a:PortfolioNet>
+  </a:CashBundle>
+  <a:CashBundle id="B5">
+    <a:CashNet id="F079" contextRef="K3" unitRef="U1" decimals="INF">200</a:CashNet>
+    <a:Sales id="F083" contextRef="K3" unitRef="U1" decimals="INF">250</a:Sales>
+    <a:Fees id="F089" contextRef="K3" unitRef="U1" decimals="INF">50</a:Fees>
+  </a:CashBundle>
+  <a:CashBundle id="B6">
+    <a:CashNet id="F097" contextRef="K1" unitRef="U3" decimals="INF">180</a:CashNet>
+    <a:Sales id="F101" contextRef="K1" unitRef="U3" decimals="INF">200</a:Sales>
+    <a:Fees id="F103" contextRef="K1" unitRef="U3" decimals="INF">20</a:Fees>
+  </a:CashBundle>
+  <a:CashBundle id="B7">
+    <a:CashNet id="F107" contextRef="K6" unitRef="U1" decimals="INF">80</a:CashNet>
+    <a:Sales id="F109" contextRef="K8" unitRef="U1" decimals="INF">95</a:Sales>
+    <a:Fees id="F113" contextRef="K7" unitRef="U2" decimals="INF">15</a:Fees>
+  </a:CashBundle>
+  <a:CashBundle id="B8">
+    <a:CashNet id="F127" contextRef="K1" unitRef="U1" decimals="INF">99</a:CashNet>
+    <a:Sales id="F131" contextRef="K3" unitRef="U1" decimals="INF">99</a:Sales>
+    <a:Fees id="F137" contextRef="K1" unitRef="U1" xsi:nil="true"/>
+  </a:CashBundle>
+  <a:CashNet id="F139" contextRef="K2" unitRef="U2" decimals="INF">500</a:CashNet>
+  <a:CashBundle id="B9">
+    <a:CashNet id="F149" contextRef="K4" unitRef="U1" decimals="INF">50</a:CashNet>
+    <a:CashNet id="F151" contextRef="K5" unitRef="U2" decimals="INF">51</a:CashNet>
+    <a:Sales id="F157" contextRef="K4" unitRef="U1" decimals="INF">100</a:Sales>
+    <a:Fees id="F163" contextRef="K5" unitRef="U2" decimals="INF">50</a:Fees>
+  </a:CashBundle>
+  <a:PortfolioNet id="F167" contextRef="K4" unitRef="U1" decimals="INF">50</a:PortfolioNet>
+</xbrli:xbrl>

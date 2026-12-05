@@ -1,0 +1,10 @@
+{
+  "reference": {
+    "path": "host/reference.v3.json",
+    "sha256": "4caf2fa96d3bc170f1038bb312421de35e274b944be0cee2cd253af262a58b9a"
+  },
+  "publicInput": {
+    "path": "public/complete-input.txt",
+    "sha256": "0c3d1e6a34034e5b45fb4ccd77be21e6a1fc6746862645393a6e884da1aa47c1"
+  }
+}

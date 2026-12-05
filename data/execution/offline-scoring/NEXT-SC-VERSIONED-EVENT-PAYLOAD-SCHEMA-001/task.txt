@@ -1,0 +1,12 @@
+# 用可执行 Schema 审核含告警分支的版本迁移
+
+所有材料为合成离线工作流。交付 Python 3.12 标准库程序 solve(case: dict) -> dict。运行器会实际传入独立配置并调用。输出 schema 和 manualWitness。
+
+输入 symbols 按事件名给 version、type 及一个有限的 payload 候选值数组。每个 (version,type) 互不相同。一个实际事件严格含 version、type、payload，必须对应某已注册事件，payload 必须是所允许的标量值。严格区分布尔、数字、字符串和 null。事件允许序列为空或任意有限长度。输入 legacy、current 各给 start 状态列表、moves、closingProfiles。moves 从状态映射到 {事件名:后继状态列表}。同一事件允许有多条不同后继；未列出的事件不能从该状态继续。保留键 @ 表示不消耗事件的静默迁移，可重复、可形成回路。静默迁移在第一个事件前、任意两个事件之间、最后一个事件之后均可走零次或多次。closingProfiles 将状态映射至结算档位列表，未列出的状态不贡献档位。对每个版本分别计算用完整事件链能够到达的全部档位并合并去重，不能只选一个路径或先选审批结果。不可达的局部事件不能自己产生记录。
+
+schema 必须是 JSON Schema Draft 2020-12，显式声明 "$schema":"https://json-schema.org/draft/2020-12/schema"，只用标准关键字和本地引用，Schema 本身容器嵌套深度最多 64。验证实例是恰含 legacyProfiles、currentProfiles、decision、chain 的对象。chain 为 null、或恰含 step、next 的对象，step 是实际事件，next 是余链。两份 Profiles 各为所有且仅有该版本可达档位的唯一值数组，顺序任意。即便没有可结算档位，链的事件结构仍须合法。decision 规则按完整链判断：
+- 两边档位均空为 noRecord。
+- 当前版恰有一种档位，旧版最多一种。两边同一档位为 preserve，其余为 migrate。
+- 其余为 manual，包括旧版仍有档位但当前版没有、或任一版有多个档位。
+
+manualWitness 是能使 decision 为 manual 的最短事件名数组，允许任一等长有效解。不存在这样的链返回 null，空链能够触发 manual 时返回 []。状态、事件名（@ 除外）为非空 ASCII 字母、数字或下划线；档位为普通字符串。接受所有行为等价的实现。参考解释不参与计分，实际运行生成的验证器。

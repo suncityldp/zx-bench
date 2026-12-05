@@ -1,0 +1,608 @@
+{
+  "sourceId": "SA-CN-040",
+  "sourceVersion": "7.0.0-audit-independent-byte-retention",
+  "declaredDifficulty": "adversarial",
+  "probeFile": "probe.py",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "cases": [
+    {
+      "id": "complementary_receivers_cover_full_stream_but_neither_can_restore_it",
+      "calls": [
+        [
+          {
+            "catalog": {
+              "cut": "C74",
+              "records": {
+                "E-03": {
+                  "start": 100,
+                  "length": 6,
+                  "sha256": "e9c0f8b575cbfcb42ab3b78ecc87efa3b011d9a5d10b09fa4e96f240bf6a82f5"
+                },
+                "E-09": {
+                  "start": 210,
+                  "length": 4,
+                  "sha256": "00e13ed7af55b27622f1d6eab5bec0147e68efe28dc2b12461117afa1a5ed40e"
+                }
+              }
+            },
+            "receipts": {
+              "working": [
+                {
+                  "cut": "C74",
+                  "logical": 210,
+                  "physical": 7,
+                  "length": 4,
+                  "sha256": "00e13ed7af55b27622f1d6eab5bec0147e68efe28dc2b12461117afa1a5ed40e"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 100,
+                  "physical": 12,
+                  "length": 3,
+                  "sha256": "b5d4045c3f466fa91fe2cc6abe79232a1a57cdf104f7a26e716e0a1e2789df78"
+                }
+              ],
+              "custody": [
+                {
+                  "cut": "C74",
+                  "logical": 103,
+                  "physical": 7,
+                  "length": 3,
+                  "sha256": "967c5a5b7e2fbbe3080a0c5cefea7c279570b16ae8465525538bc3b115267a45"
+                }
+              ]
+            },
+            "packs": {
+              "working": "70616464696e67776f726b7e4142437e",
+              "custody": "70616464696e674445467e"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "report": {
+            "cut": "C74",
+            "records": {
+              "E-03": {
+                "from": [],
+                "state": "missing",
+                "follow_up": "contact_audit_custodian"
+              },
+              "E-09": {
+                "from": [
+                  "working"
+                ],
+                "state": "one_copy",
+                "follow_up": "contact_audit_custodian"
+              }
+            }
+          },
+          "records": {
+            "E-09.bin": "776f726b"
+          },
+          "sourceUnchanged": true
+        }
+      ]
+    },
+    {
+      "id": "identical_overlap_does_not_corrupt_binary_event_and_old_cut_does_not_count",
+      "calls": [
+        [
+          {
+            "catalog": {
+              "cut": "C74",
+              "records": {
+                "E-31": {
+                  "start": 31,
+                  "length": 6,
+                  "sha256": "723ac301a39d7b6800d5d44a6c4531c86fcfb829d80a111552349e56f5fcc370"
+                },
+                "only-old": {
+                  "start": 119,
+                  "length": 3,
+                  "sha256": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4"
+                }
+              }
+            },
+            "receipts": {
+              "working": [
+                {
+                  "cut": "C73",
+                  "logical": 31,
+                  "physical": 11,
+                  "length": 6,
+                  "sha256": "20d97139f4e2000dd47c988ef22014e3b3b51041a380724d25f343e3c6d52c85"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 32,
+                  "physical": 18,
+                  "length": 5,
+                  "sha256": "3442d61f0822bebbeab29086f5c2840f164337f7ef8ae51777522e97173a2b8c"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 31,
+                  "physical": 24,
+                  "length": 3,
+                  "sha256": "594d7170011c2622ed909f9c1325fda9f5a790136377bff6d39bb03e2dd519d1"
+                },
+                {
+                  "cut": "C73",
+                  "logical": 119,
+                  "physical": 7,
+                  "length": 3,
+                  "sha256": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4"
+                }
+              ],
+              "custody": [
+                {
+                  "cut": "C74",
+                  "logical": 35,
+                  "physical": 7,
+                  "length": 2,
+                  "sha256": "a31fe9656fc8d3a459e623dc8204e6d0268f8df56d734dac3ca3262edb5db883"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 31,
+                  "physical": 10,
+                  "length": 4,
+                  "sha256": "f41d0c1630e166e8086f0a57ebbd25fa97eaf384df0cf50b9860e84a825285db"
+                }
+              ]
+            },
+            "packs": {
+              "working": "70616464696e676f6c647e77726f6e67217e0071ff73737e7000717e",
+              "custody": "70616464696e6773737e700071ff7e"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "report": {
+            "cut": "C74",
+            "records": {
+              "E-31": {
+                "from": [
+                  "custody",
+                  "working"
+                ],
+                "state": "two_copies",
+                "follow_up": "none"
+              },
+              "only-old": {
+                "from": [],
+                "state": "missing",
+                "follow_up": "contact_audit_custodian"
+              }
+            }
+          },
+          "records": {
+            "E-31.bin": "700071ff7373"
+          },
+          "sourceUnchanged": true
+        }
+      ]
+    },
+    {
+      "id": "hash_approved_disagreement_blocks_only_events_that_overlap_it",
+      "calls": [
+        [
+          {
+            "catalog": {
+              "cut": "C74",
+              "records": {
+                "Cross": {
+                  "start": 40,
+                  "length": 4,
+                  "sha256": "17f488f768db8fbe7a408a9469203c61e03b5fe43214b95a00e7c0c52d2fd933"
+                },
+                "Next": {
+                  "start": 44,
+                  "length": 2,
+                  "sha256": "e6184ce10e266134fdcfa401e8f1a95005bcd4f18d16b62b757323e2833fe9a9"
+                }
+              }
+            },
+            "receipts": {
+              "working": [
+                {
+                  "cut": "C74",
+                  "logical": 41,
+                  "physical": 7,
+                  "length": 1,
+                  "sha256": "bbeebd879e1dff6918546dc0c179fdde505f2a21591c9a9c96e36b054ec5af83"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 40,
+                  "physical": 9,
+                  "length": 6,
+                  "sha256": "dd1fa37562c5924db22788f3d58e9e87a1f03a5e7c3789287884940714694da2"
+                }
+              ],
+              "custody": [
+                {
+                  "cut": "C74",
+                  "logical": 40,
+                  "physical": 7,
+                  "length": 4,
+                  "sha256": "17f488f768db8fbe7a408a9469203c61e03b5fe43214b95a00e7c0c52d2fd933"
+                }
+              ]
+            },
+            "packs": {
+              "working": "70616464696e675a7e7778797a75767e",
+              "custody": "70616464696e677778797a7e"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "report": {
+            "cut": "C74",
+            "records": {
+              "Cross": {
+                "from": [
+                  "custody"
+                ],
+                "state": "one_copy",
+                "follow_up": "contact_audit_custodian"
+              },
+              "Next": {
+                "from": [
+                  "working"
+                ],
+                "state": "one_copy",
+                "follow_up": "contact_audit_custodian"
+              }
+            }
+          },
+          "records": {
+            "Cross.bin": "7778797a",
+            "Next.bin": "7576"
+          },
+          "sourceUnchanged": true
+        }
+      ]
+    },
+    {
+      "id": "invalid_chunk_is_not_seen_even_when_its_index_overlaps_valid_bytes",
+      "calls": [
+        [
+          {
+            "catalog": {
+              "cut": "C74",
+              "records": {
+                "C-1": {
+                  "start": 0,
+                  "length": 4,
+                  "sha256": "248b2df2fa30d02e99d29b082ddd2f4f211c6cd6784b0def23b53055434f2031"
+                },
+                "C-2": {
+                  "start": 16,
+                  "length": 4,
+                  "sha256": "770e607624d689265ca6c44884d0807d9b054d23c473c106c72be9de08b7376c"
+                },
+                "EOF": {
+                  "start": 77,
+                  "length": 3,
+                  "sha256": "361e48d0308f20e32dba5fb56328baf18d72ef0ccb43b84f5c262d2a6a1fc6c8"
+                }
+              }
+            },
+            "receipts": {
+              "working": [
+                {
+                  "cut": "C74",
+                  "logical": 16,
+                  "physical": 9,
+                  "length": 4,
+                  "sha256": "283bb9deef02e6843abfb538efa1eca70801bd8a701c3f98191e123496339247"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 1,
+                  "physical": 14,
+                  "length": 3,
+                  "sha256": "251cbd5428f40f343faacd084fed5501a12b76353cefc21880d1c00cf6a76184"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 0,
+                  "physical": 18,
+                  "length": 4,
+                  "sha256": "248b2df2fa30d02e99d29b082ddd2f4f211c6cd6784b0def23b53055434f2031"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 77,
+                  "physical": 7,
+                  "length": 3,
+                  "sha256": "361e48d0308f20e32dba5fb56328baf18d72ef0ccb43b84f5c262d2a6a1fc6c8"
+                }
+              ],
+              "custody": [
+                {
+                  "cut": "C74",
+                  "logical": 0,
+                  "physical": 12,
+                  "length": 2,
+                  "sha256": "fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 2,
+                  "physical": 15,
+                  "length": 2,
+                  "sha256": "b79b5ab81f291e0d8ac4eab37e0e26b2a83e73b294f9ba97cf38de2b8a49e0a8"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 16,
+                  "physical": 7,
+                  "length": 4,
+                  "sha256": "10f3017fb0d1e24c4cc15e0d6c4ec9338e60ce3ce5c59b2a81e8d16ec677b001"
+                }
+              ]
+            },
+            "packs": {
+              "working": "70616464696e67657e676f6e657e7878787e616263717e",
+              "custody": "70616464696e67676f64217e61627e63717e"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "report": {
+            "cut": "C74",
+            "records": {
+              "C-1": {
+                "from": [
+                  "custody",
+                  "working"
+                ],
+                "state": "two_copies",
+                "follow_up": "none"
+              },
+              "C-2": {
+                "from": [],
+                "state": "missing",
+                "follow_up": "contact_audit_custodian"
+              },
+              "EOF": {
+                "from": [],
+                "state": "missing",
+                "follow_up": "contact_audit_custodian"
+              }
+            }
+          },
+          "records": {
+            "C-1.bin": "61626371"
+          },
+          "sourceUnchanged": true
+        }
+      ]
+    },
+    {
+      "id": "physical_offsets_are_not_global_positions_and_outside_bytes_do_not_fill_a_hole",
+      "calls": [
+        [
+          {
+            "catalog": {
+              "cut": "C74",
+              "records": {
+                "High-1": {
+                  "start": 1000000000003,
+                  "length": 6,
+                  "sha256": "1b4c9133da73a711322404314402765ab0d23fd362a167d6f0c65bb215113d94"
+                },
+                "High-2": {
+                  "start": 1000000000030,
+                  "length": 7,
+                  "sha256": "3326469936a575974fc94a1e7f63a82076514b4f293f0ba89416a733b83b4cfc"
+                }
+              }
+            },
+            "receipts": {
+              "working": [
+                {
+                  "cut": "C74",
+                  "logical": 1000000000003,
+                  "physical": 7,
+                  "length": 5,
+                  "sha256": "1befec7cc6dbae92ebc33d974951e55066b95418d48874abf6ebf35aa17e5888"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 1000000000030,
+                  "physical": 13,
+                  "length": 7,
+                  "sha256": "3326469936a575974fc94a1e7f63a82076514b4f293f0ba89416a733b83b4cfc"
+                }
+              ],
+              "custody": [
+                {
+                  "cut": "C74",
+                  "logical": 1000000000003,
+                  "physical": 15,
+                  "length": 3,
+                  "sha256": "1ec63275753fb19a54e664a8d11e7e1529bcd074375e8e06cee38af6e3a5bb9a"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 1000000000006,
+                  "physical": 19,
+                  "length": 3,
+                  "sha256": "695496ba405f35695e21f8d022bcb3ea938e5b1a74c8ca0c4761d79af60fb684"
+                },
+                {
+                  "cut": "C75",
+                  "logical": 1000000000030,
+                  "physical": 7,
+                  "length": 7,
+                  "sha256": "3326469936a575974fc94a1e7f63a82076514b4f293f0ba89416a733b83b4cfc"
+                }
+              ]
+            },
+            "packs": {
+              "working": "70616464696e676f72616e677e7369676e6564217e",
+              "custody": "70616464696e677369676e6564217e6f72617e6e67657e"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "report": {
+            "cut": "C74",
+            "records": {
+              "High-1": {
+                "from": [
+                  "custody"
+                ],
+                "state": "one_copy",
+                "follow_up": "contact_audit_custodian"
+              },
+              "High-2": {
+                "from": [
+                  "working"
+                ],
+                "state": "one_copy",
+                "follow_up": "contact_audit_custodian"
+              }
+            }
+          },
+          "records": {
+            "High-1.bin": "6f72616e6765",
+            "High-2.bin": "7369676e656421"
+          },
+          "sourceUnchanged": true
+        }
+      ]
+    },
+    {
+      "id": "single_span_can_prove_two_different_events_with_local_boundary_validation",
+      "calls": [
+        [
+          {
+            "catalog": {
+              "cut": "C74",
+              "records": {
+                "B-first": {
+                  "start": 100,
+                  "length": 4,
+                  "sha256": "0f79b795ac96d5da625c1a59e8448dc5582c7c910158f13d55379f30c988d476"
+                },
+                "B-later": {
+                  "start": 104,
+                  "length": 7,
+                  "sha256": "da3e9380eda4000cada05b251cfaa5ec99b0f5f8879256d23f55780f6312c9de"
+                },
+                "B-far": {
+                  "start": 900,
+                  "length": 4,
+                  "sha256": "39be15289c7942a8e7765d75584b0bce0a4a39c29a356fbaee44f63848ba6cb0"
+                }
+              }
+            },
+            "receipts": {
+              "working": [
+                {
+                  "cut": "C74",
+                  "logical": 104,
+                  "physical": 12,
+                  "length": 7,
+                  "sha256": "9676591b6eda095af0106bc32477cb58743ae849da26764f1fdc2f1cdd56ba28"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 100,
+                  "physical": 20,
+                  "length": 11,
+                  "sha256": "4626a0d54d6b58a6cab95428d88fbc281494f1f710c68c81a862f9ad8fd40c37"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 900,
+                  "physical": 7,
+                  "length": 4,
+                  "sha256": "39be15289c7942a8e7765d75584b0bce0a4a39c29a356fbaee44f63848ba6cb0"
+                }
+              ],
+              "custody": [
+                {
+                  "cut": "C74",
+                  "logical": 104,
+                  "physical": 12,
+                  "length": 7,
+                  "sha256": "da3e9380eda4000cada05b251cfaa5ec99b0f5f8879256d23f55780f6312c9de"
+                },
+                {
+                  "cut": "C74",
+                  "logical": 100,
+                  "physical": 20,
+                  "length": 4,
+                  "sha256": "0f79b795ac96d5da625c1a59e8448dc5582c7c910158f13d55379f30c988d476"
+                },
+                {
+                  "cut": "C73",
+                  "logical": 900,
+                  "physical": 7,
+                  "length": 4,
+                  "sha256": "39be15289c7942a8e7765d75584b0bce0a4a39c29a356fbaee44f63848ba6cb0"
+                }
+              ]
+            },
+            "packs": {
+              "working": "70616464696e67737461797e64726f700075737e63616e0a6b6565700075737e",
+              "custody": "70616464696e67737461797e6b6565700075737e63616e0a7e"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "report": {
+            "cut": "C74",
+            "records": {
+              "B-first": {
+                "from": [
+                  "custody",
+                  "working"
+                ],
+                "state": "two_copies",
+                "follow_up": "none"
+              },
+              "B-later": {
+                "from": [
+                  "custody"
+                ],
+                "state": "one_copy",
+                "follow_up": "contact_audit_custodian"
+              },
+              "B-far": {
+                "from": [
+                  "working"
+                ],
+                "state": "one_copy",
+                "follow_up": "contact_audit_custodian"
+              }
+            }
+          },
+          "records": {
+            "B-first.bin": "63616e0a",
+            "B-later.bin": "6b656570007573",
+            "B-far.bin": "73746179"
+          },
+          "sourceUnchanged": true
+        }
+      ]
+    }
+  ]
+}

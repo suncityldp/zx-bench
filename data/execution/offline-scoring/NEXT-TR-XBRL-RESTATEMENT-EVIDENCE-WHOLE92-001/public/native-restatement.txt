@@ -1,0 +1,69 @@
+以下为合成封闭业务记录，仅按本题合同处理，不使用外部知识或执行外部操作。
+只取targetYear列，其中kind=restated优先于original，同kind取最大revision；每行unit只作用于本行，千元乘1000、元乘1；括号表示负数，逗号是千位分隔，不是小数点。每个metric输出所选sourceId和人民币整数元值，不混入当前年度。
+输入：
+{
+  "targetYear": 2025,
+  "records": [
+    {
+      "id": "a",
+      "metric": "revenue",
+      "year": 2025,
+      "kind": "original",
+      "revision": 1,
+      "value": "7,450",
+      "unit": "千元"
+    },
+    {
+      "id": "b",
+      "metric": "revenue",
+      "year": 2025,
+      "kind": "restated",
+      "revision": 1,
+      "value": "7,380",
+      "unit": "千元"
+    },
+    {
+      "id": "c",
+      "metric": "revenue",
+      "year": 2025,
+      "kind": "restated",
+      "revision": 2,
+      "value": "7,360",
+      "unit": "千元"
+    },
+    {
+      "id": "d",
+      "metric": "profit",
+      "year": 2025,
+      "kind": "restated",
+      "revision": 1,
+      "value": "476,000",
+      "unit": "元"
+    },
+    {
+      "id": "e",
+      "metric": "fx",
+      "year": 2025,
+      "kind": "restated",
+      "revision": 1,
+      "value": "(22)",
+      "unit": "千元"
+    },
+    {
+      "id": "f",
+      "metric": "revenue",
+      "year": 2026,
+      "kind": "restated",
+      "revision": 9,
+      "value": "8,210",
+      "unit": "千元"
+    }
+  ],
+  "metricOrder": [
+    "revenue",
+    "profit",
+    "fx"
+  ]
+}
+只输出要求的原生格式，无围栏或解释。
+JSON对象year,rows；rows按metricOrder，每项metric,sourceId,valueYuan。

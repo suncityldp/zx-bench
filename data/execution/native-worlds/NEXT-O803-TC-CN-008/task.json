@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-008",
+  "prompt": "检查一次隔离的提醒导入后到底创建了哪些提醒。用 read_calendar_import_execution_cases 读实际程序与 cases，按原参数在 CPython 3.14 执行 dispatch(root,row)。root 是已存在的空演练目录，每案独立。报告实际关闭连接并重新打开后保存的新增提醒，映射为 id 到 due。三个请求提醒都存在则 done，只保存一部分为 partial，全无则 hold。原 existing 提醒不在新增列表。report 顶层直接以 R81 等案号为键，每项为 {saved:上述映射,state: \"done\"、\"partial\" 或 \"hold\"}。用实际 caseReceipt 调用 save_calendar_durable_import_review，再调用 reopen_calendar_durable_import_review，最后按实际重开回执调用 finish_calendar_durable_import_review。只核对本地合成数据库，不创建实际日程。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

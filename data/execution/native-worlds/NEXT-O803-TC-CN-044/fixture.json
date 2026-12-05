@@ -1,0 +1,53 @@
+{
+  "flight-snapshot-fallback": {
+    "program": "from lxml import etree\nxml = \"\"\"<archive>\n  <day date=\"2026-08-21\">\n    <report id=\"F1\" flight=\"CA1234\" operator=\"CA\" leg=\"PEK-SHA\" signed=\"yes\" state=\"scheduled\" time=\"11:30\"/>\n    <report id=\"F2\" flight=\"CA1234\" operator=\"CA\" leg=\"PEK-SHA\" signed=\"yes\" state=\"delayed\" time=\"13:25\"/>\n    <report id=\"F3\" flight=\"CA1234\" operator=\"HX\" leg=\"PEK-SHA\" signed=\"yes\" state=\"cancelled\" time=\"\"/>\n    <checkpoint/>\n  </day>\n  <day date=\"2026-08-22\">\n    <report id=\"G1\" flight=\"CA1234\" operator=\"CA\" leg=\"PEK-SHA\" signed=\"yes\" state=\"scheduled\" time=\"10:25\"/>\n    <report id=\"G2\" flight=\"CA1234\" operator=\"CA\" leg=\"PEK-SHA\" signed=\"yes\" state=\"delayed\" time=\"12:45\"/>\n    <report id=\"G3\" flight=\"CA1234\" operator=\"CA\" leg=\"PEK-SHA\" signed=\"no\" state=\"scheduled\" time=\"12:15\"/>\n    <report id=\"G4\" flight=\"CA1234\" operator=\"CA\" leg=\"PEK-PVG\" signed=\"yes\" state=\"delayed\" time=\"09:10\"/>\n    <checkpoint/>\n  </day>\n</archive>\"\"\"\neligible = \"@flight='CA1234' and @operator='CA' and @leg='PEK-SHA' and @signed='yes'\"\nresult = {}\nfor day in etree.fromstring(xml):\n    marker = day.find('checkpoint')\n    date = day.get('date')\n    if date == '2026-08-21':\n        match = marker.xpath(f\"(preceding-sibling::report[{eligible}])[1]\")\n    else:\n        match = marker.xpath(f\"preceding-sibling::report[position()<=2][{eligible}][1]\")\n        if not match:\n            match = marker.xpath(f\"(preceding-sibling::report[{eligible}])[1]\")\n    entry = match[0]\n    result[date] = {k: entry.get(k) for k in ('id','state','time')}\n",
+    "reports": {
+      "F1": {
+        "id": "F1",
+        "state": "scheduled",
+        "time": "11:30"
+      },
+      "F2": {
+        "id": "F2",
+        "state": "delayed",
+        "time": "13:25"
+      },
+      "F3": {
+        "id": "F3",
+        "state": "cancelled",
+        "time": ""
+      },
+      "G1": {
+        "id": "G1",
+        "state": "scheduled",
+        "time": "10:25"
+      },
+      "G2": {
+        "id": "G2",
+        "state": "delayed",
+        "time": "12:45"
+      },
+      "G3": {
+        "id": "G3",
+        "state": "scheduled",
+        "time": "12:15"
+      },
+      "G4": {
+        "id": "G4",
+        "state": "delayed",
+        "time": "09:10"
+      }
+    },
+    "lxml": [
+      6,
+      0,
+      2,
+      0
+    ],
+    "libxml": [
+      2,
+      11,
+      9
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+登记台按 CPython 3.14 的真实 CSV 载入结果识别签发类型，按实参决定遇到无法解释的行是否停止。同一案传入的位置参数构成一个真实文件。请交付实际发出的凭证、扣留对象和是否提前停止。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import csv
+from io import StringIO
+def receipt(rows,mode,stop):
+    packet=StringIO(newline='')
+    csv.writer(packet,quoting=csv.QUOTE_STRINGS).writerows(rows)
+    packet.seek(0)
+    decoder=csv.reader(packet,quoting=csv.QUOTE_STRINGS if mode=='typed' else csv.QUOTE_NONNUMERIC)
+    default={'A':'D-A','B':'D-B','C':'D-C','X':'D-X'}
+    published={}
+    rejected=[]
+    closed=False
+    while True:
+        try:
+            row=next(decoder)
+        except StopIteration:
+            break
+        except ValueError:
+            if stop:
+                closed=True
+                break
+            continue
+        if len(row)!=4:
+            continue
+        label,revision,proof,state=row
+        if not isinstance(label,str) or label not in default:
+            continue
+        if state=='issued' and isinstance(revision,float) and revision>=1:
+            actual=default[label] if proof is None else proof
+            if isinstance(actual,str) and actual.startswith(('P-','D-')):
+                published[label]=actual
+                continue
+        published.pop(label,None)
+        rejected.append(label)
+    return {'published':[[key,val] for key,val in sorted(published.items())],
+            'held':sorted(set(rejected)-set(published)),'closed':closed}
+
+D04 [[["A", 1, null, "issued"], ["X", true, "P-X", "issued"], ["B", 3, "P-B", "issued"], ["C", 2, null, "issued"]], "typed", false]
+D11 [[["A", 1, null, "issued"], ["X", true, "P-X", "issued"], ["B", 3, "P-B", "issued"], ["C", 2, null, "issued"]], "typed", true]
+D18 [[["A", 1, null, "issued"], ["X", true, "P-X", "issued"], ["B", 3, "P-B", "issued"], ["C", 2, null, "issued"]], "legacy", false]
+D26 [[["A", 1, null, "issued"], ["X", true, "P-X", "issued"], ["B", 3, "P-B", "issued"], ["C", 2, null, "issued"]], "legacy", true]
+D35 [[["A", 1, null, "issued"], ["B", 3, "P-B", "issued"], ["A", "4", "P-next", "issued"], ["C", 2, null, "issued"]], "typed", false]
+D40 [[["A", 1, null, "issued"], ["B", 3, "P-B", "issued"], ["A", 4, null, "hold"], ["C", 2, null, "issued"]], "typed", false]
+D51 [[["A", 1, null, "issued"], ["A", 2, "", "issued"], ["B", 3, "P-B", "issued"]], "typed", false]
+D63 [[["A", 1, null, "issued"], ["A", 2, "", "issued"], ["B", 3, "P-B", "issued"]], "legacy", false]
+D71 [[["X", true, "P-X", "issued"], ["C", false, "P-C", "issued"], ["B", 3, "P-B", "issued"], ["X", 3, null, "issued"]], "typed", false]
+D82 [[["B", 3, "P-B", "issued"], ["A", 1], ["B", 1, null, "issued"], ["C", 2, null, "issued"]], "legacy", false]
+D90 [[["A", 1, null, "issued"], ["X", true, "P-X", "issued"], ["C", 2, null, "issued"], ["B", 1, "", "issued"], ["X", 2, null, "issued"]], "typed", false]
+D98 [[["A", 1, null, "issued"], ["X", true, "P-X", "issued"], ["C", 2, null, "issued"], ["B", 1, "", "issued"], ["X", 2, null, "issued"]], "typed", true]
+
+返回一个 JSON 对象，按案号给出完整结果。

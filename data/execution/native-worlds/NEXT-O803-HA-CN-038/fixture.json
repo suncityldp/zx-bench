@@ -1,0 +1,9 @@
+{
+  "two-release-rollback": {
+    "program": "from bisect import bisect_right\nfrom datetime import datetime\nfrom zoneinfo import ZoneInfo\n\nlocal = ZoneInfo('America/New_York')\n\ndef at(iso):\n    return datetime.fromisoformat(iso).astimezone(local)\n\nregistry = {\n    'north': [\n        ('N-41','2026-11-01T04:30:00+00:00'),\n        ('N-46','2026-11-01T05:50:00+00:00'),\n        ('N-48','2026-11-01T06:05:00+00:00'),\n        ('N-51','2026-11-01T06:18:00+00:00'),\n    ],\n    'south': [\n        ('S-61','2026-11-01T04:22:00+00:00'),\n        ('S-65','2026-11-01T05:53:00+00:00'),\n        ('S-74','2026-11-01T06:06:00+00:00'),\n        ('S-83','2026-11-01T06:19:00+00:00'),\n    ],\n}\nlimits = {\n    'north':'2026-11-01T05:48:00+00:00',\n    'south':'2026-11-01T06:13:00+00:00',\n}\n\ndef choose(lane):\n    entries = registry[lane]\n    marks = [at(closed) for _,closed in entries]\n    index = bisect_right(marks, at(limits[lane])) - 1\n    return entries[index][0] if index >= 0 else None\n\ndef required(lane):\n    cutoff = datetime.fromisoformat(limits[lane])\n    eligible = [(datetime.fromisoformat(closed),release)\n                for release,closed in registry[lane]\n                if datetime.fromisoformat(closed) <= cutoff]\n    return max(eligible)[1] if eligible else None\n\nresult = {\n    lane: {'offered':choose(lane), 'required':required(lane)}\n    for lane in registry\n}\n",
+    "offered": {
+      "north": "N-51",
+      "south": "S-74"
+    }
+  }
+}

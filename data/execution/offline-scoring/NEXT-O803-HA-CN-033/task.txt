@@ -1,0 +1,23 @@
+# 分两次锁定展品套件并交付发运清单
+
+工作人员需要在第一辆转运车出发前锁定早批物料；盘点员随后才能确认晚批库存世界。请交付 Python 3.12.14 的 solve(api, output_dir)。api 是隔离的套件调度工具，output_dir 是真实空 pathlib.Path 目录。只在这个目录产生 shipment.json。任务只调度当前模拟项目，不能修改任何既有运单。
+
+同一库存世界中，每个需求恰好用一件物料；一件物料只能服务一个需求。只可从需求自己的 quotes 中选择报价，费用为报价 cost。多条需求可以共用物料类型，但不能分摊同一个物料 ID。早批的需求与可用物料由所有世界共享，必须在得知所处世界前一次性锁定，不可释放、换用或移交给晚批。晚批还可使用早批未锁定的可用物料。在此任务中，只在每个可行世界都能交齐所有需求时放行。
+
+计划规则：
+
+1. 在所有能保证完整交付的早批分配中，比较各自最坏的总费用。对每个世界，先算该早批分配下的最低晚批费用，再加早批费用；最坏值取世界最大值。取最坏值最小的早批分配。并列时，以按 demand ID 升序排列的 unit ID 序列字典序较小者优先。
+2. 盘点揭示真实世界后，用最小费用完成晚批。并列仍按 demand ID 升序的 unit ID 序列字典序决定。不能为了本世界更便宜，改早批已经锁定的配置。
+3. 如果现有工具数据证明任何早批分配都无法保证所有世界，则不锁定、不发运，交付 hold。
+
+工具合同（全部返回字典）：
+
+- api.read() -> {job, ticket, early, early_units, worlds}。early 为需求数组，early_units 为物料 ID 数组。每个需求为 {id, quotes}，quotes 为 {unit, cost} 数组。每个 world 为 {id, needs, units}，needs 为全部晚批需求，units 为该世界可用于晚批的全部物料（其中可能包含早批物料）。报价可能指向当前世界没有的物料，应忽略。所有 ID 为 ASCII，业务数量规模为每阶段最多 8 个需求。
+- api.reserve(ticket, early_assignment) -> {reserve_receipt}。early_assignment 是需求 ID 到物料 ID 的完整映射。这一步实际锁定早批，其物料不能重复使用。只有一个可获准的锁定时间窗。
+- api.inspect(reserve_receipt) -> {world_id, ticket}。读取盘点服务签发的真实世界与晚批票据；票据只能供当前 job。world_id 是 read 所列某个 id。
+- api.ship(ticket, late_assignment) -> {accepted}。按同样格式提交晚批完整映射，服务按当前世界和已锁定早批状态实际记账。成功事务只允许一次。
+- api.read_receipt(job) -> {job, world, early, late, status}。成功后读取实际正式发运回执，world 为真实世界 ID，early 和 late 为最终分配字典，status 为 shipped。原样将这个对象写入 shipment.json。暂缓时，按相同结构输出 job、world:null、early:{}、late:{}、status:"hold"。
+
+举例：早批有人可以选 X 或 Y，但存在一个晚批世界只能用 X 完成关键需求时，提前占用 X 就无法保证完整交付。此时即使 X 对早批更便宜也不能锁定它。两个世界仍有合法晚批分配时，应按最坏总费用比较可选早批方案。
+
+钉版评分用 14 组独立项目实跑，核对实际锁定和发运状态、其他运单是否受到影响、以及真实文件内容。各用例符合以上合同。JSON 键序和空格无分。只交源码，可用 Python 围栏。

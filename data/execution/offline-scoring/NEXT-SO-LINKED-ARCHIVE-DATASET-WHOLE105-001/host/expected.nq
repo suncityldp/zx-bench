@@ -1,0 +1,74 @@
+<https://records.example/archives/q4> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://records.example/vocab/core#Collection> .
+<https://records.example/archives/q4> <https://records.example/vocab/core#code> "Q4" .
+<https://records.example/archives/q4> <https://records.example/vocab/core#kind> "publication" .
+<https://records.example/archives/q4> <https://records.example/vocab/core#member> <https://records.example/people/chen> .
+<https://records.example/archives/q4> <https://records.example/vocab/core#member> <https://records.example/people/lee> .
+<https://records.example/archives/q4> <https://records.example/vocab/core#status> "issued" .
+<https://records.example/archives/q4> <https://records.example/vocab/core#title> "Portefeuille trimestriel"@fr .
+<https://records.example/archives/q4> <https://records.example/vocab/core#title> "Quarterly portfolio"@en .
+<https://records.example/offices/north> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://records.example/vocab/core#Office> <https://records.example/archives/q4> .
+<https://records.example/offices/north> <https://records.example/vocab/core#contact> <https://records.example/people/lee> <https://records.example/archives/q4> .
+<https://records.example/offices/north> <https://records.example/vocab/core#handoff> <https://records.example/records/handoff-1> <https://records.example/archives/q4> .
+<https://records.example/offices/north> <https://records.example/vocab/office#availability> "historical" .
+<https://records.example/offices/north> <https://records.example/vocab/office#code> "N1" <https://records.example/archives/q4> .
+<https://records.example/offices/north> <https://records.example/vocab/office#location> <https://records.example/sites/north> <https://records.example/archives/q4> .
+<https://records.example/offices/north> <https://records.example/vocab/office#state> "open" <https://records.example/archives/q4> .
+<https://records.example/offices/north> <https://records.example/vocab/office#unitCode> "N0" .
+<https://records.example/offices/south> <https://records.example/vocab/core#contact> <https://records.example/people/chen> <https://records.example/archives/q4> .
+<https://records.example/offices/south> <https://records.example/vocab/office#availability> "limited" <https://records.example/archives/q4> .
+<https://records.example/offices/south> <https://records.example/vocab/office#unitCode> "S1" <https://records.example/archives/q4> .
+<https://records.example/people/chen> <https://records.example/vocab/person#availability> "available" <https://records.example/archives/q4> .
+<https://records.example/people/chen> <https://records.example/vocab/person#availability> "roster-active" .
+<https://records.example/people/chen> <https://records.example/vocab/person#manages> <https://records.example/people/lee> .
+<https://records.example/people/chen> <https://records.example/vocab/person#manages> <https://records.example/people/lee> <https://records.example/archives/q4> .
+<https://records.example/people/chen> <https://records.example/vocab/person#staffCode> "C0" .
+<https://records.example/people/chen> <https://records.example/vocab/person#staffCode> "C8" <https://records.example/archives/q4> .
+<https://records.example/people/lee> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://records.example/vocab/core#Person> .
+<https://records.example/people/lee> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://records.example/vocab/core#Person> <https://records.example/archives/q4> .
+<https://records.example/people/lee> <https://records.example/vocab/person#code> "L0" .
+<https://records.example/people/lee> <https://records.example/vocab/person#code> "L9" <https://records.example/archives/q4> .
+<https://records.example/people/lee> <https://records.example/vocab/person#state> "active" <https://records.example/archives/q4> .
+<https://records.example/people/lee> <https://records.example/vocab/person#state> "roster-active" .
+<https://records.example/people/lee> <https://records.example/vocab/person#supervises> <https://records.example/people/chen> .
+<https://records.example/people/lee> <https://records.example/vocab/person#supervises> <https://records.example/people/chen> <https://records.example/archives/q4> .
+<https://records.example/records/a17> <https://records.example/vocab/audit#category> "review" <https://records.example/archives/q4> .
+<https://records.example/records/a17> <https://records.example/vocab/audit#child> <https://records.example/records/child-a17> <https://records.example/archives/q4> .
+<https://records.example/records/a17> <https://records.example/vocab/audit#entryCode> "A17" <https://records.example/archives/q4> .
+<https://records.example/records/a17> <https://records.example/vocab/audit#state> "complete" <https://records.example/archives/q4> .
+<https://records.example/records/a18> <https://records.example/vocab/audit#category> "exception" <https://records.example/archives/q4> .
+<https://records.example/records/a18> <https://records.example/vocab/audit#child> <https://records.example/records/child-a18> <https://records.example/archives/q4> .
+<https://records.example/records/a18> <https://records.example/vocab/audit#entryCode> "A18" <https://records.example/archives/q4> .
+<https://records.example/records/a18> <https://records.example/vocab/audit#state> "open" <https://records.example/archives/q4> .
+<https://records.example/records/child-a17> <https://records.example/vocab/core#code> "C17" <https://records.example/archives/q4> .
+<https://records.example/records/child-a17> <https://records.example/vocab/core#kind> "release" <https://records.example/archives/q4> .
+<https://records.example/records/child-a17> <https://records.example/vocab/core#status> "pending" <https://records.example/archives/q4> .
+<https://records.example/records/child-a18> <https://records.example/vocab/core#kind> "review" <https://records.example/archives/q4> .
+<https://records.example/records/child-a18> <https://records.example/vocab/core#status> "closed" <https://records.example/archives/q4> .
+<https://records.example/records/child-a18> <https://records.example/vocab/custom#caseCode> "C18" <https://records.example/archives/q4> .
+<https://records.example/records/detail-1> <https://records.example/vocab/office#availability> "internal" <https://records.example/archives/q4> .
+<https://records.example/records/detail-1> <https://records.example/vocab/office#unitCode> "D1" <https://records.example/archives/q4> .
+<https://records.example/records/handoff-1> <https://records.example/vocab/handoff#code> "H1" <https://records.example/archives/q4> .
+<https://records.example/records/handoff-1> <https://records.example/vocab/handoff#detail> <https://records.example/records/detail-1> <https://records.example/archives/q4> .
+<https://records.example/records/handoff-1> <https://records.example/vocab/handoff#state> "pending" <https://records.example/archives/q4> .
+<https://records.example/records/r16> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://records.example/vocab/core#Record> .
+<https://records.example/records/r16> <https://records.example/vocab/core#code> "R16" .
+<https://records.example/records/r16> <https://records.example/vocab/core#issuer> <https://records.example/offices/north> .
+<https://records.example/records/r16> <https://records.example/vocab/record#state> "superseded" .
+<https://records.example/records/r17> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://records.example/vocab/core#Record> <https://records.example/archives/q4> .
+<https://records.example/records/r17> <https://records.example/vocab/core#audit> <https://records.example/records/a17> <https://records.example/archives/q4> .
+<https://records.example/records/r17> <https://records.example/vocab/core#code> "R17" <https://records.example/archives/q4> .
+<https://records.example/records/r17> <https://records.example/vocab/core#issuer> <https://records.example/offices/north> <https://records.example/archives/q4> .
+<https://records.example/records/r17> <https://records.example/vocab/core#kind> "grant" <https://records.example/archives/q4> .
+<https://records.example/records/r17> <https://records.example/vocab/core#related> <https://records.example/records/r18> <https://records.example/archives/q4> .
+<https://records.example/records/r17> <https://records.example/vocab/core#source> "{\"@context\":{\"status\":\"https://source.example/raw-state\"},\"attempt\":2,\"status\":\"raw-label\"}"^^<http://www.w3.org/1999/02/22-rdf-syntax-ns#JSON> <https://records.example/archives/q4> .
+<https://records.example/records/r17> <https://records.example/vocab/record#owner> <https://records.example/people/lee> <https://records.example/archives/q4> .
+<https://records.example/records/r17> <https://records.example/vocab/record#state> "approved" <https://records.example/archives/q4> .
+<https://records.example/records/r18> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://records.example/vocab/core#Record> <https://records.example/archives/q4> .
+<https://records.example/records/r18> <https://records.example/vocab/core#audit> <https://records.example/records/a18> <https://records.example/archives/q4> .
+<https://records.example/records/r18> <https://records.example/vocab/core#issuer> <https://records.example/offices/south> <https://records.example/archives/q4> .
+<https://records.example/records/r18> <https://records.example/vocab/core#kind> "grant" <https://records.example/archives/q4> .
+<https://records.example/records/r18> <https://records.example/vocab/core#replaces> <https://records.example/records/r16> <https://records.example/archives/q4> .
+<https://records.example/records/r18> <https://records.example/vocab/custom#caseCode> "R18" <https://records.example/archives/q4> .
+<https://records.example/records/r18> <https://records.example/vocab/custom#note> "{\"code\":\"memo-18\",\"status\":\"uninterpreted\"}"^^<http://www.w3.org/1999/02/22-rdf-syntax-ns#JSON> <https://records.example/archives/q4> .
+<https://records.example/records/r18> <https://records.example/vocab/record#owner> <https://records.example/people/chen> <https://records.example/archives/q4> .
+<https://records.example/records/r18> <https://records.example/vocab/record#state> "held" <https://records.example/archives/q4> .

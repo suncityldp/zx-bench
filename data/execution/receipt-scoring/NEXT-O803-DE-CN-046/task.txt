@@ -1,0 +1,43 @@
+报价台只能签发能够从实际返回编号读回并与本条报价匹配的凭证。SQLite 3.50.4，案号后为位置输入。用下面完整程序给出真正签发和扣留的各条报价。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import sqlite3
+def receipt(operations):
+    db=sqlite3.connect(':memory:')
+    db.executescript('''
+       CREATE TABLE rate(num INTEGER PRIMARY KEY, label TEXT UNIQUE, price INTEGER);
+       INSERT INTO rate(label,price) VALUES ('A',5),('B',7);
+    ''')
+    work=db.cursor()
+    released=[]
+    held=[]
+    for key,mode,label,price in operations:
+        if mode=='batch':
+            work.executemany('INSERT OR IGNORE INTO rate(label,price) VALUES(?,?)',[(label,price)])
+        elif mode=='amend':
+            work.execute('INSERT INTO rate(label,price) VALUES(?,?) '
+                         'ON CONFLICT(label) DO UPDATE SET price=excluded.price',(label,price))
+        else:
+            work.execute('INSERT OR IGNORE INTO rate(label,price) VALUES(?,?)',(label,price))
+        found=db.execute('SELECT num,label,price FROM rate WHERE num=?',(work.lastrowid,)).fetchone()
+        if found and found[1:]==(label,price):
+            released.append([key,found[0],found[2]])
+        else:
+            held.append(key)
+    return {'quotes':released,'held':held}
+
+Q04 [[["o1", "single", "C", 11], ["o2", "single", "B", 7]]]
+Q11 [[["o2", "single", "B", 7], ["o1", "single", "C", 11]]]
+Q19 [[["o2", "amend", "B", 9], ["o1", "single", "C", 11]]]
+Q28 [[["o1", "single", "C", 11], ["o2", "amend", "B", 9]]]
+Q36 [[["o2", "batch", "D", 12], ["o2", "single", "B", 7]]]
+Q43 [[["o1", "single", "C", 11], ["o2", "batch", "D", 12]]]
+Q51 [[["o1", "batch", "B", 7], ["o2", "single", "B", 7], ["o2", "amend", "B", 9]]]
+Q62 [[["o1", "amend", "B", 9], ["o2", "amend", "A", 9]]]
+Q70 [[["o1", "single", "C", 11], ["o2", "amend", "C", 12], ["o3", "single", "C", 10]]]
+Q81 [[["o1", "single", "A", 5], ["o2", "single", "B", 7], ["o3", "amend", "A", 6]]]
+Q92 [[["o1", "batch", "A", 5], ["o2", "batch", "L", 9], ["o3", "amend", "L", 10]]]
+Q99 [[["o1", "batch", "D", 10], ["o2", "amend", "H", 13], ["o3", "batch", "J", 14], ["o4", "single", "H", 13]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

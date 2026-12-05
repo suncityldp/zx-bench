@@ -1,0 +1,90 @@
+{
+  "sourceId": "TC-CN-052",
+  "sourceVersion": "4.0.0-daily-health-preview-civil-time",
+  "wanted": {
+    "J81": {
+      "nextRuns": [
+        "2024-03-09T13:00Z",
+        "2024-03-10T13:00Z"
+      ],
+      "decision": "hold"
+    },
+    "J82": {
+      "nextRuns": [
+        "2024-03-09T13:00Z",
+        "2024-03-10T12:00Z"
+      ],
+      "decision": "accept"
+    },
+    "J83": {
+      "nextRuns": [
+        "2024-11-02T12:00Z",
+        "2024-11-03T12:00Z"
+      ],
+      "decision": "hold"
+    },
+    "J84": {
+      "nextRuns": [
+        "2024-11-02T12:00Z",
+        "2024-11-03T13:00Z"
+      ],
+      "decision": "accept"
+    },
+    "J85": {
+      "nextRuns": [
+        "2024-10-04T21:30Z",
+        "2024-10-05T21:30Z"
+      ],
+      "decision": "hold"
+    },
+    "J86": {
+      "nextRuns": [
+        "2024-10-04T21:30Z",
+        "2024-10-05T21:00Z"
+      ],
+      "decision": "accept"
+    },
+    "J87": {
+      "nextRuns": [
+        "2024-04-05T21:00Z",
+        "2024-04-06T21:00Z"
+      ],
+      "decision": "hold"
+    },
+    "J88": {
+      "nextRuns": [
+        "2011-12-30T18:00Z",
+        "2011-12-30T18:00Z"
+      ],
+      "decision": "hold"
+    },
+    "J89": {
+      "nextRuns": [
+        "2011-12-30T18:00Z",
+        "2011-12-31T18:00Z"
+      ],
+      "decision": "accept"
+    },
+    "J90": {
+      "nextRuns": [
+        "2011-12-29T18:00Z",
+        "2011-12-30T18:00Z"
+      ],
+      "decision": "accept"
+    },
+    "J91": {
+      "nextRuns": [
+        "2011-12-29T18:00Z",
+        "2011-12-30T18:00Z"
+      ],
+      "decision": "accept"
+    },
+    "J92": {
+      "nextRuns": [
+        "2024-03-09T00:00Z",
+        "2024-03-10T00:00Z"
+      ],
+      "decision": "accept"
+    }
+  }
+}

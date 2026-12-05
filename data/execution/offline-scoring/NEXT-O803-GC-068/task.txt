@@ -1,0 +1,36 @@
+# 读取公司名册实际导出的凭据
+
+海岬公司核对三条离线导出路径。一条按工牌号，一条按用工主体与工牌号，第三条只保留其键在该表独立出现的凭据。三条路径都从同一份原输入生成自己的结果。缺失工牌的记录来自不同接入器，下方给出的 Python 值和 dtype 就是实际导入状态。
+
+请按运行于 pandas 3.0.1、NumPy 2.4.3 的完整程序恢复 report。只依据实际导出结果判断各表包含哪些凭据。
+
+交付一个 JSON 对象。键为 badge_desk、company_desk、independent，每项填程序实际返回的 [凭据,在岗类型] 二维数组，保留实际顺序。允许一个 JSON 围栏，无需修订导出逻辑。
+
+~~~python
+import numpy as np
+import pandas as pd
+
+source = [
+    ("E01", "full", None),
+    ("E02", "part", np.nan),
+    ("E03", "full", pd.NA),
+    ("E04", "full", None),
+    ("E05", "full", np.nan),
+    ("E06", "part", pd.NA),
+    ("E07", "full", "A14"),
+    ("E08", "part", "A14"),
+    ("E09", "full", "007")
+]
+
+roster = pd.DataFrame(source, columns=["receipt", "role", "badge"], dtype=object)
+roster = roster.assign(employer="cape")
+
+def capture(table):
+    return table[["receipt", "role"]].values.tolist()
+
+report = {
+    "badge_desk": capture(roster.drop_duplicates(subset=["badge"], keep="last")),
+    "company_desk": capture(roster.drop_duplicates(subset=["employer","badge"], keep="last")),
+    "independent": capture(roster.drop_duplicates(subset=["employer","badge"], keep=False))
+}
+~~~

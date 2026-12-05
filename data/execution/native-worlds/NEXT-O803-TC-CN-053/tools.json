@@ -1,0 +1,62 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "list_targets",
+      "description": "读取一次性目标目录导出的完整代码和本轮回执。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workspace"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_mock_dispatch",
+      "description": "把原文实际写入指定模拟房间的出站记录，或者只登记需澄清。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "send",
+              "clarify_target"
+            ]
+          },
+          "room": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "content": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "action",
+          "room",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

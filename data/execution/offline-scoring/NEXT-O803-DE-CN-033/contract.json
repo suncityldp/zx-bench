@@ -1,0 +1,59 @@
+{
+  "sourceId": "DE-CN-033",
+  "sourceVersion": "3.0.0-sales-trigger-conflict-replay",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "capture_1": {
+      "booked": [
+        "F2",
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "delivered": [
+        "F1",
+        "F2"
+      ]
+    },
+    "capture_2": {
+      "booked": [
+        "F2",
+        "F3",
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "input": [
+        "F1",
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "delivered": [
+        "F1",
+        "F2",
+        "F3"
+      ]
+    },
+    "final": {
+      "booked": [
+        "F2",
+        "F3",
+        "F6",
+        "S2",
+        "S3"
+      ],
+      "total": 600,
+      "by_region": {
+        "North": 200,
+        "South": 250,
+        "West": 150
+      },
+      "by_product": {
+        "Dock": 400,
+        "Pad": 200
+      },
+      "leader": "CZ"
+    }
+  }
+}

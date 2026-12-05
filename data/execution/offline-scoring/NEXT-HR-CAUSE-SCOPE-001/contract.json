@@ -1,0 +1,2520 @@
+{
+  "groups": [
+    {
+      "id": "joint-claim-and-policy",
+      "weight": 40,
+      "cases": [
+        {
+          "id": "same-census-is-not-a-mix-of-source-worlds",
+          "input": {
+            "units": {
+              "a": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "b": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ],
+              "c": [
+                "00",
+                "01",
+                "10",
+                "11"
+              ]
+            },
+            "modes": {
+              "red": [
+                {
+                  "units": [
+                    "a"
+                  ],
+                  "metric": "gain",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b"
+                  ],
+                  "metric": "gain",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "metric": "new",
+                  "count": 1
+                }
+              ],
+              "blue": [
+                {
+                  "units": [
+                    "a"
+                  ],
+                  "metric": "gain",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b"
+                  ],
+                  "metric": "gain",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "metric": "new",
+                  "count": 1
+                }
+              ],
+              "mislinked": [
+                {
+                  "units": [
+                    "a"
+                  ],
+                  "metric": "gain",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "a",
+                    "b",
+                    "c"
+                  ],
+                  "metric": "new",
+                  "count": 0
+                }
+              ]
+            },
+            "claims": {
+              "a-gained": [
+                {
+                  "units": [
+                    "a"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 1
+                }
+              ],
+              "b-gained": [
+                {
+                  "units": [
+                    "b"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 1
+                }
+              ],
+              "publish-joint": [
+                {
+                  "units": [
+                    "a"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 1
+                },
+                {
+                  "units": [
+                    "b"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 1
+                }
+              ],
+              "had-effects": [
+                {
+                  "units": [
+                    "a",
+                    "b"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 1
+                }
+              ],
+              "no-c-gain": [
+                {
+                  "units": [
+                    "c"
+                  ],
+                  "metric": "gain",
+                  "lower": 0,
+                  "upper": 0
+                }
+              ]
+            }
+          },
+          "expected": {
+            "compatible": [
+              "red",
+              "blue"
+            ],
+            "claims": {
+              "a-gained": "sometimes",
+              "b-gained": "sometimes",
+              "publish-joint": "never",
+              "had-effects": "always",
+              "no-c-gain": "always"
+            },
+            "example": {
+              "mode": "red",
+              "outcomes": {
+                "a": "01",
+                "b": "00",
+                "c": "00"
+              }
+            }
+          }
+        },
+        {
+          "id": "two-valid-readouts-cannot-share-the-same-retention-map",
+          "input": {
+            "units": {
+              "only": [
+                "00",
+                "11"
+              ]
+            },
+            "modes": {
+              "legacy": [
+                {
+                  "units": [
+                    "only"
+                  ],
+                  "metric": "old",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "only"
+                  ],
+                  "metric": "new",
+                  "count": 0
+                }
+              ],
+              "current": [
+                {
+                  "units": [
+                    "only"
+                  ],
+                  "metric": "gain",
+                  "count": 1
+                }
+              ]
+            },
+            "claims": {
+              "upgrade": [
+                {
+                  "units": [
+                    "only"
+                  ],
+                  "metric": "new",
+                  "lower": 1,
+                  "upper": 1
+                }
+              ]
+            }
+          },
+          "expected": {
+            "compatible": [],
+            "claims": {
+              "upgrade": "incompatible"
+            },
+            "example": null
+          }
+        }
+      ]
+    },
+    {
+      "id": "partially-linked-experiments",
+      "weight": 30,
+      "cases": [
+        {
+          "id": "campaign-41",
+          "input": {
+            "units": {
+              "b0": [
+                "10",
+                "00",
+                "11"
+              ],
+              "b1": [
+                "10",
+                "11",
+                "01"
+              ],
+              "b2": [
+                "00",
+                "11",
+                "10"
+              ],
+              "b3": [
+                "01",
+                "00",
+                "11"
+              ],
+              "b4": [
+                "10",
+                "11"
+              ],
+              "b5": [
+                "00",
+                "11",
+                "10",
+                "01"
+              ],
+              "b6": [
+                "01",
+                "00",
+                "11"
+              ],
+              "b7": [
+                "11",
+                "00",
+                "10",
+                "01"
+              ]
+            },
+            "modes": {
+              "signed": [
+                {
+                  "units": [
+                    "b2",
+                    "b3"
+                  ],
+                  "metric": "old",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b1",
+                    "b0",
+                    "b5"
+                  ],
+                  "metric": "harm",
+                  "count": 3
+                },
+                {
+                  "units": [
+                    "b7",
+                    "b6"
+                  ],
+                  "metric": "harm",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b0",
+                    "b7",
+                    "b1"
+                  ],
+                  "metric": "old",
+                  "count": 2
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b3",
+                    "b4",
+                    "b2",
+                    "b0"
+                  ],
+                  "metric": "old",
+                  "count": 3
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b1",
+                    "b6",
+                    "b0",
+                    "b4"
+                  ],
+                  "metric": "old",
+                  "count": 4
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b5",
+                    "b7"
+                  ],
+                  "metric": "old",
+                  "count": 1
+                }
+              ],
+              "late-ocr": [
+                {
+                  "units": [
+                    "b2",
+                    "b3"
+                  ],
+                  "metric": "old",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b1",
+                    "b0",
+                    "b5"
+                  ],
+                  "metric": "harm",
+                  "count": 3
+                },
+                {
+                  "units": [
+                    "b7",
+                    "b6"
+                  ],
+                  "metric": "harm",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b0",
+                    "b7",
+                    "b1"
+                  ],
+                  "metric": "old",
+                  "count": 2
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b3",
+                    "b4",
+                    "b2",
+                    "b0"
+                  ],
+                  "metric": "old",
+                  "count": 3
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b1",
+                    "b6",
+                    "b0",
+                    "b4"
+                  ],
+                  "metric": "old",
+                  "count": 4
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b5",
+                    "b7"
+                  ],
+                  "metric": "old",
+                  "count": 0
+                }
+              ]
+            },
+            "claims": {
+              "claim0": [
+                {
+                  "units": [
+                    "b6",
+                    "b2",
+                    "b5"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 2
+                }
+              ],
+              "claim1": [
+                {
+                  "units": [
+                    "b4",
+                    "b7"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b6",
+                    "b4",
+                    "b3",
+                    "b2"
+                  ],
+                  "metric": "new",
+                  "lower": 0,
+                  "upper": 3
+                }
+              ],
+              "claim2": [
+                {
+                  "units": [
+                    "b3",
+                    "b0",
+                    "b1"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 2
+                },
+                {
+                  "units": [
+                    "b1",
+                    "b7",
+                    "b4"
+                  ],
+                  "metric": "new",
+                  "lower": 1,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b3",
+                    "b7"
+                  ],
+                  "metric": "new",
+                  "lower": 1,
+                  "upper": 3
+                }
+              ],
+              "claim3": [
+                {
+                  "units": [
+                    "b7",
+                    "b3",
+                    "b2"
+                  ],
+                  "metric": "old",
+                  "lower": 1,
+                  "upper": 4
+                }
+              ],
+              "claim4": [
+                {
+                  "units": [
+                    "b2",
+                    "b5",
+                    "b1"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 2
+                },
+                {
+                  "units": [
+                    "b0",
+                    "b4"
+                  ],
+                  "metric": "new",
+                  "lower": 1,
+                  "upper": 4
+                }
+              ],
+              "claim5": [
+                {
+                  "units": [
+                    "b4",
+                    "b2",
+                    "b1",
+                    "b6",
+                    "b3"
+                  ],
+                  "metric": "gain",
+                  "lower": 0,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b2",
+                    "b3",
+                    "b5"
+                  ],
+                  "metric": "new",
+                  "lower": 0,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b7",
+                    "b1",
+                    "b3",
+                    "b6",
+                    "b5"
+                  ],
+                  "metric": "new",
+                  "lower": 0,
+                  "upper": 4
+                }
+              ],
+              "claim6": [
+                {
+                  "units": [
+                    "b7",
+                    "b4",
+                    "b3",
+                    "b0",
+                    "b6"
+                  ],
+                  "metric": "gain",
+                  "lower": 0,
+                  "upper": 2
+                }
+              ],
+              "claim7": [
+                {
+                  "units": [
+                    "b5",
+                    "b4",
+                    "b1",
+                    "b3"
+                  ],
+                  "metric": "new",
+                  "lower": 1,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b0",
+                    "b5",
+                    "b4",
+                    "b3"
+                  ],
+                  "metric": "old",
+                  "lower": 0,
+                  "upper": 2
+                }
+              ],
+              "claim8": [
+                {
+                  "units": [
+                    "b3",
+                    "b7"
+                  ],
+                  "metric": "old",
+                  "lower": 0,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b3",
+                    "b0",
+                    "b4"
+                  ],
+                  "metric": "new",
+                  "lower": 0,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b4",
+                    "b3",
+                    "b0"
+                  ],
+                  "metric": "old",
+                  "lower": 0,
+                  "upper": 3
+                }
+              ],
+              "claim9": [
+                {
+                  "units": [
+                    "b1",
+                    "b2",
+                    "b3",
+                    "b0"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 4
+                }
+              ],
+              "claim10": [
+                {
+                  "units": [
+                    "b2",
+                    "b0",
+                    "b6",
+                    "b7"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b7",
+                    "b1",
+                    "b0",
+                    "b4"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 2
+                }
+              ]
+            }
+          },
+          "expected": {
+            "compatible": [
+              "signed"
+            ],
+            "claims": {
+              "claim0": "always",
+              "claim1": "sometimes",
+              "claim2": "sometimes",
+              "claim3": "always",
+              "claim4": "never",
+              "claim5": "always",
+              "claim6": "sometimes",
+              "claim7": "never",
+              "claim8": "always",
+              "claim9": "always",
+              "claim10": "sometimes"
+            },
+            "example": {
+              "mode": "signed",
+              "outcomes": {
+                "b4": "10",
+                "b0": "10",
+                "b1": "10",
+                "b2": "00",
+                "b3": "11",
+                "b6": "01",
+                "b5": "10",
+                "b7": "00"
+              }
+            }
+          }
+        },
+        {
+          "id": "campaign-55",
+          "input": {
+            "units": {
+              "b0": [
+                "01",
+                "00"
+              ],
+              "b1": [
+                "10",
+                "00",
+                "11",
+                "01"
+              ],
+              "b2": [
+                "10",
+                "11"
+              ],
+              "b3": [
+                "11",
+                "10",
+                "01",
+                "00"
+              ],
+              "b4": [
+                "11",
+                "01",
+                "10",
+                "00"
+              ],
+              "b5": [
+                "10",
+                "00",
+                "11",
+                "01"
+              ],
+              "b6": [
+                "11",
+                "00",
+                "10",
+                "01"
+              ],
+              "b7": [
+                "00",
+                "10"
+              ]
+            },
+            "modes": {
+              "signed": [
+                {
+                  "units": [
+                    "b1",
+                    "b6"
+                  ],
+                  "metric": "harm",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b2",
+                    "b4",
+                    "b1"
+                  ],
+                  "metric": "new",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b6",
+                    "b1",
+                    "b5",
+                    "b7"
+                  ],
+                  "metric": "new",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b3",
+                    "b2",
+                    "b5",
+                    "b1",
+                    "b7"
+                  ],
+                  "metric": "harm",
+                  "count": 3
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b7"
+                  ],
+                  "metric": "old",
+                  "count": 2
+                },
+                {
+                  "units": [
+                    "b0",
+                    "b6",
+                    "b5",
+                    "b2"
+                  ],
+                  "metric": "gain",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b4",
+                    "b1",
+                    "b0",
+                    "b7"
+                  ],
+                  "metric": "harm",
+                  "count": 1
+                }
+              ],
+              "late-ocr": [
+                {
+                  "units": [
+                    "b1",
+                    "b6"
+                  ],
+                  "metric": "harm",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b2",
+                    "b4",
+                    "b1"
+                  ],
+                  "metric": "new",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b6",
+                    "b1",
+                    "b5",
+                    "b7"
+                  ],
+                  "metric": "new",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b3",
+                    "b2",
+                    "b5",
+                    "b1",
+                    "b7"
+                  ],
+                  "metric": "harm",
+                  "count": 3
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b7"
+                  ],
+                  "metric": "old",
+                  "count": 2
+                },
+                {
+                  "units": [
+                    "b0",
+                    "b6",
+                    "b5",
+                    "b2"
+                  ],
+                  "metric": "gain",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b4",
+                    "b1",
+                    "b0",
+                    "b7"
+                  ],
+                  "metric": "harm",
+                  "count": 0
+                }
+              ]
+            },
+            "claims": {
+              "claim0": [
+                {
+                  "units": [
+                    "b7",
+                    "b2"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 3
+                }
+              ],
+              "claim1": [
+                {
+                  "units": [
+                    "b6",
+                    "b4",
+                    "b3"
+                  ],
+                  "metric": "gain",
+                  "lower": 0,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b0",
+                    "b1",
+                    "b5",
+                    "b2"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 4
+                }
+              ],
+              "claim2": [
+                {
+                  "units": [
+                    "b0",
+                    "b7",
+                    "b2",
+                    "b1"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b2",
+                    "b5",
+                    "b3"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b3",
+                    "b4"
+                  ],
+                  "metric": "new",
+                  "lower": 0,
+                  "upper": 2
+                }
+              ],
+              "claim3": [
+                {
+                  "units": [
+                    "b1",
+                    "b4"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 4
+                }
+              ],
+              "claim4": [
+                {
+                  "units": [
+                    "b6",
+                    "b0",
+                    "b3"
+                  ],
+                  "metric": "gain",
+                  "lower": 0,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b3",
+                    "b7"
+                  ],
+                  "metric": "new",
+                  "lower": 1,
+                  "upper": 2
+                }
+              ],
+              "claim5": [
+                {
+                  "units": [
+                    "b5",
+                    "b3"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b4",
+                    "b3",
+                    "b2"
+                  ],
+                  "metric": "gain",
+                  "lower": 0,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b0",
+                    "b6",
+                    "b4",
+                    "b5"
+                  ],
+                  "metric": "old",
+                  "lower": 0,
+                  "upper": 2
+                }
+              ],
+              "claim6": [
+                {
+                  "units": [
+                    "b6",
+                    "b4"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 2
+                }
+              ],
+              "claim7": [
+                {
+                  "units": [
+                    "b1",
+                    "b0",
+                    "b2",
+                    "b3",
+                    "b6"
+                  ],
+                  "metric": "new",
+                  "lower": 0,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b6",
+                    "b4"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 3
+                }
+              ],
+              "claim8": [
+                {
+                  "units": [
+                    "b6",
+                    "b3"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b0",
+                    "b5"
+                  ],
+                  "metric": "old",
+                  "lower": 1,
+                  "upper": 2
+                },
+                {
+                  "units": [
+                    "b1",
+                    "b3",
+                    "b5"
+                  ],
+                  "metric": "gain",
+                  "lower": 0,
+                  "upper": 2
+                }
+              ],
+              "claim9": [
+                {
+                  "units": [
+                    "b6",
+                    "b0"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 2
+                }
+              ],
+              "claim10": [
+                {
+                  "units": [
+                    "b5",
+                    "b6"
+                  ],
+                  "metric": "new",
+                  "lower": 1,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b1",
+                    "b4"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 2
+                }
+              ]
+            }
+          },
+          "expected": {
+            "compatible": [
+              "signed"
+            ],
+            "claims": {
+              "claim0": "always",
+              "claim1": "always",
+              "claim2": "always",
+              "claim3": "always",
+              "claim4": "sometimes",
+              "claim5": "sometimes",
+              "claim6": "never",
+              "claim7": "always",
+              "claim8": "sometimes",
+              "claim9": "always",
+              "claim10": "never"
+            },
+            "example": {
+              "mode": "signed",
+              "outcomes": {
+                "b0": "00",
+                "b2": "10",
+                "b7": "10",
+                "b1": "00",
+                "b3": "11",
+                "b4": "00",
+                "b5": "10",
+                "b6": "10"
+              }
+            }
+          }
+        },
+        {
+          "id": "campaign-81",
+          "input": {
+            "units": {
+              "b0": [
+                "11",
+                "01",
+                "10",
+                "00"
+              ],
+              "b1": [
+                "01",
+                "00"
+              ],
+              "b2": [
+                "00",
+                "01",
+                "10"
+              ],
+              "b3": [
+                "10",
+                "00",
+                "01",
+                "11"
+              ],
+              "b4": [
+                "00",
+                "11",
+                "01",
+                "10"
+              ],
+              "b5": [
+                "10",
+                "00",
+                "01",
+                "11"
+              ],
+              "b6": [
+                "11",
+                "00",
+                "01",
+                "10"
+              ],
+              "b7": [
+                "11",
+                "01",
+                "10",
+                "00"
+              ]
+            },
+            "modes": {
+              "signed": [
+                {
+                  "units": [
+                    "b2",
+                    "b6",
+                    "b1",
+                    "b3"
+                  ],
+                  "metric": "old",
+                  "count": 3
+                },
+                {
+                  "units": [
+                    "b3",
+                    "b0",
+                    "b1"
+                  ],
+                  "metric": "gain",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b0",
+                    "b7",
+                    "b3",
+                    "b4",
+                    "b1"
+                  ],
+                  "metric": "new",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b3"
+                  ],
+                  "metric": "new",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b6"
+                  ],
+                  "metric": "old",
+                  "count": 2
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b3",
+                    "b6"
+                  ],
+                  "metric": "gain",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b5"
+                  ],
+                  "metric": "old",
+                  "count": 2
+                }
+              ],
+              "late-ocr": [
+                {
+                  "units": [
+                    "b2",
+                    "b6",
+                    "b1",
+                    "b3"
+                  ],
+                  "metric": "old",
+                  "count": 3
+                },
+                {
+                  "units": [
+                    "b3",
+                    "b0",
+                    "b1"
+                  ],
+                  "metric": "gain",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b0",
+                    "b7",
+                    "b3",
+                    "b4",
+                    "b1"
+                  ],
+                  "metric": "new",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b3"
+                  ],
+                  "metric": "new",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b6"
+                  ],
+                  "metric": "old",
+                  "count": 2
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b3",
+                    "b6"
+                  ],
+                  "metric": "gain",
+                  "count": 0
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b5"
+                  ],
+                  "metric": "old",
+                  "count": 1
+                }
+              ]
+            },
+            "claims": {
+              "claim0": [
+                {
+                  "units": [
+                    "b7",
+                    "b5"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 2
+                }
+              ],
+              "claim1": [
+                {
+                  "units": [
+                    "b7",
+                    "b6"
+                  ],
+                  "metric": "new",
+                  "lower": 1,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b2",
+                    "b3",
+                    "b4"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 2
+                }
+              ],
+              "claim2": [
+                {
+                  "units": [
+                    "b2",
+                    "b5"
+                  ],
+                  "metric": "new",
+                  "lower": 0,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b4",
+                    "b7"
+                  ],
+                  "metric": "old",
+                  "lower": 0,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b5",
+                    "b0",
+                    "b1",
+                    "b3"
+                  ],
+                  "metric": "new",
+                  "lower": 0,
+                  "upper": 4
+                }
+              ],
+              "claim3": [
+                {
+                  "units": [
+                    "b3",
+                    "b1",
+                    "b2"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 4
+                }
+              ],
+              "claim4": [
+                {
+                  "units": [
+                    "b4",
+                    "b3",
+                    "b0",
+                    "b6",
+                    "b5"
+                  ],
+                  "metric": "gain",
+                  "lower": 0,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b4",
+                    "b7",
+                    "b6"
+                  ],
+                  "metric": "old",
+                  "lower": 0,
+                  "upper": 3
+                }
+              ],
+              "claim5": [
+                {
+                  "units": [
+                    "b0",
+                    "b5",
+                    "b4"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b1",
+                    "b2",
+                    "b5",
+                    "b7",
+                    "b3"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b3",
+                    "b7"
+                  ],
+                  "metric": "old",
+                  "lower": 0,
+                  "upper": 2
+                }
+              ],
+              "claim6": [
+                {
+                  "units": [
+                    "b7",
+                    "b6"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 2
+                }
+              ],
+              "claim7": [
+                {
+                  "units": [
+                    "b5",
+                    "b1",
+                    "b2",
+                    "b7"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b0",
+                    "b1",
+                    "b2",
+                    "b6"
+                  ],
+                  "metric": "new",
+                  "lower": 0,
+                  "upper": 2
+                }
+              ],
+              "claim8": [
+                {
+                  "units": [
+                    "b1",
+                    "b5",
+                    "b6",
+                    "b2",
+                    "b4"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b2",
+                    "b0",
+                    "b4"
+                  ],
+                  "metric": "new",
+                  "lower": 0,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b3",
+                    "b5",
+                    "b0",
+                    "b4"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 3
+                }
+              ],
+              "claim9": [
+                {
+                  "units": [
+                    "b1",
+                    "b5"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 3
+                }
+              ],
+              "claim10": [
+                {
+                  "units": [
+                    "b2",
+                    "b7"
+                  ],
+                  "metric": "old",
+                  "lower": 1,
+                  "upper": 2
+                },
+                {
+                  "units": [
+                    "b3",
+                    "b7",
+                    "b0",
+                    "b2"
+                  ],
+                  "metric": "new",
+                  "lower": 1,
+                  "upper": 4
+                }
+              ]
+            }
+          },
+          "expected": {
+            "compatible": [
+              "signed"
+            ],
+            "claims": {
+              "claim0": "always",
+              "claim1": "never",
+              "claim2": "always",
+              "claim3": "never",
+              "claim4": "always",
+              "claim5": "sometimes",
+              "claim6": "always",
+              "claim7": "always",
+              "claim8": "sometimes",
+              "claim9": "sometimes",
+              "claim10": "sometimes"
+            },
+            "example": {
+              "mode": "signed",
+              "outcomes": {
+                "b1": "00",
+                "b2": "10",
+                "b0": "11",
+                "b3": "10",
+                "b4": "00",
+                "b5": "10",
+                "b6": "10",
+                "b7": "10"
+              }
+            }
+          }
+        },
+        {
+          "id": "campaign-103",
+          "input": {
+            "units": {
+              "b0": [
+                "11",
+                "10",
+                "00",
+                "01"
+              ],
+              "b1": [
+                "00",
+                "10",
+                "01",
+                "11"
+              ],
+              "b2": [
+                "00",
+                "01",
+                "11"
+              ],
+              "b3": [
+                "01",
+                "10"
+              ],
+              "b4": [
+                "00",
+                "11"
+              ],
+              "b5": [
+                "01",
+                "10"
+              ],
+              "b6": [
+                "10",
+                "00",
+                "01",
+                "11"
+              ],
+              "b7": [
+                "01",
+                "00"
+              ]
+            },
+            "modes": {
+              "signed": [
+                {
+                  "units": [
+                    "b3",
+                    "b5",
+                    "b4",
+                    "b2",
+                    "b0"
+                  ],
+                  "metric": "harm",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b3",
+                    "b4"
+                  ],
+                  "metric": "gain",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b7",
+                    "b2"
+                  ],
+                  "metric": "old",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b4",
+                    "b3"
+                  ],
+                  "metric": "old",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b2"
+                  ],
+                  "metric": "old",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b3",
+                    "b5",
+                    "b7",
+                    "b2"
+                  ],
+                  "metric": "old",
+                  "count": 2
+                },
+                {
+                  "units": [
+                    "b7",
+                    "b6",
+                    "b0"
+                  ],
+                  "metric": "gain",
+                  "count": 2
+                }
+              ],
+              "late-ocr": [
+                {
+                  "units": [
+                    "b3",
+                    "b5",
+                    "b4",
+                    "b2",
+                    "b0"
+                  ],
+                  "metric": "harm",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b3",
+                    "b4"
+                  ],
+                  "metric": "gain",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b7",
+                    "b2"
+                  ],
+                  "metric": "old",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b4",
+                    "b3"
+                  ],
+                  "metric": "old",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b2"
+                  ],
+                  "metric": "old",
+                  "count": 1
+                },
+                {
+                  "units": [
+                    "b6",
+                    "b3",
+                    "b5",
+                    "b7",
+                    "b2"
+                  ],
+                  "metric": "old",
+                  "count": 2
+                },
+                {
+                  "units": [
+                    "b7",
+                    "b6",
+                    "b0"
+                  ],
+                  "metric": "gain",
+                  "count": 1
+                }
+              ]
+            },
+            "claims": {
+              "claim0": [
+                {
+                  "units": [
+                    "b3",
+                    "b4",
+                    "b1"
+                  ],
+                  "metric": "gain",
+                  "lower": 0,
+                  "upper": 4
+                }
+              ],
+              "claim1": [
+                {
+                  "units": [
+                    "b6",
+                    "b0"
+                  ],
+                  "metric": "new",
+                  "lower": 1,
+                  "upper": 2
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b5"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 3
+                }
+              ],
+              "claim2": [
+                {
+                  "units": [
+                    "b1",
+                    "b3",
+                    "b2"
+                  ],
+                  "metric": "old",
+                  "lower": 1,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b4",
+                    "b6",
+                    "b0"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 2
+                },
+                {
+                  "units": [
+                    "b1",
+                    "b6",
+                    "b0",
+                    "b4"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 2
+                }
+              ],
+              "claim3": [
+                {
+                  "units": [
+                    "b4",
+                    "b6",
+                    "b2",
+                    "b7",
+                    "b5"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 3
+                }
+              ],
+              "claim4": [
+                {
+                  "units": [
+                    "b6",
+                    "b7"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b2",
+                    "b3",
+                    "b6"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 3
+                }
+              ],
+              "claim5": [
+                {
+                  "units": [
+                    "b5",
+                    "b1"
+                  ],
+                  "metric": "old",
+                  "lower": 0,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b1",
+                    "b2",
+                    "b5",
+                    "b0",
+                    "b4"
+                  ],
+                  "metric": "new",
+                  "lower": 1,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b0",
+                    "b6",
+                    "b4",
+                    "b2"
+                  ],
+                  "metric": "old",
+                  "lower": 0,
+                  "upper": 2
+                }
+              ],
+              "claim6": [
+                {
+                  "units": [
+                    "b4",
+                    "b6"
+                  ],
+                  "metric": "new",
+                  "lower": 1,
+                  "upper": 3
+                }
+              ],
+              "claim7": [
+                {
+                  "units": [
+                    "b6",
+                    "b5",
+                    "b7"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b2"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 3
+                }
+              ],
+              "claim8": [
+                {
+                  "units": [
+                    "b6",
+                    "b7",
+                    "b5",
+                    "b0",
+                    "b2"
+                  ],
+                  "metric": "gain",
+                  "lower": 0,
+                  "upper": 3
+                },
+                {
+                  "units": [
+                    "b1",
+                    "b4",
+                    "b7"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 2
+                },
+                {
+                  "units": [
+                    "b5",
+                    "b1",
+                    "b0",
+                    "b7",
+                    "b4"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 3
+                }
+              ],
+              "claim9": [
+                {
+                  "units": [
+                    "b2",
+                    "b3",
+                    "b7",
+                    "b5"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 4
+                }
+              ],
+              "claim10": [
+                {
+                  "units": [
+                    "b1",
+                    "b2",
+                    "b5",
+                    "b6",
+                    "b7"
+                  ],
+                  "metric": "gain",
+                  "lower": 0,
+                  "upper": 4
+                },
+                {
+                  "units": [
+                    "b7",
+                    "b5",
+                    "b4",
+                    "b2"
+                  ],
+                  "metric": "harm",
+                  "lower": 1,
+                  "upper": 4
+                }
+              ]
+            }
+          },
+          "expected": {
+            "compatible": [
+              "signed",
+              "late-ocr"
+            ],
+            "claims": {
+              "claim0": "always",
+              "claim1": "sometimes",
+              "claim2": "sometimes",
+              "claim3": "always",
+              "claim4": "never",
+              "claim5": "sometimes",
+              "claim6": "always",
+              "claim7": "always",
+              "claim8": "sometimes",
+              "claim9": "always",
+              "claim10": "always"
+            },
+            "example": {
+              "mode": "signed",
+              "outcomes": {
+                "b3": "01",
+                "b4": "11",
+                "b5": "10",
+                "b7": "01",
+                "b2": "11",
+                "b0": "11",
+                "b1": "00",
+                "b6": "01"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "claims-about-the-actual-target-population",
+      "weight": 30,
+      "cases": [
+        {
+          "id": "paired-counterfactual-counts",
+          "input": {
+            "units": {
+              "p00": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p01": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p02": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p03": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p04": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p05": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p06": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p07": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p08": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p09": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p10": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p11": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p12": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p13": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p14": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p15": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p16": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p17": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p18": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p19": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p20": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p21": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p22": [
+                "00",
+                "01",
+                "11"
+              ],
+              "p23": [
+                "00",
+                "01",
+                "11"
+              ]
+            },
+            "modes": {
+              "eligible": [
+                {
+                  "units": [
+                    "p00",
+                    "p01",
+                    "p02",
+                    "p03",
+                    "p04",
+                    "p05",
+                    "p06",
+                    "p07",
+                    "p08",
+                    "p09",
+                    "p10",
+                    "p11",
+                    "p12",
+                    "p13",
+                    "p14",
+                    "p15",
+                    "p16",
+                    "p17",
+                    "p18",
+                    "p19",
+                    "p20",
+                    "p21",
+                    "p22",
+                    "p23"
+                  ],
+                  "metric": "old",
+                  "count": 8
+                },
+                {
+                  "units": [
+                    "p00",
+                    "p01",
+                    "p02",
+                    "p03",
+                    "p04",
+                    "p05",
+                    "p06",
+                    "p07",
+                    "p08",
+                    "p09",
+                    "p10",
+                    "p11",
+                    "p12",
+                    "p13",
+                    "p14",
+                    "p15",
+                    "p16",
+                    "p17",
+                    "p18",
+                    "p19",
+                    "p20",
+                    "p21",
+                    "p22",
+                    "p23"
+                  ],
+                  "metric": "new",
+                  "count": 14
+                }
+              ],
+              "wrong": [
+                {
+                  "units": [
+                    "p00",
+                    "p01",
+                    "p02",
+                    "p03",
+                    "p04",
+                    "p05",
+                    "p06",
+                    "p07",
+                    "p08",
+                    "p09",
+                    "p10",
+                    "p11",
+                    "p12",
+                    "p13",
+                    "p14",
+                    "p15",
+                    "p16",
+                    "p17",
+                    "p18",
+                    "p19",
+                    "p20",
+                    "p21",
+                    "p22",
+                    "p23"
+                  ],
+                  "metric": "old",
+                  "count": 12
+                },
+                {
+                  "units": [
+                    "p00",
+                    "p01",
+                    "p02",
+                    "p03",
+                    "p04",
+                    "p05",
+                    "p06",
+                    "p07",
+                    "p08",
+                    "p09",
+                    "p10",
+                    "p11",
+                    "p12",
+                    "p13",
+                    "p14",
+                    "p15",
+                    "p16",
+                    "p17",
+                    "p18",
+                    "p19",
+                    "p20",
+                    "p21",
+                    "p22",
+                    "p23"
+                  ],
+                  "metric": "new",
+                  "count": 10
+                }
+              ]
+            },
+            "claims": {
+              "exact-gains": [
+                {
+                  "units": [
+                    "p00",
+                    "p01",
+                    "p02",
+                    "p03",
+                    "p04",
+                    "p05",
+                    "p06",
+                    "p07",
+                    "p08",
+                    "p09",
+                    "p10",
+                    "p11",
+                    "p12",
+                    "p13",
+                    "p14",
+                    "p15",
+                    "p16",
+                    "p17",
+                    "p18",
+                    "p19",
+                    "p20",
+                    "p21",
+                    "p22",
+                    "p23"
+                  ],
+                  "metric": "gain",
+                  "lower": 6,
+                  "upper": 6
+                }
+              ],
+              "no-harm": [
+                {
+                  "units": [
+                    "p00",
+                    "p01",
+                    "p02",
+                    "p03",
+                    "p04",
+                    "p05",
+                    "p06",
+                    "p07",
+                    "p08",
+                    "p09",
+                    "p10",
+                    "p11",
+                    "p12",
+                    "p13",
+                    "p14",
+                    "p15",
+                    "p16",
+                    "p17",
+                    "p18",
+                    "p19",
+                    "p20",
+                    "p21",
+                    "p22",
+                    "p23"
+                  ],
+                  "metric": "harm",
+                  "lower": 0,
+                  "upper": 0
+                }
+              ],
+              "both-windows-improve": [
+                {
+                  "units": [
+                    "p00",
+                    "p01",
+                    "p02",
+                    "p03",
+                    "p04",
+                    "p05",
+                    "p06",
+                    "p07",
+                    "p08",
+                    "p09",
+                    "p10",
+                    "p11"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 6
+                },
+                {
+                  "units": [
+                    "p12",
+                    "p13",
+                    "p14",
+                    "p15",
+                    "p16",
+                    "p17",
+                    "p18",
+                    "p19",
+                    "p20",
+                    "p21",
+                    "p22",
+                    "p23"
+                  ],
+                  "metric": "gain",
+                  "lower": 1,
+                  "upper": 6
+                }
+              ],
+              "cannot-claim-seven": [
+                {
+                  "units": [
+                    "p00",
+                    "p01",
+                    "p02",
+                    "p03",
+                    "p04",
+                    "p05",
+                    "p06",
+                    "p07",
+                    "p08",
+                    "p09",
+                    "p10",
+                    "p11",
+                    "p12",
+                    "p13",
+                    "p14",
+                    "p15",
+                    "p16",
+                    "p17",
+                    "p18",
+                    "p19",
+                    "p20",
+                    "p21",
+                    "p22",
+                    "p23"
+                  ],
+                  "metric": "gain",
+                  "lower": 7,
+                  "upper": 24
+                }
+              ]
+            }
+          },
+          "expected": {
+            "compatible": [
+              "eligible"
+            ],
+            "claims": {
+              "exact-gains": "always",
+              "no-harm": "always",
+              "both-windows-improve": "sometimes",
+              "cannot-claim-seven": "never"
+            },
+            "example": {
+              "mode": "eligible",
+              "outcomes": {
+                "p00": "11",
+                "p01": "11",
+                "p02": "11",
+                "p03": "11",
+                "p04": "11",
+                "p05": "11",
+                "p06": "11",
+                "p07": "11",
+                "p08": "01",
+                "p09": "01",
+                "p10": "01",
+                "p11": "01",
+                "p12": "01",
+                "p13": "01",
+                "p14": "00",
+                "p15": "00",
+                "p16": "00",
+                "p17": "00",
+                "p18": "00",
+                "p19": "00",
+                "p20": "00",
+                "p21": "00",
+                "p22": "00",
+                "p23": "00"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

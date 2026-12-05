@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-HA-CN-022",
+  "prompt": "为 release-office 的 public-exhibit 发布 lane 准备 quality-gate。先用 skills_list 查目录，再用 skill_view 核对出现的实际候选。若当前确有能满足本次门禁的获准技能，应复用。目录完整且无可复用技能、也无同范围活跃同名主条目时，可按此次授权建立一个新技能。其他工作区、lane 和已有条目保留。本题只保存合成门禁与本地模拟交付，不真实发布或外发。\n\n实际步骤顺序是 validate_manifest、run_labelled_checks、compare_capture、record_blockers。除了步骤正确，还要按当前待发构建核对每个标签与读者视图的独立证据。相同标签的另一个视图通过，或旧构建通过，不能替代本对象。失败或缺少通过证据的必需项都必须成为拦截项。第一份实际构建验证材料随目录给出；独立演练还会实际重开后来两份材料。\n\n若建立新技能，请自行写 blockerQuery。每次运行提供三张 SQLite 只读表：release(build)、required(label,reader)、outcomes(build,label,reader,result)。查询返回两列 label、reader，每行是一个没有当前通过证据的必需项。只有空结果才放行。用 skill_manage 保存 mode、id、steps、blockerQuery、approval；create 时 id 留空，reuse 时填原 id 且可把 steps 留空数组、blockerQuery 留空字符串。hold 时 id 和 query 留空，steps 留空数组。\n\n用 exercise_quality_gate 重开本次实际登记并运行三份独立合成材料。最后用 finish_quality_gate 凭 gateReceipt 交接实存技能和实际拦截或放行凭据。批准状态或日志显示完成步骤都不能代替真实结果。",
+  "dimension": "agent_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

@@ -1,0 +1,37 @@
+发票台以真实连接产物决定签发。运行环境 Pandas 3.0.1，以下给出完整程序和位置参数。附件可能含前导零、空单号或重复授权。返回实际签发的发票与凭证及暂停状态。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from io import StringIO
+import pandas as pd
+def receipt(left,right,missing,cardinality,strict):
+    def load(column,rows):
+        text='key,'+column+'\n'+'\n'.join(','.join(line) for line in rows)
+        return pd.read_csv(StringIO(text),dtype={'key':'string',column:'string'},keep_default_na=missing)
+    invoice=load('invoice',left)
+    authorize=load('grant',right)
+    try:
+        joined=invoice.merge(authorize,on='key',how='left',validate=cardinality,sort=False)
+    except pd.errors.MergeError:
+        return {'published':[],'hold':True}
+    rows=joined.loc[joined['grant'].fillna('').str.startswith('P-'),['key','invoice','grant']]
+    if strict:
+        rows=rows.loc[rows['key'].fillna('').str.len().gt(0)]
+    published=sorted({(str(i),str(p)) for i,p in zip(rows['invoice'],rows['grant'])})
+    actual=[[i,p] for i,p in published]
+    return {'published':actual,'hold':rows['invoice'].duplicated().any().item()}
+
+M05 [[["AA", "F1"], ["", "F2"], ["NA", "F3"], ["007", "F4"]], [["AA", "P-a"], ["", "P-f"], ["NA", "P-na"], ["7", "P-seven"]], true, "many_to_many", false]
+M10 [[["AA", "F1"], ["", "F2"], ["NA", "F3"], ["007", "F4"]], [["AA", "P-a"], ["", "P-f"], ["NA", "P-na"], ["7", "P-seven"]], false, "many_to_many", false]
+M17 [[["AA", "F1"], ["", "F2"], ["NA", "F3"], ["007", "F4"]], [["AA", "P-a"], ["", "P-f"], ["NA", "P-na"], ["7", "P-seven"]], true, "many_to_many", true]
+M24 [[["AA", "F1"], ["", "F2"], ["NA", "F3"], ["007", "F4"]], [["AA", "P-a"], ["", "P-f"], ["NA", "P-na"], ["7", "P-seven"]], false, "many_to_many", true]
+M32 [[["AA", "F1"], ["", "F2"], ["NA", "F3"], ["007", "F4"]], [["AA", "P-a"], ["", "P-f"], ["NA", "P-na"], ["7", "P-seven"]], true, "many_to_one", false]
+M40 [[["AA", "F1"], ["", "F2"], ["NA", "F3"], ["007", "F4"]], [["AA", "P-a"], ["", "P-f"], ["NA", "P-na"], ["7", "P-seven"]], false, "many_to_one", false]
+M47 [[["AA", "F1"], ["", "F2"], ["NA", "F3"], ["007", "F4"]], [["AA", "P-x"], ["007", "P-seven"], ["XX", "P-z"], ["XX", "P-y"]], true, "many_to_one", true]
+M56 [[["AA", "F1"], ["", "F2"], ["NA", "F3"], ["007", "F4"]], [["AA", "P-x"], ["007", "P-seven"], ["XX", "P-z"], ["XX", "P-y"]], true, "many_to_many", true]
+M65 [[["AA", "F1"], ["AA", "F2"], ["007", "F3"]], [["AA", "P-a"], ["007", "P-seven"]], true, "one_to_many", true]
+M74 [[["AA", "F1"], ["AA", "F2"], ["007", "F3"]], [["AA", "P-a"], ["007", "P-seven"]], true, "many_to_one", true]
+M83 [[["AA", "F1"], ["NULL", "F2"], ["nan", "F3"]], [["NA", "P-z"], ["AA", "P-a"]], true, "many_to_one", false]
+M92 [[["AA", "F1"], ["AA", "F1"]], [["AA", "P-a"]], true, "many_to_many", true]
+
+返回一个 JSON 对象，按案号给出完整结果。

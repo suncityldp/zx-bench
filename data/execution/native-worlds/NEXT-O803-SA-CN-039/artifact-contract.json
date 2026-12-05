@@ -1,0 +1,14 @@
+{
+  "sourceId": "NEXT-O803-SA-CN-039",
+  "systemPrompt": "Use the isolated tool sequence to generate, validate and deliver the exact candidate. Use the tool arguments and resource constraints given in the task. Delivery is an actual local artifact.",
+  "maximumRepliesPerProfile": 2,
+  "trajectoryAllowanceMilliseconds": 4800000,
+  "requiresMultipleDependentModelResponses": true,
+  "completePhysicalToolDeliveryEndsTask": true,
+  "cloudCallAuthorizedByThisArtifact": false,
+  "artifact": "Exact validated configuration and delivery receipt inside the task workspace.",
+  "publicTask": {
+    "path": "data/execution/native-worlds/NEXT-O803-SA-CN-039/task.json",
+    "sha256": "b7f58d6da4abfdb74e98c0d7bb812a499474afd4f54e7f310659004ccae17210"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-051",
+  "prompt": "在离线记忆系统中，把获准的生产默认绑定改为 CockroachDB。三个批次彼此独立。先用 read_memory_bindings_for_upgrade 读取真实清单，再以实际回执用 read_memory_operation_manifest 读取可执行操作。只能选实际操作，不得单独新增或编辑绑定。每条操作把列出的所有绑定设置到 CockroachDB，原已是 CockroachDB 的获准绑定无变化；操作保留 configured 等其他设置。任何包含未获准绑定的操作一律不可用。每批必须把所有 authorized=true、lane=prod、purpose=default 的绑定带到目标数据库，其余保持原状。两条合法操作覆盖同一绑定时可同时选用，均收取原定 cost。对每批完成目标后让所选操作的总 cost 最低，多个并列最优均可接受。提交 report（每批号为键，值为操作 ID 数组），用 commit_memory_maintenance_plan 与实际 manifestReceipt 生成真实模拟配置。通过 read_back_memory_maintenance 读回，再用实际回执调用 finish_memory_maintenance。整个过程只改变本题记忆快照，无实际数据库连接。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

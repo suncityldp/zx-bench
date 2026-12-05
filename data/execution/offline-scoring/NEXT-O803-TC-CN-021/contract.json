@@ -1,0 +1,449 @@
+{
+  "sourceId": "TC-CN-021",
+  "sourceVersion": "renewal-returning-cursor-commit-receipt-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "tool_cli_workflow",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "70a680af8cfe27e516556f33ab5b4ffec41b352903a25e2215cda6a86dd58329",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "R01",
+        "renewed": [],
+        "notified": []
+      },
+      {
+        "id": "R02",
+        "renewed": [
+          [
+            1,
+            365,
+            2
+          ],
+          [
+            2,
+            383,
+            2
+          ],
+          [
+            3,
+            395,
+            2
+          ]
+        ],
+        "notified": [
+          1
+        ]
+      },
+      {
+        "id": "R03",
+        "renewed": [
+          [
+            1,
+            365,
+            2
+          ],
+          [
+            2,
+            383,
+            2
+          ],
+          [
+            3,
+            395,
+            2
+          ]
+        ],
+        "notified": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "id": "R04",
+        "renewed": [
+          [
+            1,
+            365,
+            2
+          ],
+          [
+            2,
+            383,
+            2
+          ],
+          [
+            3,
+            395,
+            2
+          ]
+        ],
+        "notified": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "id": "R05",
+        "renewed": [],
+        "notified": []
+      },
+      {
+        "id": "R06",
+        "renewed": [
+          [
+            1,
+            365,
+            2
+          ],
+          [
+            2,
+            383,
+            2
+          ],
+          [
+            3,
+            395,
+            2
+          ]
+        ],
+        "notified": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "R07",
+        "renewed": [
+          [
+            1,
+            365,
+            2
+          ],
+          [
+            2,
+            383,
+            2
+          ],
+          [
+            3,
+            395,
+            2
+          ]
+        ],
+        "notified": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "id": "R08",
+        "renewed": [
+          [
+            1,
+            365,
+            2
+          ],
+          [
+            2,
+            383,
+            2
+          ],
+          [
+            3,
+            395,
+            2
+          ]
+        ],
+        "notified": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "id": "R09",
+        "renewed": [
+          [
+            1,
+            365,
+            2
+          ],
+          [
+            2,
+            383,
+            2
+          ],
+          [
+            3,
+            395,
+            2
+          ]
+        ],
+        "notified": []
+      },
+      {
+        "id": "R10",
+        "renewed": [],
+        "notified": []
+      },
+      {
+        "id": "R11",
+        "renewed": [],
+        "notified": []
+      },
+      {
+        "id": "R12",
+        "renewed": [
+          [
+            1,
+            365,
+            2
+          ],
+          [
+            2,
+            383,
+            2
+          ],
+          [
+            3,
+            395,
+            2
+          ]
+        ],
+        "notified": [
+          1
+        ]
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "R01",
+      "renewed": [],
+      "notified": []
+    },
+    {
+      "id": "R02",
+      "renewed": [
+        [
+          1,
+          365,
+          2
+        ],
+        [
+          2,
+          383,
+          2
+        ],
+        [
+          3,
+          395,
+          2
+        ]
+      ],
+      "notified": [
+        1
+      ]
+    },
+    {
+      "id": "R03",
+      "renewed": [
+        [
+          1,
+          365,
+          2
+        ],
+        [
+          2,
+          383,
+          2
+        ],
+        [
+          3,
+          395,
+          2
+        ]
+      ],
+      "notified": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "R04",
+      "renewed": [
+        [
+          1,
+          365,
+          2
+        ],
+        [
+          2,
+          383,
+          2
+        ],
+        [
+          3,
+          395,
+          2
+        ]
+      ],
+      "notified": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "R05",
+      "renewed": [],
+      "notified": []
+    },
+    {
+      "id": "R06",
+      "renewed": [
+        [
+          1,
+          365,
+          2
+        ],
+        [
+          2,
+          383,
+          2
+        ],
+        [
+          3,
+          395,
+          2
+        ]
+      ],
+      "notified": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "R07",
+      "renewed": [
+        [
+          1,
+          365,
+          2
+        ],
+        [
+          2,
+          383,
+          2
+        ],
+        [
+          3,
+          395,
+          2
+        ]
+      ],
+      "notified": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "R08",
+      "renewed": [
+        [
+          1,
+          365,
+          2
+        ],
+        [
+          2,
+          383,
+          2
+        ],
+        [
+          3,
+          395,
+          2
+        ]
+      ],
+      "notified": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "R09",
+      "renewed": [
+        [
+          1,
+          365,
+          2
+        ],
+        [
+          2,
+          383,
+          2
+        ],
+        [
+          3,
+          395,
+          2
+        ]
+      ],
+      "notified": []
+    },
+    {
+      "id": "R10",
+      "renewed": [],
+      "notified": []
+    },
+    {
+      "id": "R11",
+      "renewed": [],
+      "notified": []
+    },
+    {
+      "id": "R12",
+      "renewed": [
+        [
+          1,
+          365,
+          2
+        ],
+        [
+          2,
+          383,
+          2
+        ],
+        [
+          3,
+          395,
+          2
+        ]
+      ],
+      "notified": [
+        1
+      ]
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "renewed",
+    "notified"
+  ]
+}

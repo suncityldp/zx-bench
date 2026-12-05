@@ -1,0 +1,16 @@
+# 用 as-of 工单历史重建最少交接的派单报表
+
+交付一条可执行 SQLite SELECT 查询，可用递归 CTE、窗口函数和 JSON 函数。只读离线合成表。输出 qid、team、openMinutes、finalOpen、finalClosed、ratingCount、ratingSum，每查询与每个 teams 组合一行，空统计为 0，行序任意。
+
+表：
+queries(qid TEXT PRIMARY KEY, known INTEGER,lo INTEGER,hi INTEGER)
+teams(team TEXT PRIMARY KEY,initial INTEGER)
+tickets(ticket TEXT PRIMARY KEY,created INTEGER,priority INTEGER)
+preferences(ticket TEXT,rank INTEGER,team TEXT)
+events(eid TEXT,rev INTEGER,known INTEGER,at INTEGER,kind TEXT,subject TEXT,value INTEGER)
+
+每个查询独立。在所有 known 不晚于该查询 known 的事件中按 eid 取 rev 最大的一条，再排除 kind='void' 或 at>hi 的最终版本。最终记录全量替代旧记录。事件以 (at,eid) 升序处理，ID 为 ASCII，ticket 和 team 可用作不含点的 JSON 键。每个业务分钟由这个分钟内所有事件处理完后的状态支配。业务时间区间可能跨很多分钟。
+
+工单从 created 起存在，初始 open。open/close 的 subject 为工单。capacity 的 subject 是真实团队，value 为新的同时持有工单容量，没更新用 teams.initial。rate 的 subject 为工单，value 为评分。每张工单在 preferences 中给可接它的团队以及互异偏好顺序 rank（1 到 4，越小优先）；不保证列满，也不保证任意工单都能有团队。_ 是专用未分配标记，从不进 preferences 和 capacity。对每个时点的全部 open 工单重新进行实际派单，每工单至多去一个偏好中的真实团队，团队人数容量不可超。先逐时点最大化分到真实团队的工单数。然后合起来排整段历史的派单，目标是在满足每个时点人数上限的前提下，尽量少发生实际归属交接。时点是 lo、hi、可用事件业务时间及 hi 前（含 hi）的工单创建时间的并集，去重升序。首个时点无交接，其他时点发生交接当且仅当同一工单前一时点及本时点都开放且其团队不同。从真实团队改为 _、或从 _ 改到真实团队也计一次。新开或重开的工单没有直接沿用上一个关闭时点的派单，不产生交接。hi 时点参与整段历史的交接目标；lo 只限制分钟计数，不能截掉用于排班和闭单归属的 lo 前历史。对于仍然并列的全部排班，按时点升序，逐时点按工单 priority 降序、created 升序、ticket 升序比较偏好 rank 向量，把 _ 排在所有真实偏好之后，选连接起来的 rank 向量字典序最小的完整排班。每张工单的 rank 唯一。查询可在知道其 hi 截点内全部可用历史后排班，因此更晚出现的容量或专属工单可以影响早些时点的胜出方案。
+
+openMinutes 统计 [lo,hi) 每张 OPEN 工单在实际派单团队里的分钟数，含 _。finalOpen 以 hi 当分钟实际派单统计。对 hi 当分钟为关闭的工单，取该工单最后一个 close 的业务时刻，沿用严格早于该时刻、该工单最后一个处于 open 的业务分钟的实际派单团队。如果不存在这样的分钟，用 _。这也是 finalClosed 和评分的归属队列。只给最终关闭工单统计评分，取业务时间严格晚于最后 close 而不晚于 hi 的最后一条 rate（同一分钟按 eid 排序）。相等的 lo、hi 仍产生时点计数。事件涉及工单时不会早于其创建。每案同时存在的开放工单至多 4，真实团队至多 3，历史时点至多 12。

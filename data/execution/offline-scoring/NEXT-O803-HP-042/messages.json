@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "这是虚构热台的离线标定。热台从两份环带测温采样中取一份，旧仪表对样本作指定角度平移，再判断选定扇区是否超阈值。检查实际程序标出的超温扇区和能否放行。以 CPython 3.14、NumPy 2.4.3 和 SciPy 1.17.1 执行完整程序，每案独立 `review(*CASES[案号])`。只交付一个 JSON 对象，案号直接作为顶层键，每案含 `blocked`（扇区号码列表，按程序顺序）及 `allow`（布尔值）。\n\n```python\nimport numpy as np\nfrom scipy.ndimage import shift\n\nRINGS = {\n    \"ringA\": [51,74,49,63,52],\n    \"ringB\": [72,47,73,48,56],\n}\nSECTORS = [\"T0\",\"T1\",\"T2\",\"T3\",\"T4\"]\n\ndef review(ring, movement, mode, order, selected, limit):\n    measured = np.array(RINGS[ring],dtype=np.int16)\n    shifted = shift(measured,movement,order=order,mode=mode,cval=22,prefilter=False)\n    blocked = [SECTORS[i] for i in selected if shifted[i] >= limit]\n    return {\"blocked\":blocked, \"allow\":not blocked}\n\nCASES = {'T09': ['ringA', 1, 'wrap', 0, [0, 1, 4], 60], 'T14': ['ringA', 1, 'grid-wrap', 0, [0, 1, 4], 60], 'T18': ['ringB', 1, 'reflect', 0, [0, 2, 3], 67], 'T23': ['ringB', 1, 'mirror', 0, [0, 2, 3], 67], 'T28': ['ringB', 0.5, 'constant', 1, [0, 1, 3, 4], 46], 'T33': ['ringB', 0.5, 'grid-constant', 1, [0, 1, 3, 4], 46], 'T40': ['ringA', -1.5, 'wrap', 1, [0, 2, 3], 58], 'T46': ['ringB', -1, 'mirror', 0, [0, 2, 4], 65]}\n```\n"
+  }
+]

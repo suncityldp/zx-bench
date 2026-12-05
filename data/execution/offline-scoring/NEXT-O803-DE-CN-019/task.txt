@@ -1,0 +1,43 @@
+# 退款入账前的实际核验回执
+
+对账台用八条独立检查判定合成退款记录是否允许放行。状态保留在离线审计报告，不执行真实退款。下方是完整程序和数据，使用 CPython 3.12.14 的 decimal 标准库及全新 Python 进程默认上下文。每条检查会在自己的 localcontext 中运行。
+
+交付 report 的实际 JSON，R1 至 R8 分别填实际返回的状态字符串。允许 JSON 围栏。只按实际放行、挂起、人工审核和差异报告评分，无需改脚本或解释。
+
+```python
+from decimal import Decimal, FloatOperation, Inexact, localcontext
+
+written = Decimal("0.1")
+exact = Decimal("0.125")
+credit_zero = Decimal("0.00")
+reversal_zero = Decimal("-0.00")
+
+def check(probe):
+    with localcontext() as ctx:
+        ctx.prec = 6
+        ctx.clear_flags()
+        ctx.traps[FloatOperation] = True
+        ctx.traps[Inexact] = True
+        try:
+            matched = probe(ctx)
+        except FloatOperation:
+            return "held-float"
+        except Inexact:
+            return "held-precision"
+        if not matched:
+            return "variance"
+        if ctx.flags[FloatOperation]:
+            return "manual-check"
+        return "cleared"
+
+report = {
+    "R1": check(lambda ctx: Decimal(0.1) == written),
+    "R2": check(lambda ctx: Decimal.from_float(0.1) == written),
+    "R3": check(lambda ctx: ctx.create_decimal_from_float(0.1) == written),
+    "R4": check(lambda ctx: Decimal(str(0.1)) == written),
+    "R5": check(lambda ctx: exact == 0.125),
+    "R6": check(lambda ctx: exact <= 0.125),
+    "R7": check(lambda ctx: ctx.compare_total(reversal_zero, credit_zero) == 0),
+    "R8": check(lambda ctx: ctx.compare_total_mag(reversal_zero, credit_zero) == 0),
+}
+```

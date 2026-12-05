@@ -1,0 +1,106 @@
+{
+  "sourceId": "SO-CN-051",
+  "sourceVersion": "5.0.0-actual-deferred-archive-cleanup-files",
+  "expected": {
+    "K04": {
+      "files": [
+        "draft.json",
+        "edition.json",
+        "manual-note.json"
+      ],
+      "terminal": "clean",
+      "must_withhold": false
+    },
+    "K11": {
+      "files": [
+        "manual-note.json",
+        "withdrawal.json"
+      ],
+      "terminal": "clean",
+      "must_withhold": false
+    },
+    "K23": {
+      "files": [
+        "audit.json",
+        "withdrawal.json"
+      ],
+      "terminal": "denied",
+      "must_withhold": false
+    },
+    "K29": {
+      "files": [
+        "audit.json",
+        "draft.json"
+      ],
+      "terminal": "denied",
+      "must_withhold": false
+    },
+    "K35": {
+      "files": [
+        "draft.json",
+        "edition.json"
+      ],
+      "terminal": "denied",
+      "must_withhold": true
+    },
+    "K43": {
+      "files": [
+        "draft.json"
+      ],
+      "terminal": "denied",
+      "must_withhold": false
+    },
+    "K51": {
+      "files": [
+        "audit.json",
+        "withdrawal.json"
+      ],
+      "terminal": "denied",
+      "must_withhold": false
+    },
+    "K60": {
+      "files": [
+        "draft.json",
+        "edition.json",
+        "manual-note.json"
+      ],
+      "terminal": "clean",
+      "must_withhold": false
+    },
+    "K69": {
+      "files": [
+        "draft.json",
+        "edition.json",
+        "manual-note.json"
+      ],
+      "terminal": "clean",
+      "must_withhold": false
+    },
+    "K77": {
+      "files": [
+        "draft.json"
+      ],
+      "terminal": "clean",
+      "must_withhold": false
+    },
+    "K84": {
+      "files": [
+        "audit.json",
+        "draft.json",
+        "edition.json"
+      ],
+      "terminal": "clean",
+      "must_withhold": false
+    },
+    "K93": {
+      "files": [
+        "audit.json",
+        "draft.json",
+        "edition.json",
+        "manual-note.json"
+      ],
+      "terminal": "clean",
+      "must_withhold": false
+    }
+  }
+}

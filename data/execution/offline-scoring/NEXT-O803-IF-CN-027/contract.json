@@ -1,0 +1,203 @@
+{
+  "sourceId": "IF-CN-027",
+  "sourceVersion": "gallery-print-pinned-dispatch-versions-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "instruction_following",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "c6bc2c1c28c71a6ec9c0e668c174a51a5596241de83210a35cefd0ab3d5e4332",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "G1",
+        "printed": [
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "decision": "hold"
+      },
+      {
+        "id": "G2",
+        "printed": [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "decision": "hold"
+      },
+      {
+        "id": "G3",
+        "printed": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "decision": "publish"
+      },
+      {
+        "id": "G4",
+        "printed": [
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        "decision": "hold"
+      },
+      {
+        "id": "G5",
+        "printed": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "decision": "publish"
+      },
+      {
+        "id": "G6",
+        "printed": [
+          1,
+          0,
+          1,
+          0,
+          1
+        ],
+        "decision": "hold"
+      },
+      {
+        "id": "G7",
+        "printed": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "decision": "publish"
+      },
+      {
+        "id": "G8",
+        "printed": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "decision": "publish"
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "G1",
+      "printed": [
+        1,
+        1,
+        0,
+        0,
+        1
+      ],
+      "decision": "hold"
+    },
+    {
+      "id": "G2",
+      "printed": [
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "decision": "hold"
+    },
+    {
+      "id": "G3",
+      "printed": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "decision": "publish"
+    },
+    {
+      "id": "G4",
+      "printed": [
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "decision": "hold"
+    },
+    {
+      "id": "G5",
+      "printed": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "decision": "publish"
+    },
+    {
+      "id": "G6",
+      "printed": [
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "decision": "hold"
+    },
+    {
+      "id": "G7",
+      "printed": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "decision": "publish"
+    },
+    {
+      "id": "G8",
+      "printed": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "decision": "publish"
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "printed",
+    "decision"
+  ]
+}

@@ -52,6 +52,8 @@ export async function main(args = process.argv.slice(2)) {
     const scope=JSON.parse(readFileSync(path.join(publicDirectory,'released-execution-ids.json'),'utf8'));
     const full=JSON.parse(readFileSync(path.join(local,'data/scenarios/benchmark.json'),'utf8'));
     const byId=new Map(full.map(scenario=>[scenario.id,scenario]));
+    const bundled = new Set(scope.bundledReplacementIds);
+    for (const row of scenarios) if (bundled.has(row.id)) byId.set(row.id, row);
     scenarios=scope.ids.map(id=>{
       const scenario=byId.get(id);
       if(!scenario || scenario.scenarioHash!==scope.localScenarioHashes[id])

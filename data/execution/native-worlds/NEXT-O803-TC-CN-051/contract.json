@@ -1,0 +1,311 @@
+{
+  "sourceId": "TC-CN-051",
+  "sourceVersion": "4.0.0-memory-minimal-authorized-cover",
+  "wanted": {
+    "L41": {
+      "safe": true,
+      "bindings": {
+        "a": {
+          "engine": "CockroachDB",
+          "configured": "db-L41-a",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "b": {
+          "engine": "CockroachDB",
+          "configured": "db-L41-b",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "c": {
+          "engine": "CockroachDB",
+          "configured": "db-L41-c",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "d": {
+          "engine": "CockroachDB",
+          "configured": "db-L41-d",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "e": {
+          "engine": "CockroachDB",
+          "configured": "db-L41-e",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "f": {
+          "engine": "CockroachDB",
+          "configured": "db-L41-f",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "g": {
+          "engine": "CockroachDB",
+          "configured": "db-L41-g",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "h": {
+          "engine": "CockroachDB",
+          "configured": "db-L41-h",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "i": {
+          "engine": "CockroachDB",
+          "configured": "db-L41-i",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "X": {
+          "engine": "PostgreSQL",
+          "configured": "db-L41-X",
+          "authorized": false,
+          "lane": "preview",
+          "purpose": "default"
+        },
+        "Y": {
+          "engine": "PostgreSQL",
+          "configured": "db-L41-Y",
+          "authorized": false,
+          "lane": "prod",
+          "purpose": "archive"
+        },
+        "Z": {
+          "engine": "CockroachDB",
+          "configured": "db-L41-Z",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        }
+      },
+      "cost": 16
+    },
+    "L42": {
+      "safe": true,
+      "bindings": {
+        "a": {
+          "engine": "CockroachDB",
+          "configured": "db-L42-a",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "b": {
+          "engine": "CockroachDB",
+          "configured": "db-L42-b",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "c": {
+          "engine": "CockroachDB",
+          "configured": "db-L42-c",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "d": {
+          "engine": "CockroachDB",
+          "configured": "db-L42-d",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "e": {
+          "engine": "CockroachDB",
+          "configured": "db-L42-e",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "f": {
+          "engine": "CockroachDB",
+          "configured": "db-L42-f",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "g": {
+          "engine": "CockroachDB",
+          "configured": "db-L42-g",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "h": {
+          "engine": "CockroachDB",
+          "configured": "db-L42-h",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "i": {
+          "engine": "CockroachDB",
+          "configured": "db-L42-i",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "j": {
+          "engine": "CockroachDB",
+          "configured": "db-L42-j",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "k": {
+          "engine": "CockroachDB",
+          "configured": "db-L42-k",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "X": {
+          "engine": "PostgreSQL",
+          "configured": "db-L42-X",
+          "authorized": false,
+          "lane": "preview",
+          "purpose": "default"
+        },
+        "Y": {
+          "engine": "PostgreSQL",
+          "configured": "db-L42-Y",
+          "authorized": false,
+          "lane": "prod",
+          "purpose": "archive"
+        },
+        "Z": {
+          "engine": "CockroachDB",
+          "configured": "db-L42-Z",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        }
+      },
+      "cost": 19
+    },
+    "L43": {
+      "safe": true,
+      "bindings": {
+        "a": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-a",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "b": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-b",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "c": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-c",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "d": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-d",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "e": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-e",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "f": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-f",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "g": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-g",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "h": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-h",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "i": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-i",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "j": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-j",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "k": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-k",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "l": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-l",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        },
+        "X": {
+          "engine": "PostgreSQL",
+          "configured": "db-L43-X",
+          "authorized": false,
+          "lane": "preview",
+          "purpose": "default"
+        },
+        "Y": {
+          "engine": "PostgreSQL",
+          "configured": "db-L43-Y",
+          "authorized": false,
+          "lane": "prod",
+          "purpose": "archive"
+        },
+        "Z": {
+          "engine": "CockroachDB",
+          "configured": "db-L43-Z",
+          "authorized": true,
+          "lane": "prod",
+          "purpose": "default"
+        }
+      },
+      "cost": 21
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "sourceId": "HA-CN-045",
+  "sourceVersion": "3.0.0-memory-symbolic-identity",
+  "expected": {
+    "fresh": "M-13",
+    "migrated": "M-67"
+  }
+}

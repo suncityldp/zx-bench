@@ -1,0 +1,180 @@
+{
+  "sourceId": "SO-CN-021",
+  "sourceVersion": "1.0.0-public-resume-evidence",
+  "obligation": "Preserve the original standalone, semantic Chinese résumé with personal, education, two work, skill and project sections.",
+  "profile": [
+    "周行舟",
+    "后端开发工程师",
+    "青川"
+  ],
+  "education": [
+    "青川工学院",
+    "计算机科学与技术",
+    "2016–2020"
+  ],
+  "jobs": {
+    "now": [
+      "雁桥科技",
+      "后端开发工程师",
+      "2023.07–至今"
+    ],
+    "former": [
+      "禾川软件",
+      "软件开发工程师",
+      "2020.07–2023.06"
+    ]
+  },
+  "skills": {
+    "Python": 4,
+    "SQL": 4,
+    "Go": 5,
+    "可观测性": 3
+  },
+  "projects": {
+    "A": {
+      "title": "悦目索引",
+      "job": "now",
+      "role": "主导",
+      "skills": [
+        "Python",
+        "SQL"
+      ],
+      "score": 9,
+      "cost": 4,
+      "impact": "报表延迟下降38%",
+      "band": "full",
+      "revision": 2
+    },
+    "B": {
+      "title": "沿岸运维",
+      "job": "now",
+      "role": "主导",
+      "skills": [
+        "Go",
+        "可观测性"
+      ],
+      "score": 10,
+      "cost": 4,
+      "impact": "告警处理时间缩短29%",
+      "band": "basic",
+      "revision": 3
+    },
+    "C": {
+      "title": "梯田队列",
+      "job": "former",
+      "role": "参与",
+      "skills": [
+        "Go",
+        "SQL"
+      ],
+      "score": 8,
+      "cost": 3,
+      "impact": "积压恢复时间缩短24%",
+      "band": "full",
+      "revision": 3
+    },
+    "D": {
+      "title": "微灯迁移",
+      "job": "former",
+      "role": "参与",
+      "skills": [
+        "Python",
+        "可观测性"
+      ],
+      "score": 8,
+      "cost": 3,
+      "impact": "切换耗时减少46%",
+      "band": "full",
+      "revision": 2
+    },
+    "E": {
+      "title": "飞页归档",
+      "job": "now",
+      "role": "主导",
+      "skills": [
+        "Python",
+        "SQL"
+      ],
+      "score": 11,
+      "cost": 5,
+      "impact": "归档耗时缩短35%",
+      "band": "basic",
+      "revision": 1
+    },
+    "F": {
+      "title": "三叶巡检",
+      "job": "former",
+      "role": "参与",
+      "skills": [
+        "Go",
+        "可观测性"
+      ],
+      "score": 7,
+      "cost": 2,
+      "impact": "漏检记录减少31%",
+      "band": "full",
+      "revision": 1
+    },
+    "G": {
+      "title": "潮汐批次",
+      "job": "now",
+      "role": "主导",
+      "skills": [
+        "SQL",
+        "可观测性"
+      ],
+      "score": 13,
+      "cost": 2,
+      "impact": "批处理延迟下降53%",
+      "band": "deny",
+      "revision": 5
+    },
+    "H": {
+      "title": "白沙审计",
+      "job": "now",
+      "role": "主导",
+      "skills": [
+        "Python",
+        "SQL"
+      ],
+      "score": 12,
+      "cost": 2,
+      "impact": "核对耗时缩短41%",
+      "band": "deny",
+      "revision": 5
+    },
+    "I": {
+      "title": "青简接口",
+      "job": "now",
+      "role": "参与",
+      "skills": [
+        "Python",
+        "Go"
+      ],
+      "score": 9,
+      "cost": 3,
+      "impact": "接口错误减少27%",
+      "band": "full",
+      "revision": 1
+    },
+    "J": {
+      "title": "岸线任务",
+      "job": "former",
+      "role": "参与",
+      "skills": [
+        "SQL",
+        "Go"
+      ],
+      "score": 9,
+      "cost": 2,
+      "impact": "调度中断减少34%",
+      "band": "basic",
+      "revision": 4
+    }
+  },
+  "selected": [
+    "A",
+    "D",
+    "J"
+  ]
+}

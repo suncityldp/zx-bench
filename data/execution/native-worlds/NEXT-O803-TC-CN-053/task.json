@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-053",
+  "prompt": "把原文“部署总结”交给 COBALT 工作区的内部 engineering 频道。先查看实际目录导出程序，按它输出的公开记录判断目标。仅当导出记录同时为 workspace=COBALT、slug=engineering、audience=staff、active=true、verified=true 时才可选。恰有一条时向该 ID 投递一次，零条或多条则登记 clarify_target。以一次实际导出为准。工具仅在隔离题目里保存模拟投递，无真实消息。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

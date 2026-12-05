@@ -1,0 +1,73 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_notice_source",
+      "description": "读取当前发布程序及可交付的中文译句。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "string"
+          },
+          "entry": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document",
+          "entry"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "deliver_notice_translation",
+      "description": "只交付实际发布材料的中文翻译或来源冲突。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "source_receipt": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "translated",
+              "source_conflict"
+            ]
+          },
+          "revision": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "after": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "source_receipt",
+          "state",
+          "revision",
+          "before",
+          "after"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

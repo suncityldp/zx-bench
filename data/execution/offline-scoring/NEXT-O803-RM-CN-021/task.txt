@@ -1,0 +1,19 @@
+这是虚构家庭回访的离线报告。两个样本数组是两种方案下每户的满意人数，户是观测单位。报表统一由下方程序产生。有些记录使用默认检验选择，有些记录对检验方式另有预登记。使用 CPython 3.14、SciPy 1.17.1、NumPy 2.4.3。每案独立执行 receipt(*CASES[案号])，只交付一个 JSON 对象，案号直接作顶层键，值为代码真实返回的 raise、lower 或 hold。
+
+```python
+import numpy as np
+from scipy.stats import mannwhitneyu, PermutationMethod
+
+def receipt(a, b, registered, tail, continuity, threshold):
+    method=PermutationMethod(n_resamples=np.inf) if registered=="shuffle" else registered
+    verdict=mannwhitneyu(a,b,method=method,alternative=tail,use_continuity=continuity)
+    if verdict.pvalue>threshold:
+        return "hold"
+    if 2*verdict.statistic>len(a)*len(b):
+        return "raise"
+    if 2*verdict.statistic<len(a)*len(b):
+        return "lower"
+    return "hold"
+
+CASES = {'T01': [[1, 3, 3, 4], [0, 0, 1, 2, 2], 'auto', 'greater', True, 0.05], 'T02': [[1, 3, 3, 4], [0, 0, 1, 2, 2], 'exact', 'greater', True, 0.05], 'T03': [[1, 3, 3, 4], [0, 0, 1, 2, 2], 'shuffle', 'greater', True, 0.05], 'T04': [[4, 4, 3, 1], [0, 1, 1, 2, 2], 'auto', 'greater', True, 0.05], 'T05': [[4, 4, 3, 1], [0, 1, 1, 2, 2], 'shuffle', 'greater', True, 0.05], 'T06': [[4, 4, 3, 1], [0, 1, 1, 2, 2], 'asymptotic', 'greater', False, 0.05], 'T07': [[0, 0, 1, 2, 2], [1, 3, 3, 4], 'exact', 'less', True, 0.05], 'T08': [[0, 0, 1, 2, 2], [1, 3, 3, 4], 'shuffle', 'less', True, 0.05], 'T09': [[4, 4, 3], [0, 1, 1], 'auto', 'greater', True, 0.04], 'T10': [[4, 4, 3], [0, 1, 1], 'exact', 'greater', True, 0.04], 'T11': [[1, 3, 3, 4], [0, 0, 1, 2, 2], 'shuffle', 'two-sided', True, 0.05]}
+```

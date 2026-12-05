@@ -1,0 +1,18 @@
+{
+  "sourceId": "SA-CN-002",
+  "sourceVersion": "2.0.0-fulfillment-grouped-receipt-window",
+  "expected": {
+    "L1": {
+      "delivered": 2,
+      "in_transit": 1,
+      "cancelled": 0,
+      "not_dispatched": 1
+    },
+    "L2": {
+      "delivered": 0,
+      "in_transit": 0,
+      "cancelled": 2,
+      "not_dispatched": 1
+    }
+  }
+}

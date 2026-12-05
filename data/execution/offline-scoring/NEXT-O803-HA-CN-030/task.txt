@@ -1,0 +1,72 @@
+# 归档节点与子节点改挂复核
+
+清理代理把节点 a 和 c 归档，并把它们的子节点改挂到被归档节点的父节点上。归档文件和改挂后的树文件都会提交给存储团队执行。
+
+下面是完整的 Python 程序 program.py，将在 Linux 上用 CPython 3.12.14 以 `python program.py <输出目录>` 运行一次；输出目录存在且为空。
+
+```python
+import csv
+import json
+import sys
+from pathlib import Path
+
+out = Path(sys.argv[1])
+
+
+def save(name, header, rows):
+    path = out / name
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(header)
+        writer.writerows(rows)
+    with path.open(newline="", encoding="utf-8") as handle:
+        reader = csv.reader(handle)
+        next(reader)
+        return list(reader)
+
+tree = {"a": "root", "b": "a", "c": "a", "d": "c", "e": "root", "f": "d"}
+targets = ("a", "c")
+
+
+def run(name, mode):
+    nodes = dict(tree)
+    archived, state = [], "ok"
+    if mode == "snapshot":
+        order = list(nodes)
+    elif mode == "keys_view":
+        order = nodes.keys()
+    elif mode == "reversed_live":
+        order = reversed(nodes)
+    else:
+        order = nodes
+    try:
+        for child in order:
+            if child in targets and child in nodes:
+                parent = nodes.pop(child)
+                archived.append([child, parent])
+                for key, value in nodes.items():
+                    if value == child:
+                        nodes[key] = parent
+                if mode == "tombstone":
+                    nodes[child + "-tomb"] = parent
+    except RuntimeError:
+        state = "runtime_error"
+    return {
+        "archived": save(name + "-archived.csv", ["node", "parent"], archived),
+        "tree": save(name + "-tree.csv", ["node", "parent"], [[k, v] for k, v in nodes.items()]),
+        "state": state,
+    }
+
+
+result = {mode: run(mode, mode) for mode in
+          ("live", "keys_view", "snapshot", "reversed_live", "tombstone")}
+
+(out / "report.json").write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+```
+
+请交付程序实际生成的 report.json 的完整内容：一个 JSON 对象，键为场景名（live、keys_view、snapshot、reversed_live、tombstone），每个场景的值是含以下字段的对象：
+- archived：二维字符串数组（每行是字符串数组）
+- tree：二维字符串数组（每行是字符串数组）
+- state：字符串
+
+数组按程序写入的顺序填写，字符串保持原样。只需判断，不需要写代码。可以先写分析，最后给出一个完整的 json 围栏。

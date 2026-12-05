@@ -1,0 +1,86 @@
+{
+  "sourceId": "DE-CN-050",
+  "sourceVersion": "2.0.0-limit-transaction-receipts",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "canary": [
+      [
+        "A",
+        "S2",
+        150
+      ],
+      [
+        "C",
+        "S3",
+        300
+      ]
+    ],
+    "canary_log": [
+      [
+        "update",
+        "A",
+        "S1",
+        140
+      ],
+      [
+        "insert",
+        "A",
+        "S2",
+        150
+      ]
+    ],
+    "restored": [
+      [
+        "A",
+        "S1",
+        140
+      ],
+      [
+        "B",
+        "S2",
+        200
+      ],
+      [
+        "C",
+        "S3",
+        300
+      ]
+    ],
+    "committed": [
+      [
+        "A",
+        "S1",
+        140
+      ],
+      [
+        "B",
+        "S2",
+        200
+      ],
+      [
+        "C",
+        "S3",
+        300
+      ],
+      [
+        "D",
+        "S4",
+        400
+      ]
+    ],
+    "committed_log": [
+      [
+        "update",
+        "A",
+        "S1",
+        140
+      ],
+      [
+        "insert",
+        "D",
+        "S4",
+        400
+      ]
+    ]
+  }
+}

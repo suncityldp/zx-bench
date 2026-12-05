@@ -1,0 +1,162 @@
+{
+  "sourceId": "IF-CN-005",
+  "sourceVersion": "5.0.0-actual-typed-csv-clearance-recovery",
+  "expected": {
+    "D04": {
+      "published": [
+        [
+          "A",
+          "D-A"
+        ],
+        [
+          "B",
+          "P-B"
+        ],
+        [
+          "C",
+          "D-C"
+        ]
+      ],
+      "held": [],
+      "closed": false
+    },
+    "D11": {
+      "published": [
+        [
+          "A",
+          "D-A"
+        ]
+      ],
+      "held": [],
+      "closed": true
+    },
+    "D18": {
+      "published": [
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "A",
+        "C"
+      ],
+      "closed": false
+    },
+    "D26": {
+      "published": [],
+      "held": [
+        "A"
+      ],
+      "closed": true
+    },
+    "D35": {
+      "published": [
+        [
+          "B",
+          "P-B"
+        ],
+        [
+          "C",
+          "D-C"
+        ]
+      ],
+      "held": [
+        "A"
+      ],
+      "closed": false
+    },
+    "D40": {
+      "published": [
+        [
+          "B",
+          "P-B"
+        ],
+        [
+          "C",
+          "D-C"
+        ]
+      ],
+      "held": [
+        "A"
+      ],
+      "closed": false
+    },
+    "D51": {
+      "published": [
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "A"
+      ],
+      "closed": false
+    },
+    "D63": {
+      "published": [
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "A"
+      ],
+      "closed": false
+    },
+    "D71": {
+      "published": [
+        [
+          "B",
+          "P-B"
+        ],
+        [
+          "X",
+          "D-X"
+        ]
+      ],
+      "held": [],
+      "closed": false
+    },
+    "D82": {
+      "published": [],
+      "held": [
+        "B",
+        "C"
+      ],
+      "closed": false
+    },
+    "D90": {
+      "published": [
+        [
+          "A",
+          "D-A"
+        ],
+        [
+          "C",
+          "D-C"
+        ],
+        [
+          "X",
+          "D-X"
+        ]
+      ],
+      "held": [
+        "B"
+      ],
+      "closed": false
+    },
+    "D98": {
+      "published": [
+        [
+          "A",
+          "D-A"
+        ]
+      ],
+      "held": [],
+      "closed": true
+    }
+  }
+}

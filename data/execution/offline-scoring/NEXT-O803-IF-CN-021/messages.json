@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "给决定下周排程的库存切换负责人填本周周报的五个字段。材料是虚构的内部 Git 发布库，所有仓库操作均在隔离样例内。填脚本实际看到的周报数据。\n\n启动时是普通完整 Git 仓库，无浅克隆、过滤器、额外分支修改或未提交文件。四份提交的 subject 恰为 B0、P1、R1、M1。B0 是根。P1 和 R1 的唯一父提交都是 B0。M1 是合并提交，第一父提交是 P1，第二父提交是 R1。每个提交只有下表两份文件，按表列顺序保存，每行末尾 LF。\n\n| 提交 | approvals.txt 各行 | runbook.txt 唯一一行 |\n|:--|:--|:--|\n| B0 | A01#2，A02#5 | BASE |\n| P1 | A01#2，A03#8 | PRODUCTION |\n| R1 | A01#2，A04#5 | REVIEW |\n| M1 | A01#2，A04#5 | PRODUCTION |\n\n生产分支从 M1 开始。值班人运行 `git revert --no-edit -m 2 M1`，无冲突并成功生成提交。命令中的 M1 代表对应提交，执行后 HEAD 指向新提交。\n\n周报读取下列信息。\n\n- completed：`git show HEAD:approvals.txt` 中正式通过的工作包与修订，按文件行序。\n- ready：读取 completed 后按 D1、D2、D3 顺序列可执行行动。D1 需 A03#8；D2 需 A04#5；D3 同时需要 A01#2 和 A04#5。只列可执行的行动编号。\n- rollback_changed：`git diff --name-only M1 HEAD` 的实际路径数组。\n- production_history：`git log --first-parent --format=%s HEAD -- approvals.txt` 的版本登记。\n- default_history：`git log --format=%s HEAD -- approvals.txt` 的版本登记。\n\n两个历史字段都按 Git 实际输出先后列 subject，每条单独作为一个字符串。如果日志包含回滚提交，用生效工具的默认英文 subject 表示。交一个 JSON 对象，字段名依上，五项均为字符串数组。相比手工概括，发布负责人需要实际批准记录、差异和可排程行动。\n"
+  }
+]

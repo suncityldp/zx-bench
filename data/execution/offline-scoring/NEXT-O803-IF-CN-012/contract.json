@@ -1,0 +1,73 @@
+{
+  "sourceId": "IF-CN-012",
+  "sourceVersion": "6.0.0-rail-fold-reopened-tickets",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "repeat": {
+      "local_desk": [
+        "R1",
+        "R3",
+        "R4"
+      ],
+      "elapsed_desk": [
+        "R1",
+        "R2"
+      ],
+      "receipt_desk": [],
+      "roundtrip_desk": [
+        "R1",
+        "R2"
+      ]
+    },
+    "gap": {
+      "local_desk": [
+        "G1",
+        "G2"
+      ],
+      "elapsed_desk": [
+        "G1",
+        "G3"
+      ],
+      "receipt_desk": [
+        "G3"
+      ],
+      "roundtrip_desk": [
+        "G3"
+      ]
+    },
+    "ordinary": {
+      "local_desk": [
+        "N1"
+      ],
+      "elapsed_desk": [
+        "N1"
+      ],
+      "receipt_desk": [
+        "N1"
+      ],
+      "roundtrip_desk": [
+        "N1"
+      ]
+    }
+  },
+  "weights": {
+    "repeat": [
+      12,
+      8,
+      10,
+      10
+    ],
+    "gap": [
+      12,
+      8,
+      10,
+      10
+    ],
+    "ordinary": [
+      5,
+      5,
+      5,
+      5
+    ]
+  }
+}

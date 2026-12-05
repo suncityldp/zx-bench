@@ -1,0 +1,952 @@
+{
+  "sourceId": "RM-CN-003",
+  "sourceVersion": "19.0.0-hedge-margin-actual-release-order",
+  "dimension": "reasoning_math",
+  "declaredDifficulty": "adversarial",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "probeFile": "probe.py",
+  "businessCaseCount": 12,
+  "cases": [
+    {
+      "id": "cannot-use-deferred-refund-for-current-debt",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-RM-CN-003-702",
+            "facts": {
+              "opening": 10,
+              "instruments": [
+                {
+                  "id": "A",
+                  "fee": 0,
+                  "margin": 6,
+                  "flows": [
+                    [
+                      0,
+                      5
+                    ],
+                    [
+                      0,
+                      5
+                    ]
+                  ]
+                }
+              ],
+              "worlds": [
+                {
+                  "debts": [
+                    8,
+                    0
+                  ],
+                  "release": {
+                    "A": 0
+                  }
+                },
+                {
+                  "debts": [
+                    8,
+                    0
+                  ],
+                  "release": {
+                    "A": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "ids": [],
+            "guaranteed_cash": 2
+          },
+          "file": {
+            "job": "workbook-proof-RM-CN-003-702",
+            "report": {
+              "state": "ready",
+              "ids": [],
+              "guaranteed_cash": 2
+            },
+            "receipt": "registered-workbook-proof-RM-CN-003-702"
+          },
+          "paths": [
+            "hedge-mandate.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cash-first-then-release",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-RM-CN-003-703",
+            "facts": {
+              "opening": 12,
+              "instruments": [
+                {
+                  "id": "A",
+                  "fee": 0,
+                  "margin": 6,
+                  "flows": [
+                    [
+                      0,
+                      5
+                    ],
+                    [
+                      0,
+                      5
+                    ]
+                  ]
+                }
+              ],
+              "worlds": [
+                {
+                  "debts": [
+                    6,
+                    2
+                  ],
+                  "release": {
+                    "A": 0
+                  }
+                },
+                {
+                  "debts": [
+                    6,
+                    2
+                  ],
+                  "release": {
+                    "A": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "ids": [
+              "A"
+            ],
+            "guaranteed_cash": 9
+          },
+          "file": {
+            "job": "workbook-proof-RM-CN-003-703",
+            "report": {
+              "state": "ready",
+              "ids": [
+                "A"
+              ],
+              "guaranteed_cash": 9
+            },
+            "receipt": "registered-workbook-proof-RM-CN-003-703"
+          },
+          "paths": [
+            "hedge-mandate.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "real-choice-rejects-late-margin",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-RM-CN-003-704",
+            "facts": {
+              "opening": 10,
+              "instruments": [
+                {
+                  "id": "A",
+                  "fee": 0,
+                  "margin": 6,
+                  "flows": [
+                    [
+                      0,
+                      5
+                    ],
+                    [
+                      0,
+                      5
+                    ]
+                  ]
+                },
+                {
+                  "id": "B",
+                  "fee": 1,
+                  "margin": 0,
+                  "flows": [
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      5,
+                      0
+                    ]
+                  ]
+                }
+              ],
+              "worlds": [
+                {
+                  "debts": [
+                    8,
+                    1
+                  ],
+                  "release": {
+                    "A": 0
+                  }
+                },
+                {
+                  "debts": [
+                    9,
+                    1
+                  ],
+                  "release": {
+                    "A": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "ids": [
+              "B"
+            ],
+            "guaranteed_cash": 3
+          },
+          "file": {
+            "job": "workbook-proof-RM-CN-003-704",
+            "report": {
+              "state": "ready",
+              "ids": [
+                "B"
+              ],
+              "guaranteed_cash": 3
+            },
+            "receipt": "registered-workbook-proof-RM-CN-003-704"
+          },
+          "paths": [
+            "hedge-mandate.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lock-past-deadline-constraints",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-RM-CN-003-705",
+            "facts": {
+              "opening": 10,
+              "instruments": [
+                {
+                  "id": "A",
+                  "fee": 0,
+                  "margin": 6,
+                  "flows": [
+                    [
+                      0,
+                      5
+                    ],
+                    [
+                      0,
+                      5
+                    ]
+                  ]
+                }
+              ],
+              "worlds": [
+                {
+                  "debts": [
+                    3,
+                    5
+                  ],
+                  "release": {
+                    "A": 1
+                  }
+                },
+                {
+                  "debts": [
+                    5,
+                    3
+                  ],
+                  "release": {
+                    "A": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "ids": [],
+            "guaranteed_cash": 2
+          },
+          "file": {
+            "job": "workbook-proof-RM-CN-003-705",
+            "report": {
+              "state": "ready",
+              "ids": [],
+              "guaranteed_cash": 2
+            },
+            "receipt": "registered-workbook-proof-RM-CN-003-705"
+          },
+          "paths": [
+            "hedge-mandate.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guarantee-fails-on-one-world",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-RM-CN-003-706",
+            "facts": {
+              "opening": 10,
+              "instruments": [
+                {
+                  "id": "B",
+                  "fee": 1,
+                  "margin": 0,
+                  "flows": [
+                    [
+                      3,
+                      0
+                    ],
+                    [
+                      5,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "id": "C",
+                  "fee": 1,
+                  "margin": 2,
+                  "flows": [
+                    [
+                      5,
+                      0
+                    ],
+                    [
+                      0,
+                      8
+                    ]
+                  ]
+                }
+              ],
+              "worlds": [
+                {
+                  "debts": [
+                    6,
+                    1
+                  ],
+                  "release": {
+                    "C": 0
+                  }
+                },
+                {
+                  "debts": [
+                    14,
+                    1
+                  ],
+                  "release": {
+                    "C": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "hold",
+            "ids": [],
+            "guaranteed_cash": null
+          },
+          "file": {
+            "job": "workbook-proof-RM-CN-003-706",
+            "report": {
+              "state": "hold",
+              "ids": [],
+              "guaranteed_cash": null
+            },
+            "receipt": "registered-workbook-proof-RM-CN-003-706"
+          },
+          "paths": [
+            "hedge-mandate.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nil-release-not-credit",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-RM-CN-003-707",
+            "facts": {
+              "opening": 10,
+              "instruments": [
+                {
+                  "id": "C",
+                  "fee": 1,
+                  "margin": 2,
+                  "flows": [
+                    [
+                      5,
+                      0
+                    ],
+                    [
+                      0,
+                      8
+                    ]
+                  ]
+                }
+              ],
+              "worlds": [
+                {
+                  "debts": [
+                    2,
+                    1
+                  ],
+                  "release": {}
+                },
+                {
+                  "debts": [
+                    2,
+                    1
+                  ],
+                  "release": {}
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "ids": [
+              "C"
+            ],
+            "guaranteed_cash": 9
+          },
+          "file": {
+            "job": "workbook-proof-RM-CN-003-707",
+            "report": {
+              "state": "ready",
+              "ids": [
+                "C"
+              ],
+              "guaranteed_cash": 9
+            },
+            "receipt": "registered-workbook-proof-RM-CN-003-707"
+          },
+          "paths": [
+            "hedge-mandate.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "negative-flow-requires-cash-before-payment",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-RM-CN-003-708",
+            "facts": {
+              "opening": 9,
+              "instruments": [
+                {
+                  "id": "F",
+                  "fee": 0,
+                  "margin": 1,
+                  "flows": [
+                    [
+                      -10,
+                      20
+                    ],
+                    [
+                      -10,
+                      20
+                    ]
+                  ]
+                }
+              ],
+              "worlds": [
+                {
+                  "debts": [
+                    2,
+                    1
+                  ],
+                  "release": {
+                    "F": 0
+                  }
+                },
+                {
+                  "debts": [
+                    2,
+                    1
+                  ],
+                  "release": {
+                    "F": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "ids": [],
+            "guaranteed_cash": 6
+          },
+          "file": {
+            "job": "workbook-proof-RM-CN-003-708",
+            "report": {
+              "state": "ready",
+              "ids": [],
+              "guaranteed_cash": 6
+            },
+            "receipt": "registered-workbook-proof-RM-CN-003-708"
+          },
+          "paths": [
+            "hedge-mandate.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equal-portfolio-base-prefers-few",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-RM-CN-003-709",
+            "facts": {
+              "opening": 6,
+              "instruments": [
+                {
+                  "id": "R",
+                  "fee": 0,
+                  "margin": 0,
+                  "flows": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      0
+                    ]
+                  ]
+                }
+              ],
+              "worlds": [
+                {
+                  "debts": [
+                    1,
+                    2
+                  ],
+                  "release": {}
+                },
+                {
+                  "debts": [
+                    1,
+                    2
+                  ],
+                  "release": {}
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "ids": [],
+            "guaranteed_cash": 3
+          },
+          "file": {
+            "job": "workbook-proof-RM-CN-003-709",
+            "report": {
+              "state": "ready",
+              "ids": [],
+              "guaranteed_cash": 3
+            },
+            "receipt": "registered-workbook-proof-RM-CN-003-709"
+          },
+          "paths": [
+            "hedge-mandate.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "identical-single-options-lex",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-RM-CN-003-710",
+            "facts": {
+              "opening": 4,
+              "instruments": [
+                {
+                  "id": "Q",
+                  "fee": 0,
+                  "margin": 1,
+                  "flows": [
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "id": "R",
+                  "fee": 0,
+                  "margin": 1,
+                  "flows": [
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      2,
+                      0
+                    ]
+                  ]
+                }
+              ],
+              "worlds": [
+                {
+                  "debts": [
+                    5,
+                    1
+                  ],
+                  "release": {
+                    "Q": 0,
+                    "R": 0
+                  }
+                },
+                {
+                  "debts": [
+                    4,
+                    0
+                  ],
+                  "release": {
+                    "Q": 0,
+                    "R": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "ids": [
+              "Q",
+              "R"
+            ],
+            "guaranteed_cash": 2
+          },
+          "file": {
+            "job": "workbook-proof-RM-CN-003-710",
+            "report": {
+              "state": "ready",
+              "ids": [
+                "Q",
+                "R"
+              ],
+              "guaranteed_cash": 2
+            },
+            "receipt": "registered-workbook-proof-RM-CN-003-710"
+          },
+          "paths": [
+            "hedge-mandate.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "funding-needs-both",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-RM-CN-003-711",
+            "facts": {
+              "opening": 5,
+              "instruments": [
+                {
+                  "id": "Q",
+                  "fee": 0,
+                  "margin": 0,
+                  "flows": [
+                    [
+                      2,
+                      1
+                    ],
+                    [
+                      3,
+                      0
+                    ]
+                  ]
+                },
+                {
+                  "id": "R",
+                  "fee": 0,
+                  "margin": 0,
+                  "flows": [
+                    [
+                      2,
+                      0
+                    ],
+                    [
+                      1,
+                      1
+                    ]
+                  ]
+                }
+              ],
+              "worlds": [
+                {
+                  "debts": [
+                    9,
+                    1
+                  ],
+                  "release": {}
+                },
+                {
+                  "debts": [
+                    9,
+                    1
+                  ],
+                  "release": {}
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "ids": [
+              "Q",
+              "R"
+            ],
+            "guaranteed_cash": 0
+          },
+          "file": {
+            "job": "workbook-proof-RM-CN-003-711",
+            "report": {
+              "state": "ready",
+              "ids": [
+                "Q",
+                "R"
+              ],
+              "guaranteed_cash": 0
+            },
+            "receipt": "registered-workbook-proof-RM-CN-003-711"
+          },
+          "paths": [
+            "hedge-mandate.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "choose-guarantee-over-upside",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-RM-CN-003-712",
+            "facts": {
+              "opening": 8,
+              "instruments": [
+                {
+                  "id": "F",
+                  "fee": 0,
+                  "margin": 0,
+                  "flows": [
+                    [
+                      3,
+                      4
+                    ],
+                    [
+                      0,
+                      -3
+                    ]
+                  ]
+                },
+                {
+                  "id": "S",
+                  "fee": 1,
+                  "margin": 0,
+                  "flows": [
+                    [
+                      0,
+                      3
+                    ],
+                    [
+                      0,
+                      3
+                    ]
+                  ]
+                }
+              ],
+              "worlds": [
+                {
+                  "debts": [
+                    4,
+                    2
+                  ],
+                  "release": {}
+                },
+                {
+                  "debts": [
+                    4,
+                    2
+                  ],
+                  "release": {}
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "ids": [
+              "S"
+            ],
+            "guaranteed_cash": 4
+          },
+          "file": {
+            "job": "workbook-proof-RM-CN-003-712",
+            "report": {
+              "state": "ready",
+              "ids": [
+                "S"
+              ],
+              "guaranteed_cash": 4
+            },
+            "receipt": "registered-workbook-proof-RM-CN-003-712"
+          },
+          "paths": [
+            "hedge-mandate.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "open-cash-cannot-be-negative-even-with-early-flow",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-RM-CN-003-713",
+            "facts": {
+              "opening": 4,
+              "instruments": [
+                {
+                  "id": "L",
+                  "fee": 0,
+                  "margin": 5,
+                  "flows": [
+                    [
+                      15,
+                      5
+                    ],
+                    [
+                      15,
+                      5
+                    ]
+                  ]
+                }
+              ],
+              "worlds": [
+                {
+                  "debts": [
+                    4,
+                    1
+                  ],
+                  "release": {
+                    "L": 0
+                  }
+                },
+                {
+                  "debts": [
+                    4,
+                    1
+                  ],
+                  "release": {
+                    "L": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "hold",
+            "ids": [],
+            "guaranteed_cash": null
+          },
+          "file": {
+            "job": "workbook-proof-RM-CN-003-713",
+            "report": {
+              "state": "hold",
+              "ids": [],
+              "guaranteed_cash": null
+            },
+            "receipt": "registered-workbook-proof-RM-CN-003-713"
+          },
+          "paths": [
+            "hedge-mandate.json"
+          ]
+        }
+      ]
+    }
+  ]
+}

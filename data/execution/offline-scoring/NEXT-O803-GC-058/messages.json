@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "\r\n一项虚构调查只采信截点内有效记录。primary 每行为 [测点,固定权重,可能变化量数组]。support 每行为 [时刻,记录ID,测点,变化下界,变化上界,状态]，每个 ID 取截点内最后一行。只有 signed 的当前记录产生约束，同时存在的多个约束都要满足。每个测点要从其离散可能值中取一个，不能用区间内任意实数。任一测点无可行值时登记 unknown，low、high 均为 null。\r\n其他情况下取所有组合的加权和值的最小值和最大值，登记整数 low、high。low>0 时为 rise，high<0 为 fall，只可能为零时为 stable，其余为 hold。record 为 {'decision':判定,'low':最小值,'high':最大值}。\r\n\r\n离线模拟工具接口如下。请按实际返回值传递凭据和数据。\r\n- open_queue() -> {'bundle': 字符串, 'cutoff': 整数}\r\n- read_primary(bundle) -> {'review': 字符串, 'primary': 数组}\r\n- read_companion(review) -> {'review': 字符串, 'support': 数组}\r\n- register(review, record) -> {'signature': 字符串}\r\n- render(signature) -> {'bundle': 字符串, 'signed': 字符串, 'actual': 已登记对象}\r\n提交 Python 源码，定义 solve(api, folder)。顺序执行上述四次读取或更新并渲染，登记一次，使用真实签发字符串渲染。将 render 的实际返回值完整写到 pathlib.Path folder 下的 publication.json。只创建这一个文件。每个测试均有独立的工具世界。评分比较实际登记数据和实际工件，不按文字解释或 JSON 键顺序给分。\r\n"
+  }
+]

@@ -1,0 +1,100 @@
+{
+  "at": "2026-11-10T01:31:07.691292+00:00",
+  "qualified": true,
+  "decisions": [
+    {
+      "factId": "f01",
+      "include": true
+    },
+    {
+      "factId": "f02",
+      "include": false
+    },
+    {
+      "factId": "f03",
+      "include": true
+    },
+    {
+      "factId": "f04",
+      "include": false
+    },
+    {
+      "factId": "f05",
+      "include": true
+    },
+    {
+      "factId": "f06",
+      "include": true
+    },
+    {
+      "factId": "f07",
+      "include": false
+    },
+    {
+      "factId": "f08",
+      "include": true
+    },
+    {
+      "factId": "f09",
+      "include": false
+    },
+    {
+      "factId": "f10",
+      "include": true
+    },
+    {
+      "factId": "f11",
+      "include": false
+    },
+    {
+      "factId": "f12",
+      "include": true
+    },
+    {
+      "factId": "f13",
+      "include": true
+    },
+    {
+      "factId": "f14",
+      "include": true
+    },
+    {
+      "factId": "f15",
+      "include": true
+    },
+    {
+      "factId": "f16",
+      "include": false
+    },
+    {
+      "factId": "f17",
+      "include": true
+    },
+    {
+      "factId": "f18",
+      "include": true
+    }
+  ],
+  "publicAConditionalReferenceReused": {
+    "path": "J:/AI/zxbench-next-data/verification/financial-dimensional-audit-original18-20261110/v1/review-A/freeze.json",
+    "sha256": "be65af3600264370f3eca4e617453e59fd80fe95fd8eafcbc57441087a73e3e0"
+  },
+  "oldRejectedB": {
+    "path": "J:/AI/zxbench-next-data/verification/financial-dimensional-audit-original18-20261110/v1/review-B/freeze.json",
+    "sha256": "ae89d55e8fe0f36f8fb1e58b3859f9736c625c9faba979c5ae47f01a01d127ce"
+  },
+  "BRequiredCorrectionDelta": {
+    "path": "J:/AI/zxbench-next-data/verification/financial-dimensional-audit-original18-20261110/v1/review-B/freeze.delta-role-ref.json",
+    "sha256": "b61b73a7f2eec6308d1d338df60cdd7fbecf9f3db33fde805ad4f9026b5c0e86"
+  },
+  "correction": {
+    "path": "J:/AI/zxbench-next-data/verification/financial-dimensional-audit-original18-20261110/v1/role-ref-correction-before-candidates.json",
+    "sha256": "191f2c4175aba7278644a2d30fb78a88c3b5839ee751166cdbdebaa47124dc77"
+  },
+  "allOutcomesBinaryNotUniversalAcceptedSets": true,
+  "sameSystemNotIndependentBackendGold": true,
+  "input": {
+    "path": "J:/AI/zxbench-next-data/verification/financial-dimensional-audit-original18-20261110/v1/public/resources/report.xbrl",
+    "sha256": "abb365e558e104483bd559b447cccd1ad3a9dbd33555da4b447460847840315f"
+  }
+}

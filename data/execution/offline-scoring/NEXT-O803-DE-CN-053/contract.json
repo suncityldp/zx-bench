@@ -1,0 +1,86 @@
+{
+  "sourceId": "DE-CN-053",
+  "sourceVersion": "3.0.0-contract-partial-patch",
+  "declaredDifficulty": "adversarial",
+  "answer": {
+    "workbench": {
+      "preview": {
+        "status": "held",
+        "operative": [
+          [
+            "S",
+            60
+          ],
+          [
+            "W",
+            185
+          ],
+          [
+            "N",
+            130
+          ]
+        ],
+        "posted_first": null
+      },
+      "close": {
+        "status": "applied",
+        "operative": [
+          [
+            "S",
+            75
+          ],
+          [
+            "W",
+            185
+          ],
+          [
+            "N",
+            130
+          ]
+        ],
+        "posted_first": [
+          "S",
+          60
+        ]
+      }
+    },
+    "isolated": {
+      "preview": {
+        "status": "held",
+        "operative": [
+          [
+            "N",
+            130
+          ],
+          [
+            "S",
+            115
+          ],
+          [
+            "W",
+            185
+          ]
+        ],
+        "posted_first": null
+      },
+      "close": {
+        "status": "held",
+        "operative": [
+          [
+            "N",
+            130
+          ],
+          [
+            "S",
+            115
+          ],
+          [
+            "W",
+            185
+          ]
+        ],
+        "posted_first": null
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "sourceId": "HP-047",
+  "sourceVersion": "4.0.0-commuting-contraction-transfer-feasibility",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "A1": {
+      "feasible": true,
+      "dimension": 4,
+      "violates": true,
+      "norm": [
+        6,
+        1
+      ]
+    },
+    "A2": {
+      "feasible": false,
+      "dimension": null,
+      "violates": null,
+      "norm": null
+    },
+    "A3": {
+      "feasible": true,
+      "dimension": 5,
+      "violates": true,
+      "norm": [
+        571,
+        100
+      ]
+    },
+    "A4": {
+      "feasible": true,
+      "dimension": 5,
+      "violates": false,
+      "norm": [
+        13,
+        5
+      ]
+    },
+    "A5": {
+      "feasible": false,
+      "dimension": null,
+      "violates": null,
+      "norm": null
+    },
+    "A6": {
+      "feasible": false,
+      "dimension": null,
+      "violates": null,
+      "norm": null
+    },
+    "A7": {
+      "feasible": true,
+      "dimension": 3,
+      "violates": false,
+      "norm": [
+        409,
+        100
+      ]
+    },
+    "A8": {
+      "feasible": false,
+      "dimension": null,
+      "violates": null,
+      "norm": null
+    },
+    "A9": {
+      "feasible": true,
+      "dimension": 4,
+      "violates": false,
+      "norm": [
+        77,
+        25
+      ]
+    },
+    "A10": {
+      "feasible": true,
+      "dimension": 4,
+      "violates": false,
+      "norm": [
+        7,
+        5
+      ]
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

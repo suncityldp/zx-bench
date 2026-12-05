@@ -1,0 +1,48 @@
+{
+  "sourceId": "SA-CN-014",
+  "sourceVersion": "4.0.0-myapp-actual-extended-scope-expansion",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "J1": {
+      "locale": "ja",
+      "theme": "night",
+      "status": "release"
+    },
+    "J2": {
+      "locale": "en",
+      "theme": "day",
+      "status": "hold"
+    },
+    "J3": {
+      "locale": "ja",
+      "theme": "night",
+      "status": "release"
+    },
+    "J4": {
+      "locale": "ja",
+      "theme": "night",
+      "status": "release"
+    },
+    "J5": {
+      "locale": "ja",
+      "theme": "night",
+      "status": "release"
+    },
+    "J6": {
+      "locale": "es",
+      "theme": "night",
+      "status": "hold"
+    },
+    "J7": {
+      "locale": "en",
+      "theme": "night",
+      "status": "hold"
+    },
+    "J8": {
+      "locale": "ja",
+      "theme": "day",
+      "status": "hold"
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

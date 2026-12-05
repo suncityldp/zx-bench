@@ -1,0 +1,99 @@
+{
+  "weights": {
+    "n01": 2,
+    "n02": 4,
+    "n03": 4,
+    "n04": 6,
+    "n05": 4,
+    "e01": 10,
+    "e02": 15,
+    "e03": 15,
+    "e04": 15,
+    "e05": 5,
+    "e06": 10,
+    "e07": 10
+  },
+  "anchor": {
+    "summitId": "everest",
+    "latitudeSigned": 28,
+    "longitudeSigned": 87,
+    "continent": "Asia",
+    "locationSourceId": "loc1",
+    "country": null,
+    "headingProvesEurope": false
+  },
+  "candidates": {
+    "A": {
+      "position": "p6",
+      "ester": "hashed_wedge",
+      "OMe": "hashed_wedge",
+      "Me": "solid_wedge"
+    },
+    "B": {
+      "position": "p6",
+      "ester": "hashed_wedge",
+      "OMe": "solid_wedge",
+      "Me": "hashed_wedge"
+    },
+    "C": {
+      "position": "p5",
+      "ester": "hashed_wedge",
+      "OMe": "hashed_wedge",
+      "Me": "solid_wedge"
+    },
+    "D": {
+      "position": "p5",
+      "ester": "hashed_wedge",
+      "OMe": "solid_wedge",
+      "Me": "hashed_wedge"
+    },
+    "E": {
+      "position": "p6",
+      "ester": "solid_wedge",
+      "OMe": "hashed_wedge",
+      "Me": "solid_wedge"
+    },
+    "F": {
+      "position": "p6",
+      "ester": "solid_wedge",
+      "OMe": "solid_wedge",
+      "Me": "hashed_wedge"
+    },
+    "G": {
+      "position": "p5",
+      "ester": "solid_wedge",
+      "OMe": "hashed_wedge",
+      "Me": "solid_wedge"
+    },
+    "H": {
+      "position": "p5",
+      "ester": "solid_wedge",
+      "OMe": "solid_wedge",
+      "Me": "hashed_wedge"
+    }
+  },
+  "broken": [
+    "r3",
+    "r4"
+  ],
+  "diene": [
+    "r4",
+    "r1",
+    "r2",
+    "r3"
+  ],
+  "newBonds": [
+    [
+      "r3",
+      "d1"
+    ],
+    [
+      "r4",
+      "d2"
+    ]
+  ],
+  "products": [
+    "A",
+    "F"
+  ]
+}

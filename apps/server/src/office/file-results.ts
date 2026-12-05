@@ -18,7 +18,7 @@ async function checkedJSON(file:string|URL, expected:string) {
   return JSON.parse(bytes.toString('utf8'));
 }
 
-export type FileSuite = 'v1'|'v2'|'formal'|'formal-1.1'|'formal-1.1.1';
+export type FileSuite = 'v1'|'v2'|'formal'|'formal-1.1'|'formal-1.1.1'|'formal-1.2';
 type ReleaseCase = {id:string; title:string; directory:string; manifestSha256:string; difficulty:string;verifierImageId:string;
   calibration?:Record<string,number>;split?:'historical'|'holdout'|'development';rubric:{sha256:string; possible:number; file:string}};
 type FileRelease = {version:string; cases:ReleaseCase[]; frequencyFile:string;frequencySha256:string; calibrationRuns:Record<string,string>;packetParentSha256?:string;
@@ -31,7 +31,7 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
   config.officeDataRoot=path.resolve(fileURLToPath(new URL('../../../../',import.meta.url)),config.officeDataRoot);
   const modern=suite!=='v1';
   let release:FileRelease|undefined, releaseHash:string|undefined;
-  const expanded=suite==='formal-1.1'||suite==='formal-1.1.1';
+  const expanded=suite==='formal-1.1'||suite==='formal-1.1.1'||suite==='formal-1.2';
   let firstResponses:Record<string,string>|undefined;
   if(suite==='formal'||expanded){
     let bytes:Buffer;
@@ -71,7 +71,7 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
     const activity=frequencyEvidence.tasks[taskId];
     const frozen=release?.cases.find(c=>c.id===task.id);
     return {...task,difficulty:difficulty.get(task.id),calibration:frozen?.calibration,split:frozen?.split,
-      difficultySource:expanded&&frozen?.split!=='historical'?'preregistered':release?'paired-calibration':task.id.startsWith('OFF-XL')?'provisional':'upstream',
+      difficultySource:suite==='formal-1.2'&&task.id.startsWith('OFF-R-')?'author-assigned':expanded&&frozen?.split!=='historical'?'preregistered':release?'paired-calibration':task.id.startsWith('OFF-XL')?'provisional':'upstream',
       frequency:{taskId,occupation:activity.occupation,soc:activity.soc,statement:activity.task,date:activity.date,
         n:activity.categories['5'].N,moreThanWeeklyOrHigherPct:activity.moreThanWeeklyOrHigherPct}};
   });
@@ -289,5 +289,5 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
         retainedCases:release.cases.filter(c=>c.split==='historical').length,
         newCases:release.cases.filter(c=>c.split!=='historical').length,
         heldOutCases:release.cases.filter(c=>c.split==='holdout').length}:{calibrationSummary:release.calibrationSummary})},
-    weighting:expanded?'Historical bands for 1.0. Preregistered bands for 30 additions. ZXBench easy=1, medium=1.5, hard=2.':release?'Frozen paired difficulty bands; ZXBench easy=1, medium=1.5, hard=2.':suite==='v2'?'ZXBench difficulty weights; WorkBuddy source labels and provisional medium for SpreadsheetBench refresh tasks. Repeated valid measurements are averaged within case.':'Equal case weights for the development suite; repeated measurements averaged within case.',cases:displayedCases,modelScores,runs,modelRequests};
+    weighting:suite==='formal-1.2'?'24 original cases use author-assigned difficulty. Retained cases keep their previous bands.':expanded?'Historical bands for 1.0. Preregistered bands for 30 additions. ZXBench easy=1, medium=1.5, hard=2.':release?'Frozen paired difficulty bands; ZXBench easy=1, medium=1.5, hard=2.':suite==='v2'?'ZXBench difficulty weights; WorkBuddy source labels and provisional medium for SpreadsheetBench refresh tasks. Repeated valid measurements are averaged within case.':'Equal case weights for the development suite; repeated measurements averaged within case.',cases:displayedCases,modelScores,runs,modelRequests};
 }

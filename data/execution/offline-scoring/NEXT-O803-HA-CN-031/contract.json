@@ -1,0 +1,40 @@
+{
+  "sourceId": "HA-CN-031",
+  "sourceVersion": "4.0.0-release-actual-open-zip-manifest",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "T11": {
+      "manifest": null,
+      "release": false
+    },
+    "T17": {
+      "manifest": null,
+      "release": false
+    },
+    "T23": {
+      "manifest": "r6:hold",
+      "release": false
+    },
+    "T29": {
+      "manifest": ":hold",
+      "release": false
+    },
+    "T34": {
+      "manifest": "r7:pass",
+      "release": true
+    },
+    "T41": {
+      "manifest": "r6:hold",
+      "release": false
+    },
+    "T48": {
+      "manifest": "r6:hold",
+      "release": false
+    },
+    "T55": {
+      "manifest": "r7:pass",
+      "release": true
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

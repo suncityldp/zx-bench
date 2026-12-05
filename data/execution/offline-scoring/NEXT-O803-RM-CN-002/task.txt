@@ -1,0 +1,32 @@
+这是虚构设备退款的离线渠道选择。旧程序根据到账日期和渠道的真实有效期，选择可退金额最大的渠道。请复核它实际允许的渠道和勾选结果。以 CPython 3.14、NumPy 2.4.3 固定执行 `report(*CASES[案号])`。只交付一个 JSON 对象，案号直接作顶层键，各值含 `offered`（程序实际允许的 [渠道代号, 到账日期字串] 数组）和 `selected`（渠道代码或 null）。
+
+```python
+import numpy as np
+import warnings
+
+ROUTES=[
+    ("R1",0,"modifiedfollowing",11),("R2",1,"modifiedfollowing",18),
+    ("R3",0,"following",14),("R4",0,"modifiedpreceding",16),
+    ("R5",1,"preceding",21),
+]
+
+def report(stamp, close, holidays, week, offers):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore",UserWarning)
+        request=np.datetime64(stamp,"D")
+    cal=np.busdaycalendar(weekmask=week,holidays=holidays)
+    cut=np.datetime64(close,"D")
+    offered=[]
+    winner=None
+    for route,days,roll,amount in ROUTES:
+        if route not in offers:
+            continue
+        target=np.busday_offset(request,days,roll=roll,busdaycal=cal)
+        if target<=cut:
+            offered.append([route,str(target)])
+            if winner is None or winner[1]<amount:
+                winner=(route,amount)
+    return {"offered":offered,"selected":winner[0] if winner else None}
+
+CASES = {'W10': ['2021-07-31', '2021-07-30', [], '1111100', ['R1', 'R2', 'R3', 'R4', 'R5']], 'W16': ['2021-07-31', '2021-08-02', ['2021-07-30', '2021-08-02'], '1111100', ['R1', 'R2', 'R3', 'R4', 'R5']], 'W23': ['2021-08-01', '2021-08-02', [], '1111100', ['R1', 'R2', 'R3', 'R4', 'R5']], 'W30': ['2024-04-30T23:30-02:00', '2024-04-30', [], '1111100', ['R1', 'R2', 'R3', 'R4', 'R5']], 'W34': ['2024-05-01T00:30+02:00', '2024-05-01', ['2024-05-01'], '1111100', ['R1', 'R2', 'R3', 'R4', 'R5']], 'W41': ['2024-06-01', '2024-05-31', [], '1111100', ['R1', 'R2', 'R3', 'R4', 'R5']], 'W48': ['2024-06-01', '2024-06-04', ['2024-06-02'], '0111110', ['R2', 'R4', 'R5']], 'W54': ['2024-06-29', '2024-07-01', ['2024-06-28'], '1111100', ['R1', 'R2', 'R3', 'R4', 'R5']]}
+```

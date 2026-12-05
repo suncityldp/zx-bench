@@ -1,0 +1,78 @@
+{
+  "sourceId": "SA-CN-025",
+  "sourceVersion": "5.0.0-actual-locked-publication-file-receipt",
+  "expected": {
+    "E04": {
+      "delivery": "old|P-old",
+      "draft_retained": true,
+      "existing_reader": null,
+      "decision": "blocked"
+    },
+    "E11": {
+      "delivery": "new|P-new",
+      "draft_retained": false,
+      "existing_reader": null,
+      "decision": "done"
+    },
+    "E19": {
+      "delivery": "new|P-new",
+      "draft_retained": false,
+      "existing_reader": null,
+      "decision": "done"
+    },
+    "E24": {
+      "delivery": "old|P-old",
+      "draft_retained": true,
+      "existing_reader": "old|P-old",
+      "decision": "blocked"
+    },
+    "E32": {
+      "delivery": "old|P-old",
+      "draft_retained": true,
+      "existing_reader": "new|P-new",
+      "decision": "blocked"
+    },
+    "E41": {
+      "delivery": "new|P-new",
+      "draft_retained": true,
+      "existing_reader": "new|P-new",
+      "decision": "done"
+    },
+    "E50": {
+      "delivery": "new|P-new",
+      "draft_retained": true,
+      "existing_reader": "ld|P-old",
+      "decision": "done"
+    },
+    "E59": {
+      "delivery": "new|P-new",
+      "draft_retained": true,
+      "existing_reader": "ew|P-new",
+      "decision": "done"
+    },
+    "E68": {
+      "delivery": null,
+      "draft_retained": true,
+      "existing_reader": "new|P-new",
+      "decision": "blocked"
+    },
+    "E76": {
+      "delivery": "old|P-old",
+      "draft_retained": true,
+      "existing_reader": "ld|P-old",
+      "decision": "blocked"
+    },
+    "E85": {
+      "delivery": "new|P-new",
+      "draft_retained": true,
+      "existing_reader": null,
+      "decision": "done"
+    },
+    "E94": {
+      "delivery": "old|P-old",
+      "draft_retained": true,
+      "existing_reader": "ld|P-old",
+      "decision": "blocked"
+    }
+  }
+}

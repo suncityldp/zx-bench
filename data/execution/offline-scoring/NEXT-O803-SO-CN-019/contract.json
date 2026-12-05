@@ -1,0 +1,32 @@
+{
+  "sourceId": "SO-CN-019",
+  "sourceVersion": "2.0.0-order-notice-envelope",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "normal": {
+      "from": "orders@shop.example",
+      "to": [
+        "buyer@shop.example",
+        "journal@shop.example",
+        "helper@shop.example"
+      ],
+      "visible_blind_copy": false
+    },
+    "reissued": {
+      "from": "resend@shop.example",
+      "to": [
+        "prior@shop.example",
+        "journal2@shop.example"
+      ],
+      "visible_blind_copy": false
+    },
+    "explicit": {
+      "from": "resend@shop.example",
+      "to": [
+        "buyer@shop.example"
+      ],
+      "visible_blind_copy": false
+    },
+    "ambiguous": null
+  }
+}

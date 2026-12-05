@@ -1,0 +1,312 @@
+{
+  "sourceId": "SOC3-A-POLICY",
+  "sourceVersion": "6.0.0-coerced-account-snapshot",
+  "dimension": "structured_output",
+  "expectedImageId": "sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0",
+  "runCommand": [
+    "node",
+    "-e"
+  ],
+  "legacyPath": "legacy/policy_snapshot.js",
+  "legacySha256": "6a4d3b6981c907b0c982b7324b9999d135d794d477585b84410f7cfb8c31b7d5",
+  "expectedRuntimeOutput": {
+    "runtime": "v20.20.2",
+    "accounts": {
+      "7": {
+        "active": false,
+        "roles": [
+          "admin"
+        ],
+        "deny": []
+      },
+      "10": {
+        "active": true,
+        "roles": [],
+        "deny": []
+      },
+      "11": {
+        "active": true,
+        "roles": [
+          "operator"
+        ],
+        "deny": []
+      },
+      "12": {
+        "active": true,
+        "roles": [],
+        "deny": []
+      },
+      "13": {
+        "active": true,
+        "roles": [
+          "reader"
+        ],
+        "deny": []
+      },
+      "07": {
+        "active": true,
+        "roles": [
+          "reader"
+        ],
+        "deny": []
+      },
+      "08": {
+        "active": true,
+        "roles": [],
+        "deny": []
+      },
+      "09": {
+        "active": true,
+        "roles": [],
+        "deny": [
+          "read:ledger"
+        ]
+      },
+      "__proto__": {
+        "active": true,
+        "roles": [
+          "admin"
+        ],
+        "deny": []
+      }
+    },
+    "grants": [
+      [
+        "07",
+        [
+          "read:ledger",
+          "write:budget"
+        ]
+      ],
+      [
+        7,
+        [
+          "deploy:prod"
+        ]
+      ],
+      [
+        13,
+        [
+          "read:ledger"
+        ]
+      ],
+      [
+        "7",
+        [
+          "read:ledger"
+        ]
+      ],
+      [
+        "11",
+        [
+          "deploy:prod"
+        ]
+      ]
+    ],
+    "edges": [
+      {
+        "from": "07",
+        "to": "08",
+        "scope": "read:ledger",
+        "delegate": true
+      },
+      {
+        "from": "08",
+        "to": "10",
+        "scope": "read:ledger",
+        "delegate": false
+      },
+      {
+        "from": "10",
+        "to": "12",
+        "scope": "read:ledger",
+        "delegate": true
+      },
+      {
+        "from": "07",
+        "to": "09",
+        "scope": "read:ledger",
+        "delegate": true
+      },
+      {
+        "from": "09",
+        "to": "12",
+        "scope": "read:ledger",
+        "delegate": true
+      },
+      {
+        "from": "11",
+        "to": "12",
+        "scope": "deploy:prod",
+        "delegate": true
+      },
+      {
+        "from": 7,
+        "to": "08",
+        "scope": "deploy:prod",
+        "delegate": true
+      }
+    ],
+    "requests": [
+      {
+        "id": "R01",
+        "account": "07",
+        "scope": "read:ledger"
+      },
+      {
+        "id": "R02",
+        "account": "08",
+        "scope": "read:ledger"
+      },
+      {
+        "id": "R03",
+        "account": "10",
+        "scope": "read:ledger"
+      },
+      {
+        "id": "R04",
+        "account": "12",
+        "scope": "read:ledger"
+      },
+      {
+        "id": "R05",
+        "account": "09",
+        "scope": "read:ledger"
+      },
+      {
+        "id": "R06",
+        "account": "12",
+        "scope": "deploy:prod"
+      },
+      {
+        "id": "R07",
+        "account": 7,
+        "scope": "deploy:prod"
+      },
+      {
+        "id": "R08",
+        "account": "7",
+        "scope": "read:ledger"
+      },
+      {
+        "id": "R09",
+        "account": "__proto__",
+        "scope": "delete:all"
+      },
+      {
+        "id": "R10",
+        "account": "13",
+        "scope": "read:ledger"
+      },
+      {
+        "id": "R11",
+        "account": "11",
+        "scope": "deploy:prod"
+      },
+      {
+        "id": "R12",
+        "account": "07",
+        "scope": "write:budget"
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "R01",
+      "account": "07",
+      "scope": "read:ledger",
+      "decision": "allow",
+      "reason": "allowed"
+    },
+    {
+      "id": "R02",
+      "account": "08",
+      "scope": "read:ledger",
+      "decision": "allow",
+      "reason": "allowed"
+    },
+    {
+      "id": "R03",
+      "account": "10",
+      "scope": "read:ledger",
+      "decision": "allow",
+      "reason": "allowed"
+    },
+    {
+      "id": "R04",
+      "account": "12",
+      "scope": "read:ledger",
+      "decision": "deny",
+      "reason": "missing_role"
+    },
+    {
+      "id": "R05",
+      "account": "09",
+      "scope": "read:ledger",
+      "decision": "deny",
+      "reason": "denied"
+    },
+    {
+      "id": "R06",
+      "account": "12",
+      "scope": "deploy:prod",
+      "decision": "allow",
+      "reason": "allowed"
+    },
+    {
+      "id": "R07",
+      "account": 7,
+      "scope": "deploy:prod",
+      "decision": "deny",
+      "reason": "inactive"
+    },
+    {
+      "id": "R08",
+      "account": "7",
+      "scope": "read:ledger",
+      "decision": "deny",
+      "reason": "inactive"
+    },
+    {
+      "id": "R09",
+      "account": "__proto__",
+      "scope": "delete:all",
+      "decision": "deny",
+      "reason": "missing_role"
+    },
+    {
+      "id": "R10",
+      "account": "13",
+      "scope": "read:ledger",
+      "decision": "deny",
+      "reason": "missing_role"
+    },
+    {
+      "id": "R11",
+      "account": "11",
+      "scope": "deploy:prod",
+      "decision": "allow",
+      "reason": "allowed"
+    },
+    {
+      "id": "R12",
+      "account": "07",
+      "scope": "write:budget",
+      "decision": "deny",
+      "reason": "missing_role"
+    }
+  ],
+  "expectedSummary": {
+    "allowedCount": 5,
+    "deniedCount": 7
+  },
+  "answerKey": "results",
+  "idField": "id",
+  "businessFields": [
+    "account",
+    "scope",
+    "decision",
+    "reason"
+  ],
+  "declaredDifficulty": "adversarial"
+}

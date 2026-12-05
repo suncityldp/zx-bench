@@ -1,0 +1,436 @@
+{
+  "accounts": [
+    {
+      "id": "A",
+      "amountCents": 210000,
+      "cashCollectedCents": 210000,
+      "kind": "sale"
+    },
+    {
+      "id": "B",
+      "amountCents": 90000,
+      "cashCollectedCents": 90000,
+      "kind": "sale"
+    },
+    {
+      "id": "C",
+      "amountCents": 65000,
+      "cashCollectedCents": 65000,
+      "kind": "sale"
+    },
+    {
+      "id": "D",
+      "amountCents": 42000,
+      "cashCollectedCents": 42000,
+      "kind": "sale"
+    },
+    {
+      "id": "E",
+      "amountCents": 12500,
+      "cashCollectedCents": 12500,
+      "kind": "credit"
+    },
+    {
+      "id": "F",
+      "amountCents": 75000,
+      "cashCollectedCents": 75000,
+      "kind": "sale"
+    }
+  ],
+  "persistedPages": [
+    {
+      "page": "P1",
+      "pageLSN": 30,
+      "fields": {
+        "A.status": "settled",
+        "A.acceptancePercent": 100,
+        "A.footnoteId": null,
+        "B.status": "settled",
+        "B.acceptancePercent": 100,
+        "B.footnoteId": "f1"
+      }
+    },
+    {
+      "page": "P2",
+      "pageLSN": 170,
+      "fields": {
+        "C.status": "settled",
+        "C.acceptancePercent": 80,
+        "C.footnoteId": null,
+        "D.status": "settled",
+        "D.acceptancePercent": 50,
+        "D.footnoteId": "f2"
+      }
+    },
+    {
+      "page": "P3",
+      "pageLSN": 230,
+      "fields": {
+        "E.status": "settled",
+        "E.acceptancePercent": 100,
+        "E.footnoteId": null,
+        "F.status": "deferred",
+        "F.acceptancePercent": 100,
+        "F.footnoteId": null
+      }
+    },
+    {
+      "page": "P4",
+      "pageLSN": 420,
+      "fields": {
+        "f1.allowRecognition": false,
+        "f1.percent": 90,
+        "f2.allowRecognition": true,
+        "f2.percent": 50
+      }
+    }
+  ],
+  "lastDurableLSN": 420,
+  "durableWal": [
+    {
+      "LSN": 10,
+      "tx": "T1",
+      "kind": "BEGIN",
+      "prevLSN": null
+    },
+    {
+      "LSN": 20,
+      "tx": "T1",
+      "kind": "UPDATE",
+      "prevLSN": 10,
+      "page": "P1",
+      "field": "A.status",
+      "before": "deferred",
+      "after": "settled"
+    },
+    {
+      "LSN": 30,
+      "tx": "T1",
+      "kind": "UPDATE",
+      "prevLSN": 20,
+      "page": "P1",
+      "field": "A.acceptancePercent",
+      "before": 20,
+      "after": 100
+    },
+    {
+      "LSN": 40,
+      "tx": "T1",
+      "kind": "COMMIT",
+      "prevLSN": 30
+    },
+    {
+      "LSN": 50,
+      "tx": "T1",
+      "kind": "END",
+      "prevLSN": 40
+    },
+    {
+      "LSN": 60,
+      "tx": "T2",
+      "kind": "BEGIN",
+      "prevLSN": null
+    },
+    {
+      "LSN": 70,
+      "tx": "T2",
+      "kind": "UPDATE",
+      "prevLSN": 60,
+      "page": "P1",
+      "field": "B.status",
+      "before": "settled",
+      "after": "cancelled"
+    },
+    {
+      "LSN": 80,
+      "tx": "T2",
+      "kind": "COMMIT",
+      "prevLSN": 70
+    },
+    {
+      "LSN": 90,
+      "tx": "T2",
+      "kind": "END",
+      "prevLSN": 80
+    },
+    {
+      "LSN": 100,
+      "tx": "T3",
+      "kind": "BEGIN",
+      "prevLSN": null
+    },
+    {
+      "LSN": 110,
+      "tx": "T3",
+      "kind": "UPDATE",
+      "prevLSN": 100,
+      "page": "P2",
+      "field": "C.acceptancePercent",
+      "before": 50,
+      "after": 60
+    },
+    {
+      "LSN": 120,
+      "tx": "T3",
+      "kind": "COMMIT",
+      "prevLSN": 110
+    },
+    {
+      "LSN": 130,
+      "tx": "T3",
+      "kind": "END",
+      "prevLSN": 120
+    },
+    {
+      "LSN": 140,
+      "tx": "T4",
+      "kind": "BEGIN",
+      "prevLSN": null
+    },
+    {
+      "LSN": 150,
+      "tx": "T4",
+      "kind": "UPDATE",
+      "prevLSN": 140,
+      "page": "P1",
+      "field": "B.footnoteId",
+      "before": "f1",
+      "after": "f2"
+    },
+    {
+      "LSN": 160,
+      "tx": "T5",
+      "kind": "BEGIN",
+      "prevLSN": null
+    },
+    {
+      "LSN": 170,
+      "tx": "T5",
+      "kind": "UPDATE",
+      "prevLSN": 160,
+      "page": "P2",
+      "field": "C.acceptancePercent",
+      "before": 60,
+      "after": 80
+    },
+    {
+      "LSN": 180,
+      "tx": "T6",
+      "kind": "BEGIN",
+      "prevLSN": null
+    },
+    {
+      "LSN": 190,
+      "tx": "T6",
+      "kind": "UPDATE",
+      "prevLSN": 180,
+      "page": "P2",
+      "field": "D.status",
+      "before": "settled",
+      "after": "cancelled"
+    },
+    {
+      "LSN": 200,
+      "tx": "T6",
+      "kind": "COMMIT",
+      "prevLSN": 190
+    },
+    {
+      "LSN": 210,
+      "tx": "T6",
+      "kind": "END",
+      "prevLSN": 200
+    },
+    {
+      "LSN": 220,
+      "tx": "T7",
+      "kind": "BEGIN",
+      "prevLSN": null
+    },
+    {
+      "LSN": 225,
+      "tx": "T7",
+      "kind": "SAVEPOINT",
+      "prevLSN": 220,
+      "name": "s"
+    },
+    {
+      "LSN": 230,
+      "tx": "T7",
+      "kind": "UPDATE",
+      "prevLSN": 225,
+      "page": "P3",
+      "field": "E.acceptancePercent",
+      "before": 80,
+      "after": 100
+    },
+    {
+      "LSN": 240,
+      "tx": "T7",
+      "kind": "CLR",
+      "prevLSN": 230,
+      "page": "P3",
+      "field": "E.acceptancePercent",
+      "redoValue": 80,
+      "undoNextLSN": 225
+    },
+    {
+      "LSN": 250,
+      "tx": "T7",
+      "kind": "COMMIT",
+      "prevLSN": 240
+    },
+    {
+      "LSN": 260,
+      "tx": "T7",
+      "kind": "END",
+      "prevLSN": 250
+    },
+    {
+      "LSN": 270,
+      "tx": "T8",
+      "kind": "BEGIN",
+      "prevLSN": null
+    },
+    {
+      "LSN": 280,
+      "tx": "T8",
+      "kind": "UPDATE",
+      "prevLSN": 270,
+      "page": "P3",
+      "field": "F.acceptancePercent",
+      "before": 100,
+      "after": 20
+    },
+    {
+      "LSN": 290,
+      "tx": "T8",
+      "kind": "UPDATE",
+      "prevLSN": 280,
+      "page": "P3",
+      "field": "F.status",
+      "before": "deferred",
+      "after": "settled"
+    },
+    {
+      "LSN": 300,
+      "tx": "T8",
+      "kind": "ABORT",
+      "prevLSN": 290
+    },
+    {
+      "LSN": 310,
+      "tx": "T8",
+      "kind": "CLR",
+      "prevLSN": 300,
+      "page": "P3",
+      "field": "F.status",
+      "redoValue": "deferred",
+      "undoNextLSN": 280
+    },
+    {
+      "LSN": 320,
+      "tx": "T9",
+      "kind": "BEGIN",
+      "prevLSN": null
+    },
+    {
+      "LSN": 330,
+      "tx": "T9",
+      "kind": "UPDATE",
+      "prevLSN": 320,
+      "page": "P4",
+      "field": "f1.allowRecognition",
+      "before": false,
+      "after": true
+    },
+    {
+      "LSN": 340,
+      "tx": "T9",
+      "kind": "UPDATE",
+      "prevLSN": 330,
+      "page": "P4",
+      "field": "f1.percent",
+      "before": 20,
+      "after": 30
+    },
+    {
+      "LSN": 350,
+      "tx": "T9",
+      "kind": "COMMIT",
+      "prevLSN": 340
+    },
+    {
+      "LSN": 360,
+      "tx": "T9",
+      "kind": "END",
+      "prevLSN": 350
+    },
+    {
+      "LSN": 370,
+      "tx": "T10",
+      "kind": "BEGIN",
+      "prevLSN": null
+    },
+    {
+      "LSN": 380,
+      "tx": "T10",
+      "kind": "UPDATE",
+      "prevLSN": 370,
+      "page": "P4",
+      "field": "f1.allowRecognition",
+      "before": true,
+      "after": false
+    },
+    {
+      "LSN": 390,
+      "tx": "T10",
+      "kind": "UPDATE",
+      "prevLSN": 380,
+      "page": "P4",
+      "field": "f1.percent",
+      "before": 30,
+      "after": 90
+    },
+    {
+      "LSN": 400,
+      "tx": "T11",
+      "kind": "BEGIN",
+      "prevLSN": null
+    },
+    {
+      "LSN": 410,
+      "tx": "T11",
+      "kind": "UPDATE",
+      "prevLSN": 400,
+      "page": "P4",
+      "field": "f2.allowRecognition",
+      "before": false,
+      "after": true
+    },
+    {
+      "LSN": 420,
+      "tx": "T11",
+      "kind": "UPDATE",
+      "prevLSN": 410,
+      "page": "P4",
+      "field": "f2.percent",
+      "before": 20,
+      "after": 50
+    }
+  ],
+  "unsyncedTrace": [
+    {
+      "LSN": 430,
+      "tx": "T11",
+      "kind": "COMMIT",
+      "prevLSN": 420
+    },
+    {
+      "LSN": 440,
+      "tx": "T10",
+      "kind": "COMMIT",
+      "prevLSN": 390
+    }
+  ]
+}

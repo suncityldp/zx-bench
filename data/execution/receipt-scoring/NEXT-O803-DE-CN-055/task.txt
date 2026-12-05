@@ -1,0 +1,35 @@
+授权 feed 保留的有效捕获内容决定哪些正式签发包可出库。核对下方程序真实读到的授权与签发回执。每个案号独立，用数组内容传入位置参数。返回实际可出库对象及扣留名单即可。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import re
+def receipt(rows, strict, ascii_only, required):
+    pattern=r'(?:(?:v=(?P<version>[0-9]+)|s=(?P<state>grant|cancel)|p=(?P<proof>P-[A-Z0-9]+));)+'
+    flags=re.IGNORECASE|(re.ASCII if ascii_only else 0)
+    validator=re.compile(pattern,flags)
+    claims={}
+    for scope,payload in rows:
+        found=validator.fullmatch(payload) if strict else validator.match(payload)
+        if found is None:
+            continue
+        v,state,p=found.group('version','state','proof')
+        if v is not None and int(v)>=required and state is not None:
+            claims[scope]=(state,p)
+    restored=[[scope,proof] for scope,(state,proof) in sorted(claims.items())
+              if state.lower()=='grant' and proof is not None]
+    return {'published':restored,'held':sorted(set(scope for scope,payload in rows)-{r[0] for r in restored})}
+
+P04 [[["K", "v=5;s=grant;p=P-K;p=P-Z;"], ["L", "v=4;s=grant;p=P-A;s=grant;"], ["Q", "s=cancel;v=5;p=P-B;s=grant;"]], true, false, 4]
+P13 [[["K", "v=5;s=grant;p=P-K;p=P-Z;"], ["L", "v=4;s=grant;p=P-A;s=grant;"], ["Q", "s=cancel;v=5;p=P-B;s=grant;"]], true, true, 4]
+P21 [[["K", "v=5;s=grant;p=P-K;p=P-Z;"], ["L", "v=4;s=grant;p=P-A;s=grant;"], ["Q", "s=cancel;v=5;p=P-B;s=grant;"]], false, true, 4]
+P29 [[["K", "v=5;s=grant;p=P-K;p=P-Z;"], ["L", "v=4;s=grant;p=P-A;s=grant;"], ["Q", "s=cancel;v=5;p=P-B;s=grant;"], ["Q", "v=6;s=cancel;p=P-Q;unknown"]], true, false, 4]
+P37 [[["K", "v=5;s=grant;p=P-K;p=P-Z;"], ["L", "v=4;s=grant;p=P-A;s=grant;"], ["Q", "s=cancel;v=5;p=P-B;s=grant;"], ["Q", "v=6;s=cancel;p=P-Q;unknown"]], false, false, 4]
+P49 [[["K", "v=5;s=grant;p=P-K;p=P-Z;"], ["L", "v=4;s=grant;p=P-A;s=grant;"], ["Q", "s=cancel;v=5;p=P-B;s=grant;"], ["L", "v=6;s=cancel;v=3;"]], false, true, 4]
+P58 [[["K", "v=5;s=grant;p=P-K;p=P-Z;"], ["L", "v=4;s=grant;p=P-A;s=grant;"], ["Q", "s=cancel;v=5;p=P-B;s=grant;"], ["L", "v=6;s=cancel;v=3;"]], false, true, 3]
+P63 [[["K", "v=5;s=grant;p=P-K;p=P-Z;"], ["L", "v=4;s=grant;p=P-A;s=grant;"], ["Q", "s=cancel;v=5;p=P-B;s=grant;"], ["K", "v=7;s=grant;"]], true, false, 4]
+P74 [[["K", "v=5;s=grant;p=P-K;p=P-Z;"], ["L", "v=4;s=grant;p=P-A;s=grant;"], ["Q", "s=cancel;v=5;p=P-B;s=grant;"], ["Q", "s=GRANT;v=8;p=p-c;s=GRANT;"]], true, false, 4]
+P85 [[["K", "v=5;s=grant;p=P-K;p=P-Z;"], ["L", "v=4;s=grant;p=P-A;s=grant;"], ["Q", "s=cancel;v=5;p=P-B;s=grant;"], ["K", "v=6;s=grant;p=P-ß;"]], true, false, 5]
+P92 [[["K", "v=5;s=grant;p=P-K;p=P-Z;"], ["L", "v=4;s=grant;p=P-A;s=grant;"], ["Q", "s=cancel;v=5;p=P-B;s=grant;"], ["Q", "v=6;v=2;p=P-R;s=grant;"], ["L", "v=9;s=grant;p=P-ſ;"]], true, false, 4]
+P98 [[["K", "v=5;s=grant;p=P-K;p=P-Z;"], ["L", "v=4;s=grant;p=P-A;s=grant;"], ["Q", "s=cancel;v=5;p=P-B;s=grant;"], ["Q", "v=6;v=2;p=P-R;s=grant;"], ["L", "v=9;s=grant;p=P-ſ;"]], false, true, 4]
+
+返回一个 JSON 对象，按案号给出完整结果。

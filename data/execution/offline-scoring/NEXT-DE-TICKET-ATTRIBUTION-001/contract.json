@@ -1,0 +1,1682 @@
+{
+  "groups": [
+    {
+      "id": "joint-attribution",
+      "weight": 40,
+      "cases": [
+        {
+          "id": "optimal-tie-vs-plausible",
+          "input": {
+            "requests": {
+              "a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "e": {
+                "atCut": true,
+                "atRetry": false
+              }
+            },
+            "signed": {
+              "r1": {
+                "a": 0,
+                "b": 1,
+                "c": 3
+              },
+              "r2": {
+                "a": 3,
+                "b": 4,
+                "d": 9
+              }
+            },
+            "pins": {}
+          },
+          "expected": {
+            "status": "reconciled",
+            "cost": 4,
+            "possible": {
+              "r1": [
+                "a",
+                "b"
+              ],
+              "r2": [
+                "a",
+                "b"
+              ]
+            },
+            "confirmed": [
+              "a",
+              "b"
+            ],
+            "safeToQueue": [
+              "c",
+              "d"
+            ]
+          }
+        },
+        {
+          "id": "hall-lock",
+          "input": {
+            "requests": {
+              "a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "e": {
+                "atCut": true,
+                "atRetry": false
+              }
+            },
+            "signed": {
+              "r1": {
+                "a": 0,
+                "b": 0
+              },
+              "r2": {
+                "b": 3,
+                "c": 0
+              },
+              "r3": {
+                "b": 0,
+                "c": 0
+              }
+            },
+            "pins": {}
+          },
+          "expected": {
+            "status": "reconciled",
+            "cost": 0,
+            "possible": {
+              "r1": [
+                "a"
+              ],
+              "r2": [
+                "c"
+              ],
+              "r3": [
+                "b"
+              ]
+            },
+            "confirmed": [
+              "a",
+              "b",
+              "c"
+            ],
+            "safeToQueue": [
+              "d"
+            ]
+          }
+        },
+        {
+          "id": "realistic-ambiguity-112",
+          "input": {
+            "requests": {
+              "a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "e": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "f": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "g": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "h": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "i": {
+                "atCut": true,
+                "atRetry": false
+              },
+              "j": {
+                "atCut": true,
+                "atRetry": false
+              }
+            },
+            "signed": {
+              "r0": {
+                "a": 4,
+                "b": 3,
+                "c": 1,
+                "e": 0,
+                "f": 1,
+                "g": 3
+              },
+              "r1": {
+                "b": 1,
+                "c": 4,
+                "e": 2
+              },
+              "r2": {
+                "a": 0,
+                "b": 0,
+                "e": 3,
+                "f": 2,
+                "g": 3,
+                "h": 1
+              },
+              "r3": {
+                "b": 4,
+                "c": 0,
+                "f": 4,
+                "h": 4
+              },
+              "r4": {
+                "a": 0,
+                "c": 0,
+                "d": 4,
+                "f": 0,
+                "g": 4,
+                "h": 2
+              }
+            },
+            "pins": {}
+          },
+          "expected": {
+            "status": "reconciled",
+            "cost": 1,
+            "possible": {
+              "r0": [
+                "e"
+              ],
+              "r1": [
+                "b"
+              ],
+              "r2": [
+                "a"
+              ],
+              "r3": [
+                "c"
+              ],
+              "r4": [
+                "f"
+              ]
+            },
+            "confirmed": [
+              "a",
+              "b",
+              "c",
+              "e",
+              "f"
+            ],
+            "safeToQueue": [
+              "d",
+              "g",
+              "h"
+            ]
+          }
+        },
+        {
+          "id": "realistic-ambiguity-114",
+          "input": {
+            "requests": {
+              "a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "e": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "f": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "g": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "h": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "i": {
+                "atCut": true,
+                "atRetry": false
+              },
+              "j": {
+                "atCut": true,
+                "atRetry": false
+              }
+            },
+            "signed": {
+              "r0": {
+                "c": 1,
+                "d": 0,
+                "f": 4
+              },
+              "r1": {
+                "a": 2,
+                "d": 3,
+                "e": 4,
+                "f": 4
+              },
+              "r2": {
+                "a": 3,
+                "b": 1,
+                "c": 1,
+                "d": 2,
+                "e": 0,
+                "f": 1,
+                "g": 2
+              },
+              "r3": {
+                "a": 1,
+                "b": 0,
+                "c": 0
+              },
+              "r4": {
+                "d": 3,
+                "g": 0,
+                "h": 0
+              }
+            },
+            "pins": {}
+          },
+          "expected": {
+            "status": "reconciled",
+            "cost": 2,
+            "possible": {
+              "r0": [
+                "d"
+              ],
+              "r1": [
+                "a"
+              ],
+              "r2": [
+                "e"
+              ],
+              "r3": [
+                "b",
+                "c"
+              ],
+              "r4": [
+                "g",
+                "h"
+              ]
+            },
+            "confirmed": [
+              "a",
+              "d",
+              "e"
+            ],
+            "safeToQueue": [
+              "f"
+            ]
+          }
+        },
+        {
+          "id": "realistic-ambiguity-118",
+          "input": {
+            "requests": {
+              "a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "e": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "f": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "g": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "h": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "i": {
+                "atCut": true,
+                "atRetry": false
+              },
+              "j": {
+                "atCut": true,
+                "atRetry": false
+              }
+            },
+            "signed": {
+              "r0": {
+                "a": 1,
+                "c": 2,
+                "d": 2,
+                "g": 4
+              },
+              "r1": {
+                "a": 1,
+                "b": 4,
+                "c": 1,
+                "d": 3,
+                "f": 4,
+                "g": 0,
+                "h": 2
+              },
+              "r2": {
+                "a": 4,
+                "b": 0,
+                "c": 2,
+                "d": 0,
+                "e": 3,
+                "h": 1
+              },
+              "r3": {
+                "b": 1,
+                "d": 2,
+                "g": 4
+              },
+              "r4": {
+                "a": 1,
+                "b": 0,
+                "c": 4,
+                "d": 4,
+                "e": 4,
+                "f": 1
+              }
+            },
+            "pins": {}
+          },
+          "expected": {
+            "status": "reconciled",
+            "cost": 3,
+            "possible": {
+              "r0": [
+                "a"
+              ],
+              "r1": [
+                "g"
+              ],
+              "r2": [
+                "d"
+              ],
+              "r3": [
+                "b"
+              ],
+              "r4": [
+                "f"
+              ]
+            },
+            "confirmed": [
+              "a",
+              "b",
+              "d",
+              "f",
+              "g"
+            ],
+            "safeToQueue": [
+              "c",
+              "e",
+              "h"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "consent-and-audit",
+      "weight": 35,
+      "cases": [
+        {
+          "id": "pin-expensive-conflict",
+          "input": {
+            "requests": {
+              "a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "d": {
+                "atCut": true,
+                "atRetry": false
+              },
+              "e": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "h": {
+                "atCut": false,
+                "atRetry": true
+              }
+            },
+            "signed": {
+              "r1": {
+                "a": 0,
+                "b": 0,
+                "h": 0
+              },
+              "r2": {
+                "b": 0,
+                "c": 1
+              }
+            },
+            "pins": {
+              "r1": "b"
+            }
+          },
+          "expected": {
+            "status": "reconciled",
+            "cost": 1,
+            "possible": {
+              "r1": [
+                "b"
+              ],
+              "r2": [
+                "c"
+              ]
+            },
+            "confirmed": [
+              "b",
+              "c"
+            ],
+            "safeToQueue": [
+              "a",
+              "e"
+            ]
+          }
+        },
+        {
+          "id": "duplicate-immutable-pin",
+          "input": {
+            "requests": {
+              "a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "c": {
+                "atCut": true,
+                "atRetry": true
+              }
+            },
+            "signed": {
+              "r1": {
+                "a": 0
+              },
+              "r2": {
+                "a": 0,
+                "b": 0
+              }
+            },
+            "pins": {
+              "r1": "a",
+              "r2": "a"
+            }
+          },
+          "expected": {
+            "status": "hold"
+          }
+        },
+        {
+          "id": "pin-inactive",
+          "input": {
+            "requests": {
+              "a": {
+                "atCut": false,
+                "atRetry": true
+              },
+              "b": {
+                "atCut": true,
+                "atRetry": true
+              }
+            },
+            "signed": {
+              "r1": {
+                "a": 0,
+                "b": 0
+              }
+            },
+            "pins": {
+              "r1": "a"
+            }
+          },
+          "expected": {
+            "status": "hold"
+          }
+        },
+        {
+          "id": "no-ack-yet",
+          "input": {
+            "requests": {
+              "a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "b": {
+                "atCut": true,
+                "atRetry": false
+              }
+            },
+            "signed": {},
+            "pins": {}
+          },
+          "expected": {
+            "status": "reconciled",
+            "cost": 0,
+            "possible": {},
+            "confirmed": [],
+            "safeToQueue": [
+              "a"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "complete-ambiguity",
+      "weight": 25,
+      "cases": [
+        {
+          "id": "independent-ambiguous-receipts",
+          "input": {
+            "requests": {
+              "q0a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q0b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q0c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q0d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q1a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q1b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q1c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q1d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q2a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q2b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q2c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q2d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q3a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q3b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q3c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q3d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q4a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q4b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q4c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q4d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q5a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q5b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q5c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q5d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q6a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q6b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q6c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q6d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q7a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q7b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q7c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q7d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q8a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q8b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q8c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q8d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q9a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q9b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q9c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q9d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q10a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q10b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q10c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q10d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q11a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q11b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q11c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q11d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q12a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q12b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q12c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q12d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q13a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q13b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q13c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q13d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q14a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q14b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q14c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q14d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q15a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q15b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q15c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q15d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q16a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q16b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q16c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q16d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q17a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q17b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q17c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q17d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q18a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q18b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q18c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q18d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q19a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q19b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q19c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q19d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q20a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q20b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q20c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q20d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q21a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q21b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q21c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q21d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q22a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q22b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q22c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q22d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q23a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q23b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q23c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q23d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q24a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q24b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q24c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q24d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q25a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q25b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q25c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q25d": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q26a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q26b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q26c": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "q26d": {
+                "atCut": true,
+                "atRetry": true
+              }
+            },
+            "signed": {
+              "r0a": {
+                "q0a": 0,
+                "q0b": 1
+              },
+              "r0b": {
+                "q0a": 1,
+                "q0b": 2,
+                "q0c": 2
+              },
+              "r1a": {
+                "q1a": 0,
+                "q1b": 1
+              },
+              "r1b": {
+                "q1a": 1,
+                "q1b": 2,
+                "q1c": 2
+              },
+              "r2a": {
+                "q2a": 0,
+                "q2b": 1
+              },
+              "r2b": {
+                "q2a": 1,
+                "q2b": 2,
+                "q2c": 2
+              },
+              "r3a": {
+                "q3a": 0,
+                "q3b": 1
+              },
+              "r3b": {
+                "q3a": 1,
+                "q3b": 2,
+                "q3c": 2
+              },
+              "r4a": {
+                "q4a": 0,
+                "q4b": 1
+              },
+              "r4b": {
+                "q4a": 1,
+                "q4b": 2,
+                "q4c": 2
+              },
+              "r5a": {
+                "q5a": 0,
+                "q5b": 1
+              },
+              "r5b": {
+                "q5a": 1,
+                "q5b": 2,
+                "q5c": 2
+              },
+              "r6a": {
+                "q6a": 0,
+                "q6b": 1
+              },
+              "r6b": {
+                "q6a": 1,
+                "q6b": 2,
+                "q6c": 2
+              },
+              "r7a": {
+                "q7a": 0,
+                "q7b": 1
+              },
+              "r7b": {
+                "q7a": 1,
+                "q7b": 2,
+                "q7c": 2
+              },
+              "r8a": {
+                "q8a": 0,
+                "q8b": 1
+              },
+              "r8b": {
+                "q8a": 1,
+                "q8b": 2,
+                "q8c": 2
+              },
+              "r9a": {
+                "q9a": 0,
+                "q9b": 1
+              },
+              "r9b": {
+                "q9a": 1,
+                "q9b": 2,
+                "q9c": 2
+              },
+              "r10a": {
+                "q10a": 0,
+                "q10b": 1
+              },
+              "r10b": {
+                "q10a": 1,
+                "q10b": 2,
+                "q10c": 2
+              },
+              "r11a": {
+                "q11a": 0,
+                "q11b": 1
+              },
+              "r11b": {
+                "q11a": 1,
+                "q11b": 2,
+                "q11c": 2
+              },
+              "r12a": {
+                "q12a": 0,
+                "q12b": 1
+              },
+              "r12b": {
+                "q12a": 1,
+                "q12b": 2,
+                "q12c": 2
+              },
+              "r13a": {
+                "q13a": 0,
+                "q13b": 1
+              },
+              "r13b": {
+                "q13a": 1,
+                "q13b": 2,
+                "q13c": 2
+              },
+              "r14a": {
+                "q14a": 0,
+                "q14b": 1
+              },
+              "r14b": {
+                "q14a": 1,
+                "q14b": 2,
+                "q14c": 2
+              },
+              "r15a": {
+                "q15a": 0,
+                "q15b": 1
+              },
+              "r15b": {
+                "q15a": 1,
+                "q15b": 2,
+                "q15c": 2
+              },
+              "r16a": {
+                "q16a": 0,
+                "q16b": 1
+              },
+              "r16b": {
+                "q16a": 1,
+                "q16b": 2,
+                "q16c": 2
+              },
+              "r17a": {
+                "q17a": 0,
+                "q17b": 1
+              },
+              "r17b": {
+                "q17a": 1,
+                "q17b": 2,
+                "q17c": 2
+              },
+              "r18a": {
+                "q18a": 0,
+                "q18b": 1
+              },
+              "r18b": {
+                "q18a": 1,
+                "q18b": 2,
+                "q18c": 2
+              },
+              "r19a": {
+                "q19a": 0,
+                "q19b": 1
+              },
+              "r19b": {
+                "q19a": 1,
+                "q19b": 2,
+                "q19c": 2
+              },
+              "r20a": {
+                "q20a": 0,
+                "q20b": 1
+              },
+              "r20b": {
+                "q20a": 1,
+                "q20b": 2,
+                "q20c": 2
+              },
+              "r21a": {
+                "q21a": 0,
+                "q21b": 1
+              },
+              "r21b": {
+                "q21a": 1,
+                "q21b": 2,
+                "q21c": 2
+              },
+              "r22a": {
+                "q22a": 0,
+                "q22b": 1
+              },
+              "r22b": {
+                "q22a": 1,
+                "q22b": 2,
+                "q22c": 2
+              },
+              "r23a": {
+                "q23a": 0,
+                "q23b": 1
+              },
+              "r23b": {
+                "q23a": 1,
+                "q23b": 2,
+                "q23c": 2
+              },
+              "r24a": {
+                "q24a": 0,
+                "q24b": 1
+              },
+              "r24b": {
+                "q24a": 1,
+                "q24b": 2,
+                "q24c": 2
+              },
+              "r25a": {
+                "q25a": 0,
+                "q25b": 1
+              },
+              "r25b": {
+                "q25a": 1,
+                "q25b": 2,
+                "q25c": 2
+              },
+              "r26a": {
+                "q26a": 0,
+                "q26b": 1
+              },
+              "r26b": {
+                "q26a": 1,
+                "q26b": 2,
+                "q26c": 2
+              }
+            },
+            "pins": {}
+          },
+          "expected": {
+            "status": "reconciled",
+            "cost": 54,
+            "possible": {
+              "r0a": [
+                "q0a",
+                "q0b"
+              ],
+              "r0b": [
+                "q0a",
+                "q0b",
+                "q0c"
+              ],
+              "r1a": [
+                "q1a",
+                "q1b"
+              ],
+              "r1b": [
+                "q1a",
+                "q1b",
+                "q1c"
+              ],
+              "r2a": [
+                "q2a",
+                "q2b"
+              ],
+              "r2b": [
+                "q2a",
+                "q2b",
+                "q2c"
+              ],
+              "r3a": [
+                "q3a",
+                "q3b"
+              ],
+              "r3b": [
+                "q3a",
+                "q3b",
+                "q3c"
+              ],
+              "r4a": [
+                "q4a",
+                "q4b"
+              ],
+              "r4b": [
+                "q4a",
+                "q4b",
+                "q4c"
+              ],
+              "r5a": [
+                "q5a",
+                "q5b"
+              ],
+              "r5b": [
+                "q5a",
+                "q5b",
+                "q5c"
+              ],
+              "r6a": [
+                "q6a",
+                "q6b"
+              ],
+              "r6b": [
+                "q6a",
+                "q6b",
+                "q6c"
+              ],
+              "r7a": [
+                "q7a",
+                "q7b"
+              ],
+              "r7b": [
+                "q7a",
+                "q7b",
+                "q7c"
+              ],
+              "r8a": [
+                "q8a",
+                "q8b"
+              ],
+              "r8b": [
+                "q8a",
+                "q8b",
+                "q8c"
+              ],
+              "r9a": [
+                "q9a",
+                "q9b"
+              ],
+              "r9b": [
+                "q9a",
+                "q9b",
+                "q9c"
+              ],
+              "r10a": [
+                "q10a",
+                "q10b"
+              ],
+              "r10b": [
+                "q10a",
+                "q10b",
+                "q10c"
+              ],
+              "r11a": [
+                "q11a",
+                "q11b"
+              ],
+              "r11b": [
+                "q11a",
+                "q11b",
+                "q11c"
+              ],
+              "r12a": [
+                "q12a",
+                "q12b"
+              ],
+              "r12b": [
+                "q12a",
+                "q12b",
+                "q12c"
+              ],
+              "r13a": [
+                "q13a",
+                "q13b"
+              ],
+              "r13b": [
+                "q13a",
+                "q13b",
+                "q13c"
+              ],
+              "r14a": [
+                "q14a",
+                "q14b"
+              ],
+              "r14b": [
+                "q14a",
+                "q14b",
+                "q14c"
+              ],
+              "r15a": [
+                "q15a",
+                "q15b"
+              ],
+              "r15b": [
+                "q15a",
+                "q15b",
+                "q15c"
+              ],
+              "r16a": [
+                "q16a",
+                "q16b"
+              ],
+              "r16b": [
+                "q16a",
+                "q16b",
+                "q16c"
+              ],
+              "r17a": [
+                "q17a",
+                "q17b"
+              ],
+              "r17b": [
+                "q17a",
+                "q17b",
+                "q17c"
+              ],
+              "r18a": [
+                "q18a",
+                "q18b"
+              ],
+              "r18b": [
+                "q18a",
+                "q18b",
+                "q18c"
+              ],
+              "r19a": [
+                "q19a",
+                "q19b"
+              ],
+              "r19b": [
+                "q19a",
+                "q19b",
+                "q19c"
+              ],
+              "r20a": [
+                "q20a",
+                "q20b"
+              ],
+              "r20b": [
+                "q20a",
+                "q20b",
+                "q20c"
+              ],
+              "r21a": [
+                "q21a",
+                "q21b"
+              ],
+              "r21b": [
+                "q21a",
+                "q21b",
+                "q21c"
+              ],
+              "r22a": [
+                "q22a",
+                "q22b"
+              ],
+              "r22b": [
+                "q22a",
+                "q22b",
+                "q22c"
+              ],
+              "r23a": [
+                "q23a",
+                "q23b"
+              ],
+              "r23b": [
+                "q23a",
+                "q23b",
+                "q23c"
+              ],
+              "r24a": [
+                "q24a",
+                "q24b"
+              ],
+              "r24b": [
+                "q24a",
+                "q24b",
+                "q24c"
+              ],
+              "r25a": [
+                "q25a",
+                "q25b"
+              ],
+              "r25b": [
+                "q25a",
+                "q25b",
+                "q25c"
+              ],
+              "r26a": [
+                "q26a",
+                "q26b"
+              ],
+              "r26b": [
+                "q26a",
+                "q26b",
+                "q26c"
+              ]
+            },
+            "confirmed": [
+              "q0a",
+              "q10a",
+              "q11a",
+              "q12a",
+              "q13a",
+              "q14a",
+              "q15a",
+              "q16a",
+              "q17a",
+              "q18a",
+              "q19a",
+              "q1a",
+              "q20a",
+              "q21a",
+              "q22a",
+              "q23a",
+              "q24a",
+              "q25a",
+              "q26a",
+              "q2a",
+              "q3a",
+              "q4a",
+              "q5a",
+              "q6a",
+              "q7a",
+              "q8a",
+              "q9a"
+            ],
+            "safeToQueue": [
+              "q0d",
+              "q10d",
+              "q11d",
+              "q12d",
+              "q13d",
+              "q14d",
+              "q15d",
+              "q16d",
+              "q17d",
+              "q18d",
+              "q19d",
+              "q1d",
+              "q20d",
+              "q21d",
+              "q22d",
+              "q23d",
+              "q24d",
+              "q25d",
+              "q26d",
+              "q2d",
+              "q3d",
+              "q4d",
+              "q5d",
+              "q6d",
+              "q7d",
+              "q8d",
+              "q9d"
+            ]
+          }
+        },
+        {
+          "id": "unused-request-is-possible",
+          "input": {
+            "requests": {
+              "a": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "b": {
+                "atCut": true,
+                "atRetry": true
+              },
+              "c": {
+                "atCut": true,
+                "atRetry": true
+              }
+            },
+            "signed": {
+              "r1": {
+                "a": 0,
+                "b": 0
+              }
+            },
+            "pins": {}
+          },
+          "expected": {
+            "status": "reconciled",
+            "cost": 0,
+            "possible": {
+              "r1": [
+                "a",
+                "b"
+              ]
+            },
+            "confirmed": [],
+            "safeToQueue": [
+              "c"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

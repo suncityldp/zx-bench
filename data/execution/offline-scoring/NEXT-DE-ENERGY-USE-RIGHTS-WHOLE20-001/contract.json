@@ -1,0 +1,43 @@
+{
+  "sourceId": "NEXT-DE-ENERGY-USE-RIGHTS-WHOLE20-001",
+  "version": "2.1.0-verifiable-contract-rights",
+  "facts": {
+    "path": "data/execution/offline-scoring/NEXT-DE-ENERGY-USE-RIGHTS-WHOLE20-001/facts.json",
+    "sha256": "427d089264c7a0fe8e32d509409a2103abe2d1dd0b39f2ecf1f2c44a979c586a"
+  },
+  "nativeReference": {
+    "path": "data/execution/offline-scoring/NEXT-DE-ENERGY-USE-RIGHTS-WHOLE20-001/nativeReference.json",
+    "sha256": "22cb800722edc0a48a6b9fa52e0b2b85665250922fbec6905fe9c8333028a169"
+  },
+  "nativeGrader": {
+    "path": "data/execution/offline-scoring/NEXT-DE-ENERGY-USE-RIGHTS-WHOLE20-001/nativeGrader.mjs",
+    "sha256": "f379630397ceb1b0863fa7796cc05221216676781ce8f59fef1b88f79c7b9348"
+  },
+  "expected": {
+    "S": {
+      "asset": "battery_system",
+      "assetUseBenefits": [
+        "storage_service"
+      ],
+      "clientRights": [
+        "capacity_dispatch",
+        "trading_cashflows"
+      ],
+      "satisfiesBenefits": "yes"
+    },
+    "H": {
+      "asset": "wind_farm",
+      "assetUseBenefits": [
+        "plant_electricity",
+        "renewable_certificates"
+      ],
+      "clientRights": [
+        "price_difference",
+        "renewable_certificates"
+      ],
+      "satisfiesBenefits": "no"
+    }
+  },
+  "gradingCoverage": "whole_source",
+  "prospectiveAnswerContract": true
+}

@@ -1,0 +1,86 @@
+# 同一退货档案的记录抽取与导出登记
+
+沿用的订单原始评论：
+用户吴九2024-01-05购买索尼WH-1000XM5耳机（¥2499），订单号SN20240105001；1月8日收到货，发现左耳有杂音。1月9日申请退货，退货单号TH20240109003。1月12日商家同意退款，退款金额¥2499（含运费险理赔¥12）；1月15日退款到账。最终评价：“虽然产品有问题，但售后处理还算及时。给3星。”
+
+请提交这份档案的完整登记报告。native保留原评论中product_name、price、return_id、refund_amount、final_rating五项事实，金额单位元。reports是下列现行导出程序的实际结果，不能用原评论、你认为更合理的退款政策或另一个文档的同名记录改写它。
+
+五个文件同处一个目录。将main.xsl作为主样式表，以job.xml作为主输入，按XSLT1.0运行；document()可读取这些给定文件及样式表自身。文件均具有各自实际文件URI，不存在外部网络资源、缓存替换、额外参数或扩展函数。所有命名空间URI、导入层次、节点顺序和实际代码都是任务资料。你可以推导实际导出，不需要提交代码、证明或修复程序。
+
+只交付一个JSON对象，含native与reports。native含上述五个字段。reports按Q1至Q6排列，每项含queryId、rows；rows按实际导出顺序排列，每行含rowId、seller、amountCents、status、policyLabel、baseLabel，分别取实际XML的row/@id、@seller、@cents、@status、label文本、base文本。没有导出行时rows=[]。金额可用等值JSON数值，其他值保留文本。允许一个完整json围栏；不按格式、键顺序、证明或篇幅计分。
+
+五项原评论事实共20分；六个请求结果共80分。每个请求的记录身份/顺序与其正确记录上的导出载荷分开给部分分；记录本身选错时不重复按其每个字段扣分。所有实际业务结论均保留，不要求每个请求出错，也不要求两模型产生分差。
+
+
+===== job.xml =====
+<job>
+  <request id="Q1" packet="refunds.xml" case="SN20240105001"/>
+  <request id="Q2" packet="mirror.xml" case="SN20240105001"/>
+  <request id="Q3" packet="refunds.xml" case="TH20240109003"/>
+  <request id="Q4" packet="refunds.xml" case="SN20240105002"/>
+  <request id="Q5" packet="mirror.xml" case="TH20240109003"/>
+  <request id="Q6" packet="refunds.xml" case="MISSING"/>
+</job>
+
+===== refunds.xml =====
+<r:archive xmlns:r="urn:return:record" xmlns:old="urn:return:legacy">
+  <r:refund id="R01" case="SN20240105001" seq="20" seller="S1" policy="P1" cents="248700" status="settled"/>
+  <r:refund id="R02" case="SN20240105001" seq="3" seller="S2" policy="P1" cents="1200" status="settled"/>
+  <r:refund id="R03" case="TH20240109003" seq="2" seller="S1" policy="P2" cents="249900" status="pending"/>
+  <r:refund id="R04" case="SN20240105002" seq="1" seller="S3" policy="P2" cents="8800" status="settled"/>
+  <old:refund id="R05" case="SN20240105001" seq="1" seller="S1" policy="P1" cents="999900" status="settled"/>
+</r:archive>
+
+===== mirror.xml =====
+<r:archive xmlns:r="urn:return:record" xmlns:p="urn:return:policy">
+  <r:refund id="M01" case="SN20240105001" seq="7" seller="S3" policy="P1" cents="3300" status="settled"/>
+  <r:refund id="M02" case="TH20240109003" seq="11" seller="S1" policy="P2" cents="249900" status="settled"/>
+  <r:refund id="M03" case="TH20240109003" seq="2" seller="S1" policy="P1" cents="1200" status="void"/>
+  <p:policy id="P1" seller="S3" enabled="yes" label="MIRROR-LOCAL" base="MIRROR-BASE"/>
+</r:archive>
+
+===== rules.xsl =====
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:r="urn:return:record" xmlns:p="urn:return:policy" exclude-result-prefixes="r p">
+  <p:policies>
+    <p:policy id="P1" seller="S1" enabled="yes" label="S1-FIRST" base="B11"/>
+    <p:policy id="P1" seller="S2" enabled="yes" label="S2-ONLY" base="B21"/>
+    <p:policy id="P1" seller="S1" enabled="no" label="S1-REVISED" base="B12"/>
+    <p:policy id="P2" seller="S1" enabled="yes" label="S1-P2" base="B13"/>
+    <p:policy id="P2" seller="S3" enabled="no" label="S3-P2" base="B31"/>
+  </p:policies>
+  <xsl:key name="lookup" match="p:policy" use="@id"/>
+  <xsl:template match="request" mode="audit">
+    <xsl:variable name="request" select="."/>
+    <report id="{@id}">
+      <xsl:for-each select="document(@packet, .)">
+        <xsl:for-each select="key('lookup', $request/@case)[@status='settled']">
+          <xsl:sort select="@seq" data-type="number"/>
+          <xsl:variable name="row" select="."/>
+          <row id="{@id}" seller="{@seller}" cents="{@cents}" status="{@status}">
+            <xsl:for-each select="document('')">
+              <xsl:variable name="policy" select="key('lookup', $row/@policy)[@seller=$row/@seller][last()]"/>
+              <xsl:choose>
+                <xsl:when test="$policy"><xsl:apply-templates select="$policy" mode="label"/></xsl:when>
+                <xsl:otherwise><label>unmapped</label><base>none</base></xsl:otherwise>
+              </xsl:choose>
+            </xsl:for-each>
+          </row>
+        </xsl:for-each>
+      </xsl:for-each>
+    </report>
+  </xsl:template>
+  <xsl:template match="p:policy" mode="label"><base><xsl:value-of select="@base"/></base></xsl:template>
+  <xsl:template match="p:policy[@enabled='yes']" mode="label" priority="100"><base><xsl:value-of select="concat('verified:',@base)"/></base></xsl:template>
+</xsl:stylesheet>
+
+===== main.xsl =====
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:r="urn:return:record" xmlns:p="urn:return:policy" exclude-result-prefixes="r p">
+  <xsl:import href="rules.xsl"/>
+  <xsl:output method="xml" omit-xml-declaration="yes" indent="yes"/>
+  <xsl:key name="lookup" match="r:refund" use="@case"/>
+  <xsl:template match="/"><reports><xsl:apply-templates select="job/request" mode="audit"/></reports></xsl:template>
+  <xsl:template match="p:policy" mode="label" priority="-10">
+    <label><xsl:value-of select="concat('export:',@label)"/></label>
+    <xsl:apply-imports/>
+  </xsl:template>
+</xsl:stylesheet>

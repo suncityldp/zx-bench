@@ -1,0 +1,10 @@
+{
+  "sourceId": "SA-CN-027",
+  "sourceVersion": "2.0.0-calendar-reused-slot-key",
+  "series": "CAL-83",
+  "desired": [
+    "2026-10-25T05:30:00+00:00",
+    "2026-11-01T06:30:00+00:00",
+    "2026-11-08T06:30:00+00:00"
+  ]
+}

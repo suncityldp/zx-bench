@@ -1,0 +1,148 @@
+{
+  "sourceId": "CI-077",
+  "sourceVersion": "5.0.0-actual-html-citation-carryover",
+  "expected": {
+    "H04": {
+      "publish": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": []
+    },
+    "H11": {
+      "publish": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": []
+    },
+    "H19": {
+      "publish": [
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "A"
+      ]
+    },
+    "H27": {
+      "publish": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": []
+    },
+    "H36": {
+      "publish": [],
+      "held": [
+        "A",
+        "B"
+      ]
+    },
+    "H41": {
+      "publish": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": []
+    },
+    "H52": {
+      "publish": [
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "A"
+      ]
+    },
+    "H60": {
+      "publish": [
+        [
+          "A",
+          "P-A"
+        ]
+      ],
+      "held": [
+        "B"
+      ]
+    },
+    "H73": {
+      "publish": [
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "A"
+      ]
+    },
+    "H84": {
+      "publish": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": []
+    },
+    "H91": {
+      "publish": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": []
+    },
+    "H98": {
+      "publish": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": []
+    }
+  }
+}

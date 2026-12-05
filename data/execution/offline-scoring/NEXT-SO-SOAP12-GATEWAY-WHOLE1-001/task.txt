@@ -1,0 +1,64 @@
+请为一条经过网关链的 SOAP 请求生成客户审计 JSON。采用 SOAP Version1.2 Part1: Messaging Framework Second Edition（W3C Recommendation，27 April 2007）。下方是完整部署配置及唯一请求；不需要追踪响应或故障消息的返回路径。
+
+部署约定：ApplicationRole 列出额外业务角色，SOAP 节点自身的规范角色按 SOAP1.2 确定。Installed 的 module 值为配置处的 QName。只要 SOAP 允许进入实际处理阶段，节点会处理所有指向自己且已安装的模块，包括非强制模块。所有已安装模块及 BodyHandler 实际运行均成功；同一模块允许有多个头块实例。
+模块运行会记下该头块 uid。转发中介处理 reinsertion="same-block" 的模块时，会将原头块（含原 uid 和全部原属性）重新插入发出的请求；reinsertion="no" 的模块不要求重新插入。除此之外不插入、修改头块，不改变路由，不发生额外业务故障或副作用。传输能够将允许转发的请求交给下个列出的节点；生成故障则终止这条原请求的继续转发。
+
+交付：
+{"headers":{"原始头块uid":{"receivedBy":["节点id"],"processedBy":["节点id"],"forwardedBy":["节点id"],"mustUnderstandFaultAt":["节点id"]}},"outcome":{"terminalNode":"节点id","disposition":"delivered或fault","bodyProcessed":true或false}}
+receivedBy 表示节点收到的信封中包含该头块，不代表模块已运行；processedBy 为模块实际运行节点；forwardedBy 为发出的请求中仍含该头块的中介节点（包括重新插入）；mustUnderstandFaultAt 为该块属于不被理解的定向强制头块并导致故障的节点。没有相应节点时填空数组。
+
+每个原头块的完整生命周期作为一条联合语义记录，另有一条最终结果，按记录F1评分；同一头块的多个连带字段不重复扣分。额外虚构头块计误报。数组顺序、等价明确表格、无害说明不扣分；不评分证明、故障码拼写或前缀拼写。
+
+deployment.xml:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Deployment xmlns="urn:gw:deployment-v2" xmlns:m="urn:gw:modules:core"
+ xmlns:x="urn:gw:modules:partner">
+ <Route message="M64">
+  <Node id="G17" kind="forwarding-intermediary">
+   <ApplicationRole uri="urn:gw:role:store"/>
+   <Installed module="m:Signature"/><Installed module="m:Trace"/>
+  </Node>
+  <Node id="G82" kind="forwarding-intermediary">
+   <ApplicationRole uri="urn:gw:role:archive"/>
+   <Installed module="m:Trace"/><Installed module="m:Bundle"/>
+  </Node>
+  <Node id="G46" kind="ultimate-receiver">
+   <ApplicationRole uri="urn:gw:role:billing"/>
+   <Installed module="m:Trace"/><Installed module="m:Signature"/>
+   <Installed module="m:Receipt"/>
+   <BodyHandler operation="m:Submit"/>
+  </Node>
+ </Route>
+ <Module name="m:Signature" reinsertion="no"/>
+ <Module name="m:Trace" reinsertion="same-block"/>
+ <Module name="m:Bundle" reinsertion="no"/>
+ <Module name="m:Receipt" reinsertion="no"/>
+</Deployment>
+```
+
+message.xml:
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope"
+ xmlns:m="urn:gw:modules:core" xmlns:x="urn:gw:modules:partner">
+ <s:Header>
+  <m:Trace uid="H241" s:role="http://www.w3.org/2003/05/soap-envelope/role/next" s:mustUnderstand="1" s:relay="false"/>
+  <m:Signature uid="H873" s:role="urn:gw:role:store" s:mustUnderstand="true" s:relay="1"/>
+  <x:Signature uid="H506" s:role="urn:gw:role:store" s:mustUnderstand="0" s:relay="0"/>
+  <x:Signature uid="H129" s:role="urn:gw:role:store" s:mustUnderstand="false" s:relay="true"/>
+  <m:Receipt uid="H680" s:mustUnderstand="true" s:relay="false"/>
+  <x:Opaque uid="H352" s:role="http://www.w3.org/2003/05/soap-envelope/role/none" s:mustUnderstand="1" s:relay="false"/>
+  <m:Bundle uid="H917" s:role="urn:gw:role:archive" s:mustUnderstand="1" s:relay="0"/>
+  <x:Bundle uid="H463" s:role="urn:gw:role:archive" s:mustUnderstand="0"/>
+  <x:Bundle uid="H705" s:role="urn:gw:role:archive" s:relay="1"/>
+  <m:Signature uid="H198" s:role="urn:gw:role:billing" s:mustUnderstand="1" s:relay="false"/>
+  <x:Receipt uid="H824" s:mustUnderstand="1" s:relay="true"/>
+  <m:Signature uid="H537" s:role="urn:gw:role:external" s:mustUnderstand="true" s:relay="0"/>
+  <m:Trace uid="H269" s:role="http://www.w3.org/2003/05/soap-envelope/role/next" s:relay="0"/>
+  <x:Opaque uid="H741" s:role="http://www.w3.org/2003/05/soap-envelope/role/next" s:mustUnderstand="false" s:relay="true"/>
+  <m:Bundle uid="H390" s:role="urn:gw:role:store" s:mustUnderstand="0" s:relay="false"/>
+ </s:Header>
+ <s:Body><m:Submit request="M64"/></s:Body>
+</s:Envelope>
+```

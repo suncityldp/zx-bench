@@ -1,0 +1,423 @@
+{
+  "groups": [
+    {
+      "id": "mutual-swap-impossible-in-full-bins",
+      "weight": 40,
+      "cases": [
+        {
+          "id": "0",
+          "input": {
+            "lots": {
+              "r": {
+                "origin": "R",
+                "units": 4,
+                "moves": [
+                  [
+                    "r-to-b",
+                    "B"
+                  ]
+                ]
+              },
+              "b": {
+                "origin": "B",
+                "units": 4,
+                "moves": [
+                  [
+                    "b-to-r",
+                    "R"
+                  ]
+                ]
+              }
+            },
+            "epochs": [
+              {
+                "capacity": {
+                  "R": 4,
+                  "B": 4
+                },
+                "scans": [
+                  {
+                    "moves": [
+                      "r-to-b",
+                      "b-to-r"
+                    ],
+                    "count": 2
+                  }
+                ]
+              }
+            ],
+            "orders": {
+              "order": {
+                "R": 4,
+                "B": 4
+              }
+            },
+            "before": []
+          },
+          "expected": {
+            "status": "inconsistent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "staging-capacity-at-the-time-of-handover",
+      "weight": 35,
+      "cases": [
+        {
+          "id": "0",
+          "input": {
+            "lots": {
+              "r": {
+                "origin": "R",
+                "units": 2,
+                "moves": [
+                  [
+                    "in-stage",
+                    "S"
+                  ],
+                  [
+                    "out-to-b",
+                    "B"
+                  ]
+                ]
+              },
+              "b": {
+                "origin": "B",
+                "units": 2,
+                "moves": [
+                  [
+                    "reroute",
+                    "R"
+                  ]
+                ]
+              },
+              "new": {
+                "origin": "Q",
+                "units": 1,
+                "moves": [
+                  [
+                    "open-final",
+                    "S"
+                  ]
+                ]
+              }
+            },
+            "epochs": [
+              {
+                "capacity": {
+                  "R": 2,
+                  "B": 2,
+                  "S": 2,
+                  "Q": 1
+                },
+                "scans": [
+                  {
+                    "moves": [
+                      "in-stage",
+                      "reroute",
+                      "out-to-b"
+                    ],
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "capacity": {
+                  "R": 2,
+                  "B": 2,
+                  "S": 2,
+                  "Q": 1
+                },
+                "scans": [
+                  {
+                    "moves": [
+                      "in-stage",
+                      "reroute",
+                      "out-to-b",
+                      "open-final"
+                    ],
+                    "count": 4
+                  }
+                ]
+              },
+              {
+                "capacity": {
+                  "R": 2,
+                  "B": 2,
+                  "S": 1,
+                  "Q": 1
+                },
+                "scans": [
+                  {
+                    "moves": [
+                      "in-stage",
+                      "reroute",
+                      "out-to-b",
+                      "open-final"
+                    ],
+                    "count": 4
+                  }
+                ]
+              }
+            ],
+            "orders": {
+              "both": {
+                "R": 2,
+                "B": 2
+              },
+              "open-stage": {
+                "S": 1
+              },
+              "closed-Q": {
+                "Q": 1
+              }
+            },
+            "before": [
+              [
+                "reroute",
+                "out-to-b"
+              ],
+              [
+                "out-to-b",
+                "open-final"
+              ]
+            ]
+          },
+          "expected": {
+            "status": "consistent",
+            "orders": {
+              "both": "always",
+              "open-stage": "always",
+              "closed-Q": "never"
+            },
+            "witness": [
+              [
+                "in-stage",
+                "reroute"
+              ],
+              [
+                "out-to-b",
+                "open-final"
+              ],
+              []
+            ]
+          }
+        },
+        {
+          "id": "1",
+          "input": {
+            "lots": {
+              "r": {
+                "origin": "R",
+                "units": 2,
+                "moves": [
+                  [
+                    "in-stage",
+                    "S"
+                  ],
+                  [
+                    "out-to-b",
+                    "B"
+                  ]
+                ]
+              },
+              "b": {
+                "origin": "B",
+                "units": 2,
+                "moves": [
+                  [
+                    "reroute",
+                    "R"
+                  ]
+                ]
+              },
+              "new": {
+                "origin": "Q",
+                "units": 1,
+                "moves": [
+                  [
+                    "open-final",
+                    "S"
+                  ]
+                ]
+              }
+            },
+            "epochs": [
+              {
+                "capacity": {
+                  "R": 2,
+                  "B": 2,
+                  "S": 2,
+                  "Q": 1
+                },
+                "scans": [
+                  {
+                    "moves": [
+                      "in-stage",
+                      "reroute",
+                      "out-to-b"
+                    ],
+                    "count": 2
+                  }
+                ]
+              },
+              {
+                "capacity": {
+                  "R": 2,
+                  "B": 2,
+                  "S": 1,
+                  "Q": 1
+                },
+                "scans": [
+                  {
+                    "moves": [
+                      "in-stage",
+                      "reroute",
+                      "out-to-b",
+                      "open-final"
+                    ],
+                    "count": 4
+                  }
+                ]
+              }
+            ],
+            "orders": {
+              "both": {
+                "R": 2,
+                "B": 2
+              },
+              "open-stage": {
+                "S": 1
+              },
+              "closed-Q": {
+                "Q": 1
+              }
+            },
+            "before": [
+              [
+                "reroute",
+                "out-to-b"
+              ],
+              [
+                "out-to-b",
+                "open-final"
+              ]
+            ]
+          },
+          "expected": {
+            "status": "inconsistent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "physical-continuity-across-cutpoints",
+      "weight": 25,
+      "cases": [
+        {
+          "id": "0",
+          "input": {
+            "lots": {
+              "tag": {
+                "origin": "R",
+                "units": 6,
+                "moves": [
+                  [
+                    "first",
+                    "A"
+                  ],
+                  [
+                    "continue",
+                    "B"
+                  ]
+                ]
+              },
+              "old": {
+                "origin": "P",
+                "units": 2,
+                "moves": [
+                  [
+                    "accept",
+                    "R"
+                  ]
+                ]
+              }
+            },
+            "epochs": [
+              {
+                "capacity": {
+                  "R": 6,
+                  "A": 6,
+                  "B": 6,
+                  "P": 2
+                },
+                "scans": [
+                  {
+                    "moves": [
+                      "first",
+                      "continue"
+                    ],
+                    "count": 1
+                  }
+                ]
+              },
+              {
+                "capacity": {
+                  "R": 6,
+                  "A": 6,
+                  "B": 6,
+                  "P": 2
+                },
+                "scans": [
+                  {
+                    "moves": [
+                      "first",
+                      "accept"
+                    ],
+                    "count": 2
+                  }
+                ]
+              }
+            ],
+            "orders": {
+              "use-a": {
+                "A": 6,
+                "R": 2
+              },
+              "use-b": {
+                "B": 6,
+                "R": 2
+              },
+              "double": {
+                "A": 6,
+                "B": 6
+              }
+            },
+            "before": [
+              [
+                "first",
+                "accept"
+              ]
+            ]
+          },
+          "expected": {
+            "status": "consistent",
+            "orders": {
+              "use-a": "sometimes",
+              "use-b": "sometimes",
+              "double": "never"
+            },
+            "witness": [
+              [
+                "first",
+                "accept"
+              ],
+              []
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

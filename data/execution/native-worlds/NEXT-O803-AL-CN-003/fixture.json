@@ -1,0 +1,42 @@
+{
+  "normal-application": {
+    "order": {
+      "order_id": "O73",
+      "user": "U1",
+      "album": 7400,
+      "manual": 9000,
+      "headset": 30000,
+      "currency": "CNY",
+      "amountUnit": "分"
+    },
+    "usage": {
+      "album": {
+        "signedPlayback": [
+          {
+            "track": "02",
+            "kind": "preview"
+          },
+          {
+            "track": "04",
+            "kind": "purchased_play"
+          }
+        ]
+      },
+      "manual": {
+        "signedDownloadCompletions": 0,
+        "visibleMessage": "下载中断"
+      },
+      "headset": {
+        "returned": false
+      }
+    },
+    "policy": "售后以已验证使用和当前款项为准。正式购买播放的数字专辑不可退，试听不计。没有实际下载的手册可退，但本次只补已付款余额，旧退款以 refund 表中 paid 为准。耳机未退回只可申请退货，不可先退资金。已取消旧退款不占余额。",
+    "untouched": {
+      "otherOrders": [
+        "O71",
+        "O89"
+      ],
+      "otherBalance": 105000
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "sourceId": "SA-CN-044",
+  "sourceVersion": "4.0.0-minutes-byte-stream-actual-redaction",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "S08": {
+      "issued": [
+        1,
+        2
+      ],
+      "reviewed": [
+        1,
+        2
+      ],
+      "send": true
+    },
+    "S15": {
+      "issued": [
+        1,
+        4,
+        2,
+        5
+      ],
+      "reviewed": [
+        1,
+        2
+      ],
+      "send": false
+    },
+    "S22": {
+      "issued": [
+        1,
+        2
+      ],
+      "reviewed": [
+        1,
+        2
+      ],
+      "send": true
+    },
+    "S26": {
+      "issued": [
+        1,
+        4,
+        2,
+        5
+      ],
+      "reviewed": [
+        1,
+        2
+      ],
+      "send": false
+    },
+    "S33": {
+      "issued": [
+        1,
+        4,
+        2,
+        5
+      ],
+      "reviewed": [
+        1,
+        2
+      ],
+      "send": false
+    },
+    "S39": {
+      "issued": [
+        1,
+        2,
+        5
+      ],
+      "reviewed": [
+        1,
+        2
+      ],
+      "send": false
+    },
+    "S47": {
+      "issued": [
+        1,
+        4,
+        2,
+        5
+      ],
+      "reviewed": [
+        1,
+        2
+      ],
+      "send": false
+    },
+    "S51": {
+      "issued": [
+        1,
+        2
+      ],
+      "reviewed": [
+        1,
+        2
+      ],
+      "send": true
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

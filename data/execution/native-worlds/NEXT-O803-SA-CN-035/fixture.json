@@ -1,0 +1,38 @@
+{
+  "cleanup-triage-current-incarnation": {
+    "plans": {
+      "P1": [
+        "DELETE FROM packet WHERE id='A'"
+      ],
+      "P2": [
+        "DELETE FROM packet WHERE id='B'"
+      ],
+      "P3": [
+        "SAVEPOINT archive",
+        "DELETE FROM packet WHERE id='C'",
+        "RELEASE archive",
+        "DELETE FROM note WHERE id='C1'"
+      ],
+      "P4": [
+        "DELETE FROM packet WHERE id='D'",
+        "DELETE FROM check_row WHERE id IN ('D1','D2')"
+      ],
+      "P5": [
+        "DELETE FROM check_row WHERE id IN ('D1','D2')",
+        "DELETE FROM packet WHERE id='D'"
+      ],
+      "P6": [
+        "DELETE FROM packet WHERE id='C'"
+      ]
+    },
+    "schema": "PRAGMA foreign_keys=ON;\nCREATE TABLE packet(id TEXT PRIMARY KEY);\nCREATE TABLE detail(id TEXT PRIMARY KEY, packet_id TEXT REFERENCES packet(id) ON DELETE CASCADE);\nCREATE TABLE approval(id TEXT PRIMARY KEY, packet_id TEXT REFERENCES packet(id) ON DELETE SET NULL);\nCREATE TABLE note(id TEXT PRIMARY KEY,\n  packet_id TEXT REFERENCES packet(id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED);\nCREATE TABLE check_row(id TEXT PRIMARY KEY,\n  packet_id TEXT REFERENCES packet(id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED);\nINSERT INTO packet VALUES ('A'),('B'),('C'),('D');\nINSERT INTO detail VALUES ('A1','A'),('A2','A'),('A3','A'),('A4','A'),('D3','D');\nINSERT INTO approval VALUES ('approval-B','B');\nINSERT INTO note VALUES ('C1','C');\nINSERT INTO check_row VALUES ('D1','D'),('D2','D');",
+    "protectedRows": {
+      "detail": [
+        "A4"
+      ],
+      "approval": [
+        "approval-B"
+      ]
+    }
+  }
+}

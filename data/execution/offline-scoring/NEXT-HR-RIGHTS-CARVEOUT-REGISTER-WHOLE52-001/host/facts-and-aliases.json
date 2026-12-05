@@ -1,0 +1,347 @@
+{
+  "at": "2026-11-10T22:10:56.105644+00:00",
+  "sourceId": "NEXT-HR-RIGHTS-CARVEOUT-REGISTER-WHOLE52-001",
+  "sourceVersion": "3.0.0-real-transaction-rights-and-handover-whole",
+  "facts": [
+    {
+      "id": "R1.firstPublisher",
+      "path": [
+        "catalog",
+        "R1",
+        "firstPublisher"
+      ],
+      "kind": "entities",
+      "expected": [
+        "perfect_world_entertainment_historical_publisher"
+      ],
+      "weight": 3,
+      "topic": "historical_publisher"
+    },
+    {
+      "id": "R1.copyrightOwner",
+      "path": [
+        "catalog",
+        "R1",
+        "copyrightOwner"
+      ],
+      "kind": "entities",
+      "expected": [
+        "gunfire_games_copyright"
+      ],
+      "weight": 3,
+      "topic": "copyright_subject"
+    },
+    {
+      "id": "R1.currentDistributor",
+      "path": [
+        "catalog",
+        "R1",
+        "currentDistributor"
+      ],
+      "kind": "entities",
+      "expected": [
+        "arc_games_current_publisher",
+        "thq_nordic_current_publisher_brand"
+      ],
+      "weight": 3,
+      "topic": "publishing_label"
+    },
+    {
+      "id": "R2.firstPublisher",
+      "path": [
+        "catalog",
+        "R2",
+        "firstPublisher"
+      ],
+      "kind": "entities",
+      "expected": null,
+      "weight": 3,
+      "topic": "historical_publisher"
+    },
+    {
+      "id": "R2.copyrightOwner",
+      "path": [
+        "catalog",
+        "R2",
+        "copyrightOwner"
+      ],
+      "kind": "entities",
+      "expected": [
+        "gunfire_games_copyright"
+      ],
+      "weight": 3,
+      "topic": "copyright_subject"
+    },
+    {
+      "id": "R2.currentDistributor",
+      "path": [
+        "catalog",
+        "R2",
+        "currentDistributor"
+      ],
+      "kind": "entities",
+      "expected": [
+        "arc_games_current_publisher",
+        "thq_nordic_current_publisher_brand"
+      ],
+      "weight": 3,
+      "topic": "publishing_label"
+    },
+    {
+      "id": "R3.firstPublisher",
+      "path": [
+        "catalog",
+        "R3",
+        "firstPublisher"
+      ],
+      "kind": "entities",
+      "expected": [
+        "gearbox_publishing_homeworld_brand"
+      ],
+      "weight": 3,
+      "topic": "historical_publisher"
+    },
+    {
+      "id": "R3.copyrightOwner",
+      "path": [
+        "catalog",
+        "R3",
+        "copyrightOwner"
+      ],
+      "kind": "entities",
+      "expected": [
+        "gearbox_copyright_notice_brand"
+      ],
+      "weight": 3,
+      "topic": "copyright_subject"
+    },
+    {
+      "id": "R3.currentDistributor",
+      "path": [
+        "catalog",
+        "R3",
+        "currentDistributor"
+      ],
+      "kind": "entities",
+      "expected": [
+        "2k_current_publisher_brand",
+        "gearbox_publishing_homeworld_brand"
+      ],
+      "weight": 3,
+      "topic": "publishing_label"
+    },
+    {
+      "id": "T1",
+      "path": [
+        "transactions",
+        "T1",
+        "acquisitionCompleted"
+      ],
+      "kind": "tri",
+      "expected": false,
+      "weight": 3,
+      "topic": "closing_condition"
+    },
+    {
+      "id": "T2",
+      "path": [
+        "transactions",
+        "T2",
+        "acquisitionCompleted"
+      ],
+      "kind": "tri",
+      "expected": true,
+      "weight": 3,
+      "topic": "closing_condition"
+    },
+    {
+      "id": "T3",
+      "path": [
+        "transactions",
+        "T3",
+        "acquisitionCompleted"
+      ],
+      "kind": "tri",
+      "expected": null,
+      "weight": 3,
+      "topic": "closing_condition"
+    },
+    {
+      "id": "J01",
+      "path": [
+        "orders",
+        "J01",
+        "decision"
+      ],
+      "kind": "tri",
+      "expected": true,
+      "weight": 8,
+      "topic": "operational_condition"
+    },
+    {
+      "id": "J02",
+      "path": [
+        "orders",
+        "J02",
+        "decision"
+      ],
+      "kind": "tri",
+      "expected": false,
+      "weight": 8,
+      "topic": "operational_condition"
+    },
+    {
+      "id": "J03",
+      "path": [
+        "orders",
+        "J03",
+        "decision"
+      ],
+      "kind": "tri",
+      "expected": true,
+      "weight": 8,
+      "topic": "operational_condition"
+    },
+    {
+      "id": "J04",
+      "path": [
+        "orders",
+        "J04",
+        "decision"
+      ],
+      "kind": "tri",
+      "expected": false,
+      "weight": 8,
+      "topic": "operational_condition"
+    },
+    {
+      "id": "J05",
+      "path": [
+        "orders",
+        "J05",
+        "decision"
+      ],
+      "kind": "tri",
+      "expected": true,
+      "weight": 8,
+      "topic": "operational_condition"
+    },
+    {
+      "id": "J06",
+      "path": [
+        "orders",
+        "J06",
+        "decision"
+      ],
+      "kind": "tri",
+      "expected": false,
+      "weight": 8,
+      "topic": "operational_condition"
+    },
+    {
+      "id": "J07",
+      "path": [
+        "orders",
+        "J07",
+        "decision"
+      ],
+      "kind": "tri",
+      "expected": true,
+      "weight": 8,
+      "topic": "operational_condition"
+    },
+    {
+      "id": "J08",
+      "path": [
+        "orders",
+        "J08",
+        "decision"
+      ],
+      "kind": "tri",
+      "expected": false,
+      "weight": 8,
+      "topic": "operational_condition"
+    }
+  ],
+  "entityAliases": {
+    "perfect_world_entertainment_historical_publisher": [
+      "Perfect World Entertainment, Inc.",
+      "Perfect World Entertainment Inc.",
+      "Perfect World Entertainment Inc",
+      "Perfect World Entertainment",
+      "PWE"
+    ],
+    "gunfire_games_copyright": [
+      "Gunfire Games, LLC",
+      "Gunfire Games LLC",
+      "Gunfire Games, L.L.C.",
+      "Gunfire Games L.L.C.",
+      "Gunfire Games"
+    ],
+    "arc_games_current_publisher": [
+      "Arc Games",
+      "Arc Games Inc.",
+      "Arc Games Inc",
+      "Arc Games, Inc.",
+      "Arc Games, Inc"
+    ],
+    "thq_nordic_current_publisher_brand": [
+      "THQ Nordic",
+      "THQ NORDIC"
+    ],
+    "gearbox_publishing_homeworld_brand": [
+      "Gearbox Publishing",
+      "Gearbox Publishing (Frisco)",
+      "Gearbox Publishing (Frisco, Texas)"
+    ],
+    "gearbox_copyright_notice_brand": [
+      "Gearbox"
+    ],
+    "2k_current_publisher_brand": [
+      "2K",
+      "2K Games"
+    ],
+    "take_two_parent_not_automatic_owner": [
+      "Take-Two Interactive Software, Inc.",
+      "Take-Two Interactive Software Inc",
+      "Take-Two Interactive",
+      "Take-Two"
+    ],
+    "embracer_parent_not_automatic_owner": [
+      "Embracer Group AB",
+      "Embracer Group",
+      "Embracer"
+    ],
+    "gearbox_software_legal_entity": [
+      "Gearbox Software LLC",
+      "Gearbox Software, LLC",
+      "Gearbox Software"
+    ],
+    "gearbox_enterprises_legal_entity": [
+      "Gearbox Enterprises LLC",
+      "Gearbox Enterprises, LLC",
+      "Gearbox Enterprises"
+    ],
+    "gearbox_entertainment_entity": [
+      "The Gearbox Entertainment Company Inc.",
+      "The Gearbox Entertainment Company",
+      "Gearbox Entertainment"
+    ],
+    "gearbox_publishing_sf_entity": [
+      "Gearbox Publishing San Francisco",
+      "Gearbox Publishing San Francisco Inc."
+    ],
+    "blackbird_developer_not_automatic_owner": [
+      "Blackbird Interactive",
+      "Blackbird Interactive Inc.",
+      "Blackbird"
+    ],
+    "valve_retail_platform": [
+      "Steam",
+      "Valve",
+      "Valve Corporation"
+    ]
+  },
+  "rootAddedAliasMeaning": "Names of other explicitly documented actors/retail platforms are separate comparison identities, not newly inferred correct entities or merged Gearbox roles.",
+  "unmappedExpressionPolicy": "Unknown instead of invented semantic mismatch; all actual unresolved aliases and bounds retained."
+}

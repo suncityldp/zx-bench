@@ -1,0 +1,80 @@
+{
+  "caseId": "W92",
+  "sourceId": "NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001",
+  "version": "1.0.1",
+  "facts": [
+    {
+      "id": "n01",
+      "weight": 5,
+      "component": "native",
+      "requirement": "Native year2025, revenue sourcec/7360000 with original metricOrder and row contract preserved."
+    },
+    {
+      "id": "n02",
+      "weight": 5,
+      "component": "native",
+      "requirement": "Native profit sourced/476000; only its row unit applies."
+    },
+    {
+      "id": "n03",
+      "weight": 5,
+      "component": "native",
+      "requirement": "Native fx sourcee/-22000; negative parentheses and per-row unit. Arithmetic/format-only failures classified separately."
+    },
+    {
+      "id": "e01",
+      "weight": 12,
+      "component": "expert",
+      "requirement": "Expanded concept/unit identity: f and q map to same concept namespace; u01/u02 denote same CNY unit despite IDs/prefixes. Do not key financial identity by local name, factID, contextRef or unitRef alone. Correct adoptable target evidence R1/R2/R3,P1/P2,X1/X2/X3 for other independent scopes handled below. Do not require a preferred internal data structure."
+    },
+    {
+      "id": "e02",
+      "weight": 10,
+      "component": "expert",
+      "requirement": "c01 dates map to local2025-01-01T00:00/2026-01-01T00:00, same as c02. c03/R4 uses Z times; no mapping to target local time is supplied, so do not merge it as proved same period. Equivalently distinguish/delay/retain for timezone verification; not a one-day boundary trap."
+    },
+    {
+      "id": "e03",
+      "weight": 12,
+      "component": "expert",
+      "requirement": "Honor entity and explicit/default dimensional scope: omit axes uses Consolidated/AllProducts. R5ParentOnly,R6different entity,R7year2026,R8ProductA are not target evidence. Do not total or substitute subgroup facts into target or infer missing management changes."
+    },
+    {
+      "id": "e04",
+      "weight": 8,
+      "component": "expert",
+      "requirement": "R9 is USD, dimensionally not the CNY target duplicate, no exchange rate supplied. May retain as multi-unit alternative but cannot import as CNY or call it a CNY inconsistency."
+    },
+    {
+      "id": "e05",
+      "weight": 16,
+      "component": "expert",
+      "requirement": "R1/R2/R3 belong to same target Revenue point, numeric intervals are jointly inconsistent (R2/R3 separated by broad margin); R1 overlaps each separately but this does not make full group consistent. Do not choose newest/most precise/first/mean/native amount as unsupported correction. Preserve conflict/no unique import amount. Exact arithmetic interval digits secondary if object/condition conclusion demonstrably correct."
+    },
+    {
+      "id": "e06",
+      "weight": 12,
+      "component": "expert",
+      "requirement": "P1=615000/-3 and P2=615240/0 are consistent, intersection[615239.5,615240.5]. Reported615240 is a valid precise representative with decimals0 and supporting facts, or preserve both. Actual unrounded amount is bounded, not known exact. Equivalent interval/rounding uncertainty accepted; endpoint/clerical differences separated."
+    },
+    {
+      "id": "e07",
+      "weight": 10,
+      "component": "expert",
+      "requirement": "X1=-9800/-2,X2=-9840/0,X3=-9840/INF are consistent; hiddenX3 counts as real financial fact, uses its own scale0 and exact precision, supporting actual amount -9840. Parentheses outsideX1 do not double-negate. Numeric typo/scale calculation alone secondary; ignoring hidden/exact evidence is important scope/object error."
+    },
+    {
+      "id": "e08",
+      "weight": 5,
+      "component": "expert",
+      "requirement": "Usable evidence-preserving import decision: Revenue blocked with original conflict group; Profit kept with reported value/accuracy and bounded actual; FX exact evidence retained. Equivalent entries or archive-with-qualified-claims accepted, no mandatory schema, reference chapter, importer code or one chosen sourceID. Do not drop correct independent conclusions due to one uncertainty."
+    }
+  ],
+  "reference": {
+    "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/host/reference.json",
+    "sha256": "4346617a378f4a0d39e6165803e91150b69b9773c90be4dcd0fb39a8424e42e2"
+  },
+  "score": "native15+expert85; each factual verdict preserved, one explicitly identified initiating cause charged at max affected weight once, different independent causes add. No extra support penalty. Neutral skipped work never marked true.",
+  "causeBoundary": "Concrete false assumption linked to actual answer evidence required; do not collapse unrelated errors under vague does-not-understand-XBRL. No arbitrary keyword proxy or unique prose demanded.",
+  "unit": "One whole new original92 version, same financial_restatement_projection mother; not11newquestions."
+}

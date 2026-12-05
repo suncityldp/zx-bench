@@ -1,0 +1,153 @@
+{
+  "sourceId": "GC-062",
+  "sourceVersion": "5.0.0-actual-forwarded-citation-certificates",
+  "expected": {
+    "F04": {
+      "published": [
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "A",
+        "C"
+      ]
+    },
+    "F10": {
+      "published": [
+        [
+          "A",
+          "P-A"
+        ]
+      ],
+      "held": [
+        "B",
+        "C"
+      ]
+    },
+    "F19": {
+      "published": [
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "A",
+        "C"
+      ]
+    },
+    "F28": {
+      "published": [
+        [
+          "B",
+          "P-B"
+        ],
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "held": [
+        "A"
+      ]
+    },
+    "F36": {
+      "published": [],
+      "held": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "F45": {
+      "published": [
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "A",
+        "C"
+      ]
+    },
+    "F52": {
+      "published": [
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "A",
+        "C"
+      ]
+    },
+    "F61": {
+      "published": [
+        [
+          "A",
+          "P-A"
+        ]
+      ],
+      "held": [
+        "B",
+        "C"
+      ]
+    },
+    "F73": {
+      "published": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "B",
+          "P-B"
+        ],
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "held": []
+    },
+    "F80": {
+      "published": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "held": [
+        "B"
+      ]
+    },
+    "F91": {
+      "published": [
+        [
+          "B",
+          "P-B"
+        ]
+      ],
+      "held": [
+        "A",
+        "C"
+      ]
+    },
+    "F98": {
+      "published": [],
+      "held": [
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  }
+}

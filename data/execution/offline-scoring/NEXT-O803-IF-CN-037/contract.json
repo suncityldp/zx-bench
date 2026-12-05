@@ -1,0 +1,164 @@
+{
+  "sourceId": "IF-CN-037",
+  "sourceVersion": "5.0.0-catalogue-strict-stream-recovery",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "stock_last": {
+      "state": "length_error",
+      "catalogue": [
+        [
+          "L",
+          "68",
+          "4",
+          "clear"
+        ],
+        [
+          "P",
+          "72",
+          "10",
+          "clear"
+        ]
+      ],
+      "recovery": [
+        [
+          "quote",
+          "T",
+          "92"
+        ],
+        [
+          "review",
+          "T",
+          "clear"
+        ]
+      ]
+    },
+    "stock_first": {
+      "state": "length_error",
+      "catalogue": [
+        [
+          "L",
+          "68",
+          "4",
+          "clear"
+        ],
+        [
+          "P",
+          "72",
+          "10",
+          "clear"
+        ]
+      ],
+      "recovery": [
+        [
+          "quote",
+          "C",
+          "80"
+        ],
+        [
+          "quote",
+          "T",
+          "92"
+        ],
+        [
+          "review",
+          "T",
+          "clear"
+        ]
+      ]
+    },
+    "commit_after_check": {
+      "state": "length_error",
+      "catalogue": [],
+      "recovery": [
+        [
+          "quote",
+          "T",
+          "92"
+        ],
+        [
+          "review",
+          "C",
+          "hold"
+        ],
+        [
+          "review",
+          "T",
+          "clear"
+        ]
+      ]
+    },
+    "preview_sparse": {
+      "state": "ready",
+      "catalogue": [
+        [
+          "L",
+          "68",
+          "4",
+          "clear"
+        ]
+      ],
+      "recovery": [
+        [
+          "quote",
+          "C",
+          "80"
+        ],
+        [
+          "quote",
+          "T",
+          "92"
+        ],
+        [
+          "review",
+          "C",
+          "hold"
+        ],
+        [
+          "review",
+          "T",
+          "clear"
+        ]
+      ]
+    },
+    "balanced": {
+      "state": "ready",
+      "catalogue": [
+        [
+          "L",
+          "68",
+          "4",
+          "clear"
+        ],
+        [
+          "P",
+          "72",
+          "10",
+          "clear"
+        ]
+      ],
+      "recovery": []
+    }
+  },
+  "weights": {
+    "stock_last": [
+      6,
+      17
+    ],
+    "stock_first": [
+      6,
+      17
+    ],
+    "commit_after_check": [
+      6,
+      17
+    ],
+    "preview_sparse": [
+      6,
+      17
+    ],
+    "balanced": [
+      4,
+      4
+    ]
+  }
+}

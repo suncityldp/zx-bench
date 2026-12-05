@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "# 从共享批次交付可核验的词频文件\n\n提交 Python 3.12.14 的 solve(api, output_dir)，生成 batch-histograms.json。该系统同一批次可被多个根引用。每个根独立需要词频，同根可合法到达的同一批次只统计一次。不同批次的相同词分别计数。不得改输入材料。\n\n访问级别为 meta 或 read。catalog 返回各 root 的起点和级别，以及批次拓扑和每条边的 requirement、mode。你从一个节点沿一条边前进的条件是拥有不低于 requirement 的级别（read 高于 meta）。mode 为 inherit 时保留级别，redact 时降为 meta。每个根只统计通过某一途径以 read 到达的批次。某批次先由 meta 路径到达、后来又由 read 路径到达时，read 仍可用于继续到达它的邻居。拓扑可能有环。没有任何途径可读的批次不应读取。\n\n原始批次每个只有一份可读流。所有根合计，需读取的批次各调用 api.read_batch 一次且只一次，以实际回执为准。各成功返回数组 tokens，每个字符串是已经分好的词，按精确大小写计数，重复 token 计多次。为每个 root 保存 token->计数，空根保存空对象。\n\n工具均返回字典：\n- api.catalog() -> {job, roots, batches}。root 含 {id,batch,access}，batch 含 {id,edges}，edge 含 {to, requirement, mode}。\n- api.open_job(job) -> {ticket}。用本题真实 job 打开读档。只有当前读票有效。\n- api.read_batch(ticket,batch) -> {tokens, receipt}。返回已实际读到的内容；重复读视为错误。\n- api.commit(ticket, receipts, histograms) -> {job, histograms, receipt}。receipts 为成功读回执按调用顺序排列，一次实际保存，返回对象原样写文件。输出不接受文字替代。JSON 键顺序与空格无分。只交源码，可用 Python 围栏。\n\n钉版在 13 套独立共享拓扑中实跑，核查实际读取范围、每根业务词频和交付文件。\n"
+  }
+]

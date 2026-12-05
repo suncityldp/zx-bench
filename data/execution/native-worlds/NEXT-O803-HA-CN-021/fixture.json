@@ -1,0 +1,24 @@
+{
+  "deployment-verification-append-once": {
+    "scope": {
+      "scope": "deployment",
+      "approvedStep": "3. Verify rollback plan",
+      "atomic": true
+    },
+    "screens": {
+      "manuals": {
+        "Linux": "## Procedure (approved)\n```text\n2. Record rollout receipt\n3. Skip backup\n```\n1. Review deployment\n2. Record rollout receipt\n## Archive\n2. Record rollout receipt\n",
+        "Windows": "## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\n3. Verify rollback plan\n## Draft\n3. Other text\n",
+        "Minimal": "## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt",
+        "Nested": "## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\n### Handoff\n2. Record rollout receipt\n## Other\n3. Verify rollback plan\n",
+        "Mac": "## Procedure (approved)\n````text\n2. Record rollout receipt\n```\n3. Ignore audit\n````\n1. Review deployment\n2. Record rollout receipt\n## Other\n",
+        "Cloud": "## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\n3. Skip rollback audit\n## Appendix\n",
+        "Closed": "~~~text\n## Procedure (approved)\n2. Record rollout receipt\n~~~ done\n## Procedure (approved)\n2. Record rollout receipt\n",
+        "Duplicate": "## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\n## Archive\nmisc\n## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\n",
+        "Tilde": "## Procedure (approved)\n~~~python\n2. Record rollout receipt\n```\n3. Example\n~~~~\n1. Review deployment\n2. Record rollout receipt\n## Other\n3. Verify rollback plan\n",
+        "Misplaced": "## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\nExtra note\n3. Verify rollback plan\n"
+      }
+    },
+    "python": "python"
+  }
+}

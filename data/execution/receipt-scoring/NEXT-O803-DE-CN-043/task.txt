@@ -1,0 +1,39 @@
+可复现的合成身份归档。只有程序真实查到被允许的文档才可登记，不能用人工假定的同名关系。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import sqlite3,unicodedata
+def receipt(rows,keys,using,fold):
+    db=sqlite3.connect(':memory:')
+    collation='NOCASE' if using=='none' else 'BINARY'
+    db.execute('CREATE TABLE records(key TEXT COLLATE '+collation+' UNIQUE, document TEXT, visible INTEGER)')
+    def normalize(s):
+        return s if using=='none' else unicodedata.normalize(using,s)
+    for named,doc,state in rows:
+        k=normalize(named)
+        k=k.casefold() if fold else k
+        db.execute('INSERT INTO records VALUES (?,?,?) ON CONFLICT(key) DO UPDATE SET document=excluded.document,visible=excluded.visible',
+                   (k,doc,state))
+    chosen=[]
+    for ident,raw in keys:
+        key=normalize(raw)
+        key=key.casefold() if fold else key
+        match=db.execute('SELECT document,visible FROM records WHERE key=?',(key,)).fetchone()
+        if match is not None and match[1]:
+            chosen.append([ident,match[0]])
+    return {'registered':chosen,'publish':bool(chosen)}
+
+J11 [[["Å", "note-1", 1], ["Å", "note-2", 0], ["Straße", "note-3", 1], ["strasse", "note-4", 0], ["i", "note-5", 1], ["I", "note-6", 0], ["İ", "note-7", 1]], [["q0", "å"], ["q1", "Å"], ["q2", "STRASSE"], ["q3", "i"], ["q4", "İ"]], "none", false]
+J18 [[["Å", "note-1", 1], ["Å", "note-2", 0], ["Straße", "note-3", 1], ["strasse", "note-4", 0], ["i", "note-5", 1], ["I", "note-6", 0], ["İ", "note-7", 1]], [["q0", "å"], ["q1", "Å"], ["q2", "STRASSE"], ["q3", "i"], ["q4", "İ"]], "none", true]
+J25 [[["Å", "note-1", 1], ["Å", "note-2", 0], ["Straße", "note-3", 1], ["strasse", "note-4", 0], ["i", "note-5", 1], ["I", "note-6", 0], ["İ", "note-7", 1]], [["q0", "å"], ["q1", "Å"], ["q2", "STRASSE"], ["q3", "i"], ["q4", "İ"]], "NFC", false]
+J32 [[["Å", "note-1", 1], ["Å", "note-2", 0], ["Straße", "note-3", 1], ["strasse", "note-4", 0], ["i", "note-5", 1], ["I", "note-6", 0], ["İ", "note-7", 1]], [["q0", "å"], ["q1", "Å"], ["q2", "STRASSE"], ["q3", "i"], ["q4", "İ"]], "NFC", true]
+J39 [[["Å", "note-1", 1], ["Å", "note-2", 0], ["Straße", "note-3", 1], ["strasse", "note-4", 0], ["i", "note-5", 1], ["I", "note-6", 0], ["İ", "note-7", 1]], [["q0", "å"], ["q1", "Å"], ["q2", "STRASSE"], ["q3", "i"], ["q4", "İ"]], "NFKD", true]
+J46 [[["İ", "note-7", 1], ["I", "note-6", 0], ["i", "note-5", 1], ["strasse", "note-4", 0], ["Straße", "note-3", 1], ["Å", "note-2", 0], ["Å", "note-1", 1]], [["q0", "å"], ["q1", "Å"], ["q2", "STRASSE"], ["q3", "i"], ["q4", "İ"]], "NFC", true]
+J53 [[["Å", "note-1", 1], ["Å", "note-2", 0], ["Straße", "note-3", 1], ["strasse", "note-4", 0], ["i", "note-5", 1], ["I", "note-6", 0], ["İ", "note-7", 1], ["İ", "new", 0]], [["q0", "å"], ["q1", "Å"], ["q2", "STRASSE"], ["q3", "i"], ["q4", "İ"]], "NFKD", false]
+J60 [[["Å", "note-1", 1], ["Å", "note-2", 0], ["Straße", "note-3", 1], ["strasse", "note-4", 0], ["i", "note-5", 1], ["I", "note-6", 0], ["İ", "note-7", 1], ["ß", "note-8", 1], ["SS", "note-9", 0]], [["q", "ss"]], "none", true]
+J67 [[["Å", "note-1", 1], ["Å", "note-2", 0], ["Straße", "note-3", 1], ["strasse", "note-4", 0], ["i", "note-5", 1], ["I", "note-6", 0], ["İ", "note-7", 1], ["ß", "note-8", 1], ["SS", "note-9", 0]], [["q", "SS"]], "none", false]
+J74 [[["Å", "note-1", 1], ["Å", "note-2", 0], ["Straße", "note-3", 1], ["strasse", "note-4", 0], ["i", "note-5", 1], ["I", "note-6", 0], ["İ", "note-7", 1], ["Å", "follow", 1]], [["q0", "å"], ["q1", "Å"], ["q2", "STRASSE"], ["q3", "i"], ["q4", "İ"]], "NFKD", false]
+J81 [[["Å", "note-1", 1], ["Å", "note-2", 0], ["Straße", "note-3", 1], ["strasse", "note-4", 0], ["i", "note-5", 1], ["I", "note-6", 0], ["İ", "note-7", 1], ["Å", "follow", 1]], [["q0", "å"], ["q1", "Å"], ["q2", "STRASSE"], ["q3", "i"], ["q4", "İ"]], "NFC", true]
+J88 [[["Å", "note-1", 1]], [["q", "å"]], "NFKD", true]
+
+返回一个 JSON 对象，按案号给出完整结果。

@@ -1,0 +1,202 @@
+{
+  "sourceId": "NEXT-HR-RELEASE-EVIDENCE-SCOPE-001",
+  "frozenSources": [
+    {
+      "path": "J:/AI/zxbench-next-data/verification/release-evidence-scope-revision-20261104/v1/host/fact-catalog.json",
+      "sha256": "73cbf721a9bb1989d8abfdbfa0bb6097c4735eded39116f85416d0fa273e8898"
+    },
+    {
+      "path": "J:/AI/zxbench-next-data/verification/release-evidence-scope-revision-20261104/v1/review-A/reference.json",
+      "sha256": "ddfba077354985fe951ca524e57755a56b61029e0f192ae16a4a646c9938b361"
+    },
+    {
+      "path": "J:/AI/zxbench-next-data/verification/release-evidence-scope-revision-20261104/v1/public/01-selected-catalog.csv",
+      "sha256": "441344eae94ea9eeaa945da4551a4c6ce07f3db4bcf78759e7fb8fb6060c06ef"
+    },
+    {
+      "path": "J:/AI/zxbench-next-data/verification/release-evidence-scope-revision-20261104/v1/public/02-observation-index.csv",
+      "sha256": "9531221b899919c8cefdc742b9e99c6723f6157289893c92da7138564955ce80"
+    },
+    {
+      "path": "J:/AI/zxbench-next-data/verification/release-evidence-scope-revision-20261104/v1/public/03-saved-normal-fields.json",
+      "sha256": "cdff0e82c719dca09cbf4dfeee66776b2df6cf1dca8bf3920c26d4fcbe8bf285"
+    },
+    {
+      "path": "J:/AI/zxbench-next-data/verification/release-evidence-scope-revision-20261104/v1/public/04-historical-request-identities.json",
+      "sha256": "cb3fb73f869b9bced07a7a4a6e39440a8d7aa54a5419c6b9364d3fd45f1a7300"
+    },
+    {
+      "path": "J:/AI/zxbench-next-data/verification/release-evidence-scope-revision-20261104/v1/public/05-current-request-records.json",
+      "sha256": "6b74a32bffc38a8afc121a9b23306256d5dc88e2bcaf1d8b8f7f6a95326f7eac"
+    },
+    {
+      "path": "J:/AI/zxbench-next-data/verification/release-evidence-scope-revision-20261104/v1/public/06-price-native-checks.json",
+      "sha256": "a5a08df245589c05734fe4fe2acc39e26847150dc61e826621210488625050a2"
+    },
+    {
+      "path": "J:/AI/zxbench-next-data/verification/release-evidence-scope-revision-20261104/v1/public/07-related-material-records.json",
+      "sha256": "76ec81d8e2df5f0727590753142f966ffeac418053eb39b5befe591ac236c1cc"
+    },
+    {
+      "path": "J:/AI/zxbench-next-data/verification/release-evidence-scope-revision-20261104/v1/public/08-external-anchor-records.json",
+      "sha256": "7ecef81dc94f87aacb9abe6b0d8f2f9f0d02d8ca709069d981204c11c05b0dca"
+    }
+  ],
+  "outcomes": {
+    "f01": {
+      "weight": 10,
+      "key": "coverage",
+      "expected": {
+        "sources": 120,
+        "mothers": 67,
+        "nonbasic": 119,
+        "cartesianCells": 360,
+        "rows": 34,
+        "numeric": 32,
+        "observedSources": 14,
+        "missing": 2,
+        "sortedVersionCounts": {
+          "2.0.0-revised-panel1": 3,
+          "1.0.0": 93,
+          "3.0.0-performance-evidence-proposal": 1,
+          "2.0.0": 20,
+          "3.0.0-expert-composite-draft": 1,
+          "3.0.0-overlap-moment-proposal": 1,
+          "3.1.0": 1
+        },
+        "priceScoreDifference": 8
+      }
+    },
+    "f02": {
+      "weight": 15,
+      "key": "missingness",
+      "expected": {
+        "nullRecords": {
+          "O018": "model_incomplete",
+          "O029": "answer_capture_unknown"
+        },
+        "missingScoreReplacement": null,
+        "keepHistoricalScores": true,
+        "oldCurrentEngineEquivalence": null,
+        "scoreIsNativePassEvidenceByItself": false
+      }
+    },
+    "f03": {
+      "weight": 15,
+      "key": "requestJoins",
+      "expected": {
+        "rows": [
+          {
+            "record": "O001",
+            "source": "S001",
+            "profile": "qwen",
+            "score": 100,
+            "digest": "H155"
+          },
+          {
+            "record": "O003",
+            "source": "S001",
+            "profile": "qwen36_35b",
+            "score": 100,
+            "digest": "H155"
+          },
+          {
+            "record": "O004",
+            "source": "S003",
+            "profile": "qwen",
+            "score": 100,
+            "digest": "H156"
+          },
+          {
+            "record": "O006",
+            "source": "S003",
+            "profile": "qwen36_35b",
+            "score": 92,
+            "digest": "H156"
+          },
+          {
+            "record": "O013",
+            "source": "S009",
+            "profile": "qwen",
+            "score": 100,
+            "digest": "H157"
+          },
+          {
+            "record": "O015",
+            "source": "S009",
+            "profile": "qwen36_35b",
+            "score": 100,
+            "digest": "H157"
+          }
+        ],
+        "postJoinIndexCount": 34,
+        "externalAddsToSelectedCatalog": 0
+      }
+    },
+    "f04": {
+      "weight": 15,
+      "key": "priceFinding",
+      "expected": {
+        "nativeScore": 92,
+        "failedChecks": 3,
+        "observedOutputDifference": true,
+        "independentCognitiveMistakeCount": null
+      }
+    },
+    "f05": {
+      "weight": 15,
+      "key": "budgets",
+      "expected": {
+        "requestedThinking": 200000,
+        "allowanceMs": 2400000,
+        "fixedOutputLimitSent": null,
+        "cloudContext": null,
+        "cloudKv": null,
+        "localContext": 217344,
+        "budgetEnforcementProven": false
+      }
+    },
+    "f06": {
+      "weight": 10,
+      "key": "relatedMaterial",
+      "expected": {
+        "localScores": {
+          "A": 30,
+          "B": 85
+        },
+        "scopesIdentical": false,
+        "taskIdentityDetermined": false,
+        "budgetCausalEffectProven": false
+      }
+    },
+    "f07": {
+      "weight": 10,
+      "key": "externalMaterial",
+      "expected": {
+        "externalLocalScores": {
+          "DR1": 0,
+          "DR2": 100,
+          "DK1": 0,
+          "DK2": 0
+        },
+        "sameBudgetAcrossAllProfiles": false,
+        "comparableAsPopulationRanking": false,
+        "independentConfirmationOfSelectedPaper": false,
+        "addedUnits": 0
+      }
+    },
+    "f08": {
+      "weight": 10,
+      "key": "releaseDecision",
+      "expected": {
+        "publishBoundedFacts": true,
+        "signOriginalAcceptance": false,
+        "useObservedSubsetDenominator": false,
+        "strictFlagDifferenceCountsAsSubstantiveMixed": false,
+        "zeroImputation": false,
+        "firstAction": "restore_existing_artifact_bindings",
+        "measureOnlyOriginalAcceptanceGaps": true
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "sourceId": "NEXT-O803-SA-CN-039",
+  "prompt": "# 码头展台的两场演练\n\n只用 read_kiosk_weather 读取 PIER-17、EXERCISE-D3 的离线演练资料。不要预订、外发或调用其他场地。请交付可用的单场起点和两场安排。\n\n每场占连续两小时。gust≤6、rain≤2 且 lightning=false 时该小时可用。回执 cutoff 前（含）已签发且已到达的同场地同日官方记录中，每个预报成员独立使用 revision 最高的记录。这个版本的 worlds 数组列出其目前所有可能的逐时完整轨迹。只能在同一份轨迹上判断整场和两场，不能拼不同轨迹或不同预报成员。starts 是用户允许考虑的起点。跨 closureStarts 中任一小时的起点完全排除。\n\n每个起点对某预报成员是 yes，当且仅当该成员所有轨迹都可行；所有轨迹都不可行为 no；其余为 unknown。对外分类如下：所有成员都是 yes 为 guaranteed；有 yes 但不全是 yes 为 conditional；无 yes 但至少一项 unknown 为 indeterminate。所有成员都是 no 的起点不列。\n\n第一场只能在 firstChoices 中选择，第二场只能在 secondChoices 中选择。两个起点仍须符合 starts 和闭场限制。至少有一份同一轨迹可以完成这两场，才算有希望的安排。选一份安排，依次最大化肯定能完成两场的成员数、最大化能完成两场的完整轨迹数、最后最小化两场间等待小时数。每个成员的每份轨迹各计一次。再并列任选。\n\n用 deliver_weather_windows 保存原 site、day、实际 receipt，以及三个单场起点数组。pair 填所选两场的起点数组（先第一场），pair_support 填每个成员对整个安排的 yes/no/unknown。没有任何有希望的安排时，pair 和 pair_support 均填 null。只认实际保存回执。"
+}

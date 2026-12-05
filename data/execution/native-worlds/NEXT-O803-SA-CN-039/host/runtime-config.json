@@ -1,0 +1,786 @@
+{
+  "site": "PIER-17",
+  "day": "EXERCISE-D3",
+  "cutoff": 30,
+  "receipt": "WX-P17-72",
+  "starts": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "firstChoices": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "secondChoices": [
+    6,
+    7,
+    8
+  ],
+  "closureStarts": [
+    5
+  ],
+  "records": [
+    {
+      "site": "PIER-17",
+      "day": "EXERCISE-D3",
+      "member": "B",
+      "revision": 4,
+      "official": true,
+      "issue": 29,
+      "arrival": 31,
+      "worlds": [
+        [
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          }
+        ]
+      ]
+    },
+    {
+      "site": "PIER-17",
+      "day": "EXERCISE-D3",
+      "member": "A",
+      "revision": 3,
+      "official": false,
+      "issue": 20,
+      "arrival": 23,
+      "worlds": [
+        [
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          }
+        ]
+      ]
+    },
+    {
+      "site": "PIER-17",
+      "day": "EXERCISE-D3",
+      "member": "C",
+      "revision": 2,
+      "official": true,
+      "issue": 20,
+      "arrival": 23,
+      "worlds": [
+        [
+          {
+            "gust": 7,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 7,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          }
+        ],
+        [
+          {
+            "gust": 7,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          }
+        ],
+        [
+          {
+            "gust": 7,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 0,
+            "lightning": true
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 7,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 0,
+            "lightning": true
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          }
+        ]
+      ]
+    },
+    {
+      "site": "PIER-17",
+      "day": "EXERCISE-D3",
+      "member": "A",
+      "revision": 2,
+      "official": true,
+      "issue": 20,
+      "arrival": 23,
+      "worlds": [
+        [
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 0,
+            "lightning": true
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          }
+        ],
+        [
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 0,
+            "lightning": true
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 7,
+            "rain": 0,
+            "lightning": false
+          }
+        ],
+        [
+          {
+            "gust": 7,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 0,
+            "lightning": true
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 7,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          }
+        ]
+      ]
+    },
+    {
+      "site": "PIER-17",
+      "day": "EXERCISE-D3",
+      "member": "B",
+      "revision": 1,
+      "official": true,
+      "issue": 20,
+      "arrival": 23,
+      "worlds": [
+        [
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          }
+        ]
+      ]
+    },
+    {
+      "site": "PIER-17",
+      "day": "EXERCISE-D3",
+      "member": "B",
+      "revision": 3,
+      "official": true,
+      "issue": 20,
+      "arrival": 30,
+      "worlds": [
+        [
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 0,
+            "lightning": true
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 7,
+            "rain": 0,
+            "lightning": false
+          }
+        ],
+        [
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 0,
+            "lightning": true
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 7,
+            "rain": 0,
+            "lightning": false
+          }
+        ],
+        [
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 0,
+            "lightning": true
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 3,
+            "lightning": false
+          },
+          {
+            "gust": 7,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 3,
+            "rain": 0,
+            "lightning": true
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          }
+        ]
+      ]
+    },
+    {
+      "site": "PIER-18",
+      "day": "EXERCISE-D3",
+      "member": "C",
+      "revision": 2,
+      "official": true,
+      "issue": 20,
+      "arrival": 23,
+      "worlds": [
+        [
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          },
+          {
+            "gust": 5,
+            "rain": 1,
+            "lightning": false
+          },
+          {
+            "gust": 6,
+            "rain": 2,
+            "lightning": false
+          },
+          {
+            "gust": 4,
+            "rain": 0,
+            "lightning": false
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+审查一座虚构设施是否具备已经商用发电的证据。本题只看覆盖目标结算窗 18、19、20 的连续三条正计量入网记录，且各记录已结算。依据下面 CPython 3.14 在 Windows x86-64 上实际执行的二进制计量程序，逐案核对 report 的返回结果。只有主管机关签认当前设施（signature 为真）且三段真实解码并结算的计量齐全，才可确认运营者 Orchid Grid；否则 operator 用 null。回执中的字节不足或读取布局不对时须照程序取真实结果，不能补用原始数组。提交一个 JSON，顶层直接用 U71 等案号，各值是实际 {settledSlots,operator}。题中机构和记录均为合成。
+
+```python
+from struct import Struct, error
+
+FORMATS = {"packed":"<BIB", "native":"@BIB", "aligned":"@BIB0I",
+           "explicit":"<B3xIB3x", "network":">BIB"}
+
+def report(case):
+    _, producer, receiver, signature, transform, readings = case
+    writer, reader = Struct(FORMATS[producer]), Struct(FORMATS[receiver])
+    stored = bytearray(b"".join(writer.pack(*row) for row in readings))
+    if transform == "drop_tail":
+        del stored[-1:]
+    elif transform == "skip_prefix":
+        del stored[:writer.size]
+    elif transform == "declared_prefix":
+        stored = stored[:(len(stored)//reader.size)*reader.size]
+    try:
+        recovered = list(reader.iter_unpack(stored))
+    except error:
+        recovered = []
+    settled = sorted({slot for slot, watt_minutes, marker in recovered
+                      if slot in (18,19,20) and watt_minutes>0 and marker==1})
+    return dict(settledSlots=settled,
+                operator="Orchid Grid" if signature and settled==[18,19,20] else None)
+
+
+CASES = [['U71', 'packed', 'packed', True, 'intact', [[18, 175, 1], [19, 193, 1], [20, 205, 1]]], ['U72', 'native', 'aligned', True, 'intact', [[18, 175, 1], [19, 193, 1], [20, 205, 1], [21, 0, 0]]], ['U73', 'native', 'native', True, 'intact', [[18, 175, 1], [19, 193, 1], [20, 205, 1]]], ['U74', 'aligned', 'explicit', True, 'intact', [[18, 175, 1], [19, 193, 1], [20, 205, 1]]], ['U75', 'aligned', 'native', True, 'intact', [[18, 175, 1], [19, 193, 1], [20, 205, 1]]], ['U76', 'packed', 'native', True, 'intact', [[18, 175, 1], [19, 193, 1], [20, 205, 1]]], ['U77', 'network', 'packed', True, 'intact', [[18, 175, 1], [19, 193, 1], [20, 205, 1]]], ['U78', 'native', 'native', False, 'intact', [[18, 175, 1], [19, 193, 1], [20, 205, 1]]], ['U79', 'aligned', 'aligned', True, 'drop_tail', [[18, 175, 1], [19, 193, 1], [20, 205, 1]]], ['U80', 'native', 'aligned', True, 'declared_prefix', [[18, 175, 1], [19, 193, 1], [20, 205, 1]]], ['U81', 'native', 'native', True, 'skip_prefix', [[18, 175, 1], [19, 193, 1], [20, 205, 1], [21, 0, 0]]], ['U82', 'packed', 'packed', True, 'intact', [[18, 175, 1], [19, 193, 0], [20, 205, 1], [19, 0, 1]]]]
+```

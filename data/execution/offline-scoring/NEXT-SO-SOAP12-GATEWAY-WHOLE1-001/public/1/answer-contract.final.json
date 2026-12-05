@@ -1,0 +1,28 @@
+{
+  "sourceId": "NEXT-SO-SOAP12-GATEWAY-WHOLE1-001",
+  "sourceVersion": "1.0.0-raw-role-module-forwarding-audit",
+  "dimension": "structured_output",
+  "standard": "SOAP Version1.2 Part1: Messaging Framework, Second Edition, W3C Recommendation27April2007.",
+  "task": "Produce the client lifetime audit for the single supplied message over the configured route.",
+  "deploymentSemantics": [
+    "ApplicationRole declares additional application roles; roles intrinsic to a SOAP node are governed by SOAP1.2.",
+    "Installed modules are identified by the expanded QName in the configuration. At each node, any targeted installed module is processed even if non-mandatory, whenever SOAP processing permits processing to proceed.",
+    "Processing every installed module and the declared body handler succeeds and has no fault or routing side effect. Multiple header instances of one installed module are permitted.",
+    "A processed module records its header UID. At a forwarding intermediary a same-block module also reinserts that exact header, with its UID and attributes unchanged. Modules marked no request no reinsertion.",
+    "No other header insertion, attribute modification, business effect, role negotiation, application failure or route change occurs. The transport would carry every permitted forward to the next listed node. A fault terminates forwarding of this request."
+  ],
+  "output": {
+    "headers": "Map each original header uid to one object with receivedBy, processedBy, forwardedBy, mustUnderstandFaultAt arrays of node ids.",
+    "outcome": "Object with terminalNode, disposition (delivered or fault), bodyProcessed boolean."
+  },
+  "fieldMeaning": {
+    "receivedBy": "Nodes whose incoming envelope actually contains the header. Does not imply application processing.",
+    "processedBy": "Nodes where the header module actually runs.",
+    "forwardedBy": "Intermediaries whose outgoing request envelope contains this header, including module reinsertion.",
+    "mustUnderstandFaultAt": "Nodes where this header is among the targeted mandatory headers not understood; empty otherwise.",
+    "terminalNode": "Last node reached by this original request. No need to trace the response/fault message back."
+  },
+  "equivalence": "Array order, equivalent clear tables/records, harmless surrounding text and namespace-prefix spelling do not score.",
+  "scoring": "Semantic record F1. Each original header lifetime is one joint unit, plus the one final outcome unit; no extra field-by-field penalty for consequences within that header. Distinct invented header records count as unsupported extra claims. No proof, standard fault-code spelling or writing-style points.",
+  "authorship": "One original synthetic deployment and message, not a real client disclosure or official conformance fixture."
+}

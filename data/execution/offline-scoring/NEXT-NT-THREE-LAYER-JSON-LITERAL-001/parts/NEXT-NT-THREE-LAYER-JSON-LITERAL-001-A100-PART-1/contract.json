@@ -1,0 +1,37 @@
+{
+  "id": "NEXT-NT-THREE-LAYER-JSON-LITERAL-001",
+  "requirements": {
+    "format": "json",
+    "dialect": "2020-12",
+    "formatAssertions": true,
+    "family": "A",
+    "output_policy": "raw_only",
+    "schema": {
+      "type": "object",
+      "required": [
+        "result",
+        "codePointLength"
+      ],
+      "properties": {
+        "result": {
+          "type": "string"
+        },
+        "codePointLength": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertions": [
+      {
+        "pointer": "",
+        "expected": {
+          "result": "\"\\\"\\\\\\\"path=a/b~c\\\\\\\\r\\\\\\\\nquoted=\\\\\\\\\\\\\\\"x\\\\\\\\\\\\\\\"\\\\\\\\t尾🙂\\\\\\\"\\\"\"",
+          "codePointLength": 25
+        },
+        "description": "Complete normalized result under exact native contract"
+      }
+    ]
+  },
+  "graderVersion": "structured_contract_v2"
+}

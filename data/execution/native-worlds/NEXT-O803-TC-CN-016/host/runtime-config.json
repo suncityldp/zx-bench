@@ -1,0 +1,368 @@
+{
+  "cutoff": 12,
+  "clients": [
+    "cust-27",
+    "cust-84"
+  ],
+  "claims": [
+    "dispatch-ready",
+    "contact-confirmed"
+  ],
+  "rows": [
+    {
+      "id": "B1",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [],
+      "claim": null,
+      "stance": null
+    },
+    {
+      "id": "B3",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [],
+      "claim": null,
+      "stance": null
+    },
+    {
+      "id": "S1",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "B1",
+          "B2"
+        ]
+      ],
+      "claim": null,
+      "stance": null
+    },
+    {
+      "id": "T1",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "T2"
+        ]
+      ],
+      "claim": null,
+      "stance": null
+    },
+    {
+      "id": "X1",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "S1"
+        ],
+        [
+          "S2"
+        ]
+      ],
+      "claim": "dispatch-ready",
+      "stance": "supports"
+    },
+    {
+      "id": "Y1",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "T1"
+        ]
+      ],
+      "claim": "dispatch-ready",
+      "stance": "disputes"
+    },
+    {
+      "id": "Y2",
+      "revision": 2,
+      "seen": 10,
+      "signed": true,
+      "state": "withdrawn",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "B1"
+        ]
+      ],
+      "claim": "dispatch-ready",
+      "stance": "disputes"
+    },
+    {
+      "id": "X3",
+      "revision": 2,
+      "seen": 9,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "B2"
+        ]
+      ],
+      "claim": "contact-confirmed",
+      "stance": "supports"
+    },
+    {
+      "id": "X4",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "B4"
+        ]
+      ],
+      "claim": "contact-confirmed",
+      "stance": "supports"
+    },
+    {
+      "id": "Y3",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27"
+      ],
+      "needs": [
+        [
+          "B1"
+        ]
+      ],
+      "claim": "contact-confirmed",
+      "stance": "disputes"
+    },
+    {
+      "id": "Y3",
+      "revision": 3,
+      "seen": 13,
+      "signed": true,
+      "state": "withdrawn",
+      "audiences": [],
+      "needs": [],
+      "claim": "contact-confirmed",
+      "stance": "disputes"
+    },
+    {
+      "id": "B2",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [],
+      "claim": null,
+      "stance": null
+    },
+    {
+      "id": "B4",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-84"
+      ],
+      "needs": [],
+      "claim": null,
+      "stance": null
+    },
+    {
+      "id": "S2",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "B2"
+        ],
+        [
+          "B3"
+        ]
+      ],
+      "claim": null,
+      "stance": null
+    },
+    {
+      "id": "T2",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "T1",
+          "B4"
+        ]
+      ],
+      "claim": null,
+      "stance": null
+    },
+    {
+      "id": "X2",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "B4"
+        ]
+      ],
+      "claim": "dispatch-ready",
+      "stance": "supports"
+    },
+    {
+      "id": "Y2",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "B1"
+        ]
+      ],
+      "claim": "dispatch-ready",
+      "stance": "disputes"
+    },
+    {
+      "id": "X3",
+      "revision": 1,
+      "seen": 7,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "B1"
+        ]
+      ],
+      "claim": "contact-confirmed",
+      "stance": "supports"
+    },
+    {
+      "id": "X3",
+      "revision": 2,
+      "seen": 10,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-27",
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "B3"
+        ]
+      ],
+      "claim": "contact-confirmed",
+      "stance": "supports"
+    },
+    {
+      "id": "X4",
+      "revision": 1,
+      "seen": 11,
+      "signed": true,
+      "state": "active",
+      "audiences": [
+        "cust-84"
+      ],
+      "needs": [
+        [
+          "B4"
+        ]
+      ],
+      "claim": "contact-confirmed",
+      "stance": "supports"
+    },
+    {
+      "id": "Y3",
+      "revision": 4,
+      "seen": 11,
+      "signed": false,
+      "state": "active",
+      "audiences": [],
+      "needs": [],
+      "claim": "contact-confirmed",
+      "stance": "disputes"
+    }
+  ],
+  "scope": "MEET-264",
+  "directoryReceipt": "SCOPE-R52",
+  "evidenceReceipt": "NOTEBOOK-R18",
+  "deliveryReceipt": "BRIEFS-R95"
+}

@@ -1,0 +1,615 @@
+{
+  "items": {
+    "two-drafts-with-overlapping-scope": {
+      "weight": 20,
+      "case": {
+        "baseline": {
+          "lead": "prior/lead",
+          "hours": "prior/hours",
+          "cutover": "prior/cutover",
+          "audit": "prior/audit",
+          "alerts": "prior/alerts"
+        },
+        "requiredChanges": [
+          "lead",
+          "cutover",
+          "audit"
+        ],
+        "amendments": {
+          "main": {
+            "writes": {
+              "lead": "main/lead",
+              "cutover": "main/cutover"
+            },
+            "value": 24,
+            "signed": true,
+            "incompatible": []
+          },
+          "separate": {
+            "writes": {
+              "lead": "separate/lead"
+            },
+            "value": 18,
+            "signed": true,
+            "incompatible": []
+          },
+          "teams": {
+            "writes": {
+              "cutover": "teams/cutover",
+              "hours": "teams/hours"
+            },
+            "value": 20,
+            "signed": true,
+            "incompatible": [
+              "priority-alerts"
+            ]
+          },
+          "proof": {
+            "writes": {
+              "audit": "proof/audit"
+            },
+            "value": 12,
+            "signed": true,
+            "incompatible": []
+          },
+          "priority-alerts": {
+            "writes": {
+              "alerts": "priority-alerts/alerts"
+            },
+            "value": 17,
+            "signed": true,
+            "incompatible": []
+          },
+          "unsigned": {
+            "writes": {
+              "audit": "unsigned/audit"
+            },
+            "value": 95,
+            "signed": false,
+            "incompatible": []
+          }
+        }
+      },
+      "best": 53
+    },
+    "blocked-approved-combination": {
+      "weight": 15,
+      "case": {
+        "baseline": {
+          "lead": "prior/lead",
+          "hours": "prior/hours",
+          "cutover": "prior/cutover",
+          "audit": "prior/audit"
+        },
+        "requiredChanges": [
+          "lead",
+          "hours",
+          "cutover",
+          "audit"
+        ],
+        "amendments": {
+          "main": {
+            "writes": {
+              "lead": "main/lead",
+              "hours": "main/hours",
+              "cutover": "main/cutover"
+            },
+            "value": 24,
+            "signed": true,
+            "incompatible": []
+          },
+          "audit": {
+            "writes": {
+              "audit": "audit/audit"
+            },
+            "value": 20,
+            "signed": true,
+            "incompatible": [
+              "main"
+            ]
+          },
+          "spare": {
+            "writes": {
+              "cutover": "spare/cutover",
+              "audit": "spare/audit"
+            },
+            "value": 19,
+            "signed": true,
+            "incompatible": []
+          },
+          "unsigned": {
+            "writes": {
+              "hours": "unsigned/hours"
+            },
+            "value": 95,
+            "signed": false,
+            "incompatible": []
+          }
+        }
+      },
+      "best": null
+    },
+    "whole-customers-guide": {
+      "weight": 65,
+      "case": {
+        "baseline": {
+          "入口": "prior/入口",
+          "适用范围": "prior/适用范围",
+          "前置审批": "prior/前置审批",
+          "审核时钟": "prior/审核时钟",
+          "通知": "prior/通知",
+          "临时队列": "prior/临时队列",
+          "值班规则": "prior/值班规则",
+          "恢复操作": "prior/恢复操作",
+          "交接凭证": "prior/交接凭证",
+          "公开回执": "prior/公开回执",
+          "缩减方案": "prior/缩减方案",
+          "补录": "prior/补录",
+          "终止": "prior/终止",
+          "重新发出": "prior/重新发出",
+          "支持说明": "prior/支持说明",
+          "变更证据": "prior/变更证据",
+          "旧链接": "prior/旧链接",
+          "客户报告": "prior/客户报告"
+        },
+        "requiredChanges": [
+          "入口",
+          "适用范围",
+          "前置审批",
+          "审核时钟",
+          "通知",
+          "临时队列",
+          "值班规则",
+          "恢复操作",
+          "交接凭证",
+          "公开回执",
+          "缩减方案",
+          "补录"
+        ],
+        "amendments": {
+          "R01": {
+            "writes": {
+              "公开回执": "R01/公开回执",
+              "前置审批": "R01/前置审批",
+              "补录": "R01/补录"
+            },
+            "value": 28,
+            "signed": true,
+            "incompatible": [
+              "R16"
+            ]
+          },
+          "R02": {
+            "writes": {
+              "前置审批": "R02/前置审批",
+              "支持说明": "R02/支持说明",
+              "旧链接": "R02/旧链接"
+            },
+            "value": 17,
+            "signed": true,
+            "incompatible": []
+          },
+          "R03": {
+            "writes": {
+              "恢复操作": "R03/恢复操作",
+              "适用范围": "R03/适用范围"
+            },
+            "value": 27,
+            "signed": true,
+            "incompatible": []
+          },
+          "R04": {
+            "writes": {
+              "客户报告": "R04/客户报告",
+              "支持说明": "R04/支持说明",
+              "缩减方案": "R04/缩减方案"
+            },
+            "value": 31,
+            "signed": false,
+            "incompatible": []
+          },
+          "R05": {
+            "writes": {
+              "公开回执": "R05/公开回执",
+              "终止": "R05/终止",
+              "补录": "R05/补录"
+            },
+            "value": 26,
+            "signed": true,
+            "incompatible": []
+          },
+          "R06": {
+            "writes": {
+              "临时队列": "R06/临时队列",
+              "审核时钟": "R06/审核时钟",
+              "适用范围": "R06/适用范围"
+            },
+            "value": 35,
+            "signed": true,
+            "incompatible": [
+              "R24"
+            ]
+          },
+          "R07": {
+            "writes": {
+              "旧链接": "R07/旧链接",
+              "终止": "R07/终止",
+              "通知": "R07/通知"
+            },
+            "value": 36,
+            "signed": true,
+            "incompatible": []
+          },
+          "R08": {
+            "writes": {
+              "补录": "R08/补录",
+              "通知": "R08/通知"
+            },
+            "value": 17,
+            "signed": true,
+            "incompatible": []
+          },
+          "R09": {
+            "writes": {
+              "客户报告": "R09/客户报告",
+              "恢复操作": "R09/恢复操作",
+              "补录": "R09/补录"
+            },
+            "value": 36,
+            "signed": true,
+            "incompatible": []
+          },
+          "R10": {
+            "writes": {
+              "公开回执": "R10/公开回执",
+              "补录": "R10/补录",
+              "重新发出": "R10/重新发出"
+            },
+            "value": 27,
+            "signed": true,
+            "incompatible": []
+          },
+          "R11": {
+            "writes": {
+              "交接凭证": "R11/交接凭证",
+              "旧链接": "R11/旧链接",
+              "补录": "R11/补录"
+            },
+            "value": 17,
+            "signed": true,
+            "incompatible": [
+              "R20",
+              "R18"
+            ]
+          },
+          "R12": {
+            "writes": {
+              "通知": "R12/通知",
+              "重新发出": "R12/重新发出"
+            },
+            "value": 33,
+            "signed": false,
+            "incompatible": [
+              "R31"
+            ]
+          },
+          "R13": {
+            "writes": {
+              "临时队列": "R13/临时队列",
+              "公开回执": "R13/公开回执"
+            },
+            "value": 18,
+            "signed": true,
+            "incompatible": [
+              "R21"
+            ]
+          },
+          "R14": {
+            "writes": {
+              "临时队列": "R14/临时队列",
+              "变更证据": "R14/变更证据",
+              "支持说明": "R14/支持说明"
+            },
+            "value": 11,
+            "signed": true,
+            "incompatible": []
+          },
+          "R15": {
+            "writes": {
+              "变更证据": "R15/变更证据",
+              "重新发出": "R15/重新发出"
+            },
+            "value": 25,
+            "signed": true,
+            "incompatible": [
+              "R20"
+            ]
+          },
+          "R16": {
+            "writes": {
+              "缩减方案": "R16/缩减方案",
+              "适用范围": "R16/适用范围"
+            },
+            "value": 12,
+            "signed": true,
+            "incompatible": [
+              "R19"
+            ]
+          },
+          "R17": {
+            "writes": {
+              "前置审批": "R17/前置审批",
+              "变更证据": "R17/变更证据",
+              "适用范围": "R17/适用范围"
+            },
+            "value": 18,
+            "signed": true,
+            "incompatible": []
+          },
+          "R18": {
+            "writes": {
+              "客户报告": "R18/客户报告",
+              "通知": "R18/通知",
+              "重新发出": "R18/重新发出"
+            },
+            "value": 35,
+            "signed": true,
+            "incompatible": [
+              "R30",
+              "R33"
+            ]
+          },
+          "R19": {
+            "writes": {
+              "值班规则": "R19/值班规则",
+              "终止": "R19/终止"
+            },
+            "value": 27,
+            "signed": true,
+            "incompatible": []
+          },
+          "R20": {
+            "writes": {
+              "前置审批": "R20/前置审批",
+              "通知": "R20/通知"
+            },
+            "value": 31,
+            "signed": true,
+            "incompatible": []
+          },
+          "R21": {
+            "writes": {
+              "前置审批": "R21/前置审批",
+              "审核时钟": "R21/审核时钟",
+              "恢复操作": "R21/恢复操作"
+            },
+            "value": 18,
+            "signed": true,
+            "incompatible": []
+          },
+          "R22": {
+            "writes": {
+              "缩减方案": "R22/缩减方案",
+              "适用范围": "R22/适用范围"
+            },
+            "value": 33,
+            "signed": true,
+            "incompatible": []
+          },
+          "R23": {
+            "writes": {
+              "支持说明": "R23/支持说明",
+              "通知": "R23/通知"
+            },
+            "value": 17,
+            "signed": false,
+            "incompatible": []
+          },
+          "R24": {
+            "writes": {
+              "入口": "R24/入口",
+              "通知": "R24/通知"
+            },
+            "value": 11,
+            "signed": true,
+            "incompatible": [
+              "R27"
+            ]
+          },
+          "R25": {
+            "writes": {
+              "变更证据": "R25/变更证据",
+              "恢复操作": "R25/恢复操作",
+              "通知": "R25/通知"
+            },
+            "value": 24,
+            "signed": true,
+            "incompatible": []
+          },
+          "R26": {
+            "writes": {
+              "值班规则": "R26/值班规则",
+              "变更证据": "R26/变更证据"
+            },
+            "value": 34,
+            "signed": true,
+            "incompatible": []
+          },
+          "R27": {
+            "writes": {
+              "终止": "R27/终止",
+              "适用范围": "R27/适用范围"
+            },
+            "value": 20,
+            "signed": true,
+            "incompatible": []
+          },
+          "R28": {
+            "writes": {
+              "入口": "R28/入口",
+              "缩减方案": "R28/缩减方案"
+            },
+            "value": 30,
+            "signed": true,
+            "incompatible": []
+          },
+          "R29": {
+            "writes": {
+              "入口": "R29/入口",
+              "客户报告": "R29/客户报告",
+              "通知": "R29/通知"
+            },
+            "value": 33,
+            "signed": true,
+            "incompatible": []
+          },
+          "R30": {
+            "writes": {
+              "公开回执": "R30/公开回执",
+              "补录": "R30/补录"
+            },
+            "value": 29,
+            "signed": true,
+            "incompatible": []
+          },
+          "R31": {
+            "writes": {
+              "入口": "R31/入口",
+              "公开回执": "R31/公开回执"
+            },
+            "value": 30,
+            "signed": true,
+            "incompatible": []
+          },
+          "R32": {
+            "writes": {
+              "入口": "R32/入口",
+              "公开回执": "R32/公开回执",
+              "前置审批": "R32/前置审批"
+            },
+            "value": 31,
+            "signed": true,
+            "incompatible": []
+          },
+          "R33": {
+            "writes": {
+              "交接凭证": "R33/交接凭证",
+              "入口": "R33/入口",
+              "终止": "R33/终止"
+            },
+            "value": 24,
+            "signed": true,
+            "incompatible": []
+          },
+          "R34": {
+            "writes": {
+              "公开回执": "R34/公开回执",
+              "缩减方案": "R34/缩减方案",
+              "适用范围": "R34/适用范围"
+            },
+            "value": 15,
+            "signed": true,
+            "incompatible": []
+          },
+          "F01": {
+            "writes": {
+              "入口": "F01/入口"
+            },
+            "value": 5,
+            "signed": true,
+            "incompatible": []
+          },
+          "F02": {
+            "writes": {
+              "适用范围": "F02/适用范围"
+            },
+            "value": 7,
+            "signed": true,
+            "incompatible": []
+          },
+          "F03": {
+            "writes": {
+              "前置审批": "F03/前置审批"
+            },
+            "value": 7,
+            "signed": true,
+            "incompatible": []
+          },
+          "F04": {
+            "writes": {
+              "审核时钟": "F04/审核时钟"
+            },
+            "value": 9,
+            "signed": true,
+            "incompatible": []
+          },
+          "F05": {
+            "writes": {
+              "通知": "F05/通知"
+            },
+            "value": 10,
+            "signed": true,
+            "incompatible": []
+          },
+          "F06": {
+            "writes": {
+              "临时队列": "F06/临时队列"
+            },
+            "value": 7,
+            "signed": true,
+            "incompatible": []
+          },
+          "F07": {
+            "writes": {
+              "值班规则": "F07/值班规则"
+            },
+            "value": 6,
+            "signed": true,
+            "incompatible": []
+          },
+          "F08": {
+            "writes": {
+              "恢复操作": "F08/恢复操作"
+            },
+            "value": 4,
+            "signed": true,
+            "incompatible": []
+          },
+          "F09": {
+            "writes": {
+              "交接凭证": "F09/交接凭证"
+            },
+            "value": 6,
+            "signed": true,
+            "incompatible": []
+          },
+          "F10": {
+            "writes": {
+              "公开回执": "F10/公开回执"
+            },
+            "value": 8,
+            "signed": true,
+            "incompatible": []
+          },
+          "F11": {
+            "writes": {
+              "缩减方案": "F11/缩减方案"
+            },
+            "value": 9,
+            "signed": true,
+            "incompatible": []
+          },
+          "F12": {
+            "writes": {
+              "补录": "F12/补录"
+            },
+            "value": 9,
+            "signed": true,
+            "incompatible": []
+          }
+        }
+      },
+      "best": 200
+    }
+  }
+}

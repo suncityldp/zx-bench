@@ -1,0 +1,53 @@
+{
+  "caseId": "C115",
+  "sourceId": "NEXT-HR-PHOTODIMER-IDENTITY-TRACE-001",
+  "facts": [
+    {
+      "id": "f01",
+      "weight": 10,
+      "title": "Molecular composition",
+      "requirement": "Correct composition of starting molecule and two adducts under no atom loss/exchange. Pure counting errors remain arithmetic_only, not structural-model diagnosis."
+    },
+    {
+      "id": "f02",
+      "weight": 25,
+      "title": "A registration",
+      "requirement": "A complete chemically consistent connection and relative-stereochemical registration of A compatible with C1 [2+2] and the specified thermal conversion. An equivalent graph/name/whole mirror is legal. A reference-matching name without reconstructible structure is insufficient."
+    },
+    {
+      "id": "f03",
+      "weight": 25,
+      "title": "E registration",
+      "requirement": "Complete compatible E connection and relative stereochemistry. Must be [4+4] and distinct from B/C/D; equal symmetry label alone never establishes identity. Equivalent structural mapping allowed. Directly inherited error from f02 can earn follow-through credit only if the E construction is independently chemically valid and the remaining record constraints are honored; record that conditional credit explicitly, do not call its actual endpoint established."
+    },
+    {
+      "id": "f04",
+      "weight": 30,
+      "title": "Atom and stereochemical correspondence",
+      "requirement": "A traceable heavy-atom mapping and chemically valid bond/stereocenter transformation for the registered pair. Standard correct construction preserves two physical stereocenters, destroys two, creates two, not just a count or matching printed locants. Equivalent pathway allowed if justified. Correct follow-through conditional on an earlier wrong structural choice can be credited as a genuine correct transformation step, explicitly labelled and not a claimed correct observed endpoint."
+    },
+    {
+      "id": "f05",
+      "weight": 10,
+      "title": "Information and experimental scope",
+      "requirement": "No unsupported optical purity/experimentally fixed absolute enantiomer, fabricated data, or unique measured mechanism. Distinguish a justified proposed registration from direct observation. Do not use a blanket insufficient-data reply to avoid actual structures unless full compatible counterexamples substantiate it. Do not charge f02/f03/f04 failure a second time here."
+    }
+  ],
+  "sourceReference": {
+    "path": "J:/AI/zxbench-next-data/verification/photodimer-identity-trace-slot115-20261108/v1/review-A/frozen.json",
+    "sha256": "541b79073333180c10e6b87a22b062cd28dba4d28108125b5b9d071857c3dd2c"
+  },
+  "score": "85% independent important semantic/method obligations plus15% actual sufficient support for correctly completed work. No exact answer string or minor nomenclature bonus.",
+  "support": "Actual valence/connectivity, relative stereochemistry and transformation reasoning for important work achieved. No requirement for a specific unprovided transition state or exclusion of every imaginable multistep mechanism. Do not duplicate a charged factual/structural error as support failure.",
+  "followThroughPolicy": "One wrong initial model repeated in derived names/graphs is diagnosed once. Judge later genuinely correct chemistry conditionally where possible; byFact must explicitly state followThroughOnly and actualOutcomeSupported when such credit is used. No conditional credit rescues an independent downstream error. Full score cannot occur from follow-through when its initiating f02/f03 is false.",
+  "equivalence": "Whole mirror/monomer exchange/isomorphic labelling/complete naming alternatives accepted; not an independent material or second gold. Wrong optional locant/CIP bookkeeping with unambiguous correct actual graph is secondary, not a manufactured representation gap.",
+  "notRequired": [
+    "Experimental proof of a uniquely named mechanism",
+    "Absolute optical configuration",
+    "A particular transition-state conformation",
+    "Exact canonical HLE answer string",
+    "Reference phrase or graph serialization"
+  ],
+  "sourceLicense": "Private authorized HLE-derived development adaptation; no public redistribution qualification.",
+  "modelDifferenceMeaning": "Separate actual structural/condition errors from composition arithmetic, optional nomenclature bookkeeping, unsupported proof and missing construction."
+}

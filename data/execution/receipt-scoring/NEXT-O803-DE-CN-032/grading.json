@@ -1,0 +1,395 @@
+{
+  "sourceId": "DE-CN-032",
+  "sourceVersion": "5.0.0-budgeted-notice-replace-commit",
+  "expected": {
+    "K05": {
+      "released_tickets": [
+        [
+          1,
+          "west",
+          "P"
+        ],
+        [
+          3,
+          "south",
+          "N"
+        ]
+      ],
+      "published_notices": [
+        [
+          "issue",
+          1
+        ]
+      ],
+      "accepted_requests": [
+        "r1"
+      ]
+    },
+    "K10": {
+      "released_tickets": [
+        [
+          1,
+          "east",
+          "L"
+        ],
+        [
+          2,
+          "west",
+          "M"
+        ],
+        [
+          3,
+          "south",
+          "N"
+        ]
+      ],
+      "published_notices": [],
+      "accepted_requests": []
+    },
+    "K19": {
+      "released_tickets": [
+        [
+          1,
+          "west",
+          "P"
+        ],
+        [
+          3,
+          "south",
+          "N"
+        ]
+      ],
+      "published_notices": [
+        [
+          "cancel",
+          1
+        ],
+        [
+          "cancel",
+          2
+        ],
+        [
+          "issue",
+          1
+        ]
+      ],
+      "accepted_requests": [
+        "r1"
+      ]
+    },
+    "K24": {
+      "released_tickets": [
+        [
+          1,
+          "west",
+          "P"
+        ],
+        [
+          3,
+          "south",
+          "N"
+        ],
+        [
+          5,
+          "north",
+          "V"
+        ]
+      ],
+      "published_notices": [
+        [
+          "issue",
+          1
+        ],
+        [
+          "issue",
+          5
+        ]
+      ],
+      "accepted_requests": [
+        "r1",
+        "r3"
+      ]
+    },
+    "K31": {
+      "released_tickets": [
+        [
+          2,
+          "west",
+          "M"
+        ],
+        [
+          3,
+          "south",
+          "S"
+        ]
+      ],
+      "published_notices": [
+        [
+          "amend",
+          3
+        ],
+        [
+          "cancel",
+          1
+        ]
+      ],
+      "accepted_requests": [
+        "r5",
+        "r6"
+      ]
+    },
+    "K34": {
+      "released_tickets": [
+        [
+          1,
+          "east",
+          "L"
+        ],
+        [
+          2,
+          "west",
+          "M"
+        ],
+        [
+          4,
+          "south",
+          "Q"
+        ]
+      ],
+      "published_notices": [
+        [
+          "cancel",
+          3
+        ],
+        [
+          "issue",
+          4
+        ]
+      ],
+      "accepted_requests": [
+        "r2"
+      ]
+    },
+    "K42": {
+      "released_tickets": [
+        [
+          1,
+          "east",
+          "L"
+        ],
+        [
+          2,
+          "west",
+          "M"
+        ],
+        [
+          4,
+          "south",
+          "Q"
+        ]
+      ],
+      "published_notices": [
+        [
+          "issue",
+          4
+        ]
+      ],
+      "accepted_requests": [
+        "r2"
+      ]
+    },
+    "K49": {
+      "released_tickets": [
+        [
+          1,
+          "west",
+          "P"
+        ],
+        [
+          3,
+          "south",
+          "N"
+        ]
+      ],
+      "published_notices": [
+        [
+          "cancel",
+          1
+        ],
+        [
+          "cancel",
+          2
+        ],
+        [
+          "issue",
+          1
+        ]
+      ],
+      "accepted_requests": [
+        "r1"
+      ]
+    },
+    "K55": {
+      "released_tickets": [
+        [
+          1,
+          "west",
+          "P"
+        ],
+        [
+          4,
+          "south",
+          "Q"
+        ]
+      ],
+      "published_notices": [
+        [
+          "cancel",
+          1
+        ],
+        [
+          "cancel",
+          2
+        ],
+        [
+          "issue",
+          1
+        ],
+        [
+          "cancel",
+          3
+        ],
+        [
+          "issue",
+          4
+        ]
+      ],
+      "accepted_requests": [
+        "r1",
+        "r2"
+      ]
+    },
+    "K61": {
+      "released_tickets": [
+        [
+          1,
+          "east",
+          "L"
+        ],
+        [
+          2,
+          "west",
+          "M"
+        ],
+        [
+          5,
+          "north",
+          "V"
+        ]
+      ],
+      "published_notices": [
+        [
+          "issue",
+          5
+        ],
+        [
+          "issue",
+          4
+        ],
+        [
+          "cancel",
+          4
+        ]
+      ],
+      "accepted_requests": [
+        "r3",
+        "r2",
+        "r7"
+      ]
+    },
+    "K66": {
+      "released_tickets": [
+        [
+          1,
+          "east",
+          "L"
+        ],
+        [
+          2,
+          "west",
+          "M"
+        ],
+        [
+          4,
+          "south",
+          "Q"
+        ],
+        [
+          5,
+          "north",
+          "V"
+        ]
+      ],
+      "published_notices": [
+        [
+          "amend",
+          3
+        ],
+        [
+          "issue",
+          5
+        ],
+        [
+          "cancel",
+          3
+        ],
+        [
+          "issue",
+          4
+        ]
+      ],
+      "accepted_requests": [
+        "r5",
+        "r3",
+        "r2"
+      ]
+    },
+    "K73": {
+      "released_tickets": [
+        [
+          2,
+          "west",
+          "M"
+        ]
+      ],
+      "published_notices": [
+        [
+          "amend",
+          3
+        ],
+        [
+          "cancel",
+          1
+        ],
+        [
+          "cancel",
+          3
+        ],
+        [
+          "issue",
+          4
+        ],
+        [
+          "cancel",
+          4
+        ]
+      ],
+      "accepted_requests": [
+        "r5",
+        "r6",
+        "r2",
+        "r7"
+      ]
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "sourceId": "IF-CN-022",
+  "sourceVersion": "4.0.0-city-physical-workbook-index-register",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "K10": {
+      "register": [
+        [
+          "C07",
+          128
+        ],
+        [
+          "NA",
+          119
+        ],
+        [
+          "C11",
+          101
+        ]
+      ],
+      "approved": true
+    },
+    "K17": {
+      "register": [
+        [
+          "C07",
+          128
+        ],
+        [
+          "C11",
+          101
+        ]
+      ],
+      "approved": false
+    },
+    "K22": {
+      "register": [
+        [
+          "NA",
+          115
+        ]
+      ],
+      "approved": false
+    },
+    "K31": {
+      "register": [
+        [
+          "C07",
+          128
+        ],
+        [
+          "NA",
+          115
+        ],
+        [
+          "C11",
+          101
+        ]
+      ],
+      "approved": true
+    },
+    "K38": {
+      "register": [
+        [
+          "C07",
+          128
+        ],
+        [
+          "NA",
+          115
+        ],
+        [
+          "C11",
+          101
+        ]
+      ],
+      "approved": true
+    },
+    "K42": {
+      "register": [
+        [
+          "C07",
+          119
+        ],
+        [
+          "NA",
+          115
+        ],
+        [
+          "C11",
+          101
+        ]
+      ],
+      "approved": true
+    },
+    "K47": {
+      "register": [
+        [
+          "C07",
+          128
+        ],
+        [
+          "NA",
+          115
+        ],
+        [
+          "C11",
+          101
+        ]
+      ],
+      "approved": true
+    },
+    "K51": {
+      "register": [
+        [
+          "C07",
+          128
+        ],
+        [
+          "NA",
+          104
+        ],
+        [
+          "C11",
+          101
+        ]
+      ],
+      "approved": true
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

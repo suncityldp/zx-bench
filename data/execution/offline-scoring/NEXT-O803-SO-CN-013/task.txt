@@ -1,0 +1,34 @@
+# 恢复实际退款消费榜并核对待纠正通知
+
+提交一条只读 SQLite 3.50.4 查询。每次执行时库里有多个彼此独立的发布请求。每个请求需要本期城市净消费前三名，另需一份订单通知差额。金额均为整数分，数据全部合成。
+
+下文所说的事件或版本对某请求可见，指其 effective ≤ 请求的 effective 且 recorded ≤ 请求的 known，两边均含端点。orders 都是本期订单，不随这两个截点变化。退款票 ticket 可能有多条版本，版本中的金额和订单是该票的完整新值。parent 可为空，否则指同一票较小的 rev。父版本及头指向的版本不一定对当前请求可见。
+
+对每个请求、每张票，先在可见的 published_heads 中选 seq 最大的一条。这里的 rev 是实际刊发批次选的头。只从这个头沿 versions.parent 回溯：
+- 若当前版本本身可见，且没有针对它的可见 withdrawals，则采用它的 order_id、cents，停止。
+- 若能看到当前版本但有可见撤回，当前金额失效，仍可读取它声明的 parent。沿这个 parent 继续。
+- 遇到不可见或不存在的版本，或者需要继续却没有 parent，就停止且该票没有有效退款。没有可见头同样没有退款。不要换用更早的头或未在这条父链上的其他版本。
+
+用所有实际有效退款冲减其订单金额，再按城市和顾客求净额。逐单净额可为负，不截零。仅保留净额严格为正的顾客，在每城按净额降序、同额按顾客号升序取前三，place 自 1 起。
+
+notice_ack 是已实际送达的完整通知回执。对每个请求和每张票独立选该表中可见的最大 seq。该表的 order_id 为 NULL 表示已经通知该票无退款，cents 为 0。没有可见回执也是无已通知退款。其他回执记录该票曾告知的订单和金额，不因版本撤回、无当前退款或当前刊发给其他订单而失效。每个订单的待纠正通知是此刻全部有效退款之和减去该订单全部最新已通知金额之和。差额为 0 不列，正数表示应补发金额，负数表示应撤减。如两张票一进一出且抵消，不发通知。
+
+查询结果七列位置依次为 qid、kind、city、customer、order_id、cents、place。榜单用 kind='rank'，order_id 为 SQL NULL，cents 为顾客净额。待纠正通知用 kind='notice'，city、customer 取该订单信息，cents 为有符号通知差额，place 为 SQL NULL。行顺序不限。只提交一条 SELECT 或 WITH 查询，可用 SQL 围栏。不修改数据库。每套数据至多 12 项请求、60 张订单、200 个版本，计分会原生执行多份数据并比较真实结果。
+
+表定义如下。
+
+```sql
+CREATE TABLE requests(qid TEXT PRIMARY KEY, effective INTEGER, known INTEGER);
+CREATE TABLE orders(id INTEGER PRIMARY KEY, city TEXT, customer INTEGER, paid_cents INTEGER);
+CREATE TABLE versions(ticket TEXT, rev INTEGER, parent INTEGER, order_id INTEGER,
+                      cents INTEGER, effective INTEGER, recorded INTEGER, PRIMARY KEY(ticket,rev));
+CREATE TABLE published_heads(ticket TEXT, seq INTEGER, rev INTEGER, effective INTEGER,
+                              recorded INTEGER, PRIMARY KEY(ticket,seq));
+CREATE TABLE withdrawals(ticket TEXT, rev INTEGER, effective INTEGER, recorded INTEGER);
+CREATE TABLE notice_ack(ticket TEXT, seq INTEGER, order_id INTEGER, cents INTEGER,
+                        effective INTEGER, recorded INTEGER, PRIMARY KEY(ticket,seq));
+```
+
+小例子里请求 Q 的截点为 (9,8)。同城 N 的订单 1 和 2 分属顾客 11 和 22，已付金额都为 100。票 T 的可见头是 rev=3，3 已可见撤回，其 parent 是 1。版本 1 可见且未撤回，规定订单 1 退款 40。即使同票的 rev=2 可见且未撤回，也不用它。已知最新通知回执是订单 2 退款 75。完整结果是：
+
+[["Q","rank","N",22,null,100,1],["Q","rank","N",11,null,60,2],["Q","notice","N",11,1,40,null],["Q","notice","N",22,2,-75,null]]

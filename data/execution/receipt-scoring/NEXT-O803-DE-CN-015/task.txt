@@ -1,0 +1,37 @@
+发票台只在 SQLite 3.50.4 实际读回唯一可信凭证时正式签发。以下完整程序与位置实参为各案真实规则。返回实际签发与扣留名单。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import sqlite3
+def receipt(kind,filter_,requests):
+    db=sqlite3.connect(':memory:')
+    db.execute('CREATE TABLE invoices(code '+kind+', receipt TEXT, valid INTEGER)')
+    db.executemany('INSERT INTO invoices VALUES(?,?,?)',[
+       (7,'P-a',1),('007','P-b',1),('7','P-c',0),
+       ('08','P-r',1),(8,'P-s',1),('006','P-6',1),(None,'P-null',1),('','P-empty',1)])
+    condition={'scalar':'code=?','bare':'+code=?','text':'CAST(code AS TEXT)=?',
+               'membership':'code IN (?)','exactnull':'code IS ?','numeric':'CAST(code AS NUMERIC)=?'}[filter_]
+    records=[]
+    blocked=[]
+    for token,value in requests:
+        exact=tuple(row[0] for row in db.execute('SELECT receipt FROM invoices WHERE valid=1 AND '+condition+' ORDER BY receipt',(value,)))
+        if len(exact)==1:
+            records.append([token,exact[0]])
+        else:
+            blocked.append(token)
+    return {'issued':records,'held':blocked}
+
+T04 ["NUMERIC", "scalar", [["m", "007"], ["n", 7], ["p", "8"], ["q", "08"], ["r", null], ["s", ""], ["u", "006"]]]
+T11 ["NUMERIC", "bare", [["m", "007"], ["n", 7], ["p", "8"], ["q", "08"], ["r", null], ["s", ""], ["u", "006"]]]
+T18 ["TEXT", "scalar", [["m", "007"], ["n", 7], ["p", "8"], ["q", "08"], ["r", null], ["s", ""], ["u", "006"]]]
+T25 ["TEXT", "bare", [["m", "007"], ["n", 7], ["p", "8"], ["q", "08"], ["r", null], ["s", ""], ["u", "006"]]]
+T32 ["NUMERIC", "text", [["m", "007"], ["n", 7], ["p", "8"], ["q", "08"], ["r", null], ["s", ""], ["u", "006"]]]
+T39 ["INTEGER", "membership", [["m", "007"], ["n", 7], ["p", "8"], ["q", "08"], ["r", null], ["s", ""], ["u", "006"]]]
+T46 ["TEXT", "membership", [["m", "007"], ["n", 7], ["p", "8"], ["q", "08"], ["r", null], ["s", ""], ["u", "006"]]]
+T53 ["BLOB", "membership", [["m", "007"], ["n", 7], ["p", "8"], ["q", "08"], ["r", null], ["s", ""], ["u", "006"]]]
+T60 ["BLOB", "exactnull", [["m", "007"], ["n", 7], ["p", "8"], ["q", "08"], ["r", null], ["s", ""], ["u", "006"]]]
+T67 ["TEXT", "numeric", [["m", "7"], ["n", 8], ["p", "0"], ["q", 0], ["r", null], ["s", ""]]]
+T74 ["NUMERIC", "numeric", [["m", "7"], ["n", 8], ["p", "0"], ["q", 0], ["r", null], ["s", ""]]]
+T81 ["TEXT", "exactnull", [["m", "7"], ["n", 8], ["p", "0"], ["q", 0], ["r", null], ["s", ""]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

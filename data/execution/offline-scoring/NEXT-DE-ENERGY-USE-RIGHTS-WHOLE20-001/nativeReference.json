@@ -1,0 +1,40 @@
+{
+  "registers": [
+    {
+      "asOf": "2026-08-20",
+      "contractId": "NW26-L17",
+      "address": "北园3栋401",
+      "start": "2026-01-01",
+      "end": "2027-06-30",
+      "rentCents": 500000,
+      "depositCents": 1000000,
+      "billingMonths": 18,
+      "totalRentCents": 9000000,
+      "appliedIds": ["E01"]
+    },
+    {
+      "asOf": "2026-09-20",
+      "contractId": "NW26-L17",
+      "address": "北园3栋401",
+      "start": "2026-01-01",
+      "end": "2027-06-30",
+      "rentCents": 500000,
+      "depositCents": 900000,
+      "billingMonths": 18,
+      "totalRentCents": 9000000,
+      "appliedIds": ["E01", "D01"]
+    },
+    {
+      "asOf": "2026-10-28",
+      "contractId": "NW26-L17",
+      "address": "北园3栋401",
+      "start": "2026-01-01",
+      "end": "2027-06-30",
+      "rentCents": 470000,
+      "depositCents": 900000,
+      "billingMonths": 18,
+      "totalRentCents": 8460000,
+      "appliedIds": ["E01", "D01", "R03"]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+# 核对列车换乘凭证重开后的放行记录
+
+跨区列车柜台正在复核四套换乘放行程序。程序会先印出带时区偏移的票据，再重开这份票据并生成柜台的放行清单。请按实际程序核对三天分别会写入哪些票号。同一票号可出现在不同柜台的清单里。所有安排均为模拟数据。
+
+下面是完整程序。使用 CPython 3.14.3 和 tzdata 2025.3（IANA 2025c）。该站秋季在 02:00 将时钟拨回 01:00，春季在 02:00 将时钟拨到 03:00；夏令时 UTC−04:00，标准时 UTC−05:00。初始目录存在且为空。
+
+请交付实际保存的 report.json 内容。列表按写入顺序填写，空名单写 []。只交一个 JSON 对象，可使用 JSON 围栏，键顺序不限。
+
+```python
+import csv
+from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
+import sys
+from zoneinfo import ZoneInfo, reset_tzpath
+
+out = Path(sys.argv[1])
+reset_tzpath(())
+zone = ZoneInfo("America/New_York")
+limit = timedelta(minutes=30)
+zero = timedelta(0)
+
+def clock(day, minute, fold):
+    return datetime.fromisoformat(day + "T" + minute).replace(tzinfo=zone, fold=fold)
+
+def inspect(name, day, arrived, options):
+    arrival = clock(day, arrived, 0)
+    candidates = {ticket: clock(day, minute, fold) for ticket, minute, fold in options}
+    ledger = out / (name + "-receipts.csv")
+
+    with ledger.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["ticket", "printed_time"])
+        writer.writerows((ticket, candidate.isoformat()) for ticket, candidate in candidates.items())
+
+    issued = out / (name + "-issued.csv")
+    with ledger.open(encoding="utf-8", newline="") as source, issued.open(
+            "w", encoding="utf-8", newline="") as target:
+        writer = csv.writer(target)
+        writer.writerow(["desk", "ticket"])
+        for ticket, text in csv.reader(source):
+            if ticket == "ticket":
+                continue
+            local = candidates[ticket]
+            reopened = datetime.fromisoformat(text)
+            projected = reopened.astimezone(zone)
+            actual_window = zero <= reopened - arrival <= limit
+            wall_window = zero <= local - arrival <= limit
+            receipt_matches = reopened == local
+            same_clock = projected.replace(tzinfo=None) == local.replace(tzinfo=None)
+            accepted = (
+                ("local_desk", wall_window),
+                ("elapsed_desk", actual_window),
+                ("receipt_desk", actual_window and receipt_matches),
+                ("roundtrip_desk", actual_window and same_clock and projected.fold == local.fold),
+            )
+            writer.writerows((desk, ticket) for desk, yes in accepted if yes)
+
+    result = {desk: [] for desk in ("local_desk", "elapsed_desk", "receipt_desk", "roundtrip_desk")}
+    with issued.open(encoding="utf-8", newline="") as handle:
+        rows = csv.reader(handle)
+        next(rows)
+        for desk, ticket in rows:
+            result[desk].append(ticket)
+    return result
+
+report = {
+    "repeat": inspect("repeat", "2026-11-01", "01:50", [
+        ("R1", "01:55", 0), ("R2", "01:20", 1),
+        ("R3", "01:55", 1), ("R4", "02:15", 0),
+    ]),
+    "gap": inspect("gap", "2026-03-08", "01:50", [
+        ("G1", "02:05", 0), ("G2", "02:15", 1),
+        ("G3", "03:05", 0), ("G4", "03:25", 0),
+    ]),
+    "ordinary": inspect("ordinary", "2026-12-12", "09:50", [
+        ("N1", "10:00", 0), ("N2", "10:25", 0), ("N3", "09:45", 0),
+    ]),
+}
+(out / "report.json").write_text(json.dumps(report), encoding="utf-8")
+```

@@ -1,0 +1,212 @@
+{
+  "sourceId": "DE-CN-003",
+  "sourceVersion": "12.0.0-review-search-index-recovery",
+  "declaredDifficulty": "adversarial",
+  "expected": {
+    "initial": {
+      "register": [
+        [
+          1,
+          "repair report",
+          "E01"
+        ],
+        [
+          2,
+          "return report",
+          "E02"
+        ],
+        [
+          3,
+          "needle tear",
+          "E03"
+        ],
+        [
+          4,
+          "repair report archive",
+          "E04"
+        ]
+      ],
+      "repair": [
+        [
+          1,
+          "repair report",
+          "E01"
+        ],
+        [
+          4,
+          "repair report archive",
+          "E04"
+        ]
+      ],
+      "needle": [],
+      "archive": [
+        [
+          2,
+          "return report",
+          "E02"
+        ],
+        [
+          4,
+          "repair report archive",
+          "E04"
+        ]
+      ]
+    },
+    "ingress": {
+      "register": [
+        [
+          1,
+          "return report",
+          "I11"
+        ],
+        [
+          2,
+          "repair report",
+          "I12"
+        ],
+        [
+          3,
+          "needle tear",
+          "E03"
+        ],
+        [
+          5,
+          "needle tear archive",
+          "I15"
+        ]
+      ],
+      "repair": {
+        "state": "blocked"
+      },
+      "needle": [],
+      "archive": {
+        "state": "blocked"
+      }
+    },
+    "preview": {
+      "register": [
+        [
+          1,
+          "return report",
+          "I11"
+        ],
+        [
+          2,
+          "repair report",
+          "I12"
+        ],
+        [
+          3,
+          "needle tear",
+          "E03"
+        ],
+        [
+          5,
+          "needle tear archive",
+          "I15"
+        ]
+      ],
+      "repair": [
+        [
+          2,
+          "repair report",
+          "I12"
+        ]
+      ],
+      "needle": [
+        [
+          3,
+          "needle tear",
+          "E03"
+        ],
+        [
+          5,
+          "needle tear archive",
+          "I15"
+        ]
+      ],
+      "archive": [
+        [
+          1,
+          "return report",
+          "I11"
+        ],
+        [
+          5,
+          "needle tear archive",
+          "I15"
+        ]
+      ]
+    },
+    "restored": {
+      "register": [
+        [
+          1,
+          "return report",
+          "I11"
+        ],
+        [
+          2,
+          "repair report",
+          "I12"
+        ],
+        [
+          3,
+          "needle tear",
+          "E03"
+        ],
+        [
+          5,
+          "needle tear archive",
+          "I15"
+        ]
+      ],
+      "repair": {
+        "state": "blocked"
+      },
+      "needle": [],
+      "archive": {
+        "state": "blocked"
+      }
+    },
+    "targeted": {
+      "register": [
+        [
+          1,
+          "return report",
+          "I11"
+        ],
+        [
+          2,
+          "repair report",
+          "I12"
+        ],
+        [
+          3,
+          "needle tear",
+          "E03"
+        ],
+        [
+          5,
+          "needle tear archive",
+          "I15"
+        ]
+      ],
+      "repair": {
+        "state": "blocked"
+      },
+      "needle": [
+        [
+          5,
+          "needle tear archive",
+          "I15"
+        ]
+      ],
+      "archive": {
+        "state": "blocked"
+      }
+    }
+  },
+  "sqliteVersion": "3.50.4",
+  "sqliteReference": "https://sqlite.org/fts5.html#external_content_table_pitfalls"
+}

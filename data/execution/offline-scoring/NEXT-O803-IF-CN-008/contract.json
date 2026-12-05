@@ -1,0 +1,2371 @@
+{
+  "sourceId": "IF-CN-008",
+  "sourceVersion": "5.0.0-bulletin-common-lock-regional-pack",
+  "dimension": "instruction_following",
+  "declaredDifficulty": "adversarial",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "probeFile": "probe.py",
+  "businessCaseCount": 12,
+  "cases": [
+    {
+      "id": "signed-withdrawal-set-01",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-IF-CN-008-702",
+            "facts": {
+              "covers": {
+                "local": 3,
+                "shared": 0,
+                "traffic": 1
+              },
+              "editions": [
+                "rail",
+                "suburb",
+                "central"
+              ],
+              "cards": {
+                "local0a": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local0b": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-0"
+                },
+                "local1a": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local1b": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-1"
+                },
+                "local2a": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local2b": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-2"
+                },
+                "shared0a": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-0"
+                },
+                "shared0b": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-0-backup"
+                },
+                "shared1a": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-1"
+                },
+                "shared1b": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared2a": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-2"
+                },
+                "shared2b": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-2-backup"
+                },
+                "traffic0a": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic0b": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-0"
+                },
+                "traffic1a": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic1b": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-1"
+                },
+                "traffic2a": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic2b": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-2"
+                }
+              },
+              "worlds": {
+                "safety-cut": [
+                  "shared0a",
+                  "traffic0b"
+                ],
+                "deadline-cut": [
+                  "shared1a",
+                  "local1b"
+                ],
+                "license-cut": [
+                  "shared2a",
+                  "traffic2a"
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "cover": "shared",
+            "guaranteed": 26,
+            "plans": {
+              "safety-cut": {
+                "rail": "shared0b",
+                "suburb": "shared1a",
+                "central": "shared2a"
+              },
+              "deadline-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1b",
+                "central": "shared2a"
+              },
+              "license-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1a",
+                "central": "shared2b"
+              }
+            }
+          },
+          "exported": true,
+          "file": {
+            "state": "ready",
+            "cover": "shared",
+            "guaranteed": 26,
+            "plans": {
+              "safety-cut": {
+                "rail": "shared0b",
+                "suburb": "shared1a",
+                "central": "shared2a"
+              },
+              "deadline-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1b",
+                "central": "shared2a"
+              },
+              "license-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1a",
+                "central": "shared2b"
+              }
+            }
+          },
+          "paths": [
+            "registered-bulletin.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signed-withdrawal-set-02",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-IF-CN-008-703",
+            "facts": {
+              "covers": {
+                "local": 3,
+                "shared": 0,
+                "traffic": 1
+              },
+              "editions": [
+                "rail",
+                "suburb",
+                "central"
+              ],
+              "cards": {
+                "local0a": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local0b": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-0"
+                },
+                "local1a": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local1b": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-1"
+                },
+                "local2a": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local2b": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-2"
+                },
+                "shared0a": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-0"
+                },
+                "shared0b": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-0-backup"
+                },
+                "shared1a": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-1"
+                },
+                "shared1b": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared2a": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-2"
+                },
+                "shared2b": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-2-backup"
+                },
+                "traffic0a": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic0b": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-0"
+                },
+                "traffic1a": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic1b": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-1"
+                },
+                "traffic2a": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic2b": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-2"
+                }
+              },
+              "worlds": {
+                "safety-cut": [
+                  "shared0a",
+                  "traffic0b"
+                ],
+                "deadline-cut": [
+                  "shared1a",
+                  "local1b",
+                  "traffic1a",
+                  "traffic1b"
+                ],
+                "license-cut": [
+                  "shared2a",
+                  "traffic2a"
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "cover": "shared",
+            "guaranteed": 26,
+            "plans": {
+              "safety-cut": {
+                "rail": "shared0b",
+                "suburb": "shared1a",
+                "central": "shared2a"
+              },
+              "deadline-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1b",
+                "central": "shared2a"
+              },
+              "license-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1a",
+                "central": "shared2b"
+              }
+            }
+          },
+          "exported": true,
+          "file": {
+            "state": "ready",
+            "cover": "shared",
+            "guaranteed": 26,
+            "plans": {
+              "safety-cut": {
+                "rail": "shared0b",
+                "suburb": "shared1a",
+                "central": "shared2a"
+              },
+              "deadline-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1b",
+                "central": "shared2a"
+              },
+              "license-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1a",
+                "central": "shared2b"
+              }
+            }
+          },
+          "paths": [
+            "registered-bulletin.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signed-withdrawal-set-03",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-IF-CN-008-704",
+            "facts": {
+              "covers": {
+                "local": 3,
+                "shared": 0,
+                "traffic": 19
+              },
+              "editions": [
+                "rail",
+                "suburb",
+                "central"
+              ],
+              "cards": {
+                "local0a": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local0b": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-0"
+                },
+                "local1a": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local1b": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-1"
+                },
+                "local2a": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local2b": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-2"
+                },
+                "shared0a": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-0"
+                },
+                "shared0b": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-0-backup"
+                },
+                "shared1a": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-1"
+                },
+                "shared1b": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared2a": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-2"
+                },
+                "shared2b": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-2-backup"
+                },
+                "traffic0a": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic0b": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-0"
+                },
+                "traffic1a": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic1b": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-1"
+                },
+                "traffic2a": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic2b": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-2"
+                }
+              },
+              "worlds": {
+                "safety-cut": [
+                  "shared0a",
+                  "traffic0b"
+                ],
+                "deadline-cut": [
+                  "shared1a",
+                  "local1b"
+                ],
+                "license-cut": [
+                  "shared2a",
+                  "traffic2a"
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "cover": "traffic",
+            "guaranteed": 38,
+            "plans": {
+              "safety-cut": {
+                "rail": "traffic0a",
+                "suburb": "traffic1b",
+                "central": "traffic2b"
+              },
+              "deadline-cut": {
+                "rail": "traffic0a",
+                "suburb": "traffic1b",
+                "central": "traffic2b"
+              },
+              "license-cut": {
+                "rail": "traffic0a",
+                "suburb": "traffic1b",
+                "central": "traffic2b"
+              }
+            }
+          },
+          "exported": true,
+          "file": {
+            "state": "ready",
+            "cover": "traffic",
+            "guaranteed": 38,
+            "plans": {
+              "safety-cut": {
+                "rail": "traffic0a",
+                "suburb": "traffic1b",
+                "central": "traffic2b"
+              },
+              "deadline-cut": {
+                "rail": "traffic0a",
+                "suburb": "traffic1b",
+                "central": "traffic2b"
+              },
+              "license-cut": {
+                "rail": "traffic0a",
+                "suburb": "traffic1b",
+                "central": "traffic2b"
+              }
+            }
+          },
+          "paths": [
+            "registered-bulletin.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signed-withdrawal-set-04",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-IF-CN-008-705",
+            "facts": {
+              "covers": {
+                "local": 3,
+                "shared": 0,
+                "traffic": 1
+              },
+              "editions": [
+                "rail",
+                "suburb",
+                "central"
+              ],
+              "cards": {
+                "local0a": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local0b": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-0"
+                },
+                "local1a": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local1b": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-1"
+                },
+                "local2a": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local2b": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-2"
+                },
+                "shared0a": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-0"
+                },
+                "shared0b": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-0-backup"
+                },
+                "shared1a": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-1"
+                },
+                "shared1b": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared2a": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-2"
+                },
+                "shared2b": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-2-backup"
+                },
+                "traffic0a": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic0b": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-0"
+                },
+                "traffic1a": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic1b": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-1"
+                },
+                "traffic2a": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic2b": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-2"
+                }
+              },
+              "worlds": {
+                "safety-cut": [
+                  "shared0a",
+                  "traffic0b",
+                  "shared0b"
+                ],
+                "deadline-cut": [
+                  "shared1a",
+                  "local1b"
+                ],
+                "license-cut": [
+                  "shared2a",
+                  "traffic2a"
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "cover": "local",
+            "guaranteed": 21,
+            "plans": {
+              "safety-cut": {
+                "rail": "local0a",
+                "suburb": "local1b",
+                "central": "local2b"
+              },
+              "deadline-cut": {
+                "rail": "local0b",
+                "suburb": "local1a",
+                "central": "local2b"
+              },
+              "license-cut": {
+                "rail": "local0a",
+                "suburb": "local1b",
+                "central": "local2b"
+              }
+            }
+          },
+          "exported": true,
+          "file": {
+            "state": "ready",
+            "cover": "local",
+            "guaranteed": 21,
+            "plans": {
+              "safety-cut": {
+                "rail": "local0a",
+                "suburb": "local1b",
+                "central": "local2b"
+              },
+              "deadline-cut": {
+                "rail": "local0b",
+                "suburb": "local1a",
+                "central": "local2b"
+              },
+              "license-cut": {
+                "rail": "local0a",
+                "suburb": "local1b",
+                "central": "local2b"
+              }
+            }
+          },
+          "paths": [
+            "registered-bulletin.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signed-withdrawal-set-05",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-IF-CN-008-706",
+            "facts": {
+              "covers": {
+                "local": 3,
+                "shared": 0,
+                "traffic": 1
+              },
+              "editions": [
+                "rail",
+                "suburb",
+                "central"
+              ],
+              "cards": {
+                "local0a": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "rail"
+                },
+                "local0b": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "rail"
+                },
+                "local1a": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "suburb"
+                },
+                "local1b": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "suburb"
+                },
+                "local2a": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "central"
+                },
+                "local2b": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "central"
+                },
+                "shared0a": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-0"
+                },
+                "shared0b": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-0-backup"
+                },
+                "shared1a": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-1"
+                },
+                "shared1b": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared2a": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-2"
+                },
+                "shared2b": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-2-backup"
+                },
+                "traffic0a": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic0b": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-0"
+                },
+                "traffic1a": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic1b": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-1"
+                },
+                "traffic2a": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic2b": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-2"
+                }
+              },
+              "worlds": {
+                "safety-cut": [
+                  "shared0a",
+                  "traffic0b"
+                ],
+                "deadline-cut": [
+                  "shared1a",
+                  "local1b"
+                ],
+                "license-cut": [
+                  "shared2a",
+                  "traffic2a"
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "cover": "local",
+            "guaranteed": 45,
+            "plans": {
+              "safety-cut": {
+                "rail": "local0a",
+                "suburb": "local1a",
+                "central": "local2a"
+              },
+              "deadline-cut": {
+                "rail": "local0a",
+                "suburb": "local1a",
+                "central": "local2a"
+              },
+              "license-cut": {
+                "rail": "local0a",
+                "suburb": "local1a",
+                "central": "local2a"
+              }
+            }
+          },
+          "exported": true,
+          "file": {
+            "state": "ready",
+            "cover": "local",
+            "guaranteed": 45,
+            "plans": {
+              "safety-cut": {
+                "rail": "local0a",
+                "suburb": "local1a",
+                "central": "local2a"
+              },
+              "deadline-cut": {
+                "rail": "local0a",
+                "suburb": "local1a",
+                "central": "local2a"
+              },
+              "license-cut": {
+                "rail": "local0a",
+                "suburb": "local1a",
+                "central": "local2a"
+              }
+            }
+          },
+          "paths": [
+            "registered-bulletin.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signed-withdrawal-set-06",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-IF-CN-008-707",
+            "facts": {
+              "covers": {
+                "local": 3,
+                "shared": 0,
+                "traffic": 1
+              },
+              "editions": [
+                "rail",
+                "suburb",
+                "central"
+              ],
+              "cards": {
+                "local0a": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local0b": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-0"
+                },
+                "local1a": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local1b": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-1"
+                },
+                "local2a": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local2b": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-2"
+                },
+                "shared0a": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-0"
+                },
+                "shared0b": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-0-backup"
+                },
+                "shared1a": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-1"
+                },
+                "shared1b": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared2a": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-2"
+                },
+                "shared2b": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-2-backup"
+                },
+                "traffic0a": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic0b": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-0"
+                },
+                "traffic1a": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic1b": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-1"
+                },
+                "traffic2a": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic2b": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-2"
+                }
+              },
+              "worlds": {
+                "safety-cut": [
+                  "shared0a",
+                  "traffic0b",
+                  "shared0b"
+                ],
+                "deadline-cut": [
+                  "shared1a",
+                  "local1b",
+                  "local1a",
+                  "traffic1a",
+                  "traffic1b"
+                ],
+                "license-cut": [
+                  "shared2a",
+                  "traffic2a"
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "hold",
+            "cover": null,
+            "guaranteed": null,
+            "plans": {}
+          },
+          "exported": true,
+          "file": {
+            "state": "hold",
+            "cover": null,
+            "guaranteed": null,
+            "plans": {}
+          },
+          "paths": [
+            "registered-bulletin.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signed-withdrawal-set-07",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-IF-CN-008-708",
+            "facts": {
+              "covers": {
+                "local": 3,
+                "shared": 0,
+                "traffic": 19
+              },
+              "editions": [
+                "rail",
+                "suburb",
+                "central"
+              ],
+              "cards": {
+                "local0a": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local0b": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-0"
+                },
+                "local1a": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local1b": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-1"
+                },
+                "local2a": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local2b": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-2"
+                },
+                "shared0a": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-0"
+                },
+                "shared0b": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-0-backup"
+                },
+                "shared1a": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-1"
+                },
+                "shared1b": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared2a": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-2"
+                },
+                "shared2b": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-2-backup"
+                },
+                "traffic0a": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-special"
+                },
+                "traffic0b": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-0"
+                },
+                "traffic1a": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic1b": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-1"
+                },
+                "traffic2a": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic2b": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-2"
+                }
+              },
+              "worlds": {
+                "safety-cut": [
+                  "shared0a",
+                  "traffic0b"
+                ],
+                "deadline-cut": [
+                  "shared1a",
+                  "local1b"
+                ],
+                "license-cut": [
+                  "shared2a",
+                  "traffic2a"
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "cover": "traffic",
+            "guaranteed": 45,
+            "plans": {
+              "safety-cut": {
+                "rail": "traffic0a",
+                "suburb": "traffic1a",
+                "central": "traffic2b"
+              },
+              "deadline-cut": {
+                "rail": "traffic0a",
+                "suburb": "traffic1a",
+                "central": "traffic2b"
+              },
+              "license-cut": {
+                "rail": "traffic0a",
+                "suburb": "traffic1a",
+                "central": "traffic2b"
+              }
+            }
+          },
+          "exported": true,
+          "file": {
+            "state": "ready",
+            "cover": "traffic",
+            "guaranteed": 45,
+            "plans": {
+              "safety-cut": {
+                "rail": "traffic0a",
+                "suburb": "traffic1a",
+                "central": "traffic2b"
+              },
+              "deadline-cut": {
+                "rail": "traffic0a",
+                "suburb": "traffic1a",
+                "central": "traffic2b"
+              },
+              "license-cut": {
+                "rail": "traffic0a",
+                "suburb": "traffic1a",
+                "central": "traffic2b"
+              }
+            }
+          },
+          "paths": [
+            "registered-bulletin.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signed-withdrawal-set-08",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-IF-CN-008-709",
+            "facts": {
+              "covers": {
+                "local": 3,
+                "shared": 0,
+                "traffic": 1
+              },
+              "editions": [
+                "rail",
+                "suburb",
+                "central"
+              ],
+              "cards": {
+                "local0a": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local0b": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-0"
+                },
+                "local1a": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local1b": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-1"
+                },
+                "local2a": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local2b": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-2"
+                },
+                "shared0a": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-0"
+                },
+                "shared0b": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared1a": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-1"
+                },
+                "shared1b": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared2a": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-2"
+                },
+                "shared2b": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-2-backup"
+                },
+                "traffic0a": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic0b": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-0"
+                },
+                "traffic1a": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic1b": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-1"
+                },
+                "traffic2a": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic2b": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-2"
+                }
+              },
+              "worlds": {
+                "safety-cut": [
+                  "shared0a",
+                  "traffic0b"
+                ],
+                "deadline-cut": [
+                  "shared1a",
+                  "local1b",
+                  "traffic1a",
+                  "traffic1b"
+                ],
+                "license-cut": [
+                  "shared2a",
+                  "traffic2a"
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "cover": "shared",
+            "guaranteed": 26,
+            "plans": {
+              "safety-cut": {
+                "rail": "shared0b",
+                "suburb": "shared1a",
+                "central": "shared2a"
+              },
+              "deadline-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1b",
+                "central": "shared2a"
+              },
+              "license-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1a",
+                "central": "shared2b"
+              }
+            }
+          },
+          "exported": true,
+          "file": {
+            "state": "ready",
+            "cover": "shared",
+            "guaranteed": 26,
+            "plans": {
+              "safety-cut": {
+                "rail": "shared0b",
+                "suburb": "shared1a",
+                "central": "shared2a"
+              },
+              "deadline-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1b",
+                "central": "shared2a"
+              },
+              "license-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1a",
+                "central": "shared2b"
+              }
+            }
+          },
+          "paths": [
+            "registered-bulletin.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signed-withdrawal-set-09",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-IF-CN-008-710",
+            "facts": {
+              "covers": {
+                "local": 3,
+                "shared": 0,
+                "traffic": 1
+              },
+              "editions": [
+                "rail",
+                "suburb",
+                "central"
+              ],
+              "cards": {
+                "local0a": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local0b": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-0"
+                },
+                "local1a": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local1b": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-1"
+                },
+                "local2a": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local2b": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-2"
+                },
+                "shared0a": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-0"
+                },
+                "shared0b": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-0-backup"
+                },
+                "shared1a": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-1"
+                },
+                "shared1b": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared2a": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-2"
+                },
+                "shared2b": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-2-backup"
+                },
+                "traffic0a": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic0b": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-0"
+                },
+                "traffic1a": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic1b": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-1"
+                },
+                "traffic2a": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic2b": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-2"
+                }
+              },
+              "worlds": {
+                "safety-cut": [
+                  "shared0a",
+                  "traffic0b"
+                ],
+                "deadline-cut": [
+                  "shared1a",
+                  "local1b",
+                  "local1a",
+                  "traffic1a",
+                  "traffic1b"
+                ],
+                "license-cut": [
+                  "shared2a",
+                  "traffic2a"
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "cover": "shared",
+            "guaranteed": 26,
+            "plans": {
+              "safety-cut": {
+                "rail": "shared0b",
+                "suburb": "shared1a",
+                "central": "shared2a"
+              },
+              "deadline-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1b",
+                "central": "shared2a"
+              },
+              "license-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1a",
+                "central": "shared2b"
+              }
+            }
+          },
+          "exported": true,
+          "file": {
+            "state": "ready",
+            "cover": "shared",
+            "guaranteed": 26,
+            "plans": {
+              "safety-cut": {
+                "rail": "shared0b",
+                "suburb": "shared1a",
+                "central": "shared2a"
+              },
+              "deadline-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1b",
+                "central": "shared2a"
+              },
+              "license-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1a",
+                "central": "shared2b"
+              }
+            }
+          },
+          "paths": [
+            "registered-bulletin.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signed-withdrawal-set-10",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-IF-CN-008-711",
+            "facts": {
+              "covers": {
+                "local": 3,
+                "shared": 5,
+                "traffic": 1
+              },
+              "editions": [
+                "rail",
+                "suburb",
+                "central"
+              ],
+              "cards": {
+                "local0a": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local0b": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-0"
+                },
+                "local1a": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local1b": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-1"
+                },
+                "local2a": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local2b": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-2"
+                },
+                "shared0a": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-0"
+                },
+                "shared0b": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-0-backup"
+                },
+                "shared1a": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-1"
+                },
+                "shared1b": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared2a": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-2"
+                },
+                "shared2b": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-2-backup"
+                },
+                "traffic0a": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-special"
+                },
+                "traffic0b": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-0"
+                },
+                "traffic1a": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic1b": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-1"
+                },
+                "traffic2a": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic2b": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-2"
+                }
+              },
+              "worlds": {
+                "safety-cut": [
+                  "shared0a",
+                  "traffic0b"
+                ],
+                "deadline-cut": [
+                  "shared1a",
+                  "local1b"
+                ],
+                "license-cut": [
+                  "shared2a",
+                  "traffic2a"
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "cover": "shared",
+            "guaranteed": 31,
+            "plans": {
+              "safety-cut": {
+                "rail": "shared0b",
+                "suburb": "shared1a",
+                "central": "shared2a"
+              },
+              "deadline-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1b",
+                "central": "shared2a"
+              },
+              "license-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1a",
+                "central": "shared2b"
+              }
+            }
+          },
+          "exported": true,
+          "file": {
+            "state": "ready",
+            "cover": "shared",
+            "guaranteed": 31,
+            "plans": {
+              "safety-cut": {
+                "rail": "shared0b",
+                "suburb": "shared1a",
+                "central": "shared2a"
+              },
+              "deadline-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1b",
+                "central": "shared2a"
+              },
+              "license-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1a",
+                "central": "shared2b"
+              }
+            }
+          },
+          "paths": [
+            "registered-bulletin.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signed-withdrawal-set-11",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-IF-CN-008-712",
+            "facts": {
+              "covers": {
+                "local": 3,
+                "shared": 0,
+                "traffic": 1
+              },
+              "editions": [
+                "rail",
+                "suburb",
+                "central"
+              ],
+              "cards": {
+                "local0a": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local0b": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-0"
+                },
+                "local1a": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local1b": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-1"
+                },
+                "local2a": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local2b": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-2"
+                },
+                "shared0a": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-0"
+                },
+                "shared0b": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared1a": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-1"
+                },
+                "shared1b": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared2a": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-2"
+                },
+                "shared2b": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-2-backup"
+                },
+                "traffic0a": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic0b": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-0"
+                },
+                "traffic1a": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic1b": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-1"
+                },
+                "traffic2a": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic2b": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-2"
+                }
+              },
+              "worlds": {
+                "safety-cut": [
+                  "shared0a",
+                  "traffic0b"
+                ],
+                "deadline-cut": [
+                  "shared1a",
+                  "local1b"
+                ],
+                "license-cut": [
+                  "shared2a",
+                  "traffic2a",
+                  "local2a"
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "cover": "shared",
+            "guaranteed": 26,
+            "plans": {
+              "safety-cut": {
+                "rail": "shared0b",
+                "suburb": "shared1a",
+                "central": "shared2a"
+              },
+              "deadline-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1b",
+                "central": "shared2a"
+              },
+              "license-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1a",
+                "central": "shared2b"
+              }
+            }
+          },
+          "exported": true,
+          "file": {
+            "state": "ready",
+            "cover": "shared",
+            "guaranteed": 26,
+            "plans": {
+              "safety-cut": {
+                "rail": "shared0b",
+                "suburb": "shared1a",
+                "central": "shared2a"
+              },
+              "deadline-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1b",
+                "central": "shared2a"
+              },
+              "license-cut": {
+                "rail": "shared0a",
+                "suburb": "shared1a",
+                "central": "shared2b"
+              }
+            }
+          },
+          "paths": [
+            "registered-bulletin.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "signed-withdrawal-set-12",
+      "calls": [
+        [
+          {
+            "job": "workbook-proof-IF-CN-008-713",
+            "facts": {
+              "covers": {
+                "local": 3,
+                "shared": 0,
+                "traffic": 1
+              },
+              "editions": [
+                "rail",
+                "suburb",
+                "central"
+              ],
+              "cards": {
+                "local0a": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local0b": {
+                  "edition": "rail",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-0"
+                },
+                "local1a": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local1b": {
+                  "edition": "suburb",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-1"
+                },
+                "local2a": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 14,
+                  "license": "local-annual"
+                },
+                "local2b": {
+                  "edition": "central",
+                  "cover": "local",
+                  "value": 2,
+                  "license": "local-2"
+                },
+                "shared0a": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-0"
+                },
+                "shared0b": {
+                  "edition": "rail",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-0-backup"
+                },
+                "shared1a": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-1"
+                },
+                "shared1b": {
+                  "edition": "suburb",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-1-backup"
+                },
+                "shared2a": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 9,
+                  "license": "shared-2"
+                },
+                "shared2b": {
+                  "edition": "central",
+                  "cover": "shared",
+                  "value": 8,
+                  "license": "shared-2-backup"
+                },
+                "traffic0a": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic0b": {
+                  "edition": "rail",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-0"
+                },
+                "traffic1a": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic1b": {
+                  "edition": "suburb",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-1"
+                },
+                "traffic2a": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 11,
+                  "license": "traffic-annual"
+                },
+                "traffic2b": {
+                  "edition": "central",
+                  "cover": "traffic",
+                  "value": 4,
+                  "license": "traffic-2"
+                }
+              },
+              "worlds": {
+                "safety-cut": [
+                  "shared0a",
+                  "traffic0b",
+                  "shared0b"
+                ],
+                "deadline-cut": [
+                  "shared1a",
+                  "local1b",
+                  "traffic1a",
+                  "traffic1b"
+                ],
+                "license-cut": [
+                  "shared2a",
+                  "traffic2a"
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "saved": {
+            "state": "ready",
+            "cover": "local",
+            "guaranteed": 21,
+            "plans": {
+              "safety-cut": {
+                "rail": "local0a",
+                "suburb": "local1b",
+                "central": "local2b"
+              },
+              "deadline-cut": {
+                "rail": "local0b",
+                "suburb": "local1a",
+                "central": "local2b"
+              },
+              "license-cut": {
+                "rail": "local0a",
+                "suburb": "local1b",
+                "central": "local2b"
+              }
+            }
+          },
+          "exported": true,
+          "file": {
+            "state": "ready",
+            "cover": "local",
+            "guaranteed": 21,
+            "plans": {
+              "safety-cut": {
+                "rail": "local0a",
+                "suburb": "local1b",
+                "central": "local2b"
+              },
+              "deadline-cut": {
+                "rail": "local0b",
+                "suburb": "local1a",
+                "central": "local2b"
+              },
+              "license-cut": {
+                "rail": "local0a",
+                "suburb": "local1b",
+                "central": "local2b"
+              }
+            }
+          },
+          "paths": [
+            "registered-bulletin.json"
+          ]
+        }
+      ]
+    }
+  ]
+}

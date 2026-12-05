@@ -1,0 +1,9 @@
+{
+  "sourceId": "SO-CN-037",
+  "sourceVersion": "1.0.0-firmware-journal-state",
+  "syntaxRuntime": {
+    "path": "node_modules/mermaid/dist/mermaid.min.js",
+    "sha256": "581ed7d74bd9048d0e3a91363927d72ef22942d7722546b27f7cc29e35390eb8"
+  },
+  "obligation": "Preserve the original native stateDiagram-v2 firmware upgrade diagram, seven required top-level states, composite Installing, start/end and Chinese conditional annotations."
+}

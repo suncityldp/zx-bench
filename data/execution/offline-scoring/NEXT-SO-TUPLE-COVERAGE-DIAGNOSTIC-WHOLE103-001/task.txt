@@ -1,0 +1,365 @@
+一个发布清单服务把元组编码的递归清单交给给定schema资源校验，并需要生成统一错误收据。请按JSON Schema draft2020-12和下面公开的完整求值诊断profile，从S01.json校验M01.json。
+
+最终答案可直接写为 {"errors":[["<instance JSON Pointer>","<keyword>"],...]}；也接受 {"delivery":{"errors":[...]}} 这一等价包装。只需错误数组，可附解释或元数据但不评分。顺序、重复、关键词大小写、等价JSON Pointer/URI-fragment写法均不扣分。
+
+S01–S06构成这一个清单的完整关联schema资源，$id是资源标识；所有引用均在给定资源中解析。标准元schema固定为2020-12，无需联网或安装工具。材料为原创合成专业输入，不是官方测试套件原题或真实客户清单。整个清单是一道完整任务，不把其中节点视为独立题目。
+
+交付合同：
+{
+  "sourceId": "NEXT-SO-TUPLE-COVERAGE-DIAGNOSTIC-WHOLE103-001",
+  "sourceVersion": "1.0.1-portable-diagnostic-projection",
+  "standard": "JSON Schema draft2020-12",
+  "delivery": {
+    "errors": [
+      [
+        "<instance JSON Pointer>",
+        "<keyword>"
+      ]
+    ]
+  },
+  "meaning": "Return distinct pairs for the actual failed assertion keywords and unevaluatedItems/unevaluatedProperties when evaluating M01.json from S01.json under this explicit full-evaluation profile. Empty pointer means root.",
+  "projection": {
+    "keywords": [
+      "type",
+      "required",
+      "enum",
+      "const",
+      "minimum",
+      "pattern",
+      "minItems",
+      "maxItems",
+      "contains",
+      "unevaluatedItems",
+      "unevaluatedProperties"
+    ],
+    "exclude": "Do not emit reference/applicator propagation entries ($ref, $dynamicRef, if/then/else, allOf, anyOf, properties, items, prefixItems).",
+    "successfulAlternative": "Do not emit exploratory failures of an anyOf that succeeds. If an anyOf fails, retain the concrete failed assertions in its branches.",
+    "location": "Use the instance value location evaluated by the failed keyword, not a schema pointer. required/additionalProperties/unevaluatedProperties locate the containing object; contains/minItems/maxItems/unevaluatedItems locate the containing array.",
+    "identity": "A pair is one obligation irrespective of repeated evaluation paths or multiple missing/unevaluated property names. No extra text or per-occurrence penalties.",
+    "containsSearch": "A contains subschema is a search predicate: evaluate every item for matching and annotations, but do not emit failed assertions from inside those search trials as final item errors. Emit contains at the array location when contains itself fails. This material does not use minContains or maxContains.",
+    "unscoredAdditionalProperties": "additionalProperties remains part of schema validity, but this keyword diagnostic is outside the requested/scored projection because draft2020-12 permits implementation-dependent diagnostic results. Its presence or absence in the answer is ignored, without changing any other diagnostic identities."
+  },
+  "equivalence": "Order and duplicate pairs ignored. JSON Pointer and equivalent URI-fragment spelling accepted. Keyword labels case-insensitive. Optional explanation and valid flag unscored.",
+  "score": "100*setF1 on canonical error-pair identities. No proof, wording, ordering, formatting or calculation points.",
+  "boundary": "Actual JSON type/scope/branch/annotation errors are substantive. A malformed answer carrier is unknown, not a business failure. No guarantee of difficulty or independent validation.",
+  "evaluationProfile": {
+    "kind": "Full-evaluation logical diagnostic, not implementation-chosen short-circuit output",
+    "traversal": "Evaluate every applicable subschema without fail-fast shortcut, including every item/property, every anyOf branch and every contains search trial. then/else applies only as selected by if. Full evaluation does not change standard reference, dynamic-scope, keyword validity or annotation semantics.",
+    "ifPredicate": "Evaluate if to select its branch; do not emit the failed assertions inside the if predicate as final validation errors.",
+    "diagnostics": "Project the full logical evaluation to the keyword/location pairs defined below. This contract does not claim that every conforming validator emits this exact diagnostic set by default.",
+    "standards": "Reference resolution, dynamic scope, keyword validity and annotations retain draft2020-12 semantics. No source-specific override of those semantics."
+  },
+  "acceptedAlternativeEnvelope": {
+    "delivery": {
+      "errors": [
+        [
+          "<instance JSON Pointer>",
+          "<keyword>"
+        ]
+      ]
+    }
+  },
+  "carrierPriority": "Top-level errors takes precedence when that member is present; otherwise delivery.errors carries the identical array. Metadata fields remain unscored."
+}
+
+原始资源：
+
+===== S01.json =====
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/t/01",
+  "$dynamicAnchor": "entry",
+  "$ref": "https://schemas.example.invalid/t/02",
+  "unevaluatedItems": false
+}
+
+===== S02.json =====
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/t/02",
+  "$dynamicAnchor": "entry",
+  "type": "array",
+  "prefixItems": [
+    {
+      "enum": [
+        "unit",
+        "group"
+      ]
+    },
+    {
+      "type": "string"
+    },
+    {
+      "$ref": "https://schemas.example.invalid/t/04"
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "prefixItems": [
+          {
+            "const": "unit"
+          }
+        ],
+        "minItems": 1
+      },
+      "then": {
+        "prefixItems": [
+          true,
+          true,
+          true,
+          {
+            "$ref": "https://schemas.example.invalid/t/05"
+          }
+        ],
+        "minItems": 4
+      },
+      "else": {
+        "prefixItems": [
+          true,
+          true,
+          true,
+          {
+            "$ref": "https://schemas.example.invalid/t/03"
+          }
+        ],
+        "minItems": 4
+      }
+    }
+  ]
+}
+
+===== S03.json =====
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/t/03",
+  "$dynamicAnchor": "entry",
+  "type": "array",
+  "items": {
+    "$dynamicRef": "https://schemas.example.invalid/t/02#entry"
+  }
+}
+
+===== S04.json =====
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/t/04",
+  "type": "array",
+  "prefixItems": [
+    {
+      "const": "m"
+    }
+  ],
+  "contains": {
+    "type": "object",
+    "properties": {
+      "k": {
+        "const": "s"
+      }
+    },
+    "required": [
+      "k"
+    ],
+    "additionalProperties": false
+  },
+  "unevaluatedItems": false
+}
+
+===== S05.json =====
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/t/05",
+  "type": "object",
+  "required": [
+    "amount"
+  ],
+  "properties": {
+    "amount": {
+      "type": "integer"
+    },
+    "$ref": {
+      "type": "string"
+    },
+    "snapshot": {
+      "$ref": "https://schemas.example.invalid/t/02"
+    },
+    "portal": {
+      "$ref": "https://schemas.example.invalid/t/06"
+    }
+  },
+  "additionalProperties": false
+}
+
+===== S06.json =====
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/t/06",
+  "$dynamicAnchor": "entry",
+  "$ref": "https://schemas.example.invalid/t/02"
+}
+
+===== M01.json =====
+[
+  "group",
+  "r1",
+  [
+    "m",
+    {
+      "k": "s"
+    }
+  ],
+  [
+    [
+      "unit",
+      "r2",
+      [
+        "m",
+        {
+          "k": "s"
+        },
+        {
+          "k": "t"
+        }
+      ],
+      {
+        "amount": 2
+      }
+    ],
+    [
+      "unit",
+      "r3",
+      [
+        "m",
+        {
+          "k": "t"
+        }
+      ],
+      {
+        "amount": 3
+      }
+    ],
+    [
+      "unit",
+      "r4",
+      [
+        "m",
+        {
+          "k": "s"
+        }
+      ],
+      {
+        "amount": "4"
+      }
+    ],
+    [
+      "group",
+      "r5",
+      [
+        "m",
+        {
+          "k": "s"
+        }
+      ],
+      [
+        [
+          "unit",
+          "r6",
+          [
+            "m",
+            {
+              "k": "s"
+            }
+          ],
+          {
+            "amount": 6
+          },
+          "tail"
+        ],
+        [
+          "unit",
+          "r7",
+          [
+            {
+              "k": "s"
+            },
+            {
+              "k": "s"
+            }
+          ],
+          {
+            "amount": 7
+          }
+        ]
+      ]
+    ],
+    [
+      "unit",
+      "r8",
+      [
+        "m",
+        {
+          "k": "s"
+        }
+      ],
+      {
+        "amount": 8,
+        "$ref": "https://schemas.example.invalid/t/01",
+        "snapshot": [
+          "unit",
+          "r9",
+          [
+            "m",
+            {
+              "k": "s"
+            }
+          ],
+          {
+            "amount": 9
+          },
+          "tail"
+        ],
+        "portal": [
+          "group",
+          "r10",
+          [
+            "m",
+            {
+              "k": "s"
+            }
+          ],
+          [
+            [
+              "unit",
+              "r11",
+              [
+                "m",
+                {
+                  "k": "s",
+                  "extra": 1
+                }
+              ],
+              {
+                "amount": 11
+              }
+            ],
+            [
+              "unit",
+              "r12",
+              [
+                "m",
+                {
+                  "k": "s"
+                }
+              ],
+              {
+                "amount": 12
+              },
+              "tail"
+            ]
+          ],
+          "tail"
+        ]
+      }
+    ]
+  ]
+]

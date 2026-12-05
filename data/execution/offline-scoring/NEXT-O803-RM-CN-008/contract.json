@@ -1,0 +1,82 @@
+{
+  "sourceId": "RM-CN-008",
+  "sourceVersion": "4.0.0-project-rack-fold-reservation-effective-order",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "R02": {
+      "reservations": [
+        "L0",
+        "M0",
+        "N0"
+      ],
+      "next": "L0",
+      "handoff": true
+    },
+    "R09": {
+      "reservations": [
+        "M0",
+        "N0"
+      ],
+      "next": "M0",
+      "handoff": true
+    },
+    "R14": {
+      "reservations": [
+        "L0",
+        "M0",
+        "L1",
+        "M1"
+      ],
+      "next": "M0",
+      "handoff": false
+    },
+    "R18": {
+      "reservations": [
+        "L0",
+        "M0",
+        "L1",
+        "M1"
+      ],
+      "next": "L1",
+      "handoff": false
+    },
+    "R26": {
+      "reservations": [
+        "L0",
+        "L0",
+        "M0"
+      ],
+      "next": "L0",
+      "handoff": false
+    },
+    "R31": {
+      "reservations": [
+        "M0",
+        "L1",
+        "L1"
+      ],
+      "next": "L1",
+      "handoff": false
+    },
+    "R45": {
+      "reservations": [
+        "M0",
+        "M1",
+        "N0"
+      ],
+      "next": "M0",
+      "handoff": true
+    },
+    "R51": {
+      "reservations": [
+        "L1",
+        "M0",
+        "M1",
+        "N0"
+      ],
+      "next": "N0",
+      "handoff": false
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

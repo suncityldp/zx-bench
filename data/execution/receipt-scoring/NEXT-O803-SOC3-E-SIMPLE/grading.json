@@ -1,0 +1,155 @@
+{
+  "sourceId": "SOC3-E-SIMPLE",
+  "sourceVersion": "5.0.0-actual-union-delivery-receipts",
+  "expected": {
+    "B04": {
+      "released": [
+        [
+          "A",
+          "R-a",
+          null
+        ],
+        [
+          "C",
+          "R-a",
+          "team"
+        ]
+      ],
+      "held": [
+        "B"
+      ]
+    },
+    "B11": {
+      "released": [],
+      "held": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "B24": {
+      "released": [
+        [
+          "D",
+          "R-a",
+          "team"
+        ],
+        [
+          "E",
+          "R-a",
+          "team"
+        ]
+      ],
+      "held": [
+        "F"
+      ]
+    },
+    "B36": {
+      "released": [],
+      "held": [
+        "G",
+        "H",
+        "J"
+      ]
+    },
+    "B43": {
+      "released": [
+        [
+          "G",
+          "R-a",
+          null
+        ]
+      ],
+      "held": [
+        "H",
+        "J"
+      ]
+    },
+    "B51": {
+      "released": [
+        [
+          "C",
+          "R-a",
+          "team"
+        ],
+        [
+          "D",
+          "R-a",
+          "team"
+        ]
+      ],
+      "held": []
+    },
+    "B62": {
+      "released": [
+        [
+          "C",
+          "R-a",
+          "team"
+        ],
+        [
+          "D",
+          "R-a",
+          "team"
+        ]
+      ],
+      "held": []
+    },
+    "B70": {
+      "released": [],
+      "held": [
+        "C",
+        "N"
+      ]
+    },
+    "B81": {
+      "released": [
+        [
+          "C",
+          "R-a",
+          "team"
+        ],
+        [
+          "E",
+          "R-a",
+          null
+        ]
+      ],
+      "held": []
+    },
+    "B90": {
+      "released": [
+        [
+          "A",
+          "R-a",
+          null
+        ],
+        [
+          "E",
+          "R-a",
+          null
+        ]
+      ],
+      "held": []
+    },
+    "B98": {
+      "released": [
+        [
+          "E",
+          "R-a",
+          null
+        ]
+      ],
+      "held": [
+        "A"
+      ]
+    },
+    "B99": {
+      "released": [],
+      "held": [
+        4,
+        "D"
+      ]
+    }
+  }
+}

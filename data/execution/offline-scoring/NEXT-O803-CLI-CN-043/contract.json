@@ -1,0 +1,83 @@
+{
+  "sourceId": "CLI-CN-043",
+  "sourceVersion": "4.0.0-contact-decoder-physical-record-approval",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "C11": {
+      "approved": [
+        "A17",
+        "R26",
+        "E56"
+      ],
+      "errors": [],
+      "remainder": ""
+    },
+    "C18": {
+      "approved": [
+        "A17",
+        "E56"
+      ],
+      "errors": [
+        2
+      ],
+      "remainder": ""
+    },
+    "C21": {
+      "approved": [
+        "A17",
+        "R26",
+        "E56"
+      ],
+      "errors": [
+        2
+      ],
+      "remainder": ""
+    },
+    "C26": {
+      "approved": [
+        "B42",
+        "E56"
+      ],
+      "errors": [],
+      "remainder": "a|0"
+    },
+    "C32": {
+      "approved": [
+        "R26",
+        "B42",
+        "E56"
+      ],
+      "errors": [],
+      "remainder": ""
+    },
+    "C38": {
+      "approved": [
+        "R26",
+        "B42"
+      ],
+      "errors": [
+        3
+      ],
+      "remainder": ""
+    },
+    "C41": {
+      "approved": [
+        "R26",
+        "B42",
+        "E56"
+      ],
+      "errors": [],
+      "remainder": ""
+    },
+    "C56": {
+      "approved": [
+        "R26",
+        "B42",
+        "E56"
+      ],
+      "errors": [],
+      "remainder": ""
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

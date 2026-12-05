@@ -1,0 +1,52 @@
+核对离线文章实际带出的引用签发记录。文本是 [声明|修订|状态|回执ID]，每个案号重建一个归档，下面给出完整程序与位置参数。返回每案真正能出版的声明和来源回执，以及被拦下的声明。整个过程只从内存归档取文件，不写入外部目录。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from io import BytesIO
+import tarfile
+
+def receipt(entries, claims):
+    stream=BytesIO()
+    with tarfile.open(fileobj=stream,mode='w') as writer:
+        for kind,name,data in entries:
+            info=tarfile.TarInfo(name)
+            if kind=='text':
+                packed=data.encode('utf-8')
+                info.size=len(packed)
+                writer.addfile(info,BytesIO(packed))
+            else:
+                info.type={'stable':tarfile.LNKTYPE,'follow':tarfile.SYMTYPE}[kind]
+                info.linkname=data
+                writer.addfile(info)
+    stream.seek(0)
+    released,blocked=[],[]
+    with tarfile.open(fileobj=stream,mode='r:') as reader:
+        entries=reader.getmembers()
+        for claim,path,by_index,minimum_revision in claims:
+            consider=entries[by_index] if by_index is not None else path
+            try:
+                with reader.extractfile(consider) as item:
+                    fact,stamp,mark,receipt_id=item.read().decode('utf-8').split('|')
+            except (KeyError, TypeError, ValueError):
+                blocked.append(claim)
+                continue
+            if fact==claim and mark=='approved' and int(stamp)>=minimum_revision:
+                released.append([claim,receipt_id])
+            else:
+                blocked.append(claim)
+    return {'published':released,'held':blocked}
+
+T04 [[["text", "appendix/original", "A|3|approved|F3"], ["stable", "issue/document", "appendix/original"], ["text", "appendix/original", "A|5|withdrawn|F5"]], [["A", "issue/document", null, 3], ["A", "appendix/original", null, 3]]]
+T09 [[["text", "appendix/original", "A|3|approved|F3"], ["follow", "issue/document", "../appendix/original"], ["text", "appendix/original", "A|5|withdrawn|F5"]], [["A", "issue/document", null, 3], ["A", "appendix/original", null, 3]]]
+T13 [[["text", "appendix/original", "A|3|approved|F3"], ["stable", "issue/document", "appendix/original"], ["text", "appendix/original", "A|5|approved|F5"]], [["A", "issue/document", null, 3], ["A", "appendix/original", null, 3]]]
+T22 [[["text", "appendix/original", "A|3|approved|F3"], ["follow", "issue/document", "../appendix/original"], ["text", "appendix/original", "A|5|approved|F5"]], [["A", "issue/document", null, 3], ["A", "appendix/original", null, 3]]]
+T28 [[["stable", "issue/document", "appendix/original"], ["text", "appendix/original", "A|3|approved|F3"], ["text", "appendix/original", "A|5|approved|F5"]], [["A", "issue/document", null, 3]]]
+T36 [[["follow", "issue/document", "../appendix/original"], ["text", "appendix/original", "A|3|approved|F3"], ["text", "appendix/original", "A|5|approved|F5"]], [["A", "issue/document", null, 3]]]
+T44 [[["text", "appendix/original", "A|3|approved|F3"], ["stable", "issue/document", "appendix/original"], ["text", "appendix/original", "A|5|withdrawn|F5"], ["text", "issue/document", "A|2|approved|D2"]], [["A", "issue/document", 1, 3], ["A", "issue/document", null, 3]]]
+T53 [[["text", "appendix/original", "A|3|approved|F3"], ["follow", "issue/document", "../appendix/original"], ["text", "appendix/original", "A|5|withdrawn|F5"], ["text", "issue/document", "A|2|approved|D2"]], [["A", "issue/document", 1, 3], ["A", "issue/document", null, 3]]]
+T59 [[["text", "appendix/original", "A|3|approved|F3"], ["stable", "issue/document", "appendix/original"], ["text", "appendix/original", "A|5|approved|F5"], ["stable", "issue/secondary", "issue/document"]], [["A", "issue/secondary", null, 4]]]
+T67 [[["text", "appendix/original", "A|3|approved|F3"], ["follow", "issue/document", "../appendix/original"], ["text", "appendix/original", "A|5|approved|F5"], ["stable", "issue/secondary", "issue/document"]], [["A", "issue/secondary", null, 4]]]
+T75 [[["text", "appendix/original", "A|3|approved|F3"], ["stable", "issue/document", "appendix/original"], ["text", "appendix/original", "A|5|approved|F5"], ["follow", "issue/document", "../appendix/original"]], [["A", "issue/document", 1, 3], ["A", "issue/document", null, 3]]]
+T83 [[["text", "appendix/original", "A|3|approved|F3"], ["follow", "issue/document", "../appendix/original"], ["text", "appendix/original", "A|5|approved|F5"], ["stable", "issue/document", "appendix/original"]], [["A", "issue/document", 1, 3], ["A", "issue/document", null, 3]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

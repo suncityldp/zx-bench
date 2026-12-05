@@ -1,0 +1,56 @@
+# 平均段长相同，时钟观测仍可能不同
+
+交付一个 JSON。日志次数减少不能直接说明单位暴露出错率下降。对比依据为 exposureRecords，未随机分配，不能确定因果归属。exposure 给 {record,before,after,countDown,rateDown,causedByVersion}，率按小时，不能确定因果填 null。
+
+独立的运行记录由许多首尾相接的段组成。每段独立抽类型 A/B/C，概率与 weights 成正比。再依该类型的分布抽取时长 1、2、3 或 4。每类型的时长分布由未知四项非负整数直方图决定，各整数除以 6 得概率。同一类型恰有 6 项频数，各时长乘频数之和为 totalLength 对应值。设 h_X(d) 为类型 X 在 d 的频数，进一步确知 h_A(3)+h_B(4)+h_C(2)=6、h_A(1)+h_B(3)≥2、h_C(4)∈{0,1}。这些条件同时成立，单个段和后继段独立重抽；后继段可重复同一类型。
+计时从长期运营中的均匀连续时钟截面开始，取极限，不是均匀抽一条日志。每段结束恰写一条日志。记 I(t) 为截面往后 t 时刻所处段的类型，R 为截面处至当前段结束的剩余时长。忽略恰在边界的零概率情形。
+
+stationary 给 {logsPerTick,clockTypes}。bounds 依次报告 tailA2=P(R>2|I(0)=A)、AtoB3=P(I(3)=B|I(0)=A)、CtoC3=P(I(3)=C|I(0)=C) 的所有相容分布最小最大值。后两者必须包含任意数量的后续段。每项 {interval:[最小,最大],low,high}，low/high 是对应极值的合法完整 A/B/C 直方图。相同极值按 A、B、C 直方图数组依次字典序取最小。
+readbacks 各项 [类型,时长]，查询一次可以读出该频数。只考虑 AtoB3。选令最坏读回分支的 AtoB3 区间宽度最小的查询，同宽选 ID 字典序最小。readback 给 {select,worstRemainingWidth,after}，after 以每个可达频数的字符串为键，对应精确的 [最小,最大] 区间。
+概率和率使用精确整数或有理数。分数约分与否等价，不要求固定推导措辞。
+
+## 闭合资料
+
+{
+  "exposureRecords": {
+    "r1": {
+      "before": 20,
+      "after": 10
+    },
+    "r2": {
+      "before": 20,
+      "after": 10,
+      "beforeHours": 1000,
+      "afterHours": 100
+    }
+  },
+  "weights": {
+    "A": 3,
+    "B": 2,
+    "C": 1
+  },
+  "totalLength": {
+    "A": 14,
+    "B": 16,
+    "C": 12
+  },
+  "histogramCount": 6,
+  "readbacks": {
+    "cold-A": [
+      "A",
+      1
+    ],
+    "peak-A": [
+      "A",
+      4
+    ],
+    "peak-B": [
+      "B",
+      4
+    ],
+    "short-C": [
+      "C",
+      2
+    ]
+  }
+}

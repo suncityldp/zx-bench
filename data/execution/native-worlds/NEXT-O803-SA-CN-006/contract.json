@@ -1,0 +1,18 @@
+{
+  "sourceId": "SA-CN-006",
+  "sourceVersion": "4.0.0-sales-export-pinned-bytes-readback",
+  "wanted": {
+    "S41": "mirror.csv",
+    "S42": "current.csv",
+    "S43": null,
+    "S44": null,
+    "S45": "current.csv",
+    "S46": "current.csv",
+    "S47": "mirror.csv",
+    "S48": "mirror.csv",
+    "S49": "current.csv",
+    "S50": "current.csv",
+    "S51": null,
+    "S52": "current.csv"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "simulated-ledger-recovery": {
+    "image": "sha256:fe0737ba566a2c5b2a28f34433c0a423261900ec17b9bf7ad115e1aae7e57f1b",
+    "serverVersion": "15.19",
+    "records": {
+      "delivery": {
+        "C-14": {
+          "attemptSQLState": "00000",
+          "lockObserved": "transactionid",
+          "receipts": [],
+          "committedRows": 1
+        },
+        "C-33": {
+          "attemptSQLState": "00000",
+          "lockObserved": "transactionid",
+          "receipts": [
+            "R-L27"
+          ],
+          "committedRows": 1
+        },
+        "C-59": {
+          "attemptSQLState": "00000",
+          "lockObserved": "transactionid",
+          "receipts": [
+            "R-L27"
+          ],
+          "committedRows": 1
+        }
+      },
+      "billing": {
+        "C-14": {
+          "attemptSQLState": "40001",
+          "lockObserved": "transactionid",
+          "receipts": [],
+          "committedRows": 1
+        },
+        "C-33": {
+          "attemptSQLState": "40001",
+          "lockObserved": "transactionid",
+          "receipts": [],
+          "committedRows": 1
+        },
+        "C-59": {
+          "attemptSQLState": "40001",
+          "lockObserved": "transactionid",
+          "receipts": [
+            "R-L27"
+          ],
+          "committedRows": 1
+        }
+      }
+    },
+    "levels": {
+      "delivery": "READ COMMITTED",
+      "billing": "REPEATABLE READ"
+    },
+    "joined": "WITH attempt AS (INSERT INTO receipts VALUES ('K-27', 'R-uncommitted-replay') ON CONFLICT (token) DO NOTHING RETURNING receipt) SELECT receipt FROM attempt UNION ALL SELECT receipt FROM receipts WHERE token = 'K-27'",
+    "attempt": "INSERT INTO receipts VALUES ('K-27', 'R-uncommitted-replay') ON CONFLICT (token) DO NOTHING RETURNING receipt",
+    "lookup": "SELECT receipt FROM receipts WHERE token = 'K-27'",
+    "costs": {
+      "C-14": 1,
+      "C-33": 2,
+      "C-59": 3
+    },
+    "programs": {
+      "C-14": {
+        "firstAndOnlyCommand": "WITH attempt AS (INSERT INTO receipts VALUES ('K-27', 'R-uncommitted-replay') ON CONFLICT (token) DO NOTHING RETURNING receipt) SELECT receipt FROM attempt UNION ALL SELECT receipt FROM receipts WHERE token = 'K-27'",
+        "client": "交回此命令返回的收据。如果命令报错，则本入口结束。"
+      },
+      "C-33": {
+        "firstCommand": "INSERT INTO receipts VALUES ('K-27', 'R-uncommitted-replay') ON CONFLICT (token) DO NOTHING RETURNING receipt",
+        "client": "如果报 SQL 错误，ROLLBACK TO SAVEPOINT attempt。之后在同一事务执行已经登记的第二条命令，交回其收据。",
+        "secondCommand": "SELECT receipt FROM receipts WHERE token = 'K-27'"
+      },
+      "C-59": {
+        "firstCommand": "INSERT INTO receipts VALUES ('K-27', 'R-uncommitted-replay') ON CONFLICT (token) DO NOTHING RETURNING receipt",
+        "client": "无论首命令是否报错，执行 ROLLBACK。随后开启新只读事务，执行已经登记的第二条命令，交回其收据。",
+        "secondCommand": "SELECT receipt FROM receipts WHERE token = 'K-27'"
+      }
+    }
+  }
+}

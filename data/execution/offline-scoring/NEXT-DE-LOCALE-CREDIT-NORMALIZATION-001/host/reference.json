@@ -1,0 +1,100 @@
+{
+  "rows": [
+    {
+      "id": "INV-A73",
+      "amountCents": 248075,
+      "date": "2026-09-09",
+      "status": "paid",
+      "settledCents": null,
+      "covered": true
+    },
+    {
+      "id": "CN-B04",
+      "amountCents": -48075,
+      "date": "2026-09-10",
+      "status": "unpaid",
+      "settledCents": 0,
+      "covered": false
+    },
+    {
+      "id": "INV-C28",
+      "amountCents": 190320,
+      "date": "2026-09-11",
+      "status": "paid",
+      "settledCents": 190320,
+      "covered": true
+    }
+  ],
+  "netCents": 390320,
+  "bankRows": [
+    {
+      "account": "DABADKKK/771001",
+      "amount": "1800.25",
+      "currency": "EUR",
+      "evidence": [
+        "P11.txt#61-1"
+      ]
+    },
+    {
+      "account": "DABADKKK/771001",
+      "amount": "-480.75",
+      "currency": "EUR",
+      "evidence": [
+        "P11.txt#61-2"
+      ]
+    },
+    {
+      "account": "DABADKKK/771001",
+      "amount": "680.50",
+      "currency": "EUR",
+      "evidence": [
+        "P24.txt#61-1",
+        "P31.txt#61-1"
+      ]
+    },
+    {
+      "account": "DABADKKK/771001",
+      "amount": "480.75",
+      "currency": "EUR",
+      "evidence": [
+        "P24.txt#61-2",
+        "P31.txt#61-2"
+      ]
+    },
+    {
+      "account": "DABAFIHH/771001",
+      "amount": "2000.00",
+      "currency": "EUR",
+      "evidence": [
+        "P38.txt#61-1"
+      ]
+    },
+    {
+      "account": "DABAFIHH/771001",
+      "amount": "-96.80",
+      "currency": "EUR",
+      "evidence": [
+        "P38.txt#61-2"
+      ]
+    },
+    {
+      "account": "DABAFIHH/771001",
+      "amount": "680.50",
+      "currency": "EUR",
+      "evidence": [
+        "P52.txt#61-1"
+      ]
+    },
+    {
+      "account": "DABADKKK/771001",
+      "amount": "125.00",
+      "currency": null,
+      "evidence": [
+        "P67.txt#61-1"
+      ]
+    }
+  ],
+  "euroSubtotalCents": 506445,
+  "allCapturedEuroSumCents": null,
+  "notes": "P24与P31是同一完整账户、账单编号及分段的固定报文的重复交付，各笔只计一次，并保留两份来源。DABADKKK/771001与DABAFIHH/771001是不同账户；重复的:20:和银行参考号不能跨账户合并。C、RD为正，D、RC为负。CN-B04原退款被RD冲正，净退款为0，故未足额；INV-C28为2000.00-96.80=1903.20 EUR，:86:的原USD支付指令金额不是该笔EUR记账额。P52是南方账户上的可确定EUR记账事实，应保留在bankRows及小计，但其客户参考虽为INV-A73，账户不属于该票据主体，不能用于结算INV-A73。INV-A73在正确账户已有1800.25+680.50=2480.75 EUR，已经足额。P67的CR应拆为C贷入加资金字母R；R仅说明ISO币种第三字母，不能唯一识别EUR，同一账户也可有多币种子账。因此保留该笔+125.00但币种为null；它若属EUR会增加INV-A73的净入账，若属其他允许币种则不会，故该票据的确切EUR结算额为null，covered仍为true。已确定EUR事实合计2480.75+1903.20+680.50=5064.45；P67是否应计入EUR总额未知，allCapturedEuroSumCents为null。未知币种未补零。"
+}

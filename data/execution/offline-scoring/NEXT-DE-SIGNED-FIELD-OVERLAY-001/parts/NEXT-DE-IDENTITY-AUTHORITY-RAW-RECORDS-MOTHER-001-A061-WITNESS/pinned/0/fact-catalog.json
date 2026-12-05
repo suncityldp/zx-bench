@@ -1,0 +1,98 @@
+{
+  "sourceId": "NEXT-DE-IDENTITY-AUTHORITY-RAW-RECORDS-MOTHER-001-M1",
+  "originalSlot": 61,
+  "head": "M1",
+  "outputObject": "master",
+  "facts": [
+    {
+      "id": "f1",
+      "weight": 10,
+      "field": "customerId",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": true
+    },
+    {
+      "id": "f2",
+      "weight": 10,
+      "field": "legalName",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": true
+    },
+    {
+      "id": "f3",
+      "weight": 15,
+      "field": "phone",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": true
+    },
+    {
+      "id": "f4",
+      "weight": 15,
+      "field": "address",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": true
+    },
+    {
+      "id": "f5",
+      "weight": 15,
+      "field": "contact.personId",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": true
+    },
+    {
+      "id": "f6",
+      "weight": 5,
+      "field": "contact.name",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": false
+    },
+    {
+      "id": "f7",
+      "weight": 10,
+      "field": "appliedDocumentIds.members",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": true
+    },
+    {
+      "id": "f8",
+      "weight": 10,
+      "field": "appliedDocumentIds.order",
+      "meaning": "最终JSON中该字段与公开档案的有效快照相符；成员和顺序分开判断。",
+      "possibleCoreObligation": false
+    },
+    {
+      "id": "f9",
+      "weight": 10,
+      "field": "evidence",
+      "meaning": "该头实际字段的支持关系成立，接受充分等价证据。",
+      "possibleCoreObligation": false
+    }
+  ],
+  "reference": {
+    "path": "J:/AI/zxbench-next-data/verification/identity-authority-record-reconstruction-20261105/v1/review-A/reference.json",
+    "sha256": "0a6b574f69dd70ffb5fc09d4d4dc8e62a2115ba973083ffb3aed407715f0834b"
+  },
+  "referenceFreeze": {
+    "path": "J:/AI/zxbench-next-data/verification/identity-authority-record-reconstruction-20261105/v1/A-freeze.json",
+    "sha256": "5238d74c3c176682f6b88371cab6217f4a8c7e686a2889772062aedafe94208e"
+  },
+  "acceptedAlternatives": "Reference field derivations and evidenceEquivalencePolicy, not exact text/doclist matching.",
+  "format": "Review actual explicit final JSON only. Bare/singlefence and keyorder alternatives accepted. If undecodable set all semantic factsnull, preserve formaterror; never fill from reasoning/explanation.",
+  "diagnostics": "Actual wrong entity/authority/time/field application can be substantive; a misspelled name, ordering-only or evidence-only error does not automatically imply wrong model. Correct terminal value does not prove every superseded invalid document was recognized. D14 invalidity is not a separately tested obligation.",
+  "diagnosticCategories": [
+    "none",
+    "substantive_representation",
+    "substantive_information_condition",
+    "substantive_identity",
+    "substantive_authority",
+    "substantive_temporal_condition",
+    "label_only",
+    "ordering_only",
+    "general_proof",
+    "arithmetic_only",
+    "missing_required_answer",
+    "format_unknown",
+    "unknown"
+  ],
+  "nullNotFull": true
+}

@@ -1,0 +1,56 @@
+发布台必须按实际处理过的批次错误更新材料。下方程序及位置实参给出完整规则，每案独立，输出最终登记仍有效的材料及可签发或暂停的状态。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+def receipt(descriptors,walk,escalate):
+    class Denied(Exception):
+        pass
+    class Review(Exception):
+        pass
+    class Pending(Exception):
+        pass
+    states={'A':'ready','B':'ready','C':'ready','D':'ready'}
+    kinds={'deny':Denied,'review':Review,'pending':Pending}
+    def build(node):
+        if isinstance(node[0],list):
+            return ExceptionGroup('batch',[build(x) for x in node])
+        return kinds[node[0]](node[1])
+    def leaves(group):
+        if not walk:
+            return [e for e in group.exceptions if not isinstance(e,BaseExceptionGroup)]
+        rows=[]
+        for part in group.exceptions:
+            rows.extend(leaves(part) if isinstance(part,BaseExceptionGroup) else [part])
+        return rows
+    verdict='ready'
+    try:
+        try:
+            raise ExceptionGroup('root',[build(x) for x in descriptors])
+        except* Denied as block:
+            for item in leaves(block):
+                states[item.args[0]]='withdrawn'
+            if escalate:
+                raise Review('C')
+        except* Review as block:
+            for item in leaves(block):
+                states[item.args[0]]='review'
+    except BaseExceptionGroup:
+        verdict='pause'
+    except Review:
+        verdict='pause'
+    return {'registry':sorted(key for key,value in states.items() if value=='ready'),'release':verdict}
+
+G04 [[["deny", "A"], ["review", "B"]], true, false]
+G11 [[["deny", "A"], ["review", "B"]], true, true]
+G21 [[[["deny", "A"], ["review", "B"]]], true, false]
+G30 [[[["deny", "A"], ["review", "B"]]], false, false]
+G42 [[[["deny", "A"], ["review", "B"]], ["pending", "D"]], true, true]
+G54 [[["deny", "A"], [["review", "B"], ["pending", "D"]]], true, false]
+G61 [[["pending", "D"]], true, false]
+G70 [[["review", "B"], ["deny", "B"], ["review", "C"]], true, true]
+G79 [[["deny", "B"], [["review", "B"]]], true, false]
+G87 [[["deny", "B"], [["review", "B"]]], false, false]
+G92 [[[["deny", "A"], [["review", "B"], ["pending", "D"]]]], true, true]
+G98 [[["review", "B"]], false, true]
+
+返回一个 JSON 对象，按案号给出完整结果。

@@ -1,0 +1,76 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "skill_view",
+      "description": "读取实际模拟技能文件及版本回执。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "skill_manage",
+      "description": "在文件末尾加一个空行，再追加传入的小节原文。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "read_receipt": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "read_receipt",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_skill_review",
+      "description": "交付文件的实际结果和对应的版本回执。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "patched",
+              "already_complete",
+              "existing_conflict"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "state"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

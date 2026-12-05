@@ -1,0 +1,136 @@
+{
+  "sourceId": "GC-055",
+  "sourceVersion": "5.0.0-actual-compressed-publication-members",
+  "expected": {
+    "K04": {
+      "published": [
+        [
+          "B",
+          "P-b"
+        ],
+        [
+          "C",
+          "P-c"
+        ]
+      ],
+      "pause": false
+    },
+    "K10": {
+      "published": [
+        [
+          "A",
+          "P-a"
+        ],
+        [
+          "B",
+          "P-b"
+        ]
+      ],
+      "pause": false
+    },
+    "K18": {
+      "published": [
+        [
+          "B",
+          "P-b"
+        ],
+        [
+          "C",
+          "P-c"
+        ]
+      ],
+      "pause": false
+    },
+    "K26": {
+      "published": [],
+      "pause": true
+    },
+    "K38": {
+      "published": [
+        [
+          "A",
+          "P-a"
+        ],
+        [
+          "B",
+          "P-b"
+        ]
+      ],
+      "pause": false
+    },
+    "K43": {
+      "published": [],
+      "pause": true
+    },
+    "K52": {
+      "published": [
+        [
+          "A",
+          "P-a"
+        ],
+        [
+          "B",
+          "P-b"
+        ]
+      ],
+      "pause": false
+    },
+    "K60": {
+      "published": [
+        [
+          "A",
+          "P-a"
+        ]
+      ],
+      "pause": false
+    },
+    "K71": {
+      "published": [
+        [
+          "A",
+          "P-a"
+        ],
+        [
+          "B",
+          "P-b"
+        ],
+        [
+          "C",
+          "P-c"
+        ]
+      ],
+      "pause": false
+    },
+    "K85": {
+      "published": [
+        [
+          "A",
+          "P-a"
+        ]
+      ],
+      "pause": false
+    },
+    "K91": {
+      "published": [
+        [
+          "A",
+          "P-a"
+        ]
+      ],
+      "pause": false
+    },
+    "K98": {
+      "published": [
+        [
+          "A",
+          "P-new"
+        ],
+        [
+          "C",
+          "P-c"
+        ]
+      ],
+      "pause": false
+    }
+  }
+}

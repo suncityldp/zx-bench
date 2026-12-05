@@ -1,0 +1,40 @@
+{
+  "sourceId": "HA-CN-008",
+  "sourceVersion": "4.0.0-migration-checkpoint-buffered-physical-delivery",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "C10": {
+      "received": "G2|K2|OLD\n",
+      "resume": false
+    },
+    "C14": {
+      "received": "G2|K7|NEW\n",
+      "resume": false
+    },
+    "C19": {
+      "received": "G2|K2|NEW\n",
+      "resume": false
+    },
+    "C24": {
+      "received": "G2|K2|OLW\n",
+      "resume": false
+    },
+    "C29": {
+      "received": "G2|K2|OLD\n",
+      "resume": false
+    },
+    "C35": {
+      "received": "G7|K7|NEW\n",
+      "resume": true
+    },
+    "C41": {
+      "received": "G2|K2|OLD\n",
+      "resume": false
+    },
+    "C53": {
+      "received": "G7|K7|NEW\n",
+      "resume": true
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

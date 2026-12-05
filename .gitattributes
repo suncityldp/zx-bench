@@ -4,3 +4,14 @@ scripts/go-freeboard.py text eol=lf
 data/pilots/dsr-go-v1/six60-pack.json text eol=lf
 data/scenarios/released-execution-ids.json text eol=lf
 data/execution/qualified-release-cli/** text eol=lf
+data/execution/native-artifacts.json -text
+data/execution/selected-json.json -text
+data/execution/source11-native.json -text
+data/execution/native-worlds/** -text
+data/execution/offline-scoring/** -text
+data/execution/original-dashboards/** -text
+data/execution/receipt-scoring/** -text
+data/gold/independent-20261205/** -text
+data/evidence/current-selected-results-service-20261111/** -text
+packages/core/released-evaluators/** -text
+data/office/file-release-1.2.json -text

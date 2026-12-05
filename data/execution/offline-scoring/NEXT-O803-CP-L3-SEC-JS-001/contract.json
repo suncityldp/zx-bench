@@ -1,0 +1,602 @@
+{
+  "sourceId": "CP-L3-SEC-JS-001",
+  "sourceVersion": "4.0.0-atomic-descriptor-path",
+  "dimension": "program",
+  "declaredDifficulty": "adversarial",
+  "expectedImageId": "sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0",
+  "probeFile": "probe.js",
+  "cases": [
+    {
+      "id": "normal-create",
+      "calls": [
+        [
+          "normal-create"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "accepted",
+          "sameRoot": true,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {
+              "a": {
+                "kind": "data",
+                "value": {
+                  "nullProto": true,
+                  "extensible": true,
+                  "props": {
+                    "b": {
+                      "kind": "data",
+                      "value": 7,
+                      "writable": true,
+                      "enumerable": true,
+                      "configurable": true
+                    }
+                  }
+                },
+                "writable": true,
+                "enumerable": true,
+                "configurable": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "blocked-proto",
+      "calls": [
+        [
+          "blocked-proto"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "TypeError",
+          "sameRoot": false,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "blocked-constructor",
+      "calls": [
+        [
+          "blocked-constructor"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "TypeError",
+          "sameRoot": false,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "blocked-nested-constructor",
+      "calls": [
+        [
+          "blocked-nested-constructor"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "TypeError",
+          "sameRoot": false,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "inherited-shadow",
+      "calls": [
+        [
+          "inherited-shadow"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "accepted",
+          "sameRoot": true,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {
+              "toString": {
+                "kind": "data",
+                "value": {
+                  "nullProto": true,
+                  "extensible": true,
+                  "props": {
+                    "ok": {
+                      "kind": "data",
+                      "value": 7,
+                      "writable": true,
+                      "enumerable": true,
+                      "configurable": true
+                    }
+                  }
+                },
+                "writable": true,
+                "enumerable": true,
+                "configurable": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "own-accessor",
+      "calls": [
+        [
+          "own-accessor"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "TypeError",
+          "sameRoot": false,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {
+              "a": {
+                "kind": "accessor",
+                "enumerable": false,
+                "configurable": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaf-accessor",
+      "calls": [
+        [
+          "leaf-accessor"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "TypeError",
+          "sameRoot": false,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {
+              "a": {
+                "kind": "data",
+                "value": {
+                  "nullProto": false,
+                  "extensible": true,
+                  "props": {
+                    "b": {
+                      "kind": "accessor",
+                      "enumerable": false,
+                      "configurable": false
+                    }
+                  }
+                },
+                "writable": true,
+                "enumerable": false,
+                "configurable": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sealed-root",
+      "calls": [
+        [
+          "sealed-root"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "TypeError",
+          "sameRoot": false,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": false,
+            "props": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "frozen-leaf",
+      "calls": [
+        [
+          "frozen-leaf"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "TypeError",
+          "sameRoot": false,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {
+              "a": {
+                "kind": "data",
+                "value": {
+                  "nullProto": false,
+                  "extensible": true,
+                  "props": {
+                    "b": {
+                      "kind": "data",
+                      "value": 3,
+                      "writable": false,
+                      "enumerable": true,
+                      "configurable": false
+                    }
+                  }
+                },
+                "writable": true,
+                "enumerable": true,
+                "configurable": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "same-frozen-leaf",
+      "calls": [
+        [
+          "same-frozen-leaf"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "accepted",
+          "sameRoot": true,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {
+              "a": {
+                "kind": "data",
+                "value": {
+                  "nullProto": false,
+                  "extensible": true,
+                  "props": {
+                    "b": {
+                      "kind": "data",
+                      "value": 7,
+                      "writable": false,
+                      "enumerable": true,
+                      "configurable": false
+                    }
+                  }
+                },
+                "writable": true,
+                "enumerable": true,
+                "configurable": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "primitive-replace",
+      "calls": [
+        [
+          "primitive-replace"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "accepted",
+          "sameRoot": true,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {
+              "a": {
+                "kind": "data",
+                "value": {
+                  "nullProto": true,
+                  "extensible": true,
+                  "props": {
+                    "b": {
+                      "kind": "data",
+                      "value": 7,
+                      "writable": true,
+                      "enumerable": true,
+                      "configurable": true
+                    }
+                  }
+                },
+                "writable": true,
+                "enumerable": true,
+                "configurable": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "array-replace",
+      "calls": [
+        [
+          "array-replace"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "accepted",
+          "sameRoot": true,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {
+              "a": {
+                "kind": "data",
+                "value": {
+                  "nullProto": true,
+                  "extensible": true,
+                  "props": {
+                    "b": {
+                      "kind": "data",
+                      "value": 7,
+                      "writable": true,
+                      "enumerable": true,
+                      "configurable": true
+                    }
+                  }
+                },
+                "writable": true,
+                "enumerable": true,
+                "configurable": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "literal-dot",
+      "calls": [
+        [
+          "literal-dot"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "accepted",
+          "sameRoot": true,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {
+              "a.b": {
+                "kind": "data",
+                "value": {
+                  "nullProto": true,
+                  "extensible": true,
+                  "props": {
+                    "c": {
+                      "kind": "data",
+                      "value": 7,
+                      "writable": true,
+                      "enumerable": true,
+                      "configurable": true
+                    }
+                  }
+                },
+                "writable": true,
+                "enumerable": true,
+                "configurable": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "null-prototype",
+      "calls": [
+        [
+          "null-prototype"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "accepted",
+          "sameRoot": true,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": true,
+            "extensible": true,
+            "props": {
+              "a": {
+                "kind": "data",
+                "value": {
+                  "nullProto": true,
+                  "extensible": true,
+                  "props": {
+                    "b": {
+                      "kind": "data",
+                      "value": 7,
+                      "writable": true,
+                      "enumerable": true,
+                      "configurable": true
+                    }
+                  }
+                },
+                "writable": true,
+                "enumerable": true,
+                "configurable": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty-segment",
+      "calls": [
+        [
+          "empty-segment"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "TypeError",
+          "sameRoot": false,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "nonwritable-branch",
+      "calls": [
+        [
+          "nonwritable-branch"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "TypeError",
+          "sameRoot": false,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {
+              "a": {
+                "kind": "data",
+                "value": 2,
+                "writable": false,
+                "enumerable": false,
+                "configurable": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nan-identical",
+      "calls": [
+        [
+          "nan-identical"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "accepted",
+          "sameRoot": true,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {
+              "a": {
+                "kind": "data",
+                "value": {
+                  "nullProto": false,
+                  "extensible": true,
+                  "props": {
+                    "b": {
+                      "kind": "data",
+                      "value": "NaN",
+                      "writable": false,
+                      "enumerable": false,
+                      "configurable": false
+                    }
+                  }
+                },
+                "writable": true,
+                "enumerable": true,
+                "configurable": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "negative-zero-different",
+      "calls": [
+        [
+          "negative-zero-different"
+        ]
+      ],
+      "expected": [
+        {
+          "result": "TypeError",
+          "sameRoot": false,
+          "getterCalls": 0,
+          "after": {
+            "nullProto": false,
+            "extensible": true,
+            "props": {
+              "a": {
+                "kind": "data",
+                "value": {
+                  "nullProto": false,
+                  "extensible": true,
+                  "props": {
+                    "b": {
+                      "kind": "data",
+                      "value": "-0",
+                      "writable": false,
+                      "enumerable": false,
+                      "configurable": false
+                    }
+                  }
+                },
+                "writable": true,
+                "enumerable": true,
+                "configurable": true
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

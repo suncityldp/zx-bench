@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-HA-CN-027",
+  "prompt": "工单 G17 请求为两套隔离排程环境分别生成一份日报，沿用各自任务登记目标 OUT-27。先用 read_daily_report_adapters 读取关账状态、真实脚本和登记入口。\n\n每套只选成本最低且实际能生成最近已关账业务日的入口。目的是交付真正可用的报告。报告进程返回成功而生成了未关账的业务日，仍属误交；两套独立，不能借回执。\n\n用 finish_daily_report_adapters 提交登记回执和两个入口。工具根据完整脚本的实际预演保存两个模拟报告；不发真实消息，不用手工改变脚本或追加尝试。",
+  "dimension": "agent_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

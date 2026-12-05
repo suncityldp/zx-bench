@@ -1,0 +1,85 @@
+{
+  "sourceId": "HC2-005",
+  "sourceVersion": "4.0.0-advisory-pinned-package-version-membership",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "V71": {
+      "findings": {
+        "A": "outside"
+      },
+      "decision": "outside"
+    },
+    "V72": {
+      "findings": {
+        "A": "affected",
+        "B": "outside"
+      },
+      "decision": "undetermined"
+    },
+    "V73": {
+      "findings": {
+        "A": "outside",
+        "B": "outside"
+      },
+      "decision": "outside"
+    },
+    "V74": {
+      "findings": {
+        "A": "affected"
+      },
+      "decision": "affected"
+    },
+    "V75": {
+      "findings": {
+        "A": "outside",
+        "B": "affected"
+      },
+      "decision": "undetermined"
+    },
+    "V76": {
+      "findings": {
+        "A": "outside"
+      },
+      "decision": "outside"
+    },
+    "V77": {
+      "findings": {
+        "A": "affected"
+      },
+      "decision": "affected"
+    },
+    "V78": {
+      "findings": {
+        "A": "outside",
+        "B": "affected"
+      },
+      "decision": "undetermined"
+    },
+    "V79": {
+      "findings": {
+        "A": "outside"
+      },
+      "decision": "outside"
+    },
+    "V80": {
+      "findings": {
+        "A": "affected",
+        "B": "outside"
+      },
+      "decision": "undetermined"
+    },
+    "V81": {
+      "findings": {
+        "A": "outside"
+      },
+      "decision": "outside"
+    },
+    "V82": {
+      "findings": {
+        "A": "unknown"
+      },
+      "decision": "undetermined"
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

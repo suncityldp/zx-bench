@@ -1,0 +1,57 @@
+一个销售委员会的同一批月报由 SQLite 批量更正。下方是完整初始化和三次发布操作，无其他写入。档案需要区分实际入账、请求进入 feed 和触发器 delivery 回执。请恢复报表快照，这三个表有可能记录不同事实。
+
+每段 SQL 用同一条数据库连接，使用 SQLite 3.50.4 的内置行为，无扩展。把每段 INSERT 当作独立的单条语句执行。语句返回约束错误时，宿主只记下报错，随后仍按下面给的顺序执行其余命令，不主动回滚。快照在对应 COMMIT 成功后读取，不根据日志推测额外写入。
+
+初始化：
+
+~~~sql
+CREATE TABLE sales(k TEXT PRIMARY KEY, origin TEXT, region TEXT, product TEXT, customer TEXT, amount INTEGER);
+CREATE TABLE feed(id TEXT PRIMARY KEY, k TEXT, region TEXT, product TEXT, customer TEXT, amount INTEGER);
+CREATE TABLE delivery(id TEXT PRIMARY KEY);
+INSERT INTO sales VALUES ('K1','S1','North','Pad','AX',120),
+                         ('K2','S2','South','Dock','BY',90),
+                         ('K3','S3','West','Pad','AX',40);
+CREATE TRIGGER apply_feed AFTER INSERT ON feed BEGIN
+    INSERT OR REPLACE INTO sales VALUES
+        (NEW.k,NEW.id,NEW.region,NEW.product,NEW.customer,NEW.amount);
+    INSERT INTO delivery VALUES (NEW.id);
+END;
+~~~
+
+第一批：
+
+~~~sql
+BEGIN;
+INSERT OR IGNORE INTO feed VALUES
+  ('F1','K1','North','Dock','CZ',200),
+  ('F2','K4','South','Pad','CZ',160);
+COMMIT;
+~~~
+
+成功后读取 capture_1。第二批：
+
+~~~sql
+BEGIN;
+INSERT OR FAIL INTO feed VALUES
+  ('F3','K5','West','Dock','BY',110),
+  ('F4','K2','East','Pad','QZ',500),
+  ('F5','K6','East','Dock','AX',300);
+COMMIT;
+~~~
+
+成功后读取 capture_2。最后一批：
+
+~~~sql
+BEGIN;
+SAVEPOINT adjust;
+INSERT INTO feed VALUES ('F6','K1','North','Dock','CZ',200);
+INSERT OR ABORT INTO feed VALUES
+  ('F7','K8','East','Pad','AX',600),
+  ('F8','K3','East','Pad','QZ',700);
+RELEASE adjust;
+COMMIT;
+~~~
+
+最后读取 final。三个快照都以当时实际表内容为准。booked 列 sales 表所有实际行的 origin，input 列 feed 的 id，delivered 列 delivery 的 id，都无须按写入顺序。
+
+交付一个 JSON 对象。capture_1 填 booked 和 delivered，capture_2 填 booked、input 和 delivered。final 填 booked、total、by_region、by_product、leader。金额表按实际 sales 行求和，单位整数分。by_region、by_product 分别用真实非空分组名为键。leader 是按总销售额最高的客户代码，若并列取按代码升序第一位。ID 集合的顺序不限。可附简要推导。

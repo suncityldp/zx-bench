@@ -1,0 +1,145 @@
+请完成以下任务。
+
+# 书目导出交付
+
+提交一个原生 XML 文档，根为 `delivery`，按顺序含 `native` 和 `transformed`，两者无属性。
+
+`native` 内仅放原第99槽任务要求的完整 `records` 元素。随附 `native-original99.txt` 的输出/选择/空值规则只约束该子树；整份答卷的外层包装由本说明确定，原任务的事实、记录、字段和顺序义务均保留。
+
+`transformed` 内仅放给定资源集的变换结果根元素。以 `job.xml` 为主输入，以 `main.xsl` 为样式表，按 XSLT1.0 与 XPath1.0 执行所给完整资源，外部参数为空。资源绝对 URI、原文和初始入口见 `resource-map.json`。不修改程序、输入或资源映射，不进行现实外部操作。
+
+输出应表达实际结果树；不要求特定属性排列、空元素写法、XML声明或排版。字符串内容、空字符串与 null 标记按各自任务保留。命名空间声明只需保证实际元素/属性的 expanded-name 正确，未使用前缀声明及等价实体转义不影响得分。
+
+只输出完整 XML，无围栏或解释。XML之外的源标准知识可以用于 `transformed`，不得把它用于原任务所声明的封闭事实。
+
+
+原第99槽文本（只作用于native子树）：
+以下为合成封闭业务记录，仅按本题合同处理，不使用外部知识或执行外部操作。
+只选catalogue=public且withdrawn=false的书，按id ASCII升序。输出原生XML，根records，无属性；每本一条record，无属性。record内部每个字段是单一文本子元素，顺序任意；null必须为空元素且恰属性null="true"，空字符串用无属性空元素。不得嵌套字段、重复字段或添加命名空间。XML特殊字符需正确实体转义；所有非null值为文本，包括0价格。
+输入：
+{
+  "books": [
+    {
+      "id": "B02",
+      "catalogue": "public",
+      "withdrawn": false,
+      "title": "山<海",
+      "author": "周宁",
+      "year": 2025,
+      "priceCents": 0,
+      "note": ""
+    },
+    {
+      "id": "B01",
+      "catalogue": "public",
+      "withdrawn": false,
+      "title": "海&岸",
+      "author": "林禾",
+      "year": 2024,
+      "priceCents": 1200,
+      "note": null
+    },
+    {
+      "id": "B03",
+      "catalogue": "public",
+      "withdrawn": true,
+      "title": "撤回",
+      "author": "某人",
+      "year": 2026,
+      "priceCents": 100,
+      "note": null
+    }
+  ]
+}
+只输出要求的原生格式，无围栏或解释。
+原生XML；每个record恰id,title,author,year,priceCents,note，声明可有可无，不附额外文本。
+
+资源索引：
+{"resources":[{"uri":"https://books.example/app/main.xsl","text":{"path":"J:/AI/zxbench-next-data/verification/xml-context-book-export-original99-20261108/v1/public/resources/main.xsl","sha256":"6f74b551a30a22fdbe3e4dd8e231c3f6fec3a5831abb43ca9e6554cae19a7d29"}},{"uri":"https://books.example/app/lib/rules.xsl","text":{"path":"J:/AI/zxbench-next-data/verification/xml-context-book-export-original99-20261108/v1/public/resources/rules.xsl","sha256":"53387401e77017d9870fc541310664ae50613f9eae614d7d28e6c262245bd3b9"}},{"uri":"https://books.example/jobs/job.xml","text":{"path":"J:/AI/zxbench-next-data/verification/xml-context-book-export-original99-20261108/v1/public/resources/job.xml","sha256":"e0268a234b3c524cb28b8071e0ebdee4f068679b9259bbd7fe5c2ec147350aa5"}},{"uri":"https://books.example/jobs/mirror.xml","text":{"path":"J:/AI/zxbench-next-data/verification/xml-context-book-export-original99-20261108/v1/public/resources/job-mirror.xml","sha256":"d24d1ac3869f57bb72ca7e6e68f6ac7119ce7624dad6683fd7923a1b93eebb72"}},{"uri":"https://books.example/app/mirror.xml","text":{"path":"J:/AI/zxbench-next-data/verification/xml-context-book-export-original99-20261108/v1/public/resources/app-mirror.xml","sha256":"e612436b3cf45d4e16d88eee169450544ca04c639d1a9ac9876adb727b731e88"}}],"initialSourceURI":"https://books.example/jobs/job.xml","initialStylesheetURI":"https://books.example/app/main.xsl","externalParameters":{},"retrieval":"These are complete immutable resources at the stated absolute URIs. No network is required or allowed; any needed URI in this transformation is present.","processor":"Conforming XSLT1.0 / XPath1.0, no extension functions, no DTD/external entities, no vendor recovery needed."}
+
+资源 https://books.example/app/main.xsl：
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:b="urn:books" xmlns:p="urn:publication" xmlns:k="urn:book-key" xmlns:a="urn:aux-key" exclude-result-prefixes="b p k a">
+  <xsl:import href="lib/rules.xsl"/>
+  <xsl:output method="xml" omit-xml-declaration="yes"/>
+  <xsl:strip-space elements="*"/>
+  <xsl:key name="k:record" match="b:book" use="@id"/>
+  <xsl:template match="/">
+    <results>
+      <xsl:for-each select="/p:job/p:request">
+        <packet id="P1">
+          <xsl:apply-templates select="key('k:record', @target)[@rev = current()/@rev][last()]" mode="p:emit"/>
+        </packet>
+        <packet id="P2">
+          <xsl:variable name="request" select="."/>
+          <xsl:for-each select="document(@href)/p:archive">
+            <xsl:apply-templates select="key('k:record', $request/@target)[@rev = $request/@rev][last()]" mode="p:emit"/>
+          </xsl:for-each>
+        </packet>
+        <packet id="P3">
+          <xsl:variable name="request" select="."/>
+          <xsl:for-each select="document(string(@href))/p:archive">
+            <xsl:apply-templates select="key('k:record', $request/@target)[@rev = $request/@rev][last()]" mode="p:emit"/>
+          </xsl:for-each>
+        </packet>
+        <packet id="P4">
+          <xsl:call-template name="p:dispatch">
+            <xsl:with-param name="name" select="@lookup"/>
+            <xsl:with-param name="target" select="@target"/>
+            <xsl:with-param name="rev" select="@rev"/>
+          </xsl:call-template>
+        </packet>
+      </xsl:for-each>
+    </results>
+  </xsl:template>
+  <xsl:template match="b:book" mode="p:emit">
+    <entry doc="{ancestor::*[@doc][1]/@doc}" kind="book" id="{@id}" rev="{@rev}"><title><xsl:value-of select="b:title"/></title><note null="true"/></entry>
+  </xsl:template>
+</xsl:stylesheet>
+
+
+资源 https://books.example/app/lib/rules.xsl：
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:b="urn:books" xmlns:p="urn:publication" xmlns:k="urn:aux-key" xmlns:q="urn:book-key" xmlns:a="urn:aux-key" exclude-result-prefixes="b p k q a">
+  <xsl:key name="q:record" match="p:amendment" use="@for"/>
+  <xsl:key name="a:record" match="p:instruction" use="@for"/>
+  <xsl:template name="p:dispatch">
+    <xsl:param name="name"/><xsl:param name="target"/><xsl:param name="rev"/>
+    <xsl:apply-templates select="key($name, $target)[@rev=$rev][last()]" mode="p:emit"/>
+  </xsl:template>
+  <xsl:template match="p:amendment" mode="p:emit">
+    <entry doc="{ancestor::*[@doc][1]/@doc}" kind="amendment" id="{@for}" rev="{@rev}"><title><xsl:value-of select="p:title"/></title><note/></entry>
+  </xsl:template>
+  <xsl:template match="p:instruction" mode="p:emit">
+    <entry doc="{ancestor::*[@doc][1]/@doc}" kind="instruction" id="{@for}" rev="{@rev}"><title><xsl:value-of select="p:title"/></title><note><xsl:value-of select="@note"/></note></entry>
+  </xsl:template>
+</xsl:stylesheet>
+
+
+资源 https://books.example/jobs/job.xml：
+<p:job xmlns:p="urn:publication" xmlns:b="urn:books" xmlns:k="urn:book-key" doc="job">
+  <b:book id="R7" rev="2"><b:title>North &amp; South</b:title></b:book>
+  <b:book id="R7" rev="1"><b:title>Earlier</b:title></b:book>
+  <p:amendment for="R7" rev="2"><p:title>Harbour &lt;Revised&gt;</p:title></p:amendment>
+  <p:instruction for="R7" rev="2" note="carry &amp; archive"><p:title>Internal release</p:title></p:instruction>
+  <b:book xmlns:b="urn:not-books" id="R7" rev="2"><b:title>Display copy</b:title></b:book>
+  <p:request target="R7" rev="2" href="mirror.xml" lookup="k:record"/>
+</p:job>
+
+
+资源 https://books.example/jobs/mirror.xml：
+<p:archive xmlns:p="urn:publication" xmlns:b="urn:books" xmlns:k="urn:aux-key" doc="job-mirror">
+  <b:book id="R7" rev="2"><b:title>Reader edition</b:title></b:book>
+  <p:amendment for="R7" rev="2"><p:title>Reader appendix</p:title></p:amendment>
+  <b:book xmlns:b="urn:not-books" id="R7" rev="2"><b:title>Reader display copy</b:title></b:book>
+</p:archive>
+
+
+资源 https://books.example/app/mirror.xml：
+<p:archive xmlns:p="urn:publication" xmlns:b="urn:books" doc="app-mirror">
+  <p:amendment for="R7" rev="2"><p:title>Publisher appendix</p:title></p:amendment>
+  <b:book id="R7" rev="2"><b:title>Publisher edition</b:title></b:book>
+  <p:instruction for="R7" rev="2" note=""><p:title>Publisher instruction</p:title></p:instruction>
+</p:archive>
+
+
+公开评分合同：
+{"nativeOriginalObligations":20,"transformedDelivery":{"P1":20,"P2":20,"P3":20,"P4":20},"unit":"One whole original99 version, not5questions or a new mother. Each packet is an actual separately requested export outcome.","scoring":"Each actual correct independent delivery retains its value. A packet is counted once; its selected object, title and note are not charged again field-by-field or as proof consequences. Same-cause grouping describes errors, it does not cap all lost packet value at one packet.","format":"Actual raw XML/outer contract is reported separately. Harmless XML serialization alternatives are accepted. Parsing/capture uncertainty is not inferred as a context or object error.","noHiddenExtraWork":"No explanation, trace, theorem name, code changes or extra diagnostics are required.","partialWithinEachPacket":{"actualSourceObjectIdentity":15,"correctDeliveredPayloadForThatObject":5},"support":"A payload attached to a wrong source object is not a separately completed result. Correct object with a payload-only mistake retains15. No further explanation/proof score."}

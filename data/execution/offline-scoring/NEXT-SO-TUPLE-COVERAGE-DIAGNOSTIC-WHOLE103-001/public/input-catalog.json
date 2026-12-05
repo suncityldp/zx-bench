@@ -1,0 +1,34 @@
+{
+  "rootSchema": "S01.json",
+  "instance": "M01.json",
+  "resources": {
+    "S01.json": {
+      "path": "J:/AI/zxbench-next-data/verification/schema-tuple-coverage-whole103-20261114/v1/public/resources/S01.json",
+      "sha256": "8bf0f871c2a24fbbb780b7693d0305db9a440b033846a27c86d4eee860459244"
+    },
+    "S02.json": {
+      "path": "J:/AI/zxbench-next-data/verification/schema-tuple-coverage-whole103-20261114/v1/public/resources/S02.json",
+      "sha256": "9af6edf9c1f8eb60bb17c4b9338abaa85a884d8271a54b2c7c44fbd8932fbfdb"
+    },
+    "S03.json": {
+      "path": "J:/AI/zxbench-next-data/verification/schema-tuple-coverage-whole103-20261114/v1/public/resources/S03.json",
+      "sha256": "b782a064395bed065bbfd794f04ca78cebddf11d3fa5f45af98612314c5f44fc"
+    },
+    "S04.json": {
+      "path": "J:/AI/zxbench-next-data/verification/schema-tuple-coverage-whole103-20261114/v1/public/resources/S04.json",
+      "sha256": "fb24facc9c18bf1d5df594ff7dc0bd31765e64f16e76d5cbaf60673c004f3822"
+    },
+    "S05.json": {
+      "path": "J:/AI/zxbench-next-data/verification/schema-tuple-coverage-whole103-20261114/v1/public/resources/S05.json",
+      "sha256": "64635cb483d3ea233ced2275a31c390571c70fa1dff922935e50b8f12330ac95"
+    },
+    "S06.json": {
+      "path": "J:/AI/zxbench-next-data/verification/schema-tuple-coverage-whole103-20261114/v1/public/resources/S06.json",
+      "sha256": "603c3527a65abc9f90c9935b519cb589f2fa79ee0bdc1fffe322d4967b3861cb"
+    }
+  },
+  "instanceArtifact": {
+    "path": "J:/AI/zxbench-next-data/verification/schema-tuple-coverage-whole103-20261114/v1/public/resources/M01.json",
+    "sha256": "cedafdaa1fb4a73cb712783c30dac3477428110e56b410e7481b2711cf467e80"
+  }
+}

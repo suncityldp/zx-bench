@@ -1,0 +1,112 @@
+{
+  "sourceId": "RM-CN-031",
+  "sourceVersion": "route-shared-invoice-tail-claims-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "reasoning_math",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "a0c28a1bc55d4914a6fc291eda2bb3ab5beca319d2845ccb82556f162da247ee",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "R0",
+        "charge": 796,
+        "tail": [
+          120
+        ]
+      },
+      {
+        "id": "R1",
+        "charge": 707,
+        "tail": [
+          98
+        ]
+      },
+      {
+        "id": "R2",
+        "charge": 690,
+        "tail": [
+          86
+        ]
+      },
+      {
+        "id": "R3",
+        "charge": 755,
+        "tail": [
+          104
+        ]
+      },
+      {
+        "id": "R4",
+        "charge": 848,
+        "tail": [
+          116
+        ]
+      },
+      {
+        "id": "release",
+        "charge": 690,
+        "tail": [
+          2
+        ]
+      }
+    ],
+    "manifestCount": 9
+  },
+  "expectedRows": [
+    {
+      "id": "R0",
+      "charge": 796,
+      "tail": [
+        120
+      ]
+    },
+    {
+      "id": "R1",
+      "charge": 707,
+      "tail": [
+        98
+      ]
+    },
+    {
+      "id": "R2",
+      "charge": 690,
+      "tail": [
+        86
+      ]
+    },
+    {
+      "id": "R3",
+      "charge": 755,
+      "tail": [
+        104
+      ]
+    },
+    {
+      "id": "R4",
+      "charge": 848,
+      "tail": [
+        116
+      ]
+    },
+    {
+      "id": "release",
+      "charge": 690,
+      "tail": [
+        2
+      ]
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "charge",
+    "tail"
+  ]
+}

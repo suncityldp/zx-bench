@@ -1,0 +1,12 @@
+{
+  "sourceId": "SO-CN-014",
+  "sourceVersion": "2.0.0-weather-route-keys",
+  "declaredDifficulty": "adversarial",
+  "reference": [
+    "A",
+    "C",
+    "D",
+    "H",
+    "I"
+  ]
+}

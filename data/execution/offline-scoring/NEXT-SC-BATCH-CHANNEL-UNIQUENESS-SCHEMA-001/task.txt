@@ -1,0 +1,9 @@
+# 核对跨版通道账的逐笔回执与占用摘要
+
+交付 Python 3.12 标准库程序 solve(case: dict) -> dict。会实际传入多组离线合成协议。返回一份可执行 JSON Schema Draft 2020-12，显式声明 "$schema":"https://json-schema.org/draft/2020-12/schema"；仅用标准关键字和本地 # 引用，Schema 自身容器嵌套深度不超过 64。接受等价实现。
+
+case.tickets 给合法票号。case.routes 按格式名给 {通道别名:有效通道组}。同一个别名在不同格式可以属于不同组，多个别名也可以表示同一组。不存在未来外部信息。实例是恰含 active 和 chain 的对象。chain 是 null，或恰含 step、next 的对象，next 为余链；允许任意有限数量回执。step 恰含 op、format、code、ticket、result。op 为 post 或 void；format、code 必须能一起解析到有效组，ticket 合法，result 只能是 accepted、replay 或 rejected。
+
+从所有票据和通道组都空闲开始，按照链由外到内严格顺序处理。每一票至多占用一个组，每组至多被一票占用。post 的分支：该票已占用所解析的同组时，result 为 replay 且不改状态；该票未占用任何组且解析组也空闲时，result 为 accepted，新增占用；其他情况 result 为 rejected，状态不变。void 仅当该票当前正占解析组时为 accepted 并释放，否则 rejected；void 没有 replay。一条实际被拒的回执仍可合法出现在业务记录中，前提是它忠实写 rejected，不能把未发生的变更带到后续回执。
+
+active 是完整链结束时所有当前占用的数组，元素恰含 ticket、group，顺序任意，各占用恰出现一次。空链 active 必为空。每一步和摘要均应与同一历史的真实有效组相符。提交的是验证器生成程序，评分实际运行所生成的 Schema。

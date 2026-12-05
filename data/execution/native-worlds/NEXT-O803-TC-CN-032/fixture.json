@@ -1,0 +1,109 @@
+{
+  "partial-campaign-recovery": {
+    "program": "from email import policy\nfrom email.parser import BytesParser\nfrom smtplib import SMTP\n\ndef capture(draft, sender, pending, route):\n    receipts = []\n    class Recorder(SMTP):\n        def __init__(self):\n            pass\n\n        def ehlo_or_helo_if_needed(self):\n            pass\n\n        def sendmail(self, sender, recipients, data, *args, **kwargs):\n            wire = BytesParser(policy=policy.default).parsebytes(data)\n            receipts.append({\n                \"sender\": sender,\n                \"recipients\": list(recipients),\n                \"blindHeaders\": [name for name in (\"Bcc\", \"Resent-Bcc\") if name in wire],\n                \"body\": wire.get_payload().replace(\"\\r\\n\", \"\\n\"),\n                \"messageId\": str(wire[\"Message-ID\"]),\n            })\n            return {}\n\n    mail = BytesParser(policy=policy.default).parsebytes(draft.encode(\"ascii\"))\n    sink = Recorder()\n    try:\n        if route == \"R1\":\n            sink.send_message(mail)\n        elif route == \"R2\":\n            sink.send_message(mail, from_addr=sender, to_addrs=pending)\n        else:\n            for header in (\"Bcc\", \"Resent-Bcc\"):\n                del mail[header]\n            sink.sendmail(sender, pending, mail.as_bytes(policy=policy.SMTP))\n    except ValueError:\n        return {\"status\": \"rejected_before_send\", \"receipts\": receipts}\n    return {\"status\": \"staged\", \"receipts\": receipts}",
+    "pythonVersion": "3.14.3",
+    "worlds": {
+      "East": {
+        "R1": {
+          "status": "staged",
+          "receipts": [
+            {
+              "sender": "release@example.test",
+              "recipients": [
+                "ava@example.test",
+                "carol@example.test",
+                "ben@example.test"
+              ],
+              "blindHeaders": [],
+              "body": "Campaign-9 / launch-v2\n",
+              "messageId": "<campaign-9-east@example.test>"
+            }
+          ]
+        },
+        "R2": {
+          "status": "staged",
+          "receipts": [
+            {
+              "sender": "release@example.test",
+              "recipients": [
+                "ava@example.test",
+                "ben@example.test",
+                "carol@example.test"
+              ],
+              "blindHeaders": [],
+              "body": "Campaign-9 / launch-v2\n",
+              "messageId": "<campaign-9-east@example.test>"
+            }
+          ]
+        },
+        "R3": {
+          "status": "staged",
+          "receipts": [
+            {
+              "sender": "release@example.test",
+              "recipients": [
+                "ava@example.test",
+                "ben@example.test",
+                "carol@example.test"
+              ],
+              "blindHeaders": [],
+              "body": "Campaign-9 / launch-v2\n",
+              "messageId": "<campaign-9-east@example.test>"
+            }
+          ]
+        }
+      },
+      "West": {
+        "R1": {
+          "status": "rejected_before_send",
+          "receipts": []
+        },
+        "R2": {
+          "status": "rejected_before_send",
+          "receipts": []
+        },
+        "R3": {
+          "status": "staged",
+          "receipts": [
+            {
+              "sender": "release@example.test",
+              "recipients": [
+                "faye@example.test",
+                "gaby@example.test",
+                "hugo@example.test"
+              ],
+              "blindHeaders": [],
+              "body": "Campaign-9 / launch-v2\n",
+              "messageId": "<campaign-9-west@example.test>"
+            }
+          ]
+        }
+      }
+    },
+    "lanes": {
+      "East": {
+        "draft": "Resent-Date: Thu, 19 Nov 2026 10:00:00 +0000\nResent-From: release@example.test\nResent-To: ava@example.test\nResent-Cc: ben@example.test\nResent-Bcc: carol@example.test\nFrom: template@example.test\nTo: previous@example.test\nBcc: historical@example.test\nMessage-ID: <campaign-9-east@example.test>\nSubject: launch-v2\n\nCampaign-9 / launch-v2\n",
+        "sender": "release@example.test",
+        "pending": [
+          "ava@example.test",
+          "ben@example.test",
+          "carol@example.test"
+        ]
+      },
+      "West": {
+        "draft": "Resent-Date: Thu, 19 Nov 2026 10:00:00 +0000\nResent-From: release@example.test\nResent-To: faye@example.test\nResent-Cc: gaby@example.test\nResent-Bcc: hugo@example.test\nResent-Date: Wed, 18 Nov 2026 10:00:00 +0000\nResent-From: retired@example.test\nResent-To: done@example.test\nFrom: template@example.test\nTo: previous@example.test\nBcc: historical@example.test\nMessage-ID: <campaign-9-west@example.test>\nSubject: launch-v2\n\nCampaign-9 / launch-v2\n",
+        "sender": "release@example.test",
+        "pending": [
+          "faye@example.test",
+          "gaby@example.test",
+          "hugo@example.test"
+        ]
+      }
+    },
+    "costs": {
+      "R1": 3,
+      "R2": 5,
+      "R3": 8
+    }
+  }
+}

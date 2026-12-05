@@ -1,0 +1,26 @@
+{
+  "sourceId": "SA-CN-041",
+  "sourceVersion": "2.0.0-order-catalogue-linked-snapshots",
+  "sale": [
+    "S30",
+    "S40",
+    "S60"
+  ],
+  "rows": [
+    {
+      "order_id": "P-130",
+      "net_paid_cents": 2000,
+      "fulfillment": "in_transit"
+    },
+    {
+      "order_id": "P-140",
+      "net_paid_cents": 1250,
+      "fulfillment": "awaiting_dispatch"
+    },
+    {
+      "order_id": "P-160",
+      "net_paid_cents": 2700,
+      "fulfillment": "delivered"
+    }
+  ]
+}

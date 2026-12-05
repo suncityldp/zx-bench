@@ -1,0 +1,17 @@
+Photodimer identity and transformation record
+
+This is a specialist organic-chemistry task. Use standard molecular valence, stereochemical and reaction conventions. The experimental observations are the record below; do not invent extra spectroscopy, optical resolution or product identities. Do not browse. You may use any chemically unambiguous structural representation in your answer; exact wording, a single naming convention and a particular serialized graph format are not required.
+
+A laboratory irradiates 4,6-dimethyl-2H-pyran-2-one. The identified dimer products are ordinary intermolecular cycloaddition adducts of two starting molecules, with no loss or exchange of atoms. The preparation is achiral. Chiral products are obtained as racemates; no optical resolution has been performed.
+
+Characterization assigns the following isolated products:
+- A is a [2+2] dimer with molecular symmetry C1 only.
+- B is a [4+4] dimer with symmetry S2.
+- C is a [4+4] dimer with symmetry Cs.
+- D is a [4+4] dimer with symmetry C2.
+
+Heating isolated A to 160 degrees Celsius gives a stereospecific conversion to another [4+4] dimer, E. E is structurally distinct from B, C and D. The thermal conversion involves no added reagent, atom loss or exchange. Apart from these observations, the record does not supply A's or E's connectivity diagram, stereochemical drawing or named reaction assignment.
+
+Prepare a structure-registration assessment for A and E. It must identify their molecular composition and chemically distinguish their structural identities; explain a transformation consistent with the observed conversion; and give a traceable correspondence between their heavy-atom frameworks, including the stereochemical features that persist or change. Your structural description must be sufficient to reconstruct the proposed A and E, rather than only naming a broad reaction class. Make clear which claims follow from the record and standard chemistry and which represent a choice of depiction or naming convention. Do not treat a chosen representative of a racemate as evidence of optical purity.
+
+If you use a systematic polycyclic name with locant/R/S descriptors, show enough of its connectivity and atom correspondence to make the assignment checkable. A complete equivalent atom-labelled structure is equally acceptable. Give a self-contained assessment, not code that would need to be run to obtain the structures. If you believe the record does not determine a requested structural property, state exactly what remains undetermined and substantiate that claim with compatible alternatives; do not discard properties that can be established.

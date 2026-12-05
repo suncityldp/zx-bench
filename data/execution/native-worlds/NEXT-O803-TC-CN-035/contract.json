@@ -1,0 +1,38 @@
+{
+  "sourceId": "TC-CN-035",
+  "sourceVersion": "4.0.0-shift-clock-coherent-simultaneous-dispatch",
+  "wanted": {
+    "C1": {
+      "status": "hold",
+      "simultaneous": 4
+    },
+    "C2": {
+      "status": "reject",
+      "simultaneous": 0
+    },
+    "C3": {
+      "status": "hold",
+      "simultaneous": 16
+    },
+    "C4": {
+      "status": "ready",
+      "simultaneous": 10
+    },
+    "C5": {
+      "status": "hold",
+      "simultaneous": 1052
+    },
+    "C6": {
+      "status": "needs_clarification",
+      "simultaneous": null
+    },
+    "C7": {
+      "status": "hold",
+      "simultaneous": 3
+    },
+    "C8": {
+      "status": "hold",
+      "simultaneous": 3
+    }
+  }
+}

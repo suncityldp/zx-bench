@@ -2,19 +2,20 @@
 
 本地大模型评测平台。连接本地推理服务或模型 API，用同一套题比较模型，并回看每道题的回答、用量和评分依据。
 
-**v0.3.0-rc.2 修正版** · [English](README.en.md) · [版本下载](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.0-rc.2)
+**v0.3.0-rc.3** · [English](README.en.md) · [版本下载](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.0-rc.3)
 
 ## v0.3 有什么新变化
 
 | 升级 | 有什么用 |
 | --- | --- |
+| **原创题与评分** | 29 道原先沿用外部题干或数据的题已重新编写。新题覆盖证据核对、数学推理和原生 SVG 交付，按项目自己的输入、参考答案和评分文件计分。 |
 | **Program 多轮工程评测** | 60 道工程题替换了 60 道旧题，Program 仍为 150 道。模型在 Docker 中读代码、修改工程并运行工具，评分器用最终交付的项目文件检查功能和性能。 |
 | **围棋六维 · 60 题** | 从侧栏「围棋」单独启动。比较目标权衡、迁移、对抗推理、多步规划、计划修复和状态重建。围棋有独立成绩，不占综合题库和排行榜名额。 |
-| **办公文件交付** | 用实际 Word、Excel、PowerPoint 等文件检查交付质量。原工作流与多轮工具执行合并为「智能体任务执行」，办公进入新版十一维综合榜，占 8%。历史榜可继续查看。 |
+| **办公文件交付** | 用实际 Word、Excel、PowerPoint 等文件检查交付质量。原工作流与多轮工具执行合并为「智能体任务执行」，办公进入新版十一维综合榜，占 8%。历史榜可继续查看。办公文件专项 1.2 收录 60 道，其中 24 道重新编写了工作材料和评分项。 |
 | **评分复核与报告** | 保留原答卷和当时的题包。可用原答卷复评、查看分数修订，或另开一次作答。报告记录用量和缺测原因，可导出带校验值的公开汇总，也支持 PDF。 |
 | **推理与可靠性诊断** | 同一页对照思考预算、实际请求、终止原因和用量来源。用校准视图检查模型报出的置信度是否和真实正确率一致。 |
 
-综合题库共 **973 道题**，围棋 60 道从侧栏单独运行和计分。
+综合题库共 **973 道**。公开版默认运行 **944 道**，另有 **29 道**仅在本机题包中。围棋 60 道单独计分。权限审计换成了原创的档案修复室两轮签批核查题。报表重述题保留逐份答卷的人工复核。
 
 ## 修复了什么
 
@@ -26,10 +27,9 @@
 
 ## 部署
 
-需要 Git、Node.js 22.13 或更新版本、pnpm 11.21。运行工程题需启动 Docker Linux 引擎。
+使用 Node.js 22.13 或更新版本、pnpm 11.21 和 Python 3.12 或更新版本。在当前版本的源码目录运行以下命令。工程题和容器评分器还需要 Docker Linux 引擎。
 
-    git clone --branch v0.3.0-rc.2 https://github.com/suncityldp/zx-bench.git
-    cd zx-bench
+    python -m pip install -r data/execution/requirements.txt
     pnpm install --frozen-lockfile
     pnpm setup:env
     pnpm db:push
@@ -42,11 +42,11 @@
 
 打开 <http://127.0.0.1:3001>，在「设置」添加模型，然后进入「新建评测」。按使用范围准备依赖：
 
-- **Docker 任务**：运行 `pnpm runtime:prepare`。Program 工程题另外运行 `pnpm runtime:program`，准备四种语言的镜像。
+- **Docker 任务**：运行 `pnpm runtime:prepare`。Program 工程题另运行 `pnpm runtime:program`。运行全套评分器还需执行 `pnpm runtime:scoring`，安装 Chromium 和 OpenSSL，并确保 `openssl` 在 PATH 中。
 - **围棋**：打开侧栏「围棋」。要跑完整 60 题，安装 Python 3.12 和 KataGo。Windows 运行 `python scripts/prepare-go-engine.py`。其他系统安装 KataGo OpenCL，设置 `ZXBENCH_GO_ENGINE_EXE` 后运行 `python3 scripts/prepare-go-engine.py`。
 - **办公**：使用已有办公数据的用户，按[资源安装说明](docs/install-optional-resources-v0.3.md#办公)配置 `OFFICE_STORAGE.json`。
 
-公开版附带 575 道题的运行资源，其中 Program 有 139 道，包含全部 60 道替换题。其余 398 道需要已有的原版题包和评分资源。配置方法见[本机题包](docs/install-optional-resources-v0.3.md#本机题包)。
+如需运行额外 29 道本机题，请按[本机题包说明](docs/install-optional-resources-v0.3.md#本机题包)配置资源。
 
 从旧版升级时，先备份 SQLite 和 `apps/server/.env`，在新版目录指向数据库副本再迁移。三列分数会从整数转为小数；确认副本中的历史报告后再切换实例。
 

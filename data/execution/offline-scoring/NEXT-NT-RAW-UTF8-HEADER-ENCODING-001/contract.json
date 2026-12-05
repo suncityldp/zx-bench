@@ -1,0 +1,77 @@
+{
+  "id": "NEXT-NT-RAW-UTF8-HEADER-ENCODING-001",
+  "dimension": "structured_output",
+  "category": "native_text_transform_signed_svg",
+  "difficulty": "adversarial",
+  "language": "json",
+  "locale": "zh-CN",
+  "status": "valid",
+  "tier": "public_dev",
+  "promptTemplate": "只处理本题合成输入。\n各text按原样UTF-8百分号编码。仅ASCII字母/数字及-._~不编码，十六进制大写，空格必须%20而不是+；原有%同样编码，不先URL解码，也不做Unicode规范化。rows保留输入顺序，enabled是JSON布尔false，empty是空字符串。\n输入：\n{\n  \"records\": [\n    {\n      \"id\": \"a\",\n      \"text\": \"a/ 空+é\"\n    },\n    {\n      \"id\": \"b\",\n      \"text\": \"already%2F\"\n    },\n    {\n      \"id\": \"c\",\n      \"text\": \"é~_-.\"\n    }\n  ]\n}\n只输出指定原生格式，无围栏或解释；对象键顺序不限。\nJSON对象rows，每项id,encoded,enabled,empty。",
+  "grader": "structured_contract",
+  "graderVersion": "structured_contract_v2",
+  "scoring": {
+    "type": "schema_compliance"
+  },
+  "requirements": {
+    "format": "json",
+    "dialect": "2020-12",
+    "formatAssertions": true,
+    "family": "A",
+    "output_policy": "raw_only",
+    "schema": {
+      "type": "object",
+      "required": [
+        "rows"
+      ],
+      "properties": {
+        "rows": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertions": [
+      {
+        "pointer": "",
+        "expected": {
+          "rows": [
+            {
+              "id": "a",
+              "encoded": "a%2F%20%E7%A9%BA%2B%C3%A9",
+              "enabled": false,
+              "empty": ""
+            },
+            {
+              "id": "b",
+              "encoded": "already%252F",
+              "enabled": false,
+              "empty": ""
+            },
+            {
+              "id": "c",
+              "encoded": "e%CC%81~_-.",
+              "enabled": false,
+              "empty": ""
+            }
+          ]
+        },
+        "description": "Complete normalized result under exact native contract"
+      }
+    ]
+  },
+  "tags": [
+    "next",
+    "source-refresh",
+    "offline-evidence",
+    "substantive-completion",
+    "public-development"
+  ],
+  "scenarioVersion": "1.0.0",
+  "scenarioHash": "ad184d674939f007",
+  "outputPolicy": "raw_only",
+  "goldSource": "codex_independent_public_derivation_then_masked_artifact_review",
+  "reviewStatus": "codex_independent_fixed_instance_reviewed"
+}

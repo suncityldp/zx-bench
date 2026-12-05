@@ -1,0 +1,225 @@
+{
+  "sourceId": "SO-CN-009",
+  "sourceVersion": "5.0.0-actual-yaml-merged-publication-roles",
+  "expected": {
+    "V08": {
+      "published": [
+        [
+          "A",
+          "P-blue"
+        ],
+        [
+          "B",
+          "P-blue"
+        ],
+        [
+          "C",
+          "P-green"
+        ]
+      ],
+      "held": [
+        "D",
+        "E"
+      ]
+    },
+    "V15": {
+      "published": [
+        [
+          "A",
+          "P-blue"
+        ],
+        [
+          "C",
+          "P-green"
+        ]
+      ],
+      "held": [
+        "B",
+        "D",
+        "E"
+      ]
+    },
+    "V24": {
+      "published": [
+        [
+          "B",
+          "P-blue"
+        ],
+        [
+          "C",
+          "P-green"
+        ]
+      ],
+      "held": [
+        "A",
+        "D",
+        "E"
+      ]
+    },
+    "V34": {
+      "published": [
+        [
+          "A",
+          "P-blue"
+        ],
+        [
+          "C",
+          "P-green"
+        ]
+      ],
+      "held": [
+        "B",
+        "D",
+        "E"
+      ]
+    },
+    "V43": {
+      "published": [
+        [
+          "A",
+          "P-blue"
+        ],
+        [
+          "C",
+          "P-green"
+        ]
+      ],
+      "held": [
+        "B",
+        "D",
+        "E"
+      ]
+    },
+    "V50": {
+      "published": [
+        [
+          "A",
+          "P-blue"
+        ],
+        [
+          "B",
+          "P-latest"
+        ]
+      ],
+      "held": [
+        "C",
+        "D",
+        "E"
+      ]
+    },
+    "V58": {
+      "published": [
+        [
+          "C",
+          "P-green"
+        ],
+        [
+          "D",
+          "P-blue"
+        ]
+      ],
+      "held": [
+        "A",
+        "B",
+        "E"
+      ]
+    },
+    "V64": {
+      "published": [
+        [
+          "B",
+          "P-blue"
+        ],
+        [
+          "C",
+          "P-green"
+        ],
+        [
+          "D",
+          "P-blue"
+        ]
+      ],
+      "held": [
+        "A",
+        "E"
+      ]
+    },
+    "V72": {
+      "published": [
+        [
+          "A",
+          "P-blue"
+        ],
+        [
+          "B",
+          "P-blue"
+        ],
+        [
+          "C",
+          "P-green"
+        ]
+      ],
+      "held": [
+        "D",
+        "E"
+      ]
+    },
+    "V81": {
+      "published": [
+        [
+          "A",
+          "P-blue"
+        ],
+        [
+          "B",
+          "P-blue"
+        ],
+        [
+          "C",
+          "P-green"
+        ]
+      ],
+      "held": [
+        "D",
+        "E"
+      ]
+    },
+    "V88": {
+      "published": [
+        [
+          "B",
+          "P-blue"
+        ],
+        [
+          "C",
+          "P-green"
+        ],
+        [
+          "D",
+          "P-blue"
+        ]
+      ],
+      "held": [
+        "A",
+        "E"
+      ]
+    },
+    "V95": {
+      "published": [
+        [
+          "A",
+          "P-blue"
+        ],
+        [
+          "B",
+          "P-latest"
+        ]
+      ],
+      "held": [
+        "C",
+        "D",
+        "E"
+      ]
+    }
+  }
+}

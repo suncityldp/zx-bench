@@ -1,0 +1,187 @@
+{
+  "sourceId": "SOC3-B-FOREST",
+  "sourceVersion": "2.0.0-historical-path-rebase",
+  "declaredDifficulty": "adversarial",
+  "expected": {
+    "tree": {
+      "id": "root",
+      "children": [
+        {
+          "id": "right",
+          "value": null,
+          "children": [
+            {
+              "id": "b",
+              "value": "released"
+            }
+          ]
+        },
+        {
+          "id": "archive",
+          "children": [
+            {
+              "id": "slot",
+              "value": "",
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "audit",
+          "value": "",
+          "children": [
+            {
+              "id": "parking",
+              "children": [
+                {
+                  "id": "r1",
+                  "value": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "spare",
+          "value": "",
+          "children": [
+            {
+              "id": "left",
+              "value": "cold",
+              "children": []
+            },
+            {
+              "id": "leaf",
+              "value": ""
+            }
+          ]
+        }
+      ]
+    },
+    "receipts": [
+      {
+        "row": "R01",
+        "status": "committed"
+      },
+      {
+        "row": "R02",
+        "status": "rejected",
+        "failedStep": 2
+      },
+      {
+        "row": "R03",
+        "status": "committed"
+      },
+      {
+        "row": "R04",
+        "status": "committed"
+      },
+      {
+        "row": "R05",
+        "status": "rejected",
+        "failedStep": 2
+      },
+      {
+        "row": "R06",
+        "status": "committed"
+      },
+      {
+        "row": "R07",
+        "status": "rejected",
+        "failedStep": 2
+      },
+      {
+        "row": "R08",
+        "status": "committed"
+      },
+      {
+        "row": "R09",
+        "status": "duplicate"
+      },
+      {
+        "row": "R10",
+        "status": "rejected",
+        "failedStep": 2
+      },
+      {
+        "row": "R11",
+        "status": "committed"
+      },
+      {
+        "row": "R12",
+        "status": "rejected",
+        "failedStep": 2
+      },
+      {
+        "row": "R13",
+        "status": "committed"
+      },
+      {
+        "row": "R14",
+        "status": "committed"
+      },
+      {
+        "row": "R15",
+        "status": "rejected",
+        "failedStep": 1
+      },
+      {
+        "row": "R16",
+        "status": "committed"
+      },
+      {
+        "row": "R17",
+        "status": "rejected",
+        "failedStep": 2
+      },
+      {
+        "row": "R18",
+        "status": "committed"
+      },
+      {
+        "row": "R19",
+        "status": "rejected",
+        "failedStep": 2
+      },
+      {
+        "row": "R20",
+        "status": "committed"
+      },
+      {
+        "row": "R21",
+        "status": "committed"
+      },
+      {
+        "row": "R22",
+        "status": "rejected",
+        "failedStep": 1
+      },
+      {
+        "row": "R23",
+        "status": "committed"
+      },
+      {
+        "row": "R24",
+        "status": "committed"
+      },
+      {
+        "row": "R25",
+        "status": "rejected",
+        "failedStep": 1
+      },
+      {
+        "row": "R26",
+        "status": "committed"
+      }
+    ]
+  },
+  "rubric": {
+    "tree": 74,
+    "receipts": 26,
+    "formatWeight": 0,
+    "receiptUnitPoints": 1,
+    "treeRequirements": "Ordered full tree, explicit presence of value/children, exact paths and values.",
+    "scope": "Feasible semantic patch rebases, rollback, conflicting anchor and changed subtree behavior.",
+    "gate": "Only complete evidence with a material relocation, rollback, stale identity, deletion, or effect error opens same-version DeepSeek. Pure carrier or isolated diagnostic differences are outside the gate."
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "sourceId": "SA-CN-004",
+  "sourceVersion": "4.0.0-service-status-actual-buffered-alert-release",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "S02": {
+      "page": [],
+      "publish": false
+    },
+    "S11": {
+      "page": [],
+      "publish": false
+    },
+    "S19": {
+      "page": [
+        "verified:up"
+      ],
+      "publish": true
+    },
+    "S26": {
+      "page": [
+        "hold",
+        "verified:up",
+        "new draft"
+      ],
+      "publish": false
+    },
+    "S34": {
+      "page": [
+        "hold"
+      ],
+      "publish": false
+    },
+    "S41": {
+      "page": [
+        "verified:up"
+      ],
+      "publish": true
+    },
+    "S50": {
+      "page": [
+        "verified:up"
+      ],
+      "publish": true
+    },
+    "S58": {
+      "page": [
+        "verified:up",
+        "hold"
+      ],
+      "publish": false
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

@@ -1,0 +1,87 @@
+{
+  "sourceId": "RM-CN-009",
+  "sourceVersion": "inventory-joint-arrival-fee-approval-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "reasoning_math",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "db3ab9324fe493e50fd09808cf9ac12ffb68b3fb6289d8c184d872501b6a2daa",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "1",
+        "cost": null,
+        "approve": false
+      },
+      {
+        "id": "2",
+        "cost": 32,
+        "approve": false
+      },
+      {
+        "id": "3",
+        "cost": 33,
+        "approve": true
+      },
+      {
+        "id": "4",
+        "cost": 35,
+        "approve": true
+      },
+      {
+        "id": "5",
+        "cost": null,
+        "approve": false
+      },
+      {
+        "id": "6",
+        "cost": null,
+        "approve": false
+      }
+    ]
+  },
+  "expectedRows": [
+    {
+      "id": "1",
+      "cost": null,
+      "approve": false
+    },
+    {
+      "id": "2",
+      "cost": 32,
+      "approve": false
+    },
+    {
+      "id": "3",
+      "cost": 33,
+      "approve": true
+    },
+    {
+      "id": "4",
+      "cost": 35,
+      "approve": true
+    },
+    {
+      "id": "5",
+      "cost": null,
+      "approve": false
+    },
+    {
+      "id": "6",
+      "cost": null,
+      "approve": false
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "cost",
+    "approve"
+  ]
+}

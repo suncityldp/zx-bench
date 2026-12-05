@@ -1,0 +1,364 @@
+{
+  "namespace": "urn:zxbench:book-receipt:v1",
+  "obligation": "图书入库单XSD生成；bookTitle/isbn/quantity/supplier序列、positiveInteger、至少三个根属性保留，实际验证批次内身份和引用作用域。",
+  "groups": [
+    {
+      "id": "basic_sequence",
+      "description": "图书四字段的顺序和正整数数量",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "scope_reuse",
+      "description": "不同批次的book行号和return号可以复用",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch><r:batch batchNo=\"B02\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "local_reference",
+      "description": "退货只能引用同一batch中存在的lineNo",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"A\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R1\"><r:refLineNo>B</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch><r:batch batchNo=\"B02\"><r:book lineNo=\"B\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>missing</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "book_key",
+      "description": "同一批次的图书行号必须唯一",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:book lineNo=\"1\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book></r:batch></r:bookReceipt>",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "return_key",
+      "description": "退货号批次内唯一而引用可重复",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R1\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return><r:return returnNo=\"R1\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R1\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return><r:return returnNo=\"R2\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "batch_key",
+      "description": "batchNo在整张入库单中唯一",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"X\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book></r:batch><r:batch batchNo=\"X\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book></r:batch><r:batch batchNo=\"1\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book></r:batch></r:bookReceipt>",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "cardinality",
+      "description": "至少一批且每批至少一本，允许无退货",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\" />",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book></r:batch></r:bookReceipt>",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "quantity_value",
+      "description": "正整数值空间、词法形式和无上界",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>0</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>-1</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>1.0</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>+001</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": true
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity> 2 </r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": true
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>999999999999999999999999999999</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "return_quantity",
+      "description": "退货数量也必须正整数，无跨行总量限制",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>0</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>-2</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>+001</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": true
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R1\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return><r:return returnNo=\"R2\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "isbn",
+      "description": "ISBN恰好13个ASCII数字，不计算校验位",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>978000000000</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>97800000000012</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>978000000000A</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>９７８０００００００００１</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>0000000000000</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "text_length",
+      "description": "书名及供应商按原字符串至少一字符，不trim",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle /><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier /></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle> </r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "required_identifiers",
+      "description": "各层必需非空标识与前导零字符串",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "currency",
+      "description": "currency必须显式存在且固定为CNY",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"USD\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"cny\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "attribute_closure",
+      "description": "根/批/图书/退货和简单值节点均不接受额外属性",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\" unexpected=\"x\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\" unexpected=\"x\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\" unexpected=\"x\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\" unexpected=\"x\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle unexpected=\"x\">夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo unexpected=\"x\">01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "element_closure",
+      "description": "每层不接受额外子元素",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch><r:unexpected>x</r:unexpected></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return><r:unexpected>x</r:unexpected></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier><r:unexpected>x</r:unexpected></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity><r:unexpected>x</r:unexpected></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "description": "book字段与book-before-return顺序必须正确",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:isbn>9780000000001</r:isbn><r:bookTitle>夜航</r:bookTitle><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book></r:batch></r:bookReceipt>",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "namespace",
+      "description": "所有元素在目标空间，业务属性不带命名空间",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></bookReceipt>",
+          "expected": false
+        },
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" warehouse=\"W1\" currency=\"CNY\" r:receiptNo=\"0007\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\"><r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "element_only",
+      "description": "仅元素内容不接受非空白游离文本",
+      "observations": [
+        {
+          "xml": "<r:bookReceipt xmlns:r=\"urn:zxbench:book-receipt:v1\" receiptNo=\"0007\" warehouse=\"W1\" currency=\"CNY\"><r:batch batchNo=\"B01\"><r:book lineNo=\"01\">arbitrary text<r:bookTitle>夜航</r:bookTitle><r:isbn>9780000000001</r:isbn><r:quantity>2</r:quantity><r:supplier>甲供应商</r:supplier></r:book><r:return returnNo=\"R01\"><r:refLineNo>01</r:refLineNo><r:quantity>1</r:quantity></r:return></r:batch></r:bookReceipt>",
+          "expected": false
+        }
+      ]
+    }
+  ],
+  "image": "eclipse-temurin:17-jdk-alpine",
+  "expectedImageId": "sha256:638937c54b6d63f0973a20501973e7c433a36b1f22262bd2b25afa7be5ff8c4a"
+}

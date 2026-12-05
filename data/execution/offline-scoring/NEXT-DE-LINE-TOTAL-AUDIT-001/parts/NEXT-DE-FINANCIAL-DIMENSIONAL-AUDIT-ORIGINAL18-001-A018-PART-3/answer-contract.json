@@ -1,0 +1,18 @@
+{
+  "sourceId": "NEXT-DE-FINANCIAL-DIMENSIONAL-AUDIT-ORIGINAL18-001",
+  "sourceVersion": "1.0.1-inherited-financial-fact-audit",
+  "dimension": "data_extraction",
+  "originalSlot": 18,
+  "response": {
+    "decisions": [
+      {
+        "factId": "one provided original fact id",
+        "include": true
+      }
+    ]
+  },
+  "delivery": "Return the decisions object itself, not the surrounding source metadata. Include each original fact exactly once; order and key order immaterial; one complete outerJSONfence allowed.",
+  "score": "100/18 per complete inclusion decision; all correct required for full. No arithmetic, proof, witness, citation, format or native-anchor points.",
+  "boundary": "Input/XML/JSON delivery failures are unknown; valid incorrect Boolean decisions are task errors. No post-answer expected-set, weights or source changes.",
+  "scope": "One new component of original18, not18new source units, an official XBRL conformance score or proof of a unique internal cause."
+}

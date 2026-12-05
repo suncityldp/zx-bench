@@ -1,0 +1,87 @@
+{
+  "rows": [
+    {
+      "id": "A",
+      "recognizedCents": 210000
+    },
+    {
+      "id": "B",
+      "recognizedCents": 27000
+    },
+    {
+      "id": "C",
+      "recognizedCents": 39000
+    },
+    {
+      "id": "D",
+      "recognizedCents": 0
+    },
+    {
+      "id": "E",
+      "recognizedCents": -10000
+    },
+    {
+      "id": "F",
+      "recognizedCents": 0
+    }
+  ],
+  "totalRecognizedCents": 266000,
+  "recoveredRows": [
+    {
+      "id": "A",
+      "status": "settled",
+      "acceptancePercent": 100,
+      "footnoteId": null
+    },
+    {
+      "id": "B",
+      "status": "cancelled",
+      "acceptancePercent": 100,
+      "footnoteId": "f1"
+    },
+    {
+      "id": "C",
+      "status": "settled",
+      "acceptancePercent": 60,
+      "footnoteId": null
+    },
+    {
+      "id": "D",
+      "status": "cancelled",
+      "acceptancePercent": 50,
+      "footnoteId": "f2"
+    },
+    {
+      "id": "E",
+      "status": "settled",
+      "acceptancePercent": 80,
+      "footnoteId": null
+    },
+    {
+      "id": "F",
+      "status": "deferred",
+      "acceptancePercent": 100,
+      "footnoteId": null
+    }
+  ],
+  "recoveredFootnotes": [
+    {
+      "id": "f1",
+      "allowRecognition": true,
+      "percent": 30
+    },
+    {
+      "id": "f2",
+      "allowRecognition": false,
+      "percent": 20
+    }
+  ],
+  "committedTransactionIds": [
+    "T1",
+    "T2",
+    "T3",
+    "T6",
+    "T7",
+    "T9"
+  ]
+}

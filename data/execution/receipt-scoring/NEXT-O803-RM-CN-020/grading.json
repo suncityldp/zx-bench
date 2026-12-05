@@ -1,0 +1,72 @@
+{
+  "sourceId": "RM-CN-020",
+  "sourceVersion": "5.0.0-actual-percentile-band-release",
+  "expected": {
+    "P04": {
+      "release": [],
+      "paused": true
+    },
+    "P09": {
+      "release": [
+        "H"
+      ],
+      "paused": false
+    },
+    "P18": {
+      "release": [],
+      "paused": true
+    },
+    "P27": {
+      "release": [],
+      "paused": true
+    },
+    "P36": {
+      "release": [
+        "G",
+        "H"
+      ],
+      "paused": false
+    },
+    "P46": {
+      "release": [
+        "G",
+        "H"
+      ],
+      "paused": false
+    },
+    "P52": {
+      "release": [],
+      "paused": true
+    },
+    "P63": {
+      "release": [],
+      "paused": true
+    },
+    "P71": {
+      "release": [
+        "H"
+      ],
+      "paused": false
+    },
+    "P80": {
+      "release": [
+        "H"
+      ],
+      "paused": false
+    },
+    "P91": {
+      "release": [
+        "H"
+      ],
+      "paused": false
+    },
+    "P98": {
+      "release": [
+        "E",
+        "F",
+        "H"
+      ],
+      "paused": false
+    }
+  }
+}

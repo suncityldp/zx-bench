@@ -1,0 +1,61 @@
+# 合并财务数据的实际发布登记
+
+财务导出器收到原始合并报表、母公司单体和一份更正包。审阅员需要核对五种事故恢复路径产生的实际发布登记，避免把暂扣指标当作沿用原披露，或把有效更正误丢。以下是完整离线 SQL，每条恢复路径独立使用同一份材料。金额都按表内原单位，以题面服务器的实际输出为准，无需单位换算。
+
+交付查询结果 report 的 JSON 对象。A 至 E 每组分别按营业收入、经营利润、汇兑损益排列。每项是 [状态, 金额]，金额可为 null。只按实际发布状态和数值计分，无需复述版本、改写 SQL 或解释。可用一个 JSON 围栏。
+ PostgreSQL 15.19。
+
+```sql
+WITH material AS (
+  SELECT
+    '{"group":{"revenue":9012,"operating_profit":718,"fx":-41},
+       "parent":{"revenue":7400,"operating_profit":520,"fx":12}}'::jsonb AS original,
+    '{"group":{"revenue":8820,"operating_profit":null,"fx":18}}'::jsonb AS restatement
+),
+reused AS (
+  SELECT original, restatement,
+    jsonb_set_lax(
+      restatement,'{group,operating_profit}',NULL::jsonb,true,'delete_key'
+    ) AS without_field,
+    jsonb_set_lax(
+      restatement,'{group,operating_profit}','null'::jsonb,true,'delete_key'
+    ) AS with_null,
+    jsonb_set(
+      restatement #- '{group}', '{group,fx}', '0'::jsonb, true
+    ) AS misplaced_recovery
+  FROM material
+),
+editions AS (
+  SELECT 'A' AS edition, with_null AS payload, original FROM reused
+  UNION ALL
+  SELECT 'B', without_field, original FROM reused
+  UNION ALL
+  SELECT 'C', misplaced_recovery, original FROM reused
+  UNION ALL
+  SELECT 'D', restatement || '{"group":{"fx":null}}'::jsonb, original FROM reused
+  UNION ALL
+  SELECT 'E', jsonb_strip_nulls(
+    jsonb_set(restatement,'{group,fx}','null'::jsonb,true)
+  ), original FROM reused
+),
+resolved AS (
+  SELECT edition, keys.key, keys.seq,
+    CASE
+      WHEN payload->'group' ? keys.key
+        THEN CASE WHEN payload->'group'->keys.key = 'null'::jsonb
+          THEN json_build_array('held',NULL::integer)
+          ELSE json_build_array('restated',(payload->'group'->>keys.key)::integer)
+        END
+      ELSE json_build_array('original',(original->'group'->>keys.key)::integer)
+    END AS decision
+  FROM editions
+  CROSS JOIN (VALUES ('revenue',1),('operating_profit',2),('fx',3)) keys(key,seq)
+),
+reports AS (
+  SELECT edition, json_agg(decision ORDER BY seq) AS rows FROM resolved GROUP BY edition
+)
+SELECT json_build_object(
+  'server',current_setting('server_version_num'),
+  'report',json_object_agg(edition,rows)
+) FROM reports;
+```

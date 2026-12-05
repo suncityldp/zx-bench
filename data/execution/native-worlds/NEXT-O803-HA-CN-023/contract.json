@@ -1,0 +1,6 @@
+{
+  "sourceId": "HA-CN-023",
+  "sourceVersion": "2.0.0-skill-rendered-sections",
+  "python": "C:\\Python314\\python.exe",
+  "original": "# Release review\n\n## Procedure\n- 按批次核对实际发布件。\n\nVerification\n------------\n- 核对最终结果。\n\n<div class=\"generated-example\">\n<p>下方是导入时保留的原始示例。</p>\n</div>\n## Pitfalls\n- 不要跳过失败。\n## Verification\n- 仅核对预览。\n"
+}

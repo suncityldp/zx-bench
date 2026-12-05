@@ -1,0 +1,58 @@
+{
+  "sourceId": "CP-L3-SEM-CS-002",
+  "sourceVersion": "2.0.0-settlement-rail-conversions",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "R1": [
+      "held",
+      "held",
+      "posted:9223372036854775807",
+      "held"
+    ],
+    "R2": [
+      "posted:9223372036854775807",
+      "held",
+      "posted:9223372036854775807",
+      "held"
+    ],
+    "R3": [
+      "posted:9223372036854775806",
+      "posted:9223372036854775806",
+      "posted:9223372036854775807",
+      "held"
+    ],
+    "R4": [
+      "posted:-9223372036854775808",
+      "held",
+      "posted:-9223372036854775808",
+      "posted:-9223372036854775808"
+    ],
+    "R5": [
+      "posted:-9223372036854775807",
+      "posted:-9223372036854775808",
+      "posted:-9223372036854775808",
+      "posted:-9223372036854775808"
+    ],
+    "R6": [
+      "posted:1",
+      "posted:2",
+      "posted:1",
+      "posted:1"
+    ],
+    "R7": [
+      "no-op",
+      "no-op",
+      "no-op",
+      "no-op"
+    ]
+  },
+  "rubric": {
+    "R1": 15,
+    "R2": 20,
+    "R3": 15,
+    "R4": 20,
+    "R5": 15,
+    "R6": 10,
+    "R7": 5
+  }
+}

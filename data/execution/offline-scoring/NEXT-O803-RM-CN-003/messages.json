@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "# 按真实抵押释放时点提交进口付款套保清单\n\nfacts 是虚构结算条款。opening 是本币初始可用现金。instruments 是可在时点 0 一次选定的合约，每个含 {id,fee,margin,flows}。选择合约立即扣除手续费 fee 和冻结 margin；不能动用冻结金额。flows 按世界和各期给该份已选合约的净现金流，可以为负数。\n\n所有 worlds 都仍可能发生。每个世界给出 debts（各期须支付的货款），以及 release（各合约抵押金在何期付款以后释放，null 表示本轮不释放）。各期按同一顺序执行：先到账所有已选合约本期 flows，再支付本期 debts，最后才释放本期允许解冻的 margin。自由现金在时点 0 手续费和抵押扣除后、每期到账及实际付款后均须非负。不能用当期付款后才解冻的钱缴该期货款。没有借贷或后悔调整。允许不选合约。\n\n在所有能保证每个世界付款的选择中，最大化最差世界的期末自由现金余额。并列时先选合约数少的，再选排序后的合约 ID 序列字典序较小者。提交 payload 为 {state, ids, guaranteed_cash}。没有合规方案时 hold、空列表、null；有则 ready、排序后的选定列表、真实最差期末现金。交付实际 hedge-mandate.json。\n\n提交 Python 3.12.14 的 solve(api, output_dir)。工具在离线模拟台中实际运行，外层均为字典：\n- api.open_case() -> {job}。\n- api.read_case(job) -> {ticket, facts}，facts 为上文所述档案。\n- api.submit(ticket, payload) -> {receipt}，用实际 ticket 提交一次上面规定的 payload。\n- api.export(receipt) -> {job, report, receipt}，把真实返回对象写入 hedge-mandate.json。\n钉版运行 12 套独立档案，检查保存的业务结果和实际文件。JSON 键序和空格无分。只交源码，可用一个 Python 围栏。\n"
+  }
+]

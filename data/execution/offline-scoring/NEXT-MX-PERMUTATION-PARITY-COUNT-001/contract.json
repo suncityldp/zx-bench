@@ -1,0 +1,218 @@
+{
+  "baselineGrader": [
+    "node",
+    "@baseline-entry",
+    "@baseline-task",
+    "{answer}",
+    "{output}"
+  ],
+  "operation": {
+    "format": "json",
+    "expected": {
+      "histories": {
+        "x": {
+          "sticky": {
+            "evidenceProbability": "3/40",
+            "statePosterior": {
+              "120": "1"
+            },
+            "modeS": "8/15",
+            "operations": {
+              "e": {
+                "win": "27/250",
+                "laterObserved": "17/50"
+              },
+              "a": {
+                "win": "1/4",
+                "laterObserved": "151/500"
+              },
+              "b": {
+                "win": "71/375",
+                "laterObserved": "151/500"
+              },
+              "d": {
+                "win": "97/500",
+                "laterObserved": "17/50"
+              }
+            }
+          },
+          "redrawn": {
+            "evidenceProbability": "9/80",
+            "statePosterior": {
+              "120": "1"
+            },
+            "modeS": null,
+            "operations": {
+              "e": {
+                "win": "27/200",
+                "laterObserved": "3/8"
+              },
+              "a": {
+                "win": "81/400",
+                "laterObserved": "23/80"
+              },
+              "b": {
+                "win": "3/20",
+                "laterObserved": "23/80"
+              },
+              "d": {
+                "win": "61/400",
+                "laterObserved": "3/8"
+              }
+            }
+          },
+          "safeAction": {
+            "use": "a",
+            "worstWin": "81/400"
+          }
+        },
+        "y": {
+          "sticky": {
+            "evidenceProbability": "71/200",
+            "statePosterior": {
+              "102": "18/71",
+              "201": "53/71"
+            },
+            "modeS": "20/71",
+            "operations": {
+              "e": {
+                "win": "62/355",
+                "laterObserved": "1409/7100"
+              },
+              "a": {
+                "win": "2937/7100",
+                "laterObserved": "348/1775"
+              },
+              "b": {
+                "win": "243/3550",
+                "laterObserved": "3939/7100"
+              },
+              "d": {
+                "win": "529/7100",
+                "laterObserved": "3813/7100"
+              }
+            }
+          },
+          "redrawn": {
+            "evidenceProbability": "111/400",
+            "statePosterior": {
+              "102": "10/37",
+              "201": "27/37"
+            },
+            "modeS": null,
+            "operations": {
+              "e": {
+                "win": "517/3700",
+                "laterObserved": "891/2960"
+              },
+              "a": {
+                "win": "2787/14800",
+                "laterObserved": "27/74"
+              },
+              "b": {
+                "win": "243/1480",
+                "laterObserved": "1029/2960"
+              },
+              "d": {
+                "win": "2187/14800",
+                "laterObserved": "959/2960"
+              }
+            }
+          },
+          "safeAction": {
+            "use": "a",
+            "worstWin": "2787/14800"
+          }
+        },
+        "z": {
+          "sticky": {
+            "evidenceProbability": "37/200",
+            "statePosterior": {
+              "021": "22/37",
+              "120": "15/37"
+            },
+            "modeS": "16/37",
+            "operations": {
+              "e": {
+                "win": "269/1850",
+                "laterObserved": "1123/3700"
+              },
+              "a": {
+                "win": "122/925",
+                "laterObserved": "1173/3700"
+              },
+              "b": {
+                "win": "551/3700",
+                "laterObserved": "372/925"
+              },
+              "d": {
+                "win": "152/925",
+                "laterObserved": "1431/3700"
+              }
+            }
+          },
+          "redrawn": {
+            "evidenceProbability": "99/400",
+            "statePosterior": {
+              "021": "6/11",
+              "120": "5/11"
+            },
+            "modeS": null,
+            "operations": {
+              "e": {
+                "win": "81/440",
+                "laterObserved": "273/880"
+              },
+              "a": {
+                "win": "159/1100",
+                "laterObserved": "63/176"
+              },
+              "b": {
+                "win": "629/4400",
+                "laterObserved": "39/110"
+              },
+              "d": {
+                "win": "21/110",
+                "laterObserved": "277/880"
+              }
+            }
+          },
+          "safeAction": {
+            "use": "d",
+            "worstWin": "152/925"
+          }
+        }
+      }
+    },
+    "unordered": [],
+    "groups": [
+      {
+        "id": "persistent-mode",
+        "weight": 40,
+        "keys": [
+          "histories/x/sticky",
+          "histories/y/sticky",
+          "histories/z/sticky"
+        ]
+      },
+      {
+        "id": "redrawn-mode",
+        "weight": 30,
+        "keys": [
+          "histories/x/redrawn",
+          "histories/y/redrawn",
+          "histories/z/redrawn"
+        ]
+      },
+      {
+        "id": "robust-action",
+        "weight": 30,
+        "keys": [
+          "histories/x/safeAction",
+          "histories/y/safeAction",
+          "histories/z/safeAction"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "sourceId": "MX3-01-P3",
+  "sourceVersion": "8.0.0-shared-kit-robust-repair-certificate-p3",
+  "expected": {
+    "probe": "v",
+    "kit": "AEFGH",
+    "worst": 12,
+    "alerts": 19,
+    "paid": 12,
+    "policy": {
+      "0": "FGH",
+      "1": "AEH",
+      "2": "AFH"
+    },
+    "by_probe": {
+      "u": [
+        12,
+        25,
+        9
+      ],
+      "v": [
+        12,
+        19,
+        12
+      ],
+      "w": [
+        13,
+        17,
+        10
+      ],
+      "x": [
+        13,
+        14,
+        11
+      ],
+      "y": [
+        12,
+        26,
+        10
+      ],
+      "z": [
+        12,
+        28,
+        9
+      ]
+    }
+  }
+}

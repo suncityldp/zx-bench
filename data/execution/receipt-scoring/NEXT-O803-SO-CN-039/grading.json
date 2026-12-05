@@ -1,0 +1,227 @@
+{
+  "sourceId": "SO-CN-039",
+  "sourceVersion": "5.0.0-git-real-release-manifest-paths",
+  "expected": {
+    "G04": {
+      "published": [
+        [
+          "pkg/report[1].json",
+          "R-literal"
+        ]
+      ],
+      "held": [
+        "README",
+        "pkg/deep/report2.json",
+        "pkg/empty.txt",
+        "pkg/hold.json",
+        "pkg/report1.json",
+        "staging/approved.json",
+        "staging/other.json"
+      ]
+    },
+    "G09": {
+      "published": [
+        [
+          "pkg/report[1].json",
+          "R-literal"
+        ]
+      ],
+      "held": [
+        "README",
+        "pkg/deep/report2.json",
+        "pkg/empty.txt",
+        "pkg/hold.json",
+        "pkg/report1.json",
+        "staging/approved.json",
+        "staging/other.json"
+      ]
+    },
+    "G18": {
+      "published": [
+        [
+          "pkg/report1.json",
+          "R-numeric"
+        ],
+        [
+          "pkg/report[1].json",
+          "R-literal"
+        ]
+      ],
+      "held": [
+        "README",
+        "pkg/deep/report2.json",
+        "pkg/empty.txt",
+        "pkg/hold.json",
+        "staging/approved.json",
+        "staging/other.json"
+      ]
+    },
+    "G27": {
+      "published": [
+        [
+          "pkg/report[1].json",
+          "R-literal"
+        ]
+      ],
+      "held": [
+        "README",
+        "pkg/deep/report2.json",
+        "pkg/empty.txt",
+        "pkg/hold.json",
+        "pkg/report1.json",
+        "staging/approved.json",
+        "staging/other.json"
+      ]
+    },
+    "G35": {
+      "published": [
+        [
+          "pkg/report1.json",
+          "R-numeric"
+        ]
+      ],
+      "held": [
+        "README",
+        "pkg/deep/report2.json",
+        "pkg/empty.txt",
+        "pkg/hold.json",
+        "pkg/report[1].json",
+        "staging/approved.json",
+        "staging/other.json"
+      ]
+    },
+    "G46": {
+      "published": [
+        [
+          "pkg/report1.json",
+          "R-numeric"
+        ],
+        [
+          "pkg/deep/report2.json",
+          "R-deep"
+        ],
+        [
+          "pkg/report[1].json",
+          "R-literal"
+        ]
+      ],
+      "held": [
+        "README",
+        "pkg/empty.txt",
+        "pkg/hold.json",
+        "staging/approved.json",
+        "staging/other.json"
+      ]
+    },
+    "G53": {
+      "published": [
+        [
+          "pkg/report1.json",
+          "R-numeric"
+        ],
+        [
+          "pkg/deep/report2.json",
+          "R-deep"
+        ],
+        [
+          "pkg/report[1].json",
+          "R-literal"
+        ],
+        [
+          "staging/approved.json",
+          "R-staged"
+        ]
+      ],
+      "held": [
+        "README",
+        "pkg/empty.txt",
+        "pkg/hold.json",
+        "staging/other.json"
+      ]
+    },
+    "G61": {
+      "published": [
+        [
+          "pkg/deep/report2.json",
+          "R-deep"
+        ],
+        [
+          "pkg/report1.json",
+          "R-numeric"
+        ]
+      ],
+      "held": [
+        "README",
+        "pkg/empty.txt",
+        "pkg/hold.json",
+        "pkg/report[1].json",
+        "staging/approved.json",
+        "staging/other.json"
+      ]
+    },
+    "G70": {
+      "published": [
+        [
+          "pkg/deep/report2.json",
+          "R-deep"
+        ]
+      ],
+      "held": [
+        "README",
+        "pkg/empty.txt",
+        "pkg/hold.json",
+        "pkg/report1.json",
+        "pkg/report[1].json",
+        "staging/approved.json",
+        "staging/other.json"
+      ]
+    },
+    "G79": {
+      "published": [
+        [
+          "staging/approved.json",
+          "R-staged"
+        ]
+      ],
+      "held": [
+        "README",
+        "pkg/deep/report2.json",
+        "pkg/empty.txt",
+        "pkg/hold.json",
+        "pkg/report1.json",
+        "pkg/report[1].json",
+        "staging/other.json"
+      ]
+    },
+    "G88": {
+      "published": [],
+      "held": [
+        "README",
+        "pkg/deep/report2.json",
+        "pkg/empty.txt",
+        "pkg/hold.json",
+        "pkg/report1.json",
+        "pkg/report[1].json",
+        "staging/approved.json",
+        "staging/other.json"
+      ]
+    },
+    "G94": {
+      "published": [
+        [
+          "pkg/report[1].json",
+          "R-literal"
+        ]
+      ],
+      "held": [
+        "README",
+        "pkg/deep/report2.json",
+        "pkg/empty.txt",
+        "pkg/hold.json",
+        "pkg/report1.json",
+        "staging/approved.json",
+        "staging/other.json"
+      ]
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "caseId": "FX18",
+  "sourceId": "NEXT-DE-FOREIGN-OPERATION-CLOSE-ORIGINAL18-001",
+  "public": {
+    "path": "J:/AI/zxbench-next-data/verification/foreign-operation-close-original18-20261109/v1/public/complete-input.txt",
+    "sha256": "53ffd107206e56b88e3dfdd1d43a03e9f26d2db991ca7372c4a0d5e5d26dd75e"
+  },
+  "facts": [
+    {
+      "id": "c1",
+      "weight": 20,
+      "criterion": "Correct functional-currency inventory measurement in Bracken EUR: initial and year-end cost, with the operative rights/payment allocation and dates. Accept equivalent clear journal/schedule; no named-standard citation required."
+    },
+    {
+      "id": "c2",
+      "weight": 10,
+      "criterion": "Correct year-end Bracken EUR measurement of the separate supplier cash-refund right. Recognition ofits economic cash nature must not be contradicted by a price setoff or invented goods right."
+    },
+    {
+      "id": "c3",
+      "weight": 20,
+      "criterion": "Correct year-end supplier price obligation and funding principal positions in the individual accounts: Bracken EUR trade payable and loan payable; Alder USD loan receivable. One coherent closing-position outcome; no separate point for copying supplied nominal principal."
+    },
+    {
+      "id": "c4",
+      "weight": 10,
+      "criterion": "Correct Bracken net FX profit/loss for the specified matters, distinguishing rates/objects from arithmetic and not importing an incomplete total translation reserve."
+    },
+    {
+      "id": "c5",
+      "weight": 20,
+      "criterion": "Correct USD inventory in the consolidated statement of financial position, applying the reporting-layer measurement without substituting original USD vendor price or an unsupported extra cost adjustment."
+    },
+    {
+      "id": "c6",
+      "weight": 20,
+      "criterion": "Correct consolidation treatment of principal and FX, with USD specified exchange amounts in group P&L and net-investment-related OCI; no invented total CTA required. Valid equivalent journal entries, exact fractions and monetary rounding accepted."
+    }
+  ],
+  "errorKinds": [
+    "object_or_evidence_representation",
+    "condition_or_scope",
+    "arithmetic_only",
+    "proof_support_only",
+    "construction_only",
+    "format_only",
+    "unattributed_task_failure"
+  ],
+  "scoringRule": "Sum fixed earned20/10/20/10/20/20 for distinct important financial outcomes. Repeated wording is not another loss; one wrong assumption with multiple distinct reporting consequences is one cause group, not many independent cognitive errors. No largest-loss cap.",
+  "unknownRule": "Missing/incomplete physical answer is unknown. Per-fact semantic ambiguity is null and never auto-passes. Score=None if anynull; knownfalse preserved. Correct monetary result need not use author notation or cite paragraph numbers; actual asserted incorrect applicable rule is separated from pure numerical arithmetic.",
+  "notClaimed": "Source qualification, document count and business terminology do not prove frontier discrimination."
+}

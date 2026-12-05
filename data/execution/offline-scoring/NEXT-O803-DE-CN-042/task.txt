@@ -1,0 +1,82 @@
+为值班人补交库存和预留的三份实际摘录。程序在 SQLite 3.50.4 上运行。workspace 起初是空的隔离目录，下面是完整程序，没有额外语句、并发方或触发器。所有写入只发生在题内模拟表内。
+
+按实际读到的库存和预留重建 report。三个摘录各包含 availability（商品与仓位键到可售量）、active（占用库存或形成孤立项的预留和版本，按查询顺序）、orphan（没有对应库存的预留编号）。允许负库存，孤立预留不创建库存行。提交一个 JSON 对象，允许 JSON 围栏。不要求修复程序。
+
+~~~python
+import sqlite3
+
+stock = str(workspace / "stock.db")
+holds = str(workspace / "holds.db")
+
+with sqlite3.connect(stock, isolation_level=None) as db:
+    db.executescript("""
+      PRAGMA journal_mode=WAL;
+      CREATE TABLE Stock(sku TEXT, wh TEXT, onhand INTEGER, PRIMARY KEY(sku, wh));
+      INSERT INTO Stock VALUES ('A','W1',12), ('A','W2',8), ('B','W1',9);
+    """)
+with sqlite3.connect(holds, isolation_level=None) as db:
+    db.executescript("""
+      PRAGMA journal_mode=WAL;
+      CREATE TABLE Held(id TEXT, rev INTEGER, sku TEXT, wh TEXT, qty INTEGER, state TEXT,
+                        PRIMARY KEY(id,rev));
+      INSERT INTO Held VALUES ('rA',1,'A','W1',4,'held'), ('rB',1,'B','W1',7,'held');
+    """)
+
+r = sqlite3.connect(stock, isolation_level=None)
+w = sqlite3.connect(stock, isolation_level=None)
+for db in (r,w):
+    db.execute("ATTACH DATABASE ? AS reserve", (holds,))
+
+def cut():
+    rows = r.execute("SELECT sku,wh,onhand FROM main.Stock ORDER BY sku,wh").fetchall()
+    reservations = r.execute("""
+        SELECT h.id,h.rev,h.sku,h.wh,h.qty
+        FROM reserve.Held h
+        WHERE h.rev=(SELECT max(i.rev) FROM reserve.Held i WHERE i.id=h.id)
+          AND h.state='held'
+        ORDER BY h.id
+    """).fetchall()
+    available = {sku + "/" + wh:qty for sku,wh,qty in rows}
+    orphan = []
+    for identifier,rev,sku,wh,qty in reservations:
+        key = sku + "/" + wh
+        if key in available:
+            available[key] -= qty
+        else:
+            orphan.append(identifier)
+    return dict(availability=available, active=[a+'#'+str(v) for a,v,*_ in reservations], orphan=orphan)
+
+r.execute("BEGIN")
+r.execute("SELECT onhand FROM main.Stock WHERE sku='A' AND wh='W1'").fetchone()
+w.executescript("""
+    BEGIN;
+    UPDATE main.Stock SET onhand=20 WHERE sku='A' AND wh='W1';
+    UPDATE main.Stock SET onhand=11 WHERE sku='B' AND wh='W1';
+    INSERT INTO reserve.Held VALUES
+        ('rA',2,'A','W2',5,'held'), ('rB',2,'B','W1',7,'cancelled'),
+        ('rC',1,'C','W1',3,'held'), ('rX',1,'A','W1',1,'held');
+    COMMIT;
+""")
+r.execute("SAVEPOINT review")
+first = cut()
+w.executescript("""
+    BEGIN;
+    UPDATE main.Stock SET onhand=22 WHERE sku='A' AND wh='W1';
+    UPDATE main.Stock SET onhand=6 WHERE sku='A' AND wh='W2';
+    UPDATE main.Stock SET onhand=6 WHERE sku='B' AND wh='W1';
+    INSERT INTO reserve.Held VALUES
+        ('rA',3,'A','W1',2,'held'), ('rB',3,'B','W1',10,'held'),
+        ('rC',2,'C','W1',3,'cancelled');
+    COMMIT;
+""")
+r.execute("ROLLBACK TO review")
+r.execute("RELEASE review")
+review = cut()
+r.execute("COMMIT")
+r.execute("BEGIN")
+fresh = cut()
+r.execute("COMMIT")
+r.close()
+w.close()
+report = dict(first=first,review=review,fresh=fresh)
+~~~

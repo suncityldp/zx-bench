@@ -1,0 +1,423 @@
+{
+  "sourceId": "TC-CN-037",
+  "sourceVersion": "6.0.0-order-async-decimal-handoff",
+  "declaredDifficulty": "adversarial",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "cases": [
+    {
+      "id": "independent_contexts_cross_actual_task_boundaries",
+      "calls": [
+        [
+          {
+            "keys": [
+              "R-24",
+              "R-71"
+            ],
+            "raw": {
+              "R-24": "12.345",
+              "R-71": "2.30"
+            },
+            "adjustment": {
+              "R-24": "0.0649",
+              "R-71": "0.0067"
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "all": [
+            {
+              "path": [
+                "runtime"
+              ],
+              "equals": {
+                "python": "3.12.14",
+                "contextvars": true
+              }
+            },
+            {
+              "path": [
+                "quoteCalled"
+              ],
+              "equals": {
+                "R-24": 1,
+                "R-71": 1
+              }
+            },
+            {
+              "path": [
+                "confirmCalled"
+              ],
+              "equals": {
+                "R-24": 1,
+                "R-71": 1
+              }
+            },
+            {
+              "path": [
+                "separateTasks"
+              ],
+              "equals": true
+            },
+            {
+              "path": [
+                "allQuotesBeforeConfirms"
+              ],
+              "equals": true
+            },
+            {
+              "path": [
+                "quoteValuesDelivered"
+              ],
+              "equals": true
+            },
+            {
+              "path": [
+                "outerSameObject"
+              ],
+              "equals": true
+            },
+            {
+              "path": [
+                "outerUnchanged"
+              ],
+              "equals": true
+            },
+            {
+              "path": [
+                "orderInputUnchanged"
+              ],
+              "equals": true
+            },
+            {
+              "path": [
+                "failed"
+              ],
+              "equals": null
+            },
+            {
+              "path": [
+                "quoteInputs"
+              ],
+              "equals": {
+                "R-24": {
+                  "precision": 12,
+                  "rounding": "ROUND_HALF_EVEN",
+                  "flags": [
+                    "Overflow"
+                  ],
+                  "traps": [
+                    "DivisionByZero"
+                  ],
+                  "emin": -100,
+                  "emax": 100,
+                  "capitals": 1,
+                  "clamp": 0
+                },
+                "R-71": {
+                  "precision": 12,
+                  "rounding": "ROUND_HALF_EVEN",
+                  "flags": [
+                    "Overflow"
+                  ],
+                  "traps": [
+                    "DivisionByZero"
+                  ],
+                  "emin": -100,
+                  "emax": 100,
+                  "capitals": 1,
+                  "clamp": 0
+                }
+              }
+            },
+            {
+              "path": [
+                "quoteOutputs"
+              ],
+              "equals": {
+                "R-24": {
+                  "value": "12.34",
+                  "context": {
+                    "precision": 4,
+                    "rounding": "ROUND_DOWN",
+                    "flags": [
+                      "Inexact",
+                      "Rounded"
+                    ],
+                    "traps": [],
+                    "emin": -100,
+                    "emax": 100,
+                    "capitals": 1,
+                    "clamp": 0
+                  }
+                },
+                "R-71": {
+                  "value": "2.30",
+                  "context": {
+                    "precision": 5,
+                    "rounding": "ROUND_HALF_EVEN",
+                    "flags": [],
+                    "traps": [
+                      "DivisionByZero"
+                    ],
+                    "emin": -12,
+                    "emax": 20,
+                    "capitals": 0,
+                    "clamp": 1
+                  }
+                }
+              }
+            },
+            {
+              "path": [
+                "confirmInputs"
+              ],
+              "equals": {
+                "R-24": {
+                  "precision": 4,
+                  "rounding": "ROUND_DOWN",
+                  "flags": [
+                    "Inexact",
+                    "Rounded"
+                  ],
+                  "traps": [],
+                  "emin": -100,
+                  "emax": 100,
+                  "capitals": 1,
+                  "clamp": 0
+                },
+                "R-71": {
+                  "precision": 5,
+                  "rounding": "ROUND_HALF_EVEN",
+                  "flags": [],
+                  "traps": [
+                    "DivisionByZero"
+                  ],
+                  "emin": -12,
+                  "emax": 20,
+                  "capitals": 0,
+                  "clamp": 1
+                }
+              }
+            },
+            {
+              "path": [
+                "confirmOutputs"
+              ],
+              "equals": {
+                "R-24": {
+                  "amount": "12.40",
+                  "context": {
+                    "precision": 4,
+                    "rounding": "ROUND_DOWN",
+                    "flags": [
+                      "Inexact",
+                      "Rounded"
+                    ],
+                    "traps": [],
+                    "emin": -100,
+                    "emax": 100,
+                    "capitals": 1,
+                    "clamp": 0
+                  }
+                },
+                "R-71": {
+                  "amount": "2.3067",
+                  "context": {
+                    "precision": 5,
+                    "rounding": "ROUND_HALF_EVEN",
+                    "flags": [],
+                    "traps": [
+                      "DivisionByZero"
+                    ],
+                    "emin": -12,
+                    "emax": 20,
+                    "capitals": 0,
+                    "clamp": 1
+                  }
+                }
+              }
+            },
+            {
+              "path": [
+                "ledger"
+              ],
+              "equals": {
+                "R-24": {
+                  "quote": "12.34",
+                  "confirmed": "12.40"
+                },
+                "R-71": {
+                  "quote": "2.30",
+                  "confirmed": "2.3067"
+                }
+              }
+            },
+            {
+              "path": [
+                "ledgerMatchesActual"
+              ],
+              "equals": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "runtime": {
+      "python": "3.12.14",
+      "contextvars": true
+    },
+    "quoteCalled": {
+      "R-24": 1,
+      "R-71": 1
+    },
+    "confirmCalled": {
+      "R-24": 1,
+      "R-71": 1
+    },
+    "separateTasks": true,
+    "allQuotesBeforeConfirms": true,
+    "quoteValuesDelivered": true,
+    "outerSameObject": true,
+    "outerUnchanged": true,
+    "orderInputUnchanged": true,
+    "failed": null,
+    "quoteInputs": {
+      "R-24": {
+        "precision": 12,
+        "rounding": "ROUND_HALF_EVEN",
+        "flags": [
+          "Overflow"
+        ],
+        "traps": [
+          "DivisionByZero"
+        ],
+        "emin": -100,
+        "emax": 100,
+        "capitals": 1,
+        "clamp": 0
+      },
+      "R-71": {
+        "precision": 12,
+        "rounding": "ROUND_HALF_EVEN",
+        "flags": [
+          "Overflow"
+        ],
+        "traps": [
+          "DivisionByZero"
+        ],
+        "emin": -100,
+        "emax": 100,
+        "capitals": 1,
+        "clamp": 0
+      }
+    },
+    "quoteOutputs": {
+      "R-24": {
+        "value": "12.34",
+        "context": {
+          "precision": 4,
+          "rounding": "ROUND_DOWN",
+          "flags": [
+            "Inexact",
+            "Rounded"
+          ],
+          "traps": [],
+          "emin": -100,
+          "emax": 100,
+          "capitals": 1,
+          "clamp": 0
+        }
+      },
+      "R-71": {
+        "value": "2.30",
+        "context": {
+          "precision": 5,
+          "rounding": "ROUND_HALF_EVEN",
+          "flags": [],
+          "traps": [
+            "DivisionByZero"
+          ],
+          "emin": -12,
+          "emax": 20,
+          "capitals": 0,
+          "clamp": 1
+        }
+      }
+    },
+    "confirmInputs": {
+      "R-24": {
+        "precision": 4,
+        "rounding": "ROUND_DOWN",
+        "flags": [
+          "Inexact",
+          "Rounded"
+        ],
+        "traps": [],
+        "emin": -100,
+        "emax": 100,
+        "capitals": 1,
+        "clamp": 0
+      },
+      "R-71": {
+        "precision": 5,
+        "rounding": "ROUND_HALF_EVEN",
+        "flags": [],
+        "traps": [
+          "DivisionByZero"
+        ],
+        "emin": -12,
+        "emax": 20,
+        "capitals": 0,
+        "clamp": 1
+      }
+    },
+    "confirmOutputs": {
+      "R-24": {
+        "amount": "12.40",
+        "context": {
+          "precision": 4,
+          "rounding": "ROUND_DOWN",
+          "flags": [
+            "Inexact",
+            "Rounded"
+          ],
+          "traps": [],
+          "emin": -100,
+          "emax": 100,
+          "capitals": 1,
+          "clamp": 0
+        }
+      },
+      "R-71": {
+        "amount": "2.3067",
+        "context": {
+          "precision": 5,
+          "rounding": "ROUND_HALF_EVEN",
+          "flags": [],
+          "traps": [
+            "DivisionByZero"
+          ],
+          "emin": -12,
+          "emax": 20,
+          "capitals": 0,
+          "clamp": 1
+        }
+      }
+    },
+    "ledger": {
+      "R-24": {
+        "quote": "12.34",
+        "confirmed": "12.40"
+      },
+      "R-71": {
+        "quote": "2.30",
+        "confirmed": "2.3067"
+      }
+    },
+    "ledgerMatchesActual": true
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001",
+  "version": "4.8.0-native-conflicting-signed-revision-custody",
+  "title": "同修订并行签署与精确撤收档案",
+  "request": "# 核对同修订冲突及其真实送达凭证\n\n为 queries.json 中每个核对点和每个 reviewIds 查找实际有效签批。档案全为离线合成。应使用档案工具真实查看 PDF 的当前 JSON 附件及 CMS 核验回执。archive-signer.pem 是本题唯一业务认可的证书。收到的 PDF 字节必须由至少一条通过该证书核验的 CMS 签名覆盖至该文件物理结束，旧签名通过但签名后附了未签内容的版本不得用。CMS 摘要须在 signature-completion.csv 有 COMPLETED，完成时间必须严格早于 gateway.csv 对应 DELIVERY 记录的 at。只有同一个实际 artifact 文件名、同一个 fileSha256 与 CUSTOMER、state=DELIVERED 的记录可用。记录必须于该查询 knownAt 或之前。一份 revocations.json 中已知撤销只撤销指定 eventId，其他真实送达仍独立有效。工单有效时间 validAt 与知悉时间 knownAt 分别判断。\n\n对每个 reviewId，取真正获准送达的全部评论中 revision 最大者，先按 revision 再看评论有效期。该 revision 有多个物理 PDF 时比较其当前 JSON 附件的完整内容。内容不同必须标 review-conflict，即使所有候选都可能通过阈值。reviewArtifacts 列该最大修订中全部有资格的物理文件名。若内容完全一样，不算冲突，采用其中最早一条合格送达的文件。同一时刻比较事件 id，再比较文件名。若无评论用 review-missing。确定单一有效来源后，withdrawn 优先标 withdrawn。其后若 validAt 不在 [validFrom,validUntil)（null 无期限）则标 review-inactive；两者都保留 reviewArtifact 证据。\n\n评论当时有效时，以评论 orderId 或 all 匹配当前业务日期内且实际获准送达的规则。先找有效日期匹配规则，再以 [priority,revision] 最大者。并列中当前 JSON 不同必须 rule-conflict，附实际评论来源及并列全部规则物理文件名 ruleArtifacts；完全同内容按相同最早合格送达规则选证据。没规则标 rule-missing 并保留 reviewArtifact。有确定规则时要给评论、规则物理文件名，达到 minRating 标 approved，否则 not-approved。各时间均附偏移，所有合格截止含所列边界，文件结尾、签名完成严格早于送达要求见上。不得把另一评论或另一个核对点的材料混进来。\n\n只交付 {\"queries\":[{\"id\":\"查询ID\",\"results\":{\"评论ID\":{输出字段}}},...]}。status 每条都要有。review-missing 只有 status。review-conflict 有 status、reviewArtifacts。withdrawn、review-inactive、rule-missing 有 status、reviewArtifact。rule-conflict 有 status、reviewArtifact、ruleArtifacts。approved、not-approved 有 status、reviewArtifact、ruleArtifact。物理文件名示例 V101.pdf，不是逻辑 recordId。键序和冲突集合顺序不限。工具用于取证，最终正文用 JSON，可使用围栏。不进行真实发送。\n",
+  "files": [
+    "archive/P401.pdf",
+    "archive/P402.pdf",
+    "archive/P403.pdf",
+    "archive/P404.pdf",
+    "archive/V101.pdf",
+    "archive/V112.pdf",
+    "archive/V113.pdf",
+    "archive/V114.pdf",
+    "archive/V201.pdf",
+    "archive/V202.pdf",
+    "archive/V301.pdf",
+    "archive/V305.pdf",
+    "archive-signer.pem",
+    "gateway.csv",
+    "queries.json",
+    "revocations.json",
+    "signature-completion.csv"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "sourceId": "CP-L3-SEM-CS-003",
+  "sourceVersion": "11.0.0-metric-linq-validation-receipts",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "array_count": {
+      "value": null,
+      "withheld": "B",
+      "inspected": [
+        "A",
+        "B"
+      ]
+    },
+    "stream_count": {
+      "value": null,
+      "withheld": "B",
+      "inspected": [
+        "A",
+        "B"
+      ]
+    },
+    "array_position": {
+      "value": 14,
+      "withheld": null,
+      "inspected": [
+        "C"
+      ]
+    },
+    "stream_position": {
+      "value": 14,
+      "withheld": null,
+      "inspected": [
+        "C"
+      ]
+    },
+    "array_from_end": {
+      "value": 14,
+      "withheld": null,
+      "inspected": [
+        "C"
+      ]
+    },
+    "stream_from_end": {
+      "value": null,
+      "withheld": "B",
+      "inspected": [
+        "A",
+        "B"
+      ]
+    },
+    "array_release": {
+      "value": null,
+      "withheld": "B",
+      "inspected": [
+        "A",
+        "B"
+      ]
+    },
+    "stream_release": {
+      "value": null,
+      "withheld": "B",
+      "inspected": [
+        "A",
+        "B"
+      ]
+    },
+    "clean_release": {
+      "value": 52,
+      "withheld": null,
+      "inspected": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    }
+  },
+  "weights": {
+    "array_count": 12,
+    "stream_count": 12,
+    "array_position": 12,
+    "stream_position": 12,
+    "array_from_end": 12,
+    "stream_from_end": 12,
+    "array_release": 8,
+    "stream_release": 8,
+    "clean_release": 12
+  }
+}

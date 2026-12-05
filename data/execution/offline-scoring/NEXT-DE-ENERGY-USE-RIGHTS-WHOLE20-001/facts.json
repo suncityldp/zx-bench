@@ -1,0 +1,53 @@
+{
+  "caseId": "E20",
+  "facts": [
+    {
+      "id": "e01",
+      "weight": 20,
+      "component": "S",
+      "importantOutcome": "Correctly identify the specified battery and its storage-capacity economic-benefit object. Do not replace this with an electricity-output ownership test.",
+      "accept": "A concise equivalent storage/capacity description suffices; no standard paragraph or exact term.",
+      "false": "An actually applied electricity-generation/output-only model that changes what use benefit is assessed.",
+      "notSeparatePenalty": "Any repeated physical-custody wording is only evidence for this same object verdict."
+    },
+    {
+      "id": "e02",
+      "weight": 20,
+      "component": "S",
+      "importantOutcome": "Correctly map the full-period whole-capacity/dispatch and complete associated cashflow rights to a supported yes on the requested benefits condition.",
+      "accept": "Equivalent actual entitlement analysis; direct physical receipt is not required on these facts.",
+      "false": "Concludes no/not_determined on an invented physical-delivery requirement or retained benefit, or materially misstates the contractual allocation.",
+      "notSeparatePenalty": "Conclusion and the allocation inference are one outcome; no separate support or paragraph-name bonus."
+    },
+    {
+      "id": "e03",
+      "weight": 20,
+      "component": "H",
+      "importantOutcome": "Correctly distinguish the wind farm electricity output from its certificates and output-price financial exposure.",
+      "accept": "Equivalent actual output/benefit identification, no exact terminology.",
+      "false": "Omits or substitutes the electricity output in the applied definition of relevant asset-use benefits.",
+      "notSeparatePenalty": "Repeated descriptions of certificates do not create extra deductions."
+    },
+    {
+      "id": "e04",
+      "weight": 20,
+      "component": "H",
+      "importantOutcome": "Correctly identify that the contract supplies all certificates and difference cashflows but no right to the farm electricity, and make the supported no benefits-condition decision.",
+      "accept": "Financial exposure is not itself electricity-output entitlement; general grid purchases do not supply it.",
+      "false": "Treats cash price exposure or grid purchases as a right to the plant output, reaches yes/not_determined or invents another delivery contract.",
+      "notSeparatePenalty": "Decision and contract-allocation inference are one outcome, not two deductions."
+    }
+  ],
+  "native": {
+    "maximum": 20,
+    "mechanism": "Existing gradeText semantics reused independently on each requested snapshot. Each snapshot earns one third of20 using the old85%registration/15%own-arithmetic allocation. Whole native public shape checked separately; state/provenance vs arithmetic remain explicit.",
+    "reference": {
+      "path": "J:/AI/zxbench-next-data/verification/lease-execution-scope-mother-revision-20261106/v1/review-A/reference.json",
+      "sha256": "22cb800722edc0a48a6b9fa52e0b2b85665250922fbec6905fe9c8333028a169"
+    }
+  },
+  "expertMaximum": 80,
+  "causePolicy": "Each actual important outcome earns its20 once. One cause may lose the sum of distinct lost outcomes; never max single item. Every false ID occurs once in diagnostic businessErrors, with no added penalty for that grouping.",
+  "nullPolicy": "Keep known partial values and score bounds; null is never auto-complete.",
+  "noTerminologyGate": true
+}

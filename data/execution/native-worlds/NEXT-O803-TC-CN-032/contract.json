@@ -1,0 +1,28 @@
+{
+  "sourceId": "TC-CN-032",
+  "sourceVersion": "4.0.0-message-envelope-recovery",
+  "expected": {
+    "East": {
+      "sender": "release@example.test",
+      "pending": [
+        "ava@example.test",
+        "ben@example.test",
+        "carol@example.test"
+      ],
+      "body": "Campaign-9 / launch-v2\n",
+      "messageId": "<campaign-9-east@example.test>",
+      "cost": 3
+    },
+    "West": {
+      "sender": "release@example.test",
+      "pending": [
+        "faye@example.test",
+        "gaby@example.test",
+        "hugo@example.test"
+      ],
+      "body": "Campaign-9 / launch-v2\n",
+      "messageId": "<campaign-9-west@example.test>",
+      "cost": 8
+    }
+  }
+}

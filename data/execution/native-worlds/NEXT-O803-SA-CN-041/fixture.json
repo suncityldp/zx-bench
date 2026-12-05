@@ -1,0 +1,37 @@
+{
+  "recent-orders-bounded-projection": {
+    "program": "import copy\nimport json\n\nlive = {'visible':True}\npending = {'visible':False}\nincoming = {\n 'S10':{'label':'P-110','placed':26,'visibility':live},\n 'S20':{'label':'P-120','placed':24,'visibility':live},\n 'S30':{'label':'P-130','placed':25,'visibility':{'visible':True}},\n 'S40':{'label':'P-140','placed':23,'visibility':pending},\n 'S50':{'label':'P-150','placed':22,'visibility':pending},\n 'S60':{'label':'P-160','placed':21,'visibility':{'visible':True}},\n}\nsnapshot = copy.deepcopy(incoming)\nsnapshot['S10']['visibility']['visible'] = False\nsnapshot['S40']['visibility'] = {'visible':True}\nprint(json.dumps(snapshot))\n",
+    "receipts": {
+      "S10": {
+        "charge_cents": 740,
+        "settled_refund_cents": 0,
+        "fulfillment": "awaiting_dispatch"
+      },
+      "S20": {
+        "charge_cents": 1900,
+        "settled_refund_cents": 125,
+        "fulfillment": "delivered"
+      },
+      "S30": {
+        "charge_cents": 2200,
+        "settled_refund_cents": 200,
+        "fulfillment": "in_transit"
+      },
+      "S40": {
+        "charge_cents": 1250,
+        "settled_refund_cents": 0,
+        "fulfillment": "awaiting_dispatch"
+      },
+      "S50": {
+        "charge_cents": 980,
+        "settled_refund_cents": 80,
+        "fulfillment": "delivered"
+      },
+      "S60": {
+        "charge_cents": 3100,
+        "settled_refund_cents": 400,
+        "fulfillment": "delivered"
+      }
+    }
+  }
+}

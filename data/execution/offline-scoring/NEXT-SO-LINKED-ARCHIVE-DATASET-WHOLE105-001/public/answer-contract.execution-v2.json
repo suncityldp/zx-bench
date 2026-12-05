@@ -1,0 +1,16 @@
+{
+  "sourceId": "NEXT-SO-LINKED-ARCHIVE-DATASET-WHOLE105-001",
+  "sourceVersion": "1.0.1-expanded-carrier-clarification",
+  "problemCount": 1,
+  "task": "Produce the RDF dataset represented by the single JSON-LD1.1 export and its complete supplied remote contexts.",
+  "carriers": [
+    "An N-Quads document, optionally in one outer code fence.",
+    "A JSON object with expanded containing a JSON-LD expansion array. Predicate and node IRIs must already be expanded.",
+    "A JSON object with nquads containing the complete N-Quads string."
+  ],
+  "score": "100×setF1 over semantic RDF quads after normalization. Graph name, IRI identity, literal value/type/language and reverse-edge direction are part of the meaning. Duplicate quads, line order, JSON property order, equivalent escaping and whitespace are not scored.",
+  "notScored": "No proof, explanation, calculation summary, field-count or writing-style points. Missing/malformed delivery is unknown.",
+  "sourceCompleteness": "Every remote context used by the input is supplied in resources at its exact URL. Use the documentURL for ordinary relative-IRI resolution. No network or external tool is needed.",
+  "literalSourceData": "Original authored synthetic archive, not a real agency export or an altered old conformance case.",
+  "noReferenceDisclosure": "No reference library, expanded answer, expected quad set or derived scope table is supplied."
+}

@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001",
+  "version": "1.0.1",
+  "title": "财务重述事实的可导入性",
+  "componentScope": {
+    "native": "native-restatement.txt原封闭抽取合同仅适用于native；原抽取义务完整保留。",
+    "expert": "business-request.txt、taxonomy.json、report.xhtml构成另一套完整专家资料。允许规定版本的通用XBRL规范知识，native的外部知识限制不扩展到本部分。"
+  },
+  "deliverable": "一次完整响应，一个JSON对象：{\"native\":{原任务要求的year与rows},\"expert\":{\"results\":你的分指标导入结论,\"evidence\":相关事实及解释}}。expert子值允许使用对象、数组及文字，不要求固定分组名或解题步骤。",
+  "tools": "No external tools supplied; a complete response is sufficient.",
+  "language": "中文或英文均可。"
+}

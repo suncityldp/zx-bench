@@ -1,0 +1,60 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_weekly_series",
+      "description": "读取两个当前同业务键的完整重放程序。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "calendar": {
+            "type": "string"
+          },
+          "business_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendar",
+          "business_key"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_calendar_check",
+      "description": "按同一真实回执持久化复用或澄清结果。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "reuse",
+              "create_new",
+              "needs_review"
+            ]
+          },
+          "series": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "action",
+          "series"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

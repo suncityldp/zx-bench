@@ -1,0 +1,6 @@
+<results>
+  <packet id="P1"><entry doc="job" kind="amendment" id="R7" rev="2"><title>Harbour &lt;Revised&gt;</title><note/></entry></packet>
+  <packet id="P2"><entry doc="job-mirror" kind="amendment" id="R7" rev="2"><title>Reader appendix</title><note/></entry></packet>
+  <packet id="P3"><entry doc="app-mirror" kind="book" id="R7" rev="2"><title>Publisher edition</title><note null="true"/></entry></packet>
+  <packet id="P4"><entry doc="job" kind="instruction" id="R7" rev="2"><title>Internal release</title><note>carry &amp; archive</note></entry></packet>
+</results>

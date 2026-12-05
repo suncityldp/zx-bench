@@ -1,0 +1,78 @@
+{
+  "sourceId": "TC-CN-003",
+  "sourceVersion": "4.0.0-overtime-clock-fold-real-mailbox",
+  "wanted": {
+    "H81": {
+      "paidMinutes": 35,
+      "actualMinutes": 95,
+      "overtime": 0,
+      "mailbox": "held"
+    },
+    "H82": {
+      "paidMinutes": 95,
+      "actualMinutes": 95,
+      "overtime": 55,
+      "mailbox": "delivered"
+    },
+    "H83": {
+      "paidMinutes": 95,
+      "actualMinutes": 95,
+      "overtime": 55,
+      "mailbox": "delivered"
+    },
+    "H84": {
+      "paidMinutes": 0,
+      "actualMinutes": 15,
+      "overtime": 0,
+      "mailbox": "held"
+    },
+    "H85": {
+      "paidMinutes": 15,
+      "actualMinutes": 15,
+      "overtime": 5,
+      "mailbox": "delivered"
+    },
+    "H86": {
+      "paidMinutes": 100,
+      "actualMinutes": 40,
+      "overtime": 40,
+      "mailbox": "held"
+    },
+    "H87": {
+      "paidMinutes": 40,
+      "actualMinutes": 40,
+      "overtime": 0,
+      "mailbox": "delivered"
+    },
+    "H88": {
+      "paidMinutes": 100,
+      "actualMinutes": 40,
+      "overtime": 40,
+      "mailbox": "held"
+    },
+    "H89": {
+      "paidMinutes": 40,
+      "actualMinutes": 40,
+      "overtime": 10,
+      "mailbox": "delivered"
+    },
+    "H90": {
+      "paidMinutes": 80,
+      "actualMinutes": 140,
+      "overtime": 0,
+      "mailbox": "held"
+    },
+    "H91": {
+      "paidMinutes": 140,
+      "actualMinutes": 140,
+      "overtime": 20,
+      "mailbox": "delivered"
+    },
+    "H92": {
+      "paidMinutes": 105,
+      "actualMinutes": 105,
+      "overtime": 15,
+      "mailbox": "delivered"
+    }
+  }
+}

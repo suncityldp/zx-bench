@@ -1,0 +1,9 @@
+{
+  "sourceId": "NEXT-SO-SOAP12-GATEWAY-WHOLE1-001",
+  "sourceVersion": "1.0.0-raw-role-module-forwarding-audit",
+  "facts": {
+    "path": "data/execution/offline-scoring/NEXT-SO-SOAP12-GATEWAY-WHOLE1-001/facts.json",
+    "sha256": "f733d7363e970b0fed6a7de7672d4f9ecf94e06eebb19c1b36eab32f4f4f9a04"
+  },
+  "kind": "soap_headers"
+}

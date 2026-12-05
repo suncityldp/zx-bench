@@ -1,0 +1,36 @@
+{
+  "id": "NEXT-SO-ESCAPED-STAFF-CSV-001",
+  "requirements": {
+    "format": "csv",
+    "dialect": "2020-12",
+    "formatAssertions": true,
+    "family": "A",
+    "output_policy": "raw_only",
+    "schema": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "assertions": [
+      {
+        "pointer": "",
+        "expected": [
+          {
+            "id": "EMP001",
+            "name": "张,三",
+            "badge": "0007",
+            "note": "第一行\n第二行"
+          },
+          {
+            "id": "EMP002",
+            "name": "李\"四",
+            "badge": "0008",
+            "note": ""
+          }
+        ],
+        "description": "Full normalized logical result under the published format profile"
+      }
+    ]
+  },
+  "graderVersion": "structured_contract_v2"
+}

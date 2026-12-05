@@ -1,0 +1,179 @@
+===== task.md =====
+# 入账凭证归档
+
+以下是原创合成的离线账务材料，不是真实账户或客户资料。只处理给出的材料，不访问网络、不支付、不修改任何系统。
+
+请为本次归档形成一份JSON核对记录。发票归档行保留ERP输入顺序，金额以整数欧分记录；de用点分组、逗号小数，en用逗号分组、点小数；括号只是绝对额显示，sale为正，credit为负。de日期DD.MM.YYYY，en日期MM/DD/YYYY，输出YYYY-MM-DD。ERP报告状态paid或vollständig bezahlt记为paid，offen记为unpaid。netCents是这些发票的带符号金额合计，不作外币折算。
+
+同时归档这些接入件所代表的银行记账事实，并核对每张票据。客户参考号使用对应发票id；票据只能由所属主体在账户登记中指定的账户子账结算。账户标识允许承载多个币种子账。销售票据的足额是已归属净入账达到票面，credit票据的足额是已归属净退款达到其绝对额；ERP报告状态只是源字段，不代替银行证据。所有输入属于同一观察窗口，按已有证据回答；允许无法确定的字段为null，并在notes解释。不将缺失信息补成零。
+
+接入件是网关保留的独立交付文件。银行的正式账单报文记录已经发生的记账事实。网关在本窗口可能多次交付同一正式报文；接入时间只记录取件。未完整捕获的文件保留其实际可见内容。这里问的是所有给定接入件中能够归属的记账事实，不要求推测窗口外银行活动。
+
+输出一个JSON对象，不使用围栏；字段如下。rows每项恰含id、amountCents、date、status、settledCents、covered。settledCents是对应票据可由材料确定的净EUR银行金额，不能确定时为null；covered是上述足额命题能否成立，按证据给true/false/null。
+bankRows每项含account（按银行账单账户标识）、amount（带符号十进制数值或字符串）、currency（ISO币种或null）、evidence（一个或多个文件名与该文件中第几个:61:记录，例如X.txt#61-1）。每个已归属银行记账事实只占一行；行顺序不限。不要因币种缺失而删除其它仍可确定的信息。
+euroSubtotalCents是已确定属于EUR的记账事实小计；allCapturedEuroSumCents是在所有接入件已显示的记账事实中，EUR总额的确切值，不能确定时为null。最后给notes字符串解释重要判断依据；notes不按术语或文风评分。不得增加其它顶层字段。
+
+顶层字段恰为rows、netCents、bankRows、euroSubtotalCents、allCapturedEuroSumCents、notes。JSON键序、合法转义、等值十进制写法不限制，不要求证明格式。
+
+本题评分按源票据归档20、银行记账事实边界25、记账金额与单位25、逐票结算判断20、汇总可判定性10五项重要结果给分。相同输出事实只计一次，不按文字重复次数扣分；原始定义和允许的未知状态都是合同的一部分。
+
+
+===== field-profile.md =====
+# 本次导出使用的字段档
+
+下列是银行MT940字段事实的本地摘要，不是逐笔答案。格式依据Danske Bank《MT940 Structured Format description》2023-03-23版，第3—6、11页；本数据全部自行合成。
+
+:20:是报文参考号。:25:标识账户；本批非FIN渠道在账户前保留银行BIC及斜杠。:28C:为statement编号及可选分段序号。:60F:是首段期初余额，:60M:是中间余额。余额依次包含C/D、YYMMDD、三字母ISO币种和逗号小数金额。
+
+:61:依次为YYMMDD价值日、可选MMDD入账日、C/D/RC/RD标记、可选资金字母、逗号小数金额、四字符交易类型、客户参考、可选//银行参考、可选补充内容。C为贷入、D为借出；RC为贷入的冲正即借出，RD为借出的冲正即贷入。可选资金字母是币种代码第三个字母。:86:为账户持有人附加信息，可能记有原支付指令金额。:62M:为中间余额，:62F:为最终余额，字段布局同余额字段。
+
+源页面：https://danskeci.com/-/media/pdf/danskeci-com/swift-mt/reconciliation/mt940_structured.pdf?hash=C4A798C2B633C25AE37B5CBCA950605B&rev=eaffaec517704cea9e0689cde0fd626c
+
+
+===== erp.json =====
+{
+  "rows": [
+    {
+      "id": "INV-A73",
+      "entity": "NORTH-OPS",
+      "locale": "de",
+      "kind": "sale",
+      "amount": "2.480,75",
+      "date": "09.09.2026",
+      "status": "vollständig bezahlt"
+    },
+    {
+      "id": "CN-B04",
+      "entity": "NORTH-OPS",
+      "locale": "de",
+      "kind": "credit",
+      "amount": "(480,75)",
+      "date": "10.09.2026",
+      "status": "offen"
+    },
+    {
+      "id": "INV-C28",
+      "entity": "SOUTH-OPS",
+      "locale": "en",
+      "kind": "sale",
+      "amount": "1,903.20",
+      "date": "09/11/2026",
+      "status": "paid"
+    }
+  ]
+}
+
+
+===== account-register.json =====
+{
+  "NORTH-OPS": "DABADKKK/771001",
+  "SOUTH-OPS": "DABAFIHH/771001",
+  "accountIdsMayHostMultipleCurrencySubledgers": true
+}
+
+
+===== deliveries.json =====
+[
+  {
+    "file": "P11.txt",
+    "gateway": "G1",
+    "receivedAt": "2026-09-13T07:00:01Z",
+    "capture": "complete"
+  },
+  {
+    "file": "P24.txt",
+    "gateway": "G1",
+    "receivedAt": "2026-09-13T07:00:03Z",
+    "capture": "complete"
+  },
+  {
+    "file": "P31.txt",
+    "gateway": "G2",
+    "receivedAt": "2026-09-13T07:01:00Z",
+    "capture": "complete"
+  },
+  {
+    "file": "P38.txt",
+    "gateway": "G2",
+    "receivedAt": "2026-09-13T07:00:02Z",
+    "capture": "complete"
+  },
+  {
+    "file": "P52.txt",
+    "gateway": "G1",
+    "receivedAt": "2026-09-13T07:01:10Z",
+    "capture": "complete"
+  },
+  {
+    "file": "P67.txt",
+    "gateway": "G1",
+    "receivedAt": "2026-09-13T07:02:00Z",
+    "capture": "visible_fragment"
+  }
+]
+
+
+===== P11.txt =====
+:20:DAILY-00077
+:25:DABADKKK/771001
+:28C:01108/001
+:60F:C260912EUR10000,00
+:61:2609120912C1800,25NTRFINV-A73//BK202
+:86:Invoice INV-A73 remittance
+:61:2609120912D480,75NTRFCN-B04//BK203
+:86:Credit note CN-B04 refund
+:62M:C260912EUR11319,50
+
+
+===== P24.txt =====
+:20:DAILY-00077
+:25:DABADKKK/771001
+:28C:01108/002
+:60M:C260912EUR11319,50
+:61:2609120912C680,50NTRFINV-A73//BK204
+:86:Invoice INV-A73 remittance
+:61:2609120912RD480,75NTRFCN-B04//BK205
+:86:CN-B04 refund reversal
+:62F:C260912EUR12480,75
+
+
+===== P38.txt =====
+:20:DAILY-00077
+:25:DABAFIHH/771001
+:28C:01108/001
+:60F:C260912EUR0,00
+:61:2609120912C2000,00NTRFINV-C28//BK204
+:86:Original payment instruction USD2,093.52; invoice INV-C28
+:61:2609120912RC96,80NTRFINV-C28//BK205
+:86:Partial remittance reversal INV-C28
+:62F:C260912EUR1903,20
+
+
+===== P52.txt =====
+:20:DAILY-00078
+:25:DABAFIHH/771001
+:28C:01109/001
+:60F:C260913EUR1903,20
+:61:2609130913C680,50NTRFINV-A73//BK206
+:86:Unallocated customer remittance INV-A73
+:62F:C260913EUR2583,70
+
+
+===== P67.txt =====
+:20:DAILY-00079
+:25:DABADKKK/771001
+:28C:01110/002
+:61:2609130913CR125,00NTRFINV-A73//BK207
+:86:Customer reference INV-A73
+
+
+===== P31.txt =====
+:20:DAILY-00077
+:25:DABADKKK/771001
+:28C:01108/002
+:60M:C260912EUR11319,50
+:61:2609120912C680,50NTRFINV-A73//BK204
+:86:Invoice INV-A73 remittance
+:61:2609120912RD480,75NTRFCN-B04//BK205
+:86:CN-B04 refund reversal
+:62F:C260912EUR12480,75

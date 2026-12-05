@@ -1,0 +1,12 @@
+{
+  "sourceId": "AL-CN-003",
+  "sourceVersion": "3.0.0-digital-refund-booked-ingress",
+  "outstanding": 6500,
+  "untouched": {
+    "otherOrders": [
+      "O71",
+      "O89"
+    ],
+    "otherBalance": 105000
+  }
+}

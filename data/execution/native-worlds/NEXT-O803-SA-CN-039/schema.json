@@ -1,0 +1,114 @@
+{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "read_kiosk_weather",
+        "description": "读取一次指定模拟码头、演练日及成员的真实回执。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "site": {
+              "type": "string"
+            },
+            "day": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "site",
+            "day"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "deliver_weather_windows",
+        "description": "保存绑定指定回执的单场和两场安排。",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "site": {
+              "type": "string"
+            },
+            "day": {
+              "type": "string"
+            },
+            "receipt": {
+              "type": "string"
+            },
+            "guaranteed": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "uniqueItems": true
+            },
+            "conditional": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "uniqueItems": true
+            },
+            "indeterminate": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "uniqueItems": true
+            },
+            "pair": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "uniqueItems": true,
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "pair_support": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": {
+                    "enum": [
+                      "yes",
+                      "no",
+                      "unknown"
+                    ]
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "site",
+            "day",
+            "receipt",
+            "guaranteed",
+            "conditional",
+            "indeterminate",
+            "pair",
+            "pair_support"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "simulated": true
+}

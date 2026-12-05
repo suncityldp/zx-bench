@@ -1,0 +1,25 @@
+{
+  "sourceId": "RM-CN-030",
+  "sourceVersion": "7.0.0-code-parity-panel-census",
+  "declaredDifficulty": "adversarial",
+  "expected": {
+    "baseline": {
+      "minimum": 6,
+      "count": 18,
+      "oddMinimum": 9,
+      "oddCount": 159
+    },
+    "amended": {
+      "minimum": 6,
+      "count": 6,
+      "oddMinimum": 9,
+      "oddCount": 32
+    }
+  },
+  "weights": {
+    "minimum": 10,
+    "count": 15,
+    "oddMinimum": 10,
+    "oddCount": 15
+  }
+}

@@ -2,6 +2,15 @@
 
 All notable changes to ZxBench are documented here.
 
+## [0.3.0-rc.3] — 2026-12-05
+
+- Bundle the prompts, inputs and graders for 944 questions. The standard run selects the public questions. Installing existing local material enables the other 29.
+- Replace 29 questions that reused upstream benchmark content and one permissions audit. Keep 150 Program questions in the main bank and all 60 Go questions in their own workspace.
+- Distribute Office Files 1.2 with 24 newly authored tasks and carry forward the licensed SpreadsheetBench workbooks. Keep earlier runs tied to their original versions.
+- Restore native artifact grading, independent subtask scores and per-answer evidence review for the financial restatement task. Add setup for the scoring containers.
+
+[完整发布说明](docs/release-v0.3.0-rc.3.md)
+
 ## [0.3.0-rc.2] — 2026-12-05
 
 - Restore the 973-question benchmark. Program has 150 questions, including 60 engineering replacements. The 60-question Go benchmark is separate.

@@ -1,0 +1,48 @@
+投影视图必须从两处标记读到真实验收凭证。环境为 Pillow 12.3.0。下列程序从样例帧产生实时视图及备份，各案独立调用。输出实际过验收及未过验收的视图名。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from PIL import Image
+def receipt(mode,orientation,events):
+    colors={'r':(255,0,0,255),'g':(0,255,0,255),'x':(0,0,0,255)}
+    words=len(mode)
+    backing=bytearray(value for name in ('r','x','x','g') for value in colors[name][:words])
+    current=Image.frombuffer(mode,(2,2),backing,'raw',mode,0,orientation)
+    seen={'live':current}
+    for action,name,target in events:
+        if action=='copy':
+            seen[name]=current.copy()
+        elif action=='alias':
+            seen[name]=current
+        elif action=='crop':
+            seen[name]=current.crop((0,0,2,2))
+        elif action=='input':
+            index=int(name)
+            backing[index*words:(index+1)*words]=bytes(colors[target][:words])
+        elif action=='write':
+            seen[name].putpixel((0,0),colors[target][:words])
+        else:
+            seen[name].load()
+    usable=[]
+    rejected=[]
+    for name,frame in seen.items():
+        if frame.getpixel((0,0))==colors['r'][:words] and frame.getpixel((1,1))==colors['g'][:words]:
+            usable.append(name)
+        else:
+            rejected.append(name)
+    return {'released':usable,'held':rejected}
+
+F04 ["RGBA", 1, [["copy", "fixed", null], ["alias", "view", null], ["input", 0, "x"]]]
+F11 ["RGB", 1, [["copy", "fixed", null], ["alias", "view", null], ["input", 0, "x"]]]
+F22 ["RGBA", 1, [["crop", "still", null], ["input", 0, "x"], ["copy", "fixed", null]]]
+F31 ["RGBA", 1, [["copy", "fixed", null], ["write", "live", "r"], ["input", 0, "x"], ["crop", "still", null]]]
+F40 ["RGBA", 1, [["alias", "view", null], ["input", 0, "x"], ["write", "view", "r"], ["input", 3, "x"], ["copy", "fixed", null]]]
+F51 ["RGB", 1, [["alias", "view", null], ["input", 0, "x"], ["write", "view", "x"], ["input", 0, "r"], ["copy", "fixed", null]]]
+F60 ["RGBA", 1, [["copy", "fixed", null], ["alias", "view", null], ["input", 0, "x"], ["load", "live", null], ["input", 0, "r"]]]
+F69 ["RGBA", 1, [["input", 0, "x"], ["crop", "still", null], ["input", 0, "r"], ["copy", "fixed", null]]]
+F77 ["RGBA", -1, [["copy", "fixed", null], ["alias", "view", null]]]
+F84 ["RGBA", -1, [["input", 2, "r"], ["input", 1, "g"], ["copy", "fixed", null], ["input", 3, "x"]]]
+F91 ["RGB", -1, [["input", 2, "r"], ["input", 1, "g"], ["copy", "fixed", null]]]
+F98 ["RGBA", 1, [["copy", "fixed", null], ["write", "fixed", "x"], ["input", 3, "x"], ["alias", "view", null]]]
+
+返回一个 JSON 对象，按案号给出完整结果。

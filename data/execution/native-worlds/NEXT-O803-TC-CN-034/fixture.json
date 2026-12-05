@@ -1,0 +1,7 @@
+{
+  "normal-application": {
+    "setup": "CREATE TABLE request(id TEXT PRIMARY KEY, lane TEXT, reference TEXT, approved INTEGER);\nINSERT INTO request VALUES\n  ('A1','legacy','007',1), ('A2','legacy','021.0',1),\n  ('B1','current','007',1), ('B2','current','X-2',1),\n  ('C1','alias','K-9',1), ('C2','alias','Z041',1), ('C3','alias','z044',1),\n  ('D1','current','PEND',0);\nCREATE TABLE ledger(lane TEXT, item TEXT, revision INTEGER,\n  external_number NUMERIC, external_alias TEXT COLLATE NOCASE, state TEXT);\nINSERT INTO ledger VALUES\n  ('legacy','L1',1,7,NULL,'posted'),\n  ('legacy','L2',1,21,NULL,'posted'), ('legacy','L2',2,21,NULL,'reversed'),\n  ('current','B1',1,7,NULL,'posted'), ('current','B2',1,'X-2',NULL,'posted'),\n  ('alias','C1',1,NULL,'k-9','posted'),\n  ('alias','C2',1,NULL,'Z041','posted'), ('alias','C2',2,NULL,'Z044','posted');",
+    "selector": "WITH live AS (\n  SELECT * FROM ledger AS e\n  WHERE e.revision = (\n    SELECT max(other.revision) FROM ledger AS other\n    WHERE other.lane = e.lane AND other.item = e.item\n  )\n)\nSELECT r.id FROM request AS r\nWHERE r.approved = 1 AND NOT EXISTS (\n  SELECT 1 FROM live AS e\n  WHERE e.lane = r.lane AND e.state = 'posted'\n    AND CASE r.lane\n      WHEN 'legacy' THEN e.external_number = r.reference\n      WHEN 'current' THEN COALESCE(e.external_number, '') = +r.reference\n      WHEN 'alias' THEN e.external_alias = +r.reference\n    END\n)\nORDER BY r.id;",
+    "sqliteVersion": "3.53.1"
+  }
+}

@@ -1,0 +1,56 @@
+# 整数支付通道的入账回执
+
+结算账簿要把已经以分为单位的十进制调整额移交给只接收有符号 64 位整数的通道。下方 C# 脚本并行审计四种既有转换路径，每条从同一个原额独立尝试。运行环境为 Windows x64、.NET 10。请恢复实际回执，以便区分哪条路径入账、挂起或生成空操作。
+
+提交 JSON 对象，键 R1 至 R7 对应 adjustments 的七项。每个值是按 Direct、Rounded、Legacy、Guarded 的顺序得到的四个回执字符串，照 Post 的返回内容填。允许单层 report 包装或 JSON 围栏。评分只核对实际分流和入账金额。无需修复程序或解释。
+
+```csharp
+using System;
+using System.Globalization;
+
+public static class RailAudit
+{
+    static long Direct(decimal value) => unchecked((long)value);
+    static long Rounded(decimal value) => Convert.ToInt64(value);
+    static long Legacy(decimal value) => unchecked((long)(double)value);
+    static long Guarded(decimal value) => checked((long)(double)value);
+
+    static string Post(decimal value, Func<decimal,long> convert)
+    {
+        try
+        {
+            long result = convert(value);
+            if (result == 0) return "no-op";
+            return "posted:" + result.ToString(CultureInfo.InvariantCulture);
+        }
+        catch (OverflowException)
+        {
+            return "held";
+        }
+    }
+
+    public static string[] Receipts()
+    {
+        decimal[] adjustments =
+        {
+            decimal.MaxValue,
+            9223372036854775807.9m,
+            9223372036854775806.5m,
+            -9223372036854775808.9m,
+            -9223372036854775807.5m,
+            1.5m,
+            -0.5m,
+        };
+        var receipts = new string[adjustments.Length * 4];
+        int next = 0;
+        foreach (decimal value in adjustments)
+        {
+            receipts[next++] = Post(value, Direct);
+            receipts[next++] = Post(value, Rounded);
+            receipts[next++] = Post(value, Legacy);
+            receipts[next++] = Post(value, Guarded);
+        }
+        return receipts;
+    }
+}
+```

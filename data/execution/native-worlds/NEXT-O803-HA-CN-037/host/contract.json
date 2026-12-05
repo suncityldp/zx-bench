@@ -1,0 +1,22 @@
+{
+  "sourceId": "HA-CN-037",
+  "sourceVersion": "3.0.0-recovery-archive-identity",
+  "reuse": [
+    96,
+    98,
+    99
+  ],
+  "recompute": [
+    95,
+    97,
+    100
+  ],
+  "expected": {
+    "95": "a6e29332231afb5a82820f5325257efcf988837aa97273ebddcb4025eb8e5a1e",
+    "96": "7c4ee4496acceff960c826f866b269d9b7f3a1197b459ccb39ff79a232a29b8a",
+    "97": "580709dd97270b831bcbd10bb3f8f781fbffa46d699de3aaf17d8bf29c440ef8",
+    "98": "c7c53d148da55c320c229f66fafb5c8541387755580942958f95b249e7bd5fab",
+    "99": "086f17aef9967229230fda92bd83a73ca51ef95c9dda1dd8e0c772ad57272c00",
+    "100": "c0dfc46eca82ee31a59c463382f75cb72ebdd078bcd2c10485a84cbcf24f67bc"
+  }
+}

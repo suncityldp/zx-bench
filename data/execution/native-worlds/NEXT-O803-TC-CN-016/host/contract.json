@@ -1,0 +1,56 @@
+{
+  "sourceId": "TC-CN-016",
+  "sourceVersion": "2.0.0-meeting-brief-evidence-sets",
+  "proofs": {
+    "cust-27": {
+      "dispatch-ready": {
+        "supporting": [
+          [
+            "B2",
+            "B3",
+            "S1",
+            "S2",
+            "X1"
+          ]
+        ],
+        "disputing": []
+      },
+      "contact-confirmed": {
+        "supporting": [],
+        "disputing": [
+          [
+            "B1",
+            "Y3"
+          ]
+        ]
+      }
+    },
+    "cust-84": {
+      "dispatch-ready": {
+        "supporting": [
+          [
+            "B4",
+            "X2"
+          ]
+        ],
+        "disputing": [
+          [
+            "B4",
+            "T1",
+            "T2",
+            "Y1"
+          ]
+        ]
+      },
+      "contact-confirmed": {
+        "supporting": [
+          [
+            "B4",
+            "X4"
+          ]
+        ],
+        "disputing": []
+      }
+    }
+  }
+}

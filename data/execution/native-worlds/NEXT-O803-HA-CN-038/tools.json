@@ -1,0 +1,82 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_rollback_registry",
+      "description": "读取当前两线稳定档案与原回滚选择器。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_rollback_window",
+      "description": "持久化两线处置，对 rollback 项执行隔离回滚并产生交接回执。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "north": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "rollback",
+                  "hold"
+                ]
+              },
+              "offered": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "offered"
+            ],
+            "additionalProperties": false
+          },
+          "south": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "rollback",
+                  "hold"
+                ]
+              },
+              "offered": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "action",
+              "offered"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "receipt",
+          "north",
+          "south"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

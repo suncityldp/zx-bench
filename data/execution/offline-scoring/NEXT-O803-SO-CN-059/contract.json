@@ -1,0 +1,75 @@
+{
+  "sourceId": "SO-CN-059",
+  "sourceVersion": "2.0.0-publication-recursion-receipts",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "archive": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "J",
+      "K"
+    ],
+    "publish": [
+      "A",
+      "D",
+      "G",
+      "H",
+      "K"
+    ],
+    "preview": [
+      "A",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "J",
+      "K"
+    ]
+  },
+  "rubric": [
+    [
+      "archive_shape",
+      "archive",
+      "ABCDEFGHIJK",
+      15
+    ],
+    [
+      "publish_root_and_live",
+      "publish",
+      "ABC",
+      15
+    ],
+    [
+      "publish_vault_entry",
+      "publish",
+      "DGH",
+      20
+    ],
+    [
+      "publish_vault_live_reentry",
+      "publish",
+      "EFI",
+      20
+    ],
+    [
+      "publish_checked_archive_anchor",
+      "publish",
+      "JK",
+      20
+    ],
+    [
+      "preview_local_policy",
+      "preview",
+      "ABCDEFGHIJK",
+      10
+    ]
+  ]
+}

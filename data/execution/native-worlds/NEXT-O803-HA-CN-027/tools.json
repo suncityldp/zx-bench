@@ -1,0 +1,52 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_daily_report_adapters",
+      "description": "读取排程命令、当前关账和登记成本。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_daily_report_adapters",
+      "description": "保存两套实际日报预演。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "steady": {
+            "type": "string",
+            "enum": [
+              "J-11",
+              "J-39",
+              "J-72"
+            ]
+          },
+          "hold": {
+            "type": "string",
+            "enum": [
+              "J-11",
+              "J-39",
+              "J-72"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "steady",
+          "hold"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

@@ -1,0 +1,141 @@
+{
+  "sourceId": "SO-CN-006",
+  "sourceVersion": "5.0.0-actual-sql-json-release-payloads",
+  "expected": {
+    "D04": {
+      "approved": [],
+      "held": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "D11": {
+      "approved": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "held": [
+        "B",
+        "D"
+      ]
+    },
+    "D19": {
+      "approved": [],
+      "held": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "D26": {
+      "approved": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "held": [
+        "B",
+        "D"
+      ]
+    },
+    "D37": {
+      "approved": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "held": [
+        "B",
+        "D"
+      ]
+    },
+    "D48": {
+      "approved": [
+        [
+          "A",
+          "P-A"
+        ],
+        [
+          "C",
+          "P-C"
+        ]
+      ],
+      "held": [
+        "B"
+      ]
+    },
+    "D51": {
+      "approved": [],
+      "held": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "D60": {
+      "approved": [],
+      "held": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "D71": {
+      "approved": [
+        [
+          "A",
+          "P-A"
+        ]
+      ],
+      "held": [
+        "B"
+      ]
+    },
+    "D82": {
+      "approved": [],
+      "held": [
+        "A",
+        "B"
+      ]
+    },
+    "D93": {
+      "approved": [],
+      "held": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "D99": {
+      "approved": [
+        [
+          "B",
+          "P-B-top"
+        ]
+      ],
+      "held": [
+        "A"
+      ]
+    }
+  }
+}

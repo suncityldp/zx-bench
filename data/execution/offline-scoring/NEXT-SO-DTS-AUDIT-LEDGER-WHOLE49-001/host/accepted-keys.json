@@ -1,0 +1,204 @@
+{
+  "sourceId": "NEXT-SO-DTS-AUDIT-LEDGER-WHOLE49-001",
+  "sourceVersion": "1.0.0-raw-dts-ledger-construction",
+  "universe": [
+    "F003",
+    "F011",
+    "F023",
+    "F043",
+    "F143",
+    "F061",
+    "F073",
+    "F079",
+    "F097",
+    "F107",
+    "F127",
+    "F139",
+    "F149",
+    "F151",
+    "F167"
+  ],
+  "answer": {
+    "accountId": "ledger-AC17",
+    "currency": "USD",
+    "ledger": [
+      {
+        "sumFact": "F003",
+        "bound": true,
+        "reportedValue": "1200",
+        "entries": [
+          {
+            "sourceFact": "F011",
+            "concept": "{urn:ledger:cashflow}CashNet",
+            "weight": "1",
+            "value": "500"
+          },
+          {
+            "sourceFact": "F023",
+            "concept": "{urn:ledger:cashflow}CashNet",
+            "weight": "1",
+            "value": "50"
+          },
+          {
+            "sourceFact": "F043",
+            "concept": "{urn:ledger:cashflow}CashNet",
+            "weight": "1",
+            "value": "100"
+          },
+          {
+            "sourceFact": "F127",
+            "concept": "{urn:ledger:cashflow}CashNet",
+            "weight": "1",
+            "value": "99"
+          },
+          {
+            "sourceFact": "F139",
+            "concept": "{urn:ledger:cashflow}CashNet",
+            "weight": "1",
+            "value": "500"
+          }
+        ]
+      },
+      {
+        "sumFact": "F011",
+        "bound": true,
+        "reportedValue": "500",
+        "entries": [
+          {
+            "sourceFact": "F013",
+            "concept": "{urn:ledger:cashflow}Sales",
+            "weight": "1",
+            "value": "600"
+          },
+          {
+            "sourceFact": "F017",
+            "concept": "{urn:ledger:cashflow}Fees",
+            "weight": "-1",
+            "value": "100"
+          },
+          {
+            "sourceFact": "F029",
+            "concept": "{urn:ledger:cashflow}Sales",
+            "weight": "1",
+            "value": "60"
+          },
+          {
+            "sourceFact": "F031",
+            "concept": "{urn:ledger:cashflow}Fees",
+            "weight": "-1",
+            "value": "10"
+          }
+        ]
+      },
+      {
+        "sumFact": "F023",
+        "bound": true,
+        "reportedValue": "50",
+        "entries": [
+          {
+            "sourceFact": "F029",
+            "concept": "{urn:ledger:cashflow}Sales",
+            "weight": "1",
+            "value": "60"
+          },
+          {
+            "sourceFact": "F031",
+            "concept": "{urn:ledger:cashflow}Fees",
+            "weight": "-1",
+            "value": "10"
+          }
+        ]
+      },
+      {
+        "sumFact": "F043",
+        "bound": false,
+        "reportedValue": "100",
+        "entries": []
+      },
+      {
+        "sumFact": "F143",
+        "bound": true,
+        "reportedValue": "100",
+        "entries": [
+          {
+            "sourceFact": "F043",
+            "concept": "{urn:ledger:cashflow}CashNet",
+            "weight": "1",
+            "value": "100"
+          }
+        ]
+      },
+      {
+        "sumFact": "F061",
+        "bound": false,
+        "reportedValue": null,
+        "entries": []
+      },
+      {
+        "sumFact": "F073",
+        "bound": false,
+        "reportedValue": "0",
+        "entries": []
+      },
+      {
+        "sumFact": "F107",
+        "bound": true,
+        "reportedValue": "80",
+        "entries": [
+          {
+            "sourceFact": "F113",
+            "concept": "{urn:ledger:cashflow}Fees",
+            "weight": "-1",
+            "value": "15"
+          }
+        ]
+      },
+      {
+        "sumFact": "F127",
+        "bound": false,
+        "reportedValue": "99",
+        "entries": []
+      },
+      {
+        "sumFact": "F139",
+        "bound": false,
+        "reportedValue": "500",
+        "entries": []
+      },
+      {
+        "sumFact": "F149",
+        "bound": false,
+        "reportedValue": "50",
+        "entries": []
+      },
+      {
+        "sumFact": "F151",
+        "bound": false,
+        "reportedValue": "51",
+        "entries": []
+      },
+      {
+        "sumFact": "F167",
+        "bound": false,
+        "reportedValue": "50",
+        "entries": []
+      }
+    ],
+    "summary": {
+      "boundCount": 5,
+      "unboundCount": 8
+    }
+  },
+  "publicPrefixes": {
+    "xs": "http://www.w3.org/2001/XMLSchema",
+    "xbrli": "http://www.xbrl.org/2003/instance",
+    "link": "http://www.xbrl.org/2003/linkbase",
+    "xlink": "http://www.w3.org/1999/xlink",
+    "a": "urn:ledger:cashflow",
+    "f": "urn:ledger:desk",
+    "xsi": "http://www.w3.org/2001/XMLSchema-instance",
+    "b": "urn:ledger:cashflow",
+    "cur": "http://www.xbrl.org/2003/iso4217",
+    "money": "http://www.xbrl.org/2003/iso4217"
+  }
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "key": "counts",
+    "options": [
+      [
+        673,
+        1228,
+        15,
+        97,
+        314,
+        446,
+        372,
+        208,
+        96,
+        39,
+        15
+      ]
+    ],
+    "weight": 30,
+    "core": true
+  },
+  {
+    "key": "objective",
+    "options": [
+      [
+        10,
+        4,
+        23843
+      ]
+    ],
+    "weight": 35,
+    "core": true
+  },
+  {
+    "key": "panels",
+    "options": [
+      [
+        [
+          4,
+          7
+        ]
+      ]
+    ],
+    "weight": 35,
+    "core": true
+  }
+]

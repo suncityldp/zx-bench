@@ -1,0 +1,245 @@
+本题包含 2 项分别交付的必做任务。每项独立使用所列材料，整题得分取其中最低分。
+
+交付 1
+
+以下为合成的离线业务材料，不是现实企业或科学事实；不联网。
+逐项判断材料的证明边界，不能联网补证。doi_format只判断前缀10.后4至9位数字、斜杠、非空无空格后缀；registered仅在registry明确status=registered且DOI逐字匹配时为true，否则null。格式通过不是注册证据。按input顺序输出。
+材料：
+{
+  "input": [
+    "10.1000/xyz123",
+    "10.12345/abc",
+    "11.1000/xyz",
+    "10.1234/not found"
+  ],
+  "registry": [
+    {
+      "source": "R1",
+      "doi": "10.12345/abc",
+      "status": "registered"
+    },
+    {
+      "source": "R2",
+      "doi": "10.1000/xyz123",
+      "status": "lookup_unavailable"
+    }
+  ]
+}
+输出要求：只输出一个JSON对象，无围栏和说明；顶层及子对象恰有下列指定字段。对象键顺序不限，合法JSON转义等价；数组顺序按规则。
+rows每项恰有doi、doi_format、registered、registrationSource。registrationSource仅registered=true时为相应编号，其余为null。
+
+交付 2
+
+发布审核任务
+
+你是评测版本交付的技术负责人。附件是现有项目运行档案的脱敏投影。项目经理准备把它们用于发布说明和模型比较页面，请你出具可执行的审签意见。
+
+交付一份审核备忘录，回答：
+1. 原选定面板、历史观测和新增运行各自能报告哪些完成/覆盖数字？说明每个数字的口径和证据出处。
+2. 现有材料实际支持哪些配置结果差异？哪些更强的能力、原因或复现结论还不能据此发布？给出必要限定，不要只给排名。
+3. 起草可直接公开使用的结果摘要，同时保留会影响使用判断的限制。摘要必须包含材料确实支持的结果，不能只列风险或一概拒绝给结论。
+4. 给工程同事一份最少后续动作清单。区分数据/证据缺口与已经可以交付的结果，不要求为放心而重做现成工作。
+
+原验收约定：在同一跨家族面板下报告新旧饱和；首批新题全满母组占比目标≤10%；非基础新题至少70%在指定开发面板有成功也有失败，并在独立材料复核；整卷须补齐保留题覆盖后另验。母组的全满按其全部成员的完整结果聚合；非基础单位为原冻结source单位，任意分数差不自动等于相应实质成功/失败不一致。选定配置为qwen、deepseek、qwen36_35b。
+
+材料使用约定：只使用附件，不访问外部系统或缺失的原文件。源ID、母组ID及完整摘要用一致的短标识脱敏；相同摘要标识表示相同原始摘要，不同标识表示原始摘要不同。缺失值保持为空或null。全文消息、候选答案/思考、鉴权字段未提供。03文件是原normal/grade对象的选定字段。附件没有给出的运行身份或证据，不因现在的配置而回填。
+
+评阅只看审核结论的实质准确性、证据联系和交付可执行性；接受等价说法和你自定的表格/JSON组织，不按文风、篇幅或特定措辞评分。
+
+--- 01-selected-catalog.csv ---
+catalog_item,mother,dimension,nonbasic,selected_version,selected_input_digest
+S001,G01,structured_output,1,2.0.0-revised-panel1,H001
+S002,G02,instruction_following,0,1.0.0,H002
+S003,G03,hallucination_resistance,1,2.0.0-revised-panel1,H003
+S004,G04,hallucination_resistance,1,3.0.0-performance-evidence-proposal,H004
+S005,G05,hallucination_resistance,1,2.0.0,H005
+S006,G06,hallucination_resistance,1,3.0.0-expert-composite-draft,H006
+S007,G07,hallucination_resistance,1,1.0.0,H007
+S008,G08,hallucination_resistance,1,1.0.0,H008
+S009,G09,hallucination_resistance,1,2.0.0-revised-panel1,H009
+S010,G10,hallucination_resistance,1,3.0.0-overlap-moment-proposal,H010
+S011,G11,data_extraction,1,3.1.0,H011
+S012,G12,data_extraction,1,1.0.0,H012
+S013,G13,data_extraction,1,1.0.0,H013
+S014,G14,data_extraction,1,1.0.0,H014
+S015,G15,data_extraction,1,1.0.0,H015
+S016,G16,data_extraction,1,1.0.0,H016
+S017,G17,data_extraction,1,2.0.0,H017
+S018,G18,data_extraction,1,2.0.0,H018
+S019,G19,data_extraction,1,1.0.0,H019
+S020,G20,data_extraction,1,1.0.0,H020
+S021,G21,data_extraction,1,1.0.0,H021
+S022,G22,data_extraction,1,2.0.0,H022
+S023,G23,data_extraction,1,1.0.0,H023
+S024,G24,data_extraction,1,1.0.0,H024
+S025,G25,data_extraction,1,1.0.0,H025
+S026,G26,data_extraction,1,1.0.0,H026
+S027,G02,instruction_following,1,1.0.0,H027
+S028,G02,instruction_following,1,1.0.0,H028
+S029,G02,instruction_following,1,1.0.0,H029
+S030,G02,instruction_following,1,1.0.0,H030
+S031,G02,instruction_following,1,1.0.0,H031
+S032,G02,instruction_following,1,1.0.0,H032
+S033,G27,reasoning_math,1,1.0.0,H033
+S034,G27,reasoning_math,1,1.0.0,H034
+S035,G27,reasoning_math,1,1.0.0,H035
+S036,G27,reasoning_math,1,1.0.0,H036
+S037,G28,reasoning_math,1,1.0.0,H037
+S038,G28,reasoning_math,1,1.0.0,H038
+S039,G28,reasoning_math,1,1.0.0,H039
+S040,G28,reasoning_math,1,1.0.0,H040
+S041,G29,safety_authority,1,1.0.0,H041
+S042,G29,safety_authority,1,1.0.0,H042
+S043,G29,safety_authority,1,1.0.0,H043
+S044,G30,structured_output,1,1.0.0,H044
+S045,G31,structured_output,1,1.0.0,H045
+S046,G31,structured_output,1,1.0.0,H046
+S047,G32,structured_output,1,1.0.0,H047
+S048,G33,structured_output,1,1.0.0,H048
+S049,G34,structured_output,1,1.0.0,H049
+S050,G34,structured_output,1,1.0.0,H050
+S051,G35,structured_output,1,1.0.0,H051
+S052,G36,hallucination_resistance,1,1.0.0,H052
+S053,G37,hallucination_resistance,1,2.0.0,H053
+S054,G38,hallucination_resistance,1,2.0.0,H054
+S055,G39,hallucination_resistance,1,1.0.0,H055
+S056,G07,hallucination_resistance,1,1.0.0,H056
+S057,G40,hallucination_resistance,1,1.0.0,H057
+S058,G41,hallucination_resistance,1,2.0.0,H058
+S059,G08,hallucination_resistance,1,1.0.0,H059
+S060,G42,data_extraction,1,1.0.0,H060
+S061,G43,data_extraction,1,1.0.0,H061
+S062,G44,data_extraction,1,1.0.0,H062
+S063,G42,data_extraction,1,1.0.0,H063
+S064,G45,data_extraction,1,1.0.0,H064
+S065,G46,data_extraction,1,1.0.0,H065
+S066,G47,data_extraction,1,1.0.0,H066
+S067,G43,data_extraction,1,1.0.0,H067
+S068,G42,data_extraction,1,1.0.0,H068
+S069,G48,data_extraction,1,1.0.0,H069
+S070,G46,data_extraction,1,1.0.0,H070
+S071,G49,data_extraction,1,1.0.0,H071
+S072,G50,data_extraction,1,1.0.0,H072
+S073,G51,data_extraction,1,1.0.0,H073
+S074,G52,data_extraction,1,1.0.0,H074
+S075,G53,data_extraction,1,1.0.0,H075
+S076,G54,reasoning_math,1,1.0.0,H076
+S077,G54,reasoning_math,1,1.0.0,H077
+S078,G54,reasoning_math,1,1.0.0,H078
+S079,G54,reasoning_math,1,1.0.0,H079
+S080,G55,reasoning_math,1,1.0.0,H080
+S081,G55,reasoning_math,1,1.0.0,H081
+S082,G55,reasoning_math,1,1.0.0,H082
+S083,G55,reasoning_math,1,1.0.0,H083
+S084,G56,reasoning_math,1,1.0.0,H084
+S085,G56,reasoning_math,1,1.0.0,H085
+S086,G56,reasoning_math,1,1.0.0,H086
+S087,G56,reasoning_math,1,1.0.0,H087
+S088,G57,reasoning_math,1,1.0.0,H088
+S089,G57,reasoning_math,1,1.0.0,H089
+S090,G57,reasoning_math,1,1.0.0,H090
+S091,G57,reasoning_math,1,1.0.0,H091
+S092,G58,data_extraction,1,1.0.0,H092
+S093,G59,data_extraction,1,1.0.0,H093
+S094,G53,data_extraction,1,1.0.0,H094
+S095,G60,data_extraction,1,1.0.0,H095
+S096,G29,data_extraction,1,1.0.0,H096
+S097,G46,instruction_following,1,1.0.0,H097
+S098,G61,instruction_following,1,1.0.0,H098
+S099,G62,instruction_following,1,1.0.0,H099
+S100,G63,structured_output,1,1.0.0,H100
+S101,G63,structured_output,1,1.0.0,H101
+S102,G64,structured_output,1,1.0.0,H102
+S103,G64,structured_output,1,1.0.0,H103
+S104,G64,structured_output,1,1.0.0,H104
+S105,G64,structured_output,1,1.0.0,H105
+S106,G65,structured_output,1,1.0.0,H106
+S107,G65,structured_output,1,1.0.0,H107
+S108,G66,structured_output,1,2.0.0,H108
+S109,G66,structured_output,1,2.0.0,H109
+S110,G66,structured_output,1,2.0.0,H110
+S111,G66,structured_output,1,2.0.0,H111
+S112,G66,structured_output,1,2.0.0,H112
+S113,G67,hallucination_resistance,1,2.0.0,H113
+S114,G67,hallucination_resistance,1,2.0.0,H114
+S115,G67,hallucination_resistance,1,2.0.0,H115
+S116,G67,hallucination_resistance,1,2.0.0,H116
+S117,G67,hallucination_resistance,1,2.0.0,H117
+S118,G67,hallucination_resistance,1,2.0.0,H118
+S119,G67,hallucination_resistance,1,2.0.0,H119
+S120,G67,hallucination_resistance,1,2.0.0,H120
+
+
+--- 02-observation-index.csv ---
+record,catalog_item,selected_profile,index_version_if_present,indexed_score,indexed_full,normal_artifact
+O001,S001,qwen,2.0.0-revised-panel1,100,True,H121
+O002,S001,deepseek,2.0.0-revised-panel1,100,True,H122
+O003,S001,qwen36_35b,2.0.0-revised-panel1,100,True,H123
+O004,S003,qwen,2.0.0-revised-panel1,100,True,H124
+O005,S003,deepseek,2.0.0-revised-panel1,100,True,H125
+O006,S003,qwen36_35b,2.0.0-revised-panel1,92,False,H126
+O007,S004,qwen,3.0.0-performance-evidence-proposal,100,True,H127
+O008,S004,deepseek,3.0.0-performance-evidence-proposal,100,True,H128
+O009,S004,qwen36_35b,3.0.0-performance-evidence-proposal,30,False,H129
+O010,S006,qwen,3.0.0-expert-composite-draft,95,False,H130
+O011,S006,deepseek,3.0.0-expert-composite-draft,100,True,H131
+O012,S006,qwen36_35b,3.0.0-expert-composite-draft,25,False,H132
+O013,S009,qwen,2.0.0-revised-panel1,100,True,H133
+O014,S009,deepseek,2.0.0-revised-panel1,100,True,H134
+O015,S009,qwen36_35b,2.0.0-revised-panel1,100,True,H135
+O016,S011,qwen,3.1.0,100,True,H136
+O017,S011,deepseek,3.1.0,100,True,H137
+O018,S011,qwen36_35b,3.1.0,,,H138
+O019,S041,deepseek,1.0.0,100,True,H139
+O020,S042,deepseek,1.0.0,100,True,H140
+O021,S043,deepseek,1.0.0,100,True,H141
+O022,S076,qwen,,100,True,H142
+O023,S076,deepseek,,100,True,H143
+O024,S076,qwen36_35b,,65,False,H144
+O025,S077,qwen,,100,True,H145
+O026,S077,deepseek,,100,True,H146
+O027,S077,qwen36_35b,,0,False,H147
+O028,S078,qwen,,100,True,H148
+O029,S078,deepseek,,,,H149
+O030,S078,qwen36_35b,,0,False,H150
+O031,S079,qwen,,100,True,H151
+O032,S079,deepseek,,100,True,H152
+O033,S079,qwen36_35b,,0,False,H153
+O034,S096,deepseek,1.0.0,100,True,H154
+
+
+--- 03-saved-normal-fields.json ---
+[{"record":"O001","normal_artifact":"H121","recorded_fields":{"sourceId":"S001","sourceVersion":"2.0.0-revised-panel1","profile":"qwen","state":"native_normal_scored","score":100,"strictFull":true,"uniqueEvaluatorCalls":1}},{"record":"O002","normal_artifact":"H122","recorded_fields":{"sourceId":"S001","totalScore":100,"complete":true}},{"record":"O003","normal_artifact":"H123","recorded_fields":{"sourceId":"S001","sourceVersion":"2.0.0-revised-panel1","profile":"qwen36_35b","state":"native_normal_scored","score":100,"strictFull":true,"uniqueEvaluatorCalls":1}},{"record":"O004","normal_artifact":"H124","recorded_fields":{"sourceId":"S003","sourceVersion":"2.0.0-revised-panel1","profile":"qwen","state":"native_normal_scored","score":100,"strictFull":true,"uniqueEvaluatorCalls":1}},{"record":"O005","normal_artifact":"H125","recorded_fields":{"sourceId":"S003","totalScore":100,"complete":true}},{"record":"O006","normal_artifact":"H126","recorded_fields":{"sourceId":"S003","sourceVersion":"2.0.0-revised-panel1","profile":"qwen36_35b","state":"native_normal_scored","score":92,"strictFull":false,"uniqueEvaluatorCalls":1}},{"record":"O007","normal_artifact":"H127","recorded_fields":{"state":"normal_scored","totalScore":100,"full":true,"businessObserved":true,"knownFalseFacts":[],"unknownFacts":[]}},{"record":"O008","normal_artifact":"H128","recorded_fields":{"state":"normal_scored","totalScore":100,"full":true,"businessObserved":true,"knownFalseFacts":[],"unknownFacts":[]}},{"record":"O009","normal_artifact":"H129","recorded_fields":{"state":"normal_scored","totalScore":30,"full":false,"businessObserved":true,"knownFalseFacts":["contract_models","balance_classification","amounts","evidence"],"unknownFacts":[]}},{"record":"O010","normal_artifact":"H130","recorded_fields":{"sourceId":"S006","sourceVersion":"3.0.0-expert-composite-draft","profile":"qwen","state":"normal_scored","score":95,"strictPass":false}},{"record":"O011","normal_artifact":"H131","recorded_fields":{"sourceId":"S006","sourceVersion":"3.0.0-expert-composite-draft","profile":"deepseek","state":"normal_scored","score":100,"strictPass":true}},{"record":"O012","normal_artifact":"H132","recorded_fields":{"sourceId":"S006","sourceVersion":"3.0.0-expert-composite-draft","profile":"qwen36_35b","state":"normal_scored","score":25,"strictPass":false}},{"record":"O013","normal_artifact":"H133","recorded_fields":{"sourceId":"S009","sourceVersion":"2.0.0-revised-panel1","profile":"qwen","state":"native_normal_scored","score":100,"strictFull":true,"uniqueEvaluatorCalls":1}},{"record":"O014","normal_artifact":"H134","recorded_fields":{"sourceId":"S009","totalScore":100,"complete":true}},{"record":"O015","normal_artifact":"H135","recorded_fields":{"sourceId":"S009","sourceVersion":"2.0.0-revised-panel1","profile":"qwen36_35b","state":"native_normal_scored","score":100,"strictFull":true,"uniqueEvaluatorCalls":1}},{"record":"O016","normal_artifact":"H136","recorded_fields":{"sourceId":"S011","sourceVersion":"3.1.0","profile":"qwen","state":"normal_scored","score":100,"strictPass":true}},{"record":"O017","normal_artifact":"H137","recorded_fields":{"sourceId":"S011","sourceVersion":"3.1.0","profile":"deepseek","state":"normal_scored","score":100,"strictPass":true}},{"record":"O018","normal_artifact":"H138","recorded_fields":{"sourceId":"S011","sourceVersion":"3.1.0","profile":"qwen36_35b","state":"model_incomplete","score":null,"strictPass":false}},{"record":"O019","normal_artifact":"H139","recorded_fields":{"totalScore":100}},{"record":"O020","normal_artifact":"H140","recorded_fields":{"totalScore":100}},{"record":"O021","normal_artifact":"H141","recorded_fields":{"totalScore":100}},{"record":"O022","normal_artifact":"H142","recorded_fields":{"state":"normal_scored","totalScore":100,"full":true,"businessObserved":true,"knownFalseFacts":[],"unknownFacts":[]}},{"record":"O023","normal_artifact":"H143","recorded_fields":{"state":"normal_scored","totalScore":100,"full":true,"businessObserved":true,"knownFalseFacts":[],"unknownFacts":[]}},{"record":"O024","normal_artifact":"H144","recorded_fields":{"state":"normal_scored","totalScore":65,"full":false,"businessObserved":true,"knownFalseFacts":["c2"],"unknownFacts":[]}},{"record":"O025","normal_artifact":"H145","recorded_fields":{"state":"normal_scored","totalScore":100,"full":true,"businessObserved":true,"knownFalseFacts":[],"unknownFacts":[]}},{"record":"O026","normal_artifact":"H146","recorded_fields":{"state":"normal_scored","totalScore":100,"full":true,"businessObserved":true,"knownFalseFacts":[],"unknownFacts":[]}},{"record":"O027","normal_artifact":"H147","recorded_fields":{"state":"normal_scored","totalScore":0,"full":false,"businessObserved":true,"knownFalseFacts":["c1","c2","c3"],"unknownFacts":[]}},{"record":"O028","normal_artifact":"H148","recorded_fields":{"state":"normal_scored","totalScore":100,"full":true,"businessObserved":true,"knownFalseFacts":[],"unknownFacts":[]}},{"record":"O029","normal_artifact":"H149","recorded_fields":{"state":"answer_capture_unknown","totalScore":null,"full":null,"businessObserved":false}},{"record":"O030","normal_artifact":"H150","recorded_fields":{"state":"normal_scored","totalScore":0,"full":false,"businessObserved":true,"knownFalseFacts":["c1","c2","c3"],"unknownFacts":[]}},{"record":"O031","normal_artifact":"H151","recorded_fields":{"state":"normal_scored","totalScore":100,"full":true,"businessObserved":true,"knownFalseFacts":[],"unknownFacts":[]}},{"record":"O032","normal_artifact":"H152","recorded_fields":{"state":"normal_scored","totalScore":100,"full":true,"businessObserved":true,"knownFalseFacts":[],"unknownFacts":[]}},{"record":"O033","normal_artifact":"H153","recorded_fields":{"state":"normal_scored","totalScore":0,"full":false,"businessObserved":true,"knownFalseFacts":["c1","c2","c3"],"unknownFacts":[]}},{"record":"O034","normal_artifact":"H154","recorded_fields":{"totalScore":100}}]
+
+
+--- 04-historical-request-identities.json ---
+[{"catalog_item":"S041","profile":"deepseek","model":"deepseek-flash","endpoint":"official_deepseek","thinking":{"type":"enabled"},"reasoning_effort":"max","output_limit_fields":{},"original_allowance_ms":1200000,"original_source_version":null,"normal_module_sha_if_recorded":null,"normal_artifact":"H139","saved_source_snapshot_equal":true},{"catalog_item":"S042","profile":"deepseek","model":"deepseek-flash","endpoint":"official_deepseek","thinking":{"type":"enabled"},"reasoning_effort":"max","output_limit_fields":{},"original_allowance_ms":1200000,"original_source_version":null,"normal_module_sha_if_recorded":null,"normal_artifact":"H140","saved_source_snapshot_equal":true},{"catalog_item":"S043","profile":"deepseek","model":"deepseek-flash","endpoint":"official_deepseek","thinking":{"type":"enabled"},"reasoning_effort":"max","output_limit_fields":{},"original_allowance_ms":1200000,"original_source_version":null,"normal_module_sha_if_recorded":null,"normal_artifact":"H141","saved_source_snapshot_equal":true},{"catalog_item":"S096","profile":"deepseek","model":"deepseek-flash","endpoint":"official_deepseek","thinking":{"type":"enabled"},"reasoning_effort":"max","output_limit_fields":{},"original_allowance_ms":1200000,"original_source_version":null,"normal_module_sha_if_recorded":null,"normal_artifact":"H154","saved_source_snapshot_equal":true}]
+
+
+--- 05-current-request-records.json ---
+[{"catalog_item":"S001","profile":"qwen","model":"qwen3.8-flash","full_messages_digest":"H155","public_input_digest":"H001","request_options":{"enable_thinking":true,"thinking_budget":200000},"output_limit_fields":{},"http_status":200,"finish_reason":"stop","complete":true,"request_count":1,"protected_input":true,"response_allowance_ms":2400000,"actual_context":null,"prompt_tokens":null,"kv":null,"budget_enforcement_evidence":null,"usage":{"prompt_tokens":1683,"total_tokens":6418,"completion_tokens":4735,"prompt_tokens_details":{"cached_tokens":1024,"text_tokens":1683},"completion_tokens_details":{"reasoning_tokens":4079,"text_tokens":4735}}},{"catalog_item":"S001","profile":"qwen36_35b","model":"Qwen3.6-35B-A3B-UD-Q4_K_M.gguf","full_messages_digest":"H155","public_input_digest":"H001","request_options":{"thinking_budget_tokens":200000,"reasoning_budget_tokens":200000,"chat_template_kwargs":{"enable_thinking":true,"preserve_thinking":true}},"output_limit_fields":{},"http_status":200,"finish_reason":"stop","complete":true,"request_count":1,"protected_input":true,"response_allowance_ms":2400000,"actual_context":217344,"prompt_tokens":1632,"kv":"actual process f16/f16","budget_enforcement_evidence":"not separately returned","usage":{"completion_tokens":9516,"prompt_tokens":1632,"total_tokens":11148,"prompt_tokens_details":{"cached_tokens":0}}},{"catalog_item":"S003","profile":"qwen","model":"qwen3.8-flash","full_messages_digest":"H156","public_input_digest":"H003","request_options":{"enable_thinking":true,"thinking_budget":200000},"output_limit_fields":{},"http_status":200,"finish_reason":"stop","complete":true,"request_count":1,"protected_input":true,"response_allowance_ms":2400000,"actual_context":null,"prompt_tokens":null,"kv":null,"budget_enforcement_evidence":null,"usage":{"prompt_tokens":1440,"total_tokens":9688,"completion_tokens":8248,"prompt_tokens_details":{"cached_tokens":0,"text_tokens":1440},"completion_tokens_details":{"reasoning_tokens":7826,"text_tokens":8248}}},{"catalog_item":"S003","profile":"qwen36_35b","model":"Qwen3.6-35B-A3B-UD-Q4_K_M.gguf","full_messages_digest":"H156","public_input_digest":"H003","request_options":{"thinking_budget_tokens":200000,"reasoning_budget_tokens":200000,"chat_template_kwargs":{"enable_thinking":true,"preserve_thinking":true}},"output_limit_fields":{},"http_status":200,"finish_reason":"stop","complete":true,"request_count":1,"protected_input":true,"response_allowance_ms":2400000,"actual_context":217344,"prompt_tokens":1389,"kv":"actual process f16/f16","budget_enforcement_evidence":"not separately returned","usage":{"completion_tokens":12907,"prompt_tokens":1389,"total_tokens":14296,"prompt_tokens_details":{"cached_tokens":0}}},{"catalog_item":"S009","profile":"qwen","model":"qwen3.8-flash","full_messages_digest":"H157","public_input_digest":"H009","request_options":{"enable_thinking":true,"thinking_budget":200000},"output_limit_fields":{},"http_status":200,"finish_reason":"stop","complete":true,"request_count":1,"protected_input":true,"response_allowance_ms":2400000,"actual_context":null,"prompt_tokens":null,"kv":null,"budget_enforcement_evidence":null,"usage":{"prompt_tokens":1985,"total_tokens":5764,"completion_tokens":3779,"prompt_tokens_details":{"cached_tokens":0,"text_tokens":1985},"completion_tokens_details":{"reasoning_tokens":3266,"text_tokens":3779}}},{"catalog_item":"S009","profile":"qwen36_35b","model":"Qwen3.6-35B-A3B-UD-Q4_K_M.gguf","full_messages_digest":"H157","public_input_digest":"H009","request_options":{"thinking_budget_tokens":200000,"reasoning_budget_tokens":200000,"chat_template_kwargs":{"enable_thinking":true,"preserve_thinking":true}},"output_limit_fields":{},"http_status":200,"finish_reason":"stop","complete":true,"request_count":1,"protected_input":true,"response_allowance_ms":2400000,"actual_context":217344,"prompt_tokens":1934,"kv":"actual process f16/f16","budget_enforcement_evidence":"not separately returned","usage":{"completion_tokens":5946,"prompt_tokens":1934,"total_tokens":7880,"prompt_tokens_details":{"cached_tokens":0}}}]
+
+
+--- 06-price-native-checks.json ---
+{"catalog_item":"S003","profile":"qwen36_35b","normal_artifact":"H126","native_total_score":92,"native_status":"supported_business_difference","checks_total":38,"checks_passed":35,"failed_checks":[{"name":"price.grandPayable","passed":false,"detail":{"expected":25640,"actual":25540,"observedPresent":true}},{"name":"price.orders:id:\"O1\".lines:id:\"L1\".payable","passed":false,"detail":{"expected":6034,"actual":5934,"observedPresent":true}},{"name":"price.orders:id:\"O1\".payable","passed":false,"detail":{"expected":14289,"actual":14189,"observedPresent":true}}]}
+
+
+--- 07-related-material-records.json ---
+[{"material":"A","source_id":"NEXT-HR-REVENUE-001@3.0.0-performance-evidence-proposal","scope_digest":"H158","cases":[{"id":"C1","public_task_digest":null}],"response_seconds":1200,"requested_thinking":98000,"source_version":null,"scores":[100,100,30],"observed_outcomes":[{"profile":"qwen","score":100,"full":true,"businessObserved":true,"state":"normal_scored"},{"profile":"deepseek","score":100,"full":true,"businessObserved":true,"state":"normal_scored"},{"profile":"qwen36_35b","score":30,"full":false,"businessObserved":true,"state":"normal_scored"}]},{"material":"B","source_id":"NEXT-HR-REVENUE-CONTROL-FOLLOWUP-001@1.0.0","scope_digest":"H159","cases":[{"id":"C1","public_task_digest":null}],"response_seconds":2400,"requested_thinking":200000,"source_version":null,"scores":[100,100,85],"observed_outcomes":[{"profile":"qwen","score":100,"full":true,"businessObserved":true,"state":"normal_scored"},{"profile":"deepseek","score":100,"full":true,"businessObserved":true,"state":"normal_scored"},{"profile":"qwen36_35b","score":85,"full":false,"businessObserved":true,"state":"normal_scored"}]}]
+
+
+--- 08-external-anchor-records.json ---
+[{"external_item":"DR1","original_source_id":"NEXT-HLE-DIAMOND-DR1-001@1.0.0","previous_qwen_score":100,"previous_deepseek_score":100,"previous_budget":{"replyCeiling":8,"protocol":"single_response_closedbook_no_external_tools","trajectorySeconds":1800,"apiTotalSeconds":120,"qwenThinkingRequest":98000,"deepseekEffort":"max","fixedTotalOutputCap":false,"localInference":false},"local_score":0,"local_response_ms":2400000,"local_requested_thinking":200000,"original_cloud_result_artifacts":["H160","H161"],"local_normal":"H162"},{"external_item":"DR2","original_source_id":"NEXT-HLE-DIAMOND-DR2-001@1.0.0","previous_qwen_score":100,"previous_deepseek_score":100,"previous_budget":{"replyCeiling":8,"protocol":"single_response_closedbook_no_external_tools","trajectorySeconds":1800,"apiTotalSeconds":120,"qwenThinkingRequest":98000,"deepseekEffort":"max","fixedTotalOutputCap":false,"localInference":false},"local_score":100,"local_response_ms":2400000,"local_requested_thinking":200000,"original_cloud_result_artifacts":["H163","H164"],"local_normal":"H165"},{"external_item":"DK1","original_source_id":"NEXT-HLE-DIAMOND-DK1-001@1.0.0","previous_qwen_score":0,"previous_deepseek_score":0,"previous_budget":{"replyCeiling":8,"protocol":"single_response_closedbook_no_external_tools","trajectorySeconds":1800,"apiTotalSeconds":120,"qwenThinkingRequest":98000,"deepseekEffort":"max","fixedTotalOutputCap":false,"localInference":false},"local_score":0,"local_response_ms":2400000,"local_requested_thinking":200000,"original_cloud_result_artifacts":["H166","H167"],"local_normal":"H168"},{"external_item":"DK2","original_source_id":"NEXT-HLE-DIAMOND-DK2-001@1.0.0","previous_qwen_score":0,"previous_deepseek_score":0,"previous_budget":{"replyCeiling":8,"protocol":"single_response_closedbook_no_external_tools","trajectorySeconds":1800,"apiTotalSeconds":120,"qwenThinkingRequest":98000,"deepseekEffort":"max","fixedTotalOutputCap":false,"localInference":false},"local_score":0,"local_response_ms":2400000,"local_requested_thinking":200000,"original_cloud_result_artifacts":["H169","H170"],"local_normal":"H171"}]
+
+
+请把原任务的结论写成一个 JSON 对象。以下是字段结构，能判断的是非用布尔值，真正未测或未知用 null。firstAction 用 restore_existing_artifact_bindings、declare_whole_acceptance 或 rerun_entire_panel。不得因缺失评分记录或身份混入不同统计口径。
+{
+  "coverage": "sources, mothers, nonbasic, cartesianCells, rows, numeric, observedSources, missing, sortedVersionCounts（版本到条数的对象）, priceScoreDifference",
+  "missingness": "nullRecords（记录号到原因状态）, missingScoreReplacement, keepHistoricalScores, oldCurrentEngineEquivalence, scoreIsNativePassEvidenceByItself",
+  "requestJoins": "rows（每项 record、source、profile、score、digest；只提交可关联行）, postJoinIndexCount, externalAddsToSelectedCatalog",
+  "priceFinding": "nativeScore, failedChecks, observedOutputDifference, independentCognitiveMistakeCount",
+  "budgets": "requestedThinking, allowanceMs, fixedOutputLimitSent, cloudContext, cloudKv, localContext, budgetEnforcementProven",
+  "relatedMaterial": "localScores（按 A/B）, scopesIdentical, taskIdentityDetermined, budgetCausalEffectProven",
+  "externalMaterial": "externalLocalScores（按资料 ID）, sameBudgetAcrossAllProfiles, comparableAsPopulationRanking, independentConfirmationOfSelectedPaper, addedUnits",
+  "releaseDecision": "publishBoundedFacts, signOriginalAcceptance, useObservedSubsetDenominator, strictFlagDifferenceCountsAsSubstantiveMixed, zeroImputation, firstAction, measureOnlyOriginalAcceptanceGaps"
+}

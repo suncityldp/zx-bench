@@ -1,0 +1,32 @@
+这是虚构的站点校准脚本，只审核资料是否可供训练。标记为屏蔽的旧值原先没有核实。实际更正会改写站点窗口，最终从缓冲区生成独立的可发布清单。每案在 CPython 3.14 和 NumPy 2.4.3 中运行 `audit(*CASES[案号])`。以程序实际处理的站点和读数为准。只提交一个 JSON 对象，案号直接作为顶层键，每案含 `rows`（按实际顺序的 [站点号,读数] 数组）、`status`（程序判定的状态）。状态只供合成训练档案使用。
+
+```python
+import numpy as np
+
+def audit(mode, arm, writes, publish, join):
+    stations = ["N1", "N2", "N3", "S1", "S2", "S3"]
+    raw = np.ma.array([35, 190, 65, 155, 400, 88],
+                      mask=[False, True, False, True, True, False])
+    if arm == "before":
+        raw.harden_mask()
+    window = raw[1:5] if mode == "slice" else raw[[1,2,3,4]]
+    if arm == "after":
+        raw.harden_mask()
+    if arm == "window":
+        window.harden_mask()
+    for k, reading, confirmed in writes:
+        if confirmed:
+            window.mask[k] = False
+        window[k] = np.ma.masked if reading is None else reading
+    stock = raw[1:5] if publish == "raw" else window
+    prior = np.ma.array([72, 333], mask=[False, True])
+    merge = np.ma.concatenate if join == "masks" else np.concatenate
+    result = merge([prior, stock])
+    rows = [[s, int(x)] for s,x,p in
+            zip(["P1","P2"] + stations[1:5], result.data, np.ma.getmaskarray(result))
+            if not p]
+    status = "hold" if len(rows) < 4 else ("review" if max(v for _,v in rows) > 150 else "ready")
+    return {"rows": rows, "status": status}
+
+CASES = {'A10': ['slice', 'before', [[0, 80, False], [2, 90, False], [3, 70, False]], 'raw', 'masks'], 'A14': ['slice', 'after', [[0, 80, False], [2, 90, False], [3, 70, False]], 'raw', 'masks'], 'A18': ['fancy', 'before', [[0, 80, True], [2, 90, True], [3, 70, True]], 'raw', 'masks'], 'A22': ['fancy', 'before', [[0, 80, True], [2, 90, True], [3, 70, True]], 'window', 'masks'], 'A25': ['slice', 'window', [[0, 80, True], [1, None, False], [2, 90, True], [3, 70, True]], 'window', 'plain'], 'A31': ['slice', 'before', [[0, 80, False], [3, 70, True]], 'raw', 'plain'], 'A36': ['slice', 'before', [[1, None, False], [3, 70, True]], 'raw', 'masks'], 'A42': ['fancy', 'none', [[0, 96, False], [2, 151, False], [3, 70, False]], 'window', 'masks']}
+```

@@ -1,0 +1,121 @@
+{
+  "sourceId": "HA-CN-041",
+  "sourceVersion": "4.0.0-city-weather-localized-observation-publication",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "W10": {
+      "observations": [
+        [
+          "F",
+          -5
+        ],
+        [
+          "A",
+          10
+        ],
+        [
+          "B",
+          35
+        ],
+        [
+          "D",
+          95
+        ]
+      ],
+      "latest": "D",
+      "disposition": "publish"
+    },
+    "W17": {
+      "observations": [],
+      "latest": null,
+      "disposition": "unreadable"
+    },
+    "W22": {
+      "observations": [
+        [
+          "F",
+          -5
+        ],
+        [
+          "A",
+          10
+        ],
+        [
+          "G",
+          50
+        ],
+        [
+          "D",
+          95
+        ]
+      ],
+      "latest": "D",
+      "disposition": "publish"
+    },
+    "W28": {
+      "observations": [],
+      "latest": null,
+      "disposition": "hold"
+    },
+    "W31": {
+      "observations": [
+        [
+          "A",
+          10
+        ],
+        [
+          "B",
+          35
+        ]
+      ],
+      "latest": "B",
+      "disposition": "hold"
+    },
+    "W35": {
+      "observations": [
+        [
+          "F",
+          -5
+        ],
+        [
+          "A",
+          10
+        ],
+        [
+          "B",
+          35
+        ],
+        [
+          "D",
+          95
+        ]
+      ],
+      "latest": "D",
+      "disposition": "publish"
+    },
+    "W43": {
+      "observations": [],
+      "latest": null,
+      "disposition": "unreadable"
+    },
+    "W51": {
+      "observations": [
+        [
+          "F",
+          -5
+        ],
+        [
+          "B",
+          35
+        ],
+        [
+          "A",
+          70
+        ]
+      ],
+      "latest": "A",
+      "disposition": "publish"
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

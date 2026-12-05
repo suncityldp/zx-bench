@@ -1,0 +1,52 @@
+{
+  "current-points-ledger-review": {
+    "records": {
+      "old_reader": {
+        "M-13": {
+          "credited": 90,
+          "reserved": 25,
+          "redeemable": 65
+        },
+        "M-26": {
+          "credited": 90,
+          "reserved": 25,
+          "redeemable": 65
+        },
+        "M-61": {
+          "credited": 140,
+          "reserved": 5,
+          "redeemable": 135
+        }
+      },
+      "new_reader": {
+        "M-13": {
+          "credited": 140,
+          "reserved": 5,
+          "redeemable": 135
+        },
+        "M-26": {
+          "credited": 140,
+          "reserved": 5,
+          "redeemable": 135
+        },
+        "M-61": {
+          "credited": 90,
+          "reserved": 25,
+          "redeemable": 65
+        }
+      }
+    },
+    "columns": {
+      "old_reader": "live_credit AS \"Credited\", cache_credit AS \"credited\", live_hold AS \"Reserved\", cache_hold AS \"reserved\"",
+      "new_reader": "cache_credit AS \"Credited\", live_credit AS \"credited\", cache_hold AS \"Reserved\", live_hold AS \"reserved\""
+    },
+    "adapter": "def summarize(row, route):\n    view = row\n    if route == \"M-26\":\n        view = dict(row)\n    elif route == \"M-61\":\n        view = dict(zip(row.keys(), row))\n    credited, reserved = view[\"credited\"], view[\"reserved\"]\n    return {\"credited\":credited, \"reserved\":reserved, \"redeemable\":credited-reserved}\n",
+    "pythonVersion": "3.14.3",
+    "sqliteVersion": "3.50.4",
+    "costs": {
+      "M-13": 1,
+      "M-26": 2,
+      "M-61": 3
+    }
+  }
+}

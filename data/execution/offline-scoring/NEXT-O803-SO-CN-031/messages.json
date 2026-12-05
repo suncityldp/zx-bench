@@ -1,0 +1,6 @@
+[
+  {
+    "role": "user",
+    "content": "为多租户工单系统交付一个JSON Schema资源。使用draft 2020-12，字段格式由现有Ajv及ajv-formats校验；不使用自定义关键字、$data扩展、外部引用或外部代码。\r\n\r\n每张Ticket的必需字段：id为UUID字符串；tenantId和title为非空字符串；priority是low/medium/high/critical之一；status是open/closed/pending之一；assignee为User对象或null；tags为至少一个不重复的非空字符串组成的数组；createdAt为date-time字符串；ticketNumber完整匹配TKT-四个ASCII数字-五个ASCII数字。没有要求比较两个时间的先后，也没有要求跨对象相等。\r\n\r\nUser必须有id、name、email，分别为UUID、非空字符串、email字符串。除此之外不接受其它字段。使用$defs中的User定义复用这个结构；assignee的对象/空值选择用oneOf表达。\r\n\r\n状态对字段有以下实际约束：open的assignee必须是User对象，不能有pendingReason、closedAt、resolution。pending的assignee必须是null，且必需非空字符串pendingReason，不能有closedAt、resolution。closed的assignee仍可为User或null，但必需date-time格式closedAt，且必需resolution为fixed/duplicate/wontfix之一，不能有pendingReason。\r\n\r\nTicket可另含relatedTickets，类型为Ticket数组，可空。每个子工单、孙工单及更深层工单全部遵守相同合同与状态约束，没有业务规定的最大嵌套深度。每层Ticket只允许上述共同字段、relatedTickets和该状态自己的专属字段。共享属性定义、引用和状态分支组合后也必须保持闭合；不能通过把各分支字段全部列为通用可选属性，允许不属于当前状态的字段。\r\n\r\n根资源包含$schema、$id、title、description及$defs，并验证一张Ticket。$id、title、description提供适当的非空标识或说明，具体文本不固定。可以复用$defs中的Ticket或其它定义，接受语义等价的有效Schema，不按键序、排版或参考实现结构判分。输出一个JSON代码块或纯JSON。\r\n"
+  }
+]

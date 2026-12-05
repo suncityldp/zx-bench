@@ -1,0 +1,52 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_archived_flight_view",
+      "description": "读一份包含两天的完整归档程序。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "flight": {
+            "type": "string"
+          },
+          "leg": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "flight",
+          "leg"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_archived_flight_view",
+      "description": "根据两个实际档案编号保存两天的简报。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "first": {
+            "type": "string"
+          },
+          "second": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipt",
+          "first",
+          "second"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

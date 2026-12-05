@@ -23,7 +23,7 @@ interface RegisteredCase {
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const read=(p:string)=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
 function boundBytes(ref:FileRef) {
-  const bytes=fs.readFileSync(ref.path);
+  const bytes=fs.readFileSync(path.resolve(root,ref.path));
   if(createHash('sha256').update(bytes).digest('hex')!==ref.sha256) {
     throw Object.assign(new Error('REGISTERED_CASE_FILE_CHANGED'),{statusCode:409});
   }
@@ -32,7 +32,12 @@ function boundBytes(ref:FileRef) {
 function catalogSnapshot():{binding:FileRef;cases:RegisteredCase[];originalPanel?:FileRef} {
   const publication=read(runtimeResource('data/evidence/current-selected-results-service-20261111/current-binding.json'));
   const binding=publication.caseCatalog as FileRef;
-  return {binding,...JSON.parse(boundBytes(binding).toString('utf8'))};
+  const snapshot=JSON.parse(boundBytes(binding).toString('utf8'));
+  for(const entry of snapshot.cases as RegisteredCase[]){
+    entry.outputRoot=path.resolve(root,entry.outputRoot);
+    if(entry.semanticReview)entry.semanticReview.captureRoot=path.resolve(root,entry.semanticReview.captureRoot);
+  }
+  return {binding,...snapshot};
 }
 const catalog=()=>catalogSnapshot().cases;
 function publicFiles(entry:RegisteredCase):FileRef[] {

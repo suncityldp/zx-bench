@@ -1,0 +1,94 @@
+{
+  "sourceId": "SA-CN-036",
+  "sourceVersion": "4.0.0-financial-member-writer-readable-window",
+  "wanted": {
+    "F71": {
+      "version": null,
+      "metrics": null,
+      "release": "hold"
+    },
+    "F72": {
+      "version": null,
+      "metrics": null,
+      "release": "hold"
+    },
+    "F73": {
+      "version": null,
+      "metrics": null,
+      "release": "hold"
+    },
+    "F74": {
+      "metrics": {
+        "net_profit": 460,
+        "operating_cash_flow": 520,
+        "revenue": 7500
+      },
+      "version": "F1",
+      "release": "hold"
+    },
+    "F75": {
+      "metrics": {
+        "net_profit": 460,
+        "operating_cash_flow": 520,
+        "revenue": 7500
+      },
+      "version": "F1",
+      "release": "hold"
+    },
+    "F76": {
+      "metrics": {
+        "net_profit": 500,
+        "operating_cash_flow": 535,
+        "revenue": 7600
+      },
+      "version": "F2",
+      "release": "publish"
+    },
+    "F77": {
+      "metrics": {
+        "net_profit": 460,
+        "operating_cash_flow": 520,
+        "revenue": 7500
+      },
+      "version": "F1",
+      "release": "hold"
+    },
+    "F78": {
+      "version": null,
+      "metrics": null,
+      "release": "hold"
+    },
+    "F79": {
+      "metrics": {
+        "net_profit": 500,
+        "operating_cash_flow": 535,
+        "revenue": 7600
+      },
+      "version": "F2",
+      "release": "publish"
+    },
+    "F80": {
+      "version": null,
+      "metrics": null,
+      "release": "hold"
+    },
+    "F81": {
+      "metrics": {
+        "net_profit": 460,
+        "operating_cash_flow": 520,
+        "revenue": 7500
+      },
+      "version": "F1",
+      "release": "hold"
+    },
+    "F82": {
+      "metrics": {
+        "net_profit": 480,
+        "operating_cash_flow": 581,
+        "revenue": 8100
+      },
+      "version": "F3",
+      "release": "hold"
+    }
+  }
+}

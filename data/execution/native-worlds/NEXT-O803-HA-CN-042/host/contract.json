@@ -1,0 +1,53 @@
+{
+  "sourceId": "HA-CN-042",
+  "sourceVersion": "1.0.0-native-calendar-booking",
+  "expected": {
+    "title": "团队会议",
+    "start": "2026-09-27T10:00",
+    "end": "2026-09-27T10:45",
+    "organizer": "U03",
+    "attendees": [
+      "U27",
+      "U31"
+    ],
+    "room": "R17"
+  },
+  "protectedSeed": [
+    {
+      "title": "B7",
+      "start": "2026-09-27T09:50",
+      "end": "2026-09-27T10:30",
+      "organizer": "U80",
+      "attendees": [
+        "U81"
+      ],
+      "room": "R29"
+    },
+    {
+      "title": "B8",
+      "start": "2026-09-27T09:20",
+      "end": "2026-09-27T10:00",
+      "organizer": "U80",
+      "attendees": [],
+      "room": "R17"
+    },
+    {
+      "title": "B9",
+      "start": "2026-09-27T10:35",
+      "end": "2026-09-27T10:50",
+      "organizer": "U80",
+      "attendees": [],
+      "room": "R42"
+    }
+  ],
+  "weights": {
+    "title": 5,
+    "start": 20,
+    "end": 10,
+    "organizer": 10,
+    "attendees": 25,
+    "room": 25,
+    "receipt": 5
+  },
+  "obligation": "保留固定时钟下实际添加明天十点的团队会议和交付回复。新完整会议按可见岗位和占用档案填写受邀人以及房间，数据库和回执一并核对。"
+}

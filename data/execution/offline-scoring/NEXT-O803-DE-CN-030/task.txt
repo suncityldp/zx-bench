@@ -1,0 +1,77 @@
+# 恢复配送地址的真实响应与读快照
+
+审计员补录一个虚构配送库的接口材料。请以完整代码行为为准，给出执行结束后的 out 对象。文档使用 SQLite 3.50.4。W、H、F 是同一文件的三个独立连接，Python sqlite3 均以 isolation_level=None 打开，foreign_keys=ON，recursive_triggers=OFF。数据库先启用 WAL，下面的建表、初始化和触发器随后完成并已提交。三条连接此时均未开启事务。
+
+按驱动顺序运行所有操作。每次查询都读到结束。change 按代码保存成功返回，或捕获 IntegrityError 后保存实际 SQLite 错误名及写连接的事务状态。不要事后重建 RETURNING 数据。若无返回行，成功记录的 rows 是空数组。各字段按代码取值，SQL NULL 写为 JSON null。
+
+只提交 out 的 JSON 对象。键名及数组行顺序使用代码本身，键顺序和围栏不计分。
+
+```sql
+CREATE TABLE region(code TEXT PRIMARY KEY, city TEXT, postal TEXT);
+CREATE TABLE shipping(
+  id TEXT PRIMARY KEY, code TEXT NOT NULL, recipient TEXT, city TEXT, postal TEXT,
+  FOREIGN KEY(code) REFERENCES region(code) DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE audit(id TEXT, code TEXT, recipient TEXT);
+INSERT INTO region VALUES ('R1','杭州市','311121'),('R2','苏州市','215100');
+INSERT INTO shipping VALUES ('D17','R1','鲁原','杭州市','311121'),
+                            ('D18','R2','苏原','苏州市','215100');
+CREATE TRIGGER normalize_shipping AFTER UPDATE OF code ON shipping
+BEGIN
+  UPDATE shipping
+     SET city=COALESCE((SELECT city FROM region WHERE code=NEW.code),'待登记'),
+         postal=(SELECT postal FROM region WHERE code=NEW.code)
+   WHERE id=NEW.id;
+  INSERT INTO audit VALUES (NEW.id,NEW.code,NEW.recipient);
+  SELECT CASE NEW.recipient
+    WHEN '待核' THEN RAISE(FAIL,'keep_attempt')
+    WHEN '拒绝' THEN RAISE(ABORT,'cancel_attempt')
+  END;
+END;
+```
+
+```python
+COLS = "id,code,recipient,city,postal"
+
+def view(conn):
+    return {
+        "shipping": [list(row) for row in conn.execute(
+            f"SELECT {COLS} FROM shipping ORDER BY id")],
+        "audit": [list(row) for row in conn.execute(
+            "SELECT id,code,recipient FROM audit ORDER BY rowid")]
+    }
+
+def update(conn, order, code, recipient, city, postal):
+    return [list(row) for row in conn.execute(
+        f"UPDATE shipping SET code=?,recipient=?,city=?,postal=? WHERE id=? RETURNING {COLS}",
+        (code,recipient,city,postal,order))]
+
+def change(label, submit):
+    try:
+        rows = submit()
+        out[label] = {"ok": True, "rows": rows, "open": W.in_transaction}
+    except sqlite3.IntegrityError as err:
+        out[label] = {"ok": False, "error": err.sqlite_errorname, "open": W.in_transaction}
+
+out = {}
+H.execute("BEGIN")
+out["hold_before"] = view(H)
+
+W.execute("BEGIN IMMEDIATE")
+W.execute("SAVEPOINT review")
+change("first_update", lambda: update(W,"D17","R2","鲁新","苏州原文","215009"))
+change("failed_update", lambda: update(W,"D18","RX","待核","地址原文","000001"))
+out["writer_before_release"] = view(W)
+out["fresh_before"] = view(F)
+change("nested_release", lambda: list(W.execute("RELEASE review")))
+change("first_commit", lambda: list(W.execute("COMMIT")))
+out["writer_after_failed_commit"] = view(W)
+change("aborted_update", lambda: update(W,"D17","R1","拒绝","拒绝原文","100100"))
+W.execute("INSERT INTO region VALUES ('RX','宁波市','315200')")
+W.execute("UPDATE shipping SET recipient='苏修' WHERE id='D18'")
+change("second_commit", lambda: list(W.execute("COMMIT")))
+out["hold_after_writer_commit"] = view(H)
+out["fresh_after_writer_commit"] = view(F)
+H.execute("COMMIT")
+out["hold_after_reopen"] = view(H)
+```

@@ -1,0 +1,55 @@
+[
+  {
+    "key": "mass",
+    "options": [
+      13182006
+    ],
+    "weight": 10,
+    "core": true
+  },
+  {
+    "key": "mean",
+    "options": [
+      "-10777574/6591003"
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "mode",
+    "options": [
+      -1
+    ],
+    "weight": 10,
+    "core": true
+  },
+  {
+    "key": "modeMass",
+    "options": [
+      1341952
+    ],
+    "weight": 15,
+    "core": true
+  },
+  {
+    "key": "loss",
+    "options": [
+      4957822
+    ],
+    "weight": 25,
+    "core": true
+  },
+  {
+    "key": "probes",
+    "options": [
+      [
+        [
+          4,
+          8
+        ]
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  }
+]

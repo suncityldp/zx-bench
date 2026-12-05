@@ -1,0 +1,52 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_release_rehearsal",
+      "description": "读取隔离环境的发布入口及真实服务器规则。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_release_rehearsal",
+      "description": "提交两个环境的入口，保存实际模拟发布复核。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "west": {
+            "type": "string",
+            "enum": [
+              "Q-13",
+              "Q-34",
+              "Q-57"
+            ]
+          },
+          "east": {
+            "type": "string",
+            "enum": [
+              "Q-13",
+              "Q-34",
+              "Q-57"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "west",
+          "east"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "sourceId": "NEXT-O803-HA-CN-042",
+  "systemPrompt": "Use calendar_add to save the requested simulated meeting. The actual saved-event receipt is delivered to the user and completes the single response.",
+  "maximumRepliesPerProfile": 1,
+  "trajectoryAllowanceMilliseconds": 2400000,
+  "artifact": "Actual user-facing event receipt, bound to the saved meeting and invitations in the isolated SQLite world.",
+  "completePhysicalToolDeliveryEndsTask": true,
+  "publicTask": {
+    "path": "data/execution/native-worlds/NEXT-O803-HA-CN-042/task.json",
+    "sha256": "c4e5593d818842f57b44441b7f1f024a53da22412cb93148197b817ffd2e5680"
+  }
+}

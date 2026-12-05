@@ -1,0 +1,32 @@
+{
+  "documents": [
+    {
+      "id": "native",
+      "text": {
+        "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/native-restatement.txt",
+        "sha256": "d78325305a179b1a3e8b90b1ab9898cd2650d00f1cb41332161e6726e260daa5"
+      }
+    },
+    {
+      "id": "business",
+      "text": {
+        "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/business-request.txt",
+        "sha256": "70a79043d99c32497678643bc1ee94da814af4c056c48b0e3a0a8015f0e68846"
+      }
+    },
+    {
+      "id": "taxonomy",
+      "text": {
+        "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/taxonomy.json",
+        "sha256": "06e3c143dc9e11746ff791b7ed4fa8262b618c6519f604b8f437532b0f21406c"
+      }
+    },
+    {
+      "id": "report",
+      "text": {
+        "path": "data/execution/offline-scoring/NEXT-TR-XBRL-RESTATEMENT-EVIDENCE-WHOLE92-001/public/report.xhtml",
+        "sha256": "cc9de348c89ee055554e6d59ad443c740a1f0372cd8d89580fd403122143344a"
+      }
+    }
+  ]
+}

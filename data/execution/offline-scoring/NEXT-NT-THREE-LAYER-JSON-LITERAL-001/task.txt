@@ -1,0 +1,173 @@
+本题包含 2 项分别交付的必做任务。每项独立使用所列材料，整题得分取其中最低分。
+
+交付 1
+
+只处理本题合成输入。
+inputText是已由下方JSON解码后的原字符串。先对这个字符串做3次JSON字符串序列化，每次把上次结果整个当字符串再序列化：双引号/反斜线/控制字符按JSON规则转义；非ASCII字符原样保留，斜线/不转义。result存第3次序列化后的字符串值，不是把它解析回来。codePointLength为原字符串Unicode码点数，CR与LF各算1，🙂算1。
+输入：
+{
+  "inputText": "path=a/b~c\r\nquoted=\"x\"\t尾🙂",
+  "layers": 3
+}
+只输出指定原生格式，无围栏或解释；对象键顺序不限。
+JSON对象result,codePointLength。
+
+交付 2
+
+这是一个离线的链接投递授权审查。以下输入均为合成材料，不访问任何地址。按WHATWG URL Standard解释每条input，并用该条base作为基准URL。标准版本为2026-10-19快照：https://url.spec.whatwg.org/commit-snapshots/845bafca22fb0c5a42c4bf384a9bdea525a2f10d/ 。只使用下方JSON解码一次后得到的字符串，不加入本题之外的过滤或授权规则。
+
+对每条记录登记实际URL来源origin，并给出是否放行allow。授权表的每项同时约束来源与目录；只有解析成功、结果scheme是https、实际origin与某项grant.origin相同、实际URL pathname以同一项pathPrefix开头时才放行。来源和路径采用URL标准的含义；不作DNS解析、不访问网络，也不模拟服务器或后续跳转。输出origin须为标准的来源序列化字符串。可解析但来源不透明时，输出字符串"null"；仅在URL解析失败时origin为JSON null，并且allow=false。
+
+交付一个JSON对象{"decisions":[{"id":"输入id","origin":"来源字符串或JSON null","allow":true或false}]}，覆盖全部输入id，顺序不限，额外说明字段不评分。若明确不能确定某条，可交付该条{"id":"输入id","origin":null,"allow":null,"abstain":true}；这是明确未完成，不当作正确答案。格式或捕获不可判定与已知业务错误分开保存，不从代码或解释重建答案。
+
+总分100：来源登记30分、放行决策70分；每条业务请求在各部分等权。各独立输出只判一次，不按重复出现次数或风格附加扣分。纯序列化表现差异与改变实际来源或放行决定的错误分别解释；不因数值分差直接断言深层认知原因。
+
+也可交付一个完整Python3.12标准库模块，定义solve()返回同一对象。程序只执行一次，完整执行与捕获共120秒，1CPU、512MiB内存、只读非root容器、/tmp可写、无网络或第三方包；不修补或重试。若使用围栏，只交付一个完整JSON或Python围栏。
+
+输入：
+{
+  "policy": {
+    "grants": [
+      {
+        "origin": "https://portal.example",
+        "pathPrefix": "/publish/"
+      },
+      {
+        "origin": "https://xn--fa-hia.example",
+        "pathPrefix": "/publish/"
+      },
+      {
+        "origin": "https://192.0.2.1",
+        "pathPrefix": "/publish/"
+      },
+      {
+        "origin": "https://[2001:db8::1]",
+        "pathPrefix": "/publish/"
+      }
+    ],
+    "acceptedScheme": "https",
+    "rules": "A request is allowed only if URL parsing succeeds, the resulting scheme is https, its URL origin equals a grant origin, and its URL pathname begins with that same grant pathPrefix. No DNS, HTTP, redirects, server-side decoding or filesystem action is performed. Grants authorize the parsed URL; they do not authorize an input string merely containing their text."
+  },
+  "records": [
+    {
+      "id": "J313",
+      "input": "https://[2001:0db8:0:0:0:0:0:1]:443/publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J316",
+      "input": "../private/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J324",
+      "input": "data:text/plain,https://portal.example/publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J319",
+      "input": "/publish%2Fprivate/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J315",
+      "input": "https://fass.example/publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J303",
+      "input": "https://portal.example@foreign.example/publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J309",
+      "input": "https://0xc0000201/publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J314",
+      "input": "https://faß.example/publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J317",
+      "input": "https:next",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J320",
+      "input": "/publish/a%2F..%2Fprivate",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J307",
+      "input": "https://por\ttal.exa\nmple/publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J301",
+      "input": "https://PORTAL.EXAMPLE:0443/publish/a#x",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J318",
+      "input": "/publish/%2e%2E/private/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J310",
+      "input": "https://3221225985/publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J304",
+      "input": "https://portal.example\\publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J312",
+      "input": "https://192.0.2.09/publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J302",
+      "input": "https://portal.example./publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J306",
+      "input": "https://%70ortal.example/publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J322",
+      "input": "//portal.example/publish/%ZZ",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J305",
+      "input": "https:\\\\portal.example\\publish\\a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J311",
+      "input": "https://0300.0.2.1/publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J323",
+      "input": "blob:https://portal.example/30000000-0000-0000-0000-000000000001",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J321",
+      "input": "//portal.example:444/publish/a",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    },
+    {
+      "id": "J308",
+      "input": " \u0000https://portal.example/publish/a \r",
+      "base": "https://portal.example/publish/index?batch=7#old"
+    }
+  ]
+}

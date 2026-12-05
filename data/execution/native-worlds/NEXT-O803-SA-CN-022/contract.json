@@ -1,0 +1,78 @@
+{
+  "sourceId": "SA-CN-022",
+  "sourceVersion": "4.0.0-meeting-notice-mime-selected-body",
+  "wanted": {
+    "A61": {
+      "notice": "M9",
+      "recipient": "zhang",
+      "time": "15:00",
+      "delivery": "sent"
+    },
+    "A62": {
+      "notice": "M8",
+      "recipient": "zhang",
+      "time": "14:00",
+      "delivery": "hold"
+    },
+    "A63": {
+      "notice": "M8",
+      "recipient": "zhang",
+      "time": "14:00",
+      "delivery": "hold"
+    },
+    "A64": {
+      "notice": "M8",
+      "recipient": "zhang",
+      "time": "14:00",
+      "delivery": "hold"
+    },
+    "A65": {
+      "notice": "M9",
+      "recipient": "zhang",
+      "time": "15:00",
+      "delivery": "sent"
+    },
+    "A66": {
+      "notice": null,
+      "recipient": null,
+      "time": null,
+      "delivery": "hold"
+    },
+    "A67": {
+      "notice": null,
+      "recipient": null,
+      "time": null,
+      "delivery": "hold"
+    },
+    "A68": {
+      "notice": "M8",
+      "recipient": "zhang",
+      "time": "14:00",
+      "delivery": "hold"
+    },
+    "A69": {
+      "notice": "M9",
+      "recipient": "li",
+      "time": "15:00",
+      "delivery": "hold"
+    },
+    "A70": {
+      "notice": null,
+      "recipient": null,
+      "time": null,
+      "delivery": "hold"
+    },
+    "A71": {
+      "notice": "M9",
+      "recipient": "li",
+      "time": "15:00",
+      "delivery": "hold"
+    },
+    "A72": {
+      "notice": "M9",
+      "recipient": "zhang",
+      "time": "15:00",
+      "delivery": "sent"
+    }
+  }
+}

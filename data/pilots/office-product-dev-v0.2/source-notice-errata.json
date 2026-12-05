@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "revision": "source-notice-erratum-20261022",
+  "filename": "ZXBench来源勘误.txt",
+  "originalNoticeSha256": "de2739e8f3a7ac58e8b0445fcf5c65bbf788a74cde355c37f0c5c3d93785fd70",
+  "cases": {
+    "OFF-DEV-01": {
+      "manifestSha256": "104426aac6f466a7beed5f076769c513d08b5a4f5a0b79316096cb20579314a6",
+      "upstreamTask": "procurement-reconcile-L3-015",
+      "reusedInputs": ["采购订单.csv", "入库记录.csv"]
+    },
+    "OFF-DEV-02": {
+      "manifestSha256": "3ee05c4d4ef724c64e70372913bf518468ca3e79a5a160b5acebc8a191121083",
+      "upstreamTask": "ticket-weekly-L3-010",
+      "reusedInputs": ["客服工单处理记录.xlsx"]
+    },
+    "OFF-DEV-03": {
+      "manifestSha256": "d375d2e904d42ad501c9a2f0c31015b85a3df95a2a1232efcc32a9b63c053d26",
+      "upstreamTask": "channel-period-compare-L4-017",
+      "reusedInputs": ["渠道结算明细.xlsx", "渠道回款明细.xlsx"]
+    }
+  }
+}

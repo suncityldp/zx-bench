@@ -1,0 +1,148 @@
+{
+  "outputs": [
+    {
+      "records": [
+        {
+          "row_key": "A1/0",
+          "payload": {
+            "score": 901,
+            "trace": "file-row-a",
+            "id": "a",
+            "active": false,
+            "profile": {
+              "memo": "profile-a",
+              "score": 10,
+              "risk": 20,
+              "tags": []
+            }
+          }
+        },
+        {
+          "row_key": "A1/1",
+          "payload": null
+        },
+        {
+          "row_key": "A2/0",
+          "payload": {
+            "score": 901,
+            "trace": "file-row-c",
+            "id": "c",
+            "active": true,
+            "profile": {
+              "memo": "profile-c",
+              "score": 60,
+              "risk": 30,
+              "status": null,
+              "tags": [
+                null,
+                "audit"
+              ]
+            }
+          }
+        },
+        {
+          "row_key": "A2/1",
+          "payload": {
+            "score": 901,
+            "trace": "file-row-d",
+            "id": "d",
+            "active": true,
+            "profile": {
+              "memo": "profile-d",
+              "score": 20,
+              "risk": 5,
+              "status": ""
+            }
+          }
+        },
+        {
+          "row_key": "B1/0",
+          "payload": {
+            "score": 901,
+            "trace": "file-row-e",
+            "id": "e",
+            "active": true,
+            "profile": {
+              "memo": "profile-e",
+              "score": "75",
+              "risk": 1,
+              "status": "ok",
+              "tags": [
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "row_key": "B1/1",
+          "payload": {
+            "score": 901,
+            "trace": "file-row-f",
+            "id": "f",
+            "active": false,
+            "profile": {
+              "memo": "profile-f",
+              "score": "80",
+              "risk": 2,
+              "status": 7,
+              "tags": []
+            }
+          }
+        },
+        {
+          "row_key": "B2/0",
+          "payload": {
+            "score": 901,
+            "trace": "file-row-g",
+            "id": "g",
+            "active": true,
+            "profile": {
+              "memo": "profile-g",
+              "score": 70,
+              "risk": 3,
+              "tags": null
+            }
+          }
+        },
+        {
+          "row_key": "B2/1",
+          "payload": {
+            "score": 901,
+            "trace": "file-row-h",
+            "id": "h",
+            "active": true,
+            "profile": {
+              "memo": "profile-h",
+              "score": "10",
+              "risk": 9,
+              "status": null,
+              "tags": [
+                "audit"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pruning": [
+        {
+          "group_id": "A1",
+          "can_skip": true
+        },
+        {
+          "group_id": "A2",
+          "can_skip": false
+        },
+        {
+          "group_id": "B1",
+          "can_skip": true
+        },
+        {
+          "group_id": "B2",
+          "can_skip": false
+        }
+      ]
+    }
+  ]
+}

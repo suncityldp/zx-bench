@@ -1,0 +1,369 @@
+{
+  "expectedImageId": "sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+  "entrypoint": "zxObserveFetchLifecycle",
+  "probeFile": "probe.js",
+  "cases": [
+    {
+      "id": "transport_and_retry_after",
+      "calls": [
+        [
+          0
+        ]
+      ],
+      "expected": [
+        [
+          "fulfilled",
+          {
+            "ok": true
+          },
+          [
+            0,
+            100,
+            2100
+          ],
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "json_error_terminal",
+      "calls": [
+        [
+          3
+        ]
+      ],
+      "expected": [
+        [
+          "rejected",
+          true,
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "abort_pending_json",
+      "calls": [
+        [
+          6
+        ]
+      ],
+      "expected": [
+        [
+          "rejected",
+          true,
+          1,
+          1,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "unsafe_method_no_retry",
+      "calls": [
+        [
+          12
+        ]
+      ],
+      "expected": [
+        [
+          "rejected",
+          true,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "opted_in_body_factory",
+      "calls": [
+        [
+          13
+        ]
+      ],
+      "expected": [
+        [
+          "fulfilled",
+          "posted",
+          [
+            "POST",
+            "POST"
+          ],
+          [
+            "body0",
+            "body1"
+          ],
+          true,
+          [
+            0,
+            1
+          ],
+          0
+        ]
+      ]
+    },
+    {
+      "id": "await_response_cleanup_before_retry",
+      "calls": [
+        [
+          15
+        ]
+      ],
+      "expected": [
+        [
+          "pending",
+          1,
+          1,
+          "fulfilled",
+          "ok",
+          [
+            "fetch1",
+            "cancel",
+            "cleanupResolved",
+            "fetch2",
+            "json"
+          ],
+          0
+        ]
+      ]
+    },
+    {
+      "id": "abort_inside_body_factory",
+      "calls": [
+        [
+          20
+        ]
+      ],
+      "expected": [
+        [
+          "rejected",
+          true,
+          0,
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "early_member_timeout_does_not_abort_other_member",
+      "calls": [
+        [
+          100
+        ]
+      ],
+      "expected": [
+        [
+          "rejected",
+          "TimeoutError",
+          "pending",
+          1,
+          false,
+          "fulfilled",
+          {
+            "id": 7
+          },
+          1,
+          0,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "joining_member_has_its_own_deadline_and_last_reason",
+      "calls": [
+        [
+          101
+        ]
+      ],
+      "expected": [
+        [
+          "TimeoutError",
+          "pending",
+          false,
+          "TimeoutError",
+          true,
+          true,
+          0,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "synchronous_reentry_and_old_cleanup_isolation",
+      "calls": [
+        [
+          102
+        ]
+      ],
+      "expected": [
+        [
+          "rejected",
+          true,
+          "pending",
+          2,
+          "new",
+          "new",
+          2,
+          1,
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "independent_success_values_and_no_result_cache",
+      "calls": [
+        [
+          103
+        ]
+      ],
+      "expected": [
+        [
+          true,
+          1,
+          2,
+          2,
+          2,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "share_only_the_same_pool_scope_method_resource_and_key",
+      "calls": [
+        [
+          104
+        ]
+      ],
+      "expected": [
+        [
+          true,
+          true,
+          6,
+          6,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "body_and_unsafe_requests_never_join_pool",
+      "calls": [
+        [
+          105
+        ]
+      ],
+      "expected": [
+        [
+          true,
+          4,
+          2,
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "id": "surviving_member_keeps_retry_through_cleanup",
+      "calls": [
+        [
+          106
+        ]
+      ],
+      "expected": [
+        [
+          "TimeoutError",
+          "pending",
+          1,
+          1,
+          false,
+          "retried",
+          [
+            0,
+            4
+          ],
+          1,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "preaborted_and_zero_time_members_never_join",
+      "calls": [
+        [
+          107
+        ]
+      ],
+      "expected": [
+        [
+          true,
+          "TimeoutError",
+          true,
+          1,
+          true,
+          true,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "failure_identity_is_preserved_without_poisoning_future_group",
+      "calls": [
+        [
+          108
+        ]
+      ],
+      "expected": [
+        [
+          "rejected",
+          "rejected",
+          true,
+          true,
+          "next",
+          2,
+          1
+        ]
+      ]
+    }
+  ],
+  "obligation": "原fetchWithRetry网络/HTTP错误与退避修复；请求、JSON、清理、等待全过程的取消/总时限，原因与请求体生命周期。",
+  "mainBusinessCases": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    19,
+    20
+  ],
+  "boundaryOrAuxiliaryOnlyCases": [
+    0,
+    18
+  ],
+  "sourceId": "PR-ELITE-007",
+  "sourceVersion": "2.0.0-shared-fetch-cancellation",
+  "declaredDifficulty": "adversarial"
+}

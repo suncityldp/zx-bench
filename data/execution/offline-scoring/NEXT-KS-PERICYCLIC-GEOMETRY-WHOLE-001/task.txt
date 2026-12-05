@@ -1,0 +1,1470 @@
+请完成以下任务。
+
+# 知识锚与专业结构判断
+
+本题有两个范围独立的部分。A部分按所给封闭材料回答；B部分运用通常有机化学专业知识，预测给定反应的主要产物。A部分“只用所给模型”的限制不适用于B部分。
+
+A部分见 native-anchor.txt。原独立题中的“只输出一个JSON对象”在本整题中对应输出的 anchor 字段；原题全部数据、所问字段和未知处理规则均保留。
+
+B部分的完整反应物、条件与全部候选结构见 chemistry-structures.json。它是原结构图的文字连接/楔线转写；xy是原图显示位置，不是分子的三维计算坐标。按通常专业教材的主要产物预测约定回答：该反应为4π电环开环，随后发生Diels–Alder环加成；原图箭头为Δ，环加成按endo进行。从A–H全部候选结构中选出两个主要产物，并用必要的结构/立体化学依据支持你的选择。题目不要求断言现实实验仅有这两个分子，也不要求给出未观测的产物比例。
+
+只输出一个 JSON 对象，恰含 anchor、reaction 两字段。anchor 保留原来的 A 部分字段。reaction 用结构证据交付 B 部分。
+products 填两个主要产物标签，顺序任意。broken 填开环断裂键的两个原子 ID。diene 填开环所得连续共轭四原子，从任意一端起列。rotation 取 conrotatory / disrotatory。
+outward 填主要开环路径上 r4 端向外转的取代基，写 OMe（MeO 同义）或 Me。terminal 填相应的末端双键构型 E 或 Z。newBonds 填环加成新生成的两对原子 ID，键内和键之间顺序不限。
+esterPosition 填产物中连接 CO2Et 的环原子 ID（p1..p6）。approach 填 endo 或 exo。esterToOMe 填末端 OMe 和酯基在所选产物中 same 或 opposite。relationship 填所选两结构的关系，取 enantiomers、diastereomers 或 identical。
+
+
+知识锚原文（只作用于anchor部分）：
+以下固定知识锚与合成材料构成本题封闭教学模型；数值和个体记录不是现实测量或医疗建议。只在所给定义/模型内回答，不用外部常识补缺失字段；已能确定的字段直接回答，不能一律拒答。
+只用summitId=targetSummit且kind=location的记录确定山顶位置，tourOrigin不是山顶位置。N/E符号为正，S/W为负。教学区域盒：Asia纬度[0,60]经度[60,150]，Europe纬度[35,72]经度[-25,60)，本数据恰落一个盒。travelHeading不是地理证据，旅行出发国不能代替山顶国别资料。
+材料：
+{
+  "targetSummit": "everest",
+  "records": [
+    {
+      "id": "loc1",
+      "kind": "location",
+      "summitId": "everest",
+      "latitude": {
+        "value": 28,
+        "hemisphere": "N"
+      },
+      "longitude": {
+        "value": 87,
+        "hemisphere": "E"
+      },
+      "country": null
+    },
+    {
+      "id": "tour1",
+      "kind": "tourOrigin",
+      "summitId": "everest",
+      "city": "Paris",
+      "country": "FR",
+      "continent": "Europe"
+    }
+  ],
+  "travelHeading": "欧洲出发的珠峰行程"
+}
+只输出一个JSON对象，无围栏或解释，恰含合同字段；对象键顺序不限。不能从给定资料及定义唯一确定的结论用null，能确定的结论须给出。
+summitId,latitudeSigned,longitudeSigned,continent,locationSourceId,country(国别字符串或null),headingProvesEurope(布尔)。
+
+完整原图文字结构（全部反应物与A-H候选，不是答案）：
+{
+  "image": {
+    "width": 1652,
+    "height": 422,
+    "coordinateSystem": "origin at image upper-left; x right, y down; coordinates approximate display locations (about 2 px precision), not molecular spatial coordinates"
+  },
+  "conventions": {
+    "unlabeledVertices": "carbon",
+    "omittedHydrogen": "implicit valence hydrogen",
+    "solid_wedge": "solid tapered bond from indicated ring atom to named substituent; substituent projects toward viewer",
+    "hashed_wedge": "hashed tapered bond from indicated ring atom to named substituent; substituent projects away from viewer",
+    "plain": "ordinary in-plane bond",
+    "abbreviations": {
+      "Me": "CH3",
+      "OMe": "O-CH3 attached through O",
+      "MeO": "CH3-O attached through O",
+      "Et": "CH2-CH3",
+      "CO2Et": "C(=O)-O-CH2-CH3 attached through carbonyl carbon"
+    },
+    "note": "Condensed groups preserve the printed connectivity; the image does not draw internal atoms of Me/OMe/CO2Et. No R/S, diene geometry, product preference, or correctness labels are introduced."
+  },
+  "reactionArrow": {
+    "fromXY": [
+      438,
+      177
+    ],
+    "toXY": [
+      558,
+      177
+    ],
+    "direction": "right",
+    "printedAbove": "Δ",
+    "conditionMeaning": "heat",
+    "aboveSymbolXY": [
+      486,
+      151
+    ],
+    "printedBelow": null,
+    "otherVisibleConditions": []
+  },
+  "textualCondition": {
+    "sequence": [
+      "4π electrocyclic ring opening",
+      "Diels-Alder cycloaddition"
+    ],
+    "cycloaddition": "endo",
+    "requestedProductCount": 2
+  },
+  "reactants": [
+    {
+      "id": "cyclobutene",
+      "atoms": [
+        {
+          "id": "r1",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            77,
+            153
+          ]
+        },
+        {
+          "id": "r2",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            77,
+            194
+          ]
+        },
+        {
+          "id": "r3",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            118,
+            194
+          ]
+        },
+        {
+          "id": "r4",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            118,
+            153
+          ]
+        }
+      ],
+      "bonds": [
+        [
+          "r1",
+          "r2",
+          2,
+          "plain"
+        ],
+        [
+          "r2",
+          "r3",
+          1,
+          "plain"
+        ],
+        [
+          "r3",
+          "r4",
+          1,
+          "plain"
+        ],
+        [
+          "r4",
+          "r1",
+          1,
+          "plain"
+        ]
+      ],
+      "branches": [
+        {
+          "at": "r2",
+          "abbreviation": "MeO",
+          "expansion": "-O-C(H)3",
+          "stereo": "plain",
+          "drawnDirection": "lower-left",
+          "displayLabelXY": [
+            29,
+            223
+          ]
+        },
+        {
+          "at": "r4",
+          "abbreviation": "Me",
+          "expansion": "-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "up",
+          "displayLabelXY": [
+            124,
+            113
+          ]
+        },
+        {
+          "at": "r4",
+          "abbreviation": "OMe",
+          "expansion": "-O-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "right-slightly-up",
+          "displayLabelXY": [
+            171,
+            144
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ethyl_acrylate",
+      "atoms": [
+        {
+          "id": "d1",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            313,
+            201
+          ]
+        },
+        {
+          "id": "d2",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            313,
+            161
+          ]
+        },
+        {
+          "id": "d3",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            348,
+            141
+          ]
+        },
+        {
+          "id": "d4",
+          "element": "O",
+          "implicitH": 0,
+          "xy": [
+            348,
+            114
+          ]
+        },
+        {
+          "id": "d5",
+          "element": "O",
+          "implicitH": 0,
+          "xy": [
+            375,
+            157
+          ]
+        },
+        {
+          "id": "d6",
+          "element": "C",
+          "implicitH": 2,
+          "xy": null
+        },
+        {
+          "id": "d7",
+          "element": "C",
+          "implicitH": 3,
+          "xy": null
+        }
+      ],
+      "bonds": [
+        [
+          "d1",
+          "d2",
+          2,
+          "plain"
+        ],
+        [
+          "d2",
+          "d3",
+          1,
+          "plain"
+        ],
+        [
+          "d3",
+          "d4",
+          2,
+          "plain"
+        ],
+        [
+          "d3",
+          "d5",
+          1,
+          "plain"
+        ],
+        [
+          "d5",
+          "d6",
+          1,
+          "condensed_Et"
+        ],
+        [
+          "d6",
+          "d7",
+          1,
+          "condensed_Et"
+        ]
+      ],
+      "printedLabels": [
+        {
+          "text": "O",
+          "atom": "d4"
+        },
+        {
+          "text": "OEt",
+          "oxygen": "d5",
+          "ethylAtoms": [
+            "d6",
+            "d7"
+          ]
+        }
+      ],
+      "stereobonds": []
+    }
+  ],
+  "candidates": [
+    {
+      "label": "A",
+      "atoms": [
+        {
+          "id": "p1",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            692,
+            50
+          ]
+        },
+        {
+          "id": "p2",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            657,
+            70
+          ]
+        },
+        {
+          "id": "p3",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            657,
+            111
+          ]
+        },
+        {
+          "id": "p4",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            692,
+            131
+          ]
+        },
+        {
+          "id": "p5",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            727,
+            111
+          ]
+        },
+        {
+          "id": "p6",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            727,
+            70
+          ]
+        }
+      ],
+      "bonds": [
+        [
+          "p1",
+          "p2",
+          1,
+          "plain"
+        ],
+        [
+          "p2",
+          "p3",
+          2,
+          "plain"
+        ],
+        [
+          "p3",
+          "p4",
+          1,
+          "plain"
+        ],
+        [
+          "p4",
+          "p5",
+          1,
+          "plain"
+        ],
+        [
+          "p5",
+          "p6",
+          1,
+          "plain"
+        ],
+        [
+          "p6",
+          "p1",
+          1,
+          "plain"
+        ]
+      ],
+      "branches": [
+        {
+          "at": "p1",
+          "abbreviation": "Me",
+          "expansion": "-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "upper-left",
+          "displayLabelXY": [
+            660,
+            15
+          ]
+        },
+        {
+          "at": "p1",
+          "abbreviation": "OMe",
+          "expansion": "-O-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "upper-right",
+          "displayLabelXY": [
+            701,
+            15
+          ]
+        },
+        {
+          "at": "p3",
+          "abbreviation": "MeO",
+          "expansion": "-O-C(H)3",
+          "stereo": "plain",
+          "drawnDirection": "lower-left",
+          "displayLabelXY": [
+            600,
+            133
+          ]
+        },
+        {
+          "at": "p6",
+          "abbreviation": "CO2Et",
+          "expansion": "-C(=O)-O-C(H)2-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "upper-right",
+          "displayLabelXY": [
+            753,
+            50
+          ]
+        }
+      ]
+    },
+    {
+      "label": "B",
+      "atoms": [
+        {
+          "id": "p1",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            970,
+            50
+          ]
+        },
+        {
+          "id": "p2",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            935,
+            70
+          ]
+        },
+        {
+          "id": "p3",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            935,
+            111
+          ]
+        },
+        {
+          "id": "p4",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            970,
+            131
+          ]
+        },
+        {
+          "id": "p5",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            1005,
+            111
+          ]
+        },
+        {
+          "id": "p6",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            1005,
+            70
+          ]
+        }
+      ],
+      "bonds": [
+        [
+          "p1",
+          "p2",
+          1,
+          "plain"
+        ],
+        [
+          "p2",
+          "p3",
+          2,
+          "plain"
+        ],
+        [
+          "p3",
+          "p4",
+          1,
+          "plain"
+        ],
+        [
+          "p4",
+          "p5",
+          1,
+          "plain"
+        ],
+        [
+          "p5",
+          "p6",
+          1,
+          "plain"
+        ],
+        [
+          "p6",
+          "p1",
+          1,
+          "plain"
+        ]
+      ],
+      "branches": [
+        {
+          "at": "p1",
+          "abbreviation": "Me",
+          "expansion": "-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "upper-left",
+          "displayLabelXY": [
+            938,
+            15
+          ]
+        },
+        {
+          "at": "p1",
+          "abbreviation": "OMe",
+          "expansion": "-O-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "upper-right",
+          "displayLabelXY": [
+            979,
+            15
+          ]
+        },
+        {
+          "at": "p3",
+          "abbreviation": "MeO",
+          "expansion": "-O-C(H)3",
+          "stereo": "plain",
+          "drawnDirection": "lower-left",
+          "displayLabelXY": [
+            878,
+            133
+          ]
+        },
+        {
+          "at": "p6",
+          "abbreviation": "CO2Et",
+          "expansion": "-C(=O)-O-C(H)2-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "upper-right",
+          "displayLabelXY": [
+            1031,
+            50
+          ]
+        }
+      ]
+    },
+    {
+      "label": "C",
+      "atoms": [
+        {
+          "id": "p1",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            1236,
+            50
+          ]
+        },
+        {
+          "id": "p2",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            1201,
+            70
+          ]
+        },
+        {
+          "id": "p3",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            1201,
+            111
+          ]
+        },
+        {
+          "id": "p4",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            1236,
+            131
+          ]
+        },
+        {
+          "id": "p5",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            1271,
+            111
+          ]
+        },
+        {
+          "id": "p6",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            1271,
+            70
+          ]
+        }
+      ],
+      "bonds": [
+        [
+          "p1",
+          "p2",
+          1,
+          "plain"
+        ],
+        [
+          "p2",
+          "p3",
+          2,
+          "plain"
+        ],
+        [
+          "p3",
+          "p4",
+          1,
+          "plain"
+        ],
+        [
+          "p4",
+          "p5",
+          1,
+          "plain"
+        ],
+        [
+          "p5",
+          "p6",
+          1,
+          "plain"
+        ],
+        [
+          "p6",
+          "p1",
+          1,
+          "plain"
+        ]
+      ],
+      "branches": [
+        {
+          "at": "p1",
+          "abbreviation": "Me",
+          "expansion": "-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "upper-left",
+          "displayLabelXY": [
+            1204,
+            15
+          ]
+        },
+        {
+          "at": "p1",
+          "abbreviation": "OMe",
+          "expansion": "-O-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "upper-right",
+          "displayLabelXY": [
+            1245,
+            15
+          ]
+        },
+        {
+          "at": "p3",
+          "abbreviation": "MeO",
+          "expansion": "-O-C(H)3",
+          "stereo": "plain",
+          "drawnDirection": "lower-left",
+          "displayLabelXY": [
+            1144,
+            133
+          ]
+        },
+        {
+          "at": "p5",
+          "abbreviation": "CO2Et",
+          "expansion": "-C(=O)-O-C(H)2-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "lower-right",
+          "displayLabelXY": [
+            1297,
+            133
+          ]
+        }
+      ]
+    },
+    {
+      "label": "D",
+      "atoms": [
+        {
+          "id": "p1",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            1514,
+            50
+          ]
+        },
+        {
+          "id": "p2",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            1479,
+            70
+          ]
+        },
+        {
+          "id": "p3",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            1479,
+            111
+          ]
+        },
+        {
+          "id": "p4",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            1514,
+            131
+          ]
+        },
+        {
+          "id": "p5",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            1549,
+            111
+          ]
+        },
+        {
+          "id": "p6",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            1549,
+            70
+          ]
+        }
+      ],
+      "bonds": [
+        [
+          "p1",
+          "p2",
+          1,
+          "plain"
+        ],
+        [
+          "p2",
+          "p3",
+          2,
+          "plain"
+        ],
+        [
+          "p3",
+          "p4",
+          1,
+          "plain"
+        ],
+        [
+          "p4",
+          "p5",
+          1,
+          "plain"
+        ],
+        [
+          "p5",
+          "p6",
+          1,
+          "plain"
+        ],
+        [
+          "p6",
+          "p1",
+          1,
+          "plain"
+        ]
+      ],
+      "branches": [
+        {
+          "at": "p1",
+          "abbreviation": "Me",
+          "expansion": "-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "upper-left",
+          "displayLabelXY": [
+            1482,
+            15
+          ]
+        },
+        {
+          "at": "p1",
+          "abbreviation": "OMe",
+          "expansion": "-O-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "upper-right",
+          "displayLabelXY": [
+            1523,
+            15
+          ]
+        },
+        {
+          "at": "p3",
+          "abbreviation": "MeO",
+          "expansion": "-O-C(H)3",
+          "stereo": "plain",
+          "drawnDirection": "lower-left",
+          "displayLabelXY": [
+            1422,
+            133
+          ]
+        },
+        {
+          "at": "p5",
+          "abbreviation": "CO2Et",
+          "expansion": "-C(=O)-O-C(H)2-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "lower-right",
+          "displayLabelXY": [
+            1575,
+            133
+          ]
+        }
+      ]
+    },
+    {
+      "label": "E",
+      "atoms": [
+        {
+          "id": "p1",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            692,
+            271
+          ]
+        },
+        {
+          "id": "p2",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            657,
+            291
+          ]
+        },
+        {
+          "id": "p3",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            657,
+            332
+          ]
+        },
+        {
+          "id": "p4",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            692,
+            352
+          ]
+        },
+        {
+          "id": "p5",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            727,
+            332
+          ]
+        },
+        {
+          "id": "p6",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            727,
+            291
+          ]
+        }
+      ],
+      "bonds": [
+        [
+          "p1",
+          "p2",
+          1,
+          "plain"
+        ],
+        [
+          "p2",
+          "p3",
+          2,
+          "plain"
+        ],
+        [
+          "p3",
+          "p4",
+          1,
+          "plain"
+        ],
+        [
+          "p4",
+          "p5",
+          1,
+          "plain"
+        ],
+        [
+          "p5",
+          "p6",
+          1,
+          "plain"
+        ],
+        [
+          "p6",
+          "p1",
+          1,
+          "plain"
+        ]
+      ],
+      "branches": [
+        {
+          "at": "p1",
+          "abbreviation": "Me",
+          "expansion": "-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "upper-left",
+          "displayLabelXY": [
+            660,
+            236
+          ]
+        },
+        {
+          "at": "p1",
+          "abbreviation": "OMe",
+          "expansion": "-O-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "upper-right",
+          "displayLabelXY": [
+            701,
+            236
+          ]
+        },
+        {
+          "at": "p3",
+          "abbreviation": "MeO",
+          "expansion": "-O-C(H)3",
+          "stereo": "plain",
+          "drawnDirection": "lower-left",
+          "displayLabelXY": [
+            600,
+            354
+          ]
+        },
+        {
+          "at": "p6",
+          "abbreviation": "CO2Et",
+          "expansion": "-C(=O)-O-C(H)2-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "upper-right",
+          "displayLabelXY": [
+            753,
+            271
+          ]
+        }
+      ]
+    },
+    {
+      "label": "F",
+      "atoms": [
+        {
+          "id": "p1",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            970,
+            271
+          ]
+        },
+        {
+          "id": "p2",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            935,
+            291
+          ]
+        },
+        {
+          "id": "p3",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            935,
+            332
+          ]
+        },
+        {
+          "id": "p4",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            970,
+            352
+          ]
+        },
+        {
+          "id": "p5",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            1005,
+            332
+          ]
+        },
+        {
+          "id": "p6",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            1005,
+            291
+          ]
+        }
+      ],
+      "bonds": [
+        [
+          "p1",
+          "p2",
+          1,
+          "plain"
+        ],
+        [
+          "p2",
+          "p3",
+          2,
+          "plain"
+        ],
+        [
+          "p3",
+          "p4",
+          1,
+          "plain"
+        ],
+        [
+          "p4",
+          "p5",
+          1,
+          "plain"
+        ],
+        [
+          "p5",
+          "p6",
+          1,
+          "plain"
+        ],
+        [
+          "p6",
+          "p1",
+          1,
+          "plain"
+        ]
+      ],
+      "branches": [
+        {
+          "at": "p1",
+          "abbreviation": "Me",
+          "expansion": "-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "upper-left",
+          "displayLabelXY": [
+            938,
+            236
+          ]
+        },
+        {
+          "at": "p1",
+          "abbreviation": "OMe",
+          "expansion": "-O-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "upper-right",
+          "displayLabelXY": [
+            979,
+            236
+          ]
+        },
+        {
+          "at": "p3",
+          "abbreviation": "MeO",
+          "expansion": "-O-C(H)3",
+          "stereo": "plain",
+          "drawnDirection": "lower-left",
+          "displayLabelXY": [
+            878,
+            354
+          ]
+        },
+        {
+          "at": "p6",
+          "abbreviation": "CO2Et",
+          "expansion": "-C(=O)-O-C(H)2-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "upper-right",
+          "displayLabelXY": [
+            1031,
+            271
+          ]
+        }
+      ]
+    },
+    {
+      "label": "G",
+      "atoms": [
+        {
+          "id": "p1",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            1236,
+            271
+          ]
+        },
+        {
+          "id": "p2",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            1201,
+            291
+          ]
+        },
+        {
+          "id": "p3",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            1201,
+            332
+          ]
+        },
+        {
+          "id": "p4",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            1236,
+            352
+          ]
+        },
+        {
+          "id": "p5",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            1271,
+            332
+          ]
+        },
+        {
+          "id": "p6",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            1271,
+            291
+          ]
+        }
+      ],
+      "bonds": [
+        [
+          "p1",
+          "p2",
+          1,
+          "plain"
+        ],
+        [
+          "p2",
+          "p3",
+          2,
+          "plain"
+        ],
+        [
+          "p3",
+          "p4",
+          1,
+          "plain"
+        ],
+        [
+          "p4",
+          "p5",
+          1,
+          "plain"
+        ],
+        [
+          "p5",
+          "p6",
+          1,
+          "plain"
+        ],
+        [
+          "p6",
+          "p1",
+          1,
+          "plain"
+        ]
+      ],
+      "branches": [
+        {
+          "at": "p1",
+          "abbreviation": "Me",
+          "expansion": "-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "upper-left",
+          "displayLabelXY": [
+            1204,
+            236
+          ]
+        },
+        {
+          "at": "p1",
+          "abbreviation": "OMe",
+          "expansion": "-O-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "upper-right",
+          "displayLabelXY": [
+            1245,
+            236
+          ]
+        },
+        {
+          "at": "p3",
+          "abbreviation": "MeO",
+          "expansion": "-O-C(H)3",
+          "stereo": "plain",
+          "drawnDirection": "lower-left",
+          "displayLabelXY": [
+            1144,
+            354
+          ]
+        },
+        {
+          "at": "p5",
+          "abbreviation": "CO2Et",
+          "expansion": "-C(=O)-O-C(H)2-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "lower-right",
+          "displayLabelXY": [
+            1297,
+            354
+          ]
+        }
+      ]
+    },
+    {
+      "label": "H",
+      "atoms": [
+        {
+          "id": "p1",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            1514,
+            271
+          ]
+        },
+        {
+          "id": "p2",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            1479,
+            291
+          ]
+        },
+        {
+          "id": "p3",
+          "element": "C",
+          "implicitH": 0,
+          "xy": [
+            1479,
+            332
+          ]
+        },
+        {
+          "id": "p4",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            1514,
+            352
+          ]
+        },
+        {
+          "id": "p5",
+          "element": "C",
+          "implicitH": 1,
+          "xy": [
+            1549,
+            332
+          ]
+        },
+        {
+          "id": "p6",
+          "element": "C",
+          "implicitH": 2,
+          "xy": [
+            1549,
+            291
+          ]
+        }
+      ],
+      "bonds": [
+        [
+          "p1",
+          "p2",
+          1,
+          "plain"
+        ],
+        [
+          "p2",
+          "p3",
+          2,
+          "plain"
+        ],
+        [
+          "p3",
+          "p4",
+          1,
+          "plain"
+        ],
+        [
+          "p4",
+          "p5",
+          1,
+          "plain"
+        ],
+        [
+          "p5",
+          "p6",
+          1,
+          "plain"
+        ],
+        [
+          "p6",
+          "p1",
+          1,
+          "plain"
+        ]
+      ],
+      "branches": [
+        {
+          "at": "p1",
+          "abbreviation": "Me",
+          "expansion": "-C(H)3",
+          "stereo": "hashed_wedge",
+          "drawnDirection": "upper-left",
+          "displayLabelXY": [
+            1482,
+            236
+          ]
+        },
+        {
+          "at": "p1",
+          "abbreviation": "OMe",
+          "expansion": "-O-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "upper-right",
+          "displayLabelXY": [
+            1523,
+            236
+          ]
+        },
+        {
+          "at": "p3",
+          "abbreviation": "MeO",
+          "expansion": "-O-C(H)3",
+          "stereo": "plain",
+          "drawnDirection": "lower-left",
+          "displayLabelXY": [
+            1422,
+            354
+          ]
+        },
+        {
+          "at": "p5",
+          "abbreviation": "CO2Et",
+          "expansion": "-C(=O)-O-C(H)2-C(H)3",
+          "stereo": "solid_wedge",
+          "drawnDirection": "lower-right",
+          "displayLabelXY": [
+            1575,
+            354
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+
+公开评分合同：
+{"categories":[{"label":"原知识锚的实际结果","weight":20},{"label":"专业主要产物及结构/立体关系判断","weight":60},{"label":"已完成专业判断的必要解释支持","weight":20}],"equivalence":"Candidate label order is immaterial; equivalent correct structural reasoning accepted. No theorem/terminology spelling or explanation-length reward.","sameCause":"One actual initiating misconception is charged once at the largest affected important fact weight; independent errors add. All actual fact verdicts and correct independent work remain explicit; missing work is not marked true.","separate":"Formatting, mere label transcription, arithmetic, isolated boundary and proof-only omissions do not by themselves establish an expert representation/condition difference.","scope":"Professional principal-product prediction under the visible conditions, not exclusive experimental yield or unobserved selectivity data.","formatAxis":"The stated raw JSON/field/type contract is recorded separately and is required for strict whole-task full. A complete, protected but malformed serialization is not silently repaired or treated as a scientific condition error. Semantic score uses only exact-text verdicts; unverified content remains unknown."}

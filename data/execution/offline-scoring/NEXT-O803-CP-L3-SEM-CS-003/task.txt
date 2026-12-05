@@ -1,0 +1,75 @@
+# 核对指标交付程序的实际验收回执
+
+指标系统接收同一批原始记录，有的接入方给数组，有的经由顺序流。代码在清洗一行时记录检查过的编号，发现该行没有获准就停止当前操作。现有程序分别保存点数、取固定位置、取相对尾端位置和汇总交付的回执。运营人员要确认每份回执的数值和实际检查了哪些行。
+
+下面是完整程序，运行在 .NET 10.0.5，目录存在且为空。请提交一个 JSON 对象，每个键为程序实际保存的文件名去掉 .json，值为该文件的完整 JSON。保留 inspected 的实际顺序，null 按 JSON 的 null 写。无需解释，允许一个 JSON 围栏。
+
+```csharp
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+
+public static class MetricHandoff
+{
+    private readonly record struct Counter(string Code, int Units, bool Approved);
+
+    private static IEnumerable<Counter> Stream(Counter[] rows)
+    {
+        foreach (var row in rows)
+            yield return row;
+    }
+
+    private static void Save(string directory, string name, string operation,
+                             IEnumerable<Counter> rows)
+    {
+        var inspected = new List<string>();
+        IEnumerable<int> normalized = rows.Select(row =>
+        {
+            inspected.Add(row.Code);
+            if (!row.Approved)
+                throw new InvalidDataException(row.Code);
+            return row.Units * 2;
+        });
+        int? value = null;
+        string? withheld = null;
+        try
+        {
+            value = operation switch
+            {
+                "count" => normalized.Count(),
+                "position" => normalized.ElementAt(2),
+                "from_end" => normalized.ElementAt(^2),
+                "release" => normalized.Sum(),
+                _ => throw new ArgumentOutOfRangeException(nameof(operation)),
+            };
+        }
+        catch (InvalidDataException failure)
+        {
+            withheld = failure.Message;
+        }
+        var receipt = JsonSerializer.Serialize(new { value, withheld, inspected });
+        File.WriteAllText(Path.Combine(directory, name + ".json"), receipt);
+    }
+
+    public static void Run(string directory)
+    {
+        AppContext.SetSwitch("System.Linq.Enumerable.IsSizeOptimized", false);
+        Counter[] blocked =
+        {
+            new("A", 3, true), new("B", 5, false),
+            new("C", 7, true), new("D", 11, true),
+        };
+        foreach (var action in new[] { "count", "position", "from_end", "release" })
+        {
+            Save(directory, "array_" + action, action, blocked);
+            Save(directory, "stream_" + action, action, Stream(blocked));
+        }
+        Counter[] clean = (Counter[])blocked.Clone();
+        clean[1] = clean[1] with { Approved = true };
+        Save(directory, "clean_release", "release", Stream(clean));
+    }
+}
+```

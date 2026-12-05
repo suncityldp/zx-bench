@@ -1,0 +1,58 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_trip_cases",
+      "description": "读取两份模拟行程、接单时钟与实际编目代码。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "save_bookings",
+      "description": "按原生索引保存两份隔离预约；保留不成功的实际回执。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "north": {
+            "type": "string",
+            "enum": [
+              "D11",
+              "D42",
+              "R05",
+              "R63",
+              "R75",
+              "S12",
+              "X48"
+            ]
+          },
+          "south": {
+            "type": "string",
+            "enum": [
+              "D24",
+              "D58",
+              "S67",
+              "S81",
+              "T72"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "north",
+          "south"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

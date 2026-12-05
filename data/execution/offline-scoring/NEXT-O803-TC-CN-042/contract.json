@@ -1,0 +1,96 @@
+{
+  "sourceId": "TC-CN-042",
+  "sourceVersion": "4.0.0-pdf-page-actual-rotated-crop-readback",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "P12": {
+      "frame": [
+        120,
+        40
+      ],
+      "marks": [
+        "R",
+        "G"
+      ],
+      "accepted": true
+    },
+    "P19": {
+      "frame": [
+        80,
+        40
+      ],
+      "marks": [
+        "B",
+        "R"
+      ],
+      "accepted": false
+    },
+    "P24": {
+      "frame": [
+        70,
+        30
+      ],
+      "marks": [
+        "R",
+        "G"
+      ],
+      "accepted": true
+    },
+    "P28": {
+      "frame": [
+        60,
+        30
+      ],
+      "marks": [
+        "B",
+        "R"
+      ],
+      "accepted": false
+    },
+    "P34": {
+      "frame": [
+        120,
+        40
+      ],
+      "marks": [
+        "Y",
+        "B"
+      ],
+      "accepted": false
+    },
+    "P42": {
+      "frame": [
+        40,
+        120
+      ],
+      "marks": [
+        "R",
+        "G"
+      ],
+      "accepted": false
+    },
+    "P49": {
+      "frame": [
+        60,
+        50
+      ],
+      "marks": [
+        "R",
+        "Y"
+      ],
+      "accepted": false
+    },
+    "P56": {
+      "frame": [
+        80,
+        32
+      ],
+      "marks": [
+        "R",
+        "G"
+      ],
+      "accepted": true
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

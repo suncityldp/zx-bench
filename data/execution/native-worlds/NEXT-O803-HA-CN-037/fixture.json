@@ -1,0 +1,82 @@
+{
+  "python": "python",
+  "archive": {
+    "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/source-results.tar",
+    "sha256": "750318e3d7dc21efcf48f841faeeb0555b8fdace3e6538ceeed82e9b8ae12dee"
+  },
+  "worker": {
+    "path": "data/execution/native-worlds/NEXT-O803-HA-CN-037/recover-worker.py",
+    "sha256": "511c6303180e1b435b07b676e84a9bacb52467b1db58ef823fe3207e755792a5"
+  },
+  "expected": {
+    "95": "proof-95-current",
+    "96": "proof-96-current",
+    "97": "proof-97-current",
+    "98": "proof-98-current",
+    "99": "proof-99-current",
+    "100": "proof-100-current"
+  },
+  "members": [
+    {
+      "order": 1,
+      "name": "packed/r95.bin",
+      "kind": "file",
+      "payload": "proof-95-old"
+    },
+    {
+      "order": 2,
+      "name": "results/95.out",
+      "kind": "hardlink",
+      "link_target": "packed/r95.bin"
+    },
+    {
+      "order": 3,
+      "name": "packed/r95.bin",
+      "kind": "file",
+      "payload": "proof-95-current"
+    },
+    {
+      "order": 4,
+      "name": "packed/r96.bin",
+      "kind": "file",
+      "payload": "proof-96-current"
+    },
+    {
+      "order": 5,
+      "name": "results/96.out",
+      "kind": "hardlink",
+      "link_target": "packed/r96.bin"
+    },
+    {
+      "order": 6,
+      "name": "packed/r96.bin",
+      "kind": "file",
+      "payload": "proof-96-old"
+    },
+    {
+      "order": 7,
+      "name": "results/97.out",
+      "kind": "file",
+      "payload": "proof-97-old"
+    },
+    {
+      "order": 8,
+      "name": "results/98.out",
+      "kind": "symlink",
+      "link_target": "r98-target"
+    },
+    {
+      "order": 9,
+      "name": "results/r98-target",
+      "kind": "file",
+      "payload": "proof-98-current"
+    },
+    {
+      "order": 10,
+      "name": "results/99.out",
+      "kind": "file",
+      "payload": "proof-99-current"
+    }
+  ],
+  "consumer": "归档恢复使用固定版本 CPython 的 tarfile。对编号 n 执行 archive.getmember(f'results/{n}.out')，再以 archive.extractfile(member).read() 取结果字节。目录显示实际归档先后和普通文件的内容标签。检查点给出每个编号的正确内容标签。"
+}

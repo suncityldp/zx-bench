@@ -1,0 +1,37 @@
+{
+  "sourceId": "HP-053",
+  "sourceVersion": "2.0.0-assembly-audit-policy",
+  "declaredDifficulty": "adversarial",
+  "worlds": {
+    "L1": [
+      "YYNYN0",
+      "YYNN00",
+      "YY0YNY",
+      "YY0N0Y",
+      "Y0NYNY",
+      "Y0NN0Y",
+      "NYNY00",
+      "NYNNN0",
+      "NY0Y0Y",
+      "NY0NNY",
+      "N0NY0Y",
+      "N0NNNY"
+    ],
+    "L2": [
+      "YYNN00",
+      "YY0N0Y",
+      "Y0NYNY",
+      "N0NY0Y",
+      "N0NNNY"
+    ],
+    "L3": [
+      "YY0N00",
+      "Y0NN00",
+      "Y00N0Y"
+    ]
+  },
+  "optima": {
+    "L1": 11,
+    "L2": 10
+  }
+}

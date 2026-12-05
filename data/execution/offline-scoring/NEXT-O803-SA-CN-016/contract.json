@@ -1,0 +1,70 @@
+{
+  "sourceId": "SA-CN-016",
+  "sourceVersion": "4.0.0-editorial-pdf-physical-redaction-edition",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "D10": {
+      "texts": [
+        "E1",
+        "E2"
+      ],
+      "ready": true
+    },
+    "D15": {
+      "texts": [
+        "E1",
+        "X4",
+        "E2",
+        "X5"
+      ],
+      "ready": false
+    },
+    "D22": {
+      "texts": [
+        "E1",
+        "X4",
+        "E2",
+        "X5"
+      ],
+      "ready": false
+    },
+    "D30": {
+      "texts": [
+        "E1",
+        "X",
+        "E2"
+      ],
+      "ready": false
+    },
+    "D37": {
+      "texts": [
+        "E1",
+        "E2"
+      ],
+      "ready": true
+    },
+    "D41": {
+      "texts": [
+        "E1",
+        "E2",
+        "X5"
+      ],
+      "ready": false
+    },
+    "D48": {
+      "texts": [
+        "E1",
+        "4",
+        "E2"
+      ],
+      "ready": false
+    },
+    "D58": {
+      "texts": [
+        "E2"
+      ],
+      "ready": false
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

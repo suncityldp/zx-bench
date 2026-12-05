@@ -1,0 +1,56 @@
+# 恢复支付批次的实际账簿
+
+请依据完整的本机运行记录，恢复支付批次的接收回执和实际账本。只有 A、B 两个 SQLite 3.50.4 连接，使用同一个本地文件，journal_mode 为 WAL，两者 foreign_keys 都开启。没有其他连接、客户端自动回滚、异常后重试或额外 SQL。给出的每条 SQL 都按顺序在指定连接上尝试一次。某条失败时，驱动只记录错误，马上继续下一行。初始建表和装载均已提交，两连接均处于自动提交状态。
+
+```sql
+CREATE TABLE Capture(
+  account TEXT, tx TEXT, cents INTEGER, PRIMARY KEY(account,tx)
+);
+CREATE TABLE Refund(
+  account TEXT, tx TEXT, target TEXT, cents INTEGER, PRIMARY KEY(account,tx),
+  FOREIGN KEY(account,target) REFERENCES Capture(account,tx)
+    ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED
+);
+CREATE TABLE Receipt(tag TEXT PRIMARY KEY, ordinal INTEGER UNIQUE);
+INSERT INTO Capture VALUES('east','E0',150),('west','X2',200);
+INSERT INTO Refund VALUES('east','R0','E0',25);
+INSERT INTO Receipt VALUES('old',1),('transfer',2);
+```
+
+下表的读取会在指定连接上完整执行。读取只观察实际数据，仍然遵守该连接的事务和快照。E1 至 E6 记录该条 SQL 是否成功。
+
+| 连接 | 操作 | 记为 |
+|---|---|---|
+| A | `SAVEPOINT batch` |  |
+| A | `INSERT INTO Refund VALUES('east','R2','X2',50)` |  |
+| A | `INSERT INTO Receipt VALUES('batch',3)` |  |
+| A | `SAVEPOINT audit` |  |
+| A | `INSERT INTO Capture VALUES('east','X3',125)` |  |
+| A | `DELETE FROM Capture WHERE account='east' AND tx='E0'` | E1 |
+| A | `RELEASE audit` | E2 |
+| A | `RELEASE batch` | E3 |
+| A | 读取账簿 | after_first_release |
+| A | `INSERT INTO Capture VALUES('east','X2',100)` |  |
+| A | `INSERT OR ROLLBACK INTO Receipt VALUES('batch',4) ON CONFLICT(tag) DO UPDATE SET ordinal=2` | E4 |
+| A | `INSERT INTO Refund VALUES('east','R3','X3',25)` |  |
+| A | 读取账簿 | after_receipt_update |
+| B | `BEGIN` |  |
+| B | `SELECT count(*) FROM Receipt` |  |
+| A | `RELEASE batch` | E5 |
+| B | 读取账簿 | reader_held_snapshot |
+| B | `ROLLBACK` |  |
+| B | 读取账簿 | reader_new_snapshot |
+| A | `SAVEPOINT second` |  |
+| A | `INSERT INTO Refund VALUES('east','R4','X3',25)` |  |
+| A | `INSERT INTO Receipt VALUES('temporary',4)` |  |
+| A | `INSERT OR ROLLBACK INTO Receipt VALUES('old',5)` | E6 |
+| A | 读取账簿 | after_second_batch |
+
+交付一个 JSON 对象，有 effects 和 snapshots 两个字段。effects 针对 E1 至 E6 填 JSON 布尔值。snapshots 的键是表中的读取名称。每次读取有：
+
+- captures：当前 Capture 的键列表，用 "account:tx"。
+- refunds：当前 Refund 的键列表，用 "account:tx"。
+- receipts：当前 Receipt 的列表，用 "tag:ordinal"。
+- net：east、west 两个账户各自的总收款减总退款，整数分。
+
+例如上面的初始装载下 captures 为 ["east:E0","west:X2"]，refunds 为 ["east:R0"]，receipts 为 ["old:1","transfer:2"]，net 为 {"east":125,"west":200}。后续读取不一定仍是此状态。数组、对象的顺序不限。只交付这些数据，无需解释。

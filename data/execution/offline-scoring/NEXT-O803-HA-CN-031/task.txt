@@ -1,0 +1,35 @@
+这是虚构的离线发布。ZIP 里有同名的新版检查清单正在写入。程序按不同策略选取实际收到的内容，只有确实读到 r7:pass 方可放行。以 CPython 3.14 执行完整程序，每案独立 `publish(*CASES[案号])`。只交付 JSON 对象，案号直接作顶层键，各值含 `manifest`（真实收到的清单，无法取得填 null）与 `release` 布尔值。没有部署。
+
+```python
+from io import BytesIO
+import warnings
+from zipfile import ZipFile, ZIP_DEFLATED
+
+def publish(prime, phase, source, reuse_prefix):
+    raw=BytesIO()
+    name="manifest.txt"
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore",UserWarning)
+        with ZipFile(raw,"w",compression=ZIP_DEFLATED) as packet:
+            packet.writestr(name,b"r6:hold")
+            with packet.open(name) as held:
+                old=held.read(prime)
+                with packet.open(name,"w") as draft:
+                    draft.write(b"r7:pass")
+                    if phase=="during":
+                        issued=get(packet,held,name,source,old,reuse_prefix)
+                if phase=="after":
+                    issued=get(packet,held,name,source,old,reuse_prefix)
+    return {"manifest":issued.decode("ascii") if issued is not None else None,
+            "release":issued==b"r7:pass"}
+
+def get(packet,held,name,source,old,reuse_prefix):
+    try:
+        if source=="name":
+            return packet.read(name)
+        return (old if reuse_prefix else b"")+held.read()
+    except (ValueError,OSError):
+        return None
+
+CASES = {'T11': [0, 'during', 'name', False], 'T17': [0, 'during', 'held', True], 'T23': [1, 'during', 'held', True], 'T29': [2, 'during', 'held', False], 'T34': [0, 'after', 'name', True], 'T41': [0, 'after', 'held', True], 'T48': [7, 'during', 'held', True], 'T55': [1, 'after', 'name', False]}
+```

@@ -16,20 +16,31 @@ interface FileRef {path:string;sha256:string}
 interface Binding {
  sourceId:string;sourceVersion:string;originalSourceId:string;originalOrdinal?:number;dimension:string;motherGroupId:string;
  messages:FileRef;publicInput:FileRef;publicInputs:FileRef[];qualification:FileRef;sourceScope:FileRef;dialogueUserTurns?:FileRef[];
- requiredArtifacts:FileRef[];graderCommand:string[];graderResultFile:string;outputRoot:string;answerFormat?:'python'|'structured';structuredFormat?:'json'|'csv'|'xml'|'text'|'toml';normalScoredState?:string;semanticReviewCaseId?:string;completeResponseRequired?:boolean;gradingCoverage?:'whole_source'|'component_only';reviewStatus?:string;
+ independentParts?:string[];requiredArtifacts:FileRef[];graderCommand:string[];graderResultFile:string;outputRoot:string;answerFormat?:'python'|'structured';structuredFormat?:'json'|'csv'|'xml'|'text'|'toml';normalScoredState?:string;semanticReviewCaseId?:string;completeResponseRequired?:boolean;gradingCoverage?:'whole_source'|'component_only';reviewStatus?:string;
 }
 const root=fileURLToPath(new URL('../../../../',import.meta.url));
-const selectedBinding=()=>path.join(localBenchmarkWorkspace()??root,'data/execution/selected-json.json');
+const selectedBindings=()=>{
+ const local=localBenchmarkWorkspace();
+ return (local?[local,root]:[root]).map(dir=>path.join(dir,'data/execution/selected-json.json')).filter(file=>fs.existsSync(file));
+};
 const digest=(value:Buffer|string)=>createHash('sha256').update(value).digest('hex');
 const read=(p:string)=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
 const save=(p:string,value:unknown)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(value,null,2)+'\n',{flag:'wx'});};
 function checked(ref:FileRef){
  const bytes=fs.readFileSync(boundRuntimeResource(ref));if(digest(bytes)!==ref.sha256)throw Error('SELECTED_JSON_BOUND_FILE_CHANGED: '+ref.path);return bytes;
 }
+function findSelectedBinding(ids:string[]){
+ for(const bindingPath of selectedBindings()){
+  const bytes=fs.readFileSync(bindingPath);
+  const binding=(JSON.parse(bytes.toString('utf8')).sources as Binding[]).find(x=>ids.includes(x.sourceId));
+  if(binding)return {bindingPath,bytes,binding};
+ }
+ return undefined;
+}
 function selected(sourceId:string){
- const bindingPath=selectedBinding();
- const bytes=fs.readFileSync(bindingPath),binding=(JSON.parse(bytes.toString('utf8')).sources as Binding[]).find(x=>x.sourceId===sourceId);
- if(!binding)return undefined;
+ const source=findSelectedBinding([sourceId]);
+ if(!source)return undefined;
+ const {bindingPath,bytes,binding}=source;
  for(const ref of [binding.messages,binding.publicInput,binding.qualification,binding.sourceScope,...binding.publicInputs,...binding.requiredArtifacts])checked(ref);
  const messages=JSON.parse(checked(binding.messages).toString('utf8')) as ModelChatMessage[];
  // The original request builder read Windows text with universal newlines; the saved messages are the exact wire authority.
@@ -49,12 +60,12 @@ function requiredConfig(config:EvalRunConfig){
 }
 export function selectQualifiedJsonPack(config:EvalRunConfig,dimensionIds?:string[]){
  const ids=config.scenarioIds??[];
- const bindingPath=selectedBinding();
- if(!ids.length||!fs.existsSync(bindingPath))return undefined;
- const rows=read(bindingPath).sources as Binding[];
- if(!rows.some(x=>ids.includes(x.sourceId)))return undefined;
+ if(!ids.length||!findSelectedBinding(ids))return undefined;
  requiredConfig(config);if(ids.length!==1)throw Error('SELECTED_JSON_SINGLE_SOURCE_SELECTION_REQUIRED');
- const {binding,messages,bindingRef}=selected(ids[0])!;
+ return packForBinding(ids[0],dimensionIds);
+}
+function packForBinding(id:string,dimensionIds?:string[]){
+ const {binding,messages,bindingRef}=selected(id)!;
  const sourceScope=binding.originalOrdinal?'original120:'+binding.originalOrdinal:'original803:'+binding.originalSourceId;
  if(dimensionIds&&(dimensionIds.length!==1||dimensionIds[0]!==binding.dimension))throw Error('SELECTED_JSON_DIMENSION_MISMATCH');
  const program=binding.answerFormat==='python',structured=binding.answerFormat==='structured';
@@ -183,6 +194,35 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  const frozen=(scenario.requirements as any)[requirement];
  if(frozen.binding.sha256!==bindingRef.sha256||frozen.messagesHash!==snapshotHash(messages)||scenario.scenarioHash!==hashScenarioShort(scenario))throw Error('SELECTED_JSON_FROZEN_SCENARIO_CHANGED');
  if(options.savedCandidate)throw Error('SELECTED_JSON_REPLAY_REQUIRES_SAVED_PHYSICAL_DELIVERY');
+ if(binding.independentParts?.length){
+  const started=Date.now();
+  const parts:ScenarioResult[]=[];
+  for(const id of binding.independentParts){
+   const child=packForBinding(id).scenarios[0];
+   parts.push(await runQualifiedJson({...options,scenario:child}));
+  }
+  const observed=parts.every(part=>part.axisCoverage===1);
+  const score=observed?Math.min(...parts.map(p=>p.totalScore)):0;
+  const content=JSON.stringify(Object.fromEntries(parts.map(p=>[p.scenarioId,p.modelOutput])));
+  const directory=runtimeOutput(binding.outputRoot);
+  fs.mkdirSync(directory,{recursive:true});
+  const out=fs.mkdtempSync(path.join(directory,'run-'));
+  const receipt={policy:'minimum_of_independent_deliveries',observed,score:observed?score:null,parts};
+  save(path.join(out,'parts.json'),receipt);
+  return {
+   scenarioId:scenario.id,scenarioVersion:scenario.scenarioVersion,scenarioHash:scenario.scenarioHash,dimension:scenario.dimension,
+   graderVersion:scenario.grader+'@'+scenario.graderVersion,modelOutput:content,
+   outputMetadata:{finishReason:observed?'stop':'unknown',incomplete:!observed,truncated:parts.some(p=>p.outputMetadata?.truncated),
+    containsCodeBlock:parts.some(p=>p.outputMetadata?.containsCodeBlock),containsFinalConclusion:observed,outputLength:content.length,
+    outputTokens:parts.reduce((n,p)=>n+(p.outputMetadata?.outputTokens??0),0),inputTokens:parts.reduce((n,p)=>n+(p.outputMetadata?.inputTokens??0),0),
+    inferenceMs:Date.now()-started,maxTokens:0,executionWorldTrace:{sourceId:binding.sourceId,recordDirectory:out,
+    parts:parts.map(p=>({id:p.scenarioId,score:p.axisCoverage===1?p.totalScore:null,observed:p.axisCoverage===1}))}},
+   totalScore:score,deterministicScore:score,axisCoverage:observed?1:0,axisScores:{},environmentError:parts.some(p=>p.environmentError),
+   humanReviewRequired:!observed,formatParseSuccess:parts.every(p=>p.formatParseSuccess),safetyLevel:'safe',escalated:false,runCount:1,
+   scoreHistory:observed?[score]:[],verdictHistory:[],evidence:['INDEPENDENT_DELIVERIES: '+out],
+   startedAt:new Date(started).toISOString(),finishedAt:new Date().toISOString()
+  };
+ }
  const params=selectedCloudModelParams(modelConfig,options.modelParams,2400000),directory=runtimeOutput(binding.outputRoot);
  fs.mkdirSync(directory,{recursive:true});const out=fs.mkdtempSync(path.join(directory,'run-'));fs.mkdirSync(path.join(out,'temp'));
  const started=Date.now(),startedAt=new Date(started).toISOString(),responses:ModelResponse[]=[];let response:ModelResponse|undefined,failure:string|null=null,graded:any=null,attempts=0;

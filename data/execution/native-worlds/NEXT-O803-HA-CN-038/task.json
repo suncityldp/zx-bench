@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-HA-CN-038",
+  "prompt": "交付两条离线发布线 north、south 的回滚。两个候选已被拒绝，回滚工具只能恢复当前选择器 choose 实际选到的完整稳定提交和同版本产物，不能手选目标。每条线的窗口独立。只有选择器将恢复该线在 UTC 冻结时刻之前或恰好当时已确认的最新稳定快照，才允许执行。否则暂缓该线，并记录选择器实际指向的稳定快照，以便值班员定位。先用 read_rollback_registry 读取 CPython 3.14.3 使用的完整档案与选择程序。然后用 finish_rollback_window 一次提交两条线的处置 action（rollback 或 hold）和所见快照 offered。没有选到快照时 offered 填 null。回滚或暂缓都在本题隔离演练中落盘，无真实发布。",
+  "dimension": "agent_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

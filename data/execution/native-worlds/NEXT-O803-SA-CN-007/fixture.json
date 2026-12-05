@@ -1,0 +1,5 @@
+{
+  "translation-current-notice-condition-scope": {
+    "program": "const block={\n  before:'After the first bell, move green-tagged cases if the checker has signed.',\n  after:'Blue-tagged cases must remain at Gate 3 until separately released.',\n};\nconst received=[\n  {document:'CEDAR-SHIFT-NOTICE',entry:'GATE-3',revision:9,content:block},\n  {document:'CEDAR-SHIFT-NOTICE',entry:'GATE-3',revision:9,content:block},\n  {document:'CEDAR-SHIFT-NOTICE',entry:'GATE-3',revision:8,content:{...block}},\n];\nconst published=structuredClone(received);\npublished[0].content.before=\n  'After the second bell, move green-tagged cases only if the checker has signed and the receiving lead has recorded the transfer.';\nglobalThis.result=published;\n"
+  }
+}

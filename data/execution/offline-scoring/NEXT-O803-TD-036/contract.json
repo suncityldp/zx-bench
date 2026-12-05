@@ -1,0 +1,47 @@
+{
+  "sourceId": "TD-036",
+  "sourceVersion": "3.0.0-quarter-report-namespace-replay",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "legacy_global": {
+      "A": {
+        "filing": "PA",
+        "kind": "revenue",
+        "amount": 97
+      },
+      "B": {
+        "filing": "PB",
+        "kind": "estimate",
+        "amount": 98
+      }
+    },
+    "first_binding": {
+      "A": {
+        "filing": "A3b",
+        "kind": "estimate",
+        "amount": 77
+      },
+      "B": {
+        "filing": "B3b",
+        "kind": "estimate",
+        "amount": 81
+      }
+    },
+    "audited": {
+      "A": {
+        "filing": "A3b",
+        "kind": "revenue",
+        "amount": 71
+      },
+      "B": {
+        "filing": "B3b",
+        "kind": null,
+        "amount": null
+      }
+    },
+    "publishable": {
+      "A": true,
+      "B": false
+    }
+  }
+}

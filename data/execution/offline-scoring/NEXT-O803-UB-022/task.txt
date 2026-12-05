@@ -1,0 +1,64 @@
+# 复核双签条款移交后保存的原文
+
+模拟会议把签过字的条款登记册交给排印部门。排印用现成的归档程序保存交接时的登记册、附页和封存件。旧环境用 CPython 3.14.3 的 xml.etree.ElementTree，新环境用 lxml 6.0.2。下面是完整程序。两次交接各自从同一份初始文本开始，输出目录为空。
+
+请交付实际生成的 report.json 内容。以两个环境各自落盘并重新读取的 XML 为准。每个阶段的 register、annex 内，记录按文件顺序列出，字段为 [条款号, 记录号, 条款正文]。sealed 内列出两种环境的封存记录。允许一个 JSON 围栏，键的顺序不限。
+
+```python
+from copy import copy, deepcopy
+import json
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+from lxml import etree as LX
+
+out = Path(sys.argv[1])
+initial = """<register>
+  <clause code="A" record="A17"><rule>每月测报</rule></clause>
+  <clause code="B" record="B09"><rule>每日复核</rule></clause>
+</register>"""
+report = {}
+
+def handoff(label, xml):
+    register = xml.fromstring(initial.encode("utf-8"))
+    annex = xml.Element("annex")
+    sealed = xml.Element("sealed")
+
+    def save(phase, page, node):
+        path = out / f"{label}-{phase}-{page}.xml"
+        path.write_bytes(xml.tostring(node, encoding="utf-8"))
+        material = xml.fromstring(path.read_bytes())
+        return [[c.get("code"), c.get("record"), c.find("rule").text]
+                for c in material.findall("clause")]
+
+    def capture(phase):
+        report[f"{label}_{phase}"] = {
+            "register": save(phase, "register", register),
+            "annex": save(phase, "annex", annex),
+        }
+
+    signed = register.find("clause")
+    sealed.append(deepcopy(signed))
+    annex.append(signed)
+    capture("transfer")
+
+    draft = copy(signed)
+    draft.set("record", "A18")
+    annex.append(draft)
+    draft.find("rule").text = "每周测报"
+    capture("proof")
+
+    annex.remove(signed)
+    register.append(signed)
+    signed.find("rule").text = "每季测报"
+    capture("handoff")
+
+    return save("handoff", "sealed", sealed)
+
+et_seal = handoff("et", ET)
+lx_seal = handoff("lx", LX)
+report["sealed"] = {"et": et_seal, "lx": lx_seal}
+(out / "report.json").write_text(
+    json.dumps(report, ensure_ascii=False), encoding="utf-8"
+)
+```

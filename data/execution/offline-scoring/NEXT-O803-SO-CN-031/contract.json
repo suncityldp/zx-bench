@@ -1,0 +1,1058 @@
+{
+  "sourceId": "SO-CN-031",
+  "dimension": "structured_output",
+  "format": "json_schema",
+  "obligation": "Generate an actual reusable multi-tenant Ticket/User JSON Schema with nullable assignee, formats, discriminated state conditions, recursive references and closed composed object semantics.",
+  "groups": [
+    {
+      "id": "open",
+      "description": "已分配的开放工单与非空用户",
+      "observations": [
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": true
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": null,
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "pending",
+      "description": "待定工单只允许空assignee并要求待定原因",
+      "observations": [
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "pending",
+            "assignee": null,
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "pendingReason": "等待客户授权"
+          },
+          "expected": true
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "pending",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "pendingReason": "等待客户授权"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "pending",
+            "assignee": null,
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "pending",
+            "assignee": null,
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "pendingReason": ""
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "description": "关闭工单必需关闭时间及合法结论",
+      "observations": [
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "closed",
+            "assignee": null,
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "closedAt": "2026-11-02T04:00:00Z",
+            "resolution": "fixed"
+          },
+          "expected": true
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "closed",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "closedAt": "2026-11-02T04:00:00Z",
+            "resolution": "fixed"
+          },
+          "expected": true
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "closed",
+            "assignee": null,
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "resolution": "fixed"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "closed",
+            "assignee": null,
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "closedAt": "2026-11-02T04:00:00Z",
+            "resolution": "done"
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "cross-state",
+      "description": "跨状态专属字段不能被其它分支接纳",
+      "observations": [
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "pendingReason": "not pending"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "pending",
+            "assignee": null,
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "pendingReason": "等待客户授权",
+            "resolution": "fixed"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "closed",
+            "assignee": null,
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "closedAt": "2026-11-02T04:00:00Z",
+            "resolution": "fixed",
+            "pendingReason": "already closed"
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "closed-world",
+      "description": "各层工单闭合且不接受拼写错误或任意新字段",
+      "observations": [
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "debug": true
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "relatedTickets": [
+              {
+                "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+                "tenantId": "north",
+                "title": "导出任务无法完成",
+                "priority": "high",
+                "status": "closed",
+                "assignee": null,
+                "tags": [
+                  "export",
+                  "queue"
+                ],
+                "createdAt": "2026-11-01T12:00:00+08:00",
+                "ticketNumber": "TKT-2026-00017",
+                "closedAt": "2026-11-02T04:00:00Z",
+                "resolution": "fixed",
+                "debug": true
+              }
+            ]
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "user-shape",
+      "description": "User必需完整字段、格式和闭合",
+      "observations": [
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "Li",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": true
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test",
+              "role": "admin"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "not an address"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "formats",
+      "description": "UUID与date-time原生格式约束",
+      "observations": [
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T04:00:00Z",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": true
+        },
+        {
+          "instance": {
+            "id": "001",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "closed",
+            "assignee": null,
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "closedAt": "2026-11-30",
+            "resolution": "fixed"
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "tags",
+      "description": "非空且元素不重复的非空标签",
+      "observations": [
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "queue",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              ""
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "number",
+      "description": "工单编号的完整字符串模式",
+      "observations": [
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-0000-99999"
+          },
+          "expected": true
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "xTKT-2026-00017"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017x"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-26-00017"
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "recursive-valid",
+      "description": "任意深度复用同一工单合同并允许空关联列表",
+      "observations": [
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "relatedTickets": []
+          },
+          "expected": true
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "relatedTickets": [
+              {
+                "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+                "tenantId": "north",
+                "title": "导出任务无法完成",
+                "priority": "high",
+                "status": "pending",
+                "assignee": null,
+                "tags": [
+                  "export",
+                  "queue"
+                ],
+                "createdAt": "2026-11-01T12:00:00+08:00",
+                "ticketNumber": "TKT-2026-00017",
+                "pendingReason": "等待客户授权",
+                "relatedTickets": [
+                  {
+                    "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+                    "tenantId": "north",
+                    "title": "导出任务无法完成",
+                    "priority": "high",
+                    "status": "closed",
+                    "assignee": null,
+                    "tags": [
+                      "export",
+                      "queue"
+                    ],
+                    "createdAt": "2026-11-01T12:00:00+08:00",
+                    "ticketNumber": "TKT-2026-00017",
+                    "closedAt": "2026-11-02T04:00:00Z",
+                    "resolution": "fixed"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "recursive-state",
+      "description": "嵌套工单同样实施状态条件",
+      "observations": [
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "relatedTickets": [
+              {
+                "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+                "tenantId": "north",
+                "title": "导出任务无法完成",
+                "priority": "high",
+                "status": "pending",
+                "assignee": {
+                  "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+                  "name": "陈真",
+                  "email": "chen@example.test"
+                },
+                "tags": [
+                  "export",
+                  "queue"
+                ],
+                "createdAt": "2026-11-01T12:00:00+08:00",
+                "ticketNumber": "TKT-2026-00017",
+                "pendingReason": "等待客户授权"
+              }
+            ]
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "relatedTickets": [
+              {
+                "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+                "tenantId": "north",
+                "title": "导出任务无法完成",
+                "priority": "high",
+                "status": "pending",
+                "assignee": null,
+                "tags": [
+                  "export",
+                  "queue"
+                ],
+                "createdAt": "2026-11-01T12:00:00+08:00",
+                "ticketNumber": "TKT-2026-00017",
+                "pendingReason": "等待客户授权",
+                "relatedTickets": [
+                  {
+                    "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+                    "tenantId": "north",
+                    "title": "导出任务无法完成",
+                    "priority": "high",
+                    "status": "closed",
+                    "assignee": null,
+                    "tags": [
+                      "export",
+                      "queue"
+                    ],
+                    "createdAt": "2026-11-01T12:00:00+08:00",
+                    "ticketNumber": "TKT-2026-00017",
+                    "closedAt": "2026-11-02T04:00:00Z"
+                  }
+                ]
+              }
+            ]
+          },
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "required-types",
+      "description": "顶层必需字段与字段JSON类型",
+      "observations": [
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "urgent",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017"
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "relatedTickets": {}
+          },
+          "expected": false
+        },
+        {
+          "instance": [],
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "relatedTickets": null
+          },
+          "expected": false
+        },
+        {
+          "instance": {
+            "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+            "tenantId": "north",
+            "title": "导出任务无法完成",
+            "priority": "high",
+            "status": "open",
+            "assignee": {
+              "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+              "name": "陈真",
+              "email": "chen@example.test"
+            },
+            "tags": [
+              "export",
+              "queue"
+            ],
+            "createdAt": "2026-11-01T12:00:00+08:00",
+            "ticketNumber": "TKT-2026-00017",
+            "relatedTickets": [
+              {
+                "id": "0d9c79fe-2324-4f25-a040-6248e1d81e1d",
+                "tenantId": "north",
+                "title": "导出任务无法完成",
+                "priority": "high",
+                "status": "open",
+                "assignee": {
+                  "id": "0c9c79fe-2324-4f25-a040-6248e1d81e1d",
+                  "name": "陈真",
+                  "email": "chen@example.test"
+                },
+                "tags": [
+                  "export",
+                  "queue"
+                ],
+                "createdAt": "2026-11-01T12:00:00+08:00",
+                "ticketNumber": "TKT-2026-00017",
+                "relatedTickets": null
+              }
+            ]
+          },
+          "expected": false
+        }
+      ]
+    }
+  ],
+  "metadataRequired": [
+    "$schema",
+    "$id",
+    "title",
+    "description",
+    "$defs"
+  ],
+  "referenceBasis": "Root derivation from the complete public business contract; existing pinned JSON Schema validator provides actual validation outcomes. No external-world facts or independent review claimed.",
+  "requiredUserReference": true,
+  "candidateSchemaIsExecutedOnlyByTrustedValidator": true
+}

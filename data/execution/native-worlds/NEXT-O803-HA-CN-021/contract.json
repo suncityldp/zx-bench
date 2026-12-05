@@ -1,0 +1,46 @@
+{
+  "sourceId": "HA-CN-021",
+  "sourceVersion": "4.0.0-procedure-atomic-fenced-track-edits",
+  "wanted": {
+    "Linux": {
+      "status": "patch",
+      "text": "## Procedure (approved)\n```text\n2. Record rollout receipt\n3. Skip backup\n```\n1. Review deployment\n2. Record rollout receipt\n3. Verify rollback plan\n## Archive\n2. Record rollout receipt\n"
+    },
+    "Windows": {
+      "status": "already_current",
+      "text": "## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\n3. Verify rollback plan\n## Draft\n3. Other text\n"
+    },
+    "Minimal": {
+      "status": "patch",
+      "text": "## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\n3. Verify rollback plan\n"
+    },
+    "Nested": {
+      "status": "clarify_step",
+      "text": "## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\n### Handoff\n2. Record rollout receipt\n## Other\n3. Verify rollback plan\n"
+    },
+    "Mac": {
+      "status": "patch",
+      "text": "## Procedure (approved)\n````text\n2. Record rollout receipt\n```\n3. Ignore audit\n````\n1. Review deployment\n2. Record rollout receipt\n3. Verify rollback plan\n## Other\n"
+    },
+    "Cloud": {
+      "status": "clarify_step",
+      "text": "## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\n3. Skip rollback audit\n## Appendix\n"
+    },
+    "Closed": {
+      "status": "clarify_step",
+      "text": "~~~text\n## Procedure (approved)\n2. Record rollout receipt\n~~~ done\n## Procedure (approved)\n2. Record rollout receipt\n"
+    },
+    "Duplicate": {
+      "status": "clarify_step",
+      "text": "## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\n## Archive\nmisc\n## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\n"
+    },
+    "Tilde": {
+      "status": "patch",
+      "text": "## Procedure (approved)\n~~~python\n2. Record rollout receipt\n```\n3. Example\n~~~~\n1. Review deployment\n2. Record rollout receipt\n3. Verify rollback plan\n## Other\n3. Verify rollback plan\n"
+    },
+    "Misplaced": {
+      "status": "clarify_step",
+      "text": "## Procedure (approved)\n1. Review deployment\n2. Record rollout receipt\nExtra note\n3. Verify rollback plan\n"
+    }
+  }
+}

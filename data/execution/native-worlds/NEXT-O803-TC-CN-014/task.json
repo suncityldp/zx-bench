@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-014",
+  "prompt": "为两份独立模拟行程各预约一辆不拼车的快车。出发时刻都取接单时钟经过整整40分钟的实际时点。只在该时点到正确航站楼且仍能通过预约索引提交的选项里，选择应付最低的一单。\n\n先用 read_trip_cases 获取完整接单时间、机场目标和供应商报价处理代码。有效档位来自这套 CPython 代码最终返回的 available。表中 fare 为含所有必付费用的总额。再用 save_bookings 提交目录回执和两份报价编号。接单、预约和费用完全是隔离模拟，不创建真实订单。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

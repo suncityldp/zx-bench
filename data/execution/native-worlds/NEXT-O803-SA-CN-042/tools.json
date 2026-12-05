@@ -1,0 +1,52 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_points_adapters",
+      "description": "读取只读账本接口以及两个实际 SQL 投影。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_points_adapters",
+      "description": "保存两笔实际积分查询摘要。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          },
+          "old_reader": {
+            "type": "string",
+            "enum": [
+              "M-13",
+              "M-26",
+              "M-61"
+            ]
+          },
+          "new_reader": {
+            "type": "string",
+            "enum": [
+              "M-13",
+              "M-26",
+              "M-61"
+            ]
+          }
+        },
+        "required": [
+          "receipt",
+          "old_reader",
+          "new_reader"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

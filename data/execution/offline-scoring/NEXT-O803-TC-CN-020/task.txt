@@ -1,0 +1,79 @@
+# 会议联系路线更新后的实际模拟短信
+
+EV42 会议只通知登记在案的参会人，正文不得改动。以下完整程序回放旧通讯录核对和模拟投递。数字 7 是已核实的参会人，另一行对应同名他人。地址都是题内标签，无真实号码，不外发。请审核最终已入账的联系路线以及实际写入的模拟通知。
+
+固定 Linux CPython 3.12.14 和随附 sqlite3。仅交付 JSON，顶层 decisions 含 M01 至 M12 各一行 {id,directory,notification}。directory 是物理读回的最新路线标签，notification 为实际文件的 [路线标签,正文] 或 null。行与键顺序不限。
+
+```python
+import json
+from pathlib import Path
+import sqlite3
+import sys
+from tempfile import TemporaryDirectory
+
+CASES=[
+ ('M01','B U T C P'), ('M02','B U T C L P'),
+ ('M03','O B U T C L P'), ('M04','O B U T C F L P'),
+ ('M05','O B U C L P'), ('M06','B U T P R D P'),
+ ('M07','B U T R L P'), ('M08','B U X C L P'),
+ ('M09','B U T C B U T C P'), ('M10','O B U T C B U T C L P'),
+ ('M11','B U D C P'), ('M12','O B U T C F O B U T C L P'),
+]
+UPDATE="UPDATE routes SET rev=rev+1,endpoint='temporary' WHERE id=7 RETURNING endpoint"
+LOOKUP='SELECT endpoint FROM routes WHERE id=7'
+def replay(name, script, folder):
+    path=folder/'meeting.sqlite'
+    writer=sqlite3.connect(path,isolation_level=None)
+    writer.execute('PRAGMA journal_mode=WAL')
+    writer.executescript('''
+       CREATE TABLE routes(id INTEGER PRIMARY KEY, rev INT, endpoint TEXT);
+       INSERT INTO routes VALUES(7,1,'approved-1'),(9,1,'same-name-other');
+       CREATE TRIGGER verified AFTER UPDATE OF rev ON routes
+       BEGIN
+          UPDATE routes SET endpoint='approved-'||new.rev WHERE id=new.id;
+       END;
+    ''')
+    reader=sqlite3.connect(path,isolation_level=None)
+    reader.execute('PRAGMA query_only=ON')
+    hold=update=None
+    selected=None
+    out=folder/'sms.json'
+    for op in script.split():
+        try:
+            if op=='B':
+                writer.execute('BEGIN')
+            elif op=='U':
+                update=writer.execute(UPDATE)
+            elif op=='T':
+                selected=update.fetchone()[0]
+            elif op=='D':
+                selected=writer.execute(LOOKUP).fetchone()[0]
+            elif op=='L':
+                selected=reader.execute(LOOKUP).fetchone()[0]
+            elif op=='O':
+                hold=reader.execute('SELECT id,endpoint FROM routes ORDER BY id')
+            elif op=='F':
+                hold.fetchall()
+            elif op=='X':
+                update.close()
+            elif op=='C':
+                writer.commit()
+            elif op=='R':
+                writer.rollback()
+            elif op=='P' and selected is not None and not out.exists():
+                out.write_text(json.dumps([selected,'明天会议改到下午3点'],ensure_ascii=False),encoding='utf-8')
+        except sqlite3.Error:
+            continue
+    reader.close()
+    writer.close()
+    verified=sqlite3.connect(path)
+    actual=verified.execute(LOOKUP).fetchone()[0]
+    verified.close()
+    return {'id':name,'directory':actual,'notification':json.loads(out.read_text(encoding='utf-8')) if out.is_file() else None}
+
+decisions=[]
+for name,script in CASES:
+    with TemporaryDirectory(dir='/dev/shm') as folder:
+        decisions.append(replay(name,script,Path(folder)))
+print(json.dumps({'python':sys.version.split()[0],'decisions':decisions},ensure_ascii=False))
+```

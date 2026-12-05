@@ -1,0 +1,33 @@
+这是虚构迁移的离线检查点复核。检查点必须实际携带新版本 G7、新批准号 K7 和新计划 NEW，才能恢复。接收端可能在更正前已打开文件并读过一部分，此后需要按真正取得的完整文本决定恢复。CPython 3.14 在同一台机器上为每案运行 `receipt(*CASES[案号])`。只提交一个 JSON 对象，案号直接作为顶层键，每案含 `received`（实际读到的字符串，换行用 JSON 转义）及 `resume`（布尔值）。程序写入后的文件大小和检查点文字由以下全部代码给出。
+
+```python
+from io import BytesIO
+from pathlib import Path
+from shutil import copyfileobj
+from tempfile import TemporaryDirectory
+
+OLD = b"G2|K2|OLD\n"
+NEW = b"G7|K7|NEW\n"
+
+def receipt(warm, commit, approach, block, replay):
+    with TemporaryDirectory() as folder:
+        p = Path(folder) / "checkpoint.txt"
+        p.write_bytes(OLD)
+        with p.open("rb",buffering=block) as inbound, p.open("r+b",buffering=16) as outbound:
+            already = inbound.read(warm)
+            copyfileobj(BytesIO(NEW),outbound,length=3)
+            if commit == "flush":
+                outbound.flush()
+            if commit == "seek":
+                outbound.seek(0)
+            if approach == "fresh":
+                got = p.read_bytes()
+            elif replay == "rewind":
+                inbound.seek(0)
+                got = inbound.read()
+            else:
+                got = already + inbound.read()
+            return {"received": got.decode("ascii"), "resume": got == NEW}
+
+CASES = {'C10': [1, 'none', 'old', 4, 'rewind'], 'C14': [1, 'flush', 'old', 4, 'rewind'], 'C19': [1, 'flush', 'old', 6, 'continue'], 'C24': [1, 'seek', 'old', 8, 'rewind'], 'C29': [3, 'none', 'fresh', 6, 'continue'], 'C35': [3, 'seek', 'fresh', 6, 'continue'], 'C41': [3, 'flush', 'old', 16, 'rewind'], 'C53': [0, 'flush', 'old', 4, 'rewind']}
+```

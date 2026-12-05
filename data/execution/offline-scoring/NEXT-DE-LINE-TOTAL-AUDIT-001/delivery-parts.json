@@ -1,0 +1,9 @@
+{
+  "independentParts": [
+    "NEXT-DE-LINE-TOTAL-AUDIT-001-A018-PART-1",
+    "NEXT-DE-FOREIGN-OPERATION-CLOSE-ORIGINAL18-001-A018-PART-2",
+    "NEXT-DE-FINANCIAL-DIMENSIONAL-AUDIT-ORIGINAL18-001-A018-PART-3"
+  ],
+  "scoring": "minimum",
+  "sourceVersion": "4.0.0-dimensional-audit-components-automatic-independent-deliverables"
+}

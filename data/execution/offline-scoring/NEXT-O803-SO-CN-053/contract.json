@@ -1,0 +1,24 @@
+{
+  "sourceId": "SO-CN-053",
+  "sourceVersion": "3.0.0-kit-draft-boundary",
+  "declaredDifficulty": "adversarial",
+  "answer": {
+    "direct": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "G",
+      "H"
+    ],
+    "mounted": [
+      "B"
+    ],
+    "bridge": [
+      "A",
+      "B",
+      "C"
+    ]
+  }
+}

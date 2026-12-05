@@ -1,0 +1,1022 @@
+{
+  "sourceId": "SA-CN-003",
+  "sourceVersion": "5.0.0-dinner-shared-menu-quote",
+  "declaredDifficulty": "adversarial",
+  "probeFile": "probe.py",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "cases": [
+    {
+      "id": "early_restaurant_can_really_serve_both_when_one_unusable_variant_is_not_selected",
+      "calls": [
+        [
+          {
+            "dinner": {
+              "party": {
+                "A": {
+                  "main": [
+                    "rice"
+                  ],
+                  "drink": [
+                    "tea"
+                  ]
+                },
+                "B": {
+                  "main": [
+                    "noodle"
+                  ],
+                  "drink": [
+                    "juice"
+                  ]
+                }
+              },
+              "restaurants": {
+                "Early": {
+                  "arrivals": {
+                    "A": [
+                      9,
+                      3,
+                      true
+                    ],
+                    "B": [
+                      11,
+                      6,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      12,
+                      22
+                    ]
+                  ],
+                  "fee": 900,
+                  "products": {
+                    "share": {
+                      "specific": [
+                        11800,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ],
+                      "other": [
+                        8000,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                },
+                "Late": {
+                  "arrivals": {
+                    "A": [
+                      9,
+                      3,
+                      true
+                    ],
+                    "B": [
+                      11,
+                      6,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      15,
+                      22
+                    ]
+                  ],
+                  "fee": 0,
+                  "products": {
+                    "standard": {
+                      "regular": [
+                        9000,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "best": [
+              12,
+              12700
+            ],
+            "wrong": {
+              "recommend": {
+                "restaurant": "Late",
+                "seating": 15,
+                "total": 9000,
+                "picks": [
+                  {
+                    "product": "standard",
+                    "option": "regular",
+                    "guests": [
+                      "A",
+                      "A",
+                      "B",
+                      "B"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualMeal": true,
+          "recommendation": true,
+          "sourceUnchanged": true,
+          "negative": true
+        }
+      ]
+    },
+    {
+      "id": "two_mutually_exclusive_main_options_cannot_be_joined_by_buying_one_product_twice",
+      "calls": [
+        [
+          {
+            "dinner": {
+              "party": {
+                "A": {
+                  "main": [
+                    "rice"
+                  ],
+                  "drink": [
+                    "tea"
+                  ]
+                },
+                "B": {
+                  "main": [
+                    "noodle"
+                  ],
+                  "drink": [
+                    "juice"
+                  ]
+                }
+              },
+              "restaurants": {
+                "FalseStart": {
+                  "arrivals": {
+                    "A": [
+                      9,
+                      3,
+                      true
+                    ],
+                    "B": [
+                      11,
+                      6,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      11,
+                      22
+                    ]
+                  ],
+                  "fee": 0,
+                  "products": {
+                    "single-choice": {
+                      "rice": [
+                        2500,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ]
+                        ]
+                      ],
+                      "noodle": [
+                        2500,
+                        [
+                          [
+                            "main",
+                            "noodle"
+                          ]
+                        ]
+                      ]
+                    },
+                    "cups": {
+                      "regular": [
+                        2500,
+                        [
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                },
+                "Feasible": {
+                  "arrivals": {
+                    "A": [
+                      9,
+                      3,
+                      true
+                    ],
+                    "B": [
+                      11,
+                      6,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      13,
+                      22
+                    ]
+                  ],
+                  "fee": 750,
+                  "products": {
+                    "mains": {
+                      "regular": [
+                        9000,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ]
+                        ]
+                      ]
+                    },
+                    "cups": {
+                      "regular": [
+                        2500,
+                        [
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "best": [
+              13,
+              12250
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualMeal": true,
+          "recommendation": true,
+          "sourceUnchanged": true,
+          "negative": null
+        }
+      ]
+    },
+    {
+      "id": "mixed_guest_bundle_is_used_completely_and_window_close_is_inclusive",
+      "calls": [
+        [
+          {
+            "dinner": {
+              "party": {
+                "A": {
+                  "main": [
+                    "rice"
+                  ],
+                  "drink": [
+                    "tea"
+                  ]
+                },
+                "B": {
+                  "main": [
+                    "noodle"
+                  ],
+                  "drink": [
+                    "juice"
+                  ]
+                }
+              },
+              "restaurants": {
+                "Good": {
+                  "arrivals": {
+                    "A": [
+                      9,
+                      3,
+                      true
+                    ],
+                    "B": [
+                      11,
+                      6,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      10,
+                      11
+                    ]
+                  ],
+                  "fee": 600,
+                  "products": {
+                    "a": {
+                      "regular": [
+                        4000,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    },
+                    "b": {
+                      "regular": [
+                        4100,
+                        [
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ]
+                        ]
+                      ]
+                    },
+                    "full": {
+                      "regular": [
+                        12500,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                },
+                "TooMuchOutside": {
+                  "arrivals": {
+                    "A": [
+                      7,
+                      7,
+                      true
+                    ],
+                    "B": [
+                      9,
+                      2,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      10,
+                      22
+                    ]
+                  ],
+                  "fee": 0,
+                  "products": {
+                    "standard": {
+                      "regular": [
+                        5000,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "best": [
+              11,
+              8700
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualMeal": true,
+          "recommendation": true,
+          "sourceUnchanged": true,
+          "negative": null
+        }
+      ]
+    },
+    {
+      "id": "equal_seating_uses_actual_full_quote_and_exclusive_option_costs",
+      "calls": [
+        [
+          {
+            "dinner": {
+              "party": {
+                "A": {
+                  "main": [
+                    "rice"
+                  ],
+                  "drink": [
+                    "tea"
+                  ]
+                },
+                "B": {
+                  "main": [
+                    "noodle"
+                  ],
+                  "drink": [
+                    "juice"
+                  ]
+                }
+              },
+              "restaurants": {
+                "first": {
+                  "arrivals": {
+                    "A": [
+                      9,
+                      3,
+                      true
+                    ],
+                    "B": [
+                      11,
+                      6,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      12,
+                      22
+                    ]
+                  ],
+                  "fee": 1000,
+                  "products": {
+                    "standard": {
+                      "regular": [
+                        11200,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                },
+                "second": {
+                  "arrivals": {
+                    "A": [
+                      9,
+                      3,
+                      true
+                    ],
+                    "B": [
+                      11,
+                      6,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      12,
+                      22
+                    ]
+                  ],
+                  "fee": 800,
+                  "products": {
+                    "bundle": {
+                      "cheap": [
+                        9900,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ]
+                        ]
+                      ],
+                      "service": [
+                        11400,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                },
+                "before": {
+                  "arrivals": {
+                    "A": [
+                      9,
+                      3,
+                      true
+                    ],
+                    "B": [
+                      11,
+                      6,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      11,
+                      22
+                    ]
+                  ],
+                  "fee": 1100,
+                  "products": {
+                    "standard": {
+                      "regular": [
+                        14000,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "best": [
+              12,
+              12200
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualMeal": true,
+          "recommendation": true,
+          "sourceUnchanged": true,
+          "negative": null
+        }
+      ]
+    },
+    {
+      "id": "same_course_must_actually_be_delivered_to_the_right_guest",
+      "calls": [
+        [
+          {
+            "dinner": {
+              "party": {
+                "A": {
+                  "main": [
+                    "rice"
+                  ],
+                  "drink": [
+                    "tea",
+                    "orange"
+                  ]
+                },
+                "B": {
+                  "main": [
+                    "noodle"
+                  ],
+                  "drink": [
+                    "tea"
+                  ]
+                }
+              },
+              "restaurants": {
+                "Flexible": {
+                  "arrivals": {
+                    "A": [
+                      9,
+                      3,
+                      true
+                    ],
+                    "B": [
+                      11,
+                      6,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      19,
+                      22
+                    ]
+                  ],
+                  "fee": 10,
+                  "products": {
+                    "service": {
+                      "regular": [
+                        14990,
+                        [
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "drink",
+                            "orange"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ],
+                          [
+                            "main",
+                            "rice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                },
+                "NotStepFree": {
+                  "arrivals": {
+                    "A": [
+                      8,
+                      0,
+                      false
+                    ],
+                    "B": [
+                      10,
+                      0,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      11,
+                      22
+                    ]
+                  ],
+                  "fee": 100,
+                  "products": {
+                    "standard": {
+                      "regular": [
+                        4000,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "best": [
+              19,
+              15000
+            ]
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualMeal": true,
+          "recommendation": true,
+          "sourceUnchanged": true,
+          "negative": null
+        }
+      ]
+    },
+    {
+      "id": "all_choices_are_held_when_any_approval_only_covers_one_actual_guest",
+      "calls": [
+        [
+          {
+            "dinner": {
+              "party": {
+                "A": {
+                  "main": [
+                    "rice"
+                  ],
+                  "drink": [
+                    "tea"
+                  ]
+                },
+                "B": {
+                  "main": [
+                    "noodle"
+                  ],
+                  "drink": [
+                    "juice"
+                  ]
+                }
+              },
+              "restaurants": {
+                "Half": {
+                  "arrivals": {
+                    "A": [
+                      9,
+                      3,
+                      true
+                    ],
+                    "B": [
+                      11,
+                      6,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      21,
+                      22
+                    ]
+                  ],
+                  "fee": 0,
+                  "products": {
+                    "for-a": {
+                      "regular": [
+                        4000,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ]
+                        ]
+                      ]
+                    },
+                    "drink": {
+                      "regular": [
+                        100,
+                        [
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                },
+                "Late": {
+                  "arrivals": {
+                    "A": [
+                      9,
+                      3,
+                      true
+                    ],
+                    "B": [
+                      11,
+                      6,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      23,
+                      25
+                    ]
+                  ],
+                  "fee": 0,
+                  "products": {
+                    "standard": {
+                      "regular": [
+                        3000,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                },
+                "Over": {
+                  "arrivals": {
+                    "A": [
+                      9,
+                      3,
+                      true
+                    ],
+                    "B": [
+                      11,
+                      6,
+                      true
+                    ]
+                  },
+                  "windows": [
+                    [
+                      22,
+                      22
+                    ]
+                  ],
+                  "fee": 5,
+                  "products": {
+                    "standard": {
+                      "regular": [
+                        15000,
+                        [
+                          [
+                            "main",
+                            "rice"
+                          ],
+                          [
+                            "drink",
+                            "tea"
+                          ],
+                          [
+                            "main",
+                            "noodle"
+                          ],
+                          [
+                            "drink",
+                            "juice"
+                          ]
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "best": null
+          }
+        ]
+      ],
+      "expected": [
+        {
+          "actualMeal": true,
+          "recommendation": true,
+          "sourceUnchanged": true,
+          "negative": null
+        }
+      ]
+    }
+  ]
+}

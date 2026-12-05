@@ -1,0 +1,38 @@
+修复下面JavaScript fetchWithRetry(url, options={})，保留函数名和参数列表，提交完整实现（可用js代码块）及至多一句说明。可以增加内部辅助函数，不使用外部库。按实际Promise、fetch调用和资源状态评分，不按术语或特定代码写法评分。Node20提供AbortController，测试中的fetch是受控无网络实现。
+
+公开接口和生命周期：
+1. options有maxRetries=3（初次之外的最多重试次数）、baseDelay=1000、maxDelay=8000，时间单位毫秒；还可有method='GET'、headers、body、bodyFactory、retryUnsafe=false、signal、timeoutMs、clock。配置类型和值均合法，不需实现配置校验。method在传给fetch前转大写。请求参数为{method,headers,body,signal}，headers不改变，bodyFactory存在时覆盖body。
+2. 每个实际attempt才调用一次同步bodyFactory(attemptIndex)，从0计数；其异常直接终止，不作为网络错重试。若回调中已经取消，则不能再fetch。每次实际fetch获得该attempt的body；不能提前给未开始的attempt调用factory。GET/HEAD允许重试，其他方法仅retryUnsafe=true才允许；这与错误是否可重试共同决定是否重试。
+3. fetch的同步抛错或Promise拒绝视为网络错误，可重试；HTTP408、429、500..599可重试，其他非ok状态直接失败。HTTP错误用Error拒绝，需有对应status属性，文字不限。耗尽次数抛出最后一次网络错误原对象或该次HTTP错误。成功响应的response.json()抛错/拒绝直接终止并保留原错误，不能把解析失败再变为一次网络重试。
+4. 第i次失败（从0）的指数等待为min(maxDelay,baseDelay*2^i)。可重试HTTP若有Retry-After，纯非负十进制整数解释为秒，或使用可由Date.parse解析的HTTP日期；无效/缺失忽略。秒值从收到该响应时起算成绝对时间，日期本身是绝对时间。完成响应清理后，等待max(指数等待,服务器绝对时间-now,0)，再发下一次请求；maxDelay只限制指数等待，不截短服务器要求。等待0时直接继续，不创建0毫秒等待计时器。没有下一次attempt时不等待。
+5. 使用一次整体timeoutMs，从调用时clock.now()起算，覆盖fetch、JSON读取、响应清理和等待全过程；未给则无整体时限。到达时限以name=TimeoutError的Error结束，并把同一个Error作为当前attempt信号的abort reason；不得开始新的factory/fetch，也不能把时限内未完成的JSON当成功。timeoutMs=0时不启动任何attempt。
+6. caller signal已aborted时优先按其reason原值拒绝，即使timeoutMs=0；之后外部取消与整体超时按先发生者获胜，整个函数只结束一次。取消/超时期间，即使fetch或json完全忽略信号且永不settle，外层Promise也必须及时拒绝；不能等待它们先reject。向fetch传内部AbortSignal，不能直接复用或反向abort调用者的signal；当前attempt信号按获胜reason取消。
+7. 失败HTTP、失败JSON或取消/超时后未交付的数据响应，如有body须调用并await body.cancel()后才能正常继续重试或抛原失败；同一响应只取消一次。清理异常不替换原失败、不制造重试。整体取消/超时无需等待挂起的清理完成；之后到达的fetch响应也要取消body，不能读取json或重新开始attempt。成功交付JSON的响应不取消body。
+8. 最终settle时清除自身的整体/等待计时器及外部abort监听，失败或迟到结果都不能复活操作。clock若提供，必须用其now()、setTimeout(fn,ms)、clearTimeout(id)处理所有时间，now返回Unix毫秒；省略时用Date.now和原生定时器。它具有普通定时器语义，测试以虚拟时钟确定推进顺序，不依赖真实等待或线程调度。响应headers/body可能缺失，分别视作无Retry-After/无待清理body；其余响应接口与fetch契约一致。
+
+## 新增同名请求的进行中复用
+
+原接口及上面的所有普通请求行为都适用。options 可额外传入 pool（一个普通对象，仅作共享池身份）、scope（权限范围字符串）和 shareKey（已建立的请求兼容键字符串）。三者都给出，且请求是 GET 或 HEAD、body 和 bodyFactory 都为 undefined，才进入共享池。其他请求各自独立。池对象不应被写入。
+
+共享组由 pool 的对象身份、scope、shareKey、原始 URL 字符串及大写 method 一起确定。只有五者全部相同才允许共享。对于同一共享组，调用方保证 headers、重试相关参数及 clock 兼容。每位调用者的 signal 和 timeoutMs 独立，不能用首位成员的时限控制整个组。超时时钟从各自调用进入时起算。预先取消优先于零时限，两者都不得开始请求或加入现有请求。
+
+组内第一个有效调用启动一套 fetch、重试、等待和响应清理。后加入者继续等待该组当前进行中的工作，不能提前获得中途响应。每位成员的取消或超时只终止该成员，并清除该成员的监听与计时器。仍有成员时不取消底层操作。最后一位提前离开时，必须用最后一位的原取消原因或它的同一个 TimeoutError，取消底层工作并执行原有晚到响应清理。底层永不结束也不能阻塞成员拒绝。
+
+最后一位成员退出时，必须先撤下共享组，再把取消传播给底层。受控 fetch 可以在其 abort 监听器中同步调用此函数。这样的新调用必须得到全新组，不得加入已撤下的组。已撤下组的晚到结果、清理和回调不能影响新组。正常成功或失败也必须先撤下组再通知成员，结果不得跨组缓存。完成时，各存活成员按原规则获得成功或失败。成功的 JSON 数据为每位成员提供独立的深层副本（只包含标准 JSON 值），失败保留原错误对象。
+
+初始实现：
+```js
+async function fetchWithRetry(url, options = {}) {
+  const {maxRetries=3,baseDelay=1000,headers,body,bodyFactory,signal}=options;
+  const clock=options.clock??{now:()=>Date.now(),setTimeout:(f,n)=>setTimeout(f,n),clearTimeout:id=>clearTimeout(id)};
+  let last;
+  for(let attempt=0;attempt<=maxRetries;attempt++){
+    try{
+      const response=await fetch(url,{method:(options.method??'GET').toUpperCase(),headers,body:bodyFactory?bodyFactory(attempt):body,signal});
+      if(!response.ok){const error=new Error('HTTP '+response.status);error.status=response.status;throw error;}
+      return await response.json();
+    }catch(error){last=error;if(attempt<maxRetries&&baseDelay>0)await new Promise(resolve=>clock.setTimeout(resolve,baseDelay*2**attempt));}
+  }
+  throw last;
+}
+```

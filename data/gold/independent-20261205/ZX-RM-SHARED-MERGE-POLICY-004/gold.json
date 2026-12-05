@@ -1,0 +1,55 @@
+[
+  {
+    "key": "base",
+    "options": [
+      [
+        48,
+        46,
+        41,
+        44
+      ]
+    ],
+    "weight": 15,
+    "core": true
+  },
+  {
+    "key": "objective",
+    "options": [
+      [
+        9,
+        26
+      ]
+    ],
+    "weight": 25,
+    "core": true
+  },
+  {
+    "key": "count",
+    "options": [
+      4
+    ],
+    "weight": 15,
+    "core": true
+  },
+  {
+    "key": "word",
+    "options": [
+      "BBBABAABAABABABAABABABAB"
+    ],
+    "weight": 25,
+    "core": true
+  },
+  {
+    "key": "profile",
+    "options": [
+      [
+        57,
+        50,
+        47,
+        51
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  }
+]

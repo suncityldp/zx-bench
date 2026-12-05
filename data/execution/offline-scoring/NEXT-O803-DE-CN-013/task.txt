@@ -1,0 +1,73 @@
+# 值班事故的实际交接清单
+
+值班台将监控证据打包为 Python 异常组，收集结束后按下方原程序生成交接清单。需恢复程序实际提交的清单，供交班人员核对哪些事故被关闭、留给人工或继续向上报送。每个分支独立新建同一份事故材料，没有未列出的异常或并发事件。以题面实际 Python 版本运行结果为准。
+
+交付 report 的 JSON 对象。保留数组层级和顺序，包括事故组名称。对象键顺序不限。只按三个实际交接部分评分，无需解释或修复代码，可用一个 JSON 围栏。
+ CPython 3.14.3。
+
+```python
+class Outage(RuntimeError):
+    pass
+
+class Degraded(RuntimeError):
+    pass
+
+class Restored(Outage):
+    pass
+
+class Unverified(ValueError):
+    pass
+
+class Escalation(RuntimeError):
+    pass
+
+def issue():
+    return ExceptionGroup("shift", [
+        Unverified("helpdesk"),
+        ExceptionGroup("checkout", [
+            Outage("store"), Restored("terminal"), Unverified("retry"),
+        ]),
+        ExceptionGroup("warehouse", [
+            Degraded("scanner"),
+            ExceptionGroup("handover", [Restored("sorter"), Outage("belt")]),
+        ]),
+    ])
+
+def receipts(exc):
+    if exc is None:
+        return []
+    if isinstance(exc, ExceptionGroup):
+        return [exc.message, [receipts(child) for child in exc.exceptions]]
+    return exc.args[0]
+
+def select():
+    chosen, held = issue().split(
+        lambda exc: isinstance(exc, Outage) or
+                    (isinstance(exc, ExceptionGroup) and exc.message == "warehouse")
+    )
+    return [receipts(chosen),receipts(held)]
+
+def remove_restored():
+    root = issue()
+    manual = root.subgroup(lambda exc: not isinstance(exc, Restored))
+    return receipts(manual)
+
+def escalation():
+    report = {}
+    def route():
+        try:
+            raise issue()
+        except* Restored as restored:
+            report["closed"] = receipts(restored)
+        except* Outage:
+            raise
+        except* Degraded:
+            raise Escalation("staffed-review")
+    try:
+        route()
+    except ExceptionGroup as pending:
+        report["pending"] = receipts(pending)
+    return report
+
+report = {"cut":select(),"manual":remove_restored(),"outgoing":escalation()}
+```

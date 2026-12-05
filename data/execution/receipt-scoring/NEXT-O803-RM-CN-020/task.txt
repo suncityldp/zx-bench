@@ -1,0 +1,29 @@
+计分台按实际分层挑报告。环境为 Pandas 3.0.1，输入每条为 ID、分数、是否核验通过。程序及实参如下，输出各案真正被公开的 ID 和是否暂停。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+import pandas as pd
+def receipt(scores,q,retie,policy):
+    frame=pd.DataFrame(scores,columns=['id','score','checked'])
+    try:
+        buckets=pd.qcut(frame['score'],q,labels=False,duplicates=retie)
+    except ValueError:
+        return {'release':[],'paused':True}
+    top=q-1 if policy=='fixed' else buckets.max()
+    chosen=frame.loc[(buckets==top)&frame['checked'],'id'].tolist()
+    return {'release':chosen,'paused':not bool(chosen)}
+
+P04 [[["A", 0, true], ["B", 0, true], ["C", 0, true], ["D", 0, true], ["E", 0, true], ["F", 1, true], ["G", 1, true], ["H", 2, true]], 4, "drop", "fixed"]
+P09 [[["A", 0, true], ["B", 0, true], ["C", 0, true], ["D", 0, true], ["E", 0, true], ["F", 1, true], ["G", 1, true], ["H", 2, true]], 4, "drop", "actual"]
+P18 [[["A", 0, true], ["B", 0, true], ["C", 0, true], ["D", 0, true], ["E", 0, true], ["F", 1, true], ["G", 1, true], ["H", 2, true]], 4, "raise", "actual"]
+P27 [[["A", 0, true], ["B", 0, true], ["C", 0, true], ["D", 1, true], ["E", 1, true], ["F", 1, true], ["G", 2, true], ["H", 2, true]], 4, "drop", "fixed"]
+P36 [[["A", 0, true], ["B", 0, true], ["C", 0, true], ["D", 1, true], ["E", 1, true], ["F", 1, true], ["G", 2, true], ["H", 2, true]], 4, "drop", "actual"]
+P46 [[["A", 0, true], ["B", 0, true], ["C", 0, true], ["D", 1, true], ["E", 1, true], ["F", 1, true], ["G", 2, true], ["H", 2, true]], 3, "raise", "actual"]
+P52 [[["A", 1, true], ["B", 1, true], ["C", 1, true], ["D", 1, true], ["E", 1, true], ["F", 1, true], ["G", 1, true], ["H", 1, true]], 4, "drop", "actual"]
+P63 [[["A", 1, true], ["B", 1, true], ["C", 1, true], ["D", 1, true], ["E", 1, true], ["F", 1, true], ["G", 1, true], ["H", 1, true]], 4, "raise", "actual"]
+P71 [[["A", 1, true], ["B", 1, true], ["C", 2, true], ["D", 2, true], ["E", 3, true], ["F", 3, true], ["G", 4, false], ["H", 4, true]], 4, "drop", "actual"]
+P80 [[["A", 1, true], ["B", 1, true], ["C", 2, true], ["D", 2, true], ["E", 3, true], ["F", 3, true], ["G", 4, false], ["H", 4, true]], 6, "drop", "fixed"]
+P91 [[["A", 1, true], ["B", 1, true], ["C", 2, true], ["D", 2, true], ["E", 3, true], ["F", 3, true], ["G", 4, false], ["H", 4, true]], 6, "drop", "actual"]
+P98 [[["A", 1, true], ["B", 1, true], ["C", 2, true], ["D", 2, true], ["E", 3, true], ["F", 3, true], ["G", 4, false], ["H", 4, true]], 2, "raise", "fixed"]
+
+返回一个 JSON 对象，按案号给出完整结果。

@@ -1,0 +1,1057 @@
+{
+  "sourceId": "SOC2-B-H-tree",
+  "sourceVersion": "2.0.0-outage-cost-policy",
+  "declaredDifficulty": "adversarial",
+  "readers": {
+    "p": {
+      "provider": "local",
+      "cost": 1
+    },
+    "q": {
+      "provider": "ledger",
+      "cost": 1
+    },
+    "r": {
+      "provider": "ledger",
+      "cost": 5
+    },
+    "s": {
+      "provider": "archive",
+      "cost": 3
+    },
+    "t": {
+      "provider": "archive",
+      "cost": 1
+    },
+    "u": {
+      "provider": "local",
+      "cost": 2
+    },
+    "v": {
+      "provider": "local",
+      "cost": 5
+    }
+  },
+  "firstUse": {
+    "local": 0,
+    "ledger": 4,
+    "archive": 1
+  },
+  "budget": 16,
+  "minimumWeightedCost": 10040,
+  "cases": [
+    {
+      "id": "C01/none",
+      "input": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "outage": "none",
+      "label": "发出",
+      "weight": 21,
+      "observations": {
+        "p": 0,
+        "q": 0,
+        "r": 0,
+        "s": 0,
+        "t": 0,
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "C01/ledger",
+      "input": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "outage": "ledger",
+      "label": "发出",
+      "weight": 6,
+      "observations": {
+        "p": 0,
+        "q": 2,
+        "r": 2,
+        "s": 0,
+        "t": 0,
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "C01/archive",
+      "input": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "outage": "archive",
+      "label": "发出",
+      "weight": 3,
+      "observations": {
+        "p": 0,
+        "q": 0,
+        "r": 0,
+        "s": 2,
+        "t": 2,
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "C02/none",
+      "input": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "outage": "none",
+      "label": "发出",
+      "weight": 21,
+      "observations": {
+        "p": 0,
+        "q": 0,
+        "r": 0,
+        "s": 1,
+        "t": 0,
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "id": "C02/ledger",
+      "input": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "outage": "ledger",
+      "label": "发出",
+      "weight": 6,
+      "observations": {
+        "p": 0,
+        "q": 2,
+        "r": 2,
+        "s": 1,
+        "t": 0,
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "id": "C02/archive",
+      "input": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "outage": "archive",
+      "label": "发出",
+      "weight": 3,
+      "observations": {
+        "p": 0,
+        "q": 0,
+        "r": 0,
+        "s": 2,
+        "t": 2,
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "id": "C03/none",
+      "input": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "outage": "none",
+      "label": "复核",
+      "weight": 21,
+      "observations": {
+        "p": 0,
+        "q": 0,
+        "r": 1,
+        "s": 0,
+        "t": 1,
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "id": "C03/ledger",
+      "input": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "outage": "ledger",
+      "label": "复核",
+      "weight": 6,
+      "observations": {
+        "p": 0,
+        "q": 2,
+        "r": 2,
+        "s": 0,
+        "t": 1,
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "id": "C03/archive",
+      "input": [
+        0,
+        0,
+        1,
+        0
+      ],
+      "outage": "archive",
+      "label": "复核",
+      "weight": 3,
+      "observations": {
+        "p": 0,
+        "q": 0,
+        "r": 1,
+        "s": 2,
+        "t": 2,
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "id": "C04/none",
+      "input": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "outage": "none",
+      "label": "发出",
+      "weight": 14,
+      "observations": {
+        "p": 0,
+        "q": 0,
+        "r": 1,
+        "s": 1,
+        "t": 1,
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "C04/ledger",
+      "input": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "outage": "ledger",
+      "label": "发出",
+      "weight": 4,
+      "observations": {
+        "p": 0,
+        "q": 2,
+        "r": 2,
+        "s": 1,
+        "t": 1,
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "C04/archive",
+      "input": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "outage": "archive",
+      "label": "发出",
+      "weight": 2,
+      "observations": {
+        "p": 0,
+        "q": 0,
+        "r": 1,
+        "s": 2,
+        "t": 2,
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "C05/none",
+      "input": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "outage": "none",
+      "label": "发出",
+      "weight": 49,
+      "observations": {
+        "p": 0,
+        "q": 1,
+        "r": 0,
+        "s": 0,
+        "t": 1,
+        "u": 1,
+        "v": 0
+      }
+    },
+    {
+      "id": "C05/ledger",
+      "input": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "outage": "ledger",
+      "label": "发出",
+      "weight": 14,
+      "observations": {
+        "p": 0,
+        "q": 2,
+        "r": 2,
+        "s": 0,
+        "t": 1,
+        "u": 1,
+        "v": 0
+      }
+    },
+    {
+      "id": "C05/archive",
+      "input": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "outage": "archive",
+      "label": "发出",
+      "weight": 7,
+      "observations": {
+        "p": 0,
+        "q": 1,
+        "r": 0,
+        "s": 2,
+        "t": 2,
+        "u": 1,
+        "v": 0
+      }
+    },
+    {
+      "id": "C06/none",
+      "input": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "outage": "none",
+      "label": "复核",
+      "weight": 42,
+      "observations": {
+        "p": 0,
+        "q": 1,
+        "r": 0,
+        "s": 1,
+        "t": 1,
+        "u": 1,
+        "v": 1
+      }
+    },
+    {
+      "id": "C06/ledger",
+      "input": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "outage": "ledger",
+      "label": "复核",
+      "weight": 12,
+      "observations": {
+        "p": 0,
+        "q": 2,
+        "r": 2,
+        "s": 1,
+        "t": 1,
+        "u": 1,
+        "v": 1
+      }
+    },
+    {
+      "id": "C06/archive",
+      "input": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "outage": "archive",
+      "label": "复核",
+      "weight": 6,
+      "observations": {
+        "p": 0,
+        "q": 1,
+        "r": 0,
+        "s": 2,
+        "t": 2,
+        "u": 1,
+        "v": 1
+      }
+    },
+    {
+      "id": "C07/none",
+      "input": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "outage": "none",
+      "label": "复核",
+      "weight": 70,
+      "observations": {
+        "p": 0,
+        "q": 1,
+        "r": 1,
+        "s": 0,
+        "t": 0,
+        "u": 1,
+        "v": 1
+      }
+    },
+    {
+      "id": "C07/ledger",
+      "input": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "outage": "ledger",
+      "label": "复核",
+      "weight": 20,
+      "observations": {
+        "p": 0,
+        "q": 2,
+        "r": 2,
+        "s": 0,
+        "t": 0,
+        "u": 1,
+        "v": 1
+      }
+    },
+    {
+      "id": "C07/archive",
+      "input": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "outage": "archive",
+      "label": "复核",
+      "weight": 10,
+      "observations": {
+        "p": 0,
+        "q": 1,
+        "r": 1,
+        "s": 2,
+        "t": 2,
+        "u": 1,
+        "v": 1
+      }
+    },
+    {
+      "id": "C08/none",
+      "input": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "outage": "none",
+      "label": "复核",
+      "weight": 21,
+      "observations": {
+        "p": 0,
+        "q": 1,
+        "r": 1,
+        "s": 1,
+        "t": 0,
+        "u": 1,
+        "v": 0
+      }
+    },
+    {
+      "id": "C08/ledger",
+      "input": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "outage": "ledger",
+      "label": "复核",
+      "weight": 6,
+      "observations": {
+        "p": 0,
+        "q": 2,
+        "r": 2,
+        "s": 1,
+        "t": 0,
+        "u": 1,
+        "v": 0
+      }
+    },
+    {
+      "id": "C08/archive",
+      "input": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "outage": "archive",
+      "label": "复核",
+      "weight": 3,
+      "observations": {
+        "p": 0,
+        "q": 1,
+        "r": 1,
+        "s": 2,
+        "t": 2,
+        "u": 1,
+        "v": 0
+      }
+    },
+    {
+      "id": "C09/none",
+      "input": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "outage": "none",
+      "label": "发出",
+      "weight": 28,
+      "observations": {
+        "p": 1,
+        "q": 0,
+        "r": 0,
+        "s": 0,
+        "t": 0,
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "C09/ledger",
+      "input": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "outage": "ledger",
+      "label": "发出",
+      "weight": 8,
+      "observations": {
+        "p": 1,
+        "q": 2,
+        "r": 2,
+        "s": 0,
+        "t": 0,
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "C09/archive",
+      "input": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "outage": "archive",
+      "label": "发出",
+      "weight": 4,
+      "observations": {
+        "p": 1,
+        "q": 0,
+        "r": 0,
+        "s": 2,
+        "t": 2,
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "C10/none",
+      "input": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "outage": "none",
+      "label": "暂缓",
+      "weight": 35,
+      "observations": {
+        "p": 1,
+        "q": 0,
+        "r": 0,
+        "s": 1,
+        "t": 0,
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "id": "C10/ledger",
+      "input": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "outage": "ledger",
+      "label": "暂缓",
+      "weight": 10,
+      "observations": {
+        "p": 1,
+        "q": 2,
+        "r": 2,
+        "s": 1,
+        "t": 0,
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "id": "C10/archive",
+      "input": [
+        1,
+        0,
+        0,
+        1
+      ],
+      "outage": "archive",
+      "label": "暂缓",
+      "weight": 5,
+      "observations": {
+        "p": 1,
+        "q": 0,
+        "r": 0,
+        "s": 2,
+        "t": 2,
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "id": "C11/none",
+      "input": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "outage": "none",
+      "label": "发出",
+      "weight": 28,
+      "observations": {
+        "p": 1,
+        "q": 0,
+        "r": 1,
+        "s": 0,
+        "t": 1,
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "id": "C11/ledger",
+      "input": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "outage": "ledger",
+      "label": "发出",
+      "weight": 8,
+      "observations": {
+        "p": 1,
+        "q": 2,
+        "r": 2,
+        "s": 0,
+        "t": 1,
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "id": "C11/archive",
+      "input": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "outage": "archive",
+      "label": "发出",
+      "weight": 4,
+      "observations": {
+        "p": 1,
+        "q": 0,
+        "r": 1,
+        "s": 2,
+        "t": 2,
+        "u": 0,
+        "v": 1
+      }
+    },
+    {
+      "id": "C12/none",
+      "input": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "outage": "none",
+      "label": "发出",
+      "weight": 70,
+      "observations": {
+        "p": 1,
+        "q": 0,
+        "r": 1,
+        "s": 1,
+        "t": 1,
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "C12/ledger",
+      "input": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "outage": "ledger",
+      "label": "发出",
+      "weight": 20,
+      "observations": {
+        "p": 1,
+        "q": 2,
+        "r": 2,
+        "s": 1,
+        "t": 1,
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "C12/archive",
+      "input": [
+        1,
+        0,
+        1,
+        1
+      ],
+      "outage": "archive",
+      "label": "发出",
+      "weight": 10,
+      "observations": {
+        "p": 1,
+        "q": 0,
+        "r": 1,
+        "s": 2,
+        "t": 2,
+        "u": 0,
+        "v": 0
+      }
+    },
+    {
+      "id": "C13/none",
+      "input": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "outage": "none",
+      "label": "发出",
+      "weight": 49,
+      "observations": {
+        "p": 1,
+        "q": 1,
+        "r": 0,
+        "s": 0,
+        "t": 1,
+        "u": 1,
+        "v": 0
+      }
+    },
+    {
+      "id": "C13/ledger",
+      "input": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "outage": "ledger",
+      "label": "发出",
+      "weight": 14,
+      "observations": {
+        "p": 1,
+        "q": 2,
+        "r": 2,
+        "s": 0,
+        "t": 1,
+        "u": 1,
+        "v": 0
+      }
+    },
+    {
+      "id": "C13/archive",
+      "input": [
+        1,
+        1,
+        0,
+        0
+      ],
+      "outage": "archive",
+      "label": "发出",
+      "weight": 7,
+      "observations": {
+        "p": 1,
+        "q": 1,
+        "r": 0,
+        "s": 2,
+        "t": 2,
+        "u": 1,
+        "v": 0
+      }
+    },
+    {
+      "id": "C14/none",
+      "input": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "outage": "none",
+      "label": "暂缓",
+      "weight": 35,
+      "observations": {
+        "p": 1,
+        "q": 1,
+        "r": 0,
+        "s": 1,
+        "t": 1,
+        "u": 1,
+        "v": 1
+      }
+    },
+    {
+      "id": "C14/ledger",
+      "input": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "outage": "ledger",
+      "label": "暂缓",
+      "weight": 10,
+      "observations": {
+        "p": 1,
+        "q": 2,
+        "r": 2,
+        "s": 1,
+        "t": 1,
+        "u": 1,
+        "v": 1
+      }
+    },
+    {
+      "id": "C14/archive",
+      "input": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "outage": "archive",
+      "label": "暂缓",
+      "weight": 5,
+      "observations": {
+        "p": 1,
+        "q": 1,
+        "r": 0,
+        "s": 2,
+        "t": 2,
+        "u": 1,
+        "v": 1
+      }
+    },
+    {
+      "id": "C15/none",
+      "input": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "outage": "none",
+      "label": "发出",
+      "weight": 56,
+      "observations": {
+        "p": 1,
+        "q": 1,
+        "r": 1,
+        "s": 0,
+        "t": 0,
+        "u": 1,
+        "v": 1
+      }
+    },
+    {
+      "id": "C15/ledger",
+      "input": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "outage": "ledger",
+      "label": "发出",
+      "weight": 16,
+      "observations": {
+        "p": 1,
+        "q": 2,
+        "r": 2,
+        "s": 0,
+        "t": 0,
+        "u": 1,
+        "v": 1
+      }
+    },
+    {
+      "id": "C15/archive",
+      "input": [
+        1,
+        1,
+        1,
+        0
+      ],
+      "outage": "archive",
+      "label": "发出",
+      "weight": 8,
+      "observations": {
+        "p": 1,
+        "q": 1,
+        "r": 1,
+        "s": 2,
+        "t": 2,
+        "u": 1,
+        "v": 1
+      }
+    },
+    {
+      "id": "C16/none",
+      "input": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "outage": "none",
+      "label": "发出",
+      "weight": 70,
+      "observations": {
+        "p": 1,
+        "q": 1,
+        "r": 1,
+        "s": 1,
+        "t": 0,
+        "u": 1,
+        "v": 0
+      }
+    },
+    {
+      "id": "C16/ledger",
+      "input": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "outage": "ledger",
+      "label": "发出",
+      "weight": 20,
+      "observations": {
+        "p": 1,
+        "q": 2,
+        "r": 2,
+        "s": 1,
+        "t": 0,
+        "u": 1,
+        "v": 0
+      }
+    },
+    {
+      "id": "C16/archive",
+      "input": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "outage": "archive",
+      "label": "发出",
+      "weight": 10,
+      "observations": {
+        "p": 1,
+        "q": 1,
+        "r": 1,
+        "s": 2,
+        "t": 2,
+        "u": 1,
+        "v": 0
+      }
+    }
+  ],
+  "decisions": [
+    "发出",
+    "暂缓",
+    "复核"
+  ]
+}

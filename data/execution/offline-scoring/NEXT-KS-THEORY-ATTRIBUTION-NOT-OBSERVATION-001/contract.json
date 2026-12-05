@@ -1,0 +1,194 @@
+{
+  "baselineGrader": [
+    "node",
+    "@baseline-entry",
+    "@baseline-task",
+    "{answer}",
+    "{output}"
+  ],
+  "operation": {
+    "format": "json",
+    "expected": {
+      "eligibleModels": 22,
+      "predictions": {
+        "nMinusIfMMinus": {
+          "interval": [
+            "0",
+            "1/2"
+          ],
+          "low": [
+            2,
+            3,
+            2,
+            2,
+            1,
+            0,
+            3,
+            0,
+            3,
+            0
+          ],
+          "high": [
+            2,
+            0,
+            3,
+            2,
+            3,
+            2,
+            3,
+            1,
+            0,
+            0
+          ]
+        },
+        "nMinusIfMPlus": {
+          "interval": [
+            "3/10",
+            "3/5"
+          ],
+          "low": [
+            2,
+            3,
+            2,
+            2,
+            1,
+            0,
+            3,
+            0,
+            3,
+            0
+          ],
+          "high": [
+            2,
+            0,
+            3,
+            2,
+            3,
+            2,
+            3,
+            1,
+            0,
+            0
+          ]
+        },
+        "nMinusUnconditioned": {
+          "interval": [
+            "3/16",
+            "9/16"
+          ],
+          "low": [
+            2,
+            3,
+            2,
+            2,
+            1,
+            0,
+            3,
+            0,
+            3,
+            0
+          ],
+          "high": [
+            2,
+            0,
+            3,
+            2,
+            3,
+            2,
+            3,
+            1,
+            0,
+            0
+          ]
+        },
+        "pMinusIfMMinus": {
+          "interval": [
+            "1/3",
+            "1"
+          ],
+          "low": [
+            3,
+            2,
+            3,
+            0,
+            2,
+            0,
+            2,
+            2,
+            0,
+            2
+          ],
+          "high": [
+            2,
+            1,
+            2,
+            2,
+            3,
+            2,
+            3,
+            0,
+            1,
+            0
+          ]
+        }
+      },
+      "canBothIndependenceAndDependence": {
+        "independence": false,
+        "dependence": true
+      },
+      "decision": {
+        "query": "phase13",
+        "cost": 2,
+        "byResult": {
+          "9": {
+            "action": "release",
+            "maxError": 0
+          },
+          "7": {
+            "action": "hold",
+            "maxError": 0
+          },
+          "5": {
+            "action": "hold",
+            "maxError": 0
+          },
+          "3": {
+            "action": "hold",
+            "maxError": 0
+          }
+        }
+      }
+    },
+    "unordered": [],
+    "groups": [
+      {
+        "id": "calibration",
+        "weight": 10,
+        "keys": [
+          "eligibleModels"
+        ]
+      },
+      {
+        "id": "intervention-law",
+        "weight": 45,
+        "keys": [
+          "predictions"
+        ]
+      },
+      {
+        "id": "observational-limits",
+        "weight": 20,
+        "keys": [
+          "canBothIndependenceAndDependence"
+        ]
+      },
+      {
+        "id": "release-decision",
+        "weight": 25,
+        "keys": [
+          "decision"
+        ]
+      }
+    ]
+  }
+}

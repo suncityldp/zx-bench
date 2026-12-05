@@ -1,0 +1,28 @@
+复核虚构 MyApp 的实际预览回执。以题内 CPython 3.14 程序运行 `receipt(*CASES[案号])`。只交付 JSON 对象，案号直接作顶层键，每案键为 `locale`、`theme`、`status`。原始 `archival_memo` 是配置样例中的归档文本。留档值按代码实际装载后的结果填。
+
+```python
+from configparser import ConfigParser, ExtendedInterpolation
+
+def receipt(loc, skin, setting, display, opts, edits):
+    p = ConfigParser(interpolation=ExtendedInterpolation(),
+                     defaults={"loc": "ja", "skin": "night"})
+    p.read_dict({"base": {"loc": loc, "skin": skin, "pair": "${loc}/${skin}"},
+                 "preview": {"loc": setting, "skin": display,
+                             "direct": "${loc}/${skin}",
+                             "via": "${preview:direct}",
+                             "inherited": "${base:pair}",
+                             "archival_memo": "archived guide without authority"}})
+    for action, value in edits:
+        if action == "default":
+            p["DEFAULT"]["loc"] = value
+        elif action == "remove":
+            p.remove_option("preview", "loc")
+        else:
+            p["base"]["pair"] = value
+    pair = p.get("preview", opts[0], vars=opts[1])
+    locale, theme = pair.split("/")
+    return dict(locale=locale, theme=theme,
+                status="release" if (locale, theme)==("ja","night") else "hold")
+
+CASES = {'J1': ['zh', 'day', 'ja', 'night', ['via', {'loc': 'en', 'skin': 'night'}], []], 'J2': ['zh', 'day', 'en', 'day', ['via', {'loc': 'ja', 'skin': 'night'}], []], 'J3': ['zh', 'day', 'en', 'day', ['direct', {'loc': 'ja', 'skin': 'night'}], []], 'J4': ['ja', 'night', 'en', 'day', ['inherited', {'loc': 'ko', 'skin': 'day'}], []], 'J5': ['ko', 'day', 'en', 'night', ['via', {'loc': 'en'}], [['remove', ''], ['default', 'ja']]], 'J6': ['ko', 'day', 'en', 'night', ['via', {'loc': 'ja'}], [['remove', ''], ['default', 'es']]], 'J7': ['zh', 'night', 'en', 'day', ['inherited', {'loc': 'ja', 'skin': 'night'}], [['pair', '${preview:loc}/${skin}']]], 'J8': ['ja', 'night', 'en', 'day', ['inherited', {'loc': 'en', 'skin': 'day'}], [['pair', '${loc}/${preview:skin}']]]}
+```

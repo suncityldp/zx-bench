@@ -22,10 +22,15 @@ export function releasedBenchmark() {
   const scopeUrl=scope?new URL(scope.path,metadataUrl):undefined;
   const scopeBytes=scopeUrl?fs.readFileSync(scopeUrl):undefined;
   if(scope && scopeBytes && createHash('sha256').update(scopeBytes).digest('hex')!==scope.sha256)throw Error('Released execution scope changed');
-  const scopeData=scopeBytes?JSON.parse(scopeBytes.toString('utf8')) as {ids:string[];localScenarioHashes?:Record<string,string>}:undefined;
+  const scopeData=scopeBytes?JSON.parse(scopeBytes.toString('utf8')) as {ids:string[];localScenarioHashes?:Record<string,string>;bundledReplacementIds?:string[]}:undefined;
   const ids=scopeData?.ids??allScenarios.map(s=>s.id);
   const allById=new Map(allScenarios.map(s=>[s.id,s]));
   if(allById.size!==allScenarios.length)throw Error('Duplicate scenario definition');
+  if (local && scopeData?.bundledReplacementIds?.length) {
+    const bundled = new Set(scopeData.bundledReplacementIds);
+    const publicRows = JSON.parse(fs.readFileSync(publicCatalogUrl, 'utf8')) as Scenario[];
+    for (const row of publicRows) if (bundled.has(row.id)) allById.set(row.id, row);
+  }
   const scenarios=ids.map(id=>{
     const scenario=allById.get(id);
     if(!scenario)throw Error('Released execution definition missing: '+id);
@@ -73,13 +78,22 @@ export function releasedEligibility(scenario: Scenario) {
   return { eligible: !reasons.length, reasons };
 }
 
+export function hasReleasedMaterial(scenario: Scenario): boolean {
+  return !(scenario.requirements as { requiresLocalMaterial?: boolean } | undefined)?.requiresLocalMaterial;
+}
+
 export function selectReleasedPack(
   rows: Array<{ id: string; scenarioHash: string; dimension: string }>,
   config: EvalRunConfig, dimensionIds?: string[],
 ): BenchmarkPack {
   const { byId } = releasedBenchmark();
   const requested = config.scenarioIds?.length ? new Set(config.scenarioIds) : undefined;
-  const required = [...byId.values()].filter(s => (!dimensionIds?.length || dimensionIds.includes(s.dimension))
+  if (requested) {
+    const unavailable = [...requested].filter(id => byId.has(id) && !hasReleasedMaterial(byId.get(id)!));
+    if (unavailable.length) throw new Error(`所选题目需要本机题包：${unavailable.join(', ')}`);
+  }
+  const required = [...byId.values()].filter(s => hasReleasedMaterial(s)
+    && (!dimensionIds?.length || dimensionIds.includes(s.dimension))
     && (!config.difficultyFilter?.length || config.difficultyFilter.includes(s.difficulty))
     && (config.specialPack !== 'migration-189' || s.benchmarkSource?.releaseId === releasedBenchmark().metadata.releaseId)
     && (!requested || requested.has(s.id)));

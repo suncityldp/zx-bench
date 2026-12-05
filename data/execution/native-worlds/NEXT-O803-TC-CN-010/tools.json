@@ -1,0 +1,50 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_promotion_approval",
+      "description": "读取 EVT-K72 的签发程序、档位和批准回执，无需参数。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "create_promotion",
+      "description": "按所选登记保存一次真实的题内促销配置。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "approval_receipt": {
+            "type": "string"
+          },
+          "rule_bundle": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "APP",
+              "WEB"
+            ]
+          },
+          "daily_limit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_receipt",
+          "rule_bundle",
+          "channel",
+          "daily_limit"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

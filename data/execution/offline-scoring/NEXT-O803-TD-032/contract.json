@@ -1,0 +1,62 @@
+{
+  "sourceId": "TD-032",
+  "sourceVersion": "3.0.0-maintenance-package-filter-replay",
+  "declaredDifficulty": "adversarial",
+  "reference": {
+    "bulk": {
+      "stable": {
+        "notice_id": "N41",
+        "builds": [
+          "S14"
+        ]
+      },
+      "trial": {
+        "notice_id": "N61",
+        "builds": [
+          "T22",
+          "T24"
+        ]
+      },
+      "mobile": {
+        "notice_id": null,
+        "builds": []
+      }
+    },
+    "per_build": {
+      "stable": {
+        "notice_id": "N41",
+        "builds": [
+          "S14",
+          "S15"
+        ]
+      },
+      "trial": {
+        "notice_id": "N61",
+        "builds": [
+          "T22",
+          "T24"
+        ]
+      },
+      "mobile": {
+        "notice_id": null,
+        "builds": []
+      }
+    },
+    "strict": {
+      "stable": {
+        "notice_id": "N41",
+        "builds": [
+          "S14"
+        ]
+      },
+      "trial": {
+        "notice_id": "N61",
+        "builds": []
+      },
+      "mobile": {
+        "notice_id": null,
+        "builds": []
+      }
+    }
+  }
+}

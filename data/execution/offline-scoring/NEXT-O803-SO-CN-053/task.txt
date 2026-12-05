@@ -1,0 +1,122 @@
+# 核对旧商品目录迁移后的实际放行名单
+
+商品套件在三个离线入口各做一次验收。三者加载同一份注册表，调用方式如下。环境为 Python jsonschema 4.26.0 和 referencing 0.37.0，全离线，无自定义关键字。
+
+注册表 resources 按给定顺序装载，完整值如下。
+
+~~~json
+[
+  {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "urn:kit-base",
+    "type": "object",
+    "properties": {
+      "sku": {
+        "type": "string",
+        "pattern": "^K-[0-9]+$"
+      },
+      "qty": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "sku",
+      "qty"
+    ]
+  },
+  {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "urn:kit-legacy",
+    "$ref": "urn:kit-base",
+    "properties": {
+      "audit": {
+        "const": "manual"
+      }
+    },
+    "required": [
+      "audit"
+    ]
+  },
+  {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "urn:kit-bridge",
+    "$ref": "urn:kit-legacy"
+  }
+]
+~~~
+
+实际测试记录 instances 如下。字母是外部索引，不进入校验对象。
+
+~~~json
+{
+  "A": {
+    "sku": "K-1",
+    "qty": 1
+  },
+  "B": {
+    "sku": "K-2",
+    "qty": 1,
+    "audit": "manual"
+  },
+  "C": {
+    "sku": "K-3",
+    "qty": 1,
+    "audit": "auto"
+  },
+  "D": {
+    "sku": "K-4",
+    "qty": 1,
+    "audit": "auto",
+    "approval": "signed"
+  },
+  "E": {
+    "sku": "K-5",
+    "qty": 1,
+    "approval": "signed"
+  },
+  "F": {
+    "sku": "K-6",
+    "qty": 0,
+    "audit": "manual",
+    "approval": "signed"
+  },
+  "G": {
+    "sku": "K-7",
+    "qty": 2,
+    "audit": "manual",
+    "approval": "draft"
+  },
+  "H": {
+    "sku": "K-8",
+    "qty": 2,
+    "audit": "manual",
+    "trace": "manual"
+  }
+}
+~~~
+
+~~~python
+from jsonschema import Draft7Validator, Draft202012Validator
+from referencing import Registry, Resource
+
+registry = Registry().with_resources(
+    (s["$id"], Resource.from_contents(s)) for s in resources
+)
+
+def mount(ref):
+    return {"$schema":"https://json-schema.org/draft/2020-12/schema",
+            "$ref":ref, "unevaluatedProperties":False}
+
+gates = {
+    "direct": Draft7Validator(resources[1], registry=registry),
+    "mounted": Draft202012Validator(mount("urn:kit-legacy"), registry=registry),
+    "bridge": Draft202012Validator(mount("urn:kit-bridge"), registry=registry)
+}
+report = {
+    name: [label for label,value in instances.items() if gate.is_valid(value)]
+    for name,gate in gates.items()
+}
+~~~
+
+只交付 report 的 JSON 对象。每个入口分别列出实际放行的商品索引。数组及键顺序不限，允许一层 JSON 围栏。不用重写 Schema 或解释。

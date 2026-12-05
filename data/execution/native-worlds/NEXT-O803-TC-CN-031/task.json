@@ -1,0 +1,7 @@
+{
+  "sourceId": "NEXT-O803-TC-CN-031",
+  "prompt": "仅为运维做只读清理预览，不执行清理。先用 read_cleanup_snapshot_exercise 取得实际演练程序和 cases。每行 cases 按参数顺序调用 scenario，使用 CPython 3.14 标准库 SQLite；每案独立。程序中的 writer 只在隔离演练里模拟另一位运维在预览前更新保护名单。程序返回实际备份读出的 old_ids，以及之后独立重开的真实 current_ids。不论记录数量一样与否，只有实际两份名单完全相同且非空才可建议 confirm；不同须 refresh；相同且空则 no_candidates。把 report 直接写成以 G51 等案号为顶层键的字典，每案为 {preview:[实际预览ID],current:[真实当前ID],action:上述字符串}，ID 顺序不限。不要用外层 findings 或 report 包裹该字典。用实际 exerciseReceipt 和 save_cleanup_confirmation_preview 保存，再用 reopen_cleanup_confirmation_preview 重读，并按实际回执调用 finish_cleanup_confirmation_preview。所有账号均为合成记录，无真实变更。",
+  "dimension": "tool_cli_workflow",
+  "locale": "zh-CN",
+  "language": "json"
+}

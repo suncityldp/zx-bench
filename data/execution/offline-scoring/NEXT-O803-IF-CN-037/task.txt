@@ -1,0 +1,69 @@
+# 复核商品目录的发布和补发文件
+
+商品目录从报价、库存和复核三个离线来源装载。导入程序既生成给店面的目录，也把这一轮后尚可读取的原始记录写到补发文件。下面是完整的 CPython 3.14.3 程序，接收的输出目录存在且为空。每一轮都从自己新建的输入迭代器开始。
+
+请交付实际生成的 report.json。其中 catalogue 和 recovery 是对应 CSV 重新读入后的数据行，不含表头，单元格为字符串。数组按文件中的行序填写。键的顺序不限，允许一个 JSON 围栏，无需解释。
+
+```python
+import csv
+from itertools import islice
+import json
+from pathlib import Path
+import sys
+
+out = Path(sys.argv[1])
+sources = {
+    "quote": [("L", "68"), ("P", "72"), ("C", "80"), ("T", "92")],
+    "stock": [("L", "4"), ("P", "10")],
+    "review": [("L", "clear"), ("P", "clear"), ("C", "hold"), ("T", "clear")],
+}
+
+def run(name, order, mode):
+    initial = {key: values[:2] if mode == "balanced" else values
+               for key, values in sources.items()}
+    streams = {key: iter(values) for key, values in initial.items()}
+    joined = zip(*(streams[key] for key in order), strict=True)
+    catalog = out / (name + "-catalogue.csv")
+    recovery = out / (name + "-recovery.csv")
+    state = "ready"
+    rows_written = 0
+
+    with catalog.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["sku", "price", "stock", "review"])
+        try:
+            if mode == "preview":
+                joined = islice(joined, 0, 2, 2)
+            if mode in ("verified", "balanced"):
+                joined = list(joined)
+            for group in joined:
+                quote, stock, review = (group[order.index(key)] for key in sources)
+                writer.writerow([quote[0], quote[1], stock[1], review[1]])
+                rows_written += 1
+        except ValueError:
+            state = "length_error"
+
+    with recovery.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["source", "sku", "value"])
+        for key, stream in streams.items():
+            writer.writerows((key, sku, value) for sku, value in stream)
+
+    def records(path):
+        with path.open(newline="", encoding="utf-8") as handle:
+            reader = csv.reader(handle)
+            next(reader)
+            return list(reader)
+
+    return {"state": state, "catalogue": records(catalog),
+            "recovery": records(recovery)}
+
+result = {
+    "stock_last": run("stock_last", ("quote", "review", "stock"), "live"),
+    "stock_first": run("stock_first", ("stock", "review", "quote"), "live"),
+    "commit_after_check": run("commit_after_check", ("quote", "stock", "review"), "verified"),
+    "preview_sparse": run("preview_sparse", ("quote", "review", "stock"), "preview"),
+    "balanced": run("balanced", ("quote", "stock", "review"), "balanced"),
+}
+(out / "report.json").write_text(json.dumps(result), encoding="utf-8")
+```

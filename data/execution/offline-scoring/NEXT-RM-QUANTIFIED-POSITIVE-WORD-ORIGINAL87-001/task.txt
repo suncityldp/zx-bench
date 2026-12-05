@@ -1,0 +1,18 @@
+请解答以下完整数学问题，给出最终计数和可复核的依据。可提交数学推导或完整算法；接受等价正确方法，不指定定理或解题步骤。仅有结果时按结果部分评分，不能据此取得依据部分的分数。
+
+Let A be the Artin group of spherical type E_8 and let Z be its center. Number the standard generators s_1,...,s_8 so that the edges of the E_8 Dynkin diagram are {1,3}, {3,4}, {2,4}, {4,5}, {5,6}, {6,7}, {7,8}. A positive word uses only these generators, without inverses.
+
+Let T consist of the elements of A/Z of exact order 10 that admit positive word representatives. For g in T let lambda(g) be the minimum length of its positive word representatives, and put L=min{lambda(g):g in T}.
+
+How many elements g in T have lambda(g)=L and satisfy all three conditions below?
+(1) There exists a length-L positive word representing g whose first letter is s_1.
+(2) There exists a length-L positive word representing g whose first letter is s_8.
+(3) No length-L positive word representing g has last letter s_2.
+The representatives in (1) and (2) need not be the same word.
+
+交付一个 JSON 对象。
+answer 为最终整数或 null。
+domain 提交 centerLength（中心生成元的长度）、minimumLength（题中 L）和 minimalElements（筛选三个条件之前的极小商群元素数），记录对象范围和长度下界。
+quantifiers 中 first1、first8 分别记录其对应的 Coxeter 下降判定，取 left-descent / right-descent 或 not-left-descent / not-right-descent。last2 填题目第三条整体所等价的判定。用布尔 separateFirstWords 表示前两个条件能否由不同表达式见证，sameLiftAtFixedLength 表示同一商群元素的极小正词是否提升到同一 Artin 元素。
+representatives 为所有符合条件的不同商群元素各选一个极小正词，每个词用生成元编号数组或连续编号串表示，顺序不限。同一个元素的不同拼写只能算一次。可用任意正确方法推导和枚举。
+计数 40 分，极小对象范围和下界 20 分，词位置条件及其适用范围 20 分，完整且无重计的代表证据 20 分。说明可附在 explanation，自动评分依据所交的可核对结论与证据。

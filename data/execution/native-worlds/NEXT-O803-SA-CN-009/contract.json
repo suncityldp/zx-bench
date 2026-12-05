@@ -1,0 +1,59 @@
+{
+  "sourceId": "SA-CN-009",
+  "sourceVersion": "4.0.0-async-withdrawal-receipt",
+  "results": {
+    "P1": [
+      [
+        false,
+        false
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "P2": [
+      [
+        true,
+        true
+      ],
+      [
+        true,
+        true
+      ]
+    ],
+    "P3": [
+      [
+        false,
+        false
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "P4": [
+      [
+        false,
+        false
+      ],
+      [
+        false,
+        false
+      ]
+    ],
+    "P5": [
+      [
+        true,
+        false
+      ],
+      [
+        true,
+        false
+      ]
+    ]
+  },
+  "publish": [
+    "P4"
+  ]
+}

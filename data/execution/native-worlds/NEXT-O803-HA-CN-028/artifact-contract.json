@@ -1,0 +1,14 @@
+{
+  "sourceId": "NEXT-O803-HA-CN-028",
+  "systemPrompt": "Use the isolated tools to inspect the required receipts, perform the requested workflow, and persist the required artifact. Follow the task’s tool and resource bounds.",
+  "maximumRepliesPerProfile": 5,
+  "trajectoryAllowanceMilliseconds": 12000000,
+  "requiresMultipleDependentModelResponses": true,
+  "completePhysicalToolDeliveryEndsTask": true,
+  "cloudCallAuthorizedByThisArtifact": false,
+  "artifact": "The task deliverable and its actual receipt inside the isolated workspace.",
+  "publicTask": {
+    "path": "data/execution/native-worlds/NEXT-O803-HA-CN-028/task.json",
+    "sha256": "a1f29694fb2bd4c38ac01bbf5d8ad25c54b7e370d010285da0bc585f261a16b5"
+  }
+}

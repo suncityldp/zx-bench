@@ -1,0 +1,8 @@
+{
+  "independentParts": [
+    "NEXT-HR-CITATION-CLAIM-001-A007-PART-1",
+    "NEXT-HR-RELEASE-EVIDENCE-SCOPE-001-A007-PART-2"
+  ],
+  "scoring": "minimum",
+  "sourceVersion": "2.0.0-obligation-composition-draft-component-reuse-automatic-independent-deliverables"
+}

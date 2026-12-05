@@ -1,0 +1,33 @@
+{
+  "sourceId": "TC-CN-012",
+  "sourceVersion": "4.0.0-mobile-stable-sku-dual-fulfillment",
+  "wanted": {
+    "items": [
+      [
+        "M03",
+        "M03-b",
+        300000
+      ],
+      [
+        "M04",
+        "M04-b",
+        267000
+      ],
+      [
+        "M05",
+        "M05-a",
+        267500
+      ],
+      [
+        "M06",
+        "M06-a",
+        269000
+      ],
+      [
+        "M07",
+        "M07-a",
+        300000
+      ]
+    ]
+  }
+}

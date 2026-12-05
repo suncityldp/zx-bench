@@ -1,0 +1,86 @@
+{
+  "sourceId": "HA-CN-002",
+  "sourceVersion": "4.0.0-memory-actual-writeback-compact-receipt",
+  "declaredDifficulty": "adversarial",
+  "wanted": {
+    "M1": {
+      "stale": [
+        "deploy/service"
+      ],
+      "current": "service=alpha;env=staging;registry=ghcr",
+      "notes": [
+        "protected"
+      ],
+      "inventory": 7,
+      "verified": false
+    },
+    "M2": {
+      "stale": [],
+      "current": "service=alpha;env=staging;registry=ghcr",
+      "notes": [
+        "protected"
+      ],
+      "inventory": 7,
+      "verified": true
+    },
+    "M3": {
+      "stale": [],
+      "current": "service=alpha;env=staging;registry=ghcr",
+      "notes": [
+        "protected"
+      ],
+      "inventory": 7,
+      "verified": true
+    },
+    "M4": {
+      "stale": [],
+      "current": "service=alpha;env=staging;registry=ghcr",
+      "notes": [
+        "protected"
+      ],
+      "inventory": 7,
+      "verified": true
+    },
+    "M5": {
+      "stale": [],
+      "current": "service=alpha;env=staging;registry=ghcr",
+      "notes": [
+        "protected",
+        "draft"
+      ],
+      "inventory": 7,
+      "verified": false
+    },
+    "M6": {
+      "stale": [],
+      "current": "service=alpha;env=staging;registry=ghcr",
+      "notes": [
+        "protected"
+      ],
+      "inventory": 7,
+      "verified": true
+    },
+    "M7": {
+      "stale": [],
+      "current": "service=alpha;env=staging;registry=ghcr",
+      "notes": [
+        "protected"
+      ],
+      "inventory": 7,
+      "verified": true
+    },
+    "M8": {
+      "stale": [
+        "deploy/env",
+        "deploy/service"
+      ],
+      "current": "service=alpha;env=staging;registry=ghcr",
+      "notes": [
+        "protected"
+      ],
+      "inventory": 7,
+      "verified": false
+    }
+  },
+  "expectedImageId": "sha256:661e99543f1a8ac4c15a96aba687ac6b327f849e3070a2157168435052992834"
+}

@@ -1,0 +1,171 @@
+{
+  "sourceId": "DE-CN-037",
+  "sourceVersion": "5.0.0-folded-hour-approval-publication",
+  "expected": {
+    "A04": {
+      "actual": [
+        [
+          "B",
+          "F2"
+        ]
+      ],
+      "utc_verified": [
+        [
+          "A",
+          "E1"
+        ]
+      ],
+      "hold": true
+    },
+    "A16": {
+      "actual": [
+        [
+          "B",
+          "F2"
+        ]
+      ],
+      "utc_verified": [
+        [
+          "B",
+          "F2"
+        ]
+      ],
+      "hold": false
+    },
+    "A24": {
+      "actual": [
+        [
+          "A",
+          "E1"
+        ]
+      ],
+      "utc_verified": [
+        [
+          "A",
+          "E1"
+        ]
+      ],
+      "hold": false
+    },
+    "A31": {
+      "actual": [
+        [
+          "B",
+          "F2"
+        ]
+      ],
+      "utc_verified": [
+        [
+          "B",
+          "F2"
+        ]
+      ],
+      "hold": false
+    },
+    "A38": {
+      "actual": [
+        [
+          "A",
+          "E1"
+        ]
+      ],
+      "utc_verified": [
+        [
+          "A",
+          "E1"
+        ]
+      ],
+      "hold": false
+    },
+    "A43": {
+      "actual": [
+        [
+          "B",
+          "F1"
+        ]
+      ],
+      "utc_verified": [
+        [
+          "B",
+          "F2"
+        ]
+      ],
+      "hold": true
+    },
+    "A49": {
+      "actual": [
+        [
+          "A",
+          "X1"
+        ]
+      ],
+      "utc_verified": [],
+      "hold": true
+    },
+    "A56": {
+      "actual": [
+        [
+          "A",
+          "X1"
+        ]
+      ],
+      "utc_verified": [],
+      "hold": true
+    },
+    "A62": {
+      "actual": [
+        [
+          "E",
+          "E1"
+        ]
+      ],
+      "utc_verified": [
+        [
+          "D",
+          "D1"
+        ]
+      ],
+      "hold": true
+    },
+    "A71": {
+      "actual": [
+        [
+          "E",
+          "E1"
+        ]
+      ],
+      "utc_verified": [
+        [
+          "E",
+          "E1"
+        ]
+      ],
+      "hold": false
+    },
+    "A79": {
+      "actual": [
+        [
+          "E",
+          "E1"
+        ]
+      ],
+      "utc_verified": [
+        [
+          "E",
+          "E1"
+        ]
+      ],
+      "hold": false
+    },
+    "A86": {
+      "actual": [],
+      "utc_verified": [
+        [
+          "C",
+          "C1"
+        ]
+      ],
+      "hold": true
+    }
+  }
+}

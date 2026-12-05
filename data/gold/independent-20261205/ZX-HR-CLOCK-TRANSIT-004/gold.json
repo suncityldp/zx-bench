@@ -1,0 +1,56 @@
+[
+  {
+    "key": "claims",
+    "options": [
+      [
+        "unsettled",
+        "unsettled",
+        "unsettled",
+        "unsettled",
+        "unsettled"
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "orders",
+    "options": [
+      62
+    ],
+    "weight": 15,
+    "core": false
+  },
+  {
+    "key": "mode",
+    "options": [
+      "dabcgef"
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "objective",
+    "options": [
+      [
+        22,
+        2237
+      ]
+    ],
+    "weight": 20,
+    "core": true
+  },
+  {
+    "key": "probes",
+    "options": [
+      [
+        [
+          1,
+          7
+        ]
+      ]
+    ],
+    "weight": 25,
+    "core": true
+  }
+]

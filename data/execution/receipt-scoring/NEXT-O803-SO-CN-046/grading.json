@@ -1,0 +1,97 @@
+{
+  "sourceId": "SO-CN-046",
+  "sourceVersion": "5.0.0-actual-nested-publication-withdrawals",
+  "expected": {
+    "G04": {
+      "registry": [
+        "C",
+        "D"
+      ],
+      "release": "ready"
+    },
+    "G11": {
+      "registry": [
+        "C",
+        "D"
+      ],
+      "release": "pause"
+    },
+    "G21": {
+      "registry": [
+        "C",
+        "D"
+      ],
+      "release": "ready"
+    },
+    "G30": {
+      "registry": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "release": "ready"
+    },
+    "G42": {
+      "registry": [
+        "C",
+        "D"
+      ],
+      "release": "pause"
+    },
+    "G54": {
+      "registry": [
+        "C",
+        "D"
+      ],
+      "release": "pause"
+    },
+    "G61": {
+      "registry": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "release": "pause"
+    },
+    "G70": {
+      "registry": [
+        "A",
+        "D"
+      ],
+      "release": "pause"
+    },
+    "G79": {
+      "registry": [
+        "A",
+        "C",
+        "D"
+      ],
+      "release": "ready"
+    },
+    "G87": {
+      "registry": [
+        "A",
+        "C",
+        "D"
+      ],
+      "release": "ready"
+    },
+    "G92": {
+      "registry": [
+        "C",
+        "D"
+      ],
+      "release": "pause"
+    },
+    "G98": {
+      "registry": [
+        "A",
+        "C",
+        "D"
+      ],
+      "release": "ready"
+    }
+  }
+}

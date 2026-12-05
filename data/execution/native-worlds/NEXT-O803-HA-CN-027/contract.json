@@ -1,0 +1,12 @@
+{
+  "sourceId": "HA-CN-027",
+  "sourceVersion": "3.0.0-daily-report-errexit",
+  "expected": {
+    "steady": "J-11",
+    "hold": "J-72"
+  },
+  "days": {
+    "steady": "2026-10-17",
+    "hold": "2026-10-16"
+  }
+}

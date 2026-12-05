@@ -1,0 +1,109 @@
+{
+  "sourceId": "NEXT-SO-TUPLE-COVERAGE-DIAGNOSTIC-WHOLE103-001",
+  "sourceVersion": "1.0.1-portable-diagnostic-projection",
+  "records": [
+    {
+      "id": "[[],\"unevaluateditems\"]",
+      "instanceLocation": "",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"0\"],\"unevaluateditems\"]",
+      "instanceLocation": "/3/0",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"0\",\"2\"],\"unevaluateditems\"]",
+      "instanceLocation": "/3/0/2",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"1\"],\"unevaluateditems\"]",
+      "instanceLocation": "/3/1",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"1\",\"2\"],\"contains\"]",
+      "instanceLocation": "/3/1/2",
+      "keyword": "contains",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"1\",\"2\"],\"unevaluateditems\"]",
+      "instanceLocation": "/3/1/2",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"2\"],\"unevaluateditems\"]",
+      "instanceLocation": "/3/2",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"2\",\"3\",\"amount\"],\"type\"]",
+      "instanceLocation": "/3/2/3/amount",
+      "keyword": "type",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"3\"],\"unevaluateditems\"]",
+      "instanceLocation": "/3/3",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"3\",\"3\",\"0\"],\"unevaluateditems\"]",
+      "instanceLocation": "/3/3/3/0",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"3\",\"3\",\"1\"],\"unevaluateditems\"]",
+      "instanceLocation": "/3/3/3/1",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"3\",\"3\",\"1\",\"2\",\"0\"],\"const\"]",
+      "instanceLocation": "/3/3/3/1/2/0",
+      "keyword": "const",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"4\"],\"unevaluateditems\"]",
+      "instanceLocation": "/3/4",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"4\",\"3\",\"portal\",\"3\",\"0\"],\"unevaluateditems\"]",
+      "instanceLocation": "/3/4/3/portal/3/0",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"4\",\"3\",\"portal\",\"3\",\"0\",\"2\"],\"contains\"]",
+      "instanceLocation": "/3/4/3/portal/3/0/2",
+      "keyword": "contains",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"4\",\"3\",\"portal\",\"3\",\"0\",\"2\"],\"unevaluateditems\"]",
+      "instanceLocation": "/3/4/3/portal/3/0/2",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    },
+    {
+      "id": "[[\"3\",\"4\",\"3\",\"portal\",\"3\",\"1\"],\"unevaluateditems\"]",
+      "instanceLocation": "/3/4/3/portal/3/1",
+      "keyword": "unevaluatedItems",
+      "expectedAccepted": true
+    }
+  ],
+  "independentGlobalGoldOrValidatorAccuracyClaimed": false
+}

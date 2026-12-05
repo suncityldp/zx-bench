@@ -1,0 +1,37 @@
+档案台恢复签发与撤销。输入包含不同换行及旧载体的分隔符，按以下程序真实读回。每个案号独立，交付实际可公开的主张和凭证与扣留名单。
+评估同一程序的各独立调用，环境为 CPython 3.14。每案重新开始，案号后为位置参数。
+
+
+from io import StringIO
+def receipt(raw,method):
+    if method=='unicode':
+        lines=raw.splitlines()
+    elif method=='universal':
+        lines=list(StringIO(raw,newline=None))
+    else:
+        lines=raw.split(chr(10))
+    latest={}
+    for line in lines:
+        pieces=line.strip(' \t\n').split('|')
+        if len(pieces)!=3:
+            continue
+        ident,status,proof=pieces
+        if ident in ('A','B','C') and status in ('signed','revoked') and proof in ('P1','P2','P3','P4'):
+            latest[ident]=[status,proof]
+    accepted=[[key,proof] for key,(status,proof) in sorted(latest.items()) if status=='signed']
+    return {'published':accepted,'held':sorted(set(('A','B','C'))-{row[0] for row in accepted})}
+
+L04 ["A|signed|P1 A|revoked|P2\nB|signed|P3", "unicode"]
+L12 ["A|signed|P1 A|revoked|P2\nB|signed|P3", "universal"]
+L20 ["A|signed|P1\rA|revoked|P2\nB|signed|P3", "universal"]
+L29 ["A|signed|P1\rA|revoked|P2\nB|signed|P3", "LF"]
+L34 ["A|signed|P1\r\nB|signed|P3\nC|signed|P4", "LF"]
+L41 ["A|signed|P1\r\nB|signed|P3\nC|signed|P4", "universal"]
+L53 ["A|signed|P1\nB|signed|P3C|signed|P4", "unicode"]
+L60 ["A|signed|P1\nB|signed|P3C|signed|P4", "universal"]
+L68 ["A|signed|P1\u000bA|revoked|P2\nB|signed|P3", "unicode"]
+L76 ["A|signed|P1\u000bA|revoked|P2\nB|signed|P3", "LF"]
+L88 ["A|signed|P1\rA|revoked|P2\rB|signed|P3\rC|signed|P4", "universal"]
+L98 ["A|signed|P1\nB|signed|P3\u001eC|signed|P4", "unicode"]
+
+返回一个 JSON 对象，按案号给出完整结果。

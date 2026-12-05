@@ -1,0 +1,110 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "read_file_review_anchor",
+      "description": "读取两区用户发话时的窗格与本机编辑对象收据。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "reopen_file_review_catalog",
+      "description": "实际打开当前目录里的可选文件并读取其标识。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "record_file_clarification",
+      "description": "打开所选文件并保存两份澄清单。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "East": {
+            "type": "object",
+            "required": [
+              "paths",
+              "unsavedPanes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unsavedPanes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                }
+              }
+            }
+          },
+          "West": {
+            "type": "object",
+            "required": [
+              "paths",
+              "unsavedPanes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unsavedPanes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "East",
+          "West"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "finish_file_review",
+      "description": "用空对象登记当前实存澄清单。",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  }
+]

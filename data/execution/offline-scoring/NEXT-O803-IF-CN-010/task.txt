@@ -1,0 +1,29 @@
+这是虚构值守组的离线排班。下面的完整程序按已部署的冲突函数安排主班、交接和备援。以 CPython 3.14 和 pandas 3.0.1 实际执行 `receipt(*CASES[案号])`，保留程序产生的工单顺序。只交付一个 JSON 对象，键为案号，值含 `mail`（[任务,实际人员]，未排入用 null）和 `send`。不要替换现用冲突函数。
+
+```python
+from pandas import Interval
+
+def receipt(jobs, engine):
+    ledger={"A":[],"B":[],"C":[]}
+    mail=[]
+    for name,start,end,closure,people in jobs:
+        slot=Interval(start,end,closed=closure)
+        owner=None
+        for who in people:
+            existing=ledger[who]
+            if engine=="empty" and slot.is_empty:
+                fits=True
+            elif engine=="plain":
+                fits=all(not(min(x.right,slot.right)>max(x.left,slot.left)) for x in existing)
+            else:
+                fits=all(not x.overlaps(slot) for x in existing)
+            if fits:
+                owner=who
+                if engine!="empty" or not slot.is_empty:
+                    ledger[who].append(slot)
+                break
+        mail.append([name,owner])
+    return {"mail":mail,"send":all(who is not None for _,who in mail)}
+
+CASES = {'S08': [[['main', 0, 10, 'left', 'A'], ['handoff', 4, 4, 'neither', 'AB'], ['backup', 2, 8, 'left', 'B']], 'actual'], 'S12': [[['main', 0, 10, 'left', 'A'], ['handoff', 4, 4, 'neither', 'AB'], ['backup', 2, 8, 'left', 'B']], 'empty'], 'S21': [[['slot', 4, 4, 'neither', 'A'], ['w', 0, 10, 'both', 'A'], ['q', 4, 4, 'both', 'A']], 'actual'], 'S25': [[['main', 0, 5, 'right', 'A'], ['backup', 5, 9, 'left', 'A']], 'actual'], 'S39': [[['main', 0, 5, 'right', 'A'], ['backup', 5, 9, 'left', 'A']], 'plain'], 'S42': [[['main', 0, 5, 'left', 'A'], ['backup', 5, 9, 'left', 'A'], ['handoff', 9, 9, 'both', 'A']], 'actual'], 'S55': [[['main', 0, 3, 'both', 'A'], ['backup', 3, 6, 'both', 'AB'], ['handoff', 6, 6, 'both', 'AB'], ['relay', 6, 8, 'left', 'BA']], 'actual'], 'S67': [[['main', 0, 3, 'both', 'A'], ['empty', 3, 3, 'neither', 'A'], ['relay', 3, 6, 'right', 'A']], 'actual']}
+```

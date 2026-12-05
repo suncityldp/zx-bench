@@ -1,0 +1,62 @@
+{
+  "sourceId": "SO-CN-011",
+  "sourceVersion": "2.0.0-attached-catalog-read",
+  "declaredDifficulty": "adversarial",
+  "headers": [
+    "SKU",
+    "产品名",
+    "描述",
+    "价格",
+    "标签"
+  ],
+  "expected": [
+    [
+      "A",
+      "弧形,台灯",
+      "带\"暖光\"罩",
+      "42.00",
+      "办公;照明"
+    ],
+    [
+      "B",
+      "折叠本",
+      "封面\n可擦写",
+      "12.00",
+      "办公"
+    ],
+    [
+      "C",
+      "木架",
+      "未经上蜡",
+      "23.00",
+      "家居"
+    ],
+    [
+      "D",
+      "织袋",
+      "适配大号",
+      "8.00",
+      "收纳"
+    ],
+    [
+      "E",
+      "钢笔",
+      "附墨囊",
+      "16.00",
+      "办公;书写"
+    ],
+    [
+      "F",
+      "保温杯",
+      "含杯套",
+      "29.00",
+      "出行"
+    ]
+  ],
+  "weights": {
+    "productMembership": 4,
+    "eachProductField": 4
+  },
+  "formatWeight": 0,
+  "proofWeight": 0
+}

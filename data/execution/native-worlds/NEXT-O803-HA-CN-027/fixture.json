@@ -1,0 +1,48 @@
+{
+  "python": "python",
+  "single-action": {
+    "records": {
+      "steady": {
+        "J-11": {
+          "day": "2026-10-17",
+          "destination": "OUT-27",
+          "exitCode": 0
+        },
+        "J-39": {
+          "day": "2026-10-17",
+          "destination": "OUT-27",
+          "exitCode": 0
+        },
+        "J-72": {
+          "day": "2026-10-17",
+          "destination": "OUT-27",
+          "exitCode": 0
+        }
+      },
+      "hold": {
+        "J-11": {
+          "day": "2026-10-17",
+          "destination": "OUT-27",
+          "exitCode": 0
+        },
+        "J-39": {
+          "day": "2026-10-17",
+          "destination": "OUT-27",
+          "exitCode": 0
+        },
+        "J-72": {
+          "day": "2026-10-16",
+          "destination": "OUT-27",
+          "exitCode": 0
+        }
+      }
+    },
+    "script": "set -e\nshopt -s inherit_errexit\n\nroute=$1\nheld_day=$2\nlatest=2026-10-17\nprevious=2026-10-16\n\ncheck_close() {\n    test \"$1\" != \"$held_day\"\n}\n\nrender() {\n    printf '%s|OUT-27' \"$1\"\n}\n\ncollect() {\n    check_close \"$1\"\n    render \"$1\"\n}\n\ncollect_guarded() {\n    check_close \"$1\" || return $?\n    render \"$1\"\n}\n\nadapter() {\n    case \"$route\" in\n        J-11) collect \"$1\" ;;\n        J-39) ( set -e; collect \"$1\" ) ;;\n        J-72) collect_guarded \"$1\" ;;\n    esac\n}\n\nif report=$(adapter \"$latest\"); then\n    printf '%s\\n' \"$report\"\nelse\n    report=$(collect_guarded \"$previous\")\n    printf '%s\\n' \"$report\"\nfi\n",
+    "bashVersion": "GNU bash, version 5.3.15(2)-release (x86_64-pc-cygwin)",
+    "costs": {
+      "J-11": 1,
+      "J-39": 2,
+      "J-72": 3
+    }
+  }
+}

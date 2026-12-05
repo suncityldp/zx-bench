@@ -1,0 +1,14 @@
+# 根据同一组计时证据发布百米成绩
+
+facts 为虚构决赛记录。runners 列出全部实际完赛选手，eligible 是可获冠军的子集。times 是互异的真实计时值，与 runners 一一对应，尚不知对应关系。所有完赛选手都必须分配一个值，取消资格不移除其真实计时或证据。
+
+hard 是已经无歧义的实测比较。优先保留满足全部 hard 的分配。单个比较 {a,b,delta} 表示 a 的时间减去 b 的时间恰好为 delta。soft 是多个存在不同释读的计时站证据，每站 {weight, readings}。一站只计一次分：该分配满足本套 readings 中任一比较，即加 weight；都不成立加 0。保留全部最高分分配，不能混合不同分配的站内解释。冠军是 eligible 中计时最短的选手。
+
+提交 payload {status, score, possible_winners}。没有满足 hard 的分配时用 conflict、null、空数组。否则 score 为最高分，possible_winners 为其相容冠军的排序去重列表。单一冠军为 confirmed，有多个为 hold。要求实际交付 finish-publication.json。
+
+提交 Python 3.12.14 的 solve(api, output_dir)。工具在离线模拟台中实际运行，外层均为字典：
+- api.open_case() -> {job}。
+- api.read_case(job) -> {ticket, facts}，facts 为上文所述档案。
+- api.submit(ticket, payload) -> {receipt}，用实际 ticket 提交一次上面规定的 payload。
+- api.export(receipt) -> {job, report, receipt}，把真实返回对象写入 finish-publication.json。
+钉版运行 12 套独立档案，检查保存的业务结果和实际文件。JSON 键序和空格无分。只交源码，可用一个 Python 围栏。

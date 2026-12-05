@@ -1,0 +1,294 @@
+{
+  "sourceId": "NEXT-SO-SOAP12-GATEWAY-WHOLE1-001",
+  "facts": [
+    {
+      "id": "H241",
+      "role": "core",
+      "headerUid": "H241",
+      "claim": {
+        "receivedBy": [
+          "G17",
+          "G82",
+          "G46"
+        ],
+        "processedBy": [
+          "G17",
+          "G82"
+        ],
+        "forwardedBy": [
+          "G17",
+          "G82"
+        ],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:core}Trace"
+    },
+    {
+      "id": "H873",
+      "role": "core",
+      "headerUid": "H873",
+      "claim": {
+        "receivedBy": [
+          "G17"
+        ],
+        "processedBy": [
+          "G17"
+        ],
+        "forwardedBy": [],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:core}Signature"
+    },
+    {
+      "id": "H506",
+      "role": "core",
+      "headerUid": "H506",
+      "claim": {
+        "receivedBy": [
+          "G17"
+        ],
+        "processedBy": [],
+        "forwardedBy": [],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:partner}Signature"
+    },
+    {
+      "id": "H129",
+      "role": "core",
+      "headerUid": "H129",
+      "claim": {
+        "receivedBy": [
+          "G17",
+          "G82",
+          "G46"
+        ],
+        "processedBy": [],
+        "forwardedBy": [
+          "G17",
+          "G82"
+        ],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:partner}Signature"
+    },
+    {
+      "id": "H680",
+      "role": "core",
+      "headerUid": "H680",
+      "claim": {
+        "receivedBy": [
+          "G17",
+          "G82",
+          "G46"
+        ],
+        "processedBy": [],
+        "forwardedBy": [
+          "G17",
+          "G82"
+        ],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:core}Receipt"
+    },
+    {
+      "id": "H352",
+      "role": "core",
+      "headerUid": "H352",
+      "claim": {
+        "receivedBy": [
+          "G17",
+          "G82",
+          "G46"
+        ],
+        "processedBy": [],
+        "forwardedBy": [
+          "G17",
+          "G82"
+        ],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:partner}Opaque"
+    },
+    {
+      "id": "H917",
+      "role": "core",
+      "headerUid": "H917",
+      "claim": {
+        "receivedBy": [
+          "G17",
+          "G82"
+        ],
+        "processedBy": [
+          "G82"
+        ],
+        "forwardedBy": [
+          "G17"
+        ],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:core}Bundle"
+    },
+    {
+      "id": "H463",
+      "role": "core",
+      "headerUid": "H463",
+      "claim": {
+        "receivedBy": [
+          "G17",
+          "G82"
+        ],
+        "processedBy": [],
+        "forwardedBy": [
+          "G17"
+        ],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:partner}Bundle"
+    },
+    {
+      "id": "H705",
+      "role": "core",
+      "headerUid": "H705",
+      "claim": {
+        "receivedBy": [
+          "G17",
+          "G82",
+          "G46"
+        ],
+        "processedBy": [],
+        "forwardedBy": [
+          "G17",
+          "G82"
+        ],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:partner}Bundle"
+    },
+    {
+      "id": "H198",
+      "role": "core",
+      "headerUid": "H198",
+      "claim": {
+        "receivedBy": [
+          "G17",
+          "G82",
+          "G46"
+        ],
+        "processedBy": [],
+        "forwardedBy": [
+          "G17",
+          "G82"
+        ],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:core}Signature"
+    },
+    {
+      "id": "H824",
+      "role": "core",
+      "headerUid": "H824",
+      "claim": {
+        "receivedBy": [
+          "G17",
+          "G82",
+          "G46"
+        ],
+        "processedBy": [],
+        "forwardedBy": [
+          "G17",
+          "G82"
+        ],
+        "mustUnderstandFaultAt": [
+          "G46"
+        ]
+      },
+      "rawHeaderQName": "{urn:gw:modules:partner}Receipt"
+    },
+    {
+      "id": "H537",
+      "role": "core",
+      "headerUid": "H537",
+      "claim": {
+        "receivedBy": [
+          "G17",
+          "G82",
+          "G46"
+        ],
+        "processedBy": [],
+        "forwardedBy": [
+          "G17",
+          "G82"
+        ],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:core}Signature"
+    },
+    {
+      "id": "H269",
+      "role": "core",
+      "headerUid": "H269",
+      "claim": {
+        "receivedBy": [
+          "G17",
+          "G82",
+          "G46"
+        ],
+        "processedBy": [
+          "G17",
+          "G82"
+        ],
+        "forwardedBy": [
+          "G17",
+          "G82"
+        ],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:core}Trace"
+    },
+    {
+      "id": "H741",
+      "role": "core",
+      "headerUid": "H741",
+      "claim": {
+        "receivedBy": [
+          "G17",
+          "G82",
+          "G46"
+        ],
+        "processedBy": [],
+        "forwardedBy": [
+          "G17",
+          "G82"
+        ],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:partner}Opaque"
+    },
+    {
+      "id": "H390",
+      "role": "core",
+      "headerUid": "H390",
+      "claim": {
+        "receivedBy": [
+          "G17"
+        ],
+        "processedBy": [],
+        "forwardedBy": [],
+        "mustUnderstandFaultAt": []
+      },
+      "rawHeaderQName": "{urn:gw:modules:core}Bundle"
+    },
+    {
+      "id": "O01",
+      "role": "core",
+      "claim": {
+        "terminalNode": "G46",
+        "disposition": "fault",
+        "bodyProcessed": false
+      },
+      "semanticUnit": "one final client disposition"
+    }
+  ],
+  "semanticUnit": "one joint header lifetime or final outcome, not per-field points"
+}

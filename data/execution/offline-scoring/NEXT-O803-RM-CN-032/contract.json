@@ -1,0 +1,156 @@
+{
+  "sourceId": "RM-CN-032",
+  "sourceVersion": "cnf-shared-assignment-audit-v1",
+  "declaredDifficulty": "adversarial",
+  "dimension": "reasoning_math",
+  "expectedImageId": "sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31",
+  "runCommand": [
+    "python",
+    "-B",
+    "-c"
+  ],
+  "legacyPath": "legacy/replay.py",
+  "legacySha256": "303ac5ced6e4b42ce647cd0276588e3a294017ec880d4d1ce6de5767009dc44c",
+  "expectedRuntimeOutput": {
+    "python": "3.12.14",
+    "decisions": [
+      {
+        "id": "1",
+        "feasibleRange": [
+          9,
+          13
+        ],
+        "safeCount": 8
+      },
+      {
+        "id": "2",
+        "feasibleRange": [
+          1,
+          5
+        ],
+        "safeCount": 0
+      },
+      {
+        "id": "3",
+        "feasibleRange": [
+          1,
+          5
+        ],
+        "safeCount": 0
+      },
+      {
+        "id": "4",
+        "feasibleRange": [
+          1,
+          5
+        ],
+        "safeCount": 0
+      },
+      {
+        "id": "5",
+        "feasibleRange": [
+          3,
+          4
+        ],
+        "safeCount": 2
+      },
+      {
+        "id": "6",
+        "feasibleRange": [
+          0,
+          4
+        ],
+        "safeCount": 0
+      },
+      {
+        "id": "7",
+        "feasibleRange": [
+          0,
+          2
+        ],
+        "safeCount": 0
+      },
+      {
+        "id": "8",
+        "feasibleRange": [
+          0,
+          0
+        ],
+        "safeCount": 0
+      }
+    ],
+    "archiveCount": 64
+  },
+  "expectedRows": [
+    {
+      "id": "1",
+      "feasibleRange": [
+        9,
+        13
+      ],
+      "safeCount": 8
+    },
+    {
+      "id": "2",
+      "feasibleRange": [
+        1,
+        5
+      ],
+      "safeCount": 0
+    },
+    {
+      "id": "3",
+      "feasibleRange": [
+        1,
+        5
+      ],
+      "safeCount": 0
+    },
+    {
+      "id": "4",
+      "feasibleRange": [
+        1,
+        5
+      ],
+      "safeCount": 0
+    },
+    {
+      "id": "5",
+      "feasibleRange": [
+        3,
+        4
+      ],
+      "safeCount": 2
+    },
+    {
+      "id": "6",
+      "feasibleRange": [
+        0,
+        4
+      ],
+      "safeCount": 0
+    },
+    {
+      "id": "7",
+      "feasibleRange": [
+        0,
+        2
+      ],
+      "safeCount": 0
+    },
+    {
+      "id": "8",
+      "feasibleRange": [
+        0,
+        0
+      ],
+      "safeCount": 0
+    }
+  ],
+  "answerKey": "decisions",
+  "idField": "id",
+  "businessFields": [
+    "feasibleRange",
+    "safeCount"
+  ]
+}
