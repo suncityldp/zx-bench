@@ -2,6 +2,8 @@
 
 [English](README.en.md) · 中文
 
+**新版候选 v0.3.0-rc.3** 已开放下载。公开包可运行 944 道，Program 共 150 道，围棋 60 道有独立入口；已有本机题包可运行完整 973 道。[新版功能与部署](https://github.com/suncityldp/zx-bench/blob/v0.3.0-rc.3/README.md) · [下载候选版](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.0-rc.3)
+
 [![CI](https://github.com/suncityldp/zx-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/suncityldp/zx-bench/actions/workflows/ci.yml)
 
 ZxBench 是本地部署的大模型评测平台，提供 Docker 执行、规则评分、可选 AI Judge、实时监控、冻结运行、报告和排行榜。当前应用版本 **v0.2.13**；发布题库 **1.60.0** 有 **803 道来源题、920 个执行实例**，其中 614 道普通题及 189 道来源题对应的 306 个迁移实例按来源题归并计分。

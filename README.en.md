@@ -2,6 +2,8 @@
 
 [中文](README.md) · English
 
+**v0.3.0-rc.3 is available for preview.** The public download runs 944 questions, including all 150 Program questions. The 60 Go questions have their own workspace. Existing local resources enable all 973 main-bank questions. [Features and deployment](https://github.com/suncityldp/zx-bench/blob/v0.3.0-rc.3/README.en.md) · [Download the prerelease](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.0-rc.3)
+
 [![CI](https://github.com/suncityldp/zx-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/suncityldp/zx-bench/actions/workflows/ci.yml)
 
 ZxBench is a locally deployed LLM evaluation platform with Docker execution, deterministic scoring, optional AI Judge, live monitoring, frozen runs, reports and leaderboards. Application **v0.2.12** uses bank **1.60.0**, with **803 source questions and 920 execution instances**: 614 ordinary questions and 306 execution instances for 189 migrated sources, grouped by source for scoring.
