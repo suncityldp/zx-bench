@@ -2,6 +2,11 @@
 
 All notable changes to ZxBench are documented here.
 
+## [0.3.0-rc.4] — 2026-12-05
+
+- Restore the 66-question anchor sample in the public download. All 11 dimensions have six runnable questions each. Two public questions replace the local-only selections.
+- Fix the sample description in the evaluation form to match its 44 new or replacement questions and 22 retained anchors.
+
 ## [0.3.0-rc.3] — 2026-12-05
 
 - Bundle the prompts, inputs and graders for 944 questions. The standard run selects the public questions. Installing existing local material enables the other 29.

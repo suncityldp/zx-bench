@@ -317,7 +317,7 @@ export default function EvalCreate() {
           {structuredPack && structuredPack !== 'default' && !fixedPack && (
             <Alert type="info" showIcon style={{ marginBottom: 16 }}
               message={structuredPack === 'anchor-66'
-                ? '跨家族锚点抽检：从 11 个主维度各分层抽取 6 题（共 66 题：42 迭代新/替换题 + 24 保留旧锚题），用于快速核验异构或旗舰模型的天花板与区分度。'
+                ? '跨家族锚点抽检：从公开题库的 11 个维度各选 6 道，共 44 道迭代新题或替换题、22 道保留锚题。用于快速比较模型在同一组题上的表现。'
                 : structuredPack === 'migration-189'
                 ? '本次评测 189 道源题对应的 306 个执行实例，每个实例生成一次并按执行结果判分。'
                 : '本次只评测所选结构化输出开发题组，每题生成一次，使用规则判分。'}

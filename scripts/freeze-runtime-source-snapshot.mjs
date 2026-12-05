@@ -28,6 +28,7 @@ const optionalResourcePaths = [
   'data/scenarios/released-execution-ids.json',
   'data/execution/program-engineering/runtime.mjs',
   'data/execution/program-engineering/grade-captured-project.mjs',
+  'data/scenarios/anchor-pack-66.json',
   'data/pilots/dsr-go-v1/six60-pack.json',
   'packages/core/src/evaluators/goSix60.ts',
   'packages/core/src/evaluators/goFreeboard.ts',
@@ -39,7 +40,7 @@ const optionalResourcePaths = [
 const paths = [...new Set([...historical.flatMap(([, artifact]) => Object.keys(artifact.sourceHashes)),...workflowPaths,...toolPaths,...visibleContractPaths,...reviewPaths,...programPaths,...semanticPaths,...deploymentPaths,...bugfixPaths,...optionalResourcePaths,'packages/core/src/execution/inspectContainerState.ts'])].sort();
 const snapshot = {
   schemaVersion: 1,
-  version: 'runtime-source-2026-12-05-v0.3.0-rc.3',
+  version: 'runtime-source-2026-12-05-v0.3.0-rc.4',
   applicationVersion: JSON.parse(read('package.json')).version,
   baselineCommit: '1772125371bffc48468a9150a8a20bf24c2119e9',
   purpose: 'Current runtime fingerprint; historical audit and production-task snapshots remain unchanged',
