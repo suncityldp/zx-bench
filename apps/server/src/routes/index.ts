@@ -955,22 +955,28 @@ function pauseEvaluation(runId: string): boolean {
 }
 
 const BASALT_LOAD_REQUIRED = 'requires POST /v1/load with manual=true';
+const BASALT_EMPTY_STREAM = 'Basalt response stream ended before returning an answer';
 function isBasaltUnavailable(message: string): boolean {
-  return message.includes(BASALT_LOAD_REQUIRED) || message.startsWith('Basalt engine is no longer loaded');
+  return message.includes(BASALT_LOAD_REQUIRED) || message.startsWith('Basalt engine is no longer loaded')
+    || message.startsWith(BASALT_EMPTY_STREAM);
 }
 
-async function isLocalBasaltUnloaded(baseUrl: string, signal: AbortSignal): Promise<boolean> {
-  if (!URL.canParse(baseUrl)) return false;
+async function localBasaltInterruptionReason(baseUrl: string, signal: AbortSignal): Promise<string | undefined> {
+  if (!URL.canParse(baseUrl)) return;
   const url = new URL('/v1/status', baseUrl);
-  if (!['http:', 'https:'].includes(url.protocol) || !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return false;
+  if (!['http:', 'https:'].includes(url.protocol) || !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return;
   try {
     const response = await fetch(url, { redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(1000)]) });
-    if (!response.ok) return false;
-    const status = await response.json() as { manual_load_only?: boolean; loaded?: boolean; loading?: boolean };
-    return status.manual_load_only === true && status.loaded === false && status.loading === false;
+    if (!response.ok) return;
+    const status = await response.json() as { service?: string; manual_load_only?: boolean; loaded?: boolean; loading?: boolean };
+    if (status.service !== 'basalt' && status.manual_load_only !== true) return;
+    if (status.loaded === false && status.loading === false) {
+      return 'Basalt engine is no longer loaded. Reload the model to resume.';
+    }
+    return `${BASALT_EMPTY_STREAM}. Check the Basalt logs before resuming.`;
   } catch {
     // Without fresh local server status, keep the stream failure's existing classification.
-    return false;
+    return;
   }
 }
 
@@ -4852,8 +4858,9 @@ async function runEvaluation(
       if (result.environmentError && modelFailure && isBasaltUnavailable(modelFailure)) throw new Error(modelFailure);
       const streamLostWithoutAnswer = !result.modelOutput?.trim() && result.outputMetadata.generationDiagnostics?.some(
         diagnostic => diagnostic.stopSource === 'stream_eof' && !diagnostic.providerFinishReason);
-      if (streamLostWithoutAnswer && await isLocalBasaltUnloaded(modelConfig.baseUrl, runSignal)) {
-        throw new Error('Basalt engine is no longer loaded. Reload the model to resume.');
+      if (streamLostWithoutAnswer) {
+        const reason = await localBasaltInterruptionReason(modelConfig.baseUrl, runSignal);
+        if (reason) throw new Error(reason);
       }
 
       // A cancellation can race with final scoring. Never persist an answer once

@@ -195,10 +195,11 @@ describe('audited run API without network or real database', () => {
     await vi.waitFor(() => expect(saved.get(id)?.status).toBe('completed'));
     expect(runMultipleEvaluations).toHaveBeenCalledTimes(1);
   });
-  it.each(['thrown', 'captured', 'disconnected stream'] as const)('pauses on a %s Basalt reload condition without saving a zero', async mode => {
+  it.each(['thrown', 'captured', 'unloaded stream', 'loaded stream'] as const)('pauses on a %s Basalt interruption without saving a zero', async mode => {
     const evaluate = vi.mocked(runMultipleEvaluations).getMockImplementation()!;
     const failure = 'Model API error 503: Qwen4 requires POST /v1/load with manual=true';
-    const backend = vi.fn().mockResolvedValue(Response.json({ manual_load_only: true, loaded: false, loading: false }));
+    const isStream = mode === 'unloaded stream' || mode === 'loaded stream';
+    const backend = vi.fn().mockResolvedValue(Response.json({ service: 'basalt', manual_load_only: true, loaded: mode === 'loaded stream', loading: false }));
     if (mode === 'thrown') vi.mocked(runMultipleEvaluations).mockRejectedValueOnce(new Error(failure));
     else if (mode === 'captured') vi.mocked(runMultipleEvaluations).mockImplementationOnce(async (...args) => ({
       ...await evaluate(...args), environmentError: true,
@@ -222,15 +223,18 @@ describe('audited run API without network or real database', () => {
       const id = response.json().data.id;
       await vi.waitFor(() => expect(saved.get(id)?.status).toBe('paused'));
       expect(db.scenarioResult.create).not.toHaveBeenCalled();
-      const reason = mode === 'disconnected stream' ? 'Basalt engine is no longer loaded' : 'manual=true';
-      expect(JSON.parse(saved.get(id)!.summary).pauseReason).toContain(reason);
-      if (mode === 'disconnected stream') expect(backend).toHaveBeenCalledOnce();
+      const reasons = {
+        'thrown': 'manual=true', 'captured': 'manual=true', 'unloaded stream': 'Basalt engine is no longer loaded',
+        'loaded stream': 'Basalt response stream ended before returning an answer',
+      };
+      expect(JSON.parse(saved.get(id)!.summary).pauseReason).toContain(reasons[mode]);
+      if (isStream) expect(backend).toHaveBeenCalledOnce();
       const resumed = await app.inject({ method: 'POST', url: `/api/runs/${id}/resume`, payload: {} });
       expect(resumed.statusCode).toBe(200);
       await vi.waitFor(() => expect(saved.get(id)?.status).toBe('completed'));
       expect(db.scenarioResult.create).toHaveBeenCalledOnce();
     } finally {
-      if (mode === 'disconnected stream') vi.unstubAllGlobals();
+      if (isStream) vi.unstubAllGlobals();
     }
   });
   it('keeps a Docker-blocked question in the queue and retries it after resume', async () => {
