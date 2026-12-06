@@ -4,6 +4,8 @@ All notable changes to ZxBench are documented here.
 
 ## [Unreleased]
 
+- Pause evaluations when Basalt requires a model reload. Preserve completed answers and leave affected questions pending for resume.
+
 - Rework live monitoring to include active question retries and reduce streaming update overhead. Show runnable bank counts and score coverage from each run's frozen selection.
 - Add a public 66-question sample with six office deliveries, 60 general tasks and 11 reporting dimensions. Keep the original 66 available for comparison with earlier runs.
 - Default new questions to 60 minutes, report provider-managed output accurately, and use the required temperature for Kimi K3.1 Pro judging.

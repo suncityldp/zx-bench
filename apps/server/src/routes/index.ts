@@ -954,6 +954,26 @@ function pauseEvaluation(runId: string): boolean {
   return true;
 }
 
+const BASALT_LOAD_REQUIRED = 'requires POST /v1/load with manual=true';
+function isBasaltUnavailable(message: string): boolean {
+  return message.includes(BASALT_LOAD_REQUIRED) || message.startsWith('Basalt engine is no longer loaded');
+}
+
+async function isLocalBasaltUnloaded(baseUrl: string, signal: AbortSignal): Promise<boolean> {
+  if (!URL.canParse(baseUrl)) return false;
+  const url = new URL('/v1/status', baseUrl);
+  if (!['http:', 'https:'].includes(url.protocol) || !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return false;
+  try {
+    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(1000)]) });
+    if (!response.ok) return false;
+    const status = await response.json() as { manual_load_only?: boolean; loaded?: boolean; loading?: boolean };
+    return status.manual_load_only === true && status.loaded === false && status.loading === false;
+  } catch {
+    // Without fresh local server status, keep the stream failure's existing classification.
+    return false;
+  }
+}
+
 /**
  * 硬性配额/鉴权错误检测（兜底）：这些错误重试或继续跑都无意义，
  * 应立即暂停评测，避免把剩余题目全部打成 0 分浪费 token。
@@ -4828,6 +4848,14 @@ async function runEvaluation(
         },
       });
 
+      const modelFailure = (result.outputMetadata.executionWorldTrace as { failure?: string } | undefined)?.failure;
+      if (result.environmentError && modelFailure && isBasaltUnavailable(modelFailure)) throw new Error(modelFailure);
+      const streamLostWithoutAnswer = !result.modelOutput?.trim() && result.outputMetadata.generationDiagnostics?.some(
+        diagnostic => diagnostic.stopSource === 'stream_eof' && !diagnostic.providerFinishReason);
+      if (streamLostWithoutAnswer && await isLocalBasaltUnloaded(modelConfig.baseUrl, runSignal)) {
+        throw new Error('Basalt engine is no longer loaded. Reload the model to resume.');
+      }
+
       // A cancellation can race with final scoring. Never persist an answer once
       // its owning request has been detached from the live evaluation controller.
       if (runSignal.aborted || activeController.state === 'cancelled') {
@@ -4935,7 +4963,7 @@ async function runEvaluation(
       }
       // ===== 兜底：硬性配额/鉴权错误（余额不足、401/403 等）→ 暂停评测，避免烧 token =====
       // 不落 0 分：该题保持「未完成」，resume 后会自动重跑；其余 worker 会在 checkPause 处等待。
-      if (isHardQuotaError(errMsg) || errMsg.startsWith(`${DOCKER_NOT_READY}:`) || errMsg.startsWith('PROGRESSIVE_PREREQUISITE:')) {
+      if (isHardQuotaError(errMsg) || isBasaltUnavailable(errMsg) || errMsg.startsWith(`${DOCKER_NOT_READY}:`) || errMsg.startsWith('PROGRESSIVE_PREREQUISITE:')) {
         infrastructurePauseReason = errMsg;
         console.error(`[Eval ${runId}] 硬性错误，暂停评测（避免烧 token）: ${errMsg}`);
         pauseEvaluation(runId);

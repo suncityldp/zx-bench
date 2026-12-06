@@ -27,7 +27,7 @@
     "apps/server/src/office/workflow-routes.ts": "d9040bff027a4af28c927d8da35321314a4298778b463a18607be2adb323a318",
     "apps/server/src/officeComposite.ts": "a63c2c6a5326bef06920bb55730fc176d3cb97e7c912fcbc5c37836bc8bfc588",
     "apps/server/src/releasedBenchmark.ts": "4fac530c40aa0fbf521314b5febe7e5c479ec68587c22803f7ff12c8146aa553",
-    "apps/server/src/routes/index.ts": "e0de2004f5cf045cba55a8d9380fc2e6060dc8cc767878666bf4724fd5e45c75",
+    "apps/server/src/routes/index.ts": "ae5a43da8ef1833f5ff06aff06c3d4fa87b2b4b525dceaa7193ff966c7f699b4",
     "apps/server/src/scenarioSelection.ts": "b2762ab2647abc7890c64c9e427c4449cfde200a46743619f3365d14175d8aea",
     "data/execution/native-artifacts.json": "a652a3a0e7665dd0ccd4fa8053dacd1164485a357d63fbed3c45fc8a454d7dc4",
     "data/execution/program-engineering/grade-captured-project.mjs": "957d7889eb3f6bcda0a1f2fda2470d1d407c99dd68a0c7cbabe2389bd129e0fc",
