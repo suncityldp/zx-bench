@@ -88,29 +88,32 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
       if(!release)runs.push({id:dir.name,status:'without-final-record',score:null});continue;}
     if(!cases.some(task=>task.id===record.caseId))continue;
     if(suite==='v2'&&record.fileReleaseSha256)continue;
+    let verifiedRequestProfile: string | undefined;
     if(record.timeLimitSha256){
       const proof=await checkedJSON(path.join(base,'task-time-limit.json'),record.timeLimitSha256);
       if(proof.fileRun!==dir.name||proof.requestId!==record.modelRequestId||!['hard_timeout','file_tool_deadline'].includes(proof.stopSource)||
-        proof.httpStatus!==200||proof.limitMs!==2400000||proof.elapsedMs<proof.limitMs-1000||
-        !/^(qwen|deepseek)-file-[a-zA-Z0-9]+$/.test(proof.requestId))throw Error('Invalid office deadline evidence');
+        proof.httpStatus!==200||![2400000,3600000].includes(proof.limitMs)||proof.elapsedMs<proof.limitMs-1000||
+        !/^(qwen|deepseek|basalt|model)-file-[a-zA-Z0-9]+$/.test(proof.requestId))throw Error('Invalid office deadline evidence');
       const reqDir=path.join(config.officeDataRoot,proof.requestId);
       const request=await checkedJSON(path.join(reqDir,'request.json'),proof.requestSha256);
       await checkedJSON(path.join(reqDir,'failure.json'),proof.failureSha256);
       if(proof.inspectionEvidenceSha256)await checkedJSON(path.join(reqDir,'inspection-timeout.json'),proof.inspectionEvidenceSha256);
-      if(request.caseId!==record.caseId||request.name.replaceAll('.','_')!==record.product||request.imageId!==record.imageId)
+      if(request.caseId!==record.caseId||(request.product ?? request.name.replaceAll('.','_'))!==record.product||request.imageId!==record.imageId||request.params?.hardTimeoutMs!==proof.limitMs)
         throw Error('Office timeout and request identity differ');
+      if(compositeEvidence&&typeof request.baseUrl==='string')verifiedRequestProfile=officeProfile(request.name,request.baseUrl);
     }
     if(record.invalidToolCallSha256){
       const proof=await checkedJSON(path.join(base,'invalid-tool-call.json'),record.invalidToolCallSha256);
       if(proof.fileRun!==dir.name||proof.requestId!==record.modelRequestId||proof.httpStatus!==200||proof.stopSource!=='provider'||
-        proof.providerFinishReason!=='tool_calls'||!proof.invalidToolCallIds?.length||!/^(qwen|deepseek)-file-[a-zA-Z0-9]+$/.test(proof.requestId)||
+        !['tool_calls','length'].includes(proof.providerFinishReason)||!proof.invalidToolCallIds?.length||!/^(qwen|deepseek|basalt|model)-file-[a-zA-Z0-9]+$/.test(proof.requestId)||
         !/^turn-\d+(?:-(?:rate|stream)-retry-\d+)?\/[\da-f-]+\.jsonl$/.test(proof.trace))throw Error('Invalid office tool failure evidence');
       const reqDir=path.join(config.officeDataRoot,proof.requestId);
       const request=await checkedJSON(path.join(reqDir,'request.json'),proof.requestSha256);
       await checkedJSON(path.join(reqDir,'failure.json'),proof.failureSha256);
       const trace=await fs.readFile(path.join(reqDir,proof.trace));
       if(createHash('sha256').update(trace).digest('hex')!==proof.traceSha256||request.caseId!==record.caseId||
-        request.name.replaceAll('.','_')!==record.product||request.imageId!==record.imageId)throw Error('Office tool failure and request identity differ');
+        (request.product ?? request.name.replaceAll('.','_'))!==record.product||request.imageId!==record.imageId)throw Error('Office tool failure and request identity differ');
+      if(compositeEvidence&&typeof request.baseUrl==='string')verifiedRequestProfile=officeProfile(request.name,request.baseUrl);
     }
     let cohort:string|undefined;
     if(release){
@@ -175,11 +178,22 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
       catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
       if(amendment){
         await checkedJSON(path.join(base,'execution.json'),amendment.executionSha256);
-        if(!/^(qwen|deepseek)-file-[a-zA-Z0-9]+$/.test(amendment.requestId))throw Error('Invalid office request identity');
-        const requestDir=path.join(config.officeDataRoot,amendment.requestId);
-        await checkedJSON(path.join(requestDir,'response.json'),amendment.responseSha256);
-        const link=JSON.parse(await fs.readFile(path.join(requestDir,'execution-link.json'),'utf8'));
-        if(path.basename(String(link.stdout).trim())!==dir.name)throw Error('Office measurement amendment belongs to another execution');
+        if(!/^(qwen|deepseek|basalt|model)-file-[a-zA-Z0-9]+$/.test(amendment.requestId))throw Error('Invalid office request identity');
+        if(amendment.invalidToolCallSha256){
+          if(amendment.invalidToolCallSha256!==record.invalidToolCallSha256 || amendment.requestId!==record.modelRequestId
+            || !/^file-\d{8}T\d{6}-[a-f0-9]{8}$/.test(amendment.replacedBy) || amendment.replacedBy===dir.name)
+            throw Error('Office tool-call amendment belongs to another execution');
+          const replacement=await checkedJSON(path.join(root,amendment.replacedBy,'execution.json'),amendment.replacementExecutionSha256);
+          if(replacement.provenance!=='candidate' || replacement.caseId!==record.caseId || replacement.product!==record.product
+            || replacement.manifestSha256!==record.manifestSha256 || replacement.fileReleaseSha256!==record.fileReleaseSha256
+            || replacement.imageId!==record.imageId || !replacement.modelRequestId)
+            throw Error('Office recovery execution does not match the amendment');
+        }else{
+          const requestDir=path.join(config.officeDataRoot,amendment.requestId);
+          await checkedJSON(path.join(requestDir,'response.json'),amendment.responseSha256);
+          const link=JSON.parse(await fs.readFile(path.join(requestDir,'execution-link.json'),'utf8'));
+          if(path.basename(String(link.stdout).trim())!==dir.name)throw Error('Office measurement amendment belongs to another execution');
+        }
         measurementIssue=amendment.reason;
         rubric=scoreOfficeRubric(0,rubrics[record.caseId].possible,false);
       }
@@ -187,7 +201,7 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
       try{replay=JSON.parse(await fs.readFile(path.join(base,'adapter-replay.json'),'utf8'));}
       catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
       if(replay){
-        if(!/^file-\d{8}T\d{6}-[a-f0-9]{8}$/.test(replay.originalRun)||!/^(qwen|deepseek)-file-[A-Za-z0-9]+$/.test(replay.requestId)||
+        if(!/^file-\d{8}T\d{6}-[a-f0-9]{8}$/.test(replay.originalRun)||!/^(qwen|deepseek|basalt|model)-file-[A-Za-z0-9]+$/.test(replay.requestId)||
             replay.candidateSha256!==record.candidateSha256)throw Error('Invalid office adapter replay');
         const original=await checkedJSON(path.join(root,replay.originalRun,'execution.json'),replay.originalExecutionSha256);
         const correction=JSON.parse(await fs.readFile(path.join(root,replay.originalRun,'measurement-amendment.json'),'utf8'));
@@ -197,16 +211,16 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
         replayRequestId=replay.requestId;
       }
     }
-    let profile:string|undefined;
+    let profile=verifiedRequestProfile;
     const requestId=replayRequestId??record.modelRequestId;
-    if(compositeEvidence && requestId && /^(qwen|deepseek)-file-[a-zA-Z0-9]+$/.test(requestId)){
+    if(compositeEvidence && !profile && requestId && /^(qwen|deepseek|basalt|model)-file-[a-zA-Z0-9]+$/.test(requestId)){
       try {
         const requestDirectory=path.join(config.officeDataRoot,requestId);
         const request=JSON.parse(await fs.readFile(path.join(requestDirectory,'request.json'),'utf8'));
         const link=JSON.parse(await fs.readFile(path.join(requestDirectory,'execution-link.json'),'utf8'));
         const linkedRun=path.basename(String(link.stdout).trim());
         if(link.status===0 && (linkedRun===dir.name||replayRequestId)
-          && request.caseId===record.caseId && request.name?.replaceAll('.','_')===record.product
+          && request.caseId===record.caseId && (request.product ?? request.name?.replaceAll('.','_'))===record.product
           && request.imageId===record.imageId && typeof request.baseUrl==='string')
           profile=officeProfile(request.name,request.baseUrl);
       } catch(error) {
@@ -256,7 +270,7 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
   });
   const modelRequests: any[]=[];
   for(const item of await fs.readdir(config.officeDataRoot,{withFileTypes:true})){
-    if(!item.isDirectory()||!/^(qwen|deepseek)-file-[a-zA-Z0-9]+$/.test(item.name))continue;
+    if(!item.isDirectory()||!/^(qwen|deepseek|basalt|model)-file-[a-zA-Z0-9]+$/.test(item.name))continue;
     const directory=path.join(config.officeDataRoot,item.name);
     const names=await fs.readdir(directory);
     if(!names.includes('request.json'))continue;

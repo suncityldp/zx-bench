@@ -1,3 +1,4 @@
+import { DEFAULT_EVALUATION_TIME_LIMIT_MS } from '../model/timeBudget.js';
 import type { ModelConfig, ModelResponse, OutputMetadata, Scenario, ScenarioResult, SemanticFinalReview, SemanticReviewRouting } from '@zxbench/types';
 import { callModel } from '../model/caller.js';
 import { verifiedWorldFinalMessage, normalizeWorldFinalTrace, type WorldConfig, type WorldTrace } from '../execution/worldLoop.js';
@@ -106,7 +107,7 @@ export async function reviewMeaningCandidate(s:Scenario,c:MeaningCandidate,judge
   let lastError='';
   for(const maxTokens of [2048,4096,8192]){
     try{
-      const reply=await callModel({config:judge,params:{temperature:0,maxTokens,timeout:Math.min(judge.defaultParams.timeout??120000,120000)},
+      const reply=await callModel({config:judge,params:{temperature:judge.reasoningModel ? 1 : 0,maxTokens,timeout:DEFAULT_EVALUATION_TIME_LIMIT_MS},
         systemPrompt:SYSTEM,userPrompt:JSON.stringify({task:s.promptTemplate,finalAnswer:c.finalAnswer,requiredMeanings:c.checks}),signal});
       if(!['stop','unknown'].includes(reply.finishReason))throw Error('Incomplete semantic Judge response: '+reply.finishReason);
       const checks=parseSemanticVerdict(reply.content,c);

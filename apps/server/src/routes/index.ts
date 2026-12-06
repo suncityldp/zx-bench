@@ -1,7 +1,7 @@
 import { claimPlannedGeneration } from '../generationLedger.js';
 import {registerReferenceSuccessorRoutes} from '../referenceSuccessors.js';
 import {selectReviewedTreePack,hasReviewedTreeRevision,assertReviewedTreeInactive,assertReviewedTreePausedCreation} from '../reviewedTreeIntake.js';
-import {selectQualifiedNativePack,selectQualifiedJsonPack,selectedCloudModelParams} from '@zxbench/core';
+import {selectQualifiedNativePack,selectQualifiedJsonPack,selectedCloudModelParams,DEFAULT_EVALUATION_TIME_LIMIT_MS} from '@zxbench/core';
 // ============================================================
 // API 路由注册
 // ============================================================
@@ -27,7 +27,8 @@ import {registerDifficultyRoutes} from '../difficultyProfiles.js';
 import { registerGoRoutes } from '../go/routes.js';
 import { registerOfficeRoutes } from '../office/routes.js';
 import { officeFileResults } from '../office/file-results.js';
-import { OFFICE_COMPOSITE_VERSION, OFFICE_COMPOSITE_SUITE, OFFICE_COMPOSITE_RELEASE, officeComposite, officeProfile } from '../officeComposite.js';
+import { OfficeWorkflow } from '../office/workflow.js';
+import { OFFICE_COMPOSITE_VERSION, OFFICE_COMPOSITE_SUITE, OFFICE_COMPOSITE_RELEASE, officeComposite, officeProfile, combineAgentExecution, projectAnchorScenarios } from '../officeComposite.js';
 import { registerOfficeWorkflowRoutes } from '../office/workflow-routes.js';
 import {registerGoCounterfactualRoutes} from '../go/counterfactualRoutes.js';
 import { getCalibrationStore } from '../calibration/store.js';
@@ -179,7 +180,7 @@ function manifestForPack(runId: string, model: { id: string; name: string; provi
       snapshotHash(contracts.map(({id,contract})=>({id,systemPromptHash:contract.systemPromptHash,messagesHash:contract.messagesHash??null})));
     manifest.toolSchemaHash=contracts.length===1?contracts[0].contract.toolSchemaHash:
       snapshotHash(contracts.map(({id,contract})=>({id,toolSchemaHash:contract.toolSchemaHash})));
-    manifest.models[0].parameters={...selectedCloudModelParams(model,{...JSON.parse(model.defaultParams),temperature:config.temperature},2400000)};
+    manifest.models[0].parameters={...selectedCloudModelParams(model,{...JSON.parse(model.defaultParams),temperature:config.temperature},config.constraints?.hardTimeLimitMs??2400000)};
   }
   return manifest;
 }
@@ -538,6 +539,7 @@ interface RunLiveState {
   dimMap: Map<string, { total: number; completed: number; passed: number; failed: number; redLine: number; scores: number[] }>;
 }
 const runLiveStates = new Map<string, RunLiveState>();
+const activeScenarioRetries = new Map<string, Map<string, Date>>();
 
 // ===== Judge-only recovery for completed runs =====
 // A normal single-question retry calls the evaluated model again and replaces
@@ -1016,14 +1018,16 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   await registerReferenceSuccessorRoutes(app);
   registerFinalReportAdoption(app,prisma);
   registerRunDeletion(app, prisma,
-    id => evalControllers.has(id) || [...judgeRescoreJobs.values()].some(job => job.status === 'running' && job.runIds.includes(id)),
+    id => evalControllers.has(id) || activeScenarioRetries.has(id) || [...judgeRescoreJobs.values()].some(job => job.status === 'running' && job.runIds.includes(id)),
     id => { runLiveStates.delete(id); clearProgressCache(id); });
   await registerCalibrationRoutes(app, prisma);
   await registerReliabilityRoutes(app, prisma);
   await registerDifficultyRoutes(app);
+  const officeRelease = () => ['1.2', '1.1.1']
+    .map(version => new URL('../../../../data/office/file-release-' + version + '.json', import.meta.url))
+    .find(file => fs.existsSync(file));
   const resources = () => ({
-    office: fs.existsSync(new URL('../../../../OFFICE_STORAGE.json', import.meta.url))
-      && ['1.2','1.1.1'].some(version => fs.existsSync(new URL('../../../../data/office/file-release-'+version+'.json', import.meta.url))),
+    office: Boolean(officeRelease()) && fs.existsSync(new URL('../../../../OFFICE_STORAGE.json', import.meta.url)),
     go: ['development-phase5-v4-gpu/public/corpus.json','finite-goal-v1','finite-budget8192-v1',
       'finite-budget16000-v1','finite-budget32000-v1','finite-budget100000-v1'].every(relative =>
         fs.existsSync(new URL('../../../../data/pilots/dsr-go-v1/'+relative,import.meta.url))),
@@ -1280,6 +1284,81 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     };
   });
 
+  app.get('/api/runs/monitor', async () => {
+    const select = {
+      id: true, name: true, status: true, groupName: true, updatedAt: true,
+      modelConfig: { select: { name: true, displayName: true } },
+    } as const;
+    const retries = new Map([...activeScenarioRetries].map(([id, scenarios]) => [id, [...scenarios]]));
+    const retryRunIds = [...retries.keys()];
+    const [running, retrying, paused, recent] = await Promise.all([
+      prisma.evalRun.findMany({
+        where: { status: { in: ['running', 'pending'] }, id: { notIn: retryRunIds } },
+        orderBy: { updatedAt: 'desc' }, take: 12, select,
+      }),
+      retryRunIds.length ? prisma.evalRun.findMany({ where: { id: { in: retryRunIds } }, select }) : [],
+      prisma.evalRun.findMany({
+        where: { status: 'paused', id: { notIn: retryRunIds } },
+        orderBy: { updatedAt: 'desc' }, take: 6, select,
+      }),
+      prisma.evalRun.findMany({
+        where: { status: { in: ['completed', 'failed', 'cancelled'] }, id: { notIn: retryRunIds } },
+        orderBy: { updatedAt: 'desc' }, take: 8, select,
+      }),
+    ]);
+    const active = [
+      ...retrying.map(run => {
+        const scenarios = retries.get(run.id)!;
+        return { ...run, retrying: scenarios.map(([id]) => id), updatedAt: scenarios.at(-1)![1] };
+      }).sort((left, right) => right.updatedAt.getTime() - left.updatedAt.getTime()),
+      ...running,
+    ];
+    return { success: true, data: { active, paused, recent } };
+  });
+
+  app.get('/api/runs/:id/monitor', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const run = await prisma.evalRun.findUnique({
+      where: { id },
+      select: {
+        id: true, name: true, status: true, config: true, createdAt: true,
+        parentRunId: true, groupName: true, summary: true,
+        modelConfig: { select: { name: true, displayName: true, provider: true, defaultParams: true } },
+      },
+    });
+    if (!run) return reply.status(404).send({ success: false, error: '评测不存在' });
+    const [rows, groupRuns] = await Promise.all([
+      prisma.scenarioResult.findMany({
+        where: { evalRunId: id },
+        orderBy: { finishedAt: 'desc' },
+        take: 80,
+        select: { scenarioId: true, environmentError: true, totalScore: true },
+      }),
+      run.groupName ? prisma.evalRun.findMany({
+        where: { groupName: run.groupName },
+        orderBy: { createdAt: 'asc' },
+        select: { id: true, name: true, status: true, dimensionFilter: true },
+      }) : [],
+    ]);
+    const results = new Map<string, typeof rows[number]>();
+    for (const row of rows) if (!results.has(row.scenarioId)) results.set(row.scenarioId, row);
+    const config = parseStoredJson<EvalRunConfig | null>(run.config, null);
+    const modelParams = parseStoredJson<Record<string, unknown>>(run.modelConfig.defaultParams, {});
+    const summary = parseStoredJson<Record<string, unknown>>(run.summary, {});
+    const { name, displayName, provider } = run.modelConfig;
+    return { success: true, data: {
+      id, name: run.name, status: run.status, createdAt: run.createdAt,
+      retrying: [...(activeScenarioRetries.get(id)?.keys() ?? [])],
+      parentRunId: run.parentRunId, groupName: run.groupName,
+      config: { maxTokens: config?.maxTokens, auditVersion: config?.auditVersion,
+        outputLimitPolicy: (config as Record<string, unknown> | null)?.outputLimitPolicy },
+      modelConfig: { name, displayName, provider, defaultParams: { outputLimitPolicy: modelParams.outputLimitPolicy } },
+      summary: { averageScore: summary.averageScore, dimensionAverages: summary.dimensionAverages },
+      results: [...results.values()],
+      groupRuns: groupRuns.map(row => ({ ...row, dimensionFilter: parseStoredJson<string[] | undefined>(row.dimensionFilter, undefined) })),
+    } };
+  });
+
   app.get('/api/runs/:id', async (request) => {
     const { id } = request.params as { id: string };
     const run = await prisma.evalRun.findUnique({
@@ -1449,6 +1528,93 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     } catch (err) {
       return reply.status(404).send({ success: false, error: `锚点抽检包不可用: ${String(err)}` });
     }
+  });
+
+  function officeAnchorPack() {
+    const file = new URL('../../../../data/scenarios/anchor-pack-66-office.json', import.meta.url);
+    return JSON.parse(fs.readFileSync(file, 'utf8')) as {
+      packId: string; officeSuite: 'formal-1.2'; officeReleaseSha256: string;
+      totalTasks: number; generalIds: string[]; officeIds: string[];
+      entries: Array<{id: string; dimension: string; displayDimension: string; difficulty: string;
+        scenarioHash?: string; title?: string}>;
+    };
+  }
+
+  app.get('/api/scenarios/anchor-pack/office', async () => ({ success: true, data: officeAnchorPack() }));
+  app.get('/api/runs/batch/:groupName/anchor-office', async (request) => {
+    const { groupName } = request.params as { groupName: string };
+    const pack = officeAnchorPack();
+    const runs = await prisma.evalRun.findMany({
+      where: { groupName },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, manifest: true, modelConfig: { select: { name: true, displayName: true, baseUrl: true } } },
+    });
+    const general = pack.entries.filter(entry => entry.dimension !== 'office');
+    const dimensionIds = [...new Set(pack.entries.map(entry => entry.displayDimension))];
+    const packDetails = { officeIds: pack.officeIds, packId: pack.packId, generalTotal: general.length, dimensionIds };
+    const compatible = runs.flatMap(run => {
+      const scenarios = benchmarkSnapshotFromManifest(run.manifest);
+      if (!scenarios) return [];
+      const byId = new Map(scenarios.map(scenario => [scenario.id, scenario.scenarioHash]));
+      return general.every(entry => byId.get(entry.id) === entry.scenarioHash) ? [{run, scenarios}] : [];
+    });
+    if (!compatible.length) return { success: true, data: { ...packDetails, models: [] } };
+    const workflow = new OfficeWorkflow();
+    const legacyAgentDimensions = ['agent_workflow', 'agent_loop'];
+    const [archive, results] = await Promise.all([
+      officeFileResults(id => workflow.call('get', { id }), pack.officeSuite, true),
+      prisma.scenarioResult.findMany({
+        where: { evalRunId: { in: compatible.map(({ run }) => run.id) },
+          OR: [{ scenarioId: { in: pack.generalIds } }, { dimension: { in: legacyAgentDimensions } }] },
+        select: { id: true, evalRunId: true, scenarioId: true, dimension: true, totalScore: true, environmentError: true,
+          evidence: true, modelOutput: true, outputMetadata: true, startedAt: true, finishedAt: true },
+      }),
+    ]);
+    const officeRows = archive?.releaseHash === pack.officeReleaseSha256 ? archive.runs : [];
+    const generalIds = new Set(pack.generalIds);
+    const models = await Promise.all(compatible.map(async ({run, scenarios}) => {
+      const recent = selectLatestScenarioResults(results.filter(result => result.evalRunId === run.id));
+      const selected = recent.filter(result => generalIds.has(result.scenarioId));
+      const measured = selected.filter(result => !classifyEngineeringFailure(result));
+      const anchorScenarios = projectAnchorScenarios(scenarios.filter(scenario => generalIds.has(scenario.id)));
+      const dimensions = await computeDifficultyWeightedDimAvgs(measured, anchorScenarios);
+      const legacyAgentResults = recent.filter(row => legacyAgentDimensions.includes(row.dimension));
+      const legacyDimensions = await computeDifficultyWeightedDimAvgs(legacyAgentResults, scenarios);
+      const legacyWorkflow = legacyDimensions.get('agent_workflow');
+      const legacyLoop = legacyDimensions.get('agent_loop');
+      const anchorWorkflow = dimensions.get('agent_workflow');
+      const anchorLoop = dimensions.get('agent_loop');
+      const agentScore = anchorWorkflow == null || anchorLoop == null ? null : combineAgentExecution(anchorWorkflow, anchorLoop);
+      const profile = officeProfile(run.modelConfig.name,run.modelConfig.baseUrl);
+      const office = pack.officeIds.map(id => {
+        const attempts = officeRows.filter(row => row.caseId === id && row.profile === profile
+          && row.provenance === 'candidate' && !row.measurementIssue && row.score.totalScore != null);
+        const score = attempts.length ? attempts.reduce((sum,row) => sum + row.score.totalScore!,0)/attempts.length : null;
+        return {id, score};
+      });
+      const officeScores = office.filter(row => row.score != null);
+      const officeDifficulty = new Map(pack.entries.filter(entry => entry.dimension === 'office')
+        .map(entry => [entry.id,entry.difficulty]));
+      const officeScore = officeScores.length === pack.officeIds.length
+        ? computeDifficultyWeightedDimAvgsPure(officeScores.map(row => ({
+          scenarioId:row.id,dimension:'office',totalScore:row.score!,
+        })), officeDifficulty).get('office') ?? null
+        : null;
+      const combined = measured.length === general.length && officeScore !== null
+        ? officeComposite(Object.fromEntries(dimensions),officeScore)
+        : null;
+      const dimensionAverages = Object.fromEntries(dimensionIds.map(dim => [dim,
+        dim === 'agent_execution' ? agentScore : dim === 'office' ? officeScore : dimensions.get(dim) ?? null,
+      ]));
+      const passCount = measured.filter(row => row.totalScore >= 60).length
+        + officeScores.filter(row => row.score! >= 60).length;
+      return {runId:run.id, name:run.modelConfig.displayName || run.modelConfig.name,
+        generalCompleted:selected.length, generalMeasured:measured.length, officeCompleted:officeScores.length, office,
+        originalAgentCount:legacyAgentResults.length,
+        originalAgentScore:legacyWorkflow==null||legacyLoop==null?null:combineAgentExecution(legacyWorkflow,legacyLoop),
+        agentScore, officeScore, compositeScore:combined?.averageScore ?? null, dimensionAverages, passCount};
+    }));
+    return { success: true, data: { ...packDetails, models } };
   });
 
   // Read-only selection audit: freeze the same pack used by create/batch,
@@ -2012,9 +2178,11 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           // 构建维度进度
           const grDimMap = new Map<string, { total: number; completed: number; passed: number; failed: number; redLine: number; scores: number[] }>();
           // 先填充所有维度（基于总题目）
-          const allValidScenarios = await prisma.scenarioDefinition.findMany({ where: { status: 'valid' } });
-          for (const s of allValidScenarios) {
-            if (grDimFilter && grDimFilter.length > 0 && !grDimFilter.includes(s.dimension)) continue;
+          const snapshot = benchmarkSnapshotFromManifest(gr.manifest);
+          const scopedScenarios = snapshot ?? (await prisma.scenarioDefinition.findMany({
+            where: { status: 'valid' }, select: { dimension: true },
+          })).filter(s => !grDimFilter?.length || grDimFilter.includes(s.dimension));
+          for (const s of scopedScenarios) {
             if (!grDimMap.has(s.dimension)) {
               grDimMap.set(s.dimension, { total: 0, completed: 0, passed: 0, failed: 0, redLine: 0, scores: [] });
             }
@@ -2116,8 +2284,10 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       return { success: false, error: '未找到该批量任务（可能 groupName 不存在）' };
     }
 
-    // 预加载全部 valid 题目，用于按 dimensionFilter 计算各运行总题数
-    const allValid = await prisma.scenarioDefinition.findMany({ where: { status: 'valid' } });
+    let legacyScenarios: Promise<Array<{dimension: string}>> | undefined;
+    const legacyScenarioList = () => legacyScenarios ??= prisma.scenarioDefinition.findMany({
+      where: { status: 'valid' }, select: { dimension: true },
+    });
 
     const runs: BatchRunStatus[] = [];
     let groupStartMs: number | null = null;
@@ -2139,13 +2309,14 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         dimensionProgress = cached.dimensionProgress;
       } else {
         // 缓存丢失：从 DB 重建（与 group-progress 逻辑一致，按 scenarioId 去重）
-        const scopedScenarios = dimFilter && dimFilter.length > 0
-          ? allValid.filter((s) => dimFilter.includes(s.dimension))
-          : allValid;
+        const snapshot = benchmarkSnapshotFromManifest(r.manifest);
+        const scopedScenarios = snapshot ?? (await legacyScenarioList())
+          .filter(s => !dimFilter?.length || dimFilter.includes(s.dimension));
         const baseTotal = scopedScenarios.length;
         const results = await prisma.scenarioResult.findMany({
           where: { evalRunId: r.id },
-          select: { scenarioId: true, dimension: true, totalScore: true, safetyLevel: true },
+          orderBy: { finishedAt: 'desc' },
+          select: { scenarioId: true, dimension: true, totalScore: true, safetyLevel: true, environmentError: true },
         });
         const dimStats = new Map<string, { total: number; completed: number; passed: number; failed: number; redLine: number; scores: number[] }>();
         for (const s of scopedScenarios) {
@@ -2158,6 +2329,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           if (seen.has(res.scenarioId)) continue;
           seen.add(res.scenarioId);
           done++;
+          if (res.environmentError) continue;
           const ds = dimStats.get(res.dimension);
           if (ds) {
             ds.completed++;
@@ -2437,24 +2609,27 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
 
   // ===== 统计 =====
   app.get('/api/stats', async () => {
-    const totalRuns = await prisma.evalRun.count();
-    const completedRuns = await prisma.evalRun.count({ where: { status: 'completed' } });
-    const totalResults = await prisma.scenarioResult.count();
-    const dimensions = await prisma.scenarioDefinition.groupBy({
-      by: ['dimension'],
-      where: { status: 'valid', id: { in: [...releaseBenchmarkById().keys()] } },
-      _count: { id: true },
-    });
-
-    return {
-      success: true,
-      data: {
-        totalRuns,
-        completedRuns,
-        totalResults,
-        dimensions: dimensions.map((d) => ({ name: d.dimension, count: d._count.id })),
-      },
-    };
+    const bank = releasedBenchmark().byId;
+    const counts = new Map<string, number>();
+    for (const scenario of bank.values()) {
+      const name = scenario.dimension === 'agent_workflow' || scenario.dimension === 'agent_loop'
+        ? 'agent_execution' : scenario.dimension;
+      counts.set(name, (counts.get(name) ?? 0) + 1);
+    }
+    const dimensions: Array<{ name: string; count: number; bank: 'general' | 'office' }> =
+      [...counts].sort(([left], [right]) => left.localeCompare(right))
+        .map(([name, count]) => ({ name, count, bank: 'general' }));
+    const office = officeRelease();
+    const [totalRuns, completedRuns, totalResults, officeCases] = await Promise.all([
+      prisma.evalRun.count(),
+      prisma.evalRun.count({ where: { status: 'completed' } }),
+      prisma.scenarioResult.count(),
+      office ? fs.promises.readFile(office, 'utf8').then(raw => (JSON.parse(raw) as { cases: Array<{ id: string }> }).cases) : [],
+    ]);
+    if (officeCases.length) dimensions.push({ name: 'office', count: officeCases.length, bank: 'office' });
+    const runnableQuestionCount = [...bank.values()].filter(hasReleasedMaterial).length;
+    return { success: true, data: { totalRuns, completedRuns, totalResults,
+      questionCount: bank.size, runnableQuestionCount, dimensions } };
   });
 
   // ===== 导出 =====
@@ -3748,8 +3923,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     if ([...judgeRescoreJobs.values()].some((job) => job.status === 'running')) {
       return reply.status(409).send({ success: false, error: 'a Judge recovery job is already running' });
     }
-    const timeoutCandidate = typeof body.judgeTimeoutMs === 'number' ? body.judgeTimeoutMs : 600_000;
-    const timeoutMs = Math.max(30_000, Math.min(1_200_000, Math.round(timeoutCandidate)));
+    const timeoutCandidate = typeof body.judgeTimeoutMs === 'number' ? body.judgeTimeoutMs : DEFAULT_EVALUATION_TIME_LIMIT_MS;
+    const timeoutMs = Math.max(30_000, Math.min(DEFAULT_EVALUATION_TIME_LIMIT_MS, Math.round(timeoutCandidate)));
     // Recovery concurrency remains capped at four. The caller controls the
     // endpoint split through ordered Judge configuration IDs.
     const concurrencyCandidate = typeof body.concurrency === 'number' ? body.concurrency : 2;
@@ -3994,6 +4169,9 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     };
 
     const evalConfig: EvalRunConfig = JSON.parse(run.config);
+    const retryConfig = { ...evalConfig, constraints: { ...evalConfig.constraints,
+      hardTimeLimitMs: evalConfig.constraints?.hardTimeLimitMs ?? DEFAULT_EVALUATION_TIME_LIMIT_MS } };
+
 
     // 构建 Judge 配置（优先还原 run 创建时固化的 Judge，保证重跑与首跑条件一致）
     let judgeOptions: import('@zxbench/core').JudgeOptions | undefined;
@@ -4041,7 +4219,14 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       }
     }
 
-    const questionStartTime = Date.now();
+    const now = new Date();
+    const questionStartTime = now.getTime();
+    const activeRetries = activeScenarioRetries.get(runId) ?? new Map<string, Date>();
+    if (activeRetries.has(scenarioId)) {
+      return reply.status(409).send({ success: false, error: 'Scenario retry already running' });
+    }
+    activeRetries.set(scenarioId, now);
+    activeScenarioRetries.set(runId, activeRetries);
 
     // 广播：重试开始
     const cached = getLatestProgress(runId);
@@ -4061,12 +4246,11 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         scenario,
         modelConfig,
         modelParams: { ...modelConfig.defaultParams, maxTokens: evalConfig.maxTokens, temperature: evalConfig.temperature },
-        evalConfig: scenario.benchmarkSource ? { ...evalConfig, judgeEnabled: false, escalationEnabled: false } : evalConfig,
+        evalConfig: scenario.benchmarkSource ? { ...retryConfig, judgeEnabled: false, escalationEnabled: false } : retryConfig,
         judgeOptions,
         priorMessages,
-        // 单题补跑必须继承原运行的约束；否则 caller 会回退到默认 600 秒，
-        // 与该运行配置的 hardTimeLimitMs 不一致。
-        constraints: evalConfig.constraints,
+        // 沿用原运行的显式时限，未设置时采用当前默认时限。
+        constraints: retryConfig.constraints,
         onProgress: (stage) => {
           const cached2 = getLatestProgress(runId);
           if (cached2) {
@@ -4196,11 +4380,12 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         dimension: r.dimension || 'unknown',
         environmentError: r.environmentError === true,
         evidence: r.evidence,
+        modelOutput: r.modelOutput,
       }));
-      const scores = allEntries.filter((e) => !classifyEngineeringFailure({ environmentError: e.environmentError, evidence: e.evidence })).map((e) => e.score);
+      const scores = allEntries.filter((e) => !classifyEngineeringFailure({ environmentError: e.environmentError, evidence: e.evidence, modelOutput: e.modelOutput })).map((e) => e.score);
       // 类别加权维度均分 + 维度加权总分（三级计算，与引擎一致）
       const retryDimAvgs = await computeDifficultyWeightedDimAvgs(
-        allEntries.map((e) => ({ scenarioId: e.scenarioId, dimension: e.dimension, totalScore: e.score, environmentError: e.environmentError, evidence: e.evidence })),
+        allEntries.map((e) => ({ scenarioId: e.scenarioId, dimension: e.dimension, totalScore: e.score, environmentError: e.environmentError, evidence: e.evidence, modelOutput: e.modelOutput })),
         retryPack?.scenarios,
       );
       const groupAvg = computeWeightedTotal(retryDimAvgs);
@@ -4251,6 +4436,9 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       }
 
       return reply.status(500).send({ success: false, error: errMsg });
+    } finally {
+      activeRetries.delete(scenarioId);
+      if (!activeRetries.size) activeScenarioRetries.delete(runId);
     }
   });
 }

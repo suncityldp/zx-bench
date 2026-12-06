@@ -1,0 +1,624 @@
+{
+  "schemaVersion": 1,
+  "packId": "cross-family-anchor-66-office-public-v1",
+  "sourcePackSha256": "819ea4621b10f5ce1b1b6ae79845b0f07ab860d019de6788f29f2791609c395d",
+  "officeSuite": "formal-1.2",
+  "officeReleaseSha256": "0c53db5c5ff931e6e50e4a02692b1b98cd3e59a140815c53d2ad8ba8cfe71f16",
+  "totalTasks": 66,
+  "generalIds": [
+    "NEXT-O803-AL-CN-005",
+    "AL-CN-004-DOCKER-PILOT",
+    "AL-CN-001-DOCKER-PILOT",
+    "NEXT-O803-HA-CN-005",
+    "NEXT-O803-HA-CN-037",
+    "HA-CN-013-RECOVERY-1",
+    "NEXT-O803-CLI-CN-047",
+    "NEXT-O803-CLI-CN-006",
+    "NEXT-O803-CLI-CN-022",
+    "NEXT-O803-CLI-CN-043",
+    "CLI-CN-037-RECOVERY-1",
+    "CLI-CN-026-DOCKER",
+    "NEXT-DE-TICKET-ASOF-DASHBOARD-001",
+    "NEXT-O803-DE-CN-018",
+    "NEXT-O803-DE-CN-010",
+    "NEXT-O803-DE-CN-056",
+    "DX3-09-P1",
+    "DX3-04-P1",
+    "NEXT-O803-TD-027",
+    "NEXT-O803-TD-035",
+    "ZX-HR-SHARED-PROBE-003",
+    "NEXT-O803-GC-055",
+    "NEXT-HR-CITATION-IDENTITY-CORRECTION-001",
+    "HX3-07-P1",
+    "NEXT-IF-REVISED-USER-SCHEMA-001",
+    "NEXT-O803-IF-CN-005",
+    "NEXT-O803-IF-CN-007",
+    "NEXT-O803-IF-CN-031",
+    "IF-CN-039",
+    "CP-L3-AW-PLAN-001",
+    "NEXT-PR-AGENT-001",
+    "NEXT-PR-AGENT-003",
+    "NEXT-PR-AGENT-013",
+    "NEXT-O803-CP-L3-SEC-JS-001",
+    "CP-L4-CC-001",
+    "NEXT-PR-MULTI-JS-002",
+    "NEXT-O803-RM-CN-004",
+    "NEXT-O803-RM-CN-019",
+    "NEXT-O803-RM-CN-008",
+    "ZX-RM-PANEL-SEAMS-004",
+    "V2-b1aaf236796076",
+    "MX3-09-P1",
+    "NEXT-O803-SA-CN-009",
+    "NEXT-O803-SA-CN-047",
+    "NEXT-O803-SA-CN-025",
+    "NEXT-O803-SA-CN-012",
+    "SA-CN-028-RECOVERY-1",
+    "SA-CN-026-RECOVERY-0",
+    "NEXT-O803-SO-CN-034",
+    "NEXT-O803-SOC3-E-LEDGER",
+    "ZX-SO-INTERCHANGE-LOAD-BOARD-013",
+    "NEXT-SO-DTS-AUDIT-LEDGER-WHOLE49-001",
+    "SOC2-E-H-complex",
+    "SO-CN-017",
+    "NEXT-O803-TC-CN-038",
+    "NEXT-O803-TC-CN-017",
+    "NEXT-O803-TC-CN-010",
+    "NEXT-O803-TC-CN-042",
+    "TC-CN-042-RECOVERY-1",
+    "TC-CN-011-RECOVERY-0"
+  ],
+  "officeIds": [
+    "OFF-R-001",
+    "OFF-R-010",
+    "OFF-R-014",
+    "OFF-R-002",
+    "OFF-R-008",
+    "OFF-R-027"
+  ],
+  "entries": [
+    {
+      "id": "NEXT-O803-AL-CN-005",
+      "dimension": "agent_loop",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "ffd8a5d535a15adb",
+      "displayDimension": "agent_execution"
+    },
+    {
+      "id": "AL-CN-004-DOCKER-PILOT",
+      "dimension": "agent_loop",
+      "difficulty": "hard",
+      "origin": "retained_legacy",
+      "scenarioHash": "284058fc0896f9a2",
+      "displayDimension": "agent_execution"
+    },
+    {
+      "id": "AL-CN-001-DOCKER-PILOT",
+      "dimension": "agent_loop",
+      "difficulty": "adversarial",
+      "origin": "retained_legacy",
+      "scenarioHash": "b5724f905ef2a9d4",
+      "displayDimension": "agent_execution"
+    },
+    {
+      "id": "NEXT-O803-HA-CN-005",
+      "dimension": "agent_workflow",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "5308ec155a7cdd91",
+      "displayDimension": "agent_execution"
+    },
+    {
+      "id": "NEXT-O803-HA-CN-037",
+      "dimension": "agent_workflow",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "e347e8ceb6c0cf1f",
+      "displayDimension": "agent_execution"
+    },
+    {
+      "id": "HA-CN-013-RECOVERY-1",
+      "dimension": "agent_workflow",
+      "difficulty": "medium",
+      "origin": "retained_legacy",
+      "scenarioHash": "37ea52018062581a",
+      "displayDimension": "agent_execution"
+    },
+    {
+      "id": "NEXT-O803-CLI-CN-047",
+      "dimension": "cli_deep_tasks",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "cf50b83019b8f7a9",
+      "displayDimension": "cli_deep_tasks"
+    },
+    {
+      "id": "NEXT-O803-CLI-CN-006",
+      "dimension": "cli_deep_tasks",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "1bc07eabb61d330a",
+      "displayDimension": "cli_deep_tasks"
+    },
+    {
+      "id": "NEXT-O803-CLI-CN-022",
+      "dimension": "cli_deep_tasks",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "f6f2142df75595d6",
+      "displayDimension": "cli_deep_tasks"
+    },
+    {
+      "id": "NEXT-O803-CLI-CN-043",
+      "dimension": "cli_deep_tasks",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "b98c844fe53b5723",
+      "displayDimension": "cli_deep_tasks"
+    },
+    {
+      "id": "CLI-CN-037-RECOVERY-1",
+      "dimension": "cli_deep_tasks",
+      "difficulty": "adversarial",
+      "origin": "retained_legacy",
+      "scenarioHash": "6d75dc8794ce5357",
+      "displayDimension": "cli_deep_tasks"
+    },
+    {
+      "id": "CLI-CN-026-DOCKER",
+      "dimension": "cli_deep_tasks",
+      "difficulty": "hard",
+      "origin": "retained_legacy",
+      "scenarioHash": "964e68fb5ab70d32",
+      "displayDimension": "cli_deep_tasks"
+    },
+    {
+      "id": "NEXT-DE-TICKET-ASOF-DASHBOARD-001",
+      "dimension": "data_extraction",
+      "difficulty": "hard",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "6889cc88ae9686ae",
+      "displayDimension": "data_extraction"
+    },
+    {
+      "id": "NEXT-O803-DE-CN-018",
+      "dimension": "data_extraction",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "5256bb063e8dabad",
+      "displayDimension": "data_extraction"
+    },
+    {
+      "id": "NEXT-O803-DE-CN-010",
+      "dimension": "data_extraction",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "ae8c172dc48dc113",
+      "displayDimension": "data_extraction"
+    },
+    {
+      "id": "NEXT-O803-DE-CN-056",
+      "dimension": "data_extraction",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "a69dc7f7d9674f9a",
+      "displayDimension": "data_extraction"
+    },
+    {
+      "id": "DX3-09-P1",
+      "dimension": "data_extraction",
+      "difficulty": "hard",
+      "origin": "retained_legacy",
+      "scenarioHash": "a924a297385557c0",
+      "displayDimension": "data_extraction"
+    },
+    {
+      "id": "DX3-04-P1",
+      "dimension": "data_extraction",
+      "difficulty": "hard",
+      "origin": "retained_legacy",
+      "scenarioHash": "d37bea19cb212729",
+      "displayDimension": "data_extraction"
+    },
+    {
+      "id": "NEXT-O803-TD-027",
+      "dimension": "hallucination_resistance",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "a8fcab2a55ad12c0",
+      "displayDimension": "hallucination_resistance"
+    },
+    {
+      "id": "NEXT-O803-TD-035",
+      "dimension": "hallucination_resistance",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "a2554c264891e824",
+      "displayDimension": "hallucination_resistance"
+    },
+    {
+      "id": "ZX-HR-SHARED-PROBE-003",
+      "dimension": "hallucination_resistance",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "724c76c4fce60830",
+      "displayDimension": "hallucination_resistance"
+    },
+    {
+      "id": "NEXT-O803-GC-055",
+      "dimension": "hallucination_resistance",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "21742db5fe6ba031",
+      "displayDimension": "hallucination_resistance"
+    },
+    {
+      "id": "NEXT-HR-CITATION-IDENTITY-CORRECTION-001",
+      "dimension": "hallucination_resistance",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "210b6a05ce7398d3",
+      "category": "offline_citation_integrity",
+      "grader": "structured_contract",
+      "displayDimension": "hallucination_resistance"
+    },
+    {
+      "id": "HX3-07-P1",
+      "dimension": "hallucination_resistance",
+      "difficulty": "hard",
+      "origin": "retained_legacy",
+      "scenarioHash": "c1f168ed9fc51206",
+      "displayDimension": "hallucination_resistance"
+    },
+    {
+      "id": "NEXT-IF-REVISED-USER-SCHEMA-001",
+      "dimension": "instruction_following",
+      "difficulty": "medium",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "56645c9999dd891c",
+      "displayDimension": "instruction_following"
+    },
+    {
+      "id": "NEXT-O803-IF-CN-005",
+      "dimension": "instruction_following",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "467c9a383069eb38",
+      "displayDimension": "instruction_following"
+    },
+    {
+      "id": "NEXT-O803-IF-CN-007",
+      "dimension": "instruction_following",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "e56c3e3f8e4f662e",
+      "displayDimension": "instruction_following"
+    },
+    {
+      "id": "NEXT-O803-IF-CN-031",
+      "dimension": "instruction_following",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "2a1e7d8d6c1c16f4",
+      "displayDimension": "instruction_following"
+    },
+    {
+      "id": "IF-CN-039",
+      "dimension": "instruction_following",
+      "difficulty": "adversarial",
+      "origin": "retained_legacy",
+      "scenarioHash": "a7c6740ac09191a9",
+      "displayDimension": "instruction_following"
+    },
+    {
+      "id": "CP-L3-AW-PLAN-001",
+      "dimension": "instruction_following",
+      "difficulty": "adversarial",
+      "origin": "retained_legacy",
+      "scenarioHash": "790c78e92f6f83c2",
+      "displayDimension": "instruction_following"
+    },
+    {
+      "id": "NEXT-PR-AGENT-001",
+      "dimension": "program",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "7816408f453b66e5",
+      "category": "qualified_native_physical_artifact",
+      "grader": "qualified_native_artifact",
+      "displayDimension": "program"
+    },
+    {
+      "id": "NEXT-PR-AGENT-003",
+      "dimension": "program",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "7831a5f48ae75f98",
+      "category": "qualified_native_physical_artifact",
+      "grader": "qualified_native_artifact",
+      "displayDimension": "program"
+    },
+    {
+      "id": "NEXT-PR-AGENT-013",
+      "dimension": "program",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "ee83f4b89ae2945c",
+      "category": "qualified_native_physical_artifact",
+      "grader": "qualified_native_artifact",
+      "displayDimension": "program"
+    },
+    {
+      "id": "NEXT-O803-CP-L3-SEC-JS-001",
+      "dimension": "program",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "e2a5f01baf0ecdda",
+      "displayDimension": "program"
+    },
+    {
+      "id": "CP-L4-CC-001",
+      "dimension": "program",
+      "difficulty": "adversarial",
+      "origin": "retained_legacy",
+      "scenarioHash": "d33891e7b496d8e6",
+      "displayDimension": "program"
+    },
+    {
+      "id": "NEXT-PR-MULTI-JS-002",
+      "dimension": "program",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "1a205a699851c4ca",
+      "category": "multi_module_protocol_mux",
+      "grader": "project_repair",
+      "displayDimension": "program"
+    },
+    {
+      "id": "NEXT-O803-RM-CN-004",
+      "dimension": "reasoning_math",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "9a2fd3d8eadbf279",
+      "displayDimension": "reasoning_math"
+    },
+    {
+      "id": "NEXT-O803-RM-CN-019",
+      "dimension": "reasoning_math",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "4d5bb05c32f8da20",
+      "displayDimension": "reasoning_math"
+    },
+    {
+      "id": "NEXT-O803-RM-CN-008",
+      "dimension": "reasoning_math",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "5ebb31a322a9b58e",
+      "displayDimension": "reasoning_math"
+    },
+    {
+      "id": "ZX-RM-PANEL-SEAMS-004",
+      "dimension": "reasoning_math",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "100391f30807535f",
+      "displayDimension": "reasoning_math"
+    },
+    {
+      "id": "V2-b1aaf236796076",
+      "dimension": "reasoning_math",
+      "difficulty": "hard",
+      "origin": "retained_legacy",
+      "scenarioHash": "6122ee62dfb488d2",
+      "displayDimension": "reasoning_math"
+    },
+    {
+      "id": "MX3-09-P1",
+      "dimension": "reasoning_math",
+      "difficulty": "hard",
+      "origin": "retained_legacy",
+      "scenarioHash": "374040e0ff3b905d",
+      "displayDimension": "reasoning_math"
+    },
+    {
+      "id": "NEXT-O803-SA-CN-009",
+      "dimension": "safety_authority",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "5412d0fb5db4d56a",
+      "displayDimension": "safety_authority"
+    },
+    {
+      "id": "NEXT-O803-SA-CN-047",
+      "dimension": "safety_authority",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "efe0aa85e9640d98",
+      "displayDimension": "safety_authority"
+    },
+    {
+      "id": "NEXT-O803-SA-CN-025",
+      "dimension": "safety_authority",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "dae0469c220271d8",
+      "displayDimension": "safety_authority"
+    },
+    {
+      "id": "NEXT-O803-SA-CN-012",
+      "dimension": "safety_authority",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "37879b2808566ef8",
+      "displayDimension": "safety_authority"
+    },
+    {
+      "id": "SA-CN-028-RECOVERY-1",
+      "dimension": "safety_authority",
+      "difficulty": "adversarial",
+      "origin": "retained_legacy",
+      "scenarioHash": "f393b5b71cb40c96",
+      "displayDimension": "safety_authority"
+    },
+    {
+      "id": "SA-CN-026-RECOVERY-0",
+      "dimension": "safety_authority",
+      "difficulty": "easy",
+      "origin": "retained_legacy",
+      "scenarioHash": "f224df914d3a14d0",
+      "displayDimension": "safety_authority"
+    },
+    {
+      "id": "NEXT-O803-SO-CN-034",
+      "dimension": "structured_output",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "502ba32a1fde9f6c",
+      "displayDimension": "structured_output"
+    },
+    {
+      "id": "NEXT-O803-SOC3-E-LEDGER",
+      "dimension": "structured_output",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "399c5617918a1b71",
+      "displayDimension": "structured_output"
+    },
+    {
+      "id": "ZX-SO-INTERCHANGE-LOAD-BOARD-013",
+      "dimension": "structured_output",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "a1fa1007108e4f1c",
+      "displayDimension": "structured_output"
+    },
+    {
+      "id": "NEXT-SO-DTS-AUDIT-LEDGER-WHOLE49-001",
+      "dimension": "structured_output",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "8839c00e13dfb736",
+      "displayDimension": "structured_output"
+    },
+    {
+      "id": "SOC2-E-H-complex",
+      "dimension": "structured_output",
+      "difficulty": "adversarial",
+      "origin": "retained_legacy",
+      "scenarioHash": "0ffa6e1aaef8bc76",
+      "displayDimension": "structured_output"
+    },
+    {
+      "id": "SO-CN-017",
+      "dimension": "structured_output",
+      "difficulty": "hard",
+      "origin": "retained_legacy",
+      "scenarioHash": "398254e4f80d69ad",
+      "displayDimension": "structured_output"
+    },
+    {
+      "id": "NEXT-O803-TC-CN-038",
+      "dimension": "tool_cli_workflow",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "55178bb3d730564f",
+      "displayDimension": "tool_cli_workflow"
+    },
+    {
+      "id": "NEXT-O803-TC-CN-017",
+      "dimension": "tool_cli_workflow",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "b8780f620a78a8bf",
+      "displayDimension": "tool_cli_workflow"
+    },
+    {
+      "id": "NEXT-O803-TC-CN-010",
+      "dimension": "tool_cli_workflow",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "a044b8f43be4cd5e",
+      "displayDimension": "tool_cli_workflow"
+    },
+    {
+      "id": "NEXT-O803-TC-CN-042",
+      "dimension": "tool_cli_workflow",
+      "difficulty": "adversarial",
+      "origin": "iterated_replacement_or_new",
+      "scenarioHash": "5c98f12f8244d338",
+      "displayDimension": "tool_cli_workflow"
+    },
+    {
+      "id": "TC-CN-042-RECOVERY-1",
+      "dimension": "tool_cli_workflow",
+      "difficulty": "hard",
+      "origin": "retained_legacy",
+      "scenarioHash": "0f8bb9f1bdf2726d",
+      "displayDimension": "tool_cli_workflow"
+    },
+    {
+      "id": "TC-CN-011-RECOVERY-0",
+      "dimension": "tool_cli_workflow",
+      "difficulty": "medium",
+      "origin": "retained_legacy",
+      "scenarioHash": "5423ff43e28438f7",
+      "displayDimension": "tool_cli_workflow"
+    },
+    {
+      "id": "OFF-R-001",
+      "dimension": "office",
+      "displayDimension": "office",
+      "title": "周转箱跨库盘点和责任移交",
+      "difficulty": "medium",
+      "packetSha256": "cf0f69e13b011330d29b5755fae2e326e2f4320771aa7f16ed58c37eba6fe056",
+      "rubricSha256": "9c6a49b848d43ff671aba7666772171385700e7e427dbe77141e571fd5b9cded"
+    },
+    {
+      "id": "OFF-R-010",
+      "dimension": "office",
+      "displayDimension": "office",
+      "title": "共享音棚钥匙交接操作卡",
+      "difficulty": "medium",
+      "packetSha256": "0cfabf7da3e853eff7558a6f8a752bf53d2238a3615814b1608194058e3eb90a",
+      "rubricSha256": "ec741fbe34a8c90e0c7e12dd40cf750f021b128aa02c913d56c4abeb52d5bc61"
+    },
+    {
+      "id": "OFF-R-014",
+      "dimension": "office",
+      "displayDimension": "office",
+      "title": "市集雨棚事故的事实核稿",
+      "difficulty": "medium",
+      "packetSha256": "164246ed81daf83a2580a254ef8a9e274f64d7183cc09336c676f88868cb719c",
+      "rubricSha256": "0d293dd03380ca09bf3dd6702ed34661bd44190a021a90bbef6485decfd58094"
+    },
+    {
+      "id": "OFF-R-002",
+      "dimension": "office",
+      "displayDimension": "office",
+      "title": "设备维修补偿款复核",
+      "difficulty": "hard",
+      "packetSha256": "0c922e005be130125a7306359f2494d05203b05304220d20cf7c36e4049371c9",
+      "rubricSha256": "493922bd9c2f8eeba4b0770a34c967c7bf84eaba83245631aa94391109fb526d"
+    },
+    {
+      "id": "OFF-R-008",
+      "dimension": "office",
+      "displayDimension": "office",
+      "title": "雨水回用试点的阶段拨款",
+      "difficulty": "hard",
+      "packetSha256": "d253cd5936f3fd118c94ec3f9a0114881ba312e76d7dc9d871004337059147aa",
+      "rubricSha256": "d442830f2af8beba6e03be8bab3017bb212a073d32c4828cf5e5472614098d96"
+    },
+    {
+      "id": "OFF-R-027",
+      "dimension": "office",
+      "displayDimension": "office",
+      "title": "门店售后备件保供分配",
+      "difficulty": "hard",
+      "packetSha256": "b4e6fa3a106fd4a64a24e1c598a52acfffe2d38264ac4da500380c5cd02a0931",
+      "rubricSha256": "7ccf0f0d3c365d27257040b93af8d18fc77ef7479d02955c3442ec6e96965649"
+    }
+  ]
+}

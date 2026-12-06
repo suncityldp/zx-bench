@@ -2,6 +2,14 @@
 
 All notable changes to ZxBench are documented here.
 
+## [Unreleased]
+
+- Rework live monitoring to include active question retries and reduce streaming update overhead. Show runnable bank counts and score coverage from each run's frozen selection.
+- Add a public 66-question sample with six office deliveries, 60 general tasks and 11 reporting dimensions. Keep the original 66 available for comparison with earlier runs.
+- Default new questions to 60 minutes, report provider-managed output accurately, and use the required temperature for Kimi K3.1 Pro judging.
+- Fix office request identity and saved-answer recovery, use frozen grader bindings in structured tasks, and validate the requested instruction formats.
+- Retire new runs of the legacy migration selection after its original question set was replaced. Historical evaluations retain their snapshots.
+
 ## [0.3.0-rc.4] — 2026-12-05
 
 - Restore the 66-question anchor sample in the public download. All 11 dimensions have six runnable questions each. Two public questions replace the local-only selections.

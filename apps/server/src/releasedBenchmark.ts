@@ -86,6 +86,10 @@ export function selectReleasedPack(
   rows: Array<{ id: string; scenarioHash: string; dimension: string }>,
   config: EvalRunConfig, dimensionIds?: string[],
 ): BenchmarkPack {
+  if (config.specialPack === 'migration-189') {
+    throw new Error('旧版九模型迁移题组仅供查阅历史评测，请选择当前题库或锚点抽检。');
+  }
+  if (config.specialPack && config.specialPack !== 'default') throw new Error('Invalid specialPack');
   const { byId } = releasedBenchmark();
   const requested = config.scenarioIds?.length ? new Set(config.scenarioIds) : undefined;
   if (requested) {
@@ -95,7 +99,6 @@ export function selectReleasedPack(
   const required = [...byId.values()].filter(s => hasReleasedMaterial(s)
     && (!dimensionIds?.length || dimensionIds.includes(s.dimension))
     && (!config.difficultyFilter?.length || config.difficultyFilter.includes(s.difficulty))
-    && (config.specialPack !== 'migration-189' || s.benchmarkSource?.releaseId === releasedBenchmark().metadata.releaseId)
     && (!requested || requested.has(s.id)));
   if (requested) {
     const allowed = new Set(required.map(s => s.id));

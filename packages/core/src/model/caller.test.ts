@@ -59,6 +59,21 @@ describe('request cancellation and idle recovery', () => {
 });
 
 describe('OpenAI-compatible usage and reasoning streams', () => {
+  it('uses the required Kimi judge temperature while leaving provider-context output uncapped', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(stream(event({ choices: [
+      { delta: { content: 'valid' }, finish_reason: 'stop' },
+    ] }) + 'data: [DONE]\n\n'));
+    vi.stubGlobal('fetch', fetchMock);
+    await callModel({
+      ...options, config: { ...options.config, name: 'kimi-k3.1-pro' },
+      params: { temperature: 0, outputLimitPolicy: 'provider-context', maxTokens: 49_152, extra: { temperature: 0 } },
+    });
+    const request = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(request.temperature).toBe(1);
+    expect(request).not.toHaveProperty('max_tokens');
+    expect(request).not.toHaveProperty('max_completion_tokens');
+    expect(request).not.toHaveProperty('n_predict');
+  });
   it('honors the explicit 1,200-second limit over a 600-second model default', async () => {
     vi.useFakeTimers();
     vi.stubGlobal('fetch', vi.fn((_url, init) => new Promise((_resolve, reject) => {

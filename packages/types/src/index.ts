@@ -195,7 +195,7 @@ export interface ModelParams {
   timeout?: number;          // 毫秒；模型/运行默认超时
   /**
    * 题级硬超时（毫秒）。优先级高于 `timeout` 与运行级 `constraints.hardTimeLimitMs`：
-   * 有效超时 = min(hardTimeLimitMs ?? timeout ?? 600000, hardTimeoutMs)。
+   * 有效超时 = min(hardTimeLimitMs ?? timeout ?? 3600000, hardTimeoutMs)。
    * 来源是题目 `requirements.hardSeconds`（与题面「时限N秒」一致），
    * 避免运行级硬止损把单题预算放大（实测 360 秒题被跑到 1200 秒）。
    */

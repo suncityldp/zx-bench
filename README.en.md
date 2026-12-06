@@ -6,6 +6,8 @@ Benchmark local and API models on your own machine. Run the same tasks across mo
 
 Select **跨家族锚点抽检** in the evaluation form to run 66 of the 944 public questions. The sample covers 11 dimensions with six questions each, including 44 new or replacement questions and 22 retained anchors. It shares 64 questions with the local sample. A panel-tiling reasoning task and a structured financial audit ledger replace the two local-only questions. [Question list](data/scenarios/anchor-pack-66.json)
 
+The source update also provides a **66-question sample with office delivery**. Start the 60 general tasks in the evaluation form, and run the six office tasks through the file-delivery suite. The comparison shows scoring coverage and dimension scores. [Sample manifest](data/scenarios/anchor-pack-66-office.json)
+
 ## What’s new in v0.3
 
 | Feature | What you can do |
@@ -20,6 +22,10 @@ Select **跨家族锚点抽检** in the evaluation form to run 66 of the 944 pub
 The main benchmark has **973 questions**. A fresh installation selects the **944 public questions**. The other **29** use existing local materials. Program remains at **150 questions**, with 60 engineering tasks replacing 60 earlier questions. The **60 Go questions** run and score separately.
 
 ## Fixes
+
+- Live monitoring lists ongoing evaluations and question retries. The dashboard shows the runnable question count, and batch comparisons use the frozen selection and measured results.
+- New runs default to 60 minutes per question. Monitoring reports the effective output limit policy, and the Kimi K3.1 Pro judge gets the temperature required by its provider.
+- Corrected office request identity handling, frozen structured grader bindings, and instruction-following format checks.
 
 - Cancellation and deadlines now interrupt stalled streams. Responses tool sessions recover from stale continuation state.
 - Docker startup, image, and runtime failures are recorded separately from failures in the model’s submitted code.

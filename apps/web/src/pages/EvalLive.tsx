@@ -15,6 +15,8 @@ import {
 } from '@ant-design/icons';
 import type { EvalProgress, DimensionProgress, QuestionLiveResult, EvalStage } from '@zxbench/types';
 import { useLanguage, dimLabel } from '../i18n';
+import { formatScore } from '../utils/formatScore';
+import { liveDisplayDimension, mergeLiveDimensionProgress } from '../utils/liveDimensions';
 
 const { Text, Paragraph } = Typography;
 
@@ -42,6 +44,7 @@ const DIMENSION_COLORS: Record<string, string> = {
   agent_loop: '#eb2f96',
   safety_authority: '#f5222d',
   agent_workflow: '#13c2c2',
+  agent_execution: '#13c2c2',
   cli_deep_tasks: '#2f54eb',
   program: '#fa541c',
   hallucination_resistance: '#8b5cf6',
@@ -72,7 +75,10 @@ interface RunInfo {
   id: string;
   name: string;
   status: string;
-  modelConfig: { name: string; provider: string };
+  modelConfig: { name: string; provider: string; defaultParams?: { outputLimitPolicy?: string } };
+  groupRuns?: GroupRunInfo[];
+  retrying?: string[];
+  results?: Array<{ scenarioId: string; environmentError: boolean; totalScore: number }>;
   config: Record<string, unknown>;
   createdAt: string;
   parentRunId?: string;
@@ -99,7 +105,7 @@ export default function EvalLive() {
   const [forkModalOpen, setForkModalOpen] = useState(false);
   const [forkDimensions, setForkDimensions] = useState<string[]>([]);
   const [forkLoading, setForkLoading] = useState(false);
-  const [groupRuns, setGroupRuns] = useState<GroupRunInfo[]>([]);
+  const groupRuns = runInfo?.groupRuns ?? [];
   const [retryingIds, setRetryingIds] = useState<string[]>([]);
   // 生成额度（maxTokens）：展示当前值，支持实时修改（运行中后续题目立即生效）
   const [maxTokensValue, setMaxTokensValue] = useState<number>(8192);
@@ -110,6 +116,7 @@ export default function EvalLive() {
   const reconnectCount = useRef(0);
   const heartbeatTimer = useRef<ReturnType<typeof setInterval> | null>(null);
   const progressStatusRef = useRef<string | undefined>(undefined);
+  const runInfoRequest = useRef<AbortController>();
   // 保持 ref 同步
   useEffect(() => {
     progressStatusRef.current = progress?.status;
@@ -124,13 +131,17 @@ export default function EvalLive() {
 
   // 获取评测基本信息
   const fetchRunInfo = useCallback(async () => {
-    if (!id) return;
+    if (!id || runInfoRequest.current) return;
+    const controller = new AbortController();
+    runInfoRequest.current = controller;
     try {
-      const res = await fetch(`/api/runs/${id}`);
+      const res = await fetch(`/api/runs/${id}/monitor`, { signal: controller.signal });
       const json = await res.json();
-      if (json.success) setRunInfo(json.data);
+      if (json.success && !controller.signal.aborted) setRunInfo(json.data);
     } catch (err) {
-      console.error('Failed to fetch run info:', err);
+      if (!controller.signal.aborted) console.error('Failed to fetch run info:', err);
+    } finally {
+      if (runInfoRequest.current === controller) runInfoRequest.current = undefined;
     }
   }, [id]);
 
@@ -264,7 +275,7 @@ export default function EvalLive() {
         // ref 可能过期，从服务器获取真实状态
         if (!status || status === 'completed' || status === 'failed') {
           try {
-            const res = await fetch(`/api/runs/${id}`);
+            const res = await fetch(`/api/runs/${id}/monitor`);
             const json = await res.json();
             if (json.success) status = json.data.status;
           } catch { /* use ref status */ }
@@ -346,18 +357,6 @@ export default function EvalLive() {
     }
   }, [id, fetchRunInfo, fetchProgress]);
 
-  // 获取同组运行列表（仅用于侧边栏展示，不合并兄弟的活跃题目）
-  const fetchGroupRuns = useCallback(async () => {
-    if (!id) return;
-    try {
-      const res = await fetch(`/api/runs/${id}/group-progress`);
-      const json = await res.json();
-      if (json.success && json.data?.runs) {
-        setGroupRuns(json.data.runs);
-      }
-    } catch { /* ignore */ }
-  }, [id]);
-
   // 添加维度并行测试（合并到同一 Run）
   const handleFork = useCallback(async () => {
     if (!id || forkDimensions.length === 0) return;
@@ -413,21 +412,12 @@ export default function EvalLive() {
     fetchRunInfo();
     fetchProgress();
     connectWs();
-    fetchGroupRuns();
 
-    // 定期刷新 runInfo（检测状态变化）
-    const interval = setInterval(fetchRunInfo, 10000);
-
-    // 定期刷新组运行列表
-    const groupInterval = setInterval(fetchGroupRuns, 15000);
-
-    // 后备：如果 WS 连接后 2 秒内没收到进度数据，从 REST API 拉取
-    const fallbackTimer = setTimeout(() => {
-      setProgress((prev) => {
-        if (!prev) fetchProgress();
-        return prev;
-      });
-    }, 2000);
+    const interval = setInterval(() => {
+      if (document.hidden) return;
+      fetchRunInfo();
+      if (wsRef.current?.readyState !== WebSocket.OPEN) fetchProgress();
+    }, 15000);
 
     // 页面可见性恢复：切回 tab 时检查 WS 并重连
     const handleVisibility = () => {
@@ -435,8 +425,7 @@ export default function EvalLive() {
         // 刷新数据
         fetchRunInfo();
         fetchProgress();
-        fetchGroupRuns();
-        // 检查 WS 是否存活，不活则重连
+            // 检查 WS 是否存活，不活则重连
         const ws = wsRef.current;
         if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
           reconnectCount.current = 0;
@@ -455,11 +444,11 @@ export default function EvalLive() {
       if (reconnectTimer.current) clearTimeout(reconnectTimer.current);
       if (heartbeatTimer.current) clearInterval(heartbeatTimer.current);
       clearInterval(interval);
-      clearInterval(groupInterval);
-      clearTimeout(fallbackTimer);
+      runInfoRequest.current?.abort();
+      runInfoRequest.current = undefined;
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [fetchRunInfo, fetchProgress, connectWs, fetchGroupRuns]);
+  }, [fetchRunInfo, fetchProgress, connectWs]);
 
   // ===== 渲染 =====
 
@@ -481,7 +470,20 @@ export default function EvalLive() {
   const stageConfig = STAGE_CONFIG[currentStage];
 
   const dimProgress = progress?.dimensionProgress || [];
-  const recentResults = progress?.recentResults || [];
+  const displayedProgress = mergeLiveDimensionProgress(dimProgress);
+  const displayedActive = new Set(progress?.activeDimensions?.map(liveDisplayDimension));
+  const savedResults = new Map(runInfo?.results?.map(result => [result.scenarioId, result]));
+  const recentResults = (progress?.recentResults ?? []).map((result): QuestionLiveResult => {
+    const saved = savedResults.get(result.scenarioId);
+    return result.stage === 'environment_error' && saved && !saved.environmentError
+      ? { ...result, stage: 'completed', totalScore: saved.totalScore, passed: saved.totalScore >= 60 }
+      : result;
+  });
+  const outputLimitPolicy = runInfo?.config.outputLimitPolicy
+    ?? runInfo?.modelConfig.defaultParams?.outputLimitPolicy
+    ?? 'provider-context';
+  const fixedOutputLimit = outputLimitPolicy === 'explicit-cap' || outputLimitPolicy === 'legacy-fixed';
+  const canEditOutputLimit = runInfo?.config.auditVersion !== 1 && !isCompleted && !isFailed;
 
   // 计算总体统计
   const totalPassed = dimProgress.reduce((sum, d) => sum + d.passed, 0);
@@ -519,6 +521,9 @@ export default function EvalLive() {
         <Space>
           <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/eval/history')}>{lang === 'en' ? 'Back' : '返回'}</Button>
           <h2 className="swiss-page-title" style={{ margin: 0 }}>{runInfo?.name || (lang === 'en' ? `Eval ${id}` : `评测 ${id}`)}</h2>
+          {!!runInfo?.retrying?.length && <Tooltip title={runInfo.retrying.join(' · ')}>
+            <Tag color="processing">{lang === 'en' ? 'Retrying' : '补跑中'} · {runInfo.retrying.length}</Tag>
+          </Tooltip>}
           <Badge
             status={wsConnected ? 'success' : 'error'}
             text={wsConnected
@@ -600,7 +605,7 @@ export default function EvalLive() {
               {lang === 'en' ? 'View full details' : '查看完整详情'}
             </Button>
           )}
-          <Button icon={<ReloadOutlined />} onClick={() => { fetchRunInfo(); connectWs(); }}>{lang === 'en' ? 'Refresh' : '刷新'}</Button>
+          <Button icon={<ReloadOutlined />} onClick={() => { fetchRunInfo(); fetchProgress(); if (wsRef.current?.readyState !== WebSocket.OPEN) connectWs(); }}>{lang === 'en' ? 'Refresh' : '刷新'}</Button>
         </Space>
       </div>
 
@@ -668,38 +673,35 @@ export default function EvalLive() {
 
       {/* ===== 总体进度 ===== */}
       <div className="swiss-card" style={{ marginBottom: 16 }}>
-        {/* 生成额度：实时展示 + 可修改（运行中后续题目立即生效） */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-          <ThunderboltOutlined style={{ color: '#fa8c16' }} />
-          <Text strong style={{ fontSize: 13 }}>{lang === 'en' ? 'Generation budget (maxTokens)' : '生成额度 (maxTokens)'}</Text>
-          <Text type="secondary" style={{ fontSize: 12 }}>{lang === 'en'
-            ? 'Reasoning budget for the model; insufficient budget truncates reasoning and lowers scores'
-            : '推理模型思考链长，额度不足会被截断压低分数'}</Text>
-          <InputNumber
-            min={1024}
-            max={131072}
-            step={1024}
-            value={maxTokensValue}
-            onChange={(v) => setMaxTokensValue(v ?? 8192)}
-            style={{ width: 130 }}
-            disabled={isCompleted || isFailed}
-          />
-          <Button
-            size="small"
-            type="primary"
-            onClick={handleUpdateConfig}
-            loading={configSaving}
-            disabled={isCompleted || isFailed}
-          >
-            {lang === 'en' ? 'Save' : '保存'}
-          </Button>
-          {configNotice && (
-            <Text type="success" style={{ fontSize: 12 }}>{configNotice}</Text>
-          )}
-          {!isCompleted && !isFailed && runInfo?.config && typeof runInfo.config.maxTokens === 'number' && runInfo.config.maxTokens !== maxTokensValue && (
-            <Tag color="orange" style={{ fontSize: 11 }}>{lang === 'en' ? 'Unsaved' : '未保存'}</Tag>
-          )}
-        </div>
+        {runInfo && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
+            <ThunderboltOutlined style={{ color: '#fa8c16' }} />
+            <Text strong style={{ fontSize: 13 }}>{lang === 'en' ? 'Output limit' : '输出上限'}</Text>
+            {!fixedOutputLimit ? (
+              <Text>{lang === 'en' ? 'No fixed output limit' : '未设固定输出上限'}</Text>
+            ) : canEditOutputLimit ? (
+              <>
+                <InputNumber
+                  min={1024}
+                  max={131072}
+                  step={1024}
+                  value={maxTokensValue}
+                  onChange={(v) => setMaxTokensValue(v ?? 8192)}
+                  style={{ width: 130 }}
+                />
+                <Button size="small" type="primary" onClick={handleUpdateConfig} loading={configSaving}>
+                  {lang === 'en' ? 'Save' : '保存'}
+                </Button>
+                {configNotice && <Text type="success" style={{ fontSize: 12 }}>{configNotice}</Text>}
+                {runInfo.config.maxTokens !== maxTokensValue && (
+                  <Tag color="orange" style={{ fontSize: 11 }}>{lang === 'en' ? 'Unsaved' : '未保存'}</Tag>
+                )}
+              </>
+            ) : (
+              <Text>{typeof runInfo.config.maxTokens === 'number' ? `${runInfo.config.maxTokens.toLocaleString()} tokens` : '—'}</Text>
+            )}
+          </div>
+        )}
         <Row gutter={24} align="middle">
           <Col span={16}>
             <div style={{ marginBottom: 8 }}>
@@ -756,7 +758,7 @@ export default function EvalLive() {
         // 如果有 currentScenarios 映射，直接用它构建 tab
         if (hasScenarios) {
           const tabItems = Object.entries(cs!).map(([key, info]) => {
-            const dim = info.dimension || key;
+            const dim = liveDisplayDimension(info.dimension || key);
             const cfg = STAGE_CONFIG[info.stage as EvalStage];
             return {
               key,
@@ -929,7 +931,7 @@ export default function EvalLive() {
                 <Text type="secondary">{lang === 'en' ? 'Dimension' : '维度'}</Text>
                 <div>
                   <Tag color={DIMENSION_COLORS[progress.currentDimension || ''] || '#1890ff'}>
-                    {progress.currentDimension ? dimLabel(progress.currentDimension, lang) : '-'}
+                    {progress.currentDimension ? dimLabel(liveDisplayDimension(progress.currentDimension), lang) : '-'}
                   </Tag>
                 </div>
               </div>
@@ -1011,12 +1013,12 @@ export default function EvalLive() {
             <Tag color="success">{lang === 'en' ? 'Completed' : '已完成'}</Tag>
           </Space>
         </div>
-        {dimProgress.length === 0 ? (
+        {displayedProgress.length === 0 ? (
           <Empty description={lang === 'en' ? 'Waiting for data...' : '等待数据...'} />
         ) : (
           <Row gutter={[12, 12]}>
-            {dimProgress.map((dim) => {
-              const isDimActive = progress?.activeDimensions?.includes(dim.dimension);
+            {displayedProgress.map((dim) => {
+              const isDimActive = displayedActive.has(dim.dimension);
               const isCompleted = dim.completed === dim.total && dim.total > 0;
               const isPending = dim.completed === 0 && !isDimActive;
               const isInProgress = isDimActive && !isCompleted;
@@ -1113,7 +1115,7 @@ export default function EvalLive() {
                 title: lang === 'en' ? 'Dimension' : '维度', dataIndex: 'dimension', key: 'dimension', width: 120,
                 render: (v: string) => (
                   <Tag color={DIMENSION_COLORS[v] || '#1890ff'}>
-                    {dimLabel(v, lang)}
+                    {dimLabel(liveDisplayDimension(v), lang)}
                   </Tag>
                 ),
               },
@@ -1140,7 +1142,7 @@ export default function EvalLive() {
                       strokeColor={v >= 80 ? '#52c41a' : v >= 60 ? '#1890ff' : '#f5222d'}
                     />
                     <span style={{ fontWeight: 600, color: v >= 80 ? '#52c41a' : v >= 60 ? '#1890ff' : '#f5222d' }}>
-                      {v}
+                      {formatScore(v)}
                     </span>
                   </div>
                 ),

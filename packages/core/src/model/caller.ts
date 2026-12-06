@@ -41,6 +41,19 @@ export interface CallModelOptions extends GenerationTraceOptions {
 /** 调用模型（OpenAI Chat Completions / Responses API 兼容） */
 export async function callModel(options: CallModelOptions): Promise<ModelResponse> {
   options.signal?.throwIfAborted();
+  if (options.config.name.trim().toLowerCase() === 'kimi-k3.1-pro') {
+    const extra = { ...options.params.extra };
+    delete extra.temperature;
+    options = { ...options, params: { ...options.params, temperature: 1, extra } };
+  }
+  if (options.config.defaultParams?.extra?.reasoning_budget === -1) {
+    const constraints = { ...options.constraints };
+    delete constraints.maxReasoningTokens;
+    const extra: NonNullable<ModelParams['extra']> = { ...options.params.extra, reasoning_budget: -1 };
+    delete extra.reasoning_budget_tokens;
+    delete extra.thinking_budget_tokens;
+    options = { ...options, constraints, params: { ...options.params, extra, reasoningBudgetManagedByProvider: true } };
+  }
   if(options.externalTimeout&&(!options.stream||options.constraints?.hardTimeLimitMs!=null))throw Error('MODEL_EXTERNAL_TIMEOUT_REQUIRES_UNCONSTRAINED_STREAM');
   const recorder = new GenerationRecorder(options.config.name, options);
   recorder.timeBudget(resolveCallTimeBudget(options.constraints, options.params, options.externalTimeout));
@@ -237,7 +250,7 @@ async function callModelOpenAIResponses(options: CallModelOptions, recorder: Gen
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/responses`;
   const headers = buildHeaders(config);
-  const dispatcher = requestDispatcher(options.httpTimeoutMs, url);
+  const dispatcher = requestDispatcher(options.httpTimeoutMs ?? timeoutMs, url);
 
   try {
     const serialized = JSON.stringify(body);
@@ -291,7 +304,7 @@ async function callModelNonStreaming(options: CallModelOptions, recorder: Genera
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
   const headers = buildHeaders(config);
-  const dispatcher=requestDispatcher(options.httpTimeoutMs,url);
+  const dispatcher=requestDispatcher(options.httpTimeoutMs ?? timeoutMs,url);
 
   try {
     const response = await fetch(url, {
@@ -351,7 +364,7 @@ async function callModelStreaming(options: CallModelOptions, recorder: Generatio
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
   const headers = buildHeaders(config);
-  const dispatcher=requestDispatcher(options.httpTimeoutMs,url);
+  const dispatcher=requestDispatcher(options.httpTimeoutMs ?? timeoutMs,url);
 
   try {
     const response = await fetch(url, {

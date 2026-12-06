@@ -11,6 +11,7 @@
 将 `OFFICE_STORAGE.example.json` 复制为 `OFFICE_STORAGE.json`，把 `officeDataRoot` 指向有访问权限的办公数据目录。已有 1.1.1 办公资源时，将 `zxbench-office-files-1.2-update.zip` 解压至该办公数据目录。仓库内的 `data/office/file-release-1.2.json` 负责加载新版清单。更新包包含 24 道原创文件任务和 1 道保留的订单分配题，其余 35 道沿用原安装。
 
 - `GET /api/office/file-results?suite=formal-1.2` 返回文件交付评测清单，完整版本包含 60 项。
+- 源码维护分支的 66 题抽检含 6 道办公题。配置办公数据、评分镜像和被测模型后，使用主服务同一份 `DATABASE_URL` 运行 `pnpm --filter server exec tsx ../../scripts/office-anchor-file-run.mts <题号> <模型配置ID> formal-1.2`。6 个题号见[抽检清单](../data/scenarios/anchor-pack-66-office.json)，模型配置 ID 可在 `GET /api/models` 查到。批量对比页按模型配置对应的接口和模型名合入成绩。
 - 文件交付的双评审从环境变量读取模型配置。分别设置 `ZXBENCH_OFFICE_QWEN_MODEL`、`ZXBENCH_OFFICE_QWEN_BASE_URL`、`ZXBENCH_OFFICE_QWEN_API_KEY`，以及同名的 `DEEPSEEK` 三项。
 - 手动工作台另需 `data/office/workflow-registry.json` 和其中引用的案例文件。用 `GET /api/office/workflow` 查看加载状态，Python 可通过 `ZXBENCH_OFFICE_PYTHON` 指定。
 - 岗位频率映射来自 O*NET® 31.0，使用 CC BY 4.0。SpreadsheetBench 改编工作簿沿用 CC BY-SA 4.0，公开版已替换 24 道 GDPval 改编题。WorkBuddy Bench 的 28 道保留题适用腾讯专用许可。[O*NET® 许可](https://www.onetcenter.org/license_db.html) · [SpreadsheetBench](https://huggingface.co/datasets/KAKA22/SpreadsheetBench/tree/ab0b742b0fc95b946f212d80ac7771b5531272e4) · [WorkBuddy Bench 许可](https://github.com/Tencent/workbuddy-bench/blob/main/LICENSE)

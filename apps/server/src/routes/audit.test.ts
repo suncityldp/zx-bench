@@ -18,7 +18,7 @@ vi.mock('../goIter17Pack.js', async original => ({ ...await original<object>(), 
 vi.mock('@zxbench/core', async importOriginal => ({ ...await importOriginal<object>(), runMultipleEvaluations: vi.fn() }));
 const model = { id: 'mock', name: 'mock', provider: 'openai', baseUrl: 'https://example.invalid', defaultParams: '{}', apiKey: null };
 const releasedFixture = JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'))
-  .find((s: any) => s.id === 'IF-CN-001');
+  .find((s: any) => s.id === 'IF-CN-002');
 const row = { ...releasedFixture, scoring: JSON.stringify(releasedFixture.scoring),
   requirements: JSON.stringify(releasedFixture.requirements), hiddenTests: JSON.stringify(releasedFixture.hiddenTests),
   tags: JSON.stringify(releasedFixture.tags) };
@@ -70,6 +70,25 @@ describe('audited run API without network or real database', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json().data[0].summary).toMatchObject({ totalOutputTokens: 1100, timedOutputTokens: 200, candidateTokensPerSecond: 100, timingCoverage: .5, engineeringFailures: { total: 2 }, consumedCandidateMetrics: { totalOutputTokens: 1200 } });
   });
+  it('serves the public 66-question office sample and counts its eleven dimensions', async () => {
+    const response = await app.inject({ method: 'GET', url: '/api/scenarios/anchor-pack/office' });
+    expect(response.statusCode).toBe(200);
+    const pack = response.json().data;
+    expect(pack.generalIds).toHaveLength(60);
+    expect(pack.officeIds).toHaveLength(6);
+    const counts = new Map<string, number>();
+    for (const { displayDimension } of pack.entries) {
+      counts.set(displayDimension, (counts.get(displayDimension) ?? 0) + 1);
+    }
+    expect(counts.size).toBe(11);
+    expect([...counts.values()]).toEqual(Array<number>(11).fill(6));
+    const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8'));
+    for (const entry of pack.entries.filter((entry: any) => entry.dimension !== 'office')) {
+      const row = bank.find((scenario: any) => scenario.id === entry.id);
+      expect(row?.scenarioHash).toBe(entry.scenarioHash);
+      expect(row.requirements?.requiresLocalMaterial).not.toBe(true);
+    }
+  });
   it('preview and single/batch creation freeze the same difficulty-selected IDs and hash', async () => {
     db.modelConfig.findMany.mockResolvedValue([model, { ...model, id: 'mock2' }]);
     const hard = JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8')).find((s: any) => s.dimension === 'instruction_following' && s.difficulty === 'hard');
@@ -110,11 +129,9 @@ describe('audited run API without network or real database', () => {
     expect(judge.statusCode).toBe(409);
     expect(judge.json().error).toContain('Judge');
   });
-  it('includes all 10 default extension questions through the official create-run API', async () => {
+  it('includes the released extension questions through the official create-run API', async () => {
     const { readFileSync } = await import('node:fs');
     const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8'));
-    // 2026-09-16: ten coverage items were retired for cross-run saturation, so only the
-    // remaining ten still-valid default extension questions are eligible for an official run.
     const additions = bank.filter((s: any) => s.grader === 'challenge_extension'
       && !s.requirements?.developmentShadow && s.status === 'valid');
     db.scenarioDefinition.findMany.mockResolvedValue(additions.map((s: any) => ({ ...s,
@@ -130,14 +147,14 @@ describe('audited run API without network or real database', () => {
     await vi.waitFor(() => expect(saved.get(id)?.status).toBe('completed'));
     const calledIds = vi.mocked(runMultipleEvaluations).mock.calls.map(call => call[0].id);
     expect(calledIds.sort()).toEqual(additions.map((s: any) => s.id).sort());
-    expect(calledIds).toHaveLength(10);
-    expect(JSON.parse(saved.get(id)!.manifest).benchmarkPack.scenarios).toHaveLength(10);
+    expect(calledIds).toHaveLength(4);
+    expect(JSON.parse(saved.get(id)!.manifest).benchmarkPack.scenarios).toHaveLength(4);
   });
-  it('keeps all 20 pre-existing project repair questions in official scope', async () => {
+  it('keeps all released project repair questions in official scope', async () => {
     const { readFileSync } = await import('node:fs');
     const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8'));
     const projects = bank.filter((s: any) => s.grader === 'project_repair');
-    expect(projects).toHaveLength(20);
+    expect(projects).toHaveLength(26);
     db.scenarioDefinition.findMany.mockResolvedValue(projects.map((s: any) => ({ ...s,
       scoring: JSON.stringify(s.scoring), requirements: JSON.stringify(s.requirements),
       hiddenTests: JSON.stringify(s.hiddenTests), tags: JSON.stringify(s.tags),

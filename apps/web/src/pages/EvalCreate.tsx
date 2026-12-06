@@ -26,6 +26,7 @@ interface ModelOption {
   baseUrl: string;
   provider: string;
   modelType: string;
+  defaultParams?: { extra?: { reasoning_budget?: number } };
   reasoningModel?: boolean;
 }
 
@@ -41,6 +42,8 @@ export default function EvalCreate() {
   const { t } = useLanguage();
   const answerFirstEnabled = Form.useWatch('answerFirst', form);
   const structuredPack = Form.useWatch('structuredPack', form);
+  const selectedId = Form.useWatch('modelConfigId', form);
+  const unboundedThinking = mode === 'single' && models.find(model => model.id === selectedId)?.defaultParams?.extra?.reasoning_budget === -1;
   const reviewedTreePack=structuredPack==='reviewed-tree-public';
   const sixPack = structuredPack === 'go-six';
   const goPack = structuredPack === 'go-iter17' || structuredPack === 'go-freeboard' || sixPack;
@@ -76,24 +79,15 @@ export default function EvalCreate() {
       const useReviewedTree=values.structuredPack==='reviewed-tree-public';
       const useGo = ['go-six','go-iter17','go-freeboard'].includes(String(values.structuredPack ?? ''));
       if(useReviewedTree&&mode!=='single')throw new Error('开发快照仅支持单模型暂停保存');
-      const useMigrationPack = values.structuredPack === 'migration-189';
       const useAnchorPack = values.structuredPack === 'anchor-66';
-      const useSpecialPack = useMigrationPack || useAnchorPack;
-      if (useAnchorPack) {
-        const response = await fetch('/api/scenarios/anchor-pack');
+      const useOfficeAnchor = values.structuredPack === 'anchor-66-office';
+      const useSpecialPack = useAnchorPack || useOfficeAnchor;
+      if (useAnchorPack || useOfficeAnchor) {
+        const response = await fetch(useOfficeAnchor ? '/api/scenarios/anchor-pack/office' : '/api/scenarios/anchor-pack');
         const body = await response.json();
-        if (!response.ok || !body.success || !Array.isArray(body.data?.ids)) throw new Error(body.error || '无法读取跨家族锚点抽检包');
-        scenarioIds = body.data.ids as string[];
-      } else if (useMigrationPack) {
-        const response = await fetch('/api/scenarios?status=valid');
-        const catalog = await response.json();
-        if (!response.ok || !catalog.success || !Array.isArray(catalog.data)) throw new Error('无法读取专项题组');
-        const selectedIds: string[] = catalog.data.filter((s: { benchmarkSource?: { releaseId?: string } }) =>
-          s.benchmarkSource?.releaseId === 'nine-model-adopted-2026-09-29',
-        ).map((s: { id: string }) => s.id);
-        if (useMigrationPack && selectedIds.length !== 306) throw new Error(`迁移执行题组不完整：${selectedIds.length}/306`);
-        if (!selectedIds.length) throw new Error('专项题组尚未发布');
-        scenarioIds = selectedIds;
+        const ids = useOfficeAnchor ? body.data?.generalIds : body.data?.ids;
+        if (!response.ok || !body.success || !Array.isArray(ids)) throw new Error(body.error || '无法读取跨家族锚点抽检包');
+        scenarioIds = ids;
       }
       // 思考/输出约束（反拖尾）：任一约束项开启时组装 constraints
       const constraints: Record<string, unknown> = {};
@@ -101,8 +95,8 @@ export default function EvalCreate() {
         constraints.answerFirst = true;
         constraints.visibleRationale = values.visibleRationale || 'auto';
       }
-      if (values.maxReasoningTokens) constraints.maxReasoningTokens = values.maxReasoningTokens;
-            if (values.hardTimeLimitSec) constraints.hardTimeLimitMs = (values.hardTimeLimitSec as number) * 1000;
+      if (!unboundedThinking && values.maxReasoningTokens) constraints.maxReasoningTokens = values.maxReasoningTokens;
+      if (values.hardTimeLimitSec) constraints.hardTimeLimitMs = (values.hardTimeLimitSec as number) * 1000;
       const hasActiveConstraint = Object.keys(constraints).length > 0;
       if (hasActiveConstraint && values.onLimit) constraints.onLimit = values.onLimit;
 
@@ -123,7 +117,7 @@ export default function EvalCreate() {
         ...(Object.keys(constraints).length > 0 ? { constraints } : {}),
         ...(useSpecialPack ? {
           scenarioIds, evaluationMode: 'official', runsPerQuestion: 1,
-          judgeEnabled: false, escalationEnabled: false, structuredOutputEnabled: false,
+          judgeEnabled: useOfficeAnchor && values.judgeEnabled === true, escalationEnabled: false, structuredOutputEnabled: false,
         } : {}),
         ...(useReviewedTree?{
           scenarioIds:['SOC3-B-TREE','SOC3-B-FOREST'],evaluationMode:'development',runsPerQuestion:1,
@@ -297,9 +291,9 @@ export default function EvalCreate() {
               setJudgeEnabled(false);
               form.setFieldsValue({evaluationMode:'development',runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false});
             }else{form.setFieldValue('evaluationMode','official');}}} options={[
-              { value: 'default', label: 'v0.3 综合评测 · 973 道题' },
-              { value: 'anchor-66', label: '跨家族锚点抽检 · 66 题（11 维 × 6 题分层代表集）' },
-              { value: 'migration-189', label: '九模型迁移部分：189 道来源题、306 个执行实例' },
+              { value: 'default', label: 'v0.3 综合评测 · 当前可用主库' },
+              { value: 'anchor-66-office', label: '新版跨家族抽检 · 66 题（含办公）' },
+              { value: 'anchor-66', label: '旧版跨家族锚点抽检 · 66 题' },
               { value: 'reviewed-tree-public', label: '已审核开发题：两道树编辑题（仅保存暂停快照）' },
               { value: 'go-freeboard', label: '围棋自由选点 · 反击与续着' },
               { value: 'go-six', label: '围棋通用能力 · 六维评测' },
@@ -307,7 +301,7 @@ export default function EvalCreate() {
             ]} />
           </Form.Item>
           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: -16, marginBottom: 16 }}>
-            办公文件交付专项（Office Files 1.1.1 · 60 题）独立运行，请前往 <a href="/office">办公文件工作台</a> 查看成绩与执行入口。
+            办公文件交付专项（Office Files 1.2 · 60 题）独立运行，请前往 <a href="/office">办公文件工作台</a> 查看成绩与执行入口。
           </Text>
           {reviewedTreePack&&<Alert type="info" showIcon style={{marginBottom:16}} message="仅保存公开开发快照，不启动模型"
             description="两道题属于同一相关题族，不作为盲留出。会固定已审核题面与评分版本；真实生成与正式校准尚未开放。"/>}
@@ -316,12 +310,14 @@ export default function EvalCreate() {
             description={<a href="/go">查看 Qwen 和 DeepSeek 已有答卷的评分</a>} />}
           {structuredPack && structuredPack !== 'default' && !fixedPack && (
             <Alert type="info" showIcon style={{ marginBottom: 16 }}
-              message={structuredPack === 'anchor-66'
-                ? '跨家族锚点抽检：从公开题库的 11 个维度各选 6 道，共 44 道迭代新题或替换题、22 道保留锚题。用于快速比较模型在同一组题上的表现。'
-                : structuredPack === 'migration-189'
-                ? '本次评测 189 道源题对应的 306 个执行实例，每个实例生成一次并按执行结果判分。'
+              message={structuredPack === 'anchor-66-office'
+                ? '新版抽检含 60 道通用题和 6 道办公文件交付题。此处启动通用题，办公部分使用文件交付评测。'
+                : structuredPack === 'anchor-66'
+                ? '跨家族锚点抽检：从原版题库的 11 个维度各选 6 道，共 44 道迭代新题或替换题、22 道保留锚题。用于快速比较模型在同一组题上的表现。'
                 : '本次只评测所选结构化输出开发题组，每题生成一次，使用规则判分。'}
-              description="按来源题归并计分，每道来源题保留原难度权重。专项题组将覆盖下方维度与重复次数。" />
+              description={structuredPack === 'anchor-66-office'
+                ? <a href="/office?anchor=66">查看办公文件交付评测</a>
+                : '按来源题归并计分，每道来源题保留原难度权重。专项题组将覆盖下方维度与重复次数。'} />
           )}
           <Form.Item
             label={t('eval.dimensions')}
@@ -344,7 +340,7 @@ export default function EvalCreate() {
           {selectedModelReasoning && (
             <Alert
               message={mode === 'batch' ? '已选模型中包含推理模型' : '推理模型已选择'}
-              description="独立思考预算默认 98000 tokens；它与总输出上限不同。实际上下文和后端预算需核验，不由这里的显示值认定生效。"
+              description={unboundedThinking ? "当前模型的独立思考预算不限。" : "独立思考预算默认 98000 tokens；它与总输出上限不同。实际上下文和后端预算需核验，不由这里的显示值认定生效。"}
               type="info"
               showIcon
               style={{ marginBottom: 16 }}
@@ -532,22 +528,23 @@ export default function EvalCreate() {
               </Form.Item>
             </Col>
             <Col span={6}>
-              <Form.Item
+              {unboundedThinking ? <Form.Item label={t('eval.maxReasoningTokens')}><Text>不限</Text></Form.Item> : <Form.Item
                 label={t('eval.maxReasoningTokens')}
                 name="maxReasoningTokens"
                 initialValue={98000}
                 tooltip="思考链（reasoning_content）允许的最大 token 数。默认 98000，仅限制独立思考，不从最终答案预算中扣除；后端生效情况需由实际证据确认"
               >
                 <InputNumber min={1} step={1000} style={{ width: '100%' }} placeholder="默认 98000" />
-              </Form.Item>
+              </Form.Item>}
             </Col>
             <Col span={6}>
               <Form.Item
                 label={t('eval.hardTimeLimitSec')}
                 name="hardTimeLimitSec"
-                tooltip="单题调用模型的最长等待时间，超时立即中断并判超限。留空则使用既有默认 600 秒；实际以运行合同为准"
+                initialValue={3600}
+                tooltip="每道题最多运行 60 分钟（3600 秒）。超时按所选处理方式记录。"
               >
-                <InputNumber min={10} max={1800} step={10} style={{ width: '100%' }} placeholder="默认 600" />
+                <InputNumber min={10} max={3600} step={10} style={{ width: '100%' }} placeholder="默认 3600" />
               </Form.Item>
             </Col>
             <Col span={6}>

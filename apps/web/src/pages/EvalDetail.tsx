@@ -4,6 +4,7 @@ import { Table, Tag, Descriptions, Collapse, Progress, Button, Space, Tooltip, m
 import { DownloadOutlined, FileSearchOutlined, ReloadOutlined, SearchOutlined, RobotOutlined } from '@ant-design/icons';
 import type { ScenarioResult } from '@zxbench/types';
 import { useLanguage, dimLabel } from '../i18n';
+import { formatScore } from '../utils/formatScore';
 
 import FreeboardResults from './FreeboardResults';
 import GoReadingProfile, { type GoReadingStudy } from './GoReadingProfile';
@@ -97,7 +98,7 @@ export default function EvalDetail() {
       const res = await fetch(`/api/runs/${id}/results/${scenarioId}/retry`, { method: 'POST' });
       const json = await res.json();
       if (json.success) {
-        message.success(lang === 'en' ? `Retry complete: ${scenarioId}, score ${json.data.totalScore}` : `重试完成：${scenarioId}，得分 ${json.data.totalScore}`);
+        message.success(lang === 'en' ? `Retry complete: ${scenarioId}, score ${formatScore(json.data.totalScore)}` : `重试完成：${scenarioId}，得分 ${formatScore(json.data.totalScore)}`);
         // 立即更新本地数据，无需等待 fetchData
         const { totalScore, groupStats } = json.data;
         setData((prev) => {
@@ -441,7 +442,7 @@ export default function EvalDetail() {
               render: (v: number,r:ScenarioResult) => r.measurement?.measured===false?<Tag title={r.measurement.reason}>{lang==='en'?'Unmeasured / unknown':'未测 / 未知'}</Tag>:(
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <Progress percent={v} size="small" status={v >= 80 ? 'success' : v >= 60 ? 'normal' : 'exception'} style={{ flex: 1 }} />
-                  <span style={{ fontWeight: 600, minWidth: 24 }}>{v}</span>
+                  <span style={{ fontWeight: 600, minWidth: 24 }}>{formatScore(v)}</span>
                 </div>
               ),
               sorter: (a: ScenarioResult, b: ScenarioResult) => a.totalScore - b.totalScore,
@@ -454,7 +455,7 @@ export default function EvalDetail() {
               render: (_: unknown, r: ScenarioResult) => {
                 const score = r.axisScores?.content_accuracy;
                 return typeof score === 'number'
-                  ? <Tag color={score >= 90 ? 'green' : score > 0 ? 'orange' : 'red'}>{score}</Tag>
+                  ? <Tag color={score >= 90 ? 'green' : score > 0 ? 'orange' : 'red'}>{formatScore(score)}</Tag>
                   : <span style={{ color: 'var(--text-helper)' }}>—</span>;
               },
               sorter: (a: ScenarioResult, b: ScenarioResult) =>
@@ -508,7 +509,7 @@ export default function EvalDetail() {
                 if(detail.pendingSemanticReview&&detail.pendingSemanticReview.state!=='reviewed')return <Tag>{lang==='en'?'Awaiting exact-answer review':'等待确切答案复核'}</Tag>;
                 return <Collapse size="small" items={[{key:'semantic',label:lang==='en'?'Source result axes':'查看分项结果',children:<>
                   {detail.gradingCoverage==='component_only'&&<p><Tag>{lang==='en'?`Component of original ${detail.originalOrdinal}`:`原第${detail.originalOrdinal}题的组件得分`}</Tag></p>}
-                  {(detail.knownScoreLower!=null||detail.possibleScoreUpper!=null)&&<p>{lang==='en'?'Known score range: ':'已知得分范围：'}{detail.knownScoreLower??'—'}–{detail.possibleScoreUpper??'—'}</p>}
+                  {(detail.knownScoreLower!=null||detail.possibleScoreUpper!=null)&&<p>{lang==='en'?'Known score range: ':'已知得分范围：'}{detail.knownScoreLower == null ? '—' : formatScore(detail.knownScoreLower)}–{detail.possibleScoreUpper == null ? '—' : formatScore(detail.possibleScoreUpper)}</p>}
                   {(detail.native||detail.expert)&&<p>{lang==='en'?'Original obligations / extension: ':'原义务 / 扩展部分：'}{detail.native?.score??'—'} / {detail.expert?.score??'—'}</p>}
                   {detail.numericOutputFull!==undefined&&<>
                     <p>{lang==='en'?'Numerical outputs: ':'数值结果：'}{detail.numericOutputFull===true?(lang==='en'?'all correct':'全部正确'):detail.numericOutputFull===false?(lang==='en'?'incorrect outputs':'存在错误'):(lang==='en'?'unknown':'仍有未知')}</p>

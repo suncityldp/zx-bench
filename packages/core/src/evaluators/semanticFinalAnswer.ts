@@ -1,3 +1,4 @@
+import { DEFAULT_EVALUATION_TIME_LIMIT_MS } from '../model/timeBudget.js';
 import type { CriterionResult, ModelConfig, ModelResponse, OutputMetadata, Scenario, ScenarioResult, SemanticFinalReview } from '@zxbench/types';
 import { callModel } from '../model/caller.js';
 import { verifiedWorldFinalMessage, normalizeWorldFinalTrace, type WorldConfig, type WorldTrace } from '../execution/worldLoop.js';
@@ -96,7 +97,7 @@ export async function reviewSemanticFinalAnswer(
   for (const maxTokens of [2048, 4096, 8192]) {
     try {
       const reply = await callModel({ config: judgeModel,
-        params: { temperature: 0, maxTokens, timeout: Math.min(judgeModel.defaultParams.timeout ?? 120_000, 120_000) },
+        params: { temperature: 0, maxTokens, timeout: DEFAULT_EVALUATION_TIME_LIMIT_MS },
         systemPrompt: SYSTEM_PROMPT, userPrompt: prompt, signal });
       if (reply.finishReason !== 'stop' && reply.finishReason !== 'unknown') {
         throw new Error(`Judge ended with ${reply.finishReason}`);

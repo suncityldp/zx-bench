@@ -10,6 +10,7 @@ import type {GenerationError} from '../model/generationDiagnostics.js';
 import {callModel} from '../model/caller.js';
 import {createBenchmarkPack,snapshotHash} from '../contracts/pack.js';
 import {hashScenarioShort} from '../contracts/canonicalize.js';
+import { DEFAULT_EVALUATION_TIME_LIMIT_MS } from '../model/timeBudget.js';
 import {selectedCloudModelParams} from './source11Native.js';
 
 interface FileRef {path:string;sha256:string}
@@ -37,8 +38,15 @@ function findSelectedBinding(ids:string[]){
  }
  return undefined;
 }
-function selected(sourceId:string){
- const source=findSelectedBinding([sourceId]);
+function readFrozenBinding(sourceId:string,ref:FileRef){
+ const bytes=checked(ref);
+ const sources=(JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/, '')).sources as Binding[]);
+ const binding=sources.find(source=>source.sourceId===sourceId);
+ if(!binding)throw Error('SELECTED_JSON_SOURCE_NOT_IN_FROZEN_BINDING: '+sourceId);
+ return {bindingPath:boundRuntimeResource(ref),bytes,binding};
+}
+function selected(sourceId:string,frozenBinding?:FileRef){
+ const source=frozenBinding?readFrozenBinding(sourceId,frozenBinding):findSelectedBinding([sourceId]);
  if(!source)return undefined;
  const {bindingPath,bytes,binding}=source;
  for(const ref of [binding.messages,binding.publicInput,binding.qualification,binding.sourceScope,...binding.publicInputs,...binding.requiredArtifacts])checked(ref);
@@ -55,7 +63,7 @@ function selected(sourceId:string){
 function requiredConfig(config:EvalRunConfig){
  if(config.evaluationMode!=='development'||config.runsPerQuestion!==1||config.judgeEnabled||config.semanticFinalReviewEnabled
   ||config.toolProtocol!=='native'||config.protocolCorrectionRetries!==0||config.reasoningPolicy!=='preserve'
-  ||config.constraints?.hardTimeLimitMs!==2400000||config.constraints.maxReasoningTokens!==200000
+  ||(config.constraints?.hardTimeLimitMs!==2400000&&config.constraints?.hardTimeLimitMs!==DEFAULT_EVALUATION_TIME_LIMIT_MS)||config.constraints.maxReasoningTokens!==200000
   ||config.constraints.maxTotalTokens!=null||config.constraints.maxAnswerTokens!=null)throw Error('SELECTED_JSON_FROZEN_CONFIG_REQUIRED');
 }
 export function selectQualifiedJsonPack(config:EvalRunConfig,dimensionIds?:string[]){
@@ -188,10 +196,12 @@ function runtimeJsonConfig(config:EvalRunConfig){
  if(config.constraints?.maxTotalTokens!=null||config.constraints?.maxAnswerTokens!=null)throw Error('SELECTED_JSON_FIXED_OUTPUT_CAP_FORBIDDEN');
 }
 export async function runQualifiedJson(options:OrchestrateOptions):Promise<ScenarioResult>{
- const {scenario,modelConfig}=options,{binding,messages,bindingRef}=selected(scenario.id)!;
- runtimeJsonConfig(options.evalConfig);
- const program=binding.answerFormat==='python',structured=binding.answerFormat==='structured',requirement=program?'selectedProgram':structured?'selectedStructured':'selectedJson';
+ const {scenario,modelConfig}=options;
+ const requirement=scenario.grader==='selected_complete_program'?'selectedProgram':scenario.grader==='selected_complete_structured'?'selectedStructured':'selectedJson';
  const frozen=(scenario.requirements as any)[requirement];
+ const {binding,messages,bindingRef}=selected(scenario.id,frozen.binding)!;
+ runtimeJsonConfig(options.evalConfig);
+ const program=binding.answerFormat==='python',structured=binding.answerFormat==='structured';
  if(frozen.binding.sha256!==bindingRef.sha256||frozen.messagesHash!==snapshotHash(messages)||scenario.scenarioHash!==hashScenarioShort(scenario))throw Error('SELECTED_JSON_FROZEN_SCENARIO_CHANGED');
  if(options.savedCandidate)throw Error('SELECTED_JSON_REPLAY_REQUIRES_SAVED_PHYSICAL_DELIVERY');
  if(binding.independentParts?.length){
@@ -223,13 +233,14 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
    startedAt:new Date(started).toISOString(),finishedAt:new Date().toISOString()
   };
  }
- const params=selectedCloudModelParams(modelConfig,options.modelParams,2400000),directory=runtimeOutput(binding.outputRoot);
+ const runLimit=options.evalConfig.constraints?.hardTimeLimitMs;
+ const allowance=runLimit??2400000,directory=runtimeOutput(binding.outputRoot);
  fs.mkdirSync(directory,{recursive:true});const out=fs.mkdtempSync(path.join(directory,'run-'));fs.mkdirSync(path.join(out,'temp'));
  const started=Date.now(),startedAt=new Date(started).toISOString(),responses:ModelResponse[]=[];let response:ModelResponse|undefined,failure:string|null=null,graded:any=null,attempts=0;
  const userTurns=binding.dialogueUserTurns?.map(turn=>checked(turn).toString('utf8'))??[String(messages[0].content)];
  save(path.join(out,'frozen-contract.json'),{scenario,modelId:modelConfig.id,modelName:modelConfig.name,qualification:binding.qualification,
-  maximumReplies:userTurns.length,maximumModelHTTP:userTurns.length,allowanceMilliseconds:2400000,
-  allowanceScope:binding.dialogueUserTurns?'per_response_as_original_three_turn_contract':'single_response',newReferenceOrJudgeCalls:0});
+  maximumReplies:userTurns.length,maximumModelHTTP:userTurns.length,allowanceMilliseconds:allowance,
+  allowanceScope:runLimit!=null?'per_question':binding.dialogueUserTurns?'per_response_as_original_three_turn_contract':'single_response',newReferenceOrJudgeCalls:0});
  try{
   save(path.join(out,'request-started.json'),{at:new Date().toISOString(),messagesHash:snapshotHash(messages)});
   const history=structuredClone(messages);
@@ -237,8 +248,11 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
    options.signal?.throwIfAborted();attempts++;options.onProgress?.(binding.dialogueUserTurns?'publication31_turn_'+(turn+1):'selected_json_response');
    if(turn)history.push({role:'user',content:userTurns[turn]});
    if(binding.dialogueUserTurns)save(path.join(out,'dialogue','turn-'+(turn+1),'history-before.json'),history);
-   response=await callModel({...options,config:modelConfig,params,constraints:{maxReasoningTokens:200000,hardTimeLimitMs:2400000},
-    systemPrompt:undefined,userPrompt:userTurns[turn],messages:history,exactNativeMessages:true,httpTimeoutMs:2400000,stream:true,
+   const remaining=runLimit!=null?allowance-(Date.now()-started):allowance;
+   if(remaining<=0)throw Error('SELECTED_JSON_TASK_TIME_LIMIT');
+   const params=selectedCloudModelParams(modelConfig,options.modelParams,remaining);
+   response=await callModel({...options,config:modelConfig,params,constraints:{maxReasoningTokens:200000,hardTimeLimitMs:remaining},
+    systemPrompt:undefined,userPrompt:userTurns[turn],messages:history,exactNativeMessages:true,httpTimeoutMs:remaining,stream:true,
     tools:undefined,retryUnsupportedStreamOptions:false,traceDirectory:path.join(out,binding.dialogueUserTurns?'dialogue/turn-'+(turn+1)+'/generation':'generation'),traceContext:options.traceContext});
    responses.push(response);
    if(binding.dialogueUserTurns){

@@ -4,6 +4,7 @@ import json
 import subprocess
 import shutil
 import tempfile
+import time
 import zipfile
 from pathlib import Path
 from uuid import uuid4
@@ -17,7 +18,7 @@ from office_workflow import Workflow, locked
 from next_binary_artifacts import verify_bundle, checked_file
 
 
-def run(case_id, product, candidate, image, provenance, suite='development', model_request=None, defer_panel=False):
+def run(case_id, product, candidate, image, provenance, suite='development', model_request=None, defer_panel=False, *, recover_saved_answer=False):
     release_name = 'file-release-'+suite[7:]+'.json' if suite in ('formal-1.1','formal-1.1.1','formal-1.2') else 'file-release.json'
     catalogs = [release_name] if suite != 'development' else [
         'workflow-registry.json', 'file-cases.json', 'file-expansion.json', 'file-formulas.json']
@@ -37,13 +38,31 @@ def run(case_id, product, candidate, image, provenance, suite='development', mod
         if sha(STORAGE/entry['rubric']['file']) != entry['rubric']['sha256']:
             raise ValueError('File rubric differs from the frozen office release')
         release_hash = sha(release_file)
+    deadline_at = None
+    recovery = None
+    if recover_saved_answer and not (model_request and release_hash and provenance == 'candidate'):
+        raise ValueError('Recovery requires a release-bound original model submission')
     if model_request:
-        request = json.loads((STORAGE/model_request/'request.json').read_bytes())
+        request_dir = STORAGE/model_request
+        request = json.loads((request_dir/'request.json').read_bytes())
         if (candidate.resolve() != (STORAGE/model_request/'candidate.py').resolve()
                 or request['caseId'] != case_id or request['manifestSha256'] != entry['manifestSha256']
-                or request['name'].replace('.','_') != product or request['imageId'] != image_id
+                or request.get('product', request['name'].replace('.','_')) != product or request['imageId'] != image_id
                 or request.get('fileReleaseSha256') != release_hash):
             raise ValueError('File submission and model request differ')
+        deadline_at = request.get('deadlineAt')
+        if recover_saved_answer:
+            response_path = request_dir/'response.json'
+            response = json.loads(response_path.read_bytes())
+            failure = json.loads((request_dir/'execution-link.json').read_bytes())
+            sealed_at = max(response_path.stat().st_mtime_ns, candidate.stat().st_mtime_ns) / 1_000_000
+            if (not deadline_at or sealed_at >= deadline_at or response.get('finishReason') != 'stop'
+                    or not response.get('answer', '').strip() or failure.get('status') != 1
+                    or 'ValueError: Unsafe run identity' not in failure.get('stderr', '')):
+                raise ValueError('Recovery requires an on-time final answer rejected by run identity intake')
+            recovery = {'reason':'office-run-identity-rejected', 'responseSha256':sha(response_path),
+                        'candidateSha256':sha(candidate), 'executionBudgetMs':deadline_at-sealed_at}
+            deadline_at = time.time()*1000 + recovery['executionBudgetMs']
     directory = default_attempt('file')
     directory.mkdir(parents=True)
     env = directory / 'environment.json'
@@ -51,7 +70,8 @@ def run(case_id, product, candidate, image, provenance, suite='development', mod
                                'candidateSha256': sha(candidate), 'network': 'none',
                              'fileReleaseSha256': release_hash, 'fileSuite':suite, 'formalReady': False}), encoding='utf-8')
     packet = directory / 'packet'
-    export(case, packet, product, directory.name, env, mode='file-benchmark' if release_hash else 'development')
+    export(case, packet, product, directory.name, env, mode='file-benchmark' if release_hash else 'development',
+           bound_model_label=bool(model_request))
     source = candidate.read_bytes()
     submission = directory / 'candidate.py'
     submission.write_bytes(source)
@@ -71,7 +91,7 @@ def run(case_id, product, candidate, image, provenance, suite='development', mod
     (directory/'container-command.json').write_text(json.dumps(command,ensure_ascii=False),encoding='utf-8')
     try:
         with (directory / 'execution.log').open('xb') as log:
-            execution = subprocess.run(command, input=source, stdout=log, stderr=subprocess.STDOUT, timeout=2400)
+            execution = subprocess.run(command, input=source, stdout=log, stderr=subprocess.STDOUT, timeout=max(0.001,(deadline_at/1000-time.time())) if deadline_at else 3600)
         code = execution.returncode
     except subprocess.TimeoutExpired:
         subprocess.run(['docker', 'rm', '--force', name], check=False, capture_output=True)
@@ -91,6 +111,8 @@ def run(case_id, product, candidate, image, provenance, suite='development', mod
                'manifestSha256': entry['manifestSha256'], 'modelRequestId': model_request}
     if release_hash:
         summary['verifierImageId'] = entry['verifierImageId']
+    if recovery:
+        summary['savedAnswerRecovery'] = recovery
     if files:
         receipt = directory / 'receipt'
         receive(packet, receipt)
@@ -140,7 +162,7 @@ def finalize(case,directory,summary):
                 with first.open('x',encoding='utf-8') as output:
                     json.dump(result,output,ensure_ascii=False,indent=2)
             summary.update(decision=result['overallAcceptance'], evaluationSha256=sha(directory / 'first-evaluation.json'))
-            if summary.get('provenance') == 'candidate':
+            if summary.get('provenance') == 'candidate' and (not summary.get('fileReleaseSha256') or (ROOT/'data/office/workflow-registry.json').is_file()):
                 summary['managedRunId'] = publish_for_review(directory, summary, main[0])
         elif main:
             summary.update(decision='review_required', reason='multiple possible main artifacts')
@@ -273,7 +295,9 @@ if __name__ == '__main__':
     parser.add_argument('--suite', choices=['development','formal','formal-1.1','formal-1.1.1','formal-1.2'], default='development')
     parser.add_argument('--model-request', help='Name of the matching request directory under office storage')
     parser.add_argument('--defer-panel',action='store_true',help='Seal the model delivery for separate blind review')
+    parser.add_argument('--recover-saved-answer', action='store_true', help='Score an on-time answer rejected by run identity intake')
     args = parser.parse_args()
-    if args.model_request and (Path(args.model_request).name != args.model_request or not args.model_request.startswith(('qwen-file-','deepseek-file-'))):
+    if args.model_request and (Path(args.model_request).name != args.model_request or not args.model_request.startswith(('qwen-file-','deepseek-file-','basalt-file-','model-file-'))):
         parser.error('Unexpected model request directory')
-    run(args.case, args.product, args.candidate, args.image, args.provenance, args.suite, args.model_request, args.defer_panel)
+    run(args.case, args.product, args.candidate, args.image, args.provenance, args.suite, args.model_request, args.defer_panel,
+        recover_saved_answer=args.recover_saved_answer)

@@ -1,3 +1,4 @@
+import { DEFAULT_EVALUATION_TIME_LIMIT_MS } from './model/timeBudget.js';
 import { qualifyExecutionEnvironment, type EnvironmentContract } from './execution/environmentQualification.js';
 import {runSource11Native} from './evaluationLab/source11Native.js';
 import {runQualifiedJson} from './evaluationLab/selectedJson.js';
@@ -121,6 +122,7 @@ export function resolveConstraints(
   scenario: Scenario,
   runConstraints?: EvalConstraints,
   reasoningPolicy?: EvalRunConfig['reasoningPolicy'],
+  modelDefaults?: ModelParams,
 ): EvalConstraints {
   const c: EvalConstraints = { ...(runConstraints || {}) };
   // I3（2026-08-31）：program 维度 answerFirst 默认开启——推理模型在 maxTokens 耗尽时
@@ -146,6 +148,7 @@ export function resolveConstraints(
   if (runConstraints?.minimumReasoningTokens != null) {
     c.maxReasoningTokens = Math.max(c.maxReasoningTokens ?? 0, runConstraints.minimumReasoningTokens);
   }
+  if (modelDefaults?.extra?.reasoning_budget === -1) delete c.maxReasoningTokens;
   return c;
 }
 
@@ -301,9 +304,9 @@ export async function orchestrateEvaluation(options: OrchestrateOptions): Promis
       status: 'fail', critical: c.critical === true, source: 'rule', evidence: 'No candidate answer' }));
   }
   // Keep evaluator checks and runtime checks together so strict pass includes both.
-  const runtimeConstraints = resolveConstraints(options.scenario, options.constraints, options.evalConfig.reasoningPolicy);
+  const runtimeConstraints = resolveConstraints(options.scenario, options.constraints, options.evalConfig.reasoningPolicy, options.modelConfig.defaultParams);
   const scenarioSeconds = Number((options.scenario.requirements as unknown as Record<string, unknown>)?.hardSeconds);
-  if (!options.savedCandidate && runtimeConstraints.hardTimeLimitMs != null && Number.isFinite(scenarioSeconds) && scenarioSeconds > 0) {
+  if (!options.savedCandidate && runtimeConstraints.hardTimeLimitMs != null && runtimeConstraints.hardTimeLimitMs !== DEFAULT_EVALUATION_TIME_LIMIT_MS && Number.isFinite(scenarioSeconds) && scenarioSeconds > 0) {
     runtimeConstraints.hardTimeLimitMs = Math.min(runtimeConstraints.hardTimeLimitMs, scenarioSeconds * 1000);
   }
   const runtimeCriteria = buildConstraintCriteria(runtimeConstraints, result);
@@ -325,7 +328,7 @@ export async function orchestrateEvaluation(options: OrchestrateOptions): Promis
   }
   result.lineage=resultLineage(result,options.scenario,options.modelConfig.id,!!options.savedCandidate,options.savedCandidate?.metadata.evaluationAudit?.lineage,options.generationId,
     {systemPrompt:options.systemPrompt,priorMessages:options.priorMessages,modelParams:options.modelParams,
-      constraints:resolveConstraints(options.scenario,options.constraints,options.evalConfig.reasoningPolicy),
+      constraints:resolveConstraints(options.scenario,options.constraints,options.evalConfig.reasoningPolicy,options.modelConfig.defaultParams),
       toolProtocol:options.evalConfig.toolProtocol,reasoningPolicy:options.evalConfig.reasoningPolicy,inferenceProtocolVersion:options.evalConfig.inferenceProtocolVersion});
   return attachEvaluationAudit(result);
 }
@@ -414,7 +417,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   onProgress?.(options.savedCandidate ? 'replaying_saved_answer' : 'calling_model');
 
   // 合并题目级 + 运行级约束（反拖尾：防止模型无限思考）
-  const effectiveConstraints = resolveConstraints(scenario, constraints, evalConfig.reasoningPolicy);
+  const effectiveConstraints = resolveConstraints(scenario, constraints, evalConfig.reasoningPolicy, modelConfig.defaultParams);
   // The scorer must honor the same answer-placement contract that was injected
   // into the candidate prompt. In particular, run-level answerFirst overrides a
   // scenario prompt that normally requires the answer on the final line.
@@ -441,14 +444,14 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   let sandboxEvaluation: RuntimeEvaluation | undefined;
   let sandboxSummary: string | null = null;
   const scenarioRequirements = (scenario.requirements ?? {}) as Record<string, unknown>;
-  const partHardSeconds = Number(scenarioRequirements.hardSeconds);
+  const authoredHardSeconds = effectiveConstraints.hardTimeLimitMs === DEFAULT_EVALUATION_TIME_LIMIT_MS ? undefined : scenarioRequirements.hardSeconds;
+  const partHardSeconds = Number(authoredHardSeconds);
   // 题级预算单独走 `hardTimeoutMs`，不再借 `timeout` 覆盖模型默认值：
-  // caller 侧按 min(hardTimeLimitMs ?? timeout ?? 600s, hardTimeoutMs) 取小，
-  // 让「题面时限N秒」与运行级硬止损同时生效（此前运行级会把题级预算整个顶掉）。
+  // 历史运行仍采用冻结的题面上限。
   const scenarioHardTimeoutMs = Number.isFinite(partHardSeconds) && partHardSeconds > 0
     ? partHardSeconds * 1000
     : undefined;
-  const loopHardTimeoutMs = executionTimeoutMs(scenarioRequirements.hardSeconds,
+  const loopHardTimeoutMs = executionTimeoutMs(authoredHardSeconds,
     effectiveConstraints, { ...modelConfig.defaultParams, ...modelParams });
   generationTrace.taskTimeBudget = { scenarioLimitMs: scenarioHardTimeoutMs ?? null,
     declaredRunLimitMs: constraints?.hardTimeLimitMs ?? null, effectiveTaskLimitMs: loopHardTimeoutMs };
@@ -558,17 +561,34 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
         : evalConfig.benchmarkSuite==='go_six'
         ? (request: Parameters<typeof callModelWithRetry>[0]) => goRequest(request,[{role:'user',content:scenario.promptTemplate}],loopHardTimeoutMs)
         : callModelWithRetry;
-      modelResponse = options.savedCandidate ? options.savedCandidate.response : await generate({
+      const cliTextSubmission = scenario.grader === 'cli_command' && scenario.responseMode === 'live_execution';
+      const cliOutputInstruction = 'This question is submitted as shell script text. Do not call tools. Return the executable script in your final answer.';
+      const generationStartedAt = Date.now();
+      const request = {
         ...generationTrace,
         config: modelConfig,
         params: { ...modelParams, maxTokens: effectiveMaxTokens, hardTimeoutMs: scenarioHardTimeoutMs },
-        systemPrompt,
+        systemPrompt: cliTextSubmission ? [systemPrompt, cliOutputInstruction].filter(Boolean).join('\n\n') : systemPrompt,
         userPrompt,
         priorMessages: options.priorMessages,
         signal: options.signal,
         constraints: effectiveConstraints,
         stream: true, // 流式调用以获取精确 TTFT 和生成速度
-      });
+      };
+      modelResponse = options.savedCandidate ? options.savedCandidate.response : await generate(request);
+      if (cliTextSubmission && !options.savedCandidate && !evalConfig.candidatePlan
+        && modelResponse.finishReason === 'tool_calls' && !modelResponse.content.trim()) {
+        const remaining = loopHardTimeoutMs - (Date.now() - generationStartedAt);
+        if (remaining > 0) {
+          const corrected = await generate({
+            ...request,
+            params: { ...request.params, hardTimeoutMs: remaining },
+            httpTimeoutMs: remaining,
+            userPrompt: `${userPrompt}\n\n${cliOutputInstruction} Your previous tool call was not executed.`,
+          });
+          modelResponse = combineGenerationResponses([modelResponse, corrected]);
+        }
+      }
     } catch (err) {
       // A run-level cancellation is not a model timeout or a scoreable candidate.
       // Let the run controller discard this in-flight attempt without writing a 0.
@@ -736,12 +756,16 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   try {
   // ===== Stage 3-4: 收集原始响应 + 提取输出和元数据 =====
   onProgress?.('building_metadata');
+  const configuredOutputTokens = effectiveMaxTokens ?? modelParams.maxTokens ?? 8192;
+  const hasFixedOutputLimit = modelParams.outputLimitPolicy === 'explicit-cap' || modelParams.outputLimitPolicy === 'legacy-fixed'
+    || effectiveConstraints.maxTotalTokens != null || effectiveConstraints.maxAnswerTokens != null;
   let outputMetadata: OutputMetadata = buildOutputMetadata(
     modelResponse.content,
     modelResponse.finishReason,
-    effectiveMaxTokens ?? modelParams.maxTokens ?? 8192,
+    hasFixedOutputLimit ? configuredOutputTokens : Infinity,
     modelResponse.usage.outputTokens,
   );
+  outputMetadata.maxTokens = configuredOutputTokens;
   // Keep measured generation metadata, but recompute parsing and execution evidence.
   if (options.savedCandidate?.metadata) {
     const saved=structuredClone(options.savedCandidate.metadata);
