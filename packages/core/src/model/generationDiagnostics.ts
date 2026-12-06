@@ -209,6 +209,7 @@ export class GenerationRecorder {
 export type GenerationError = Error & { partialResponse?: ModelResponse; partialModelOutput?: string; partialReasoningContent?: string; stopSource?: GenerationDiagnostics['stopSource'] };
 
 export function isHardGenerationTimeout(error: unknown): boolean {
+  if ((error as GenerationError)?.stopSource === 'hard_timeout') return true;
   const diagnostic = (error as GenerationError)?.partialResponse?.generationDiagnostics?.at(-1);
   return diagnostic ? diagnostic.stopSource === 'hard_timeout' : /timeout|timed out/i.test(String(error));
 }

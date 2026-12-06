@@ -2,7 +2,7 @@ import type { ModelChatMessage, ModelResponse } from '@zxbench/types';
 import type { Evaluator } from './index.js';
 import type { CallModelOptions } from '../model/caller.js';
 import { combineGenerationResponses } from '../model/generationDiagnostics.js';
-import { goRequest } from './goRequest.js';
+import { runGoQuestion } from './goRequest.js';
 
 type Values=Record<string,number|null>;
 export interface FrontierReference {
@@ -53,16 +53,18 @@ function assess(ref:FrontierReference,text:string) {
 }
 interface Turn {phase:'first'|'review'|'feedback';content:string;finished:boolean}
 export async function runFrontierReview(options:CallModelOptions,ref:FrontierReference,limit:number):Promise<ModelResponse>{
-  const messages:ModelChatMessage[]=[],responses:ModelResponse[]=[],turns:Turn[]=[];
-  for(const [phase,prompt] of [['first',options.userPrompt],['review',ref.review!],['feedback',ref.feedback!]] as const){
-    messages.push({role:'user',content:prompt});
-    const response=await goRequest(options,[...messages],limit);responses.push(response);
-    const finished=response.finishReason==='stop';
-    turns.push({phase,finished,content:response.content});
-    if(!finished||(phase==='review'&&assess(ref.after?{...ref,...ref.after}:ref,response.content).success))break;
-    messages.push({role:'assistant',content:response.content});
-  }
-  return {...combineGenerationResponses(responses),content:JSON.stringify({protocol:'go-frontier-review-v1',turns})};
+  return runGoQuestion(options, limit, async ask => {
+    const messages:ModelChatMessage[]=[],responses:ModelResponse[]=[],turns:Turn[]=[];
+    for(const [phase,prompt] of [['first',options.userPrompt],['review',ref.review!],['feedback',ref.feedback!]] as const){
+      messages.push({role:'user',content:prompt});
+      const response=await ask([...messages]);responses.push(response);
+      const finished=response.finishReason==='stop';
+      turns.push({phase,finished,content:response.content});
+      if(!finished||(phase==='review'&&assess(ref.after?{...ref,...ref.after}:ref,response.content).success))break;
+      messages.push({role:'assistant',content:response.content});
+    }
+    return {...combineGenerationResponses(responses),content:JSON.stringify({protocol:'go-frontier-review-v1',turns})};
+  });
 }
 export const goFrontierEvaluator:Evaluator={
   name:'go_six',version:'2.0.0',scoringAuthority:'deterministic',

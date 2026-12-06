@@ -7,6 +7,7 @@ All notable changes to ZxBench are documented here.
 - Rework live monitoring to include active question retries and reduce streaming update overhead. Show runnable bank counts and score coverage from each run's frozen selection.
 - Add a public 66-question sample with six office deliveries, 60 general tasks and 11 reporting dimensions. Keep the original 66 available for comparison with earlier runs.
 - Default new questions to 60 minutes, report provider-managed output accurately, and use the required temperature for Kimi K3.1 Pro judging.
+- Share one deadline across all subpositions of a Go question. With a local Basalt engine, defer new Go questions while an active slot is using 110,000 or more context tokens.
 - Fix office request identity and saved-answer recovery, use frozen grader bindings in structured tasks, and validate the requested instruction formats.
 - Retire new runs of the legacy migration selection after its original question set was replaced. Historical evaluations retain their snapshots.
 

@@ -60,6 +60,7 @@ import { selectLatestResultsByKey, selectLatestScenarioResults } from '../result
 import { ScenarioSelectionError, selectionConfig } from '../scenarioSelection.js';
 import { hasReleasedMaterial, releasedBenchmark, releasedEligibility, selectReleasedPack } from '../releasedBenchmark.js';
 import { go60Axes, go60Pack, selectGoIter17Pack } from '../goIter17Pack.js';
+import { createBasaltGoAdmission } from '../go/basaltAdmission.js';
 import { goRunProfile } from '../go/iter17Metrics.js';
 import { sixRunProfile } from '../go/sixProfile.js';
 import { computeSourceQuestionDimAvgs } from '@zxbench/core';
@@ -4709,6 +4710,8 @@ async function runEvaluation(
 
   // 确保并发数不超过题目总数（避免空转）
   const actualConcurrency = Math.min(concurrency, allPendingQuestions.length);
+  const goRun = ['go_iter17', 'go_six', 'go_freeboard', 'go_six_60'].includes(config.benchmarkSuite ?? '');
+  const waitForGoAdmission = goRun && actualConcurrency > 1 ? createBasaltGoAdmission(modelConfig.baseUrl) : undefined;
   console.log(`[Eval ${runId}] Queue built: ${allPendingQuestions.length} questions, ${actualConcurrency} workers (${parallelMode} mode)`);
 
   /** 处理单个题目（从全局队列中取出） */
@@ -5047,6 +5050,11 @@ async function runEvaluation(
     while (true) {
       const checkResult = await checkPause(runId, activeController);
       if (checkResult === 'cancelled') return;
+      if (questionQueueIndex >= allPendingQuestions.length) return;
+      if (waitForGoAdmission) {
+        await waitForGoAdmission(activeController.abortController.signal, () => activeController.state === 'running');
+        if (activeController.state !== 'running') continue;
+      }
 
       const idx = questionQueueIndex++;
       if (idx >= allPendingQuestions.length) break;

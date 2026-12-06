@@ -3,7 +3,7 @@ import { combineGenerationResponses } from '../model/generationDiagnostics.js';
 import type { CallModelOptions } from '../model/caller.js';
 import type { Evaluator } from './index.js';
 import { goFrontierEvaluator, type FrontierReference } from './goFrontier.js';
-import { goRequest } from './goRequest.js';
+import { runGoQuestion } from './goRequest.js';
 
 type RepairAnswer = { flawed_attacks: string[]; refutations: Record<string, string[]>; repairs: Record<string, string[]> };
 type StateAnswer = { base_margin: number; survives_target: string[]; margins: Record<string, number>; skipped_counts: Record<string, number> };
@@ -14,14 +14,16 @@ type Turn = { name: string; content: string; finished: boolean };
 const protocol = 'go-six-60-v3';
 
 export async function runGoSix60(request: CallModelOptions, reference: Reference, timeoutMs: number): Promise<ModelResponse> {
-  const responses: ModelResponse[] = [];
-  const turns: Turn[] = [];
-  for (const arm of reference.arms) {
-    const response = await goRequest(request, [{ role: 'user', content: arm.prompt }], timeoutMs);
-    responses.push(response);
-    turns.push({ name: arm.name, content: response.content, finished: response.finishReason === 'stop' });
-  }
-  return { ...combineGenerationResponses(responses), content: JSON.stringify({ protocol, turns }) };
+  return runGoQuestion(request, timeoutMs, async ask => {
+    const responses: ModelResponse[] = [];
+    const turns: Turn[] = [];
+    for (const arm of reference.arms) {
+      const response = await ask([{ role: 'user', content: arm.prompt }]);
+      responses.push(response);
+      turns.push({ name: arm.name, content: response.content, finished: response.finishReason === 'stop' });
+    }
+    return { ...combineGenerationResponses(responses), content: JSON.stringify({ protocol, turns }) };
+  });
 }
 
 function parse(text: string): Record<string, unknown> | undefined {
