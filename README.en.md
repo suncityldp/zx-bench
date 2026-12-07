@@ -2,7 +2,7 @@
 
 [中文](README.md) · English
 
-**v0.3.0-rc.4 is available for preview.** The public download runs 944 questions, including all 150 Program questions. The 66-question anchor sample runs six questions from each of 11 dimensions. The 60 Go questions have their own workspace. Existing local resources enable all 973 main-bank questions. [Features and deployment](https://github.com/suncityldp/zx-bench/blob/v0.3.0-rc.4/README.en.md) · [Download the prerelease](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.0-rc.4)
+**ZxBench v0.3.0 is available as a stable release.** The public package runs 944 questions, including the 66-question anchor sample. Local materials enable 29 more questions. The separate Go workspace has 60 tasks. [Download the stable release](https://github.com/suncityldp/zx-bench/releases/latest) · [v0.3.0 features and setup](https://github.com/suncityldp/zx-bench/blob/v0.3.0/README.en.md)
 
 [![CI](https://github.com/suncityldp/zx-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/suncityldp/zx-bench/actions/workflows/ci.yml)
 
