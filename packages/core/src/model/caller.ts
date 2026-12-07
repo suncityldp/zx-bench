@@ -1,3 +1,5 @@
+import { Agent } from 'undici';
+import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
 import { resolveCallTimeBudget } from './timeBudget.js';
 import { finalizeRequestBody, requestPolicyImplementation } from './requestEvidence.js';
 // ============================================================
@@ -8,6 +10,15 @@ import { finalizeRequestBody, requestPolicyImplementation } from './requestEvide
 
 import type { ModelConfig, ModelParams, ModelResponse, TokenUsage, FinishReason, EvalConstraints, ModelChatMessage, ModelToolDefinition, ModelToolCall } from '@zxbench/types';
 import { GenerationRecorder, combineGenerationResponses, type GenerationError, type GenerationTraceOptions } from './generationDiagnostics.js';
+
+const candidateDispatcher = new Agent({ headersTimeout: 0, bodyTimeout: 0 });
+
+export class ModelDeadlineError extends Error {
+  readonly stopSource = 'hard_timeout';
+  constructor(readonly timeoutMs: number) {
+    super(`Model call timed out after ${timeoutMs}ms`);
+  }
+}
 
 export interface CallModelOptions extends GenerationTraceOptions {
   config: ModelConfig;
@@ -237,7 +248,7 @@ async function callModelOpenAIResponses(options: CallModelOptions, recorder: Gen
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/responses`;
   const headers = buildHeaders(config);
-  const dispatcher = requestDispatcher(options.httpTimeoutMs, url);
+  const dispatcher = constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? candidateDispatcher : requestDispatcher(options.httpTimeoutMs, url);
 
   try {
     const serialized = JSON.stringify(body);
@@ -291,7 +302,7 @@ async function callModelNonStreaming(options: CallModelOptions, recorder: Genera
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
   const headers = buildHeaders(config);
-  const dispatcher=requestDispatcher(options.httpTimeoutMs,url);
+  const dispatcher=constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? candidateDispatcher : requestDispatcher(options.httpTimeoutMs,url);
 
   try {
     const response = await fetch(url, {
@@ -351,7 +362,7 @@ async function callModelStreaming(options: CallModelOptions, recorder: Generatio
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
   const headers = buildHeaders(config);
-  const dispatcher=requestDispatcher(options.httpTimeoutMs,url);
+  const dispatcher=constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? candidateDispatcher : requestDispatcher(options.httpTimeoutMs,url);
 
   try {
     const response = await fetch(url, {
@@ -374,7 +385,7 @@ async function callModelStreaming(options: CallModelOptions, recorder: Generatio
       throw new Error(`Model API error ${response.status}: ${errorText}`);
     }
 
-    return await parseStreamResponse(response, requestStartTime, timeoutMs, controller.signal, params.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder);
+    return await parseStreamResponse(response, requestStartTime, timeoutMs, controller.signal, params.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher === candidateDispatcher);
   } catch (err) {
     if (controller.signal.aborted && !signal?.aborted && err instanceof Error) Object.assign(err, { stopSource: 'hard_timeout' });
     throw wrapTimeoutError(err, timeoutMs);
@@ -394,7 +405,7 @@ async function fetchAndParseStream(
   maxReasoningTokens?: number,
   onProgress?:CallModelOptions['onGenerationProgress'],
   recorder?: GenerationRecorder,
-  dispatcher?:ReturnType<typeof requestDispatcher>,
+  dispatcher?:ReturnType<typeof requestDispatcher> | Agent,
 ): Promise<ModelResponse> {
   const response = await fetch(url, {
     method: 'POST',
@@ -406,7 +417,7 @@ async function fetchAndParseStream(
   if (!response.ok) {
     throw new Error(`Model API error ${response.status}: ${await response.text()}`);
   }
-  return parseStreamResponse(response, requestStartTime, timeoutMs, signal, maxReasoningTokens,onProgress,recorder);
+  return parseStreamResponse(response, requestStartTime, timeoutMs, signal, maxReasoningTokens,onProgress,recorder,dispatcher === candidateDispatcher);
 }
 
 /**
@@ -450,6 +461,7 @@ async function parseStreamResponse(
   maxReasoningTokens?: number,
   onProgress?:CallModelOptions['onGenerationProgress'],
   recorder?: GenerationRecorder,
+  useCandidateDeadline = false,
 ): Promise<ModelResponse> {
   if (!response.body) {
     throw new Error('Streaming response has no body');
@@ -462,7 +474,7 @@ async function parseStreamResponse(
   // 排障时表现为「无任何输出的静默挂起」，极易被误判为死循环。
   // 补一个空闲上限，让 stall 尽快显性化为可诊断的错误。
   // 取值：给推理模型留出充分的思考停顿，同时不超过整体硬超时。
-  const idleMs = timeoutMs===Infinity?Infinity:Math.max(30_000, Math.min(timeoutMs, 180_000));
+  const idleMs = useCandidateDeadline ? timeoutMs : timeoutMs===Infinity?Infinity:Math.max(30_000, Math.min(timeoutMs, 180_000));
   if (process.env.ZXB_CALLER_TRACE) {
     console.error(`[caller] parseStreamResponse timeoutMs=${timeoutMs} idleMs=${idleMs}`);
   }
@@ -661,7 +673,7 @@ function buildTimeout(
   const timeoutMs = budget.effectiveLimitMs ?? Infinity;
   const controller = new AbortController();
   const timeoutId = external?undefined:setTimeout(
-    () => controller.abort(Object.assign(new Error(`Model call timed out after ${timeoutMs}ms`), { stopSource: 'hard_timeout' })),
+    () => controller.abort(new ModelDeadlineError(timeoutMs)),
     timeoutMs,
   );
   const abort=()=>controller.abort(signal?.reason);
@@ -694,7 +706,8 @@ export function buildMessages(
     ? '\n\nCRITICAL: You are a reasoning model. Your thinking/analysis tokens are SEPARATE from your output. DO NOT put your answer inside reasoning. Always produce the final answer in the content field.'
     : '';
 
-  const constraintInstructions = buildConstraintInstructions(constraints);
+  const constraintInstructions = buildConstraintInstructions(constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS
+    ? { ...constraints, hardTimeLimitMs: undefined } : constraints);
   const constraintSuffix = constraintInstructions ? `\n\n${constraintInstructions}` : '';
 
   const messages: ModelChatMessage[] = exactNativeMessages?[...(systemPrompt==null?[]:[{role:'system' as const,content:systemPrompt}]),...conversation!]:[];
@@ -805,6 +818,7 @@ function parseNonStreamingResponse(data: Record<string, unknown>, latencyMs: num
 }
 
 function wrapTimeoutError(err: unknown, timeoutMs: number): never {
+  if (err instanceof ModelDeadlineError) throw err;
   if (err instanceof Error) {
     const isTimeout = err.name === 'AbortError' || String(err.message).includes('timed out');
     if (isTimeout) {
@@ -848,6 +862,8 @@ export async function callModelWithRetry(
   // A frozen generation plan must recover uncertain requests instead of submitting again.
   if(options.params.retryCount===0)maxRetries=0;
   let lastError: Error | null = null;
+  const limit = resolveCallTimeBudget(options.constraints, options.params, options.externalTimeout).effectiveLimitMs;
+  const deadline = Date.now() + (limit ?? Infinity);
   const failed: ModelResponse[] = [];
   const includeAttempts = (response: ModelResponse): ModelResponse => combineGenerationResponses([...failed, response]);
 
@@ -858,8 +874,15 @@ export async function callModelWithRetry(
         ? options.signal.reason
         : new DOMException('Model call cancelled by evaluation controller', 'AbortError');
     }
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      const error = new ModelDeadlineError(limit!) as GenerationError;
+      if (failed.length) error.partialResponse = combineGenerationResponses(failed);
+      throw error;
+    }
     try {
-      return includeAttempts(await callModel(options));
+      const request = limit === null ? options : { ...options, params: { ...options.params, hardTimeoutMs: remaining } };
+      return includeAttempts(await callModel(request));
     } catch (err) {
       lastError = err as Error;
       const generationError = err as GenerationError;
@@ -875,7 +898,7 @@ export async function callModelWithRetry(
         throw err;
       }
       if (attempt < maxRetries) {
-        const delay = Math.min(1000 * 2 ** attempt, 10000);
+        const delay = Math.min(1000 * 2 ** attempt, 10000, Math.max(0, deadline - Date.now()));
         try { await new Promise<void>((resolve, reject) => {
           const timeout = setTimeout(() => { options.signal?.removeEventListener('abort', abort); resolve(); }, delay);
           const abort = () => {

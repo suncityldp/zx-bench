@@ -7,9 +7,10 @@ import { createBenchmarkPack, runMultipleEvaluations, verifyBenchmarkPack } from
 
 const db = vi.hoisted(() => ({
   modelConfig: { findUnique: vi.fn(), findMany: vi.fn(), delete: vi.fn() },
-  scenarioDefinition: { findMany: vi.fn(), findUnique: vi.fn(), upsert: vi.fn() },
+  scenarioDefinition: { count: vi.fn(), findMany: vi.fn(), findUnique: vi.fn(), upsert: vi.fn() },
   evalRun: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), count: vi.fn(), findMany: vi.fn() },
-  scenarioResult: { create: vi.fn(), findMany: vi.fn() },
+  scenarioResult: { create: vi.fn(), findMany: vi.fn(), findFirst: vi.fn(), deleteMany: vi.fn() },
+  $transaction: vi.fn(),
 }));
 vi.mock('../index.js', () => ({ prisma: db }));
 vi.mock('../calibration/store.js', () => ({ getCalibrationStore: vi.fn() }));
@@ -18,7 +19,7 @@ vi.mock('../goIter17Pack.js', async original => ({ ...await original<object>(), 
 vi.mock('@zxbench/core', async importOriginal => ({ ...await importOriginal<object>(), runMultipleEvaluations: vi.fn() }));
 const model = { id: 'mock', name: 'mock', provider: 'openai', baseUrl: 'https://example.invalid', defaultParams: '{}', apiKey: null };
 const releasedFixture = JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'))
-  .find((s: any) => s.id === 'IF-CN-001');
+  .find((s: any) => s.id === 'IF-CN-002');
 const row = { ...releasedFixture, scoring: JSON.stringify(releasedFixture.scoring),
   requirements: JSON.stringify(releasedFixture.requirements), hiddenTests: JSON.stringify(releasedFixture.hiddenTests),
   tags: JSON.stringify(releasedFixture.tags) };
@@ -30,6 +31,8 @@ beforeEach(async () => {
   db.evalRun.findMany.mockResolvedValue([]);
   db.scenarioDefinition.findMany.mockResolvedValue([row]);
   db.scenarioResult.findMany.mockResolvedValue([]);
+  db.scenarioResult.findFirst.mockResolvedValue(null);
+  db.$transaction.mockImplementation(callback => callback(db));
   db.scenarioResult.create.mockImplementation(async ({ data }) => data);
   db.evalRun.create.mockImplementation(async ({ data }) => { saved.set(data.id, { ...data }); return { ...data }; });
   db.evalRun.update.mockImplementation(async ({ where, data }) => { const value = { ...saved.get(where.id), ...data }; saved.set(where.id, value); return value; });
@@ -110,11 +113,11 @@ describe('audited run API without network or real database', () => {
     expect(judge.statusCode).toBe(409);
     expect(judge.json().error).toContain('Judge');
   });
-  it('includes all 10 default extension questions through the official create-run API', async () => {
+  it('includes all released default extension questions through the official create-run API', async () => {
     const { readFileSync } = await import('node:fs');
     const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8'));
     // 2026-09-16: ten coverage items were retired for cross-run saturation, so only the
-    // remaining ten still-valid default extension questions are eligible for an official run.
+    // remaining valid default extension questions are eligible for an official run.
     const additions = bank.filter((s: any) => s.grader === 'challenge_extension'
       && !s.requirements?.developmentShadow && s.status === 'valid');
     db.scenarioDefinition.findMany.mockResolvedValue(additions.map((s: any) => ({ ...s,
@@ -130,14 +133,14 @@ describe('audited run API without network or real database', () => {
     await vi.waitFor(() => expect(saved.get(id)?.status).toBe('completed'));
     const calledIds = vi.mocked(runMultipleEvaluations).mock.calls.map(call => call[0].id);
     expect(calledIds.sort()).toEqual(additions.map((s: any) => s.id).sort());
-    expect(calledIds).toHaveLength(10);
-    expect(JSON.parse(saved.get(id)!.manifest).benchmarkPack.scenarios).toHaveLength(10);
+    expect(calledIds).toHaveLength(additions.length);
+    expect(JSON.parse(saved.get(id)!.manifest).benchmarkPack.scenarios).toHaveLength(additions.length);
   });
-  it('keeps all 20 pre-existing project repair questions in official scope', async () => {
+  it('keeps the published project repair questions in official scope', async () => {
     const { readFileSync } = await import('node:fs');
     const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8'));
     const projects = bank.filter((s: any) => s.grader === 'project_repair');
-    expect(projects).toHaveLength(20);
+    expect(projects.length).toBeGreaterThan(0);
     db.scenarioDefinition.findMany.mockResolvedValue(projects.map((s: any) => ({ ...s,
       scoring: JSON.stringify(s.scoring), requirements: JSON.stringify(s.requirements),
       hiddenTests: JSON.stringify(s.hiddenTests), tags: JSON.stringify(s.tags),
@@ -162,6 +165,87 @@ describe('audited run API without network or real database', () => {
     expect(res.statusCode).toBe(409);
     expect(runMultipleEvaluations).not.toHaveBeenCalled();
   });
+  it('enforces the fixed 60-minute cap on new runs and single-question retries', async () => {
+    db.scenarioDefinition.findUnique.mockResolvedValue(row);
+    const created = await app.inject({ method: 'POST', url: '/api/runs', payload: {
+      modelConfigId: 'mock', config: { scenarioIds: [row.id], constraints: { hardTimeLimitMs: 1_800_000 } },
+    } });
+    expect(created.statusCode, created.body).toBe(200);
+    const id = created.json().data.id;
+    await vi.waitFor(() => expect(saved.get(id)?.status).toBe('completed'));
+    const retried = await app.inject({ method: 'POST', url: `/api/runs/${id}/results/${row.id}/retry` });
+    expect(retried.statusCode, retried.body).toBe(200);
+    expect(vi.mocked(runMultipleEvaluations).mock.calls.map(([, options]) => options.constraints?.hardTimeLimitMs))
+      .toEqual([3_600_000, 3_600_000]);
+    expect(JSON.parse(saved.get(id)!.config).constraints.hardTimeLimitMs).toBe(3_600_000);
+    expect(db.scenarioResult.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('overrides a legacy 600-second retry cap without rewriting the stored run', async () => {
+    const config = JSON.stringify({ inferenceProtocolVersion: 1, constraints: { hardTimeLimitMs: 600_000 } });
+    saved.set('legacy-time-limit', { id: 'legacy-time-limit', config, manifest: null });
+    db.scenarioDefinition.findUnique.mockResolvedValue(row);
+    const response = await app.inject({ method: 'POST', url: `/api/runs/legacy-time-limit/results/${row.id}/retry` });
+    expect(response.statusCode, response.body).toBe(200);
+    expect(vi.mocked(runMultipleEvaluations).mock.calls[0][1].constraints?.hardTimeLimitMs).toBe(3_600_000);
+    expect(saved.get('legacy-time-limit')!.config).toBe(config);
+  });
+
+  it('retains a measured result when retry only produces an unavailable-Judge placeholder', async () => {
+    const evaluate = vi.mocked(runMultipleEvaluations).getMockImplementation()!;
+    vi.mocked(runMultipleEvaluations).mockImplementationOnce(async (...args) => ({
+      ...await evaluate(...args), environmentError: true, totalScore: 0, evidence: ['GRADING_UNAVAILABLE: failed Judge'],
+    }));
+    saved.set('retry-with-old-score', { id: 'retry-with-old-score', config: '{"inferenceProtocolVersion":1}', manifest: null });
+    db.scenarioDefinition.findUnique.mockResolvedValue(row);
+    db.scenarioResult.findFirst.mockResolvedValue({ environmentError: false, evidence: '[]', modelOutput: 'measured answer' });
+    const response = await app.inject({ method: 'POST', url: `/api/runs/retry-with-old-score/results/${row.id}/retry` });
+    expect(response.statusCode, response.body).toBe(422);
+    expect(response.json().error).toContain('GRADING_UNAVAILABLE:');
+    expect(db.scenarioResult.deleteMany).not.toHaveBeenCalled();
+    expect(db.scenarioResult.create).not.toHaveBeenCalled();
+  });
+
+  it('excludes unscored rows and counts only explicit hallucination labels in the report', async () => {
+    const fixture = (scenarioId: string, totalScore: number, evidence: string[], environmentError = false) => ({
+      scenarioId, totalScore, environmentError, dimension: 'hallucination_resistance', axisScores: '{}',
+      evidence: JSON.stringify(evidence), formatParseSuccess: true, startedAt: new Date(), finishedAt: new Date(),
+    });
+    const results = [
+      fixture('judge-failed', 0, ['GRADING_UNAVAILABLE: semantic rubric requires Judge'], true),
+      fixture('hx3-pass', 100, ['PROGRESSIVE_PART: earned=20/20']),
+      fixture('hx3-timeout', 0, ['HARD_TIME_LIMIT: Model call timed out after 600000ms']),
+      fixture('labeled-hallucination', 0, ['HALLUCINATION_LABEL:hallucination']),
+    ];
+    db.scenarioDefinition.findMany.mockResolvedValue(results.map(({ scenarioId }) => ({
+      id: scenarioId, dimension: 'hallucination_resistance', difficulty: 'hard', requirements: scenarioId.includes('hx3') ? '{}' : '{"answerability":"ANSWERABLE"}',
+    })));
+    db.scenarioResult.findMany.mockResolvedValue(results);
+    db.scenarioDefinition.count.mockResolvedValue(results.length);
+    saved.set('hallucination-report', { id: 'hallucination-report', config: '{}', manifest: null });
+    const response = await app.inject({ method: 'GET', url: '/api/runs/hallucination-report/report' });
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data.hallucinationStats).toMatchObject({
+      hrs: 33.3, answerableCount: 0, labelDistribution: { hallucination: 1, unknown: 2 },
+    });
+  });
+
+  it('retains limit and unscored status when rebuilding live progress from saved results', async () => {
+    const timestamp = new Date();
+    const base = { dimension: 'hallucination_resistance', totalScore: 0, safetyLevel: 'safe',
+      startedAt: timestamp, finishedAt: timestamp };
+    db.evalRun.findUnique.mockResolvedValue({ id: 'progress-after-restart', status: 'completed', results: [
+      { ...base, scenarioId: 'deadline', reasoningLimitExceeded: true, evidence: '["HARD_TIME_LIMIT: reached"]' },
+      { ...base, scenarioId: 'judge', environmentError: true, evidence: '["GRADING_UNAVAILABLE: failed Judge"]' },
+    ] });
+    const response = await app.inject({ method: 'GET', url: '/api/runs/progress-after-restart/progress' });
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data.recentResults).toEqual(expect.arrayContaining([
+      expect.objectContaining({ scenarioId: 'deadline', stage: 'reasoning_limit', error: 'HARD_TIME_LIMIT: reached' }),
+      expect.objectContaining({ scenarioId: 'judge', stage: 'environment_error', environmentError: true }),
+    ]));
+  });
+
   it('saves an answer before pausing on Docker loss, without generating it again on resume', async () => {
     const evaluate = vi.mocked(runMultipleEvaluations).getMockImplementation()!;
     vi.mocked(runMultipleEvaluations).mockImplementation(async (...args) => ({

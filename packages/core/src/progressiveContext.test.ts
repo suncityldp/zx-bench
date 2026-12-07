@@ -16,7 +16,7 @@ describe('progressive official-run context', () => {
       modelOutput: 'draft\n{"item":"result","answer":{"value":1}}\ntruncated {',
     }]]);
     expect(buildProgressiveHistory(scenarios[1], scenarios, results)).toEqual([
-      { role: 'user', content: scenarios[0].promptTemplate },
+      { role: 'user', content: scenarios[0].promptTemplate.replace('时限300秒', '时限3600秒') },
       { role: 'assistant', content: '{"item":"result","answer":{"value":1}}' },
     ]);
   });
@@ -25,7 +25,7 @@ describe('progressive official-run context', () => {
     expect(() => buildProgressiveHistory(scenarios[1], scenarios, new Map())).toThrow('Missing frozen prior part');
   });
 
-  it('keeps the frozen prior prompt when only its historical hard time limit changed', () => {
+  it('normalizes the prior message without changing its frozen definition', () => {
     const frozenPrior = {
       ...scenarios[0],
       promptTemplate: scenarios[0].promptTemplate.replace('时限300秒', '时限180秒'),
@@ -37,7 +37,7 @@ describe('progressive official-run context', () => {
     }]]);
 
     expect(buildProgressiveHistory(frozenScenarios[1], frozenScenarios, results)).toEqual([
-      { role: 'user', content: frozenPrior.promptTemplate },
+      { role: 'user', content: frozenPrior.promptTemplate.replace('时限180秒', '时限3600秒') },
       { role: 'assistant', content: '{"item":"result","answer":{"value":1}}' },
     ]);
   });

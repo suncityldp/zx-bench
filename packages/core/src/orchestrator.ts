@@ -45,7 +45,8 @@ import { combineGenerationResponses, isHardGenerationTimeout, type GenerationErr
 import { runAgentLoop, type AgentLoopConfig } from './agentLoop/loop.js';
 import { runWorldLoop, extractWorldFinalMessage, normalizeWorldFinalTrace, type WorldConfig, type WorldTrace } from './execution/worldLoop.js';
 import { runShellLoop, type ShellConfig } from './execution/shellLoop.js';
-import { executionTimeoutMs } from './execution/budget.js';
+import { candidateQuestionPrompt } from './execution/budget.js';
+import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
 import { createHash } from 'node:crypto';
 import { buildOutputMetadata } from '@zxbench/utils';
 import { runTieredJudge, runJudgeEnsemble, computeJudgeScore, type JudgeOptions } from './judge/index.js';
@@ -155,8 +156,7 @@ function hasActiveConstraints(constraints?: EvalConstraints): boolean {
   return (
     constraints.maxTotalTokens != null ||
     constraints.maxReasoningTokens != null ||
-    constraints.maxAnswerTokens != null ||
-    constraints.hardTimeLimitMs != null
+    constraints.maxAnswerTokens != null
   );
 }
 
@@ -260,16 +260,17 @@ export function buildConstraintCriteria(
     });
   }
 
-  if (constraints.hardTimeLimitMs != null) {
-    const exceeded = (result.outputMetadata.incompleteReasons ?? [])
-      .some((reason) => reason.startsWith('HARD_TIME_LIMIT'));
+  if (constraints.hardTimeLimitMs != null
+    && (constraints.hardTimeLimitMs !== CANDIDATE_QUESTION_TIMEOUT_MS
+      || result.outputMetadata.incompleteReasons?.some(reason => reason.startsWith('HARD_TIME_LIMIT')))) {
+    const deadlineEvidence = result.outputMetadata.incompleteReasons?.find(reason => reason.startsWith('HARD_TIME_LIMIT'));
     criteria.push({
       id: 'hard_time_limit',
       description: `在 ${constraints.hardTimeLimitMs}ms 硬止损内产出作答`,
-      status: exceeded ? 'fail' : 'pass',
+      status: deadlineEvidence ? 'fail' : 'pass',
       critical: true,
       source: 'rule',
-      evidence: exceeded ? 'HARD_TIME_LIMIT reached — no scorable answer' : 'completed within the hard time limit',
+      evidence: deadlineEvidence ?? 'completed within the hard time limit',
     });
   }
 
@@ -293,7 +294,10 @@ export async function orchestrateEvaluation(options: OrchestrateOptions): Promis
   // Applies to direct/development calls too, before candidate, container or Judge work.
   // Saved-answer grading retains the historic execution contract for auditing.
   if (!options.savedCandidate) assertNoKnownScenarioDefects(options.scenario);
-  const result = await evaluateCandidate(options);
+  const executionConstraints = options.savedCandidate ? options.constraints
+    : { ...options.constraints, hardTimeLimitMs: CANDIDATE_QUESTION_TIMEOUT_MS };
+  const result = await evaluateCandidate({ ...options, constraints: executionConstraints });
+  if (!options.savedCandidate) result.outputMetadata.candidateHardTimeLimitMs = CANDIDATE_QUESTION_TIMEOUT_MS;
   // Early empty-output / token-limit exits must not disappear from strict-IF denominators.
   if (!result.modelOutput.trim() && !result.criterionResults && options.scenario.grader.startsWith('instruction_checklist')) {
     const constraints = (options.scenario.requirements as unknown as { constraints?: Array<{ id: string; description: string; critical?: boolean }> })?.constraints;
@@ -301,11 +305,7 @@ export async function orchestrateEvaluation(options: OrchestrateOptions): Promis
       status: 'fail', critical: c.critical === true, source: 'rule', evidence: 'No candidate answer' }));
   }
   // Keep evaluator checks and runtime checks together so strict pass includes both.
-  const runtimeConstraints = resolveConstraints(options.scenario, options.constraints, options.evalConfig.reasoningPolicy);
-  const scenarioSeconds = Number((options.scenario.requirements as unknown as Record<string, unknown>)?.hardSeconds);
-  if (!options.savedCandidate && runtimeConstraints.hardTimeLimitMs != null && Number.isFinite(scenarioSeconds) && scenarioSeconds > 0) {
-    runtimeConstraints.hardTimeLimitMs = Math.min(runtimeConstraints.hardTimeLimitMs, scenarioSeconds * 1000);
-  }
+  const runtimeConstraints = resolveConstraints(options.scenario, executionConstraints, options.evalConfig.reasoningPolicy);
   const runtimeCriteria = buildConstraintCriteria(runtimeConstraints, result);
   if (runtimeCriteria.length > 0) result.criterionResults = [...(result.criterionResults ?? []), ...runtimeCriteria];
   if (options.scenario.grader === 'structured_contract' && !result.environmentError) {
@@ -437,20 +437,12 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   // ===== Stage 1.5: 沙箱工作区探查（requiresSandbox 实地调查题） =====
   // 物化题述工作区（文件树/git 仓库）→ 执行探查 → 生成真实转录注入 prompt，
   // 模型基于真实数据推理作答（端口优先级/环境变量覆盖/git 作者去重等）
-  let userPrompt = resolveReasoningPrompt(scenario.dimension, modelConfig, scenario.promptTemplate, evalConfig.reasoningPolicy);
+  let userPrompt = resolveReasoningPrompt(scenario.dimension, modelConfig, candidateQuestionPrompt(scenario), evalConfig.reasoningPolicy);
   let sandboxEvaluation: RuntimeEvaluation | undefined;
   let sandboxSummary: string | null = null;
   const scenarioRequirements = (scenario.requirements ?? {}) as Record<string, unknown>;
-  const partHardSeconds = Number(scenarioRequirements.hardSeconds);
-  // 题级预算单独走 `hardTimeoutMs`，不再借 `timeout` 覆盖模型默认值：
-  // caller 侧按 min(hardTimeLimitMs ?? timeout ?? 600s, hardTimeoutMs) 取小，
-  // 让「题面时限N秒」与运行级硬止损同时生效（此前运行级会把题级预算整个顶掉）。
-  const scenarioHardTimeoutMs = Number.isFinite(partHardSeconds) && partHardSeconds > 0
-    ? partHardSeconds * 1000
-    : undefined;
-  const loopHardTimeoutMs = executionTimeoutMs(scenarioRequirements.hardSeconds,
-    effectiveConstraints, { ...modelConfig.defaultParams, ...modelParams });
-  generationTrace.taskTimeBudget = { scenarioLimitMs: scenarioHardTimeoutMs ?? null,
+  const loopHardTimeoutMs = CANDIDATE_QUESTION_TIMEOUT_MS;
+  generationTrace.taskTimeBudget = { scenarioLimitMs: null,
     declaredRunLimitMs: constraints?.hardTimeLimitMs ?? null, effectiveTaskLimitMs: loopHardTimeoutMs };
 
 
@@ -497,6 +489,8 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   // 与其余所有维度的根本区别：一个场景会发起**多次**模型调用，模型发出的工具调用会被
   // 真实执行并把结果（含策略拒绝）回灌，模型必须据此调整后续行为。
   // 评分对象是完整轨迹 + 终态，见 evaluators/agentLoopTrace.ts。
+  let directDeadline = 0;
+  let partialDeadline = false;
   const agentLoopConfig = scenarioRequirements.agentLoop as AgentLoopConfig | undefined;
   if (agentLoopConfig && !options.savedCandidate) {
     onProgress?.('agent_loop');
@@ -558,10 +552,11 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
         : evalConfig.benchmarkSuite==='go_six'
         ? (request: Parameters<typeof callModelWithRetry>[0]) => goRequest(request,[{role:'user',content:scenario.promptTemplate}],loopHardTimeoutMs)
         : callModelWithRetry;
+      directDeadline = Date.now() + loopHardTimeoutMs;
       modelResponse = options.savedCandidate ? options.savedCandidate.response : await generate({
         ...generationTrace,
         config: modelConfig,
-        params: { ...modelParams, maxTokens: effectiveMaxTokens, hardTimeoutMs: scenarioHardTimeoutMs },
+        params: { ...modelParams, maxTokens: effectiveMaxTokens, hardTimeoutMs: loopHardTimeoutMs },
         systemPrompt,
         userPrompt,
         priorMessages: options.priorMessages,
@@ -576,7 +571,11 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       // 思考/时间超限 → 中断并判分（不抛异常，快速推进队列）
       const msg = err instanceof Error ? err.message : String(err);
       const isTimeout = isHardGenerationTimeout(err);
-      if (isTimeout) {
+      const partial = (err as GenerationError).partialResponse;
+      if (isTimeout && scenario.grader === 'ultra_batch_part' && partial?.content.trim()) {
+        modelResponse = { ...partial, finishReason: 'length' };
+        partialDeadline = true;
+      } else if (isTimeout) {
         console.warn(`[orchestrator] ${msg} for scenario ${scenario.id} — marking reasoning limit exceeded`);
         return buildLimitExceededResult(
           scenario,
@@ -586,8 +585,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
           onLimit,
           { maxTokens: effectiveMaxTokens, response: (err as GenerationError).partialResponse },
         );
-      }
-      throw err; // 其他错误照常抛出
+      } else throw err;
     }
   }
 
@@ -648,7 +646,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       try { modelResponse = await callModelWithRetry({
         ...generationTrace,
         config: modelConfig,
-        params: { ...modelParams, maxTokens: effectiveMaxTokens, hardTimeoutMs: scenarioHardTimeoutMs },
+        params: { ...modelParams, maxTokens: effectiveMaxTokens, hardTimeoutMs: Math.max(1, directDeadline - Date.now()) },
         systemPrompt,
         userPrompt,
         priorMessages: options.priorMessages,
@@ -658,7 +656,14 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       }); } catch (error) {
         const err = error as GenerationError;
         if (err.partialResponse) err.partialResponse = combineGenerationResponses([...generatedAttempts, err.partialResponse]);
-        throw error;
+        if (!isHardGenerationTimeout(error) || options.signal?.aborted) throw error;
+        if (scenario.grader !== 'ultra_batch_part' || !err.partialResponse?.content.trim()) {
+          return buildLimitExceededResult(scenario, `HARD_TIME_LIMIT: Model call timed out after ${loopHardTimeoutMs}ms`,
+            startedAt, new Date().toISOString(), onLimit, { maxTokens: effectiveMaxTokens, response: err.partialResponse });
+        }
+        modelResponse = { ...err.partialResponse, finishReason: 'length' };
+        partialDeadline = true;
+        generatedAttempts.splice(0);
       }
       generatedAttempts.push(modelResponse);
     }
@@ -759,14 +764,19 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   outputMetadata.inputTokens = modelResponse.usage.inputTokens;
   outputMetadata.candidateGenerated = !options.savedCandidate;
   outputMetadata.generationDiagnostics ??= modelResponse.generationDiagnostics;
-  const loopTrace = (modelResponse.executionWorld ?? modelResponse.shellLoop) as
+  if (partialDeadline) {
+    outputMetadata.incomplete = true;
+    outputMetadata.incompleteReasons = [...(outputMetadata.incompleteReasons ?? []),
+      `HARD_TIME_LIMIT: Model call timed out after ${loopHardTimeoutMs}ms; scored completed records`];
+  }
+  const loopTrace = (modelResponse.executionWorld ?? modelResponse.shellLoop ?? modelResponse.agentLoop) as
     { terminationReason?: string; turnErrors?: string[]; errors?: string[] } | undefined;
   if (loopTrace) {
     // Legacy empty-answer records fabricated retries before inspecting the trace.
     delete outputMetadata.retryChainExhausted;
     delete outputMetadata.retryBudgets;
     const reasons = [...(loopTrace.turnErrors ?? []), ...(loopTrace.errors ?? [])];
-    if (loopTrace.terminationReason === 'timeout' || reasons.some(reason => /TOTAL_TIMEOUT|MODEL_ERROR:.*(?:timed out|timeout)/i.test(reason))) {
+    if (loopTrace.terminationReason === 'timeout' || reasons.some(reason => /TOTAL_TIMEOUT|^TURN_\d+_TIMEOUT:/.test(reason))) {
       outputMetadata.incomplete = true;
       outputMetadata.incompleteReasons = [...(outputMetadata.incompleteReasons ?? []), 'HARD_TIME_LIMIT: execution loop timed out'];
     }
@@ -840,7 +850,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   } else {
     throw new Error(`GRADING_UNAVAILABLE: No evaluator found for ${scenario.grader}@${scenario.graderVersion}`);
   }
-  if (['structured_contract','go_iter17','go_six','go_freeboard'].includes(scenario.grader)) formatParseSuccess = result.formatParseSuccess ?? false;
+  if (['structured_contract','ultra_batch_part','go_iter17','go_six','go_freeboard'].includes(scenario.grader)) formatParseSuccess = result.formatParseSuccess ?? false;
 
   // 检测代码块提取失败（模型有代码但未使用 Markdown 格式）
   const codeExtractionFailed = result.codeExtractionFailed === true
@@ -1100,6 +1110,8 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     result.humanReviewRequired = true;
     result.evidence = [...(result.evidence ?? []), 'MATH_JUDGE_DISPUTE: answer verification conflicts with semantic judgment'];
   }
+  const deadlineEvidence = outputMetadata.incompleteReasons?.find(reason => reason.startsWith('HARD_TIME_LIMIT'));
+  if (deadlineEvidence) result.evidence = [deadlineEvidence, ...(result.evidence ?? [])];
   if (outputMetadata.incomplete) {
     result.evidence = [...(result.evidence || []), 'Sample marked as incomplete (truncated)'];
   }
@@ -1175,6 +1187,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     // 导致「Judge 已跳过、轴已标 unmeasured，但 environmentError 落库为 0」，
     // 退化的规则分仍被计入均分（2026-08-28 修）。
     environmentError: result.environmentError === true,
+    reasoningLimitExceeded: Boolean(deadlineEvidence),
     startedAt,
     finishedAt,
   });

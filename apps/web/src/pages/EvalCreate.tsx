@@ -1,3 +1,4 @@
+import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
 import { useEffect, useState } from 'react';
 import { Form, Input, Select, Button, Switch, InputNumber, Slider, Radio, message, Alert, Divider, Typography, Row, Col } from 'antd';
 import { useNavigate } from 'react-router-dom';
@@ -102,9 +103,7 @@ export default function EvalCreate() {
         constraints.visibleRationale = values.visibleRationale || 'auto';
       }
       if (values.maxReasoningTokens) constraints.maxReasoningTokens = values.maxReasoningTokens;
-            if (values.hardTimeLimitSec) constraints.hardTimeLimitMs = (values.hardTimeLimitSec as number) * 1000;
-      const hasActiveConstraint = Object.keys(constraints).length > 0;
-      if (hasActiveConstraint && values.onLimit) constraints.onLimit = values.onLimit;
+      if (values.onLimit) constraints.onLimit = values.onLimit;
 
       const config = {
         evaluationMode: values.evaluationMode || 'official',
@@ -544,10 +543,8 @@ export default function EvalCreate() {
             <Col span={6}>
               <Form.Item
                 label={t('eval.hardTimeLimitSec')}
-                name="hardTimeLimitSec"
-                tooltip="单题调用模型的最长等待时间，超时立即中断并判超限。留空则使用既有默认 600 秒；实际以运行合同为准"
               >
-                <InputNumber min={10} max={1800} step={10} style={{ width: '100%' }} placeholder="默认 600" />
+                <InputNumber value={CANDIDATE_QUESTION_TIMEOUT_MS / 60_000} disabled controls={false} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
             <Col span={6}>

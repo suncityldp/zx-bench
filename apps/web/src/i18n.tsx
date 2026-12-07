@@ -63,7 +63,7 @@ const dict: Record<string, { zh: string; en: string }> = {
   'eval.visibleRationale': { zh: '可见解释', en: 'Visible rationale' },
   'eval.maxReasoningTokens': { zh: '思考链上限 (token)', en: 'Reasoning cap (token)' },
   'eval.maxAnswerTokens': { zh: '答案上限 (token)', en: 'Answer cap (token)' },
-  'eval.hardTimeLimitSec': { zh: '单题硬时限 (秒)', en: 'Time limit (s)' },
+  'eval.hardTimeLimitSec': { zh: '单题硬时限（分钟）', en: 'Question time limit (min)' },
   'eval.onLimit': { zh: '超限处置', en: 'On-limit policy' },
   'eval.onLimit.fail': { zh: '判 0 分', en: 'Fail (score 0)' },
   'eval.onLimit.degrade': { zh: '降权', en: 'Degrade' },

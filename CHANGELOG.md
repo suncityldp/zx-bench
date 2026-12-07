@@ -2,6 +2,11 @@
 
 All notable changes to ZxBench are documented here.
 
+## [0.3.0-rc.5] — 2026-12-07
+
+- Fix Issue #20. Apply a 60-minute candidate deadline across regular questions, progressive parts, resumed runs and retries.
+- Preserve complete progressive records received by the deadline and exclude unavailable grading from hallucination statistics.
+
 ## [0.3.0-rc.4] — 2026-12-05
 
 - Restore the 66-question anchor sample in the public download. All 11 dimensions have six runnable questions each. Two public questions replace the local-only selections.

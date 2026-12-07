@@ -210,7 +210,8 @@ export type GenerationError = Error & { partialResponse?: ModelResponse; partial
 
 export function isHardGenerationTimeout(error: unknown): boolean {
   const diagnostic = (error as GenerationError)?.partialResponse?.generationDiagnostics?.at(-1);
-  return diagnostic ? diagnostic.stopSource === 'hard_timeout' : /timeout|timed out/i.test(String(error));
+  const source = (error as GenerationError)?.stopSource ?? diagnostic?.stopSource;
+  return source === 'hard_timeout';
 }
 
 /** Last answer is representative; cost and evidence include every paid generation. */

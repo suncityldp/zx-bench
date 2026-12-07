@@ -4,7 +4,7 @@ import { orchestrateEvaluation } from './orchestrator.js';
 import { registerEvaluator } from './evaluators/index.js';
 import { callModelWithRetry } from './model/caller.js';
 import { isDockerAvailable } from './execution/containerRunner.js';
-vi.mock('./model/caller.js', () => ({ callModelWithRetry: vi.fn() }));
+vi.mock('./model/caller.js', async original => ({ ...await original<typeof import('./model/caller.js')>(), callModelWithRetry: vi.fn() }));
 vi.mock('./execution/containerRunner.js', async original => ({ ...await original<object>(), isDockerAvailable: vi.fn() }));
 const scenario = { id: 'REPLAY', dimension: 'program', grader: 'replay_fixture', graderVersion: '1',
   scenarioVersion: '1', promptTemplate: 'fix code', requirements: [], scoring: {} } as unknown as Scenario;

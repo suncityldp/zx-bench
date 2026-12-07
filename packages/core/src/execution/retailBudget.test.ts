@@ -16,7 +16,6 @@ vi.mock('node:fs', async (importOriginal) => {
 import { runAgentLoop } from '../agentLoop/loop.js';
 import { DockerSession } from './sessionRunner.js';
 import { DockerRetailRuntime } from './retailDocker.js';
-import { executionTimeoutMs } from './budget.js';
 
 const model: ModelConfig = { id: 'fixture', name: 'fixture', provider: 'openai',
   baseUrl: 'http://unused', defaultParams: {} };
@@ -69,8 +68,8 @@ describe('retail Docker lifetime during model generation', () => {
     expect(mocks.call.mock.calls[2][0].params.hardTimeoutMs).toBe(281_000);
   });
 
-  it('honors a smaller scenario deadline and cleans up an expired session', async () => {
-    const budget = executionTimeoutMs(120, { hardTimeLimitMs: 1_200_000 }, {});
+  it('honors a shorter loop deadline and cleans up an expired session', async () => {
+    const budget = 120_000;
     mocks.call.mockImplementationOnce(async () => {
       clockMs += 150_001;
       return response('CALL get_user {"userId":"user"}');

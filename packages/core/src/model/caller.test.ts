@@ -47,6 +47,23 @@ describe('request cancellation and idle recovery', () => {
     expect((await result).message).toContain('Model stream idle');expect(fetch).toHaveBeenCalledOnce();
     expect(vi.getTimerCount()).toBe(0);
   });
+  it('charges a transient request failure and its backoff against the same deadline', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn().mockImplementationOnce(() => new Promise((_resolve, reject) => {
+      setTimeout(() => reject(new Error('temporary fixture failure')), 590_000);
+    })).mockImplementationOnce((_url, init) => new Promise((_resolve, reject) => {
+      init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true });
+    }));
+    vi.stubGlobal('fetch', fetch);
+    const pending = callModelWithRetry(options, 1).catch(error => error);
+    await vi.advanceTimersByTimeAsync(599_999);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch.mock.calls[1][1].signal.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetch.mock.calls[1][1].signal.aborted).toBe(true);
+    expect((await pending).message).toContain('timed out after 9000ms');
+  });
+
   it('removes completed backoff listeners before the next attempt', async () => {
     vi.useFakeTimers();
     const controller=new AbortController(),add=vi.spyOn(controller.signal,'addEventListener'),remove=vi.spyOn(controller.signal,'removeEventListener');

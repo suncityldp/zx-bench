@@ -1,6 +1,6 @@
 {
   "name": "@zxbench/core",
-  "version": "0.3.0-rc.4",
+  "version": "0.3.0-rc.5",
   "private": true,
   "type": "module",
   "main": "./dist/index.js",
@@ -23,7 +23,8 @@
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "quickjs-emscripten-core": "0.32.0",
-    "typescript": "^5.4.0"
+    "typescript": "^5.4.0",
+    "undici": "^7.30.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0"

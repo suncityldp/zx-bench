@@ -6,7 +6,7 @@ import { execAsync } from './execution/execAsync.js';
 import { registerEvaluator } from './evaluators/index.js';
 import { cliCommandEvaluator } from './evaluators/cliCommand.js';
 
-vi.mock('./model/caller.js', () => ({ callModelWithRetry: vi.fn() }));
+vi.mock('./model/caller.js', async original => ({ ...await original<typeof import('./model/caller.js')>(), callModelWithRetry: vi.fn() }));
 vi.mock('./execution/execAsync.js', () => ({ execAsync: vi.fn() }));
 vi.mock('./execution/containerRunner.js', async original => ({ ...await original<object>(), isDockerAvailable: vi.fn().mockResolvedValue(true) }));
 

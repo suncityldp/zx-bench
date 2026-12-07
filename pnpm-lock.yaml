@@ -137,6 +137,9 @@ importers:
       typescript:
         specifier: ^5.4.0
         version: 5.9.3
+      undici:
+        specifier: ^7.30.0
+        version: 7.30.0
     devDependencies:
       '@types/node':
         specifier: ^22.0.0
