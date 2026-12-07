@@ -1,0 +1,38 @@
+name: RC5 Go final regression
+on:
+  push:
+    branches: [ci/rc5-go-final-regression]
+permissions:
+  contents: read
+jobs:
+  go-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --filter './packages/*' run build
+      - name: Prepare the Go runner
+        run: node --input-type=module -e "import {ensureContainerImage} from './packages/core/dist/execution/containerRunner.js'; await ensureContainerImage('zxbench/go:1.21-gcc');"
+      - name: Verify the corrected reference in the four scored cases
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {ISOLATED_GO_JSON_PILOTS} from './packages/core/dist/evaluationLab/isolatedGoJsonGold.js';
+          import {runIsolatedGoJsonSuite} from './packages/core/dist/execution/isolatedGoJson.js';
+          const fixture = ISOLATED_GO_JSON_PILOTS['CP-L3-GO-004'];
+          const result = await runIsolatedGoJsonSuite(fixture.correct, fixture.contract);
+          console.log(JSON.stringify(result, null, 2));
+          assert.equal(result.passed, 4);
+          JS
+      - name: Replay all positive and negative Go controls
+        env:
+          ZXBENCH_CONTAINER_TESTS: '1'
+        run: pnpm exec vitest run packages/core/src/execution/isolatedGoJson.integration.test.ts -t CP-L3-GO-004
