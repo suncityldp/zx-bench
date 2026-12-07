@@ -2,6 +2,15 @@
 
 All notable changes to ZxBench are documented here.
 
+## [0.3.0] — 2026-12-07
+
+- Release the 973-question catalogue as stable. The public package runs 944 questions, including the 66-question anchor sample. The 60-question Go benchmark runs separately.
+- Apply the 60-minute candidate deadline across regular questions, progressive parts, resumed runs and retries. Record unavailable grading separately from measured zero scores.
+- Use the published 190-instance migration selection, repair Markdown list grading and fix definition synchronization while preserving historical results.
+- Repair clean builds and verify the C#, Java and Go container regressions.
+
+[完整发布说明](docs/release-v0.3.0.md)
+
 ## [0.3.0-rc.5] — 2026-12-07
 
 - Fix Issue #20. Apply a 60-minute candidate deadline across regular questions, progressive parts, resumed runs and retries.
