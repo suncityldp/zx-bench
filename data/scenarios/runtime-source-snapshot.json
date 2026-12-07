@@ -117,7 +117,7 @@
     "packages/core/src/execution/isolatedGoJson.integration.test.ts": "7d929f6c3de850730fa53cf5fad2bb065f95a6382b5d9d760b0003e56c9cefa7",
     "packages/core/src/execution/isolatedGoJson.test.ts": "343b57f5d00f8e8c0d7e44aa4a75fda51d843996c5a879538f2b9422eeb06a6c",
     "packages/core/src/execution/isolatedGoJson.ts": "8a97ee4d2cf6a5288ae076fae5bef44a5a7187bba6934e96e23c772433a8e189",
-    "packages/core/src/execution/isolatedJavaJson.integration.test.ts": "0240de48a70c1bfde8182e910eab0eb2bb44bdf6746f292c4a93f00e3080e9d8",
+    "packages/core/src/execution/isolatedJavaJson.integration.test.ts": "0bf1c5e6aa38bcdb6391ec826f6871789618c8b87322b0f4c55824ef72c2107e",
     "packages/core/src/execution/isolatedJavaJson.test.ts": "8ebe98278b087bf3d68764bffb0745b89cddf0e288a1b0f2caffffd9be43d33e",
     "packages/core/src/execution/isolatedJavaJson.ts": "f5973c731110a21b7fc7a1026a00d4fbbc84624ef0e5850bcd51a686b538f711",
     "packages/core/src/execution/isolatedJavascriptJson.integration.test.ts": "972b97cf614bba478d80a6d9db928529e17f758f035c6f64110dd9de48129580",

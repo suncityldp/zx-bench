@@ -17,7 +17,11 @@ integration('isolated Java adapter and host-owned predicates',()=>{
       const legacy=await runJavaTestsInContainer(code,scenario.hiddenTests,scenario.requirements.fixture);
       expect(legacy.timedOut,`${id}/${kind} legacy timeout`).toBe(false);
       expect(legacy.tests).toHaveLength(scenario.hiddenTests.length);
-      for(const [i,test] of scenario.hiddenTests.entries())expect(r.runtimeEvaluation?.details.find((d:any)=>d.testId===test.id)?.passed,
+      const racyNegative = fixture.contract.adapter === 'squares-stress' && kind !== 'gold';
+      if (racyNegative) expect(legacy.success, `${id}/${kind} must fail the legacy stress suite`).toBe(false);
+      // Parallel writes can randomly pass individual checks. The zero- and one-item case has no competing writes.
+      const comparable = racyNegative ? scenario.hiddenTests.slice(0, 1) : scenario.hiddenTests;
+      for(const [i,test] of comparable.entries())expect(r.runtimeEvaluation?.details.find((d:any)=>d.testId===test.id)?.passed,
         `${id}/${kind}/${test.id} changed semantics`).toBe(legacy.tests[i].passed);
     }
     const dev=await runIsolatedJavaJsonSuite(fixture.correct,{...fixture.contract,cases:fixture.developmentCases});
