@@ -7,16 +7,15 @@ const config = { runsPerQuestion:1 } as EvalRunConfig;
 const bank = [...releasedBenchmark().byId.values()];
 
 describe('public default benchmark selection', () => {
-  it('freezes all 944 publicly runnable instances representing 879 sources', () => {
+  it('freezes all 973 publicly runnable instances representing 908 sources', () => {
     const rows = [...bank,{ ...bank[0],id:'CLI-CN-002' },{ ...bank[0],id:'unrelated-development' }];
     const pack = selectReleasedPack(rows,config);
     verifyBenchmarkPack(pack);
-    expect(pack.scenarios).toHaveLength(944);
+    expect(pack.scenarios).toHaveLength(973);
     expect(pack.scenarios.filter(s => !hasReleasedMaterial(s))).toEqual([]);
     const localOnly = bank.filter(s => !hasReleasedMaterial(s));
-    expect(localOnly).toHaveLength(29);
-    expect(() => selectReleasedPack(bank, { ...config, scenarioIds: [localOnly[0].id] })).toThrow(/需要本机题包/);
-    expect(new Set(pack.scenarios.map(s => s.benchmarkSource?.id ?? s.id)).size).toBe(879);
+    expect(localOnly).toHaveLength(0);
+    expect(new Set(pack.scenarios.map(s => s.benchmarkSource?.id ?? s.id)).size).toBe(908);
     expect(pack.scenarios.map(s => s.id)).not.toContain('CLI-CN-002');
     expect(pack.scenarios.map(s => s.id)).not.toContain('unrelated-development');
   });

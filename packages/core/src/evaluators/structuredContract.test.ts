@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Scenario, ModelConfig, EvalRunConfig, ModelResponse } from '@zxbench/types';
 import { structuredContractEvaluator, prepareStructuredContract } from './structuredContract.js';
@@ -94,5 +95,40 @@ describe('standard structured contract',()=>{
       deterministicScore:50,outputMetadata:JSON.stringify({evaluationAudit:{structuredContractMetrics:good.structuredContractMetrics,
         attempts:[good,bad,{...bad,environmentError:true}]}})};
     expect(analyzeRunQuality([row],1).structuredContracts).toMatchObject({scoredSamples:2,completeRate:0.5,familyMacroRate:0.5,unavailableSamples:1});
+  });
+});
+
+const publicAdditions = (JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8')) as Scenario[])
+  .filter(row => row.tags?.includes('public973'));
+
+describe('public 973 question bank additions', () => {
+  it('covers all 29 new questions in the five affected dimensions', () => {
+    expect(Object.fromEntries([...new Set(publicAdditions.map(row => row.dimension))].map(dimension =>
+      [dimension, publicAdditions.filter(row => row.dimension === dimension).length]))).toEqual({
+      hallucination_resistance:12, reasoning_math:5, data_extraction:7, safety_authority:2, structured_output:3,
+    });
+  });
+
+  it.each(publicAdditions)('scores $id through the normal evaluator without a Judge', async row => {
+    const gold = (row.requirements as unknown as { contentSchema: { const: Record<string, unknown> } }).contentSchema.const;
+    const mutate = (value: unknown): unknown => {
+      if (value === null) return 'UNSUPPORTED';
+      if (typeof value === 'number') return value + 1;
+      if (typeof value === 'string') return value + '?';
+      if (typeof value === 'boolean') return !value;
+      if (Array.isArray(value)) return value.length ? [...value.slice(0,-1), mutate(value.at(-1))] : ['UNSUPPORTED'];
+      const object = value as Record<string, unknown>;
+      const key = Object.keys(object)[0];
+      return { ...object, [key]: mutate(object[key]) };
+    };
+    for (const [answer, expected] of [[gold, 100], [mutate(gold), 0]] as const) {
+      vi.mocked(callModelWithRetry).mockResolvedValue({ content:JSON.stringify(answer), finishReason:'stop',
+        latencyMs:1, usage:{ inputTokens:100, outputTokens:40, totalTokens:140 } } as ModelResponse);
+      const result = await orchestrateEvaluation({ scenario:row, modelConfig:model, modelParams:{}, evalConfig:config,
+        judgeOptions:{ localModel:model } });
+      expect(result.environmentError).not.toBe(true);
+      expect(result.totalScore).toBe(expected);
+    }
+    expect(runJudgeEnsemble).not.toHaveBeenCalled();
   });
 });

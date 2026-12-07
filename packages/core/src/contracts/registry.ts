@@ -60,7 +60,7 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
     consumedFields: ['go'], declaredFields: ['go', 'developmentShadow'], requiredFields: ['go'], capabilities: {},
   },
   structured_contract: {
-    grader:'structured_contract', version:'structured_contract_v4', compatibleVersions:['structured_contract_v1','structured_contract_v2','structured_contract_v3'], dimension:'structured_output',
+    grader:'structured_contract', version:'structured_contract_v4', compatibleVersions:['structured_contract_v1','structured_contract_v2','structured_contract_v3'], dimension:['structured_output','hallucination_resistance','reasoning_math','data_extraction','safety_authority'],
     consumedFields:['format','dialect','schema','contentSchema','assertions','references','formatAssertions','family','output_policy','generatedSchema','svg','oracleSet','oracleRef','oracleHash','sourceGroup','challengeFamily'],
     declaredFields:['format','dialect','schema','contentSchema','assertions','references','formatAssertions','family','output_policy','generatedSchema','svg','oracleSet','oracleRef','oracleHash','sourceGroup','challengeFamily','developmentShadow','provenance'],
     requiredFields:['format','dialect','schema','formatAssertions','family','output_policy'],

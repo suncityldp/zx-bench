@@ -9,7 +9,7 @@ const rows = bank.map((s: any) => ({ ...s, scoring:JSON.stringify(s.scoring), re
 
 describe('one authoritative released selector', () => {
   it('persists identical single/batch filters and empty filters mean the complete adopted release', () => {
-    expect(selectScenarioPack(rows,config).scenarios).toHaveLength(944);
+    expect(selectScenarioPack(rows,config).scenarios).toHaveLength(973);
     const selected = selectionConfig(config,{ dimensionIds:['program'], difficultyIds:['hard'] });
     expect(selected.difficultyFilter).toEqual(['hard']);
     const expected = bank.filter((s: any) => hasReleasedMaterial(s) && s.dimension === 'program' && s.difficulty === 'hard').map((s: any) => s.id).sort();

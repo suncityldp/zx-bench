@@ -958,16 +958,16 @@
     }
   ],
   "scoring": "mean execution instances within source, then original source difficulty/attack weights",
-  "runtimeCatalogScopeRevision": "ceiling-repair418-cloud-v1",
+  "runtimeCatalogScopeRevision": "public973-v1",
   "programAgentRevision": "zxbench-next-program-agent-v2-20261204",
   "programEngineeringReplacements": 60,
   "executionScope": {
     "path": "released-execution-ids.json",
-    "sha256": "59eafa2a238b11832a6af2192e21b0c191a6a640726bf7e6b11c703e20d2f488"
+    "sha256": "7b1635814b426eb5e47e2403ac9947f93ca0fabc9a1ab6233148c494b2684526"
   },
   "publicRuntime": {
-    "bundledQuestions": 944,
-    "localMaterialQuestions": 29,
-    "restrictedQuestions": 29
+    "bundledQuestions": 973,
+    "localMaterialQuestions": 0,
+    "restrictedQuestions": 0
   }
 }

@@ -2,9 +2,9 @@
 
 Benchmark local and API models on your own machine. Run the same tasks across models and inspect their answers, token usage, and scoring evidence.
 
-**v0.3.0** · [简体中文](README.md) · [Release downloads](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.0)
+**v0.3.1** · [简体中文](README.md) · [Release downloads](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.1)
 
-Select **跨家族锚点抽检** in the evaluation form to run 66 of the 944 public questions. The sample covers 11 dimensions with six questions each, including 44 new or replacement questions and 22 retained anchors. It shares 64 questions with the local sample. A panel-tiling reasoning task and a structured financial audit ledger replace the two local-only questions. [Question list](data/scenarios/anchor-pack-66.json)
+Select **跨家族锚点抽检** in the evaluation form to run 66 of the 973 public questions. The sample covers 11 dimensions with six questions each, including 44 new or replacement questions and 22 retained anchors. It shares 64 questions with the local sample. A panel-tiling reasoning task and a structured financial audit ledger replace the two local-only questions. [Question list](data/scenarios/anchor-pack-66.json)
 
 ## What’s new in v0.3
 
@@ -17,7 +17,7 @@ Select **跨家族锚点抽检** in the evaluation form to run 66 of the 944 pub
 | **Scoring and reports** | Rescore saved answers, review changes, or start a fresh attempt. Export verifiable result summaries or render a PDF report. |
 | **Inference and reliability** | Inspect the sent request, generation budget, stop reason, and token source. Use calibration views to compare confidence with real accuracy. |
 
-The main benchmark has **973 questions**. A fresh installation selects the **944 public questions**. The other **29** use existing local materials. Program remains at **150 questions**, with 60 engineering tasks replacing 60 earlier questions. The **60 Go questions** run and score separately.
+The main benchmark has **973 questions**. A fresh installation selects all 973. v0.3.1 adds 29 original questions in place of the previous release’s unavailable entries. Program remains at **150 questions**, with 60 engineering tasks replacing 60 earlier questions. The **60 Go questions** run and score separately.
 
 ## Fixes
 
