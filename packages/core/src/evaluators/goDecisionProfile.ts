@@ -2,7 +2,7 @@ import type { ModelChatMessage, ModelResponse } from '@zxbench/types';
 import type { CallModelOptions } from '../model/caller.js';
 import { combineGenerationResponses } from '../model/generationDiagnostics.js';
 import type { Evaluator } from './index.js';
-import { goRequest } from './goRequest.js';
+import { runGoQuestion } from './goRequest.js';
 
 type Values = Record<string, number>;
 type MoveEstimate = {
@@ -34,20 +34,22 @@ const protocol = 'go-six-decisions-v1';
 export async function runDecisionProfile(
   request: CallModelOptions, reference: DecisionReference, limit: number,
 ): Promise<ModelResponse> {
-  const responses: ModelResponse[] = [];
-  const turns: DecisionTurn[] = [];
-  let messages: ModelChatMessage[] = [];
-  for (const stage of reference.stages) {
-    if (!reference.sharedHistory) messages = [];
-    messages.push({ role: 'user', content: stage.prompt });
-    const response = await goRequest(request, [...messages], limit);
-    responses.push(response);
-    const finished = response.finishReason === 'stop';
-    turns.push({ content: response.content, finished });
-    if (!finished) break;
-    messages.push({ role: 'assistant', content: response.content });
-  }
-  return { ...combineGenerationResponses(responses), content: JSON.stringify({ protocol, turns }) };
+  return runGoQuestion(request, limit, async ask => {
+    const responses: ModelResponse[] = [];
+    const turns: DecisionTurn[] = [];
+    let messages: ModelChatMessage[] = [];
+    for (const stage of reference.stages) {
+      if (!reference.sharedHistory) messages = [];
+      messages.push({ role: 'user', content: stage.prompt });
+      const response = await ask([...messages]);
+      responses.push(response);
+      const finished = response.finishReason === 'stop';
+      turns.push({ content: response.content, finished });
+      if (!finished) break;
+      messages.push({ role: 'assistant', content: response.content });
+    }
+    return { ...combineGenerationResponses(responses), content: JSON.stringify({ protocol, turns }) };
+  });
 }
 
 function answerObject(text: string): Record<string, unknown> | undefined {

@@ -325,6 +325,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
   graderVersion:scenario.grader+'@'+scenario.graderVersion,modelOutput:content,
   outputMetadata:{finishReason:response?.finishReason??'unknown',truncated:response?.finishReason==='length',containsCodeBlock:/```/.test(content),
    containsFinalConclusion:!!content.trim(),outputLength:content.length,outputTokens:usage.outputTokens,inputTokens:usage.inputTokens,
+   generationDiagnostics:responses.flatMap(r=>r.generationDiagnostics??[]),
    incomplete:!observed,inferenceMs:Date.now()-started,maxTokens:modelConfig.name==='deepseek-flash'?393216:0,
    executionWorldTrace:trace,executionTraceSha256:snapshotHash(trace),[requirement]:{outputDirectory:out,sourceId:binding.sourceId,scoreObserved:observed,
     gradingCoverage:binding.gradingCoverage??'whole_source',originalOrdinal:binding.originalOrdinal,

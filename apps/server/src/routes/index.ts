@@ -61,6 +61,7 @@ import { selectLatestResultsByKey, selectLatestScenarioResults } from '../result
 import { ScenarioSelectionError, selectionConfig } from '../scenarioSelection.js';
 import { hasReleasedMaterial, releasedBenchmark, releasedEligibility, selectReleasedPack } from '../releasedBenchmark.js';
 import { go60Axes, go60Pack, selectGoIter17Pack } from '../goIter17Pack.js';
+import { createBasaltGoAdmission } from '../go/basaltAdmission.js';
 import { goRunProfile } from '../go/iter17Metrics.js';
 import { sixRunProfile } from '../go/sixProfile.js';
 import { computeSourceQuestionDimAvgs } from '@zxbench/core';
@@ -952,6 +953,32 @@ function pauseEvaluation(runId: string): boolean {
   if (!ctrl || ctrl.state !== 'running') return false;
   ctrl.state = 'paused';
   return true;
+}
+
+const BASALT_LOAD_REQUIRED = 'requires POST /v1/load with manual=true';
+const BASALT_EMPTY_STREAM = 'Basalt response stream ended before returning an answer';
+function isBasaltUnavailable(message: string): boolean {
+  return message.includes(BASALT_LOAD_REQUIRED) || message.startsWith('Basalt engine is no longer loaded')
+    || message.startsWith(BASALT_EMPTY_STREAM);
+}
+
+async function localBasaltInterruptionReason(baseUrl: string, signal: AbortSignal): Promise<string | undefined> {
+  if (!URL.canParse(baseUrl)) return;
+  const url = new URL('/v1/status', baseUrl);
+  if (!['http:', 'https:'].includes(url.protocol) || !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return;
+  try {
+    const response = await fetch(url, { redirect: 'error', signal: AbortSignal.any([signal, AbortSignal.timeout(1000)]) });
+    if (!response.ok) return;
+    const status = await response.json() as { service?: string; manual_load_only?: boolean; loaded?: boolean; loading?: boolean };
+    if (status.service !== 'basalt' && status.manual_load_only !== true) return;
+    if (status.loaded === false && status.loading === false) {
+      return 'Basalt engine is no longer loaded. Reload the model to resume.';
+    }
+    return `${BASALT_EMPTY_STREAM}. Check the Basalt logs before resuming.`;
+  } catch {
+    // Without fresh local server status, keep the stream failure's existing classification.
+    return;
+  }
 }
 
 /**
@@ -4685,6 +4712,8 @@ async function runEvaluation(
 
   // 确保并发数不超过题目总数（避免空转）
   const actualConcurrency = Math.min(concurrency, allPendingQuestions.length);
+  const goRun = ['go_iter17', 'go_six', 'go_freeboard', 'go_six_60'].includes(config.benchmarkSuite ?? '');
+  const waitForGoAdmission = goRun && actualConcurrency > 1 ? createBasaltGoAdmission(modelConfig.baseUrl) : undefined;
   console.log(`[Eval ${runId}] Queue built: ${allPendingQuestions.length} questions, ${actualConcurrency} workers (${parallelMode} mode)`);
 
   /** 处理单个题目（从全局队列中取出） */
@@ -4801,6 +4830,15 @@ async function runEvaluation(
         },
       });
 
+      const modelFailure = (result.outputMetadata.executionWorldTrace as { failure?: string } | undefined)?.failure;
+      if (result.environmentError && modelFailure && isBasaltUnavailable(modelFailure)) throw new Error(modelFailure);
+      const streamLostWithoutAnswer = !result.modelOutput?.trim() && result.outputMetadata.generationDiagnostics?.some(
+        diagnostic => diagnostic.stopSource === 'stream_eof' && !diagnostic.providerFinishReason);
+      if (streamLostWithoutAnswer) {
+        const reason = await localBasaltInterruptionReason(modelConfig.baseUrl, runSignal);
+        if (reason) throw new Error(reason);
+      }
+
       // A cancellation can race with final scoring. Never persist an answer once
       // its owning request has been detached from the live evaluation controller.
       if (runSignal.aborted || activeController.state === 'cancelled') {
@@ -4909,7 +4947,7 @@ async function runEvaluation(
       }
       // ===== 兜底：硬性配额/鉴权错误（余额不足、401/403 等）→ 暂停评测，避免烧 token =====
       // 不落 0 分：该题保持「未完成」，resume 后会自动重跑；其余 worker 会在 checkPause 处等待。
-      if (isHardQuotaError(errMsg) || errMsg.startsWith(`${DOCKER_NOT_READY}:`) || errMsg.startsWith('PROGRESSIVE_PREREQUISITE:')) {
+      if (isHardQuotaError(errMsg) || isBasaltUnavailable(errMsg) || errMsg.startsWith(`${DOCKER_NOT_READY}:`) || errMsg.startsWith('PROGRESSIVE_PREREQUISITE:')) {
         infrastructurePauseReason = errMsg;
         console.error(`[Eval ${runId}] 硬性错误，暂停评测（避免烧 token）: ${errMsg}`);
         pauseEvaluation(runId);
@@ -5022,6 +5060,11 @@ async function runEvaluation(
     while (true) {
       const checkResult = await checkPause(runId, activeController);
       if (checkResult === 'cancelled') return;
+      if (questionQueueIndex >= allPendingQuestions.length) return;
+      if (waitForGoAdmission) {
+        await waitForGoAdmission(activeController.abortController.signal, () => activeController.state === 'running');
+        if (activeController.state !== 'running') continue;
+      }
 
       const idx = questionQueueIndex++;
       if (idx >= allPendingQuestions.length) break;

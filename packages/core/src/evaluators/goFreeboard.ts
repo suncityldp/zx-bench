@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { ModelResponse, Scenario } from '@zxbench/types';
-import { goRequest } from './goRequest.js';
+import { runGoQuestion } from './goRequest.js';
 import { type CallModelOptions } from '../model/caller.js';
 import { combineGenerationResponses } from '../model/generationDiagnostics.js';
 import {movePoints,averageLossRange} from './freeboardMetrics.js';
@@ -32,24 +32,26 @@ function analyze<T>(job:unknown,signal?:AbortSignal):Promise<T>{
 }
 const live=new WeakMap<ModelResponse,First>();
 export async function runFreeboard(options:CallModelOptions,scenario:Scenario,limit:number):Promise<ModelResponse>{
-  const ref=scenario.expectedAnswer as Reference;
-  const ask=(content:string)=>goRequest(options,[{role:'user',content}],limit);
-  const first=await ask(scenario.promptTemplate);
-  const trace:Trace={protocol:'go-freeboard-v2',id:scenario.id,first:first.content,firstFinished:first.finishReason==='stop'};
-  const responses=[first];
-  let grade:First|undefined;
-  if(trace.firstFinished){
-    grade=await analyze<First>({action:'first',history:ref.history,answer:first.content},options.signal);
-    if(grade.state==='awaiting'){
-      trace.actualReply=grade.actualReply;
-      trace.feedback=grade.feedback+'\n以下是你首轮提交的完整答卷：\n'+first.content;
-      const second=await ask(trace.feedback);
-      responses.push(second);trace.second=second.content;trace.secondFinished=second.finishReason==='stop';
+  return runGoQuestion(options, limit, async (ask, signal) => {
+    const ref=scenario.expectedAnswer as Reference;
+    const submit=(content:string)=>ask([{role:'user',content}]);
+    const first=await submit(scenario.promptTemplate);
+    const trace:Trace={protocol:'go-freeboard-v2',id:scenario.id,first:first.content,firstFinished:first.finishReason==='stop'};
+    const responses=[first];
+    let grade:First|undefined;
+    if(trace.firstFinished){
+      grade=await analyze<First>({action:'first',history:ref.history,answer:first.content},signal);
+      if(grade.state==='awaiting'){
+        trace.actualReply=grade.actualReply;
+        trace.feedback=grade.feedback+'\n以下是你首轮提交的完整答卷：\n'+first.content;
+        const second=await submit(trace.feedback);
+        responses.push(second);trace.second=second.content;trace.secondFinished=second.finishReason==='stop';
+      }
     }
-  }
-  const response={...combineGenerationResponses(responses),content:JSON.stringify(trace)};
-  if(grade)live.set(response,grade);
-  return response;
+    const response={...combineGenerationResponses(responses),content:JSON.stringify(trace)};
+    if(grade)live.set(response,grade);
+    return response;
+  });
 }
 export const freeboardEvaluator:Evaluator={
   name:'go_freeboard',version:'2.0.0',scoringAuthority:'deterministic',

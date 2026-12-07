@@ -267,6 +267,7 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
   graderVersion:scenario.grader+'@'+scenario.graderVersion,modelOutput,
   outputMetadata:{finishReason:responses.at(-1)?.finishReason??'unknown',truncated:termination==='truncated',containsCodeBlock:false,
    containsFinalConclusion:!!capture?.available,outputLength:modelOutput.length,outputTokens:usage.outputTokens,inputTokens:usage.inputTokens,
+   generationDiagnostics:responses.flatMap(r=>r.generationDiagnostics??[]),
    incomplete:!observed,inferenceMs:Date.now()-started,maxTokens:isDeepSeek?393216:0,
    ...(pendingSemanticReview?{selectedJson:{sourceId:scenario.id,outputDirectory:out,artifact:capture.capture.artifact,protectedInput:capture.protectedInput,
     scoreObserved:false,pendingSemanticReview,failure,gradingCoverage:binding.gradingCoverage??'whole_source'}}:{}),

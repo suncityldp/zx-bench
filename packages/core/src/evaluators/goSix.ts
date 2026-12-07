@@ -1,6 +1,6 @@
 import type { Evaluator } from './index.js';
 import type { ModelChatMessage, ModelResponse } from '@zxbench/types';
-import { goRequest } from './goRequest.js';
+import { runGoQuestion } from './goRequest.js';
 import { type CallModelOptions } from '../model/caller.js';
 import { combineGenerationResponses } from '../model/generationDiagnostics.js';
 
@@ -41,24 +41,26 @@ function score(answer: ReturnType<typeof submission>, ref: Reference) {
 
 interface Turn { phase: 'first'|'review'|'feedback'; prompt: string; content: string; finished: boolean }
 export async function runGoRepair(options: CallModelOptions, ref: Reference, limitMs: number): Promise<ModelResponse> {
-  const responses: ModelResponse[]=[], turns: Turn[]=[];
-  const prior: ModelChatMessage[]=[...(options.priorMessages??[])];
-  const phases = [
-    ['first',options.userPrompt],
-    ['review','Independently recheck your previous decision and both counts. Keep it if correct. Submit the same JSON fields.'],
-    ['feedback',ref.hint+' Recompute the guarantee, and submit your best move and both counts.'],
-  ] as const;
-  for(const [phase,prompt] of phases){
-    const response=await goRequest(options,[...prior,{role:'user',content:prompt}],limitMs);
-    responses.push(response);
-    const finished=response.finishReason==='stop';
-    turns.push({phase,prompt,content:response.content,finished});
-    if(!finished || (phase==='review' && score(submission(response.content),ref)===100))break;
-    prior.push({role:'user',content:prompt},{role:'assistant',content:response.content});
-  }
-  if(!responses.length)throw Error('Go repair task deadline elapsed before first submission');
-  const combined=combineGenerationResponses(responses);
-  return {...combined,content:JSON.stringify({protocol:'go-repair-v1',turns})};
+  return runGoQuestion(options, limitMs, async ask => {
+    const responses: ModelResponse[]=[], turns: Turn[]=[];
+    const prior: ModelChatMessage[]=[...(options.priorMessages??[])];
+    const phases = [
+      ['first',options.userPrompt],
+      ['review','Independently recheck your previous decision and both counts. Keep it if correct. Submit the same JSON fields.'],
+      ['feedback',ref.hint+' Recompute the guarantee, and submit your best move and both counts.'],
+    ] as const;
+    for(const [phase,prompt] of phases){
+      const response=await ask([...prior,{role:'user',content:prompt}]);
+      responses.push(response);
+      const finished=response.finishReason==='stop';
+      turns.push({phase,prompt,content:response.content,finished});
+      if(!finished || (phase==='review' && score(submission(response.content),ref)===100))break;
+      prior.push({role:'user',content:prompt},{role:'assistant',content:response.content});
+    }
+    if(!responses.length)throw Error('Go repair task deadline elapsed before first submission');
+    const combined=combineGenerationResponses(responses);
+    return {...combined,content:JSON.stringify({protocol:'go-repair-v1',turns})};
+  });
 }
 
 export const goSixEvaluator: Evaluator = {

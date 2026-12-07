@@ -281,6 +281,48 @@ describe('audited run API without network or real database', () => {
     await vi.waitFor(() => expect(saved.get(id)?.status).toBe('completed'));
     expect(runMultipleEvaluations).toHaveBeenCalledTimes(1);
   });
+  it.each(['thrown', 'captured', 'unloaded stream', 'loaded stream'] as const)('pauses on a %s Basalt interruption without saving a zero', async mode => {
+    const evaluate = vi.mocked(runMultipleEvaluations).getMockImplementation()!;
+    const failure = 'Model API error 503: Qwen4 requires POST /v1/load with manual=true';
+    const isStream = mode === 'unloaded stream' || mode === 'loaded stream';
+    const backend = vi.fn().mockResolvedValue(Response.json({ service: 'basalt', manual_load_only: true, loaded: mode === 'loaded stream', loading: false }));
+    if (mode === 'thrown') vi.mocked(runMultipleEvaluations).mockRejectedValueOnce(new Error(failure));
+    else if (mode === 'captured') vi.mocked(runMultipleEvaluations).mockImplementationOnce(async (...args) => ({
+      ...await evaluate(...args), environmentError: true,
+      outputMetadata: { inputTokens: 0, outputTokens: 0, executionWorldTrace: { failure } },
+    } as any));
+    else {
+      const localModel = { ...model, baseUrl: 'http://127.0.0.1:8280/v1' };
+      db.modelConfig.findUnique.mockResolvedValue(localModel);
+      db.evalRun.findUnique.mockImplementation(async ({ where, include }) => {
+        const run = saved.get(where.id);
+        return run && include?.modelConfig ? { ...run, modelConfig: localModel } : run;
+      });
+      vi.stubGlobal('fetch', backend);
+      vi.mocked(runMultipleEvaluations).mockImplementationOnce(async (...args) => ({
+        ...await evaluate(...args), modelOutput: '',
+        outputMetadata: { inputTokens: 0, outputTokens: 0, generationDiagnostics: [{ stopSource: 'stream_eof' }] },
+      } as any));
+    }
+    try {
+      const response = await app.inject({ method: 'POST', url: '/api/runs', payload: { modelConfigId: 'mock', scenarioIds: [row.id] } });
+      const id = response.json().data.id;
+      await vi.waitFor(() => expect(saved.get(id)?.status).toBe('paused'));
+      expect(db.scenarioResult.create).not.toHaveBeenCalled();
+      const reasons = {
+        'thrown': 'manual=true', 'captured': 'manual=true', 'unloaded stream': 'Basalt engine is no longer loaded',
+        'loaded stream': 'Basalt response stream ended before returning an answer',
+      };
+      expect(JSON.parse(saved.get(id)!.summary).pauseReason).toContain(reasons[mode]);
+      if (isStream) expect(backend).toHaveBeenCalledOnce();
+      const resumed = await app.inject({ method: 'POST', url: `/api/runs/${id}/resume`, payload: {} });
+      expect(resumed.statusCode).toBe(200);
+      await vi.waitFor(() => expect(saved.get(id)?.status).toBe('completed'));
+      expect(db.scenarioResult.create).toHaveBeenCalledOnce();
+    } finally {
+      if (isStream) vi.unstubAllGlobals();
+    }
+  });
   it('keeps a Docker-blocked question in the queue and retries it after resume', async () => {
     const evaluate = vi.mocked(runMultipleEvaluations).getMockImplementation()!;
     vi.mocked(runMultipleEvaluations).mockRejectedValueOnce(new Error('DOCKER_NOT_READY: startup failed')).mockImplementation(evaluate);
