@@ -158,7 +158,7 @@
     "packages/core/src/sandbox/index.ts": "8e6ab5ca35186c43232e3d579bcd06cb99ab4a7687c963e0b6f74a61c090dcdd",
     "packages/core/src/scoring.ts": "2178befbbd09af232f927430cb61b5ea2962ede65858fa42bf9fd40121105d0c",
     "packages/types/src/index.ts": "df90a96c065ad6cf685126bfaec12c7c12cc937f071d0ace88895b99a55dcdae",
-    "pnpm-lock.yaml": "c211a0f071daaa00581cb3f284cbf3e0af9e5955b81e35f2e7fd71683ee887ed",
+    "pnpm-lock.yaml": "a37ca6a9478e916f789221675aef38c220b9e66944f3b18f7fda6c5d06236000",
     "scripts/build-advanced-cli-docker.mjs": "c4e15db086697aef43421bd6235d822244b9d3bb724c51896aa6fbe38abb2489",
     "scripts/build-recovery-world-docker.mjs": "890a43338add0e9d865b53394d198e91c5ab94a6389ddd90e228163430642e0c",
     "scripts/build-tool-world-pilots.mjs": "87644618e8a73aa8cc5a679c2c638c5df6e933325bc71a57c118ab559f953bd7",
