@@ -47,6 +47,7 @@ const CSPROJ = [
   '    <TargetFramework>net8.0</TargetFramework>',
   '    <Nullable>disable</Nullable>',
   '    <ImplicitUsings>disable</ImplicitUsings>',
+  '    <RestoreIgnoreFailedSources>true</RestoreIgnoreFailedSources>',
   '  </PropertyGroup>',
   '</Project>',
 ].join('\n');
@@ -109,7 +110,7 @@ export async function runCsharpTestsInContainer(
     const harness = buildCsharpHarness(sourceCode, [{ ...testCases[i], testCode: testCases[i].testCode + `\nConsole.WriteLine("\\n${token}");` }], fixture);
     const res = await runInContainer({
       image: CS_IMAGE,
-      command: ['sh', '-c', `dotnet build app.csproj -o /tmp/build && printf '\\n${token}_COMPILED\\n' && dotnet /tmp/build/app.dll`],
+      command: ['sh', '-c', `dotnet build app.csproj -o /tmp/build -p:BaseIntermediateOutputPath=/tmp/obj/ && printf '\\n${token}_COMPILED\\n' && dotnet /tmp/build/app.dll`],
       files: [
         { path: 'Program.cs', content: harness['Program.cs'] },
         { path: 'app.csproj', content: harness['app.csproj'] },
@@ -117,12 +118,15 @@ export async function runCsharpTestsInContainer(
       timeoutMs,
       memoryMb: 512,
       pidsLimit: 128,
-      readOnly: false,
+      // Match the isolated .NET runner's fresh, writable SDK and NuGet state.
+      readOnlyRoot: true,
       env: {
-        DOTNET_CLI_HOME: '/tmp/dotnet',
-        DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1',
-        DOTNET_NOLOGO: '1',
         HOME: '/tmp',
+        TMPDIR: '/tmp',
+        DOTNET_CLI_HOME: '/tmp',
+        NUGET_PACKAGES: '/tmp/nuget',
+        DOTNET_NOLOGO: '1',
+        DOTNET_CLI_TELEMETRY_OPTOUT: '1',
       },
     });
     const didComplete = completed(res.stdout, token);

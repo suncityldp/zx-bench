@@ -19,6 +19,7 @@ integration('isolated C# adapter and host-owned predicates',()=>{
       const legacy=await runCsharpTestsInContainer(code,scenario.hiddenTests,scenario.requirements.fixture);
       expect(legacy.timedOut,`${id}/${kind} legacy timeout`).toBe(false);
       expect(legacy.tests).toHaveLength(scenario.hiddenTests.length);
+      if(kind==='gold')expect(legacy.success,legacy.stderr+'\n'+legacy.stdout).toBe(true);
       for(const [i,test] of scenario.hiddenTests.entries())expect(r.runtimeEvaluation?.details.find((d:any)=>d.testId===test.id)?.passed,
         `${id}/${kind}/${test.id} changed semantics`).toBe(legacy.tests[i].passed);
     }

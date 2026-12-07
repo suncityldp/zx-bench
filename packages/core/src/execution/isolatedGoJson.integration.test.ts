@@ -18,7 +18,10 @@ integration('isolated Go adapters', () => {
         const migrated = {...scenario, graderVersion:'4.14.0', requirements:{...scenario.requirements, isolatedGoJson:fixture.contract}};
         const result = await codeRepairEvaluator.evaluate(migrated, '```go\n' + code + '\n```', {} as any);
         expect(result.environmentError, result.evidence?.join('\n')).toBe(false);
-        if (kind === 'gold') expect(result.axisScores?.test_pass).toBe(100);
+        if (kind === 'gold') {
+          const failed = result.runtimeEvaluation?.details.filter(detail => !detail.passed);
+          expect(result.axisScores?.test_pass, JSON.stringify(failed)).toBe(100);
+        }
         else expect(result.axisScores?.test_pass).toBeLessThan(100);
         const legacy = await runGoTestsInContainer(code, scenario.hiddenTests, scenario.requirements.fixture);
         expect(legacy.timedOut).toBe(false);
