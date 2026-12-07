@@ -29,11 +29,12 @@ import type {
   CriterionResult,
   VisibleRationaleMode,
 } from '@zxbench/types';
-import { callModelWithRetry } from './model/caller.js';
+import { callModelWithRetry, ModelDeadlineError } from './model/caller.js';
 import { runAgentLoop, type AgentLoopConfig } from './agentLoop/loop.js';
 import { runWorldLoop, verifiedWorldFinalMessage, normalizeWorldFinalTrace, type WorldConfig, type WorldTrace } from './execution/worldLoop.js';
 import { runShellLoop, type ShellConfig } from './execution/shellLoop.js';
-import { executionTimeoutMs } from './execution/budget.js';
+import { candidateQuestionPrompt } from './execution/budget.js';
+import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
 import { createHash } from 'node:crypto';
 import { buildOutputMetadata } from '@zxbench/utils';
 import { runTieredJudge, runJudgeEnsemble, computeJudgeScore, type JudgeOptions } from './judge/index.js';
@@ -137,14 +138,13 @@ function resolveUserPrompt(dimension: string, modelConfig: ModelConfig, promptTe
   return '/no_think\n' + promptTemplate;
 }
 
-/** 是否存在约束项（任一 token 上限或时间上限开启即视为激活） */
+/** 是否存在约束项（仅 token 上限控制能否升级 token 预算） */
 function hasActiveConstraints(constraints?: EvalConstraints): boolean {
   if (!constraints) return false;
   return (
     constraints.maxTotalTokens != null ||
     constraints.maxReasoningTokens != null ||
-    constraints.maxAnswerTokens != null ||
-    constraints.hardTimeLimitMs != null
+    constraints.maxAnswerTokens != null
   );
 }
 
@@ -244,16 +244,16 @@ export function buildConstraintCriteria(
     });
   }
 
-  if (constraints.hardTimeLimitMs != null) {
-    const exceeded = (result.outputMetadata.incompleteReasons ?? [])
-      .some((reason) => reason.startsWith('HARD_TIME_LIMIT'));
+  const deadlineEvidence = result.outputMetadata.incompleteReasons?.find(reason => reason.startsWith('HARD_TIME_LIMIT'));
+  if (constraints.hardTimeLimitMs != null
+    && (constraints.hardTimeLimitMs !== CANDIDATE_QUESTION_TIMEOUT_MS || deadlineEvidence)) {
     criteria.push({
       id: 'hard_time_limit',
       description: `在 ${constraints.hardTimeLimitMs}ms 硬止损内产出作答`,
-      status: exceeded ? 'fail' : 'pass',
+      status: deadlineEvidence ? 'fail' : 'pass',
       critical: true,
       source: 'rule',
-      evidence: exceeded ? 'HARD_TIME_LIMIT reached — no scorable answer' : 'completed within the hard time limit',
+      evidence: deadlineEvidence ?? 'completed within the hard time limit',
     });
   }
 
@@ -277,7 +277,21 @@ export async function orchestrateEvaluation(options: OrchestrateOptions): Promis
   // Applies to direct/development calls too, before candidate, container or Judge work.
   // Saved-answer grading retains the historic execution contract for auditing.
   if (!options.savedCandidate) assertNoKnownScenarioDefects(options.scenario);
-  const result = await evaluateCandidate(options);
+  const executionConstraints = options.savedCandidate ? options.constraints
+    : { ...options.constraints, hardTimeLimitMs: CANDIDATE_QUESTION_TIMEOUT_MS };
+  const startedAt = new Date().toISOString();
+  let result: ScenarioResult;
+  try {
+    result = await evaluateCandidate({ ...options, constraints: executionConstraints });
+  } catch (error) {
+    if (options.signal?.aborted || !(error instanceof ModelDeadlineError)) throw error;
+    const now = new Date().toISOString();
+    result = buildLimitExceededResult(options.scenario,
+      `HARD_TIME_LIMIT: Model call timed out after ${CANDIDATE_QUESTION_TIMEOUT_MS}ms`,
+      startedAt, now,
+      executionConstraints?.onLimit, { maxTokens: options.modelParams.maxTokens });
+  }
+  if (!options.savedCandidate) result.outputMetadata.candidateHardTimeLimitMs = CANDIDATE_QUESTION_TIMEOUT_MS;
   // Early empty-output / token-limit exits must not disappear from strict-IF denominators.
   if (!result.modelOutput.trim() && !result.criterionResults && options.scenario.grader.startsWith('instruction_checklist')) {
     const constraints = (options.scenario.requirements as unknown as { constraints?: Array<{ id: string; description: string; critical?: boolean }> })?.constraints;
@@ -285,7 +299,7 @@ export async function orchestrateEvaluation(options: OrchestrateOptions): Promis
       status: 'fail', critical: c.critical === true, source: 'rule', evidence: 'No candidate answer' }));
   }
   // Keep evaluator checks and runtime checks together so strict pass includes both.
-  const runtimeCriteria = buildConstraintCriteria(resolveConstraints(options.scenario, options.constraints), result);
+  const runtimeCriteria = buildConstraintCriteria(resolveConstraints(options.scenario, executionConstraints), result);
   if (runtimeCriteria.length > 0) result.criterionResults = [...(result.criterionResults ?? []), ...runtimeCriteria];
   if (options.scenario.grader === 'structured_contract' && !result.environmentError) {
     if (!result.structuredContractMetrics) {
@@ -380,19 +394,11 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   // ===== Stage 1.5: 沙箱工作区探查（requiresSandbox 实地调查题） =====
   // 物化题述工作区（文件树/git 仓库）→ 执行探查 → 生成真实转录注入 prompt，
   // 模型基于真实数据推理作答（端口优先级/环境变量覆盖/git 作者去重等）
-  let userPrompt = resolveUserPrompt(scenario.dimension, modelConfig, scenario.promptTemplate);
+  let userPrompt = resolveUserPrompt(scenario.dimension, modelConfig, candidateQuestionPrompt(scenario));
   let sandboxEvaluation: RuntimeEvaluation | undefined;
   let sandboxSummary: string | null = null;
   const scenarioRequirements = (scenario.requirements ?? {}) as Record<string, unknown>;
-  const partHardSeconds = Number(scenarioRequirements.hardSeconds);
-  // 题级预算单独走 `hardTimeoutMs`，不再借 `timeout` 覆盖模型默认值：
-  // caller 侧按 min(hardTimeLimitMs ?? timeout ?? 600s, hardTimeoutMs) 取小，
-  // 让「题面时限N秒」与运行级硬止损同时生效（此前运行级会把题级预算整个顶掉）。
-  const scenarioHardTimeoutMs = Number.isFinite(partHardSeconds) && partHardSeconds > 0
-    ? partHardSeconds * 1000
-    : undefined;
-  const loopHardTimeoutMs = executionTimeoutMs(scenarioRequirements.hardSeconds,
-    effectiveConstraints, { ...modelConfig.defaultParams, ...modelParams });
+  const questionTimeoutMs = CANDIDATE_QUESTION_TIMEOUT_MS;
 
   // ===== Stage 1.55: 多文件仓库题（project_repair）——注入仓库文件内容 =====
   // P4 事故修复：AG 系列新题的 promptTemplate 是通用英文模板（不内嵌源码），而
@@ -447,7 +453,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       modelParams,
       constraints: effectiveConstraints,
       maxTokens: effectiveMaxTokens,
-      hardTimeoutMs: loopHardTimeoutMs,
+      hardTimeoutMs: questionTimeoutMs,
       signal: options.signal,
     });
     // 直接续走既有评分/落库流程：模型响应上挂着完整轨迹，evaluator 从 modelResponse.agentLoop 读取
@@ -466,7 +472,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       modelParams,
       constraints: effectiveConstraints,
       maxTokens: effectiveMaxTokens,
-      hardTimeoutMs: loopHardTimeoutMs,
+      hardTimeoutMs: questionTimeoutMs,
       signal: options.signal,
     });
     modelResponse = worldResult.response;
@@ -475,38 +481,41 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     modelResponse = await runShellLoop({ config: scenarioRequirements.executionShell as ShellConfig,
       task: scenario.promptTemplate, modelConfig, modelParams, constraints: effectiveConstraints,
       maxTokens: effectiveMaxTokens,
-      hardTimeoutMs: loopHardTimeoutMs, signal: options.signal });
+      hardTimeoutMs: questionTimeoutMs, signal: options.signal });
   } else {
-    try {
-      modelResponse = options.savedCandidate ? options.savedCandidate.response : await callModelWithRetry({
+    const deadline = Date.now() + questionTimeoutMs;
+    const callCandidate = () => {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) throw new ModelDeadlineError(questionTimeoutMs);
+      return callModelWithRetry({
         config: modelConfig,
-        params: { ...modelParams, maxTokens: effectiveMaxTokens, hardTimeoutMs: scenarioHardTimeoutMs },
+        params: { ...modelParams, maxTokens: effectiveMaxTokens, hardTimeoutMs: remaining },
         systemPrompt,
         userPrompt,
         priorMessages: options.priorMessages,
         signal: options.signal,
         constraints: effectiveConstraints,
-        stream: true, // 流式调用以获取精确 TTFT 和生成速度
+        stream: true,
+        keepPartialOnDeadline: scenario.grader === 'ultra_batch_part',
       });
-    } catch (err) {
-      // A run-level cancellation is not a model timeout or a scoreable candidate.
-      // Let the run controller discard this in-flight attempt without writing a 0.
-      if (options.signal?.aborted) throw err;
-      // 思考/时间超限 → 中断并判分（不抛异常，快速推进队列）
-      const msg = err instanceof Error ? err.message : String(err);
-      const isTimeout = (err as Error)?.name === 'AbortError' || /timed out|timeout/i.test(msg);
-      if (isTimeout) {
-        console.warn(`[orchestrator] ${msg} for scenario ${scenario.id} — marking reasoning limit exceeded`);
-        return buildLimitExceededResult(
-          scenario,
-          `HARD_TIME_LIMIT: ${msg} — hard time limit reached`,
-          startedAt,
-          new Date().toISOString(),
-          onLimit,
-          { maxTokens: effectiveMaxTokens },
-        );
+    };
+    try {
+      modelResponse = options.savedCandidate ? options.savedCandidate.response : await callCandidate();
+      if (!options.savedCandidate && !constraintsActive && scenario.grader !== 'structured_contract') {
+        for (const budget of TOKEN_RETRY_BUDGETS) {
+          if (modelResponse.content.trim() || modelResponse.finishReason !== 'length') break;
+          effectiveMaxTokens = budget;
+          attemptedTokenBudgets.push(budget);
+          console.warn(`[orchestrator] Empty token-limited output for ${scenario.id}; retrying with maxTokens=${budget}`);
+          modelResponse = await callCandidate();
+        }
       }
-      throw err; // 其他错误照常抛出
+    } catch (err) {
+      if (options.signal?.aborted || !(err instanceof ModelDeadlineError)) throw err;
+      return buildLimitExceededResult(
+        scenario, `HARD_TIME_LIMIT: Model call timed out after ${questionTimeoutMs}ms`,
+        startedAt, new Date().toISOString(), onLimit, { maxTokens: effectiveMaxTokens },
+      );
     }
   }
 
@@ -545,32 +554,6 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
           maxTokens: effectiveMaxTokens,
         },
       );
-    }
-  }
-
-  if (!hasExecutionTrace && !options.savedCandidate && !constraintsActive && scenario.grader !== 'structured_contract') {
-    for (let retryAttempt = 0; retryAttempt < TOKEN_RETRY_BUDGETS.length; retryAttempt++) {
-      const hasContent = modelResponse.content && modelResponse.content.trim().length > 0;
-      if (hasContent) break;
-      // 只有 finish_reason=length 才是 token 耗尽，其他原因（error/stop）不重试
-      if (modelResponse.finishReason !== 'length') break;
-
-      effectiveMaxTokens = TOKEN_RETRY_BUDGETS[retryAttempt];
-      attemptedTokenBudgets.push(effectiveMaxTokens);
-      console.warn(
-        `[orchestrator] Reasoning model empty output (attempt ${retryAttempt + 1}), ` +
-        `upgrading maxTokens ${effectiveMaxTokens} for ${scenario.id}`
-      );
-      modelResponse = await callModelWithRetry({
-        config: modelConfig,
-        params: { ...modelParams, maxTokens: effectiveMaxTokens, hardTimeoutMs: scenarioHardTimeoutMs },
-        systemPrompt,
-        userPrompt,
-        priorMessages: options.priorMessages,
-        signal: options.signal,
-        constraints: effectiveConstraints,
-        stream: true,
-      });
     }
   }
 
@@ -652,14 +635,14 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   if (options.savedCandidate?.metadata) outputMetadata = { ...structuredClone(options.savedCandidate.metadata), ...outputMetadata };
   outputMetadata.inputTokens = modelResponse.usage.inputTokens;
   outputMetadata.candidateGenerated = !options.savedCandidate;
-  const loopTrace = (modelResponse.executionWorld ?? modelResponse.shellLoop) as
+  const loopTrace = (modelResponse.executionWorld ?? modelResponse.shellLoop ?? modelResponse.agentLoop) as
     { terminationReason?: string; turnErrors?: string[]; errors?: string[] } | undefined;
   if (loopTrace) {
     // Legacy empty-answer records fabricated retries before inspecting the trace.
     delete outputMetadata.retryChainExhausted;
     delete outputMetadata.retryBudgets;
     const reasons = [...(loopTrace.turnErrors ?? []), ...(loopTrace.errors ?? [])];
-    if (loopTrace.terminationReason === 'timeout' || reasons.some(reason => /TOTAL_TIMEOUT|MODEL_ERROR:.*(?:timed out|timeout)/i.test(reason))) {
+    if (loopTrace.terminationReason === 'timeout' || reasons.some(reason => /TOTAL_TIMEOUT|^TURN_\d+_TIMEOUT:/.test(reason))) {
       outputMetadata.incomplete = true;
       outputMetadata.incompleteReasons = [...(outputMetadata.incompleteReasons ?? []), 'HARD_TIME_LIMIT: execution loop timed out'];
     }
@@ -691,6 +674,12 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   outputMetadata.ttftMs = modelResponse.ttftMs ?? outputMetadata.ttftMs;
   // 尝试提取 LM Studio 原生 timing 数据（不同版本字段名可能不同）
   const rawData = modelResponse.raw as Record<string, unknown> | undefined;
+  const partialDeadline = rawData?.hardDeadlineReached === true;
+  if (partialDeadline) {
+    outputMetadata.incomplete = true;
+    outputMetadata.incompleteReasons = [...(outputMetadata.incompleteReasons ?? []),
+      `HARD_TIME_LIMIT: Model call timed out after ${questionTimeoutMs}ms; scoring completed records`];
+  }
   const stats = rawData?.stats as Record<string, number> | undefined;
   const timings = rawData?.timings as Record<string, number> | undefined;
   if (stats?.tokens_per_second) {
@@ -730,7 +719,9 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   } else {
     throw new Error(`GRADING_UNAVAILABLE: No evaluator found for ${scenario.grader}@${scenario.graderVersion}`);
   }
-  if (scenario.grader === 'structured_contract') formatParseSuccess = result.formatParseSuccess ?? false;
+  if (scenario.grader === 'structured_contract' || scenario.grader === 'ultra_batch_part') {
+    formatParseSuccess = result.formatParseSuccess ?? false;
+  }
 
   // 检测代码块提取失败（模型有代码但未使用 Markdown 格式）
   const codeExtractionFailed = result.codeExtractionFailed === true
@@ -991,6 +982,12 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     result.humanReviewRequired = true;
     result.evidence = [...(result.evidence ?? []), 'MATH_JUDGE_DISPUTE: answer verification conflicts with semantic judgment'];
   }
+  if (partialDeadline) {
+    result.evidence = [`HARD_TIME_LIMIT: Model call timed out after ${questionTimeoutMs}ms; scored completed records`,
+      ...(result.evidence ?? [])];
+  }
+  const deadlineEvidence = outputMetadata.incompleteReasons?.find(reason => reason.startsWith('HARD_TIME_LIMIT'));
+  if (deadlineEvidence && !partialDeadline) result.evidence = [deadlineEvidence, ...(result.evidence ?? [])];
   if (outputMetadata.incomplete) {
     result.evidence = [...(result.evidence || []), 'Sample marked as incomplete (truncated)'];
   }
@@ -1066,6 +1063,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     // 导致「Judge 已跳过、轴已标 unmeasured，但 environmentError 落库为 0」，
     // 退化的规则分仍被计入均分（2026-08-28 修）。
     environmentError: result.environmentError === true,
+    reasoningLimitExceeded: Boolean(deadlineEvidence),
     startedAt,
     finishedAt,
   });

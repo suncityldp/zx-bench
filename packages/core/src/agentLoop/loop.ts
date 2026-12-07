@@ -13,7 +13,7 @@
 // ============================================================
 
 import type { EvalConstraints, ModelConfig, ModelParams, ModelResponse, TokenUsage } from '@zxbench/types';
-import { callModelWithRetry } from '../model/caller.js';
+import { callModelWithRetry, ModelDeadlineError } from '../model/caller.js';
 import { DockerRetailRuntime } from '../execution/retailDocker.js';
 import {
   RETAIL_POLICY,
@@ -217,12 +217,17 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
       `【请输出第 ${turnNo} 轮回复（只输出协议规定的 CALL / SAY 行）】`,
     ].filter(Boolean).join('\n\n');
 
+    const remaining = hardTimeoutMs - (Date.now() - startedAt);
+    if (remaining <= 0) {
+      turnErrors.push('AGENT_TOTAL_TIMEOUT');
+      break;
+    }
     let response: ModelResponse;
     try {
       response = await callModelWithRetry({
         config: modelConfig,
         params: { ...(options.modelParams ?? modelConfig.defaultParams), maxTokens,
-          hardTimeoutMs: Math.max(1, hardTimeoutMs - (Date.now() - startedAt)) },
+          hardTimeoutMs: remaining },
         constraints: options.constraints,
         systemPrompt,
         userPrompt,
@@ -232,8 +237,8 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       // 首轮就超时 → 交给编排器既有的 limit 路径处理；后续轮超时 → 停止闭环、按已完成轨迹判分
-      if (turnNo === 1) throw err;
-      turnErrors.push(`TURN_${turnNo}_${/timed out|timeout/i.test(message) ? 'TIMEOUT' : 'ERROR'}: ${message}`);
+      if (options.signal?.aborted || turnNo === 1) throw err;
+      turnErrors.push(`TURN_${turnNo}_${err instanceof ModelDeadlineError ? 'TIMEOUT' : 'ERROR'}: ${message}`);
       break;
     }
 

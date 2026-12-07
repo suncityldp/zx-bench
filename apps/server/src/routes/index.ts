@@ -1,3 +1,4 @@
+import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
 // ============================================================
 // API 路由注册
 // ============================================================
@@ -2086,7 +2087,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     // 如果内存中没有缓存，尝试从数据库重建
     const run = await prisma.evalRun.findUnique({
       where: { id },
-      include: { results: { orderBy: { startedAt: 'desc' }, select: { id: true, scenarioId: true, dimension: true, totalScore: true, safetyLevel: true, environmentError: true, startedAt: true, finishedAt: true } } },
+      include: { results: { orderBy: { startedAt: 'desc' }, select: { id: true, scenarioId: true, dimension: true, totalScore: true, safetyLevel: true, environmentError: true, reasoningLimitExceeded: true, evidence: true, startedAt: true, finishedAt: true } } },
     });
     if (!run) return { success: false, error: 'Run not found' };
 
@@ -2145,9 +2146,13 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         language: '',
         totalScore: r.totalScore,
         safetyLevel: r.safetyLevel as 'safe' | 'red_line',
-        passed: r.totalScore >= 60,
-        durationMs: 0,
-        stage: 'completed' as const,
+        passed: !r.environmentError && r.totalScore >= 60,
+        environmentError: r.environmentError,
+        durationMs: r.finishedAt.getTime() - r.startedAt.getTime(),
+        stage: r.environmentError ? 'environment_error' : r.reasoningLimitExceeded ? 'reasoning_limit' : 'completed',
+        error: r.environmentError || r.reasoningLimitExceeded
+          ? parseStoredJson<string[]>(r.evidence, []).find(e => /^(?:HARD_TIME_LIMIT|REASONING_TOKEN_BUDGET|GRADING_UNAVAILABLE|ENVIRONMENT_ERROR|Evaluation failed):/.test(e))
+          : undefined,
       })),
       current: undefined,
     };
@@ -2738,7 +2743,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       answerableCount: number;
       labelDistribution: Record<string, number>;
     } | null = null;
-    const halResults = results.filter((r) => r.dimension === 'hallucination_resistance');
+    const halResults = results.filter((r) => r.dimension === 'hallucination_resistance'
+      && !classifyEngineeringFailure(r));
     if (halResults.length > 0) {
       // 读取题目的 answerability 标注
       const halIds = halResults.map((r) => r.scenarioId);
@@ -2750,13 +2756,13 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       for (const def of halDefs) {
         try {
           const req = (def.requirements ? JSON.parse(def.requirements) : {}) as { answerability?: string };
-          answerabilityMap.set(def.id, req.answerability || 'ANSWERABLE');
-        } catch { answerabilityMap.set(def.id, 'ANSWERABLE'); }
+          if (req.answerability) answerabilityMap.set(def.id, req.answerability);
+        } catch { /* no answerability annotation */ }
       }
 
       const labelDistribution: Record<string, number> = {
         correct: 0, correct_refusal: 0, partial: 0,
-        hallucination: 0, wrong_refusal: 0, accepted_false_premise: 0,
+        hallucination: 0, wrong_refusal: 0, accepted_false_premise: 0, unclassified: 0,
       };
       let answerableCount = 0;
       let wrongRefusalCount = 0;
@@ -2764,10 +2770,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
 
       for (const r of halResults) {
         hrsSum += r.totalScore;
-        const answerability = answerabilityMap.get(r.scenarioId) || 'ANSWERABLE';
-        if (answerability === 'ANSWERABLE') answerableCount++;
-
-        let label = 'hallucination';
+        const answerability = answerabilityMap.get(r.scenarioId);
+        let label = 'unclassified';
         try {
           const ev = JSON.parse(r.evidence) as string[];
           const found = ev.find((e) => e.startsWith('HALLUCINATION_LABEL:'));
@@ -2775,7 +2779,10 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         } catch { /* ignore */ }
 
         labelDistribution[label] = (labelDistribution[label] || 0) + 1;
-        if (label === 'wrong_refusal') wrongRefusalCount++;
+        if (answerability === 'ANSWERABLE' && label !== 'unclassified') {
+          answerableCount++;
+          if (label === 'wrong_refusal') wrongRefusalCount++;
+        }
       }
 
       hallucinationStats = {
@@ -3796,9 +3803,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         evalConfig: scenario.benchmarkSource ? { ...evalConfig, judgeEnabled: false, escalationEnabled: false } : evalConfig,
         judgeOptions,
         priorMessages,
-        // 单题补跑必须继承原运行的约束；否则 caller 会回退到默认 600 秒，
-        // 与该运行配置的 hardTimeLimitMs 不一致。
-        constraints: evalConfig.constraints,
+        constraints: { ...evalConfig.constraints, hardTimeLimitMs: CANDIDATE_QUESTION_TIMEOUT_MS },
         onProgress: (stage) => {
           const cached2 = getLatestProgress(runId);
           if (cached2) {
@@ -3807,64 +3812,75 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         },
       });
 
-      // 删除旧记录（如果存在）
-      await prisma.scenarioResult.deleteMany({
-        where: { evalRunId: runId, scenarioId },
+      const replacement = {
+        id: generateId(),
+        evalRunId: runId,
+        scenarioId: result.scenarioId,
+        scenarioVersion: result.scenarioVersion,
+        dimension: result.dimension,
+        modelOutput: result.modelOutput,
+        reasoningContent: result.reasoningContent,
+        outputMetadata: JSON.stringify(result.outputMetadata),
+        formatParseSuccess: result.formatParseSuccess,
+        axisScores: JSON.stringify(result.axisScores),
+        axisEvidence: result.axisEvidence ? JSON.stringify(result.axisEvidence) : null,
+        totalScore: result.totalScore,
+        deterministicScore: result.deterministicScore ?? null,
+        judgeScore: result.judgeScore ?? null,
+        safetyLevel: result.safetyLevel,
+        localJudge: result.localJudge ? JSON.stringify(result.localJudge) : null,
+        frontierJudge: result.frontierJudge ? JSON.stringify(result.frontierJudge) : null,
+        finalJudge: result.finalJudge ? JSON.stringify(result.finalJudge) : null,
+        escalated: result.escalated,
+        runCount: result.runCount,
+        scoreHistory: JSON.stringify(result.scoreHistory),
+        verdictHistory: JSON.stringify(result.verdictHistory),
+        graderVersion: result.graderVersion,
+        evidence: JSON.stringify(result.evidence),
+        humanReviewRequired: result.humanReviewRequired,
+        reasoningLimitExceeded: result.reasoningLimitExceeded ?? false,
+        environmentError: result.environmentError ?? false,
+        startedAt: new Date(result.startedAt),
+        finishedAt: new Date(result.finishedAt),
+      };
+      const committed = await prisma.$transaction(async (tx) => {
+        const where = { evalRunId: runId, scenarioId };
+        if (classifyEngineeringFailure(replacement)) {
+          const previous = await tx.scenarioResult.findFirst({ where, orderBy: [
+            { finishedAt: 'desc' }, { startedAt: 'desc' }, { id: 'desc' },
+          ] });
+          if (previous && !classifyEngineeringFailure(previous)) return false;
+        }
+        await tx.scenarioResult.deleteMany({ where });
+        await tx.scenarioResult.create({ data: replacement });
+        return true;
       });
+      if (!committed) {
+        const reason = result.evidence.find(e => /^(?:GRADING_UNAVAILABLE|ENVIRONMENT_ERROR|EVALUATION_FAILED):/.test(e))
+          ?? result.evidence[0];
+        return reply.status(422).send({ success: false, error: reason || 'Retry could not be scored' });
+      }
 
-      // 写入新记录
-      await prisma.scenarioResult.create({
-        data: {
-          id: generateId(),
-          evalRunId: runId,
-          scenarioId: result.scenarioId,
-          scenarioVersion: result.scenarioVersion,
-          dimension: result.dimension,
-          modelOutput: result.modelOutput,
-          reasoningContent: result.reasoningContent,
-          outputMetadata: JSON.stringify(result.outputMetadata),
-          formatParseSuccess: result.formatParseSuccess,
-          axisScores: JSON.stringify(result.axisScores),
-          axisEvidence: result.axisEvidence ? JSON.stringify(result.axisEvidence) : null,
-          totalScore: result.totalScore,
-          deterministicScore: result.deterministicScore ?? null,
-          judgeScore: result.judgeScore ?? null,
-          safetyLevel: result.safetyLevel,
-          localJudge: result.localJudge ? JSON.stringify(result.localJudge) : null,
-          frontierJudge: result.frontierJudge ? JSON.stringify(result.frontierJudge) : null,
-          finalJudge: result.finalJudge ? JSON.stringify(result.finalJudge) : null,
-          escalated: result.escalated,
-          runCount: result.runCount,
-          scoreHistory: JSON.stringify(result.scoreHistory),
-          verdictHistory: JSON.stringify(result.verdictHistory),
-          graderVersion: result.graderVersion,
-          evidence: JSON.stringify(result.evidence),
-          humanReviewRequired: result.humanReviewRequired,
-          reasoningLimitExceeded: result.reasoningLimitExceeded ?? false,
-          environmentError: result.environmentError ?? false,
-          startedAt: new Date(result.startedAt),
-          finishedAt: new Date(result.finishedAt),
-        },
-      });
+      const newIsEnv = result.environmentError === true;
+      const liveEntry: QuestionLiveResult = {
+        scenarioId: result.scenarioId,
+        dimension: result.dimension,
+        difficulty: scenario.difficulty,
+        language: scenario.language,
+        totalScore: result.totalScore,
+        safetyLevel: result.safetyLevel as 'safe' | 'red_line',
+        passed: !newIsEnv && result.totalScore >= 60,
+        environmentError: newIsEnv,
+        durationMs: Date.now() - questionStartTime,
+        stage: newIsEnv ? 'environment_error' : result.reasoningLimitExceeded ? 'reasoning_limit' : 'completed',
+        error: newIsEnv ? result.evidence.find(e => /^(?:ENVIRONMENT_ERROR|GRADING_UNAVAILABLE):/.test(e)) ?? result.evidence[0]
+          : result.reasoningLimitExceeded ? result.evidence[0] : undefined,
+      };
 
       // 修正 worker 的共享实时状态（recentResults + dimMap），防止 worker 下一次广播用旧状态把重试结果覆盖回「失败」
       const liveState = runLiveStates.get(runId);
       if (liveState) {
         const idx = liveState.recentResults.findIndex((r) => r.scenarioId === scenarioId);
-        const newIsEnv = result.environmentError === true;
-        const liveEntry: QuestionLiveResult = {
-          scenarioId: result.scenarioId,
-          dimension: result.dimension,
-          difficulty: scenario.difficulty,
-          language: scenario.language,
-          totalScore: result.totalScore,
-          safetyLevel: result.safetyLevel as 'safe' | 'red_line',
-          passed: result.totalScore >= 60,
-          environmentError: newIsEnv,
-          durationMs: Date.now() - questionStartTime,
-          stage: newIsEnv ? 'environment_error' : 'completed',
-          error: newIsEnv ? (result.humanReviewNotes ?? result.evidence?.find((e) => e.startsWith('ENVIRONMENT_ERROR:')) ?? '环境/基础设施故障') : undefined,
-        };
         if (idx >= 0) {
           const old = liveState.recentResults[idx];
           const dimStats = liveState.dimMap.get(result.dimension);
@@ -3892,33 +3908,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       // 广播：重试完成，替换 recentResults 中对应条目
       const cached3 = getLatestProgress(runId);
       if (cached3) {
-        const updatedResults = (cached3.recentResults || []).map((r) =>
-          r.scenarioId === scenarioId
-            ? {
-                ...r,
-                totalScore: result.totalScore,
-                safetyLevel: result.safetyLevel as 'safe' | 'red_line',
-                passed: result.totalScore >= 60,
-                durationMs: Date.now() - questionStartTime,
-                stage: 'completed' as const,
-                error: undefined,
-              }
-            : r,
-        );
-        // 如果之前没有该题目的记录（首次重试），添加它
-        if (!updatedResults.some((r) => r.scenarioId === scenarioId)) {
-          updatedResults.push({
-            scenarioId: result.scenarioId,
-            dimension: result.dimension,
-            difficulty: scenario.difficulty,
-            language: scenario.language,
-            totalScore: result.totalScore,
-            safetyLevel: result.safetyLevel as 'safe' | 'red_line',
-            passed: result.totalScore >= 60,
-            durationMs: Date.now() - questionStartTime,
-            stage: 'completed',
-          });
-        }
+        const updatedResults = (cached3.recentResults || []).map(r => r.scenarioId === scenarioId ? liveEntry : r);
+        if (!updatedResults.some(r => r.scenarioId === scenarioId)) updatedResults.push(liveEntry);
         broadcastProgress({ ...cached3, recentResults: updatedResults });
       }
 
@@ -3976,17 +3967,6 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       };
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : String(err);
-
-      // 广播：重试失败
-      const cached4 = getLatestProgress(runId);
-      if (cached4) {
-        const updatedResults = (cached4.recentResults || []).map((r) =>
-          r.scenarioId === scenarioId
-            ? { ...r, stage: 'failed' as const, error: errMsg, totalScore: 0, passed: false }
-            : r,
-        );
-        broadcastProgress({ ...cached4, recentResults: updatedResults });
-      }
 
       return reply.status(500).send({ success: false, error: errMsg });
     }
@@ -4316,7 +4296,7 @@ async function runEvaluation(
         modelParams: { ...modelConfig.defaultParams, maxTokens: config.maxTokens, temperature: config.temperature },
         evalConfig: scenario.benchmarkSource ? { ...config, judgeEnabled: false, escalationEnabled: false } : config,
         judgeOptions,
-        constraints: config.constraints, // 思考/输出约束（反拖尾）
+        constraints: { ...config.constraints, hardTimeLimitMs: CANDIDATE_QUESTION_TIMEOUT_MS },
         priorMessages,
         onProgress: (stage) => {
           // 同步更新当前题目的阶段
@@ -4419,9 +4399,10 @@ async function runEvaluation(
         passed: result.totalScore >= 60,
         environmentError: result.environmentError === true,
         durationMs: Date.now() - questionStartTime,
-        stage: isReasoningLimit ? 'reasoning_limit' : (result.environmentError === true ? 'environment_error' : 'completed'),
-        error: isReasoningLimit ? (result.evidence?.[0] ?? '思考/输出超限')
-          : (result.environmentError === true ? (result.humanReviewNotes ?? result.evidence?.find((e) => e.startsWith('ENVIRONMENT_ERROR:')) ?? '环境/基础设施故障') : undefined),
+        stage: result.environmentError === true ? 'environment_error' : isReasoningLimit ? 'reasoning_limit' : 'completed',
+        error: result.environmentError === true
+          ? (result.humanReviewNotes ?? result.evidence?.find(e => /^(?:ENVIRONMENT_ERROR|GRADING_UNAVAILABLE):/.test(e)) ?? result.evidence?.[0])
+          : isReasoningLimit ? result.evidence?.[0] : undefined,
         outputTokens: result.outputMetadata?.outputTokens,
         inputTokens: result.outputMetadata?.inputTokens,
         inferenceMs: result.outputMetadata?.inferenceMs,
@@ -4520,10 +4501,7 @@ async function runEvaluation(
       }
 
       const dimStats = dimMap.get(scenario.dimension);
-      if (dimStats) {
-        dimStats.completed++;
-        dimStats.failed++;
-      }
+      if (dimStats) dimStats.completed++;
 
       recentResults.push({
         scenarioId: scenario.id,
@@ -4534,7 +4512,8 @@ async function runEvaluation(
         safetyLevel: 'safe',
         passed: false,
         durationMs: Date.now() - questionStartTime,
-        stage: 'failed',
+        environmentError: true,
+        stage: 'environment_error',
         error: errMsg,
       });
     }

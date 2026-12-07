@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModelConfig, ModelResponse } from '@zxbench/types';
 const mocks = vi.hoisted(() => ({ call: vi.fn(), create: vi.fn() }));
-vi.mock('../model/caller.js', () => ({ callModelWithRetry: mocks.call }));
+vi.mock('../model/caller.js', async original => ({ ...await original<typeof import('../model/caller.js')>(), callModelWithRetry: mocks.call }));
+import { ModelDeadlineError } from '../model/caller.js';
 vi.mock('./toolWorld.js', () => ({ DockerToolWorld: { create: mocks.create } }));
 import { extractWorldFinalMessage, runWorldLoop } from './worldLoop.js';
-import { executionTimeoutMs } from './budget.js';
 const config: ModelConfig = { id: 'test', name: 'test', provider: 'openai', baseUrl: 'http://unused', defaultParams: {} };
 const response = (content: string, finishReason: ModelResponse['finishReason'] = 'stop') => ({ content, finishReason,
   usage: { inputTokens: 2, outputTokens: 3, totalTokens: 5 }, latencyMs: 1 });
@@ -72,7 +72,7 @@ describe('world reply and termination contract', () => {
     expect(r.finishReason).toBe('length');
   });
   it('keeps prior events on timeout and propagates caller cancellation', async () => {
-    mocks.call.mockResolvedValueOnce(response('CALL read {}')).mockRejectedValueOnce(new Error('Model call timed out'));
+    mocks.call.mockResolvedValueOnce(response('CALL read {}')).mockRejectedValueOnce(new ModelDeadlineError(1_200_000));
     const { trace } = await run();
     expect(trace.events).toHaveLength(1);
     expect(trace.terminationReason).toBe('timeout');
@@ -80,10 +80,7 @@ describe('world reply and termination contract', () => {
     mocks.call.mockRejectedValueOnce(new Error('aborted'));
     await expect(run(3, controller.signal)).rejects.toThrow('aborted');
   });
-  it('uses run-level budgets, caps them at a smaller task limit, and forwards sampling', async () => {
-    expect(executionTimeoutMs(undefined, { hardTimeLimitMs: 1_200_000 }, {})).toBe(1_200_000);
-    expect(executionTimeoutMs(360, { hardTimeLimitMs: 1_200_000 }, {})).toBe(360_000);
-    expect(executionTimeoutMs(1200, { hardTimeLimitMs: 600_000 }, {})).toBe(600_000);
+  it('forwards sampling and the remaining loop budget', async () => {
     mocks.call.mockResolvedValue(response('SAY ok'));
     await run();
     expect(mocks.call.mock.calls[0][0].params.temperature).toBe(0.2);

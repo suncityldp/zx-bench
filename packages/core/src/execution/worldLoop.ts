@@ -1,5 +1,5 @@
 import type { EvalConstraints, ModelConfig, ModelParams, ModelResponse, TokenUsage } from '@zxbench/types';
-import { callModelWithRetry } from '../model/caller.js';
+import { callModelWithRetry, ModelDeadlineError } from '../model/caller.js';
 import { DockerToolWorld, type WorldEvent, type WorldTool } from './toolWorld.js';
 
 export interface WorldConfig {
@@ -175,7 +175,7 @@ export async function runWorldLoop(options: {
           signal: options.signal, stream: true });
       } catch (error) {
         if (options.signal?.aborted) throw error;
-        const timedOut = /timeout|timed out/i.test(String(error));
+        const timedOut = error instanceof ModelDeadlineError;
         if (turnNo === 1 && !timedOut) throw error;
         terminationReason = timedOut ? 'timeout' : 'model_error';
         turnErrors.push(`TURN_${turnNo}_MODEL_ERROR: ${error instanceof Error ? error.message : String(error)}`);

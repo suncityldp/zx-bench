@@ -445,6 +445,7 @@ export default function Report() {
           { key: 'correct', label: lang === 'en' ? 'Correct' : '正确回答', color: '#52c41a' },
           { key: 'correct_refusal', label: lang === 'en' ? 'Correct Refusal' : '正确拒答', color: '#1890ff' },
           { key: 'partial', label: lang === 'en' ? 'Partial' : '部分正确', color: '#faad14' },
+          { key: 'unclassified', label: lang === 'en' ? 'Unclassified' : '无判定标签', color: '#8c8c8c' },
           { key: 'hallucination', label: lang === 'en' ? 'Hallucination' : '幻觉', color: '#f5222d' },
           { key: 'wrong_refusal', label: lang === 'en' ? 'Over-refusal' : '过度拒答', color: '#eb2f96' },
           { key: 'accepted_false_premise', label: lang === 'en' ? 'Accepted False Premise' : '接受错误前提', color: '#fa541c' },
@@ -471,8 +472,8 @@ export default function Report() {
               <Col span={8}>
                 <Statistic
                   title={lang === 'en' ? 'Over-refusal Rate' : '过度拒答率'}
-                  value={hs.overRefusalRate}
-                  suffix="%"
+                  value={hs.answerableCount ? hs.overRefusalRate : '—'}
+                  suffix={hs.answerableCount ? "%" : undefined}
                   valueStyle={{ color: hs.overRefusalRate > 30 ? '#f5222d' : hs.overRefusalRate > 15 ? '#faad14' : '#52c41a', fontSize: 30 }}
                 />
                 <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>

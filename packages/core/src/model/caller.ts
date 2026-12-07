@@ -4,7 +4,13 @@
 // 支持流式调用获取精确 TTFT 和生成速度
 // ============================================================
 
+import { Agent } from 'undici';
+import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
 import type { ModelConfig, ModelParams, ModelResponse, TokenUsage, FinishReason, EvalConstraints } from '@zxbench/types';
+
+// Candidate requests have an existing absolute abort timer. Prevent the HTTP
+// client's separate header/body timers from expiring before that deadline.
+const candidateDispatcher = new Agent({ headersTimeout: 0, bodyTimeout: 0 });
 
 export interface CallModelOptions {
   config: ModelConfig;
@@ -18,6 +24,14 @@ export interface CallModelOptions {
   constraints?: EvalConstraints;
   /** 启用流式调用以获取精确的 TTFT（首 token 延迟）和生成速度（默认 false，保持向后兼容） */
   stream?: boolean;
+  /** Progressive submissions can score completed records before the local deadline. */
+  keepPartialOnDeadline?: boolean;
+}
+
+export class ModelDeadlineError extends Error {
+  constructor(readonly timeoutMs: number) {
+    super(`Model call timed out after ${timeoutMs}ms`);
+  }
 }
 
 /** 调用模型（OpenAI Chat Completions API 兼容） */
@@ -35,7 +49,7 @@ async function callModelNonStreaming(options: CallModelOptions): Promise<ModelRe
   const { config, params, systemPrompt, userPrompt, signal, constraints } = options;
   const startTime = Date.now();
 
-  const { controller, timeoutId, timeoutMs, cleanup } = buildTimeout(constraints, params, signal);
+  const { controller, timeoutId, cleanup } = buildTimeout(constraints, params, signal);
   const { messages, defaultMaxTokens } = buildMessages(config, params, systemPrompt, userPrompt, constraints, options.priorMessages);
 
   const body: Record<string, unknown> = {
@@ -49,6 +63,7 @@ async function callModelNonStreaming(options: CallModelOptions): Promise<ModelRe
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
   const headers = buildHeaders(config);
+  const dispatcher = constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? candidateDispatcher : undefined;
 
   try {
     const response = await fetch(url, {
@@ -56,6 +71,7 @@ async function callModelNonStreaming(options: CallModelOptions): Promise<ModelRe
       headers,
       body: JSON.stringify(body),
       signal: controller.signal,
+      ...(dispatcher ? { dispatcher } : {}),
     });
 
     if (!response.ok) {
@@ -68,7 +84,8 @@ async function callModelNonStreaming(options: CallModelOptions): Promise<ModelRe
 
     return parseNonStreamingResponse(data, latencyMs);
   } catch (err) {
-    throw wrapTimeoutError(err, timeoutMs);
+    if (controller.signal.reason instanceof ModelDeadlineError) throw controller.signal.reason;
+    throw wrapRequestError(err);
   } finally {
     clearTimeout(timeoutId);
     cleanup();
@@ -96,6 +113,7 @@ async function callModelStreaming(options: CallModelOptions): Promise<ModelRespo
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
   const headers = buildHeaders(config);
+  const dispatcher = constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? candidateDispatcher : undefined;
 
   try {
     const response = await fetch(url, {
@@ -103,6 +121,7 @@ async function callModelStreaming(options: CallModelOptions): Promise<ModelRespo
       headers,
       body: JSON.stringify(body),
       signal: controller.signal,
+      ...(dispatcher ? { dispatcher } : {}),
     });
 
     if (!response.ok) {
@@ -112,14 +131,15 @@ async function callModelStreaming(options: CallModelOptions): Promise<ModelRespo
         console.warn(`[caller] Provider doesn't support stream_options, retrying without it`);
         const body2 = { ...body };
         delete (body2 as Record<string, unknown>).stream_options;
-        return await fetchAndParseStream(url, headers, body2, controller.signal, requestStartTime, timeoutMs, constraints?.maxReasoningTokens);
+        return await fetchAndParseStream(url, headers, body2, controller.signal, requestStartTime, timeoutMs, constraints?.maxReasoningTokens, options.keepPartialOnDeadline, dispatcher);
       }
       throw new Error(`Model API error ${response.status}: ${errorText}`);
     }
 
-    return await parseStreamResponse(response, requestStartTime, timeoutMs, constraints?.maxReasoningTokens, controller.signal);
+    return await parseStreamResponse(response, requestStartTime, timeoutMs, constraints?.maxReasoningTokens, controller.signal, options.keepPartialOnDeadline, Boolean(dispatcher));
   } catch (err) {
-    throw wrapTimeoutError(err, timeoutMs);
+    if (controller.signal.reason instanceof ModelDeadlineError) throw controller.signal.reason;
+    throw wrapRequestError(err);
   } finally {
     clearTimeout(timeoutId);
     cleanup();
@@ -134,17 +154,20 @@ async function fetchAndParseStream(
   requestStartTime: number,
   timeoutMs: number,
   maxReasoningTokens?: number,
+  keepPartialOnDeadline?: boolean,
+  dispatcher?: Agent,
 ): Promise<ModelResponse> {
   const response = await fetch(url, {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
     signal,
+    ...(dispatcher ? { dispatcher } : {}),
   });
   if (!response.ok) {
     throw new Error(`Model API error ${response.status}: ${await response.text()}`);
   }
-  return parseStreamResponse(response, requestStartTime, timeoutMs, maxReasoningTokens, signal);
+  return parseStreamResponse(response, requestStartTime, timeoutMs, maxReasoningTokens, signal, keepPartialOnDeadline, Boolean(dispatcher));
 }
 
 /**
@@ -183,8 +206,10 @@ async function parseStreamResponse(
   response: Response,
   requestStartTime: number,
   timeoutMs: number,
-  maxReasoningTokens?: number,
-  requestSignal?: AbortSignal,
+  maxReasoningTokens: number | undefined,
+  requestSignal: AbortSignal,
+  keepPartialOnDeadline: boolean | undefined,
+  useCandidateDeadline: boolean,
 ): Promise<ModelResponse> {
   if (!response.body) {
     throw new Error('Streaming response has no body');
@@ -197,7 +222,7 @@ async function parseStreamResponse(
   // 排障时表现为「无任何输出的静默挂起」，极易被误判为死循环。
   // 补一个空闲上限，让 stall 尽快显性化为可诊断的错误。
   // 取值：给推理模型留出充分的思考停顿，同时不超过整体硬超时。
-  const idleMs = Math.max(30_000, Math.min(timeoutMs, 180_000));
+  const idleMs = useCandidateDeadline ? timeoutMs : Math.max(30_000, Math.min(timeoutMs, 180_000));
   if (process.env.ZXB_CALLER_TRACE) {
     console.error(`[caller] parseStreamResponse timeoutMs=${timeoutMs} idleMs=${idleMs}`);
   }
@@ -220,6 +245,7 @@ async function parseStreamResponse(
   // 超预算即主动停止读流：已产出的 content 保留进入正常评分，避免"判 0 误伤真实能力"。
   let reasoningHardCapped = false;
   let streamDone = false;
+  let hardDeadlineReached = false;
 
   try {
     while (true) {
@@ -292,6 +318,10 @@ async function parseStreamResponse(
       if (reasoningHardCapped || streamDone || done) break;
     }
 
+  } catch (error) {
+    if (!keepPartialOnDeadline || !content.trim() || !(error instanceof ModelDeadlineError)) throw error;
+    hardDeadlineReached = true;
+    finishReason = 'length';
   } finally {
     // A locally capped or failed read must also stop server-side generation.
     let cleanupTimer: ReturnType<typeof setTimeout> | undefined;
@@ -336,6 +366,7 @@ async function parseStreamResponse(
       streamed: true,
       contentLength: finalContent.length,
       timings: lastTimings,
+      hardDeadlineReached: hardDeadlineReached || undefined,
       reasoningHardCapped: reasoningHardCapped || undefined,
       maxReasoningTokens: reasoningHardCapped ? maxReasoningTokens : undefined,
     },
@@ -344,23 +375,21 @@ async function parseStreamResponse(
 
 // ========== 共享辅助 ==========
 
+function resolveTimeoutMs(constraints: EvalConstraints | undefined, params: ModelParams): number {
+  const runCapMs = constraints?.hardTimeLimitMs;
+  const baseMs = params.hardTimeoutMs ?? runCapMs ?? params.timeout ?? 600_000;
+  return runCapMs != null ? Math.min(baseMs, runCapMs) : baseMs;
+}
+
 function buildTimeout(
   constraints: EvalConstraints | undefined,
   params: ModelParams,
   signal: AbortSignal | undefined,
 ): { controller: AbortController; timeoutId: ReturnType<typeof setTimeout>; timeoutMs: number; cleanup: () => void } {
-  // 两级预算语义（2026-09-16 修）：
-  //   题级硬超时（requirements.hardSeconds，与题面「时限N秒」一致）比模型默认超时更具体 → 覆盖它；
-  //   运行级 hardTimeLimitMs 是全局反拖尾止损 → 只做上限，永远封顶两者。
-  // 此前题级预算被塞进 `params.timeout`，而 `hardTimeLimitMs ?? params.timeout` 让运行级
-  // 无条件胜出，使题面写明的时限形同虚设——实测 09-15 run：UMX-01-P2 题面时限 360 秒实跑
-  // 780 秒、UMX-02-P1/P2 时限 360 秒各实跑 1200 秒，6 道证明题合计白烧 7200 秒后仍判 0 分。
-  const runCapMs = constraints?.hardTimeLimitMs;
-  const baseMs = params.hardTimeoutMs ?? runCapMs ?? params.timeout ?? 600_000;
-  const timeoutMs = runCapMs != null ? Math.min(baseMs, runCapMs) : baseMs;
+  const timeoutMs = resolveTimeoutMs(constraints, params);
   const controller = new AbortController();
   const timeoutId = setTimeout(
-    () => controller.abort(new Error(`Model call timed out after ${timeoutMs}ms`)),
+    () => controller.abort(new ModelDeadlineError(timeoutMs)),
     timeoutMs,
   );
   const abort = () => controller.abort(signal?.reason);
@@ -388,7 +417,10 @@ function buildMessages(
     ? '\n\nCRITICAL: You are a reasoning model. Your thinking/analysis tokens are SEPARATE from your output. DO NOT put your answer inside reasoning. Always produce the final answer in the content field.'
     : '';
 
-  const constraintInstructions = buildConstraintInstructions(constraints);
+  // The fixed runtime deadline belongs to the evaluator. Progressive prompts
+  // already state it in their header; other prompts need no deadline instruction.
+  const constraintInstructions = buildConstraintInstructions(constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS
+    ? { ...constraints, hardTimeLimitMs: undefined } : constraints);
   const constraintSuffix = constraintInstructions ? `\n\n${constraintInstructions}` : '';
 
   const messages: Array<{ role: string; content: string }> = [];
@@ -478,13 +510,8 @@ function parseNonStreamingResponse(data: Record<string, unknown>, latencyMs: num
   };
 }
 
-function wrapTimeoutError(err: unknown, timeoutMs: number): never {
+function wrapRequestError(err: unknown): never {
   if (err instanceof Error) {
-    const isTimeout = err.name === 'AbortError' || String(err.message).includes('timed out');
-    if (isTimeout) {
-      throw new Error(`Model call timed out after ${timeoutMs}ms: ${err.message}`);
-    }
-
     // Node fetch 将 Undici 的具体网络错误包成笼统的 `TypeError: fetch failed`。
     // 若不保留 cause.code（例如 UND_ERR_HEADERS_TIMEOUT），上层只能把所有
     // 网络问题记录成 fetch failed，无法区分供应商超时、DNS、TLS 或连接中断。
@@ -520,6 +547,8 @@ export async function callModelWithRetry(
   maxRetries = 3,
 ): Promise<ModelResponse> {
   let lastError: Error | null = null;
+  const timeoutMs = resolveTimeoutMs(options.constraints, options.params);
+  const deadline = Date.now() + timeoutMs;
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     // Never turn a user/server cancellation into delayed retry traffic.
@@ -528,8 +557,10 @@ export async function callModelWithRetry(
         ? options.signal.reason
         : new DOMException('Model call cancelled by evaluation controller', 'AbortError');
     }
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw new ModelDeadlineError(timeoutMs);
     try {
-      return await callModel(options);
+      return await callModel({ ...options, params: { ...options.params, hardTimeoutMs: remaining } });
     } catch (err) {
       lastError = err as Error;
       if (options.signal?.aborted) throw err;
@@ -540,10 +571,11 @@ export async function callModelWithRetry(
         || (err as Error & {stopSource?:string})?.stopSource === 'stream_idle'
         || /timed out|timeout/i.test((err as Error)?.message || '');
       if (isTimeout) {
+        if (err instanceof ModelDeadlineError) throw new ModelDeadlineError(timeoutMs);
         throw err;
       }
       if (attempt < maxRetries) {
-        const delay = Math.min(1000 * 2 ** attempt, 10000);
+        const delay = Math.min(1000 * 2 ** attempt, 10000, Math.max(0, deadline - Date.now()));
         await new Promise<void>((resolve, reject) => {
           const timeout = setTimeout(() => { options.signal?.removeEventListener('abort', abort); resolve(); }, delay);
           const abort = () => {

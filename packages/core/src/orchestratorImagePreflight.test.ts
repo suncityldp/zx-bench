@@ -4,7 +4,7 @@ import { orchestrateEvaluation } from './orchestrator.js';
 import { callModelWithRetry } from './model/caller.js';
 import { execAsync } from './execution/execAsync.js';
 
-vi.mock('./model/caller.js', () => ({ callModelWithRetry: vi.fn() }));
+vi.mock('./model/caller.js', async original => ({ ...await original<typeof import('./model/caller.js')>(), callModelWithRetry: vi.fn() }));
 vi.mock('./execution/execAsync.js', () => ({ execAsync: vi.fn() }));
 vi.mock('./execution/containerRunner.js', async original => ({ ...await original<object>(), isDockerAvailable: vi.fn().mockResolvedValue(true) }));
 

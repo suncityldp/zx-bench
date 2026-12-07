@@ -1,3 +1,4 @@
+import { candidateQuestionPrompt } from './execution/budget.js';
 import type { Scenario } from '@zxbench/types';
 import { committedItems } from './evaluationLab/examPaper/index.js';
 import { buildEvidenceExam } from './evaluationLab/evidenceExam/index.js';
@@ -49,7 +50,7 @@ export function buildProgressiveHistory(
     }
     const committed = result.environmentError ? new Map<string, unknown>()
       : committedItems(result.modelOutput, part.items.map(item => item.key)).items;
-    messages.push({ role: 'user', content: scenario.promptTemplate });
+    messages.push({ role: 'user', content: candidateQuestionPrompt(scenario) });
     messages.push({ role: 'assistant', content: committed.size
       ? [...committed].map(([item, answer]) => JSON.stringify({ item, answer })).join('\n')
       : '本问未提交完整答案。' });

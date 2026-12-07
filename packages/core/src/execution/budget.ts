@@ -1,10 +1,9 @@
-import type { EvalConstraints, ModelParams } from '@zxbench/types';
+import { CANDIDATE_QUESTION_TIMEOUT_MS, type Scenario } from '@zxbench/types';
 
-/** A loop shares one task budget across all calls, just like single-call tasks. */
-export function executionTimeoutMs(hardSeconds: unknown, constraints: EvalConstraints, params: ModelParams): number {
-  const positive = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0;
-  const seconds = Number(hardSeconds);
-  const caps = [positive(seconds) ? seconds * 1000 : undefined, constraints.hardTimeLimitMs].filter(positive);
-  return caps.length ? Math.min(...caps) : positive(params.hardTimeoutMs) ? params.hardTimeoutMs
-    : positive(params.timeout) ? params.timeout : 600_000;
+/** Frozen progressive definitions retain their original hashes. Update only the
+ * runtime time-limit clause in the header, leaving source materials untouched. */
+export function candidateQuestionPrompt(scenario: Pick<Scenario, 'category' | 'promptTemplate'>): string {
+  if (scenario.category !== 'ultra_progressive_exam') return scenario.promptTemplate;
+  return scenario.promptTemplate.replace(/^(.*?，(?:时限|时间上限))\d+(秒。)/,
+    (_match, heading, suffix) => `${heading}${CANDIDATE_QUESTION_TIMEOUT_MS / 1000}${suffix}`);
 }

@@ -121,6 +121,8 @@ export interface Scenario {
 }
 
 /** 评测运行级思考/输出约束策略 */
+export const CANDIDATE_QUESTION_TIMEOUT_MS = 60 * 60 * 1000;
+
 export interface EvalConstraints {
   /** 强制最终答案位于可见输出开头（注入 prompt） */
   answerFirst?: boolean;
@@ -132,7 +134,7 @@ export interface EvalConstraints {
   maxReasoningTokens?: number;
   /** 单题总输出（reasoning + content）token 上限 */
   maxTotalTokens?: number;
-  /** 单题硬时间上限（毫秒），默认 300000（5 分钟） */
+  /** 评测候选题统一为 CANDIDATE_QUESTION_TIMEOUT_MS。旧运行可保留历史配置。 */
   hardTimeLimitMs?: number;
   /** 超限处置：fail=判0分(默认)；degrade=降权；flag=标记人工复核不判死 */
   onLimit?: 'fail' | 'degrade' | 'flag';
@@ -178,12 +180,7 @@ export interface ModelParams {
   topP?: number | null;
   maxTokens?: number;
   timeout?: number;          // 毫秒；模型/运行默认超时
-  /**
-   * 题级硬超时（毫秒）。优先级高于 `timeout` 与运行级 `constraints.hardTimeLimitMs`：
-   * 有效超时 = min(hardTimeLimitMs ?? timeout ?? 600000, hardTimeoutMs)。
-   * 来源是题目 `requirements.hardSeconds`（与题面「时限N秒」一致），
-   * 避免运行级硬止损把单题预算放大（实测 360 秒题被跑到 1200 秒）。
-   */
+  /** 当前请求可用的剩余毫秒数，受调用方截止时间约束。 */
   hardTimeoutMs?: number;
   retryCount?: number;
   stop?: string[];
@@ -232,6 +229,8 @@ export interface OutputMetadata {
   evaluationAudit?: EvaluationAudit;
   /** False for rescoring a saved answer; it incurred no new candidate call. */
   candidateGenerated?: boolean;
+  /** 本次候选题执行采用的硬时限（毫秒）。 */
+  candidateHardTimeLimitMs?: number;
   /** Complete execution trace for new live agent runs; absent on legacy rows. */
   agentLoopTrace?: unknown;
   executionWorldTrace?: unknown;
