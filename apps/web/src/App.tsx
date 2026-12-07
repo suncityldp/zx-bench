@@ -1,6 +1,6 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, Link } from 'react-router-dom';
 import { lazy,Suspense,useEffect,useState } from 'react';
-import { Alert,message,Tooltip } from 'antd';
+import { Alert, Skeleton, Tooltip } from 'antd';
 import {
   DashboardOutlined,
   PlayCircleOutlined,
@@ -15,25 +15,25 @@ import {
   FileSearchOutlined,
   DollarOutlined,
 } from '@ant-design/icons';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useTheme } from './theme';
 import { useLanguage } from './i18n';
-import AnimatedBackground from './components/AnimatedBackground';
-import Dashboard from './pages/Dashboard';
-import EvalCreate from './pages/EvalCreate';
-import EvalHistory from './pages/EvalHistory';
-import EvalDetail from './pages/EvalDetail';
-import ReviewedTreeRun from './pages/ReviewedTreeRun';
-import EvalLive from './pages/EvalLive';
-import EvalBatchLive from './pages/EvalBatchLive';
-import Scenarios from './pages/Scenarios';
-import Calibration from './pages/Calibration';
-import ModelConfig from './pages/ModelConfig';
-import ModelCompare from './pages/CompareModels';
-import Report from './pages/Report';
-import ReportList from './pages/ReportList';
-import Leaderboard from './pages/Leaderboard';
-import ModelValue from './pages/ModelValue';
+import MonitorHome from './pages/MonitorHome';
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const EvalCreate = lazy(() => import('./pages/EvalCreate'));
+const EvalHistory = lazy(() => import('./pages/EvalHistory'));
+const EvalDetail = lazy(() => import('./pages/EvalDetail'));
+const ReviewedTreeRun = lazy(() => import('./pages/ReviewedTreeRun'));
+const EvalLive = lazy(() => import('./pages/EvalLive'));
+const EvalBatchLive = lazy(() => import('./pages/EvalBatchLive'));
+const Scenarios = lazy(() => import('./pages/Scenarios'));
+const Calibration = lazy(() => import('./pages/Calibration'));
+const ModelConfig = lazy(() => import('./pages/ModelConfig'));
+const ModelCompare = lazy(() => import('./pages/CompareModels'));
+const Report = lazy(() => import('./pages/Report'));
+const ReportList = lazy(() => import('./pages/ReportList'));
+const Leaderboard = lazy(() => import('./pages/Leaderboard'));
+const ModelValue = lazy(() => import('./pages/ModelValue'));
 const GoExperiments=lazy(()=>import('./pages/GoExperiments'));
 const GoSix60=lazy(()=>import('./pages/GoSix60'));
 const Office=lazy(()=>import('./pages/Office'));
@@ -71,7 +71,6 @@ const pageTitles: Record<string, string> = {
 };
 
 export default function App() {
-  const navigate = useNavigate();
   const location = useLocation();
   const { mode, toggle } = useTheme();
   const { t, lang, setLang } = useLanguage();
@@ -86,30 +85,6 @@ export default function App() {
   const missing=(name:string)=><Alert showIcon type="info" message={lang==='zh'
     ? name+'资源尚未安装' : name+' resources are not installed'} />;
 
-  const handleMenuClick = async (key: string) => {
-    if (key === '/eval/live') {
-      try {
-        const res = await fetch('/api/runs');
-        const json = await res.json();
-        if (json.success) {
-          const running = json.data.find((r: { status: string }) => r.status === 'running' || r.status === 'pending');
-          if (running) {
-            navigate(`/eval/live/${running.id}`);
-          } else {
-            message.info('当前没有运行中的评测，请在「评测历史」中查看已完成评测');
-            navigate('/eval/history');
-          }
-        } else {
-          navigate('/eval/history');
-        }
-      } catch {
-        navigate('/eval/history');
-      }
-    } else {
-      navigate(key);
-    }
-  };
-
   const getSelectedKey = () => {
     if (location.pathname.startsWith('/eval/live')) return '/eval/live';
     if (location.pathname.startsWith('/eval/batch')) return '/eval/live';
@@ -123,7 +98,6 @@ export default function App() {
 
   return (
     <div className="swiss-layout">
-      <AnimatedBackground />
 
       {/* ===== Swiss Sidebar ===== */}
       <aside className="swiss-sider">
@@ -131,24 +105,21 @@ export default function App() {
           <div className="logo-mark">ZX</div>
           <div className="logo-text">
             智秀大模型评测
-            <span className="logo-sub">ZX · 大模型评测</span>
           </div>
         </div>
         <nav className="swiss-sider-menu">
           {menuItems.map((item) => (
-            <div
+            <Link
               key={item.key}
+              to={item.key}
               className={`swiss-menu-item ${selectedKey === item.key ? 'active' : ''}`}
-              onClick={() => handleMenuClick(item.key)}
+              aria-current={selectedKey === item.key ? 'page' : undefined}
             >
               {item.icon}
               <span>{t(item.label)}</span>
-            </div>
+            </Link>
           ))}
         </nav>
-        <div className="swiss-sider-footer">
-          <span className="footer-accent">ZXBENCH</span> · {lang === 'zh' ? '版本与题数以报告为准' : 'Version and scope shown in reports'}
-        </div>
       </aside>
 
       {/* ===== Main Area ===== */}
@@ -172,11 +143,13 @@ export default function App() {
           </div>
         </header>
 
-        <main className="swiss-content swiss-fade-in">
+        <main className="swiss-content">
+          <Suspense fallback={<Skeleton active paragraph={{ rows: 5 }} />}>
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/eval/create" element={<EvalCreate />} />
             <Route path="/eval/development/:id" element={<ReviewedTreeRun />} />
+            <Route path="/eval/live" element={<MonitorHome />} />
             <Route path="/eval/live/:id" element={<EvalLive />} />
             <Route path="/eval/batch/:groupName" element={<EvalBatchLive />} />
             <Route path="/eval/history" element={<EvalHistory />} />
@@ -194,6 +167,7 @@ export default function App() {
             <Route path="/settings" element={<ModelConfig />} />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
+          </Suspense>
         </main>
       </div>
     </div>

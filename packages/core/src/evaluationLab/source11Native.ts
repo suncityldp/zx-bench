@@ -1,3 +1,4 @@
+import { DEFAULT_EVALUATION_TIME_LIMIT_MS } from '../model/timeBudget.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -28,7 +29,7 @@ const save=(p:string,value:unknown)=>{fs.mkdirSync(path.dirname(p),{recursive:tr
 function nativeConfig(config:EvalRunConfig){
  if(config.evaluationMode!=='development'||config.runsPerQuestion!==1||config.judgeEnabled||config.semanticFinalReviewEnabled
   ||config.toolProtocol!=='native'||config.protocolCorrectionRetries!==0||config.reasoningPolicy!=='preserve'
-  ||config.constraints?.hardTimeLimitMs!==2400000||config.constraints.maxReasoningTokens!==200000
+  ||(config.constraints?.hardTimeLimitMs!==2400000&&config.constraints?.hardTimeLimitMs!==DEFAULT_EVALUATION_TIME_LIMIT_MS)||config.constraints.maxReasoningTokens!==200000
   ||config.constraints.maxTotalTokens!=null||config.constraints.maxAnswerTokens!=null)throw Error('SOURCE11_FROZEN_NATIVE_CONFIG_REQUIRED');
 }
 function runtimeConfig(config:EvalRunConfig){
@@ -68,11 +69,12 @@ export {selectedCloudModelParams as source11ModelParams};
 function checked(ref:{path:string;sha256:string}){
  const bytes=fs.readFileSync(boundRuntimeResource(ref));if(digest(bytes)!==ref.sha256)throw Error('SOURCE11_BOUND_FILE_CHANGED: '+ref.path);return bytes;
 }
-function source(id=ID){
- const file=id===ID?source11Binding():nativeRegistryFor(id);
+function source(id=ID,frozenBinding?:{path:string;sha256:string}){
+ const file=frozenBinding?boundRuntimeResource(frozenBinding):id===ID?source11Binding():nativeRegistryFor(id);
  if(!file)throw Error('QUALIFIED_NATIVE_SOURCE_NOT_INSTALLED: '+id);
- const bytes=fs.readFileSync(file),data=JSON.parse(bytes.toString('utf8'));
+ const bytes=frozenBinding?checked(frozenBinding):fs.readFileSync(file),data=JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/,''));
  const binding=id===ID?data:data.sources.find((item:{sourceId:string})=>item.sourceId===id);
+ if(!binding)throw Error('QUALIFIED_NATIVE_SOURCE_NOT_IN_FROZEN_BINDING: '+id);
  for(const ref of [binding.public,binding.artifactContract,binding.runtime,binding.qualification,...binding.candidateVisible,...binding.requiredArtifacts])checked(ref);
  return {binding,bindingRef:{path:localBenchmarkWorkspace()?file:path.relative(root,file).replaceAll(path.sep,'/'),sha256:digest(bytes)},pub:JSON.parse(checked(binding.public).toString('utf8')),
   contract:JSON.parse(checked(binding.artifactContract).toString('utf8'))};
@@ -128,11 +130,12 @@ function startWorld(out:string,bindingRef:string,sourceId:string){
 }
 
 export async function runSource11Native(options:OrchestrateOptions):Promise<ScenarioResult>{
- const {scenario,modelConfig}=options,{binding,bindingRef,contract}=source(scenario.id);
- const replyLimit=binding.maximumReplies??contract.maximumRepliesPerProfile;
- const allowance=binding.allowanceMilliseconds??contract.trajectoryAllowanceMilliseconds;
- runtimeConfig(options.evalConfig);
+ const {scenario,modelConfig}=options;
  const frozen=(scenario.requirements as any)[scenario.id===ID?'source11':'nativeSource'];
+ const {binding,bindingRef,contract}=source(scenario.id,frozen.binding);
+ const replyLimit=binding.maximumReplies??contract.maximumRepliesPerProfile;
+ const allowance=options.evalConfig.constraints?.hardTimeLimitMs??binding.allowanceMilliseconds??contract.trajectoryAllowanceMilliseconds;
+ runtimeConfig(options.evalConfig);
  if(frozen.binding.sha256!==bindingRef.sha256||scenario.scenarioHash!==hashScenarioShort(scenario))throw Error('QUALIFIED_NATIVE_FROZEN_SCENARIO_CHANGED');
  if(options.savedCandidate)throw Error('SOURCE11_NATIVE_ARTIFACT_REPLAY_REQUIRES_ITS_SAVED_PHYSICAL_DELIVERY');
  selectedCloudModelParams(modelConfig,options.modelParams,allowance);

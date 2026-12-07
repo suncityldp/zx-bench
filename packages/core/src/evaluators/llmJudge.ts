@@ -7,6 +7,7 @@
 //   在模型输出中做「文件/关键词命中 + 邻近严重级别」判定。
 // ============================================================
 
+import { DEFAULT_EVALUATION_TIME_LIMIT_MS } from '../model/timeBudget.js';
 import type { Scenario, ScenarioResult, OutputMetadata, ModelResponse, AxisEvidence, ModelConfig } from '@zxbench/types';
 import type { Evaluator } from './index.js';
 import { callModel } from '../model/caller.js';
@@ -150,7 +151,7 @@ async function judgeActionableWithLLM(
     ].join('\n');
     const resp = await callModel({
       config: judgeModel,
-      params: { temperature: judgeModel.reasoningModel ? 1 : 0, maxTokens: 1024, timeout: 600_000 },
+      params: { temperature: judgeModel.reasoningModel ? 1 : 0, maxTokens: 1024, timeout: DEFAULT_EVALUATION_TIME_LIMIT_MS },
       systemPrompt,
       userPrompt,
     });

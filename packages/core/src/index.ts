@@ -5,6 +5,7 @@
 // 模型调用
 export { scoreOfficeDelivery,scoreOfficeRubric,scoreOfficeChecks } from './officeScoring.js';
 export { callModel, callModelWithRetry } from './model/index.js';
+export { DEFAULT_EVALUATION_TIME_LIMIT_MS } from './model/timeBudget.js';
 export {selectSource11Pack,selectQualifiedNativePack,source11ModelParams,selectedCloudModelParams} from './evaluationLab/source11Native.js';
 export {selectQualifiedJsonPack} from './evaluationLab/selectedJson.js';
 export type { CallModelOptions } from './model/index.js';

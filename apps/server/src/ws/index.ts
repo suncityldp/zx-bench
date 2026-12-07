@@ -77,24 +77,39 @@ export async function registerWebSocket(app: FastifyInstance): Promise<void> {
   });
 }
 
-/** 广播评测进度（仅推送给订阅了该 runId 或订阅全部的连接） */
-export function broadcastProgress(progress: EvalProgress): void {
-  // 缓存最新进度
-  if (progress.runId) {
-    latestProgressMap.set(progress.runId, progress);
-  }
+const pendingBroadcasts = new Map<string, ReturnType<typeof setTimeout>>();
 
-  const message = JSON.stringify({ type: 'progress', data: progress });
+function sendProgress(progress: EvalProgress): void {
+  let message: string | undefined;
   for (const conn of wsConnections) {
-    // 如果连接指定了 runId，仅推送匹配的进度
     if (conn.runId && conn.runId !== progress.runId) continue;
+    if (conn.ws.readyState !== 1 || conn.ws.bufferedAmount > 256 * 1024) continue;
     try {
-      if (conn.ws.readyState === 1) { // OPEN
-        conn.ws.send(message);
-      }
+      message ??= JSON.stringify({ type: 'progress', data: progress });
+      conn.ws.send(message);
     } catch {
       wsConnections.delete(conn);
     }
+  }
+}
+
+/** Cache every update. Coalesce in-flight streaming events and send state changes immediately. */
+export function broadcastProgress(progress: EvalProgress): void {
+  const id = progress.runId;
+  const previous = latestProgressMap.get(id);
+  latestProgressMap.set(id, progress);
+  if (!wsConnections.size) return;
+  const timer = pendingBroadcasts.get(id);
+  if (previous?.status !== progress.status || previous?.completed !== progress.completed) {
+    if (timer) clearTimeout(timer);
+    pendingBroadcasts.delete(id);
+    sendProgress(progress);
+  } else if (!timer) {
+    pendingBroadcasts.set(id, setTimeout(() => {
+      pendingBroadcasts.delete(id);
+      const latest = latestProgressMap.get(id);
+      if (latest) sendProgress(latest);
+    }, 250));
   }
 }
 

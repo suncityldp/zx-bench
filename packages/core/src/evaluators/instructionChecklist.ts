@@ -218,6 +218,9 @@ function checkConstraint(text: string, constraint: Constraint): ConstraintResult
       return checkLineStructure(text, id, type, description, check);
     case 'markdown_lists':
       return checkMarkdownLists(text, constraint);
+    case 'markdown_table':
+    case 'announcement_body':
+      return checkMarkdownStructure(text, constraint);
     case 'json_valid':
       return checkJsonValid(text, id, type, description, check);
     case 'paragraph_structure':
@@ -524,6 +527,91 @@ function checkRelationalStructure(text: string, id: string, type: string, descri
   if (!prose[0].includes(headings[2][2].trim())) return fail('A does not reference the actual C title');
   if (!sentences[2].includes(sentences[0][0])) return fail('C does not repeat the actual first sentence of A');
   return pass();
+}
+
+const unorderedItem = /^ {0,3}[-+*][ \t]+(\S.*)$/;
+const orderedItem = /^ {0,3}\d{1,9}[.)][ \t]+(\S.*)$/;
+const markdownHeading = /^ {0,3}(#{1,6})[ \t]+(.+)$/;
+const splitCells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map(cell => cell.trim());
+
+function checkMarkdownStructure(text: string, constraint: Constraint): ConstraintResult {
+  const { id, type, description, check } = constraint;
+  const normalized = text.replace(/\r\n?/g, '\n').trim();
+  const lines = normalized
+    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[ \t]*$/gm, '')
+    .trim().split('\n');
+  const result = (passed: boolean, detail: string): ConstraintResult => ({ id, type, description, passed, detail });
+  if (type === 'markdown_table') {
+    const columns = check.columns;
+    if (!Array.isArray(columns) || !columns.length) return result(false, 'CONFIG_ERROR: table columns required');
+    return lines.some((line, i) => {
+      if (!line.includes('|') || !lines[i + 1]?.includes('|')) return false;
+      const headers = splitCells(line);
+      const divider = splitCells(lines[i + 1]);
+      if (!columns.every(column => headers.includes(String(column)))
+          || divider.length !== headers.length || !divider.every(cell => /^:?-{3,}:?$/.test(cell))) return false;
+      let end = i + 2;
+      while (lines[end]?.includes('|') && splitCells(lines[end]).length === headers.length) end++;
+      return end - i - 2 >= Number(check.minRows ?? 0);
+    }) ? result(true, 'Found a table with the required columns and rows')
+      : result(false, 'Missing table, required columns or data rows');
+  }
+  if (type === 'announcement_body') {
+    if (!Array.isArray(check.starts) || check.starts.length !== 2 || !Number.isInteger(check.minItems)) {
+      return result(false, 'CONFIG_ERROR: two paragraph openings and minItems required');
+    }
+    const paragraphs: string[][] = [];
+    const body = lines.slice(1).join('\n').trim();
+    for (const block of body ? body.split(/\n[ \t]*\n+/) : []) {
+      const parts = block.trim().split('\n');
+      if (paragraphs.length && parts.every(line => unorderedItem.test(line))) paragraphs.at(-1)!.push(...parts);
+      else paragraphs.push(parts);
+    }
+    const items = paragraphs[1]?.filter(line => unorderedItem.test(line)).length ?? 0;
+    const passed = paragraphs.length === 3 && paragraphs[0][0].startsWith(String(check.starts[0]))
+      && paragraphs[2][0].startsWith(String(check.starts[1])) && items >= Number(check.minItems);
+    return result(passed, `Found ${paragraphs.length} body paragraphs and ${items} unordered items in the second paragraph`);
+  }
+  if (check.mode === 'tail') {
+    if (!Number.isInteger(check.minItems)) return result(false, 'CONFIG_ERROR: minItems required');
+    let items = 0;
+    for (const line of normalized.split('\n').reverse()) {
+      if (!line.trim()) continue;
+      if (!orderedItem.test(line)) break;
+      items++;
+    }
+    return result(items >= Number(check.minItems), `Final ordered list has ${items} items`);
+  }
+  if (check.mode !== 'features' && check.mode !== 'named') return result(false, 'CONFIG_ERROR: markdown list mode required');
+  if (!Number.isInteger(check.count)) return result(false, 'CONFIG_ERROR: exact list count required');
+  if (check.mode === 'features' && !Number.isInteger(check.minSections)) {
+    return result(false, 'CONFIG_ERROR: minSections required');
+  }
+  if (check.mode === 'named' && (!Array.isArray(check.names) || !check.names.includes(check.heading))) {
+    return result(false, 'CONFIG_ERROR: list section heading and names required');
+  }
+  const titles = new Set(Array.isArray(check.names) ? check.names.map(String) : []);
+  const headers = lines.flatMap((line, i) => {
+    const atx = line.match(markdownHeading);
+    const title = (atx?.[2] ?? line).trim().replace(/^\*\*(.+)\*\*$/, '$1').replace(/[：:]$/, '');
+    return atx || titles.has(title) ? [{ i, title, level: atx?.[1].length }] : [];
+  });
+  const sections = headers.map((header, i) => ({
+    ...header, lines: lines.slice(header.i + 1, headers[i + 1]?.i),
+  }));
+  const selected = check.mode === 'named'
+    ? sections.filter(section => section.title === check.heading)
+    : sections.filter(section => section.level === 2
+      && !/(?:对比|比较|升级步骤|更新步骤|升级指南|安装步骤)/u.test(section.title));
+  const counts = selected.map(section => section.lines.flatMap(line => {
+    const item = line.match(unorderedItem) ?? (check.mode === 'named' ? line.match(orderedItem) : null);
+    return item ? [item[1]] : [];
+  }));
+  const expected = check.mode === 'named' ? 1 : Number(check.minSections);
+  const passed = (check.mode === 'named' ? selected.length === expected : selected.length >= expected)
+    && counts.every(items => items.length === check.count
+      && items.every(item => [...item.replace(/[\p{P}\s]/gu, '')].length <= Number(check.maxItemChars ?? Infinity)));
+  return result(passed, `Matched ${selected.length} sections with list counts [${counts.map(items => items.length).join(', ')}]`);
 }
 
 /**

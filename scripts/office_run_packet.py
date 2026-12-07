@@ -18,9 +18,10 @@ def readiness(env,mode,product=None,evidence_root=None):
         missing.extend(product_blockers(env,product,evidence_root))
     return missing
 
-def export(case,output,product,attempt,environment,mode='development'):
+def export(case,output,product,attempt,environment,mode='development', *, bound_model_label=False):
     ensure_target(output)
-    if not re.fullmatch('[A-Za-z0-9_-]+',product) or not re.fullmatch('[A-Za-z0-9_-]+',attempt):raise ValueError('Unsafe run identity')
+    product_pattern = r'[A-Za-z0-9_-]+(?: +[A-Za-z0-9_-]+)*' if mode == 'file-benchmark' and bound_model_label else r'[A-Za-z0-9_-]+'
+    if not re.fullmatch(product_pattern,product) or not re.fullmatch(r'[A-Za-z0-9_-]+',attempt):raise ValueError('Unsafe run identity')
     manifest=read_json(case/'manifest.json');env=read_json(environment)
     if mode=='formal':
         blocked=readiness(env,mode,product,environment.parent)

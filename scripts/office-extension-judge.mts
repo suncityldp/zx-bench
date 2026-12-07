@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {createHash,randomUUID} from 'node:crypto';
-import {callModel} from '../packages/core/src/model/caller.js';
+import {callModel} from '../packages/core/dist/model/caller.js';
 import {officeCloudProfile} from './office-cloud-profile.mjs';
 import type {ModelChatMessage,ModelToolDefinition} from '@zxbench/types';
 
@@ -17,14 +17,15 @@ const listing=JSON.parse(await fs.readFile(path.join(run,'receipt','office-recei
 const manifest=JSON.parse(await fs.readFile(path.join(caseDir,'manifest.json'),'utf8'));
 const dir=path.join(run,'panel-'+provider+'-'+attempt);
 await fs.mkdir(dir);
-const params={timeout:2400000,hardTimeoutMs:2400000,retryCount:0,outputLimitPolicy:'provider-context' as const,
+const allowance=3600000;
+const params={timeout:allowance,hardTimeoutMs:allowance,retryCount:0,outputLimitPolicy:'provider-context' as const,
   reasoningBudgetManagedByProvider:true,extra:provider==='qwen'?{enable_thinking:true,thinking_budget:200000,preserve_thinking:true}:{thinking:{type:'enabled'},reasoning_effort:'max'}};
 const tools:ModelToolDefinition[]=[{type:'function',function:{name:'inspect_delivery',description:'Read actual sealed files with Python. /submitted contains the delivery, /materials contains original sources, /values contains LibreOffice recalculated copies when available. Use openpyxl, python-docx, python-pptx, pypdf or standard library. Print relevant evidence.',
   parameters:{type:'object',properties:{code:{type:'string'}},required:['code'],additionalProperties:false}}}];
 const userPrompt=JSON.stringify({workplaceRequest:prompt,sourceFiles:files,numberOfSubmittedFiles:listing.fileCount,
   evidenceGuide:'The /values directory contains recalculated workbooks and embedded-text.json with offline OCR from submitted Office images, linked by file and part. Inspect native charts or image text when chart criteria apply. OCR may be incomplete.',criteria});
 const messages:ModelChatMessage[]=[{role:'system',content:policy},{role:'user',content:userPrompt}];
-const deadline=Date.now()+2400000;
+const deadline=Date.now()+allowance;
 let inspected=false;
 await fs.writeFile(path.join(dir,'request.json'),JSON.stringify({reviewer:name,policy,criteria,imageId:manifest.inspectorImage,params,userPrompt},null,2));
 type Vote={id:string;met:boolean;evidence:string};
@@ -60,7 +61,7 @@ for(const previous of (await fs.readdir(run)).filter(s=>s.startsWith('panel-'+pr
   const correction=JSON.stringify({instruction:'Your prior ballot has one unrecognized criterion identifier. Confirm only if your quoted observation and decision addressed this exact missing criterion. Return {"confirmed":true,"id":"the exact missing identifier"} if so, otherwise {"confirmed":false}. All prior evidence and decisions will be preserved.',priorVote:vote,missingCriterion:criteria.find(c=>c.id===missing[0])});
   const reply=await callModel({config:{id:name,name,baseUrl,provider:'openai',apiKey:key,defaultParams:params},params,
     userPrompt:correction,messages:[{role:'system',content:policy},{role:'user',content:correction}],exactNativeMessages:true,
-    stream:true,retryUnsupportedStreamOptions:false,httpTimeoutMs:2400000,constraints:{maxReasoningTokens:200000,hardTimeLimitMs:2400000},traceDirectory:path.join(dir,'identifier-confirmation')});
+    stream:true,retryUnsupportedStreamOptions:false,httpTimeoutMs:allowance,constraints:{maxReasoningTokens:200000,hardTimeLimitMs:allowance},traceDirectory:path.join(dir,'identifier-confirmation')});
   const provenance={source:previous+'/'+answerFile,sourceSha256:createHash('sha256').update(source).digest('hex'),correction,answer:reply.content,finishReason:reply.finishReason};
   await fs.writeFile(path.join(dir,'identifier-confirmation.json'),JSON.stringify(provenance,null,2),{flag:'wx'});
   let confirmation;

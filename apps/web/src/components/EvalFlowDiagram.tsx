@@ -27,7 +27,7 @@ const STEPS: Step[] = [
   {
     en: 'DISPATCH',
     title: '题目调度',
-    desc: '全局并发池分发 404 道题目至各维度',
+    desc: '按所选题集与并发设置调度题目',
     Icon: ApartmentOutlined,
   },
   {

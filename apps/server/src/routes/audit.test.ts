@@ -73,6 +73,25 @@ describe('audited run API without network or real database', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json().data[0].summary).toMatchObject({ totalOutputTokens: 1100, timedOutputTokens: 200, candidateTokensPerSecond: 100, timingCoverage: .5, engineeringFailures: { total: 2 }, consumedCandidateMetrics: { totalOutputTokens: 1200 } });
   });
+  it('serves the public 66-question office sample and counts its eleven dimensions', async () => {
+    const response = await app.inject({ method: 'GET', url: '/api/scenarios/anchor-pack/office' });
+    expect(response.statusCode).toBe(200);
+    const pack = response.json().data;
+    expect(pack.generalIds).toHaveLength(60);
+    expect(pack.officeIds).toHaveLength(6);
+    const counts = new Map<string, number>();
+    for (const { displayDimension } of pack.entries) {
+      counts.set(displayDimension, (counts.get(displayDimension) ?? 0) + 1);
+    }
+    expect(counts.size).toBe(11);
+    expect([...counts.values()]).toEqual(Array<number>(11).fill(6));
+    const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8'));
+    for (const entry of pack.entries.filter((entry: any) => entry.dimension !== 'office')) {
+      const row = bank.find((scenario: any) => scenario.id === entry.id);
+      expect(row?.scenarioHash).toBe(entry.scenarioHash);
+      expect(row.requirements?.requiresLocalMaterial).not.toBe(true);
+    }
+  });
   it('preview and single/batch creation freeze the same difficulty-selected IDs and hash', async () => {
     db.modelConfig.findMany.mockResolvedValue([model, { ...model, id: 'mock2' }]);
     const hard = JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8')).find((s: any) => s.dimension === 'instruction_following' && s.difficulty === 'hard');
