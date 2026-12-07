@@ -19,9 +19,9 @@
 
 60 道替换进来的工程题随源码发布。启动 Docker Linux 引擎，运行 `pnpm runtime:program` 准备 Python、Node.js、Go 和 C/C++ 镜像，再从「新建评测」选择 Program。
 
-## 本机题包
+## 综合题库
 
-综合题库有 973 道。公开题包附带全部 944 道题的题干、输入和评分文件。另有 29 道只在本地运行。已有完整题包时，将 `apps/server/.env` 中的 `ZXBENCH_LOCAL_BENCHMARK_ROOT` 指向原版工作区根目录，该目录包含 `data/scenarios` 和 `data/execution`。保留原评分资源所在路径，重启服务后运行 `pnpm bank:sync`。未配置本机题包时，新评测默认选择公开的 944 道。
+从 v0.3.1 起，公开包自带全部 973 个综合评测执行实例的题干、输入材料和评分文件（对应 908 道源题）。按 README 安装所需运行环境并执行 `pnpm bank:sync` 后，新建综合评测默认可选中并评分全部 973 个实例，无需额外本机题包。v0.3.0 中缺少材料的 29 个占位题已由新编题替换。
 
 ## English
 
@@ -31,6 +31,6 @@ For Office, copy `OFFICE_STORAGE.example.json` to `OFFICE_STORAGE.json`, set `of
 
 Program has 150 questions, which include all 60 engineering replacements. Start Docker in Linux container mode and run `pnpm runtime:program` before running them.
 
-To enable the 29 local-only questions, set `ZXBENCH_LOCAL_BENCHMARK_ROOT` in `apps/server/.env` to the original benchmark workspace containing `data/scenarios` and `data/execution`. Keep its referenced scoring resources at their original paths. Restart the server and run `pnpm bank:sync`. Without that workspace, new evaluations default to the 944 public questions.
+Since v0.3.1, the public package has included prompts, inputs, and grading files for all 973 runnable instances (908 source questions). Install the runtimes listed in the README and run `pnpm bank:sync` to select and score all 973 by default. No separate local question pack is required. Newly authored tasks replace the 29 placeholders that lacked materials in v0.3.0.
 
 See the [deployment instructions](../README.en.md#deploy) for the base application.

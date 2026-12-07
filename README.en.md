@@ -6,7 +6,7 @@ Benchmark local and API models on your own machine. Run the same tasks across mo
 
 **v0.3.2** · [简体中文](README.md) · [Release downloads](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.2)
 
-Select **跨家族锚点抽检** in the evaluation form to run 66 of the 973 public questions. The sample covers 11 dimensions with six questions each, including 44 new or replacement questions and 22 retained anchors. It shares 64 questions with the local sample. A panel-tiling reasoning task and a structured financial audit ledger replace the two local-only questions. [Question list](data/scenarios/anchor-pack-66.json)
+Select **跨家族锚点抽检** in the evaluation form to run 66 of the 973 public questions. The sample covers 11 dimensions with six questions each, including 44 new or replacement questions and 22 retained anchors. [Question list](data/scenarios/anchor-pack-66.json)
 
 The **66-question Office sample** combines 60 general questions with six Office deliverable tasks, six per dimension. Run the Office tasks in the Office workspace and combine them with the matching general run. [Office sample list](data/scenarios/anchor-pack-66-office.json)
 
@@ -21,7 +21,7 @@ The **66-question Office sample** combines 60 general questions with six Office 
 | **Scoring and reports** | Rescore saved answers, review changes, or start a fresh attempt. Export verifiable result summaries or render a PDF report. |
 | **Inference and reliability** | Inspect the sent request, generation budget, stop reason, and token source. Use calibration views to compare confidence with real accuracy. |
 
-The main benchmark has **973 questions**. A fresh installation selects all 973. v0.3.1 adds 29 original questions in place of the previous release’s unavailable entries. Program remains at **150 questions**, with 60 engineering tasks replacing 60 earlier questions. The **60 Go questions** run and score separately.
+The main benchmark contains **908 source questions and 973 runnable instances**. Since v0.3.1, the public package has included prompts, inputs, and grading files for all instances. It replaces 29 placeholders that lacked materials in v0.3.0 with newly authored tasks. Program remains at **150 questions**, with 60 engineering tasks replacing 60 earlier questions. The **60 Go questions** run and score separately.
 
 ## Fixes
 
@@ -48,7 +48,7 @@ From a second terminal in the repository, run `pnpm bank:sync`. Open <http://127
 - **Go:** Open Go from the sidebar. Full coverage requires Python 3.12 and KataGo. Run `python scripts/prepare-go-engine.py` on Windows. On other platforms, install KataGo OpenCL and set `ZXBENCH_GO_ENGINE_EXE`, then run `python3 scripts/prepare-go-engine.py`.
 - **Office:** Follow [the optional resources guide](docs/install-optional-resources-v0.3.md#english) for an existing Office workspace.
 
-For the 29 additional local questions, follow the [local materials instructions](docs/install-optional-resources-v0.3.md#english).
+After installing the required runtimes and syncing the question bank, a new main benchmark run can select and score all 973 instances by default. No separate local question pack is required.
 
 For an upgrade, back up SQLite and `apps/server/.env`. Migrate a database copy and open a historical report before switching the service over.
 
