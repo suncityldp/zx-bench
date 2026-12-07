@@ -1,0 +1,34 @@
+name: Publish v0.3.0-rc.5
+on:
+  push:
+    branches: [release-publish/v0.3.0-rc.5]
+permissions:
+  contents: write
+concurrency: publish-v0.3.0-rc.5
+jobs:
+  publish:
+    if: github.repository == 'suncityldp/zx-bench'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 471301b3d33d8e6d477da120a32e7be143263d1f
+          persist-credentials: false
+      - name: Package the verified candidate
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "471301b3d33d8e6d477da120a32e7be143263d1f"
+          test "$(git rev-parse 'HEAD^{tree}')" = "87658a6a42709a4f71914e0e3298cebe90275ff7"
+          git archive --format=zip --prefix=zxbench-0.3.0-rc.5/ --output=zxbench-0.3.0-rc.5.zip HEAD
+          unzip -tq zxbench-0.3.0-rc.5.zip
+          sha256sum zxbench-0.3.0-rc.5.zip > zxbench-0.3.0-rc.5.zip.sha256
+      - name: Publish candidate and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh release create v0.3.0-rc.5 zxbench-0.3.0-rc.5.zip zxbench-0.3.0-rc.5.zip.sha256 \
+            --repo suncityldp/zx-bench --target "471301b3d33d8e6d477da120a32e7be143263d1f" --title "ZxBench v0.3.0-rc.5" \
+            --prerelease --latest=false --fail-on-no-commits --notes-file docs/release-v0.3.0-rc.5.md
+          gh release view v0.3.0-rc.5 --repo suncityldp/zx-bench --json isPrerelease,isDraft,tagName,url,assets
