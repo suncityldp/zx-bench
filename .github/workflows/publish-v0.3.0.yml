@@ -1,0 +1,79 @@
+name: Publish v0.3.0 stable
+on:
+  push:
+    branches: [release-publish/v0.3.0]
+permissions:
+  contents: write
+concurrency: publish-v0.3.0
+jobs:
+  publish:
+    if: github.repository == 'suncityldp/zx-bench'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: bba6fa8be829c3caaa056d90dcc30ebde76580cc
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.3 jsonschema==4.26.0
+      - name: Package the exact stable source tree
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "bba6fa8be829c3caaa056d90dcc30ebde76580cc"
+          test "$(git rev-parse 'HEAD^{tree}')" = "ce4a7c8f62c1905babfaded97ee873ba03fe0221"
+          test "$(git rev-parse 'HEAD^')" = "461a88c5e5b9be8b8efa8ead808bcec6b6ae8a65"
+          node -e 'if (require("./package.json").version !== "0.3.0") process.exit(1)'
+          git archive --format=zip --prefix=zxbench-0.3.0/ --output="$RUNNER_TEMP/zxbench-0.3.0.zip" HEAD
+          cd "$RUNNER_TEMP"
+          unzip -tq zxbench-0.3.0.zip
+          sha256sum zxbench-0.3.0.zip > zxbench-0.3.0.zip.sha256
+          unzip -q zxbench-0.3.0.zip
+      - name: Verify a fresh installation from the release ZIP
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/zxbench-0.3.0"
+          pnpm install --frozen-lockfile
+          pnpm db:generate
+          node scripts/freeze-runtime-source-snapshot.mjs
+          pnpm test
+          pnpm build
+          pnpm test:deployment
+          export DATABASE_URL="file:$RUNNER_TEMP/zxbench-stable-smoke.sqlite"
+          export PORT=3313 ZXBENCH_HOST=127.0.0.1 BASE_URL=http://127.0.0.1:3313
+          export ZXBENCH_LOG_DIR="$RUNNER_TEMP/zxbench-stable-smoke-logs"
+          pnpm db:push
+          node apps/server/dist/index.js > "$RUNNER_TEMP/zxbench-stable-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent "$BASE_URL/api/health" >/dev/null; then break; fi
+            if ! kill -0 "$server_pid"; then cat "$RUNNER_TEMP/zxbench-stable-server.log"; exit 1; fi
+            sleep 1
+          done
+          curl --fail --silent "$BASE_URL/api/health"
+          pnpm bank:sync
+          pnpm deploy:check
+      - name: Publish v0.3.0 as Latest and verify the public downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v0.3.0 "$RUNNER_TEMP/zxbench-0.3.0.zip" "$RUNNER_TEMP/zxbench-0.3.0.zip.sha256" \
+            --repo suncityldp/zx-bench --target "bba6fa8be829c3caaa056d90dcc30ebde76580cc" --title "ZxBench v0.3.0" \
+            --latest --notes-file docs/release-v0.3.0.md
+          gh release view v0.3.0 --repo suncityldp/zx-bench --json isPrerelease,isDraft,tagName,url,assets
+          test "$(gh release view --repo suncityldp/zx-bench --json tagName --jq .tagName)" = "v0.3.0"
+          test "$(git ls-remote origin refs/tags/v0.3.0 | cut -f1)" = "bba6fa8be829c3caaa056d90dcc30ebde76580cc"
+          mkdir "$RUNNER_TEMP/stable030-downloaded"
+          gh release download v0.3.0 --repo suncityldp/zx-bench --pattern 'zxbench-0.3.0.zip*' --dir "$RUNNER_TEMP/stable030-downloaded"
+          cd "$RUNNER_TEMP/stable030-downloaded"
+          cmp zxbench-0.3.0.zip.sha256 "$RUNNER_TEMP/zxbench-0.3.0.zip.sha256"
+          sha256sum -c zxbench-0.3.0.zip.sha256
