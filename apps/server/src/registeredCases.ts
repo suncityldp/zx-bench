@@ -1,4 +1,4 @@
-import {runtimeResource} from '../../../scripts/runtime-resource.mjs';
+import {localBenchmarkWorkspace,runtimeResource} from '../../../scripts/runtime-resource.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,13 +79,23 @@ export function registerReusableCaseRoutes(app:FastifyInstance,prisma:PrismaClie
         reference:JSON.parse(boundBytes(spec.catalog).toString('utf8')).reference,answer,
         reviewScope:'explicit_answer_only_no_thoughts_or_reconstruction'}:{})};
   }
+  function semanticResultField(metadata: Record<string, any>, caseId?: string) {
+    return (['selectedJson','selectedStructured','selectedProgram'] as const).find(key => {
+      const review=metadata[key]?.pendingSemanticReview;
+      return review && (caseId===undefined || review.caseId===caseId);
+    });
+  }
+
   async function syncLinkedResults(entry:RegisteredCase,receipt:any,normal:any){
     const observed=normal.state==='normal_scored'&&typeof normal.score==='number';
     for(const id of receipt.linkedResults??[]){
-      const row=await prisma.scenarioResult.findUniqueOrThrow({where:{id}}),metadata=JSON.parse(row.outputMetadata),detail=metadata.selectedJson;
+      const row=await prisma.scenarioResult.findUniqueOrThrow({where:{id}}),metadata=JSON.parse(row.outputMetadata);
+      const field=semanticResultField(metadata,entry.id);
+      if(!field)throw Error('SEMANTIC_RESULT_BINDING_CHANGED');
+      const detail=metadata[field];
       if(row.scenarioId!==entry.sourceId||row.scenarioVersion!==entry.sourceVersion||detail?.pendingSemanticReview?.caseId!==entry.id||
         digest(Buffer.from(row.modelOutput))!==receipt.artifact.sha256)throw Error('SEMANTIC_RESULT_BINDING_CHANGED');
-      metadata.selectedJson={...detail,scoreObserved:observed,businessFull:normal.businessFull??normal.full,strictFull:normal.full,
+      metadata[field]={...detail,scoreObserved:observed,businessFull:normal.businessFull??normal.full,strictFull:normal.full,
         knownScoreLower:normal.knownScoreLower??normal.scoreLower??normal.scoreBounds?.[0],possibleScoreUpper:normal.possibleScoreUpper??normal.scoreUpper??normal.scoreBounds?.[1],
         formatIssues:normal.formatIssues??[],facts:normal.facts??normal.cases,
         native:normal.native,expert:normal.expert,formatContract:normal.formatContract,errorKinds:normal.errorKinds,
@@ -101,7 +111,7 @@ export function registerReusableCaseRoutes(app:FastifyInstance,prisma:PrismaClie
       if(detail.pendingSemanticReview.sourceExecutionKind==='native_artifact'){
         metadata.nativeSource={...metadata.nativeSource,scoreObserved:observed,sourceGrade:normal,businessFull:normal.businessFull??normal.full,
           memoryFull:normal.memoryFull,calculationFull:normal.calculationFull,comparisonFull:normal.comparisonFull,semanticReviewReceipt:normal.reviewReceipt??normal.receipt};
-        metadata.selectedJson.memoryFull=normal.memoryFull;metadata.selectedJson.calculationFull=normal.calculationFull;metadata.selectedJson.comparisonFull=normal.comparisonFull;
+        metadata[field].memoryFull=normal.memoryFull;metadata[field].calculationFull=normal.calculationFull;metadata[field].comparisonFull=normal.comparisonFull;
       }
       metadata.incomplete=!observed;
       const evidence=(JSON.parse(row.evidence) as string[]).filter(x=>!x.startsWith('GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE')&&
@@ -219,18 +229,43 @@ export function registerReusableCaseRoutes(app:FastifyInstance,prisma:PrismaClie
   });
   app.get('/api/registered-cases/semantic-pending',async()=>{
     const entries=catalog().filter(entry=>entry.semanticReview),pending:any[]=[];
+    const linked=new Set<string>();
     for(const entry of entries){
-      const linked=new Set<string>(),folder=path.join(entry.outputRoot,'app-submissions');
+      const folder=path.join(entry.outputRoot,'app-submissions');
       if(fs.existsSync(folder))for(const id of fs.readdirSync(folder)){
         const file=receiptPath(entry,id);if(!fs.existsSync(file))continue;const receipt=read(file);
         for(const resultId of receipt.linkedResults??[])linked.add(resultId);
         if(receipt.state==='awaiting_certificate'||receipt.syncError)pending.push({caseId:entry.id,submissionId:receipt.id,
           ...(receipt.syncError&&receipt.linkedResults?.length?{resultId:receipt.linkedResults[0]}:{}),name:receipt.artifact.name,createdAt:receipt.createdAt});
       }
-      const rows=await prisma.scenarioResult.findMany({where:{scenarioId:entry.sourceId,scenarioVersion:entry.sourceVersion,
-        outputMetadata:{contains:'pendingSemanticReview'}},select:{id:true,outputMetadata:true,finishedAt:true}});
-      for(const row of rows){const detail=JSON.parse(row.outputMetadata).selectedJson;
-        if(detail?.pendingSemanticReview?.state==='awaiting_certificate'&&!linked.has(row.id))pending.push({caseId:entry.id,resultId:row.id,name:'正常运行答案',createdAt:row.finishedAt});}
+    }
+    // Resolve normal execution sources first so the result lookup can use the scenario index.
+    const reviewSources=new Set(entries.flatMap(entry=>entry.sourceId?[entry.sourceId]:[]));
+    const local=localBenchmarkWorkspace();
+    for(const base of local?[root,local]:[root]){
+      for(const name of ['selected-json','native-artifacts','program-native-artifacts','source11-native']){
+        const registry=path.join(base,'data/execution',name+'.json');
+        if(!fs.existsSync(registry))continue;
+        const data=read(registry);
+        for(const source of data.sources??[data]){
+          if(source.semanticReviewCaseId)reviewSources.add(source.sourceId);
+        }
+      }
+    }
+    const rows=await prisma.scenarioResult.findMany({
+      where:{scenarioId:{in:[...reviewSources]},evidence:{contains:'GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE'}},
+      select:{id:true,scenarioId:true,scenarioVersion:true,evalRunId:true,outputMetadata:true,finishedAt:true},
+      orderBy:{finishedAt:'desc'},
+    });
+    for(const row of rows){
+      if(linked.has(row.id))continue;
+      const metadata=JSON.parse(row.outputMetadata),field=semanticResultField(metadata);
+      if(!field)continue;
+      const review=metadata[field].pendingSemanticReview;
+      if(review.state!=='awaiting_certificate')continue;
+      const registered=entries.some(entry=>entry.id===review.caseId&&entry.sourceId===row.scenarioId&&entry.sourceVersion===row.scenarioVersion);
+      pending.push({caseId:review.caseId,resultId:row.id,name:'正常运行答案',createdAt:row.finishedAt,
+        ...(registered?{}:{manualRunId:row.evalRunId})});
     }
     return {success:true,data:pending};
   });
@@ -239,7 +274,9 @@ export function registerReusableCaseRoutes(app:FastifyInstance,prisma:PrismaClie
     const snapshot=catalogSnapshot(),entry=snapshot.cases.find(x=>x.id===request.params.id);
     if(!entry?.semanticReview)return reply.code(404).send({success:false,error:'SEMANTIC_CASE_NOT_FOUND'});
     const row=await prisma.scenarioResult.findUnique({where:{id:request.params.result}});if(!row)return reply.code(404).send({success:false,error:'RESULT_NOT_FOUND'});
-    const metadata=JSON.parse(row.outputMetadata),detail=metadata.selectedJson;
+    const metadata=JSON.parse(row.outputMetadata),field=semanticResultField(metadata,entry.id);
+    if(!field)return reply.code(409).send({success:false,error:'SEMANTIC_RESULT_BINDING_CHANGED'});
+    const detail=metadata[field];
     if(row.scenarioId!==entry.sourceId||row.scenarioVersion!==entry.sourceVersion||detail?.pendingSemanticReview?.caseId!==entry.id||!detail.protectedInput)
       return reply.code(409).send({success:false,error:'SEMANTIC_RESULT_BINDING_CHANGED'});
     if((entry.semanticReview.receiptProtocol==='exact_text_world'||entry.semanticReview.completeResponseRequired)&&(metadata.finishReason!=='stop'||detail.failure))

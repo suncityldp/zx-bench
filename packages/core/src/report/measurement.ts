@@ -7,6 +7,20 @@ export interface MeasurementRow {
   evidence?: unknown; outputMetadata?: unknown; axisEvidence?: unknown;
   modelOutput?: string | null; codeExtractionFailed?: boolean; measurement?: unknown;
 }
+export function readMeasurementEvidence(value: unknown): string[] {
+  if (typeof value === 'string') {
+    try { value = JSON.parse(value); } catch { return [value as string]; }
+  }
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+}
+
+export function scoringBlocker(markers: string[]): 'semantic_certificate_required' | 'judge_result_unavailable' | undefined {
+  if (markers.includes('GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE')) return 'semantic_certificate_required';
+  if (markers.some(line => /^(?:JUDGE_UNAVAILABLE|GRADING_UNAVAILABLE: (?:semantic rubric|proof rubric|semantic final-answer|semantic meaning review|failed Judge)\b)/i.test(line)))
+    return 'judge_result_unavailable';
+  return undefined;
+}
+
 export function storedObject(value: unknown): Record<string, any> {
   if (typeof value === 'string') { try { value = JSON.parse(value); } catch { return {}; } }
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, any> : {};
@@ -24,8 +38,7 @@ export function inspectMeasurement(row: MeasurementRow) {
   // Keep numeric scores and measured/failure states; withhold only unsupported
   // all-deadline passing completion claims. Other criteria are still declarations.
   const deadlineOnlyCriteria=criteria.length>0&&criteria.every(c=>c?.id==='hard_time_limit');
-  let evidence:any=row.evidence;if(typeof evidence==='string'){try{evidence=JSON.parse(evidence);}catch{evidence=[];}}
-  const markers:string[]=Array.isArray(evidence)?evidence.filter(e=>typeof e==='string'):[];
+  const markers = readMeasurementEvidence(row.evidence);
   const missing=markers.includes('RESULT_MISSING');
   const interrupted=diagnostics.some(d=>['request_error','stream_eof','stream_idle','caller_cancel'].includes(d.stopSource));
   const timeout = trace.terminationReason === 'timeout' || diagnostics.some(d => d.stopSource === 'hard_timeout');
@@ -34,21 +47,26 @@ export function inspectMeasurement(row: MeasurementRow) {
   const limited=meta.finishReason==='length'||meta.truncated===true||timeout||protocol;
   const executed=events.length>0||trace.turns?.some((t:any)=>t.calls?.length)||Object.keys(trace).length>0&&Object.values(storedObject(row.axisEvidence)).includes('verified');
   const noCode=markers.some(e=>/^No code found in output$|^INVALID_SUBMISSION:/.test(e));
-  const gradingUnavailable=markers.some(e=>/^(?:No evaluator found|GRADING_UNAVAILABLE:|EXECUTION_VERIFIER_UNAVAILABLE:)/i.test(e));
+  const blocker = scoringBlocker(markers);
+  const explicitInfrastructure = markers.some(e => /^(?:ENVIRONMENT_ERROR:|Evaluation failed:)/i.test(e));
+  const environmentFailure = explicitInfrastructure || row.environmentError === true && !blocker;
+  const gradingUnavailable = Boolean(blocker) || markers.some(e => /^(?:No evaluator found|GRADING_UNAVAILABLE:|EXECUTION_VERIFIER_UNAVAILABLE:)/i.test(e));
   const noAnswer=typeof row.modelOutput==='string'&&!row.modelOutput.trim()&&!executed;
   // A completed grader finding no submission is a measured failure even when no code could execute.
-  const invalid=!missing&&!row.environmentError&&!gradingUnavailable&&!interrupted&&!limited&&(noCode||noAnswer);
+  const invalid=!missing&&!environmentFailure&&!gradingUnavailable&&!interrupted&&!limited&&(noCode||noAnswer);
   const unmeasured = !invalid&&(gradingUnavailable||interrupted || row.humanReviewRequired === true || meta.humanReviewRequired === true
     || criteria.some(c=>c.critical===true&&c.status==='unmeasured')
     || (axis.length > 0 && axis.every(a => a === 'unmeasured')));
   const toolFailures = events.filter(e => e.ok === false || (e.exitCode != null && e.exitCode !== 0) || e.timedOut || e.outputLimitExceeded).length;
-  const kind: FailureKind = row.environmentError ? 'infrastructure' : invalid ? 'invalid_submission' : unmeasured ? 'scoring_unmeasured'
+  const kind: FailureKind = environmentFailure ? 'infrastructure' : invalid ? 'invalid_submission' : unmeasured ? 'scoring_unmeasured'
     : protocol ? 'protocol' : timeout ? 'timeout' : toolLimit || toolFailures && row.totalScore < 60 ? 'tool_execution'
     : row.totalScore < 60 ? 'task' : 'none';
-  const measured = !missing&&!row.environmentError && !unmeasured;
-  const state:MeasurementState=missing?'missing':row.environmentError?'environment_error':invalid?'invalid_submission':unmeasured?'scoring_unmeasured'
+  const measured = !missing&&!environmentFailure && !unmeasured;
+  const state:MeasurementState=missing?'missing':environmentFailure?'environment_error':invalid?'invalid_submission':unmeasured?'scoring_unmeasured'
     :kind!=='none'||row.totalScore<100||criteria.some(c=>c.status==='fail')?'task_failed':'complete';
-  const reason=missing?'result_missing':invalid?noCode?'required_code_absent':'no_submission':interrupted?'generation_interrupted':row.environmentError?'explicit_environment_failure':unmeasured?'grading_evidence_incomplete':state==='task_failed'?'task_not_fully_satisfied':'grading_complete';
+  const reason=missing?'result_missing':invalid?noCode?'required_code_absent':'no_submission':
+    environmentFailure ? interrupted ? 'generation_interrupted' : 'explicit_environment_failure'
+      : blocker ?? (interrupted?'generation_interrupted':unmeasured?'grading_evidence_incomplete':state==='task_failed'?'task_not_fully_satisfied':'grading_complete');
   return { version:'measurement-v4',state,reason,kind, measured,needsCandidateGeneration:state==='missing',
     completionPolicyVersion:'task-criteria-required-v1',
     fullSuccess:!measured?null:state!=='complete'?false:criteria.length&&!deadlineOnlyCriteria?criteria.every(c=>c.status==='pass'):null,

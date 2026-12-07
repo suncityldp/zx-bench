@@ -160,6 +160,6 @@ describe('Issue #20 offline replay', () => {
     expect(request.mock.calls.length).toBeGreaterThan(1);
     expect(result).toMatchObject({ modelOutput: output, totalScore: 0, environmentError: true, humanReviewRequired: true });
     expect(result.evidence).toContainEqual(expect.stringContaining('GRADING_UNAVAILABLE:'));
-    expect(classifyEngineeringFailure(result)).toBe('environment_error');
+    expect(classifyEngineeringFailure(result)).toBe('scoring_unmeasured');
   });
 });

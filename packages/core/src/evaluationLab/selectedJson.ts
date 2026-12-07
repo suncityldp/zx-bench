@@ -281,15 +281,17 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  try{for(const ref of [binding.messages,binding.publicInput,...binding.publicInputs,...binding.requiredArtifacts,...(binding.dialogueUserTurns??[])])checked(ref);}
  catch(error){protectedInput=false;failure??=String((error as Error).message);}
  const responseComplete=response?.finishReason==='stop'&&!failure,eligibleDelivery=!!content.trim()&&protectedInput&&(!binding.completeResponseRequired||responseComplete);
- let carrierExtracted=false;
+ let carrierExtracted=false, recoveredMalformedPolicy=false;
  if(eligibleDelivery&&!binding.semanticReviewCaseId){
   try{graded=await grade(binding,answer,out);}catch(error){failure??=String((error as Error).message);}
   const unparsedCarrier=!program&&graded&&graded.businessObserved!==true&&(graded.state==='carrier_unknown'||graded.state==='unknown_unparseable_answer');
+  const recoverDegradedDiagnosis=structured&&binding.sourceId==='NEXT-O803-CP-L3-AW-PLAN-002'&&graded?.state==='unreadable_policy';
   const needsSoCn034RowNorm=binding.sourceId==='NEXT-O803-SO-CN-034'&&graded?.state==='normal_scored'&&Array.isArray(graded?.cases)&&graded.cases.some((c:any)=>Array.isArray(c?.actual)&&c.actual.some((r:any)=>r&&typeof r==='object'&&!Array.isArray(r)));
-  if(unparsedCarrier||needsSoCn034RowNorm){
+  if(unparsedCarrier||needsSoCn034RowNorm||recoverDegradedDiagnosis){
    const extracted=extractJsonObjectCarrier(content);
-   if(extracted){
-    const normalized=normalizeSelectedJsonCarrier(binding.sourceId,extracted);
+   if(extracted&&(!recoverDegradedDiagnosis||Array.isArray(extracted.initial_order))){
+    // An ambiguous damaged tree cannot be dispatched. The original rubric scores the intact order independently.
+    const normalized=recoverDegradedDiagnosis?{initial_order:extracted.initial_order}:normalizeSelectedJsonCarrier(binding.sourceId,extracted);
     const extractedAnswer=path.join(out,'extracted-answer.json');
     fs.writeFileSync(extractedAnswer,JSON.stringify(normalized,null,2)+'\n',{flag:'wx'});
     try{
@@ -298,6 +300,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
       if(!needsSoCn034RowNorm||(typeof regraded?.score==='number'&&regraded.score>=(graded?.score??0))){
        graded=regraded;
        carrierExtracted=true;
+       recoveredMalformedPolicy=recoverDegradedDiagnosis;
       }
      }
     }catch{}
@@ -313,7 +316,12 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
   graded.businessScore>=0&&graded.businessScore<=100&&graded.businessFull===(graded.businessScore===100)
   ?graded.businessScore:undefined;
  const graderScore=graded?.score??pinnedRuntimeScore;
- const observed=graded?.state===(binding.normalScoredState??'normal_scored')&&typeof graderScore==='number',score=observed?graderScore:0;
+ const providerContextExhausted=protectedInput&&!failure&&!content.trim()&&response?.finishReason==='length'
+  &&response.generationDiagnostics?.some(d=>d.stopSource==='provider'&&d.providerFinishReason==='length');
+ const explicitNoSubmission=responseComplete&&protectedInput&&graded?.state==='carrier_unknown'
+  &&/^\s*\{\s*"status"\s*:\s*"error"\s*,\s*"message"\s*:\s*"(?:[^"\\]|\\.)*"\s*\}\s*$/su.test(content);
+ const normalScoreObserved=graded?.state===(binding.normalScoredState??'normal_scored')&&typeof graderScore==='number';
+ const observed=normalScoreObserved||!!providerContextExhausted||explicitNoSubmission,score=normalScoreObserved?graderScore:0;
  const pendingSemanticReview=binding.semanticReviewCaseId&&eligibleDelivery?
   {caseId:binding.semanticReviewCaseId,state:'awaiting_certificate',sourceVersion:binding.sourceVersion}:undefined;
  const usage=responses.reduce((sum,r)=>({inputTokens:sum.inputTokens+r.usage.inputTokens,outputTokens:sum.outputTokens+r.usage.outputTokens,totalTokens:sum.totalTokens+r.usage.totalTokens}),{inputTokens:0,outputTokens:0,totalTokens:0});
@@ -325,7 +333,6 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
   graderVersion:scenario.grader+'@'+scenario.graderVersion,modelOutput:content,
   outputMetadata:{finishReason:response?.finishReason??'unknown',truncated:response?.finishReason==='length',containsCodeBlock:/```/.test(content),
    containsFinalConclusion:!!content.trim(),outputLength:content.length,outputTokens:usage.outputTokens,inputTokens:usage.inputTokens,
-   generationDiagnostics:responses.flatMap(r=>r.generationDiagnostics??[]),
    incomplete:!observed,inferenceMs:Date.now()-started,maxTokens:modelConfig.name==='deepseek-flash'?393216:0,
    executionWorldTrace:trace,executionTraceSha256:snapshotHash(trace),[requirement]:{outputDirectory:out,sourceId:binding.sourceId,scoreObserved:observed,
     gradingCoverage:binding.gradingCoverage??'whole_source',originalOrdinal:binding.originalOrdinal,
@@ -347,11 +354,14 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
     substantiveErrorFacts:graded?.substantiveErrorFacts??null,arithmeticOnlyFacts:graded?.arithmeticOnlyFacts??null,
     nativeAmountCauseUnresolvedFacts:graded?.nativeAmountCauseUnresolvedFacts??null,
     secondaryArithmeticFacts:graded?.secondaryClockUnionArithmeticFacts??null,carrierExtracted,artifact:{path:answer,sha256:digest(fs.readFileSync(answer))},protectedInput,parseError,failure}} as any,
-  totalScore:score,deterministicScore:score,axisCoverage:observed?1:0,axisScores:{},environmentError:!observed&&(!protectedInput||failure!==null||Boolean(pendingSemanticReview)),humanReviewRequired:!observed,
-  formatParseSuccess:objectParsed||carrierExtracted,safetyLevel:'safe',escalated:false,runCount:1,scoreHistory:observed?[score]:[],verdictHistory:[],
+  totalScore:score,deterministicScore:score,axisCoverage:observed?1:0,axisScores:{},environmentError:!observed&&(!protectedInput||failure!==null),humanReviewRequired:!observed,
+  formatParseSuccess:!recoveredMalformedPolicy&&(objectParsed||carrierExtracted),safetyLevel:'safe',escalated:false,runCount:1,scoreHistory:observed?[score]:[],verdictHistory:[],
   evidence:[observed?(program?'SELECTED_PROGRAM_FROZEN_NORMAL_GRADE: ':structured?'SELECTED_STRUCTURED_FROZEN_NORMAL_GRADE: ':'SELECTED_JSON_FROZEN_NORMAL_GRADE: ')+score:
    pendingSemanticReview?'GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE':
    'GRADING_UNAVAILABLE: '+(program?'SELECTED_PROGRAM':structured?'SELECTED_STRUCTURED':'SELECTED_JSON')+'_NO_COMPLETE_MEASUREMENT',
    ...(carrierExtracted?['SELECTED_JSON_CARRIER_EXTRACTED: true']:[]),
+   ...(providerContextExhausted?['STRUCTURED_EMPTY_ANSWER: provider context limit yielded no final answer']:[]),
+   ...(explicitNoSubmission?['MODEL_DELIVERY_FAILURE: candidate reported an error without supplying the requested object']:[]),
+   ...(recoveredMalformedPolicy?['MALFORMED_POLICY_PARTIAL_CREDIT: only the intact initial order was considered']:[]),
    (program?'SELECTED_PROGRAM':structured?'SELECTED_STRUCTURED':'SELECTED_JSON')+'_EXECUTION_RECORD: '+out],startedAt,finishedAt:new Date().toISOString()};
 }

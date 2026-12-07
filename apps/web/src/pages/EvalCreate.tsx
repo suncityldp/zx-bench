@@ -100,33 +100,30 @@ export default function EvalCreate() {
       if (!unboundedThinking && values.maxReasoningTokens) constraints.maxReasoningTokens = values.maxReasoningTokens;
       if (values.onLimit) constraints.onLimit = values.onLimit;
 
+      const fixedSettings = useSpecialPack || useGo || useReviewedTree;
       const config = {
-        evaluationMode: values.evaluationMode || 'official',
+        evaluationMode: useSpecialPack ? 'official' : useGo || useReviewedTree ? 'development' : values.evaluationMode || 'official',
         maxTokens: values.maxTokens || 8192,
         temperature: values.temperature ?? null,
-        runsPerQuestion: values.runsPerQuestion || 1,
-        judgeEnabled: values.judgeEnabled || false,
-        escalationEnabled: values.escalationEnabled || false,
+        runsPerQuestion: fixedSettings ? 1 : values.runsPerQuestion || 1,
+        judgeEnabled: fixedSettings ? useOfficeAnchor && values.judgeEnabled === true : values.judgeEnabled || false,
+        escalationEnabled: !fixedSettings && Boolean(values.escalationEnabled),
         safetyCheckEnabled: values.safetyCheckEnabled !== false,
         hiddenTestsEnabled: values.hiddenTestsEnabled !== false,
-        structuredOutputEnabled: values.structuredOutputEnabled || false,
+        structuredOutputEnabled: !fixedSettings && Boolean(values.structuredOutputEnabled),
         parallelism: values.parallelism ?? 4,
-        toolProtocol:values.toolProtocol??'native',
-        protocolCorrectionRetries:values.protocolCorrectionRetries??1,
+        toolProtocol: values.toolProtocol ?? 'native',
+        protocolCorrectionRetries: values.protocolCorrectionRetries ?? 1,
         parallelMode: values.parallelMode || 'global',
         ...(Object.keys(constraints).length > 0 ? { constraints } : {}),
-        ...(useSpecialPack ? {
-          ...(useMigrationPack ? { specialPack: 'migration-189' } : { scenarioIds }), evaluationMode: 'official', runsPerQuestion: 1,
-          judgeEnabled: useOfficeAnchor && values.judgeEnabled === true, escalationEnabled: false, structuredOutputEnabled: false,
+        ...(useMigrationPack ? { specialPack: 'migration-189' } : useSpecialPack ? { scenarioIds } : {}),
+        ...(useReviewedTree ? {
+          scenarioIds: ['SOC3-B-TREE', 'SOC3-B-FOREST'],
+          reasoningPolicy: 'preserve',
+          constraints: { ...constraints, maxReasoningTokens: values.maxReasoningTokens ?? 98000 },
+          reviewedTreeRevision: { revision: 'absolute-root-paths-v1', sourceIds: ['SOC3-B-TREE', 'SOC3-B-FOREST'], exposureRevision: 'public-development-v1' },
         } : {}),
-        ...(useReviewedTree?{
-          scenarioIds:['SOC3-B-TREE','SOC3-B-FOREST'],evaluationMode:'development',runsPerQuestion:1,
-          judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false,reasoningPolicy:'preserve',
-          constraints:{...constraints,maxReasoningTokens:values.maxReasoningTokens??98000},
-          reviewedTreeRevision:{revision:'absolute-root-paths-v1',sourceIds:['SOC3-B-TREE','SOC3-B-FOREST'],exposureRevision:'public-development-v1'},
-        }:{}),
-        ...(useGo ? { benchmarkSuite: values.structuredPack==='go-freeboard'?'go_freeboard':values.structuredPack==='go-six'?'go_six':'go_iter17', evaluationMode: 'development',
-          runsPerQuestion: 1, judgeEnabled: false, escalationEnabled: false, structuredOutputEnabled: false } : {}),
+        ...(useGo ? { benchmarkSuite: values.structuredPack === 'go-freeboard' ? 'go_freeboard' : values.structuredPack === 'go-six' ? 'go_six' : 'go_iter17' } : {}),
       };
 
       if (mode === 'batch') {

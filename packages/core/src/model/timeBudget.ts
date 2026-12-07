@@ -9,7 +9,7 @@ export function resolveCallTimeBudget(
   const run = constraints?.hardTimeLimitMs ?? null;
   const hard = params.hardTimeoutMs ?? null;
   const model = params.timeout ?? null;
-  const base = hard ?? run ?? model ?? DEFAULT_EVALUATION_TIME_LIMIT_MS;
+  const base = hard ?? run ?? model ?? 600_000;
   return {
     declaredRunLimitMs: run, hardCallLimitMs: hard, modelDefaultLimitMs: model,
     effectiveLimitMs: external ? null : run == null ? base : Math.min(base, run),

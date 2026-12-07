@@ -75,6 +75,7 @@ for(const previous of (await fs.readdir(run)).filter(s=>s.startsWith('panel-'+pr
 }
 for(let turn=1;;turn++){
   let response;
+  let retryEmptyToolEnvelope=false;
   for(let attempt=0;;attempt++){
     const ms=deadline-Date.now();
     if(ms<=0)throw Error('Office reviewer deadline reached');
@@ -82,7 +83,17 @@ for(let turn=1;;turn++){
       response=await callModel({config:{id:name,name,baseUrl,provider:'openai',apiKey:key,defaultParams:params},
         params:{...params,timeout:ms,hardTimeoutMs:ms},userPrompt,messages,tools,exactNativeMessages:true,parallelToolCalls:false,
         stream:true,retryUnsupportedStreamOptions:false,httpTimeoutMs:ms,constraints:{maxReasoningTokens:200000,hardTimeLimitMs:ms},
-        traceDirectory:path.join(dir,'turn-'+turn+(attempt?'-rate-retry-'+attempt:''))});
+        traceDirectory:path.join(dir,'turn-'+turn+(attempt?'-retry-'+attempt:''))});
+      const emptyEnvelope=response.finishReason==='tool_calls'&&(
+        response.toolCallError==='EMPTY_TOOL_CALL_ENVELOPE'||(response.toolCalls?.length&&response.toolCalls.every(call=>
+          !call.id&&!call.function.name&&['','{}'].includes(call.function.arguments.trim())
+        ))
+      );
+      if(emptyEnvelope){
+        if(retryEmptyToolEnvelope)throw Error('Office reviewer returned an empty tool envelope twice');
+        retryEmptyToolEnvelope=true;
+        continue;
+      }
       break;
     }catch(error){
       const message=String(error).replaceAll(key,'[redacted]');

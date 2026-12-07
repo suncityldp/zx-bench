@@ -66,7 +66,7 @@ import { goRunProfile } from '../go/iter17Metrics.js';
 import { sixRunProfile } from '../go/sixProfile.js';
 import { computeSourceQuestionDimAvgs } from '@zxbench/core';
 import { summarizeProgrammingExecution } from '@zxbench/core';
-import { freezeInteractionHashes, comparisonContract, compareRunContracts, summarizeMeasurements, inspectMeasurement, assertNextInferenceProtocol } from '@zxbench/core';
+import { freezeInteractionHashes, comparisonContract, compareRunContracts, summarizeMeasurements, inspectMeasurement, readMeasurementEvidence, assertNextInferenceProtocol } from '@zxbench/core';
 import { loadFinalReport, registerFinalReportAdoption, completeAssessment, completeReportRows, finalReportPolicies, completeScopeRuns, frozenHallucinationStats } from '../reportFinalization.js';
 import { verifyReleasedExecutionQualifications } from '../executionQualification.js';
 const applicationVersion=(JSON.parse(fs.readFileSync(new URL('../../../../package.json',import.meta.url),'utf8')) as {version:string}).version;
@@ -2452,7 +2452,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     // 如果内存中没有缓存，尝试从数据库重建
     const run = await prisma.evalRun.findUnique({
       where: { id },
-      include: { results: { orderBy: { startedAt: 'desc' }, select: { id: true, scenarioId: true, dimension: true, totalScore: true, safetyLevel: true, environmentError: true, reasoningLimitExceeded: true, evidence: true, startedAt: true, finishedAt: true } } },
+      include: { results: { orderBy: { startedAt: 'desc' }, select: { id: true, scenarioId: true, dimension: true, totalScore: true, safetyLevel: true, environmentError: true, reasoningLimitExceeded: true, humanReviewRequired: true, evidence: true, startedAt: true, finishedAt: true } } },
     });
     if (!run) return { success: false, error: 'Run not found' };
 
@@ -2469,7 +2469,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const dimStats = dimMap.get(r.dimension);
       if (dimStats) {
         dimStats.completed++;
-        if (r.environmentError) continue;
+        if (!inspectMeasurement(r).measured) continue;
         dimStats.scores.push(r.totalScore);
         if (r.safetyLevel === 'red_line') dimStats.redLine++;
         if (r.totalScore >= 60) dimStats.passed++;
@@ -2511,13 +2511,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         language: '',
         totalScore: r.totalScore,
         safetyLevel: r.safetyLevel as 'safe' | 'red_line',
-        passed: !r.environmentError && r.totalScore >= 60,
-        environmentError: r.environmentError,
         durationMs: r.finishedAt.getTime() - r.startedAt.getTime(),
-        stage: r.environmentError ? 'environment_error' : r.reasoningLimitExceeded ? 'reasoning_limit' : 'completed',
-        error: r.environmentError || r.reasoningLimitExceeded
-          ? parseStoredJson<string[]>(r.evidence, []).find(e => /^(?:HARD_TIME_LIMIT|REASONING_TOKEN_BUDGET|GRADING_UNAVAILABLE|ENVIRONMENT_ERROR|Evaluation failed):/.test(e))
-          : undefined,
+        ...progressOutcome(r),
       })),
       current: undefined,
     };
@@ -3280,7 +3275,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const fixedAssessment=runSnapshot?completeAssessment(results,runSnapshot):null;
       const isEngFailure = (r: { environmentError?: boolean | null; evidence?: string | null }) =>
         !!classifyEngineeringFailure({ environmentError: r.environmentError, evidence: r.evidence });
-      const environmentResults = results.filter((r) => r.environmentError === true);
+      const environmentResults = results.filter(r => classifyEngineeringFailure(r) === 'environment_error');
       // 报告只能消费实测结果：环境/基础设施事件既不是模型失败，也不能污染旧 summary。
       // P0（2026-09-14）：空输出/评分器缺失等工程失败样本同样不算实测结果，隔离出聚合
       const measuredResults = completeReportRows(results,runSnapshot);
@@ -3549,7 +3544,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
 
         const finalView=await loadFinalReport(prisma,modelRuns[0].id);
         const results = finalView?.results??selectLatestScenarioResults(allResults);
-        const environmentResults = results.filter((r) => r.environmentError === true);
+        const environmentResults = results.filter(r => classifyEngineeringFailure(r) === 'environment_error');
         // Complete, fixed denominator: missing/infrastructure cases are disclosed rather than omitted.
         const measuredResults = completeReportRows(results,modelSnapshot);
         const fixedAssessment=modelSnapshot?completeAssessment(results,modelSnapshot):null;
@@ -4332,7 +4327,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         },
       });
 
-      const newIsEnv = result.environmentError === true;
+      const newIsMeasured = inspectMeasurement(result).measured;
       const liveEntry: QuestionLiveResult = {
         scenarioId: result.scenarioId,
         dimension: result.dimension,
@@ -4340,12 +4335,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         language: scenario.language,
         totalScore: result.totalScore,
         safetyLevel: result.safetyLevel as 'safe' | 'red_line',
-        passed: !newIsEnv && result.totalScore >= 60,
-        environmentError: newIsEnv,
         durationMs: Date.now() - questionStartTime,
-        stage: newIsEnv ? 'environment_error' : result.reasoningLimitExceeded ? 'reasoning_limit' : 'completed',
-        error: newIsEnv ? result.evidence.find(e => /^(?:ENVIRONMENT_ERROR|GRADING_UNAVAILABLE):/.test(e)) ?? result.evidence[0]
-          : result.reasoningLimitExceeded ? result.evidence[0] : undefined,
+        ...progressOutcome(result),
       };
 
       // 修正 worker 的共享实时状态（recentResults + dimMap），防止 worker 下一次广播用旧状态把重试结果覆盖回「失败」
@@ -4357,14 +4348,14 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           const dimStats = liveState.dimMap.get(result.dimension);
           if (dimStats) {
             // 旧条目已计数的（非 env_error）→ 撤销 pass/fail/score 计数
-            if (old.environmentError !== true && (old.stage === 'failed' || old.passed === false || old.passed === true)) {
+            if (old.environmentError !== true && old.stage !== 'scoring_unmeasured' && (old.stage === 'failed' || old.passed === false || old.passed === true)) {
               if (old.passed) dimStats.passed = Math.max(0, dimStats.passed - 1);
               else dimStats.failed = Math.max(0, dimStats.failed - 1);
               const si = dimStats.scores.indexOf(old.totalScore);
               if (si >= 0) dimStats.scores.splice(si, 1);
             }
             // 新结果非环境故障 → 正常计数
-            if (!newIsEnv) {
+            if (newIsMeasured) {
               dimStats.scores.push(result.totalScore);
               if (result.totalScore >= 60) dimStats.passed++;
               else dimStats.failed++;
@@ -4444,6 +4435,28 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       if (!activeRetries.size) activeScenarioRetries.delete(runId);
     }
   });
+}
+
+function progressOutcome(row: Parameters<typeof inspectMeasurement>[0] & { reasoningLimitExceeded?: boolean; humanReviewNotes?: string }): Pick<QuestionLiveResult,'stage'|'passed'|'error'|'environmentError'> {
+  const { state, reason, measured } = inspectMeasurement(row);
+  const stage = row.reasoningLimitExceeded ? 'reasoning_limit'
+    : state === 'environment_error' || state === 'scoring_unmeasured' ? state : 'completed';
+  const messages = {
+    semantic_certificate_required: '已保存原答卷，等待评分凭据',
+    judge_result_unavailable: '已保存原答卷，等待裁判补评',
+    generation_interrupted: '模型生成中断',
+    explicit_environment_failure: '执行环境或推理服务故障',
+    grading_evidence_incomplete: '评分证据不足',
+  };
+  const evidence = readMeasurementEvidence(row.evidence);
+  return {
+    stage,
+    passed: measured && row.totalScore >= 60,
+    environmentError: state === 'environment_error',
+    error: row.humanReviewNotes ?? (stage === 'reasoning_limit'
+      ? evidence.find(item => /^(?:HARD_TIME_LIMIT|REASONING_TOKEN_BUDGET):/.test(item)) ?? '思考/输出超限'
+      : stage !== 'completed' ? messages[reason as keyof typeof messages] : undefined),
+  };
 }
 
 /** 执行评测（后台）— 支持暂停/继续 + 并行维度测试 */
@@ -4894,7 +4907,7 @@ async function runEvaluation(
       if (dimStats) {
         dimStats.completed++;
         // 环境故障隔离：算完成但不进均值/通过率（不污染模型分数）
-        if (result.environmentError !== true) {
+        if (inspectMeasurement(result).measured) {
           dimStats.scores.push(result.totalScore);
           if (result.safetyLevel === 'red_line') dimStats.redLine++;
           if (result.totalScore >= 60) dimStats.passed++;
@@ -4902,7 +4915,6 @@ async function runEvaluation(
         }
       }
 
-      const isReasoningLimit = result.reasoningLimitExceeded === true;
       recentResults.push({
         scenarioId: result.scenarioId,
         dimension: result.dimension,
@@ -4910,13 +4922,8 @@ async function runEvaluation(
         language: scenario.language,
         totalScore: result.totalScore,
         safetyLevel: result.safetyLevel as 'safe' | 'red_line',
-        passed: result.totalScore >= 60,
-        environmentError: result.environmentError === true,
         durationMs: Date.now() - questionStartTime,
-        stage: result.environmentError === true ? 'environment_error' : isReasoningLimit ? 'reasoning_limit' : 'completed',
-        error: result.environmentError === true
-          ? (result.humanReviewNotes ?? result.evidence?.find(e => /^(?:ENVIRONMENT_ERROR|GRADING_UNAVAILABLE):/.test(e)) ?? result.evidence?.[0])
-          : isReasoningLimit ? result.evidence?.[0] : undefined,
+        ...progressOutcome(result),
         outputTokens: result.outputMetadata?.outputTokens,
         inputTokens: result.outputMetadata?.inputTokens,
         inferenceMs: result.outputMetadata?.inferenceMs,

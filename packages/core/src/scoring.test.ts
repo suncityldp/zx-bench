@@ -306,7 +306,7 @@ describe('computeDifficultyWeightedDimAvgs — engineering failure exclusion (P0
     expect(unjudged.humanReviewRequired).toBe(true);
     expect(unjudged.evidence?.some(e => e.startsWith('GRADING_UNAVAILABLE'))).toBe(true);
     expect(classifyEngineeringFailure({ environmentError: unjudged.environmentError, evidence: unjudged.evidence }))
-      .toBe('environment_error');
+      .toBe('scoring_unmeasured');
   });
 
   it('leaves a successfully judged proof part alone', () => {

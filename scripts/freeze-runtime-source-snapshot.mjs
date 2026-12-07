@@ -32,6 +32,7 @@ const optionalResourcePaths = [
   'apps/server/src/office/file-results.ts', 'apps/server/src/officeComposite.ts', 'apps/server/src/scenarioSelection.ts',
   'packages/core/src/model/timeBudget.ts', 'packages/core/src/evaluators/instructionChecklist.ts',
   'scripts/office-anchor-file-run.mts', 'scripts/office-file-program.mts', 'scripts/office_file_candidate.py',
+  'scripts/office-extension-judge.mts', 'apps/server/src/registeredCases.ts', 'packages/core/src/report/measurement.ts',
   'scripts/office_file_timeout.py', 'scripts/office_run_packet.py',
   'data/pilots/dsr-go-v1/six60-pack.json',
   'packages/core/src/evaluators/goSix60.ts',
@@ -47,7 +48,7 @@ const optionalResourcePaths = [
 const paths = [...new Set([...historical.flatMap(([, artifact]) => Object.keys(artifact.sourceHashes)),...workflowPaths,...toolPaths,...visibleContractPaths,...reviewPaths,...programPaths,...semanticPaths,...deploymentPaths,...bugfixPaths,...optionalResourcePaths,'packages/core/src/execution/inspectContainerState.ts'])].sort();
 const snapshot = {
   schemaVersion: 1,
-  version: 'runtime-source-2026-12-07-v0.3.1',
+  version: 'runtime-source-2026-12-07-v0.3.1-local-fixes',
   applicationVersion: JSON.parse(read('package.json')).version,
   baselineCommit: '1772125371bffc48468a9150a8a20bf24c2119e9',
   purpose: 'Current runtime fingerprint; historical audit and production-task snapshots remain unchanged',

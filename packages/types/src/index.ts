@@ -1081,6 +1081,7 @@ export type EvalStage =
   | 'ai_judge'
   | 'reasoning_limit'
   | 'environment_error'
+  | 'scoring_unmeasured'
   | 'completed'
   | 'failed';
 

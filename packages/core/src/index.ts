@@ -201,7 +201,7 @@ export { comparisonContract, compareRunContracts, freezeInteractionHashes } from
 export { assertNextInferenceProtocol } from './model/reasoningPolicy.js';
 export { adoptCompleteResults } from './report/adoption.js';
 export type { AdoptionPolicy } from './report/adoption.js';
-export { inspectMeasurement, summarizeMeasurements } from './report/measurement.js';
+export { inspectMeasurement, readMeasurementEvidence, summarizeMeasurements } from './report/measurement.js';
 export { summarizeProgrammingExecution } from './report/programmingExecution.js';
 export { loadedCoreArtifacts, materialInput, resultLineage, planAnswerReuse } from './contracts/lineage.js';
 export { KataGoClient } from './go/katago.js';

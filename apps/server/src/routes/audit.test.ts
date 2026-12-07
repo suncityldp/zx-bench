@@ -256,12 +256,14 @@ describe('audited run API without network or real database', () => {
     db.evalRun.findUnique.mockResolvedValue({ id: 'progress-after-restart', status: 'completed', results: [
       { ...base, scenarioId: 'deadline', reasoningLimitExceeded: true, evidence: '["HARD_TIME_LIMIT: reached"]' },
       { ...base, scenarioId: 'judge', environmentError: true, evidence: '["GRADING_UNAVAILABLE: failed Judge"]' },
+      { ...base, scenarioId: 'docker', environmentError: true, evidence: '["ENVIRONMENT_ERROR: Docker engine unavailable"]' },
     ] });
     const response = await app.inject({ method: 'GET', url: '/api/runs/progress-after-restart/progress' });
     expect(response.statusCode, response.body).toBe(200);
     expect(response.json().data.recentResults).toEqual(expect.arrayContaining([
       expect.objectContaining({ scenarioId: 'deadline', stage: 'reasoning_limit', error: 'HARD_TIME_LIMIT: reached' }),
-      expect.objectContaining({ scenarioId: 'judge', stage: 'environment_error', environmentError: true }),
+      expect.objectContaining({ scenarioId: 'judge', stage: 'scoring_unmeasured', environmentError: false }),
+      expect.objectContaining({ scenarioId: 'docker', stage: 'environment_error', environmentError: true }),
     ]));
   });
 

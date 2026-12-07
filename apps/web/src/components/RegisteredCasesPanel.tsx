@@ -31,7 +31,7 @@ interface Submission {
   reviewBinding?:Record<string,unknown>;answerUrl?:string;rawAnswerUrl?:string;syncError?:string;
   capture?:{state:string};
 }
-interface SemanticPending {caseId:string;submissionId?:string;resultId?:string;name:string;createdAt:string}
+interface SemanticPending {caseId:string;submissionId?:string;resultId?:string;manualRunId?:string;name:string;createdAt:string}
 const gradingMessages:Record<string,string>={
   REGISTERED_GRADING_BUSY:'已有成果正在评分，请稍后提交。',
   UNSUPPORTED_ARTIFACT_FILE:'文件类型不匹配，请选择任务支持的格式。',
@@ -191,7 +191,9 @@ export default function RegisteredCasesPanel() {
         {semanticError&&<Alert type="error" message={semanticError}/>}
         {semanticPending.length?<Table<SemanticPending> size="small" rowKey={row=>row.submissionId??row.resultId!} pagination={false} dataSource={semanticPending} columns={[
           {title:'任务',render:(_,row)=>catalog.cases.find(c=>c.id===row.caseId)?.title??row.caseId},
-          {title:'答案',dataIndex:'name'},{title:'操作',render:(_,row)=><Button onClick={()=>void openSemantic(row)}>打开答案复核</Button>},
+          {title:'答案',dataIndex:'name'},{title:'操作',render:(_,row)=>row.manualRunId
+            ? <Button href={'/eval/'+encodeURIComponent(row.manualRunId)}>查看答卷，待人工补评</Button>
+            : <Button onClick={()=>void openSemantic(row)}>打开答案复核</Button>},
         ]}/>:<p>当前没有待复核答案。</p>}
       </Card>
       {panel&&<details style={{marginBottom:16}}><summary>原120题的正常使用接入范围</summary>

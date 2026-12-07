@@ -63,7 +63,7 @@ export function selectedCloudModelParams(model:Pick<ModelConfig,'name'|'baseUrl'
 export function isSource11InfraFailure(termination:string,failure:string|null):boolean{
  return termination==='execution_error'&&typeof failure==='string'
   &&!/^(?:SOURCE11_TOOL_NOT_ALLOWED|QUALIFIED_NATIVE_TRAJECTORY_TIME_LIMIT)/.test(failure)
-  &&/(?:Model API error\s+(?:402|429|5\d\d)|quota_exceeded|rate.?limit|in_flight_budget|fetch failed|Model request failed|ECONNRESET|ETIMEDOUT|UND_ERR_|socket|network)/i.test(failure);
+  &&/(?:Model API error\s+(?:402|429|5\d\d)|quota_exceeded|rate.?limit|in_flight_budget|fetch failed|Model request failed|MODEL_RESPONSE_STREAM_EOF|ECONNRESET|ETIMEDOUT|UND_ERR_|socket|network)/i.test(failure);
 }
 export {selectedCloudModelParams as source11ModelParams};
 function checked(ref:{path:string;sha256:string}){
@@ -105,11 +105,16 @@ export {selectSource11Pack as selectQualifiedNativePack};
 function startWorld(out:string,bindingRef:string,sourceId:string){
  const worker=spawn(process.execPath,[path.join(root,'scripts/qualified-native-worker.mjs'),bindingRef,out,sourceId],{cwd:root,windowsHide:true,
   env:{...process.env,TEMP:path.join(out,'temp'),TMP:path.join(out,'temp'),PYTHONDONTWRITEBYTECODE:'1'},stdio:['pipe','pipe','pipe']});
- let next=0,buffer='',terminal=false;const pending=new Map<number,{resolve:(value:any)=>void;reject:(error:Error)=>void}>();
+ const stderrFile=path.join(out,'worker.stderr.txt');
+ let next=0,buffer='',terminal=false,worldStarted=false;const pending=new Map<number,{resolve:(value:any)=>void;reject:(error:Error)=>void}>();
  let readyResolve:()=>void,readyReject:(error:Error)=>void;
  const ready=new Promise<void>((resolve,reject)=>{readyResolve=resolve;readyReject=reject;});
  const exit=new Promise<void>((resolve,reject)=>{worker.once('error',error=>{readyReject(error);reject(error);});worker.once('close',code=>{
-  terminal=true;const error=Error('SOURCE11_TOOL_WORKER_EXIT_'+code);readyReject(error);for(const item of pending.values())item.reject(error);pending.clear();code===0?resolve():reject(error);
+  terminal=true;
+  const startupStderr=!worldStarted&&fs.existsSync(stderrFile)?fs.readFileSync(stderrFile,'utf8'):'';
+  const missingImage=startupStderr.match(/^Error: (Required local image unavailable: [^\r\n]+)/m)?.[1];
+  const error=Error(missingImage?'DOCKER_NOT_READY: '+missingImage:'SOURCE11_TOOL_WORKER_EXIT_'+code);
+  readyReject(error);for(const item of pending.values())item.reject(error);pending.clear();code===0?resolve():reject(error);
  });});
  // A failed worker may be observed before close() awaits the same terminal handle.
  void exit.catch(()=>{});
@@ -117,10 +122,10 @@ function startWorld(out:string,bindingRef:string,sourceId:string){
  worker.stdout.on('data',chunk=>{
   fs.appendFileSync(path.join(out,'worker.stdout.jsonl'),chunk);buffer+=chunk;
   let end;while((end=buffer.indexOf('\n'))>=0){const row=JSON.parse(buffer.slice(0,end));buffer=buffer.slice(end+1);
-   if(row.ready){readyResolve();continue;}
+   if(row.ready){worldStarted=true;readyResolve();continue;}
    const item=pending.get(row.id);if(!item)continue;pending.delete(row.id);row.ok?item.resolve(JSON.parse(checked(row.result).toString('utf8'))):item.reject(Error(row.error));}
  });
- worker.stderr.on('data',chunk=>fs.appendFileSync(path.join(out,'worker.stderr.txt'),chunk));
+ worker.stderr.on('data',chunk=>fs.appendFileSync(stderrFile,chunk));
  worker.stdin.on('error',error=>{for(const item of pending.values())item.reject(error);pending.clear();});
  const request=(value:Record<string,unknown>)=>new Promise<any>((resolve,reject)=>{
   const id=++next,requestFile=path.join(out,'rpc','request-'+id+'.json');save(requestFile,{...value,id});
@@ -195,8 +200,22 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
     messages,tools:frozen.tools,parallelToolCalls:binding.parallelToolCalls??false,exactNativeMessages:true,httpTimeoutMs:remaining,stream:true,retryUnsupportedStreamOptions:false,
     traceDirectory:path.join(out,'turn-'+turn,'generation'),traceContext:options.traceContext});
    responses.push(response);save(path.join(out,'turn-'+turn,'response.json'),response);
-   messages.push({role:'assistant',content:response.content,reasoning_content:response.reasoningContent??'',...(response.toolCalls?.length?{tool_calls:response.toolCalls}:{})});
-   if(!response.toolCalls?.length){
+   let toolCalls=response.toolCalls;
+   if(!toolCalls?.length&&response.finishReason==='stop'&&frozen.tools.length===1
+    &&binding.finalDeliveryTool==='submit_sparse_packing_program'&&frozen.tools[0].function.name===binding.finalDeliveryTool){
+    // This isolated worker hands off the only tool's source argument for sandbox grading.
+    const wrapper=/^\s*<tool_call>\r?\n<parameter name="code">([\s\S]+?)\r?\n<\/parameter>\r?\n<\/tool_call>\s*$/u.exec(response.content);
+    if(wrapper?.[1].trim()&&!/<\/?tool_call>/u.test(wrapper[1])){
+     const code=wrapper[1];
+     toolCalls=[{id:`recovered-native-${turn}`,type:'function',function:{name:binding.finalDeliveryTool,arguments:JSON.stringify({code})}}];
+     save(path.join(out,'turn-'+turn,'recovered-native-tool-call.json'),{name:binding.finalDeliveryTool,source:'assistant-text',codeSha256:digest(Buffer.from(code))});
+    }
+   }
+   messages.push({role:'assistant',content:response.content,reasoning_content:response.reasoningContent??'',...(toolCalls?.length?{tool_calls:toolCalls}:{})});
+   if(!toolCalls?.length){
+    if(!response.content.trim()&&response.generationDiagnostics?.some(d=>d.stopSource==='stream_eof'&&!d.providerFinishReason)){
+     termination='execution_error';failure='MODEL_RESPONSE_STREAM_EOF: provider ended before any final answer or tool call';break;
+    }
     finalMessage=response.content;termination=response.finishReason==='length'?'truncated':finalMessage.trim()?'completed':'empty_final';
     if(binding.continuityResponseHandling&&response.finishReason==='stop'&&finalMessage.trim()){
      const next=await world.request({action:'continueAfterFinal',messages,finishReason:response.finishReason});
@@ -205,7 +224,7 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
     break;
    }
    if(response.finishReason==='length'){termination='truncated';break;}
-   for(const call of response.toolCalls){
+   for(const call of toolCalls){
     if(!frozen.tools.some((tool:ModelToolDefinition)=>tool.function.name===call.function.name))throw Error('SOURCE11_TOOL_NOT_ALLOWED');
     const remainingTool=allowance-(Date.now()-trajectoryStarted);if(remainingTool<=0)throw Error('QUALIFIED_NATIVE_TRAJECTORY_TIME_LIMIT');
     const result=await world.request({action:'call',name:call.function.name,args:JSON.parse(call.function.arguments),remainingMs:remainingTool,deadlineAt:trajectoryStarted+allowance,remainingReplies:replyLimit-turn});
@@ -282,6 +301,7 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
     attributionScope:graded?.attributionScope??graded?.primaryMeasurement??null}} as any,
   totalScore:score,deterministicScore:score,axisCoverage:observed?1:0,axisScores:observed?(graded.groupScores??{}):{},
   environmentError:!observed&&(failure!==null||capture?.protectedInput===false),humanReviewRequired:!observed,formatParseSuccess:!!capture?.parseSucceeded||(observed&&!graded.parseError),safetyLevel:'safe',escalated:false,runCount:1,
-  scoreHistory:observed?[score]:[],verdictHistory:[],evidence:[observed?'QUALIFIED_NATIVE_FROZEN_NORMAL_GRADE: '+(graded.exactScore??score):pendingSemanticReview?'GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE':'GRADING_UNAVAILABLE: QUALIFIED_NATIVE_NO_VALID_PHYSICAL_ARTIFACT',
+  scoreHistory:observed?[score]:[],verdictHistory:[],evidence:[observed?'QUALIFIED_NATIVE_FROZEN_NORMAL_GRADE: '+(graded.exactScore??score):failure?.startsWith('DOCKER_NOT_READY:')?'ENVIRONMENT_ERROR: '+failure:
+    pendingSemanticReview?'GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE':'GRADING_UNAVAILABLE: QUALIFIED_NATIVE_NO_VALID_PHYSICAL_ARTIFACT',
    'QUALIFIED_NATIVE_EXECUTION_RECORD: '+out],startedAt,finishedAt:new Date().toISOString()};
 }

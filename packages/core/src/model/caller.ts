@@ -466,6 +466,10 @@ async function readWithIdleTimeout(
   }
 }
 
+function isEmptyToolEnvelope(call: ModelToolCall): boolean {
+  return call.id === '' && call.function.name === '' && ['', '{}'].includes(call.function.arguments.trim());
+}
+
 async function parseStreamResponse(
   response: Response,
   requestStartTime: number,
@@ -565,7 +569,7 @@ async function parseStreamResponse(
               if (typeof fn?.name === 'string') part.function.name += fn.name;
               if (typeof fn?.arguments === 'string') part.function.arguments += fn.arguments;
               toolParts.set(index, part);
-              recorder?.observeTools([...toolParts.values()]);
+              recorder?.observeTools([...toolParts.values()].filter(call => !isEmptyToolEnvelope(call)));
               if (firstTokenTime === 0) firstTokenTime = Date.now();
               lastTokenTime = Date.now();
             }
@@ -629,7 +633,10 @@ async function parseStreamResponse(
   const generationMs = firstTokenTime > 0 && lastTokenTime > 0 ? lastTokenTime - firstTokenTime : 0;
 
   // 如果流中没有 usage 信息，用字符数估算（约 3 字符/token 混合中英文）
-  const toolCalls = [...toolParts.entries()].sort(([a], [b]) => a - b).map(([, call]) => call);
+  const assembledCalls = [...toolParts.entries()].sort(([a], [b]) => a - b).map(([, call]) => call);
+  const toolCalls = assembledCalls.filter(call => !isEmptyToolEnvelope(call));
+  if (finishReason === 'tool_calls' && assembledCalls.length > 0 && toolCalls.length === 0)
+    toolCallError ??= 'EMPTY_TOOL_CALL_ENVELOPE';
   const toolChars = toolCalls.reduce((n, call) => n + call.function.name.length + call.function.arguments.length, 0);
   if (!recorder?.outputMeasured && usage.outputTokens === 0 && (content.length > 0 || reasoningContent.length > 0 || toolChars > 0)) {
     const estimated = Math.max(1, Math.round((content.length + reasoningContent.length + toolChars) / 3));

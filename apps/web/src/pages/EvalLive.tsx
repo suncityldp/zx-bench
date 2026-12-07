@@ -61,6 +61,7 @@ const STAGE_CONFIG: Record<EvalStage, { label: { zh: string; en: string }; icon:
   safety_check:        { label: { zh: '安全检查', en: 'Safety check' },    icon: <SafetyOutlined />,              color: '#f5222d' },
   ai_judge:            { label: { zh: 'AI Judge', en: 'AI Judge' },        icon: <RobotOutlined />,               color: '#eb2f96' },
   reasoning_limit:     { label: { zh: '思考超限', en: 'Reasoning limit' }, icon: <ClockCircleOutlined />,         color: '#fa541c' },
+  scoring_unmeasured:  { label: { zh: '待补评', en: 'Awaiting scoring' }, icon: <FileSearchOutlined />, color: '#1677ff' },
   environment_error:   { label: { zh: '环境故障', en: 'Environment error' }, icon: <ApiOutlined />,               color: '#fa8c16' },
   completed:           { label: { zh: '完成', en: 'Completed' },           icon: <CheckCircleOutlined />,         color: '#52c41a' },
   failed:              { label: { zh: '失败', en: 'Failed' },              icon: <CloseCircleOutlined />,         color: '#f5222d' },
@@ -1133,7 +1134,7 @@ export default function EvalLive() {
               },
               {
                 title: lang === 'en' ? 'Score' : '分数', dataIndex: 'totalScore', key: 'totalScore', width: 100,
-                render: (v: number, r: QuestionLiveResult) => r.environmentError ? '—' : (
+                render: (v: number, r: QuestionLiveResult) => r.stage === 'scoring_unmeasured' || r.environmentError ? '—' : (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                     <Progress
                       type="circle"
@@ -1197,6 +1198,10 @@ export default function EvalLive() {
                       <Tag color="volcano" icon={<ClockCircleOutlined />}>{lang === 'en' ? 'Limit reached' : '达到时限或预算'}</Tag>
                     </Tooltip>
                   );
+                  if (v === 'scoring_unmeasured' || v === 'environment_error') {
+                    const stage = STAGE_CONFIG[v];
+                    return <Tooltip title={r.error}><Tag color={stage.color} icon={stage.icon}>{stage.label[lang]}</Tag></Tooltip>;
+                  }
                   if (v === 'failed') return (
                     <Tooltip title={r.error || (lang === 'en' ? 'Execution failed' : '执行失败')}>
                       <Tag color="error" icon={<CloseCircleOutlined />}>{lang === 'en' ? 'Failed' : '失败'}</Tag>

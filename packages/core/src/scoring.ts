@@ -6,6 +6,7 @@
  * 维度权重配置（总和 = 1.0），按大模型实际应用中各能力重要性分配，并与题量份额匹配
  */
 import type { ScenarioResult, JudgeResult, Scenario } from '@zxbench/types';
+import { readMeasurementEvidence, scoringBlocker } from './report/measurement.js';
 
 export const DIMENSION_WEIGHTS: Record<string, number> = {
   program: 0.17,           // 编程能力：最高频落地场景，保持最高权重（原 0.20，让 0.03 给新增的 agent_loop）
@@ -298,20 +299,10 @@ const EVALUATION_FAILED_RE = /^Evaluation failed:/i;
  */
 const LIMIT_EXCEEDED_EVIDENCE_RE = /^(REASONING_TOKEN_BUDGET|HARD_TIME_LIMIT):/i;
 
-function normalizeEvidence(evidence: string[] | string | null | undefined): string[] {
-  if (!evidence) return [];
-  if (Array.isArray(evidence)) return evidence;
-  try {
-    const parsed = JSON.parse(evidence);
-    return Array.isArray(parsed) ? parsed.filter((e): e is string => typeof e === 'string') : [evidence];
-  } catch {
-    return [evidence];
-  }
-}
 
 /** Missing SAY is distinct from an empty model response. */
 export function worldCapabilityFailure(r: EngineeringFailureInput): 'protocol_error' | 'turn_limit' | 'no_action' | null {
-  const ev = normalizeEvidence(r.evidence);
+  const ev = readMeasurementEvidence(r.evidence);
   // Protocol failures and exhausted tool rounds are measured task failures,
   // even when no SAY final answer was produced. Evidence also covers callers
   // that intentionally omit metadata from their aggregation projection.
@@ -337,11 +328,13 @@ export function worldCapabilityFailure(r: EngineeringFailureInput): 'protocol_er
 
 /** 判定样本是否为工程失败（测量伪影），返回失败类别；正常样本返回 null。 */
 export function classifyEngineeringFailure(r: EngineeringFailureInput): EngineeringFailureKind | null {
-  if (r.environmentError === true) return 'environment_error';
   if(['measurement-v3','measurement-v4'].includes(r.measurement?.version??''))return r.measurement!.measured?null:r.measurement!.state==='environment_error'?'environment_error':'scoring_unmeasured';
-  const ev = normalizeEvidence(r.evidence);
+  const ev = readMeasurementEvidence(r.evidence);
+  if (ev.some(e => EVALUATION_FAILED_RE.test(e) || e.startsWith('ENVIRONMENT_ERROR:'))) return 'environment_error';
+  if (scoringBlocker(ev)) return 'scoring_unmeasured';
+  if (r.environmentError === true) return 'environment_error';
   if (ev.some((e) => NO_EVALUATOR_RE.test(e))) return 'no_evaluator';
-  if (ev.some((e) => EVALUATION_FAILED_RE.test(e))) return 'environment_error';
+  if (ev.some(e => /^(?:GRADING_UNAVAILABLE|EXECUTION_VERIFIER_UNAVAILABLE):/.test(e))) return 'scoring_unmeasured';
   if (worldCapabilityFailure(r)) return null;
   if (ev.some(e => e.startsWith('STRUCTURED_EMPTY_ANSWER:'))) return null;
   // 统一能力约束内未作答：按 0 分计入总分，不能再被空输出证据/空 modelOutput 剔除。
