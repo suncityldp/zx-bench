@@ -1735,7 +1735,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   /** Bind the selected Judge, or any available Judge, for final-answer review. */
   async function resolveJudgeOptionsForNewRun(config: EvalRunConfig, judgeModelConfigId: string | undefined, pack: BenchmarkPack): Promise<import('@zxbench/core').JudgeOptions | undefined> {
     // Freeze the new scope only on newly created runs; historical flags retain v1.
-    config.semanticMeaningReviewPolicy = 'bounded-meaning-v2';
+    config.semanticMeaningReviewPolicy = 'bounded-meaning-v3';
     const hasWorld = pack.scenarios.some(s => ((s.requirements as Record<string, unknown> | undefined)
       ?.executionWorld as { scoreMode?: string } | undefined)?.scoreMode === 'strict');
     const hasSafetyText = pack.scenarios.some(s => s.grader === 'canary_authority');

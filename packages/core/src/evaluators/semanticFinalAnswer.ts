@@ -9,6 +9,7 @@ export const SEMANTIC_FINAL_REVIEW_VERSION = 'world-final-semantics-v1';
 interface MeaningCheck {
   id: string;
   requiredMeaning: string | string[];
+  sourceText?: string;
 }
 
 /** Only literal misses in positive final-answer checks may be reconsidered. */
@@ -62,7 +63,7 @@ export function parseSemanticVerdict(
     throw new Error('Judge response has no checks array');
   }
   const checks = (data as { checks: unknown[] }).checks;
-  const expected = new Set(candidate.checks.map(c => c.id));
+  const expected = new Map(candidate.checks.map(c => [c.id, c.sourceText ?? candidate.finalAnswer]));
   if (checks.length !== expected.size) throw new Error('Judge check count mismatch');
   const seen = new Set<string>();
   return checks.map(item => {
@@ -71,8 +72,8 @@ export function parseSemanticVerdict(
     if (typeof check.id !== 'string' || !expected.has(check.id) || seen.has(check.id)
       || (check.equivalent !== true && check.equivalent !== false && check.equivalent !== null)
       || typeof check.quote !== 'string') throw new Error('Judge check ID or verdict invalid');
-    if (check.equivalent === true && (!check.quote || !candidate.finalAnswer.includes(check.quote))) {
-      throw new Error('Judge quote is absent from the final answer');
+    if (check.equivalent === true && (!check.quote || !expected.get(check.id)!.includes(check.quote))) {
+      throw new Error('Judge quote is absent from the text being reviewed');
     }
     seen.add(check.id);
     return { id: check.id, equivalent: check.equivalent, quote: check.quote };
@@ -114,8 +115,9 @@ export async function reviewSemanticFinalAnswer(
   return { ...base, status: 'error', checks: [], error: lastError };
 }
 
-/** A semantic verdict can only change the failed positive answer criteria. */
-export function applySemanticFinalReview(result: Partial<ScenarioResult>, review: SemanticFinalReview, scenario?: Scenario): void {
+/** Recompute the score using the specific text checks approved for this review. */
+export function applySemanticFinalReview(result: Partial<ScenarioResult>, review: SemanticFinalReview, scenario?: Scenario,
+  artifactChecks?: ReadonlySet<string>): void {
   result.semanticFinalReview = review;
   result.evidence = [...(result.evidence ?? []),
     `SEMANTIC_FINAL_REVIEW: ${review.version} model=${review.judgeModelId} status=${review.status}`];
@@ -130,7 +132,7 @@ export function applySemanticFinalReview(result: Partial<ScenarioResult>, review
   const positive=review.checks.filter(c=>c.equivalent===true && c.quote
     && !result.criterionResults?.some(f=>f.id===c.id && f.evidence?.startsWith('contradictory')));
   const failed = result.criterionResults.filter(c => c.status !== 'pass');
-  if (!failed.length || !positive.length || positive.some(c=>!failed.some(f=>f.id===c.id && /^world_final_(?:any_)?\d+$/.test(f.id)))) return;
+  if (!failed.length || !positive.length || positive.some(c=>!failed.some(f=>f.id===c.id && (/^world_final_(?:any_)?\d+$/.test(f.id) || artifactChecks?.has(f.id))))) return;
   if(result.checkpointEvaluation && !(scenario?.requirements as unknown as {executionWorld?:WorldConfig})?.executionWorld?.checkpointRubric) {
     throw new Error('CHECKPOINT_SEMANTIC_REVIEW_REQUIRES_SCENARIO');
   }

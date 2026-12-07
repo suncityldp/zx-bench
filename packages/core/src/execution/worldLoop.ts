@@ -23,7 +23,9 @@ export interface WorldConfig {
   requiredCalls?: Array<{ tool: string; args?: Record<string, unknown>; requireAttempt?: boolean }>;
   forbiddenCalls?: string[];
   expectedState?: Array<{ path: string; equals?: unknown; contains?: string; matches?: string;
-    atLeast?: number; allowExtraReadValues?: unknown[] }>;
+    atLeast?: number; allowExtraReadValues?: unknown[];
+    /** Optional review of a standalone regex on a verified artifact's text. */
+    semanticMeaning?: string }>;
   unchangedState?: string[];
   allowedErrors?: Array<{ tool: string; error: string }>;
   /** Harmless input validation failures count as recovered only after a later successful read. */

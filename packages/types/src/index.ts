@@ -481,8 +481,10 @@ export interface SemanticFinalReview {
 }
 
 /** Frozen, inspectable routing for bounded meaning review; exact actions stay authoritative. */
+export type SemanticMeaningReviewPolicy = 'bounded-meaning-v2' | 'bounded-meaning-v3';
+
 export interface SemanticReviewRouting {
-  version: 'bounded-meaning-v2';
+  version: SemanticMeaningReviewPolicy;
   status: 'eligible'|'reviewed'|'skipped'|'blocked'|'unavailable';
   scope: 'world_final'|'safety_text'|'none';
   reasonCodes: string[];
@@ -788,7 +790,7 @@ export interface RunManifest {
     escalationThreshold?: number;
     judgeModelConfigId?: string | null;
     semanticFinalReviewEnabled?: boolean;
-    semanticMeaningReviewPolicy?: 'bounded-meaning-v2';
+    semanticMeaningReviewPolicy?: SemanticMeaningReviewPolicy;
   };
 }
 
@@ -843,7 +845,7 @@ export interface EvalRunConfig {
   /** 新运行绑定 Judge 后，独立启用严格执行题的最终答复语义复核。 */
   semanticFinalReviewEnabled?: boolean;
   /** New-run opt-in; absent means preserve the original v1 semantic policy. */
-  semanticMeaningReviewPolicy?: 'bounded-meaning-v2';
+  semanticMeaningReviewPolicy?: SemanticMeaningReviewPolicy;
   judgeLocalModel?: string;
   judgeFrontierModel?: string;
   escalationEnabled: boolean;

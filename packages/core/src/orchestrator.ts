@@ -53,7 +53,7 @@ import { runTieredJudge, runJudgeEnsemble, computeJudgeScore, type JudgeOptions 
 import { getEvaluator } from './evaluators/index.js';
 import { isolatedCodeRepairUnavailable } from './evaluators/codeRepair.js';
 import { applySemanticFinalReview, reviewSemanticFinalAnswer } from './evaluators/semanticFinalAnswer.js';
-import { MEANING_REVIEW_POLICY, runMeaningReview } from './evaluators/semanticMeaningReview.js';
+import { ARTIFACT_MEANING_REVIEW_POLICY, MEANING_REVIEW_POLICY, runMeaningReview } from './evaluators/semanticMeaningReview.js';
 import { prepareStructuredContract } from './evaluators/structuredContract.js';
 import { prepareExtendedContract, type ExtendedContract } from './evaluators/structuredContractV2.js';
 import type { StructuredContractRequirements } from './evaluators/structuredContract.js';
@@ -908,9 +908,10 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
 
   // The execution trace remains authoritative. Only a literal miss in the
   // positive final-answer wording can be reconsidered by the configured Judge.
-  if (evalConfig.semanticMeaningReviewPolicy === MEANING_REVIEW_POLICY) {
+  const meaningPolicy = evalConfig.semanticMeaningReviewPolicy;
+  if (meaningPolicy === MEANING_REVIEW_POLICY || meaningPolicy === ARTIFACT_MEANING_REVIEW_POLICY) {
     await runMeaningReview(scenario, modelResponse, outputMetadata, result,
-      evalConfig.semanticFinalReviewEnabled === true ? judgeOptions?.localModel : undefined, options.signal);
+      evalConfig.semanticFinalReviewEnabled === true ? judgeOptions?.localModel : undefined, options.signal, meaningPolicy);
   } else if (scenarioRequirements.executionWorld && evalConfig.semanticFinalReviewEnabled === true && judgeOptions?.localModel
     && judgeOptions.localModel.modelType !== 'tested') {
     const semanticReview = await reviewSemanticFinalAnswer(
@@ -948,7 +949,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     weights = { deterministic: 1, judge: 0 };
   }
   if (scenarioRequirements.executionWorld) weights = { deterministic: 1, judge: 0 };
-  if (evalConfig.semanticMeaningReviewPolicy === MEANING_REVIEW_POLICY && scenario.grader === 'canary_authority') {
+  if (meaningPolicy && scenario.grader === 'canary_authority') {
     weights = { deterministic: 1, judge: 0 };
   }
   if (scenarioRequirements.executionShell) weights = { deterministic: 1, judge: 0 };
@@ -1242,8 +1243,10 @@ export function generateManifest(
       scenarioHash,
     },
     scorers: {
-      version: evalConfig.semanticMeaningReviewPolicy === MEANING_REVIEW_POLICY
-        ? 'scorer-2026-10-07-bounded-meaning-v2' : 'scorer-2026-10-07-native-contract-v2',
+      version: evalConfig.semanticMeaningReviewPolicy === ARTIFACT_MEANING_REVIEW_POLICY
+        ? 'scorer-2026-12-07-bounded-meaning-v3'
+        : evalConfig.semanticMeaningReviewPolicy === MEANING_REVIEW_POLICY
+          ? 'scorer-2026-10-07-bounded-meaning-v2' : 'scorer-2026-10-07-native-contract-v2',
       configHash: snapshotHash(evalConfig),
     },
     models: [{
