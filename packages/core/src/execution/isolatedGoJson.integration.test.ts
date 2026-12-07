@@ -10,6 +10,7 @@ const bank = readLegacyBenchmark();
 
 integration('isolated Go adapters', () => {
   for (const [id, fixture] of Object.entries(ISOLATED_GO_JSON_PILOTS)) {
+    // The HTTP controls cold-build the race-enabled networking stack in each container.
     it(`${id}: gold, original and mutant preserve legacy verdicts`, async () => {
       const scenario = bank.find((x: any) => x.id === id);
       const variants = [['gold', fixture.correct], ['original', scenario.sourceCode], ['mutant', fixture.mutant]]
@@ -33,7 +34,7 @@ integration('isolated Go adapters', () => {
       const dev = await runIsolatedGoJsonSuite(fixture.correct, {...fixture.contract, cases:fixture.developmentCases});
       expect(dev.infrastructureError).toBeUndefined();
       expect(dev.passed).toBe(dev.total);
-    }, 420_000);
+    }, id === 'CP-L3-GO-004' ? 900_000 : 420_000);
   }
 
   it('rejects extra output, score forgery and workspace-write attempts with a wrong result', async () => {
