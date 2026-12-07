@@ -2,6 +2,19 @@
 
 All notable changes to ZxBench are documented here.
 
+## [0.3.2] — 2026-12-07
+
+- Add a 66-question sample with six Office deliverable tasks and six questions per dimension.
+- Rebuild live progress from the frozen question list, retain saved answers awaiting grading, and distinguish grading gaps from infrastructure failures.
+- Review equivalent wording in explicitly marked tool artifacts and send the required Kimi Judge temperature.
+- Pause interrupted Basalt runs without saving placeholder scores, and share one deadline across all turns of a Go question.
+
+[完整发布说明](docs/release-v0.3.2.md)
+
+## [0.3.1] — 2026-12-07
+
+- Include all 973 public questions and validate the released question IDs through the selection API.
+
 ## [0.3.0] — 2026-12-07
 
 - Release the 973-question catalogue as stable. The public package runs 944 questions, including the 66-question anchor sample. The 60-question Go benchmark runs separately.

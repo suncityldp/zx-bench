@@ -1,10 +1,14 @@
 # ZxBench
 
+![ZxBench](docs/assets/zxbench-hero.webp)
+
 本地大模型评测平台。连接本地推理服务或模型 API，用同一套题比较模型，并回看每道题的回答、用量和评分依据。
 
-**v0.3.1** · [English](README.en.md) · [版本下载](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.1)
+**v0.3.2** · [English](README.en.md) · [版本下载](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.2)
 
 在「新建评测」选择 **跨家族锚点抽检**，即可从 973 道公开题中单独运行 66 道。抽检按 11 个维度各取 6 道，含 44 道迭代新题或替换题、22 道保留锚题。公开清单和本机清单有 64 道相同，另两道分别换为数学推理的盖板拼接题和结构化输出的财报核对台账题。[抽检题号清单](data/scenarios/anchor-pack-66.json)
+
+**66 题抽检（含办公）**覆盖 60 道通用题和 6 道办公文件交付题，11 个维度各 6 道。办公题在文件工作台执行，可与同批通用题合并汇总。[含办公抽检清单](data/scenarios/anchor-pack-66-office.json)
 
 ## v0.3 有什么新变化
 
