@@ -6,6 +6,11 @@ permissions:
   contents: read
 jobs:
   regression:
+    name: Regression shard ${{ matrix.shard }}/4
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -48,7 +53,7 @@ jobs:
         env:
           ZXBENCH_CONTAINER_TESTS: '1'
           ZXBENCH_PR_WITNESS_CONTAINERS: '1'
-        run: pnpm test
+        run: pnpm test --shard=${{ matrix.shard }}/4
       - name: Deployment import and diagnostics
         if: ${{ !cancelled() }}
         run: pnpm test:deployment
