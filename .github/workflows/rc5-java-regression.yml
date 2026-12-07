@@ -1,0 +1,28 @@
+name: RC5 Java concurrency regression
+on:
+  push:
+    branches: [ci/rc5-java-regression]
+permissions:
+  contents: read
+jobs:
+  java-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --filter './packages/*' run build
+      - run: docker pull maven@sha256:c7baad7b0d2c869227cda4a574cb4b218781c80632bb5afce2282db8e5f7f0bc
+      - name: Exercise both Java scorers twice
+        env:
+          ZXBENCH_CONTAINER_TESTS: '1'
+        run: |
+          pnpm exec vitest run packages/core/src/execution/isolatedJavaJson.integration.test.ts -t CP-L3-JV-004
+          pnpm exec vitest run packages/core/src/execution/isolatedJavaJson.integration.test.ts -t CP-L3-JV-004
