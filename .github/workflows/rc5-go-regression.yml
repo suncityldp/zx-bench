@@ -1,0 +1,27 @@
+name: RC5 Go reference regression
+on:
+  push:
+    branches: [ci/rc5-go-regression]
+permissions:
+  contents: read
+jobs:
+  go-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --filter './packages/*' run build
+      - name: Prepare the Go runner
+        run: node --input-type=module -e "import {ensureContainerImage} from './packages/core/dist/execution/containerRunner.js'; await ensureContainerImage('zxbench/go:1.21-gcc');"
+      - name: Replay the Go control in Docker
+        env:
+          ZXBENCH_CONTAINER_TESTS: '1'
+        run: pnpm exec vitest run packages/core/src/execution/isolatedGoJson.integration.test.ts -t CP-L3-GO-004
