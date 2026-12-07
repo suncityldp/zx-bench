@@ -1,5 +1,5 @@
 import type { EvalConstraints, ModelConfig, ModelParams, ModelResponse, TokenUsage } from '@zxbench/types';
-import { callModelWithRetry } from '../model/caller.js';
+import { callModelWithRetry, ModelDeadlineError } from '../model/caller.js';
 import { DockerSession, type SessionFile } from './sessionRunner.js';
 
 export interface ShellConfig {
@@ -78,7 +78,7 @@ export async function runShellLoop(options: { config: ShellConfig; task: string;
         userPrompt: [options.task, ...transcript].join('\n\n'), signal: options.signal, stream: true });
       } catch (error) {
         if (options.signal?.aborted) throw error;
-        const timedOut = /timeout|timed out/i.test(String(error));
+        const timedOut = error instanceof ModelDeadlineError;
         if (turn === 1 && !timedOut) throw error;
         errors.push(`TURN_${turn}_MODEL_ERROR: ${String(error)}`);
         terminationReason = timedOut ? 'timeout' : 'model_error';

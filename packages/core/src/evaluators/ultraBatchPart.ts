@@ -59,6 +59,9 @@ export const ultraBatchPartEvaluator: Evaluator = {
       : (scenario.scoring as unknown as Record<string,unknown>)?.mathReviewPolicy === 'math-content-protocol-20261007-v1'
         ? gradeReviewedMathPart(part as ReturnType<typeof buildExamPaper>['parts'][number],modelOutput)
         : gradeMathPart(part as ReturnType<typeof buildExamPaper>['parts'][number], modelOutput);
+    const submitted = kind === 'evidence'
+      ? (result as ReturnType<typeof gradeEvidencePart>).items.filter((item) => item.submitted).length
+      : undefined;
     const reviewed = kind === 'math' && 'contentEarned' in result ? result as ReturnType<typeof gradeReviewedMathPart> : null;
     const score = Math.round(100 * result.earned / result.points);
     return {
@@ -67,8 +70,10 @@ export const ultraBatchPartEvaluator: Evaluator = {
       axisScores: { progressive_part: score, ...(reviewed ? {content_accuracy:100*reviewed.contentEarned/reviewed.points,format_valid:reviewed.protocolValid?100:0} : {}) },
       axisCoverage: 1,
       axisEvidence: { progressive_part: 'rule', ...(reviewed ? {content_accuracy:'rule' as const,format_valid:'rule' as const} : {}) },
-      evidence: [`PROGRESSIVE_PART: earned=${result.earned}/${result.points}`],
-      formatParseSuccess: reviewed ? reviewed.protocolValid : result.rejectedRecords === 0 && !result.incompleteTail,
+      evidence: [`PROGRESSIVE_PART: earned=${result.earned}/${result.points}`, ...(submitted === undefined ? [] : [
+        `PROGRESSIVE_RECORDS: submitted=${submitted}/${result.items.length}, rejected=${result.rejectedRecords}, incompleteTail=${result.incompleteTail}, overflow=${result.overflow}`,
+      ])],
+      formatParseSuccess: reviewed ? reviewed.protocolValid : submitted !== 0 && result.rejectedRecords === 0 && !result.incompleteTail && !result.overflow,
     };
   },
 };

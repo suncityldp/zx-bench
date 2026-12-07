@@ -414,7 +414,7 @@ export default function EvalDetail() {
             },
             {
               title: lang === 'en' ? 'Score' : '分数', dataIndex: 'totalScore', key: 'totalScore', width: 100,
-              render: (v: number) => (
+              render: (v: number, r: ScenarioResult) => r.environmentError ? '—' : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                   <Progress percent={v} size="small" status={v >= 80 ? 'success' : v >= 60 ? 'normal' : 'exception'} style={{ flex: 1 }} />
                   <span style={{ fontWeight: 600, minWidth: 24 }}>{v}</span>

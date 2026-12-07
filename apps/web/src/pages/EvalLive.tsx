@@ -400,10 +400,10 @@ export default function EvalLive() {
       const res = await fetch(`/api/runs/${id}/results/${scenarioId}/retry`, { method: 'POST' });
       const json = await res.json();
       if (!json.success) {
-        console.error('Retry failed:', json.error);
+        message.error(json.error);
       }
     } catch (err) {
-      console.error('Retry failed:', err);
+      message.error(String(err));
     } finally {
       setRetryingIds((prev) => prev.filter((id) => id !== scenarioId));
     }
@@ -1133,7 +1133,7 @@ export default function EvalLive() {
               },
               {
                 title: lang === 'en' ? 'Score' : '分数', dataIndex: 'totalScore', key: 'totalScore', width: 100,
-                render: (v: number, r: QuestionLiveResult) => (
+                render: (v: number, r: QuestionLiveResult) => r.environmentError ? '—' : (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                     <Progress
                       type="circle"
@@ -1187,9 +1187,14 @@ export default function EvalLive() {
                   if (v === 'completed') return r.passed
                     ? <Tag color="success" icon={<CheckCircleOutlined />}>{lang === 'en' ? 'Passed' : '通过'}</Tag>
                     : <Tag color="error" icon={<CloseCircleOutlined />}>{lang === 'en' ? 'Failed' : '失败'}</Tag>;
+                  if (v === 'environment_error') return (
+                    <Tooltip title={r.error}>
+                      <Tag color="warning" icon={<ApiOutlined />}>{lang === 'en' ? 'Unscored' : '未评分'}</Tag>
+                    </Tooltip>
+                  );
                   if (v === 'reasoning_limit') return (
                     <Tooltip title={r.error || (lang === 'en' ? 'Reasoning/output limit exceeded, scoring interrupted' : '思考/输出超限，已中断判分')}>
-                      <Tag color="volcano" icon={<ClockCircleOutlined />}>{lang === 'en' ? 'Reasoning limit' : '思考超限'}</Tag>
+                      <Tag color="volcano" icon={<ClockCircleOutlined />}>{lang === 'en' ? 'Limit reached' : '达到时限或预算'}</Tag>
                     </Tooltip>
                   );
                   if (v === 'failed') return (
