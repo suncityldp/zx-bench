@@ -1,0 +1,41 @@
+name: RC5 CSharp diagnostic
+on:
+  push:
+    branches: [ci/rc5-csharp-diagnostics]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.3 jsonschema==4.26.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm build
+      - run: node scripts/freeze-runtime-source-snapshot.mjs
+      - name: Replay exact legacy CSharp controls
+        run: |
+          node --input-type=module <<'JS'
+          import { readLegacyBenchmark } from './packages/core/test-fixtures/legacyBenchmark.mjs';
+          import { ISOLATED_CSHARP_JSON_PILOTS } from './packages/core/dist/evaluationLab/isolatedCsharpJsonGold.js';
+          import { runCsharpTestsInContainer } from './packages/core/dist/execution/csharpRunner.js';
+          const bank = readLegacyBenchmark();
+          for (const id of ['CP-L3-CS-003', 'CS-001']) {
+            const s = bank.find(row => row.id === id);
+            const r = await runCsharpTestsInContainer(ISOLATED_CSHARP_JSON_PILOTS[id].correct, s.hiddenTests.slice(0,1), s.requirements.fixture);
+            console.log(JSON.stringify({id, ...r}, null, 2));
+            if (!r.success) process.exitCode = 1;
+          }
+          JS
