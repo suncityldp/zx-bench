@@ -1,12 +1,12 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {describe,it,expect} from 'vitest';
-import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {ISOLATED_JAVA_JSON_PILOTS} from '../evaluationLab/isolatedJavaJsonGold.js';
 import {runIsolatedJavaJsonSuite} from './isolatedJavaJson.js';
 import {codeRepairEvaluator} from '../evaluators/codeRepair.js';
 import {runJavaTestsInContainer} from './javaRunner.js';
 const integration=process.env.ZXBENCH_CONTAINER_TESTS==='1'?describe:describe.skip;
-const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+const bank=readLegacyBenchmark();
 integration('isolated Java adapter and host-owned predicates',()=>{
   for(const [id,fixture] of Object.entries(ISOLATED_JAVA_JSON_PILOTS))it(`${id}: gold, original and mutant preserve legacy verdicts`,async()=>{
     const scenario=bank.find((s:any)=>s.id===id);

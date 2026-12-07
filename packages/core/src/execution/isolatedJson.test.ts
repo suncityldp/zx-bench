@@ -1,5 +1,5 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { expect, it, vi, beforeEach } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { compareJsonObservation, isolatedCandidateOptions, runIsolatedJsonSuite, validIsolatedJsonContract } from './isolatedJson.js';
 import { runInContainer } from './containerRunner.js';
 import { ISOLATED_JSON_PILOTS } from '../evaluationLab/isolatedJsonGold.js';
@@ -93,20 +93,20 @@ it('production cannot use the legacy scorer or trusted-host switch as an isolati
   expect(runInContainer).not.toHaveBeenCalled();
 });
 it('preserves every original test ID for all migrated questions and reconciles coverage',()=>{
-  const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+  const bank=readLegacyBenchmark();
   for(const [id,p] of Object.entries(ISOLATED_JSON_PILOTS)) {
     const s=bank.find((s:any)=>s.id===id);
     expect(s.requirements.isolatedJson).toEqual(p.contract);
     expect(s.hiddenTests.map((t:any)=>t.id)).toEqual(p.contract.cases.map(c=>c.id));
   }
-  const meta=JSON.parse(readFileSync('data/scenarios/benchmark-meta.json','utf8'));
+  const meta=readLegacyBenchmark('benchmark-meta.json');
   expect(meta.executionIsolation.pilots).toEqual([...Object.keys(ISOLATED_JSON_PILOTS),...Object.keys(ISOLATED_JAVA_JSON_PILOTS),...Object.keys(ISOLATED_CSHARP_JSON_PILOTS),...Object.keys(ISOLATED_GO_JSON_PILOTS),...Object.keys(ISOLATED_PHP_JSON_V2_PILOTS),...Object.keys(ISOLATED_PYTHON_JSON_PILOTS),...Object.keys(ISOLATED_JAVASCRIPT_JSON_PILOTS),...Object.keys(ISOLATED_SQL_JSON_PILOTS),...Object.keys(ISOLATED_TYPESCRIPT_JSON_PILOTS),...Object.keys(ISOLATED_TYPESCRIPT_TYPE_PILOTS),...Object.keys(ISOLATED_FIXTURE_EXIT_PILOTS),...Object.keys(QUICKJS_OBSERVATION_PILOTS)]);
   expect(meta.executionIsolation.pendingCodeRepair).toBe(bank.filter((s:any)=>s.grader==='code_repair'
     &&s.expectedVerdict!=='no_bug'&&!s.requirements?.isolatedJson&&!s.requirements?.isolatedJavaJson&&!s.requirements?.isolatedCsharpJson&&!s.requirements?.isolatedGoJson&&!s.requirements?.isolatedPhpJson&&!s.requirements?.isolatedPythonJson&&!s.requirements?.isolatedJavascriptJson&&!s.requirements?.isolatedSqlJson&&!s.requirements?.isolatedTypescriptJson&&!s.requirements?.isolatedTypescriptType&&!s.requirements?.isolatedFixtureExit&&!s.requirements?.quickJsObservation).length);
   expect(meta.executionIsolation.fullAcceptance).toBe(false);
 });
 it('does not silently replace identity, mutation, performance or type checks with return values',()=>{
-  const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+  const bank=readLegacyBenchmark();
   for(const id of ['CP-L1-PY-001','CP-L3-PY-012','CP-L2-JS-004','CP-L3-PERF-PY-001','CP-L3-TS-006']) {
     expect(bank.find((s:any)=>s.id===id).requirements.isolatedJson,id).toBeUndefined();
   }

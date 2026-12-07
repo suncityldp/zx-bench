@@ -1,3 +1,4 @@
+import { readLegacyBenchmark } from '../test-fixtures/legacyBenchmark.js';
 // ============================================================
 // token 预算守卫（2026-09-17）
 //
@@ -24,7 +25,6 @@
 //  B. **题库数据守卫**：题级上限不得低于安全下限；被修复的那批必须保持 null。
 // ============================================================
 import { describe, expect, it, vi, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
 import type { ModelConfig, ModelParams, Scenario, ScenarioTier } from '@zxbench/types';
 import { callModel } from './model/caller.js';
 
@@ -33,7 +33,7 @@ const SAFE_MIN_BUDGET = 8192;
 const RUN_LEVEL_MAX_TOKENS = 98192;
 const FIXED_IDS = Array.from({ length: 21 }, (_, i) => `DE-CN-${String(36 + i).padStart(3, '0')}`);
 
-const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8')) as Scenario[];
+const bank = readLegacyBenchmark() as Scenario[];
 
 const config = {
   id: 'probe', name: 'probe-model', provider: 'probe',

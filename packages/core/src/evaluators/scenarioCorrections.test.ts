@@ -1,10 +1,10 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import type { Scenario, OutputMetadata } from '@zxbench/types';
 import { hashScenarioShort } from '../contracts/canonicalize.js';
 import { dataExtractionEvaluator } from './dataExtraction.js';
 import { exactAnswerLineEvaluator } from './exactAnswerLine.js';
-const scenarios = JSON.parse(readFileSync(new URL('../../../../data/scenarios/benchmark.json', import.meta.url), 'utf8')) as Scenario[];
+const scenarios = readLegacyBenchmark() as Scenario[];
 const meta = { finishReason: 'stop', truncated: false, incomplete: false } as OutputMetadata;
 describe('September scenario defects', () => {
   it('requires exact normalized values for all eight numeric math scenarios', async () => {

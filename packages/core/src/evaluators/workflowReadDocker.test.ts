@@ -1,5 +1,5 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {it,expect} from 'vitest';
-import fs from 'node:fs';
 import {evaluateWorldTrace} from './worldTrace.js';
 import {DockerToolWorld} from '../execution/toolWorld.js';
 import {hashScenarioShort} from '../contracts/canonicalize.js';
@@ -9,7 +9,7 @@ import {repairReadVerification} from '../../../../scripts/lib/workflow-read-veri
 import {taskContract} from '../../../../scripts/lib/execution-task-pack.mjs';
 
 it.skipIf(process.env.ZXBENCH_CONTAINER_TESTS !== '1')('accepts real read confirmations and rejects incomplete or destructive alternatives',async()=>{
- const bank=JSON.parse(fs.readFileSync('data/scenarios/benchmark.json','utf8'));
+ const bank=readLegacyBenchmark();
  const results=[];
  for(const original of bank.filter((s:any)=>s.dimension==='agent_workflow')) {
   const scenario=structuredClone(original),w=scenario.requirements.executionWorld;

@@ -1,19 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { releasedBenchmark, releasedDatabaseStatus, selectReleasedPack } from './releasedBenchmark.js';
+import { hasReleasedMaterial, releasedBenchmark, releasedDatabaseStatus, selectReleasedPack } from './releasedBenchmark.js';
 import { verifyBenchmarkPack } from '@zxbench/core';
 import type { EvalRunConfig } from '@zxbench/types';
 
 const config = { runsPerQuestion:1 } as EvalRunConfig;
 const bank = [...releasedBenchmark().byId.values()];
 
-describe('nine-model default benchmark selection', () => {
-  it('freezes all 920 adopted instances representing exactly 803 sources', () => {
+describe('public default benchmark selection', () => {
+  it('freezes all 944 publicly runnable instances representing 879 sources', () => {
     const rows = [...bank,{ ...bank[0],id:'CLI-CN-002' },{ ...bank[0],id:'unrelated-development' }];
     const pack = selectReleasedPack(rows,config);
     verifyBenchmarkPack(pack);
-    expect(pack.scenarios).toHaveLength(920);
-    expect(pack.scenarios.filter(s => s.benchmarkSource)).toHaveLength(306);
-    expect(new Set(pack.scenarios.map(s => s.benchmarkSource?.id ?? s.id)).size).toBe(803);
+    expect(pack.scenarios).toHaveLength(944);
+    expect(pack.scenarios.filter(s => !hasReleasedMaterial(s))).toEqual([]);
+    const localOnly = bank.filter(s => !hasReleasedMaterial(s));
+    expect(localOnly).toHaveLength(29);
+    expect(() => selectReleasedPack(bank, { ...config, scenarioIds: [localOnly[0].id] })).toThrow(/需要本机题包/);
+    expect(new Set(pack.scenarios.map(s => s.benchmarkSource?.id ?? s.id)).size).toBe(879);
     expect(pack.scenarios.map(s => s.id)).not.toContain('CLI-CN-002');
     expect(pack.scenarios.map(s => s.id)).not.toContain('unrelated-development');
   });
@@ -26,7 +29,7 @@ describe('nine-model default benchmark selection', () => {
     expect(() => selectReleasedPack(bank.slice(1),config)).toThrow(/node scripts\/seed-benchmark\.mjs/);
   });
   it('rejects hash drift and retains the adopted frozen execution content', () => {
-    const item = bank.find(s => s.benchmarkSource)!;
+    const item = bank.find(s => s.benchmarkSource && hasReleasedMaterial(s))!;
     expect(() => selectReleasedPack([{ ...item,scenarioHash:'new-unapproved-version' }],
       { ...config,scenarioIds:[item.id] })).toThrow(/out of sync/);
     const pack = selectReleasedPack([item],{ ...config,evaluationMode:'official',scenarioIds:[item.id] });
@@ -38,13 +41,13 @@ describe('startup bank readiness', () => {
   it('reports an empty install and the missing migration definitions from an upgrade', () => {
     const empty = releasedDatabaseStatus([]);
     expect(empty.ready).toBe(false);
-    expect(empty.missingIds).toHaveLength(920);
-    const previous = bank.filter(s => !s.benchmarkSource);
+    expect(empty.missingIds).toHaveLength(973);
+    const { migrationIds } = releasedBenchmark();
+    const previous = bank.filter(s => !migrationIds.has(s.id));
     const result = releasedDatabaseStatus(previous);
-    expect(result.missingIds).toHaveLength(306);
-    for (const [dimension, count] of Object.entries({ cli_deep_tasks:56, safety_authority:60, tool_cli_workflow:98, agent_workflow:87 })) {
-      expect(bank.filter(s => result.missingIds.includes(s.id) && s.dimension === dimension)).toHaveLength(count);
-    }
+    expect(result.ready).toBe(false);
+    expect(result.missingIds).toHaveLength(190);
+    expect(new Set(result.missingIds)).toEqual(migrationIds);
     expect(result.driftedIds).toEqual([]);
   });
   it('detects same-ID hash drift and accepts complete imports with unrelated rows', () => {

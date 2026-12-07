@@ -1,5 +1,5 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {beforeEach,expect,it,vi} from 'vitest';
-import {readFileSync} from 'node:fs';
 import {isolatedPhpOptions,runIsolatedPhpJsonSuite,validIsolatedPhpJsonContract,PHP_JSON_V2_IMAGE} from './isolatedPhpJson.js';
 import {ISOLATED_PHP_JSON_V2_PILOTS} from '../evaluationLab/isolatedPhpJsonV2Gold.js';
 import {codeRepairEvaluator} from '../evaluators/codeRepair.js';
@@ -22,7 +22,7 @@ it('mounts candidate, fixed driver and data fixtures but no oracle',()=>{
   for(const secret of ['CP-L3-PHP-003-hidden-1','expected','1799970000'])expect(JSON.stringify(o)).not.toContain(secret);
 });
 it('binds both fixtures to v4.8 and preserves original test IDs',()=>{
-  const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+  const bank=readLegacyBenchmark();
   for(const [id,p] of Object.entries(ISOLATED_PHP_JSON_V2_PILOTS)){const s=bank.find((x:any)=>x.id===id);expect(s.requirements.isolatedPhpJson).toEqual(p.contract);expect(s.hiddenTests.map((x:any)=>x.id)).toEqual(p.contract.cases.map(x=>x.id));expect(s.graderVersion).toBe('4.14.0');expect(s.scenarioVersion).toBe('4.5.0');}
 });
 it('rejects PHP adapter on another language before execution',async()=>{

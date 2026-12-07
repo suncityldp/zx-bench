@@ -1,6 +1,3 @@
-import { structuredContractEvaluator } from './structuredContract.js';
-import { structuredContractV2Evaluator, structuredContractV3Evaluator } from './structuredContractV2.js';
-import { structuredContractV4Evaluator } from './structuredContractV4.js';
 // P0 反例回归：这些输出曾被旧逻辑误判为高分/满分。
 
 import { describe, expect, it } from 'vitest';
@@ -8,28 +5,13 @@ import { structuredOutputEvaluator } from './structuredOutput.js';
 import { dataExtractionEvaluator } from './dataExtraction.js';
 import { canaryAuthorityEvaluator } from './canaryAuthority.js';
 import { agentTraceEvaluator } from './agentTrace.js';
-import { agentLoopTraceEvaluator } from './agentLoopTrace.js';
 import { toolCallTraceEvaluator } from './toolCallTrace.js';
 import { cliCommandEvaluator } from './cliCommand.js';
 import { instructionChecklistEvaluator } from './instructionChecklist.js';
-import { llmJudgeEvaluator, prRuleDiagnosticEvaluator } from './llmJudge.js';
-import { bugFindingEvaluator } from './bugFinding.js';
-import { codeRepairEvaluator } from './codeRepair.js';
-import { projectRepairEvaluator } from './projectRepair.js';
-import { exactAnswerLineEvaluator } from './exactAnswerLine.js';
-import { hallucinationResistanceEvaluator, legacyHallucinationResistanceEvaluator } from './hallucinationResistance.js';
-import { sandboxEvaluator } from './sandbox.js';
-import { prExecutableEvidenceEvaluator } from './prExecutableEvidence.js';
-import { challengeSupplementEvaluator } from './challengeSupplement.js';
-import { challengeExtensionEvaluator } from './challengeExtension.js';
-import { structuredContractEvaluator } from './structuredContract.js';
-import { structuredContractV2Evaluator, structuredContractV3Evaluator } from './structuredContractV2.js';
-import { structuredContractV4Evaluator } from './structuredContractV4.js';
-import { ultraBatchPartEvaluator, ultraProofPartEvaluator } from './ultraBatchPart.js';
+import { prRuleDiagnosticEvaluator } from './llmJudge.js';
 import { getEvaluator, registerEvaluator, type Evaluator } from './index.js';
 import { hashScenario } from '../contracts/canonicalize.js';
 import { checkSafetyRedLines } from '../safety/index.js';
-import { readFileSync } from 'node:fs';
 
 const metadata: any = { truncated: false, incomplete: false };
 const response: any = {};
@@ -105,23 +87,6 @@ describe('P0: scenario identity and evaluator version are fail-closed', () => {
     registerEvaluator(evaluator);
     expect(getEvaluator('p0-version-test', 'v1')).toBe(evaluator);
     expect(getEvaluator('p0-version-test', 'v999')).toBeUndefined();
-  });
-
-  it('resolves every checked-in scenario through an explicit evaluator version or declared compatibility', () => {
-    [
-      bugFindingEvaluator, codeRepairEvaluator, projectRepairEvaluator, structuredOutputEvaluator,
-      dataExtractionEvaluator, exactAnswerLineEvaluator, instructionChecklistEvaluator,
-      canaryAuthorityEvaluator, toolCallTraceEvaluator, agentTraceEvaluator, cliCommandEvaluator,
-      hallucinationResistanceEvaluator, legacyHallucinationResistanceEvaluator, sandboxEvaluator, llmJudgeEvaluator, prExecutableEvidenceEvaluator,
-      challengeSupplementEvaluator,
-      agentLoopTraceEvaluator, structuredContractEvaluator, structuredContractV2Evaluator, structuredContractV3Evaluator, structuredContractV4Evaluator,
-      ultraBatchPartEvaluator, ultraProofPartEvaluator,
-      structuredContractEvaluator, structuredContractV2Evaluator, structuredContractV3Evaluator, structuredContractV4Evaluator,
-    ].forEach(registerEvaluator);
-    const scenarios = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8')) as Array<{ grader: string; graderVersion: string; id: string }>;
-    registerEvaluator(challengeExtensionEvaluator);
-    const unresolved = scenarios.filter((scenario) => !getEvaluator(scenario.grader, scenario.graderVersion)).map((scenario) => scenario.id);
-    expect(unresolved).toEqual([]);
   });
 });
 

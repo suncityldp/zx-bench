@@ -1,9 +1,9 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {describe,expect,it} from 'vitest';
-import {readFileSync} from 'node:fs';
 import {runIsolatedPhpJsonSuite} from './isolatedPhpJson.js';
 import {ISOLATED_PHP_JSON_V2_PILOTS} from '../evaluationLab/isolatedPhpJsonV2Gold.js';
 const integration=process.env.ZXBENCH_CONTAINER_TESTS==='1'?describe:describe.skip;
-const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+const bank=readLegacyBenchmark();
 integration('PHP v2 file and lifecycle observer',()=>{
   it('passes gold and rejects the original and semantic mutant for both migrated tasks',async()=>{
     for(const [id,p] of Object.entries(ISOLATED_PHP_JSON_V2_PILOTS)){

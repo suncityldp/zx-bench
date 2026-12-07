@@ -1,3 +1,4 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { describe, it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import { runTestCaseInContainer, runReplacedCodeTestPythonInContainer } from '..
 import { runPhpTestsInContainer } from './phpRunner.js';
 import { ISOLATED_PHP_JSON_PILOTS } from '../evaluationLab/isolatedPhpJsonGold.js';
 const integration = process.env.ZXBENCH_CONTAINER_TESTS === '1' ? describe : describe.skip;
-const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+const bank=readLegacyBenchmark();
 integration('candidate-only container and host-owned oracle (local cached images only)',()=>{
   it('isolated PHP protocol: five golds pass while original and mutant controls fail',async()=>{
     for(const [id,fixture] of Object.entries(ISOLATED_PHP_JSON_PILOTS)){

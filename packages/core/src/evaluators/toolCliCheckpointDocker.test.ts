@@ -1,8 +1,9 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import type {Scenario,OutputMetadata} from '@zxbench/types';
 import {cliCommandEvaluator} from './cliCommand.js';
-const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8')) as Scenario[];
+const bank=readLegacyBenchmark() as Scenario[];
 describe('real Docker CLI checkpoint boundaries',()=>{
  it.skipIf(process.env.ZXBENCH_CONTAINER_TESTS!=='1')('accepts either archive root and rejects duplicate members before deleted bytes are credited',async()=>{
   const s=bank.find(s=>s.id==='TC-CN-022-DOCKER')!;

@@ -1,3 +1,4 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {describe,it,expect,vi} from 'vitest';
 import fs from 'node:fs';
 import {extractWorldFinalMessage,normalizeWorldFinalTrace} from '../execution/worldLoop.js';
@@ -11,7 +12,7 @@ vi.mock('../model/caller.js',async original=>({...await original<object>(),callM
 const trace=(raw:string,extra:any={})=>({initialState:{},finalState:{},events:[],turns:[{assistantRaw:raw,calls:[],finishReason:'stop'}],finalMessage:'',turnErrors:[],elapsedMs:1,terminationReason:'no_action',answerFirstRequested:true,...extra}) as any;
 describe('execution final answer labels requested by the harness',()=>{
  it('recovers the actual saved reply through orchestration without generating again',async()=>{
-  const bank=JSON.parse(fs.readFileSync('data/scenarios/benchmark.json','utf8'));
+  const bank=readLegacyBenchmark();
   const accepted=JSON.parse(fs.readFileSync('packages/core/src/evaluators/fixtures/workflow/contract-acceptance.json','utf8')).results.find((r:any)=>r.id==='HA-CN-004-RECOVERY-0');
   const scenario=bank.find((s:any)=>s.id===accepted.id),golden=accepted.cases.find((c:any)=>c.label==='reference').trace;
   const stored={...golden,finalMessage:'',terminationReason:'no_action',turns:[{assistantRaw:'ANSWER: '+golden.finalMessage,calls:[],finishReason:'stop'}]};
@@ -39,7 +40,7 @@ describe('execution final answer labels requested by the harness',()=>{
  });
  it('replays actual accepted Docker states with both labels, retaining negative verdicts',()=>{
   const dir='packages/core/src/evaluators/fixtures/workflow',read=(name:string)=>JSON.parse(fs.readFileSync(dir+'/'+name,'utf8'));
-  const bank=new Map(JSON.parse(fs.readFileSync('data/scenarios/benchmark.json','utf8')).map((s:any)=>{const copy=structuredClone(s);if(copy.dimension==='agent_workflow')copy.requirements.executionWorld.checkpointRubric=buildWorkflowRubric(copy.requirements.executionWorld,copy.requirements.migrationSourceId);return [s.id,copy];}));
+  const bank=new Map(readLegacyBenchmark().map((s:any)=>{const copy=structuredClone(s);if(copy.dimension==='agent_workflow')copy.requirements.executionWorld.checkpointRubric=buildWorkflowRubric(copy.requirements.executionWorld,copy.requirements.migrationSourceId);return [s.id,copy];}));
   const tested=[];let replyOnly=0;
   for(const group of [...read('contract-acceptance.json').results,...read('read-confirmation-acceptance.json').results])for(const c of group.cases)for(const marker of ['SAY ','ANSWER: ']){
    const stored={...c.trace,finalMessage:'',turns:[{assistantRaw:marker+c.trace.finalMessage,calls:[],finishReason:'stop'}],terminationReason:marker==='SAY '?'completed':'no_action',answerFirstRequested:true};

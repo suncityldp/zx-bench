@@ -84,7 +84,7 @@ function invoke(database: string, apply = false) {
 }
 
 describe('real definition-sync CLI preserves synthetic historical records', () => {
-  it('dry-run reports 171 reviewed definitions without changing any database bytes or creating files', () => {
+  it('dry-run reports 66 reviewed definitions without changing any database bytes or creating files', () => {
     const { directory, database } = fixture();
     const before = readFileSync(database);
     const state = snapshot(database);
@@ -92,25 +92,25 @@ describe('real definition-sync CLI preserves synthetic historical records', () =
     expect(result.error).toBeUndefined();
     expect(result.status, result.stderr).toBe(0);
     expect(JSON.parse(result.stdout)).toMatchObject({
-      dryRun: true, count: 171, before: { results: 2, runs: 1 }, active: 0, scope: 'execution-review',
+      dryRun: true, count: 66, before: { results: 2, runs: 1 }, active: 0, scope: 'execution-review',
     });
     expect(readFileSync(database)).toEqual(before);
     expect(snapshot(database)).toEqual(state);
     expect(readdirSync(directory)).toEqual(['synthetic.sqlite']);
   });
 
-  it('apply writes all 171 reviewed definitions while preserving exact historical contents and SHA-256 hashes', () => {
+  it('apply writes all 66 reviewed definitions while preserving exact historical contents and SHA-256 hashes', () => {
     const { directory, database } = fixture();
     const before = snapshot(database);
     const reviewed = JSON.parse(readFileSync(join(root, 'data/scenarios/benchmark.json'), 'utf8'))
       .filter((s: { grader: string }) => ['code_repair', 'instruction_checklist', 'llm_judge', 'pr_executable_evidence'].includes(s.grader));
-    expect(reviewed).toHaveLength(171);
+    expect(reviewed).toHaveLength(66);
     const result = invoke(database, true);
     expect(result.error).toBeUndefined();
     expect(result.status, result.stderr).toBe(0);
     const report = JSON.parse(result.stdout);
     expect(report).toMatchObject({
-      applied: 171, before: { results: 2, runs: 1 }, after: { results: 2, runs: 1 },
+      applied: 66, before: { results: 2, runs: 1 }, after: { results: 2, runs: 1 },
       historyHashes: {
         ScenarioResult: before.tables.ScenarioResult.hash,
         EvalRun: before.tables.EvalRun.hash,
@@ -118,7 +118,7 @@ describe('real definition-sync CLI preserves synthetic historical records', () =
     });
     const after = snapshot(database);
     expect(after.tables).toEqual(before.tables);
-    expect(after.definitions).toHaveLength(172);
+    expect(after.definitions).toHaveLength(67);
     expect(after.definitions.find(row => row.id === 'synthetic-unrelated')).toEqual(before.definitions[0]);
     for (const scenario of reviewed) {
       expect(after.definitions.find(row => row.id === scenario.id)).toMatchObject({

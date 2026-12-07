@@ -1,6 +1,6 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { describe, expect, it, vi } from 'vitest';
 import { runDeepAdversarialAudit, summarizeExecutionIsolation, PR_CONTROL_SCENARIO, PR_ADVERSARIAL_CONTROLS } from './deepAdversarial.js';
-import { readFileSync } from 'node:fs';
 import { llmJudgeEvaluator, prRuleDiagnosticEvaluator } from '../evaluators/llmJudge.js';
 import { instructionChecklistEvaluator } from '../evaluators/instructionChecklist.js';
 import { callModel } from '../model/caller.js';
@@ -8,7 +8,7 @@ import { computeDifficultyWeightedDimAvgs } from '../scoring.js';
 vi.mock('../model/caller.js', () => ({ callModel: vi.fn() }));
 describe('stage 1: bounded red-team checks and honest release gates', () => {
   it('derives runtime migration coverage from actual bank contracts, not constants or fixture count',()=>{
-    const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+    const bank=readLegacyBenchmark();
     const coverage=summarizeExecutionIsolation(bank);
     expect(coverage.totalCodeRepair).toBe(coverage.migratedQuestions+coverage.pendingCodeRepair+coverage.ruleOnlyNoBug);
     expect(coverage.migratedQuestions).toBe(107);expect(coverage.pendingCodeRepair).toBe(0);
@@ -25,8 +25,8 @@ describe('stage 1: bounded red-team checks and honest release gates', () => {
     expect(summarizeExecutionIsolation([]).pendingCodeRepair).toBe(0);
   });
   it('maintains paired controls without claiming quarantine solves semantics', async () => {
-    const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
-    const meta=JSON.parse(readFileSync('data/scenarios/benchmark-meta.json','utf8'));
+    const bank=readLegacyBenchmark();
+    const meta=readLegacyBenchmark('benchmark-meta.json');
     const report = await runDeepAdversarialAudit(bank,meta);
     expect(report.results).toHaveLength(17);
     expect(report.open).toEqual([]);

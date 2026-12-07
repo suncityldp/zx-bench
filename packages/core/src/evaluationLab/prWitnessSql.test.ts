@@ -1,5 +1,5 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { runInContainer, type ContainerRunOptions } from '../execution/containerRunner.js';
 import {
   PR_SQL_SOURCE, PR_SQL_ROWS, PR_SQL_REFERENCE, PR_SQL_REGRESSIONS, PR_SQL_DRIVER, PR_SQL_DEVELOPMENT_CONTROLS, PR_SQL_IMAGE,
@@ -22,7 +22,7 @@ const mockCorrectWorld = async (o: ContainerRunOptions) => {
 beforeEach(() => { vi.mocked(runInContainer).mockReset(); });
 
 it('binds the production task to the migrated executable scenario', () => {
-  const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8'));
+  const bank = readLegacyBenchmark();
   const scenario = bank.find((s: { id: string }) => s.id === PR_SQL_SOURCE.scenarioId);
   expect(scenario.promptTemplate).toContain(PR_SQL_SOURCE.file);
   expect(scenario.promptTemplate).toContain(PR_SQL_SOURCE.addedLine.trim());

@@ -1,10 +1,9 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import type { Scenario, OutputMetadata } from '@zxbench/types';
 import { exactAnswerLineEvaluator, normalizeSkeletonSeparators } from './exactAnswerLine.js';
 
-// 题集源：data/scenarios/benchmark.json（与 dataExtractionV3 / restoredMathQuestions 测试同一来源）
-const bank: Scenario[] = JSON.parse(readFileSync(new URL('../../../../data/scenarios/benchmark.json', import.meta.url), 'utf8'));
+const bank: Scenario[] = readLegacyBenchmark();
 const scenario = (id: string): Scenario => bank.find((s) => s.id === id)!;
 const meta = { truncated: false, incomplete: false } as OutputMetadata;
 // These regressions preserve the pre-review, all-or-nothing contract.

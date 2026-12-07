@@ -10,11 +10,8 @@ import fastifyWebSocket from '@fastify/websocket';
 import { PrismaClient } from '@prisma/client';
 import { releasedDatabaseStatus } from './releasedBenchmark.js';
 import { registerRoutes } from './routes/index.js';
-import { goIter17Evaluator, goSixEvaluator, goFrontierEvaluator, goDecisionProfileEvaluator, freeboardEvaluator, goSix60Evaluator } from '@zxbench/core';
+import { registerEvaluators } from './registerEvaluators.js';
 import { registerWebSocket } from './ws/index.js';
-import {reviewedExtractionEvaluator} from './reviewedExtractionEvaluator.js';
-import { legacyHallucinationResistanceEvaluator, reviewedEvidenceEvaluator, instructionRevisionEvaluator, extractionEvidenceEvaluator, challengeExtensionEvaluator, ultraBatchPartEvaluator, ultraProofPartEvaluator, structuredContractEvaluator, structuredContractV2Evaluator, structuredContractV3Evaluator, structuredContractV4Evaluator } from '@zxbench/core';
-import { registerEvaluator, yamlDatabaseReviewedEvaluator, bugFindingEvaluator, codeRepairEvidenceEvaluator, codeRepairEvaluator, projectRepairEvaluator, structuredOutputEvaluator, dataExtractionEvaluator, exactAnswerLineEvaluator, instructionChecklistEvaluator, canaryAuthorityEvaluator, toolCallTraceEvaluator, agentTraceEvaluator, agentLoopTraceEvaluator, cliCommandEvaluator, hallucinationResistanceEvaluator, sandboxEvaluator, llmJudgeEvaluator, prExecutableEvidenceEvaluator, challengeSupplementEvaluator } from '@zxbench/core';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
@@ -99,46 +96,7 @@ async function main() {
     decorateReply: true,
   });
 
-  // 注册评分器
-  registerEvaluator(bugFindingEvaluator);
-  registerEvaluator(codeRepairEvidenceEvaluator);
-  registerEvaluator(codeRepairEvaluator);
-  registerEvaluator(projectRepairEvaluator);
-  registerEvaluator(structuredOutputEvaluator);
-  registerEvaluator(structuredContractEvaluator);
-  registerEvaluator(structuredContractV2Evaluator);
-  registerEvaluator(structuredContractV3Evaluator);
-  registerEvaluator(structuredContractV4Evaluator);
-  registerEvaluator(dataExtractionEvaluator);
-  registerEvaluator(extractionEvidenceEvaluator);
-  registerEvaluator(reviewedExtractionEvaluator);
-  registerEvaluator(instructionRevisionEvaluator);
-  registerEvaluator(exactAnswerLineEvaluator);
-  registerEvaluator(instructionChecklistEvaluator);
-  // Exact prospective source/version binding; no legacy alias or default dataset adoption.
-  registerEvaluator(yamlDatabaseReviewedEvaluator);
-  registerEvaluator(canaryAuthorityEvaluator);
-  registerEvaluator(toolCallTraceEvaluator);
-  registerEvaluator(agentTraceEvaluator);
-  registerEvaluator(cliCommandEvaluator);
-  registerEvaluator(hallucinationResistanceEvaluator);
-  // Untagged historical tasks stay on v6; decimal rejudging selects v7 explicitly.
-  registerEvaluator(legacyHallucinationResistanceEvaluator);
-  registerEvaluator(sandboxEvaluator);
-  registerEvaluator(llmJudgeEvaluator);
-  registerEvaluator(prExecutableEvidenceEvaluator);
-  registerEvaluator(challengeSupplementEvaluator);
-  registerEvaluator(challengeExtensionEvaluator);
-  registerEvaluator(goIter17Evaluator);
-  registerEvaluator(goDecisionProfileEvaluator);
-  registerEvaluator(goFrontierEvaluator);
-  registerEvaluator(goSixEvaluator);
-  registerEvaluator(goSix60Evaluator);
-  registerEvaluator(freeboardEvaluator);
-  registerEvaluator(reviewedEvidenceEvaluator);
-  registerEvaluator(agentLoopTraceEvaluator);
-  registerEvaluator(ultraBatchPartEvaluator);
-  registerEvaluator(ultraProofPartEvaluator);
+  registerEvaluators();
 
   // API 路由
   await registerRoutes(app);

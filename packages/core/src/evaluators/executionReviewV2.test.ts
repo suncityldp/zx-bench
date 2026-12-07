@@ -1,3 +1,4 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -7,7 +8,7 @@ import { prRuleDiagnosticEvaluator as pr } from './llmJudge.js';
 import { hashScenarioShort } from '../contracts/canonicalize.js';
 import { callModel } from '../model/caller.js';
 vi.mock('../model/caller.js',()=>({callModel:vi.fn()}));
-const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8')) as Scenario[];
+const bank=readLegacyBenchmark() as Scenario[];
 const metadata={finishReason:'stop',truncated:false,incomplete:false} as OutputMetadata;
 const get=(id:string)=>bank.find(s=>s.id===id)!;
 const check=(id:string,text:string)=>instruction.evaluate(get(id),text,metadata);
@@ -39,6 +40,21 @@ describe('frozen instruction v5 contracts',()=>{
       expect(s.scenarioHash,s.id).toBe(hashScenarioShort(s));
     }
   });
+  it('measures the Markdown list rules of the released IF-CN-002', async () => {
+    const released = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8')) as Scenario[];
+    const scenario = released.find(s => s.id === 'IF-CN-002')!;
+    const sections = ['搜索', '同步', '备份'].map(name => `## ${name}\n- 一\n- 二\n- 三`).join('\n\n');
+    const steps = '1. 准备\n2. 下载\n3. 安装\n4. 核对';
+    const checkLists = async (answer: string) => {
+      const result = await instruction.evaluate(scenario, answer, metadata);
+      expect(result.environmentError).not.toBe(true);
+      return result.criterionResults?.filter(rule => ['c3', 'c5'].includes(rule.id)).map(rule => rule.status);
+    };
+    expect(await checkLists(`${sections}\n\n## 升级\n${steps}`)).toEqual(['pass', 'pass']);
+    expect(await checkLists(`${sections.replace('- 三', '')}\n\n${steps}`)).toEqual(['fail', 'pass']);
+    expect(await checkLists(`${sections}\n\n${steps}\n\n结语`)).toEqual(['pass', 'fail']);
+    expect(await checkLists(`${sections}\n\n\`\`\`\n${steps}\n\`\`\``)).toEqual(['pass', 'fail']);
+  });
   it('configuration defects are unmeasured, not model failures',async()=>{
     for(const constraints of [[],[null],[{id:'x',type:'format',check:{pattern:'['}}],[{id:'x',type:'inclusion',check:{patterns:[]}}]]){
       const r=await instruction.evaluate({requirements:{constraints}} as unknown as Scenario,'anything',metadata);
@@ -65,7 +81,7 @@ describe('frozen instruction v5 contracts',()=>{
     expect((await check('IF-CN-034',good.replace('3（三）','3（五）').replace('5（五）','5（三）'))).totalScore).toBeLessThan(100);
   });
   it('checks actual titles and sentences across sections',async()=>{
-    const good='A：总览\n我们介绍收尾部分。这里解释背景。\nB：过程\n先做检查。然后执行。\n```js\nconst x = 1;\nx;\n```\nC：收尾\n我们介绍收尾部分。工作已经完成。';
+    const good='A：总览\n我们介绍收尾部分。这里解释背景。\nB：过程\n先做检查。然后执行。\n```js\nconst x = 1;\nx;\n\`\`\`\nC：收尾\n我们介绍收尾部分。工作已经完成。';
     expect((await check('IF-CN-039',good)).totalScore).toBe(100);
     expect((await check('IF-CN-039',good.replace('C：收尾','C：结束'))).totalScore).toBeLessThan(100);
     expect((await check('IF-CN-039','部分 C 的标题，部分 A 的第一句话。')).totalScore).toBeLessThan(100);

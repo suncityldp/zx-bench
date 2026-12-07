@@ -50,10 +50,13 @@ test('read-only check reports missing definitions without mutation', async () =>
   await assert.rejects(seedBenchmark({ scenarios: [scenario], base:'http://test', checkOnly:true, reset:true, log }), /cannot be combined/);
 });
 
-test('full released bank repairs the 306 missing migration instances without deleting old definitions', async () => {
+test('full released bank repairs the 190 missing migration instances without deleting old definitions', async () => {
   const { readFileSync } = await import('node:fs');
   const bank = JSON.parse(readFileSync(new URL('../data/scenarios/benchmark.json', import.meta.url), 'utf8'));
-  const stored = new Map(bank.filter(s => !s.benchmarkSource).map(s => [s.id,s]));
+  const release = JSON.parse(readFileSync(new URL('../data/scenarios/benchmark-release.json', import.meta.url), 'utf8'));
+  const migrationIds = new Set(release.migrationTasks.map(task => task.taskId));
+  assert.equal(migrationIds.size, 190);
+  const stored = new Map(bank.filter(s => !migrationIds.has(s.id)).map(s => [s.id,s]));
   stored.set('custom-question', { id:'custom-question', status:'valid', scenarioHash:'custom' });
   const result = await seedBenchmark({ scenarios: bank, base:'http://test', log,
     fetchImpl: async (_url, options) => {
@@ -61,7 +64,9 @@ test('full released bank repairs the 306 missing migration instances without del
       if (options?.method === 'POST') { const row = JSON.parse(options.body); stored.set(row.id, row); }
       return response({ success:true, data:[...stored.values()] });
     } });
-  assert.equal(result.ok, 920);
+  assert.equal(result.ok, 973);
+  assert.equal(stored.size, 974);
+  for (const id of migrationIds) assert.equal(stored.get(id).scenarioHash, bank.find(s => s.id === id).scenarioHash);
   assert.equal(result.fail, 0);
   assert.deepEqual(result.missing, []);
   assert.deepEqual(result.drifted, []);

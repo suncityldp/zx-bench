@@ -1,10 +1,10 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {describe,expect,it} from 'vitest';
-import {readFileSync} from 'node:fs';
 import {runIsolatedJavascriptJsonSuite} from './isolatedJavascriptJson.js';
 import {ISOLATED_JAVASCRIPT_JSON_PILOTS} from '../evaluationLab/isolatedJavascriptJsonGold.js';
 
 const integration=process.env.ZXBENCH_CONTAINER_TESTS==='1'?describe:describe.skip;
-const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+const bank=readLegacyBenchmark();
 
 integration('JavaScript bounded host-verdict adapters',()=>{
   it('passes gold and development controls while rejecting each original and mutant',async()=>{

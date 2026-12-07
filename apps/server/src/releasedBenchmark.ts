@@ -9,7 +9,7 @@ import { verifyReleasedExecutionQualifications } from './executionQualification.
 
 const publicCatalogUrl = new URL('../../../data/scenarios/benchmark.json', import.meta.url);
 const metadataUrl = new URL('../../../data/scenarios/benchmark-release.json', import.meta.url);
-let cache: { stamp: string; scopeUrl:URL|undefined; scopeStamp:number|undefined; byId: Map<string, Scenario>; metadata: Record<string, unknown> } | undefined;
+let cache: { stamp: string; scopeUrl:URL|undefined; scopeStamp:number|undefined; byId: Map<string, Scenario>; migrationIds: Set<string>; metadata: Record<string, unknown> } | undefined;
 
 export function releasedBenchmark() {
   const local = localBenchmarkWorkspace();
@@ -42,7 +42,11 @@ export function releasedBenchmark() {
   if (byId.size !== scenarios.length || scenarios.length !== metadata.executionInstanceCount) {
     throw new Error('Released benchmark catalogue is incomplete');
   }
-  cache = { stamp, scopeUrl,scopeStamp:scopeUrl?fs.statSync(scopeUrl).mtimeMs:undefined,byId, metadata };
+  const migrationTasks = metadata.migrationTasks as Array<{taskId: string}>;
+  const migrationIds = new Set(migrationTasks.map(task => task.taskId));
+  if (migrationIds.size !== metadata.migrationTaskCount || migrationTasks.length !== migrationIds.size
+    || [...migrationIds].some(id => !byId.has(id))) throw new Error('Released migration catalogue is incomplete');
+  cache = { stamp, migrationIds, scopeUrl,scopeStamp:scopeUrl?fs.statSync(scopeUrl).mtimeMs:undefined,byId, metadata };
   return cache;
 }
 
@@ -86,7 +90,7 @@ export function selectReleasedPack(
   rows: Array<{ id: string; scenarioHash: string; dimension: string }>,
   config: EvalRunConfig, dimensionIds?: string[],
 ): BenchmarkPack {
-  const { byId } = releasedBenchmark();
+  const { byId, migrationIds } = releasedBenchmark();
   const requested = config.scenarioIds?.length ? new Set(config.scenarioIds) : undefined;
   if (requested) {
     const unavailable = [...requested].filter(id => byId.has(id) && !hasReleasedMaterial(byId.get(id)!));
@@ -95,7 +99,7 @@ export function selectReleasedPack(
   const required = [...byId.values()].filter(s => hasReleasedMaterial(s)
     && (!dimensionIds?.length || dimensionIds.includes(s.dimension))
     && (!config.difficultyFilter?.length || config.difficultyFilter.includes(s.difficulty))
-    && (config.specialPack !== 'migration-189' || s.benchmarkSource?.releaseId === releasedBenchmark().metadata.releaseId)
+    && (config.specialPack !== 'migration-189' || migrationIds.has(s.id))
     && (!requested || requested.has(s.id)));
   if (requested) {
     const allowed = new Set(required.map(s => s.id));

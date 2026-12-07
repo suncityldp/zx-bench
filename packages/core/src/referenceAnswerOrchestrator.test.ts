@@ -1,5 +1,5 @@
+import { readLegacyBenchmark } from '../test-fixtures/legacyBenchmark.js';
 import { describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { orchestrateEvaluation } from './orchestrator.js';
 import { callModelWithRetry } from './model/caller.js';
 import { runTieredJudge } from './judge/index.js';
@@ -15,7 +15,7 @@ describe('wrong math answers cannot activate Judge format rescue', () => {
     [true, false, 100],
   ])('scores original text using effective answerFirst (scenario=%s run=%s)', async (scenarioFlag, runFlag, expected) => {
     registerEvaluator(exactAnswerLineEvaluator);
-    const base = JSON.parse(readFileSync(new URL('../../../data/scenarios/benchmark.json', import.meta.url), 'utf8')).find((s: any) => s.id === 'RM-CN-004');
+    const base = readLegacyBenchmark().find((s: any) => s.id === 'RM-CN-004');
     const scenario = { ...base, answerFirst: scenarioFlag };
     const output = 'ANSWER: 497776.30元\n解释中含有另一个数字 442717。';
     vi.mocked(callModelWithRetry).mockResolvedValue({ content: output, finishReason: 'stop', usage: { inputTokens: 10, outputTokens: 20 }, latencyMs: 10 } as any);
@@ -25,7 +25,7 @@ describe('wrong math answers cannot activate Judge format rescue', () => {
   });
   it('keeps a long but numerically wrong answer below the pass threshold even if Judge awards full marks', async () => {
     registerEvaluator(exactAnswerLineEvaluator);
-    const scenario=JSON.parse(readFileSync(new URL('../../../data/scenarios/benchmark.json',import.meta.url),'utf8')).find((s:any)=>s.id==='RM-CN-004');
+    const scenario=readLegacyBenchmark().find((s:any)=>s.id==='RM-CN-004');
     vi.mocked(callModelWithRetry).mockResolvedValue({content:'下面是详细的推导过程。'.repeat(20)+'\nANSWER: 442717元',finishReason:'stop',usage:{inputTokens:100,outputTokens:200},latencyMs:10} as any);
     const judge={bugDetection:1,rootCause:1,patchCorrectness:1,scopeDiscipline:1,outputCompleteness:1,confidence:1};
     vi.mocked(runTieredJudge).mockResolvedValue({localJudge:judge,finalJudge:judge,escalated:false} as any);
@@ -47,7 +47,7 @@ describe('reviewed scoring through the real orchestrator',()=>{
   ['RM-CN-025','STEPS: 狼,空,羊,空,白菜,空,羊\nANSWER: 7次',1,0,false],
  ])('%s %s with Judge=%s',async(id,output,judgeScore,expected,unavailable)=>{
   registerEvaluator(exactAnswerLineEvaluator);registerEvaluator(legacyHallucinationResistanceEvaluator);
-  const bank=JSON.parse(readFileSync(new URL('../../../data/scenarios/benchmark.json',import.meta.url),'utf8'));
+  const bank=readLegacyBenchmark();
   vi.mocked(callModelWithRetry).mockResolvedValue({content:output,finishReason:'stop',usage:{inputTokens:10,outputTokens:30},latencyMs:1} as any);
   const j={bugDetection:judgeScore,rootCause:judgeScore,patchCorrectness:judgeScore,scopeDiscipline:judgeScore,outputCompleteness:judgeScore,factuality:judgeScore,confidence:1,verdict:judgeScore?'correct':'incorrect'};
   vi.mocked(runTieredJudge).mockResolvedValue({localJudge:j,finalJudge:j,escalated:false} as any);

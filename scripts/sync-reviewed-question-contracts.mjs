@@ -12,10 +12,13 @@ const allDefinitions=process.argv.includes('--all-definitions');
 const bank=JSON.parse(readFileSync(new URL('../data/scenarios/benchmark.json',import.meta.url),'utf8'));
 const reviewed=allDefinitions?bank:bank.filter(s=>executionReview?['code_repair','instruction_checklist','llm_judge','pr_executable_evidence'].includes(s.grader):['reasoning_math','hallucination_resistance','data_extraction'].includes(s.dimension)).filter(s=>s.status==='valid');
 const meta=JSON.parse(readFileSync(new URL('../data/scenarios/benchmark-meta.json',import.meta.url),'utf8'));
-// meta.dimensions counts valid scenarios only, and retired entries deliberately stay in
-// benchmark.json for audit; the all-definitions scope therefore sizes against bank.length.
-const expectedCount=allDefinitions?bank.length:executionReview?171:['reasoning_math','hallucination_resistance','data_extraction'].reduce((n,d)=>n+meta.dimensions[d],0);
-if(reviewed.length!==expectedCount || reviewed.some(s=>s.scenarioHash!==hashScenarioShort(s)))throw Error('Invalid reviewed bank count/hash');
+// Executable review is a grader subset, so its count changes with releases.
+const expectedCount=allDefinitions?bank.length:executionReview?undefined:['reasoning_math','hallucination_resistance','data_extraction'].reduce((n,d)=>n+meta.dimensions[d],0);
+if (!reviewed.length || (expectedCount !== undefined && reviewed.length !== expectedCount)
+  || new Set(reviewed.map(s => s.id)).size !== reviewed.length
+  || reviewed.some(s => s.scenarioHash !== hashScenarioShort(s))) {
+  throw Error('Invalid reviewed bank count/hash');
+}
 const db=new DatabaseSync(path,{readOnly:!apply});
 const columns=new Set(db.prepare('PRAGMA table_info(ScenarioDefinition)').all().map(c=>c.name));
 const serialized=new Set(['requirements','scoring','hiddenTests','publicTests','tags']);

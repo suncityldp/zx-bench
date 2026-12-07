@@ -1,11 +1,11 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {expect,it,vi} from 'vitest';
-import {readFileSync} from 'node:fs';
 import {QUICKJS_OBSERVATION_PILOTS} from '../evaluationLab/quickJsObservationGold.js';
 import {validObservationJson,validQuickJsObservationContract,quickJsObservationOptions,runQuickJsObservationSuite,runQuickJsScoringSuite,compareQuickJsObservations} from './quickJsObservation.js';
 import {runInContainer} from './containerRunner.js';
 vi.mock('./containerRunner.js',()=>({runInContainer:vi.fn(),CONTAINER_IMAGES:{javascript:'node:20-alpine'}}));
 it('binds every migrated observation contract to original test IDs and discloses the restricted runtime',()=>{
-  const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+  const bank=readLegacyBenchmark();
   for(const [id,pilot] of Object.entries(QUICKJS_OBSERVATION_PILOTS)){
     const s=bank.find((s:any)=>s.id===id);
     expect(s.requirements.quickJsObservation,id).toEqual(pilot.contract);

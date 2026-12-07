@@ -1,16 +1,16 @@
+import { readLegacyBenchmark } from '../test-fixtures/legacyBenchmark.js';
 import {describe,it,expect} from 'vitest';
 import {classifyEngineeringFailure} from './scoring.js';
 import {analyzeRunQuality} from './quality.js';
 import {scoreWorldCheckpoints} from './evaluators/worldCheckpoints.js';
 import type {WorldConfig} from './execution/worldLoop.js';
-import {readFileSync} from 'node:fs';
 import {evaluateWorldTrace} from './evaluators/worldTrace.js';
 import {applySemanticFinalReview} from './evaluators/semanticFinalAnswer.js';
 
 const policy='tool-contract-content-delivery-20261007-v1';
 describe('reviewed tool content versus final submission',()=>{
  it('scores an explicit refusal separately from SAY, without crediting blank or contradictory content',()=>{
-  const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+  const bank=readLegacyBenchmark();
   const scenario=bank.find((s:any)=>s.id==='TC-CN-038-RECOVERY-0');
   const state=scenario.requirements.executionWorld.initialState;
   const evaluate=(text:string,interrupted=false)=>evaluateWorldTrace(scenario,{finishReason:'stop',executionWorld:{initialState:state,finalState:state,events:[],elapsedMs:1,turnErrors:[],terminationReason:text.startsWith('SAY ')?'completed':'no_action',turns:[{assistantRaw:text,calls:[],interrupted}]}} as any);

@@ -1,11 +1,11 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { describe,it,expect } from 'vitest';
-import { readFileSync } from 'node:fs';
 import type { Scenario } from '@zxbench/types';
 import { evaluateTypedMath, legacyMathShadowContract, simulateFlowShop, solveFlowShop, verifyFlowShop } from './typedMath.js';
 import { buildReliabilityPilot, verifyPilotCase, verifyPilotMath } from './pilot.js';
 import { buildJudgeFixtures, qualificationRequest, summarizeJudgeQualification, type JudgeObservation } from './qualification.js';
 import { summarizeReliability, summarizeAnswerability, type TrialEvent } from './reliability.js';
-const bank:Scenario[]=JSON.parse(readFileSync(new URL('../../../../data/scenarios/benchmark.json',import.meta.url),'utf8'));
+const bank:Scenario[]=readLegacyBenchmark();
 const contract=(id:string)=>legacyMathShadowContract(bank.find(s=>s.id===id)!)!;
 
 describe('versioned typed math shadow',()=>{

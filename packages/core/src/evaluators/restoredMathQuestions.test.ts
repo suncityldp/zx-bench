@@ -1,5 +1,5 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import type { Scenario, OutputMetadata } from '@zxbench/types';
@@ -7,7 +7,7 @@ import { exactAnswerLineEvaluator } from './exactAnswerLine.js';
 import { hashScenarioShort } from '../contracts/canonicalize.js';
 import { referenceAnswerWarnings } from '../referenceAnswerReview.js';
 
-const bank: Scenario[] = JSON.parse(readFileSync(new URL('../../../../data/scenarios/benchmark.json', import.meta.url), 'utf8'));
+const bank: Scenario[] = readLegacyBenchmark();
 const ids = ['RM-CN-013','RM-CN-014','RM-CN-028','RM-CN-031'];
 const scenario = (id: number) => bank.find(s => s.id === `RM-CN-${String(id).padStart(3,'0')}`)!;
 const meta = {truncated:false,incomplete:false} as OutputMetadata;
@@ -103,7 +103,7 @@ describe('restored math independent oracles', () => {
       expect(s.scenarioHash).toBe(hashScenarioShort(s));
       expect(referenceAnswerWarnings([{scenarioId:s.id,scenarioVersion:s.scenarioVersion,graderVersion:s.graderVersion}])).toEqual([]);
     }
-    const metadata=JSON.parse(readFileSync(new URL('../../../../data/scenarios/benchmark-meta.json',import.meta.url),'utf8'));
+    const metadata=readLegacyBenchmark('benchmark-meta.json');
     // 从题集推导，避免「加了题就要手改断言」造成元数据与题集漂移
     // （可推导字段由 scripts/refresh-benchmark-meta.mjs 统一维护）
     const validBank=bank.filter(s=>s.status==='valid');
@@ -111,7 +111,7 @@ describe('restored math independent oracles', () => {
     for(const s of validBank)dimCounts[s.dimension]=(dimCounts[s.dimension]??0)+1;
     expect(metadata.count).toBe(validBank.length);
     expect(metadata.validCount).toBe(validBank.length);
-    const archive = JSON.parse(readFileSync(new URL('../../../../data/scenarios/archive/benchmark-retired.json', import.meta.url), 'utf8'));
+    const archive = readLegacyBenchmark('archive/benchmark-retired.json');
     expect(metadata.currentRecordCount).toBe(bank.length);
     expect(metadata.retiredCount).toBe(bank.filter(s => s.status === 'retired').length);
     expect(metadata.archivedRetiredCount).toBe(archive.length);
@@ -125,9 +125,10 @@ describe('restored math independent oracles', () => {
 
   it('targeted sync previews only the requested four and rejects invalid subsets', () => {
     const script=fileURLToPath(new URL('../../../../scripts/sync-math-reference-contracts.mjs',import.meta.url));
-    const preview=JSON.parse(execFileSync(process.execPath,[script,`--ids=${ids.join(',')}`],{encoding:'utf8'}));
+    const currentIds = ['RM-CN-007', 'RM-CN-010', 'RM-CN-013', 'RM-CN-028'];
+    const preview=JSON.parse(execFileSync(process.execPath,[script,`--ids=${currentIds.join(',')}`],{encoding:'utf8'}));
     expect(preview).toMatchObject({dryRun:true,count:4});
-    expect(preview.scenarios.map((s:{id:string})=>s.id)).toEqual(ids);
+    expect(preview.scenarios.map((s:{id:string})=>s.id)).toEqual(currentIds);
     for(const subset of ['', 'RM-CN-999', 'RM-CN-013,RM-CN-013'])expect(()=>execFileSync(process.execPath,[script,`--ids=${subset}`],{stdio:'pipe'})).toThrow();
   });
 });

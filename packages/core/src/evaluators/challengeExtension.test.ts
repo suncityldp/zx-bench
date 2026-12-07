@@ -1,3 +1,4 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { Scenario } from '@zxbench/types';
@@ -14,13 +15,13 @@ import { RETIRED_REASONING_MATH_CHALLENGE_ID_SET } from '../evaluationLab/challe
 import { runTieredJudge, runJudgeEnsemble } from '../judge/index.js';
 
 vi.mock('../judge/index.js', () => ({ runTieredJudge: vi.fn(), runJudgeEnsemble: vi.fn(), computeJudgeScore: vi.fn() }));
-const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8')) as Scenario[];
+const bank = readLegacyBenchmark() as Scenario[];
 const manifest = JSON.parse(readFileSync('data/scenarios/challenge-extension-manifest.json', 'utf8'));
 const pack = buildChallengeExtension();
 const metadata = { finishReason: 'stop', truncated: false, incomplete: false, containsCodeBlock: false,
   containsFinalConclusion: true, outputLength: 100, outputTokens: 100, inputTokens: 100, maxTokens: 90000 } as any;
-const archive = JSON.parse(readFileSync('data/scenarios/archive/benchmark-retired.json','utf8')) as Scenario[];
-const development = JSON.parse(readFileSync('data/scenarios/archive/benchmark-development.json','utf8')) as Scenario[];
+const archive = readLegacyBenchmark('archive/benchmark-retired.json') as Scenario[];
+const development = readLegacyBenchmark('archive/benchmark-development.json') as Scenario[];
 const find = (id: string) => bank.find(s => s.id === id) ?? archive.find(s => s.id === id) ?? development.find(s => s.id === id)!;
 registerEvaluator(challengeExtensionEvaluator);
 registerEvaluator(challengeSupplementEvaluator);
@@ -29,7 +30,7 @@ describe('bank 1.31.1 challenge integration and restored formal scope', () => {
   it('freezes the exact source, counts, hashes and default eligibility', () => {
     expect(pack.hash).toBe(manifest.sourceHash);
     expect(pack.cases).toHaveLength(21);
-    const meta = JSON.parse(readFileSync('data/scenarios/benchmark-meta.json', 'utf8'));
+    const meta = readLegacyBenchmark('benchmark-meta.json');
     expect(bank).toHaveLength(meta.currentRecordCount);
     // 2026-09-17：UMX 八题标 developmentShadow（ultra_proof_part 在普通 run 路径下分数无意义），
     // 非 shadow 数 848 -> 840。定义与 rubric 保留，仍可被显式指定运行。

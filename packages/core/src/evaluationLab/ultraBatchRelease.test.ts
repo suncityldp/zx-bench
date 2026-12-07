@@ -1,3 +1,4 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildEvidenceExam, gradePart as gradeEvidencePart, referenceOutput as evidenceReference } from './evidenceExam/index.js';
@@ -6,9 +7,9 @@ import { ULTRA_MATH_RUBRICS } from './ultraMathRubric.js';
 import { ultraBatchPartEvaluator } from '../evaluators/ultraBatchPart.js';
 
 const manifest=JSON.parse(readFileSync('data/scenarios/ultra-batch-release-manifest.json','utf8'));
-const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
-const archived=JSON.parse(readFileSync('data/scenarios/archive/benchmark-retired.json','utf8'));
-const development=JSON.parse(readFileSync('data/scenarios/archive/benchmark-development.json','utf8'));
+const bank=readLegacyBenchmark();
+const archived=readLegacyBenchmark('archive/benchmark-retired.json');
+const development=readLegacyBenchmark('archive/benchmark-development.json');
 const historical=[...bank,...archived,...development];
 
 describe('three-dimension ultra batch release',()=>{

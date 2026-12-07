@@ -5,6 +5,10 @@ import { llmJudgeEvaluator } from './evaluators/llmJudge.js';
 import { callModelWithRetry, callModel } from './model/caller.js';
 import { runTieredJudge } from './judge/index.js';
 import { PR_ADVERSARIAL_CONTROLS, PR_CONTROL_SCENARIO } from './evaluationLab/deepAdversarial.js';
+// These grading controls use synthetic model responses and do not execute Docker.
+vi.mock('./execution/containerRunner.js', async original => ({
+  ...await original<object>(), isDockerAvailable: vi.fn(async () => true),
+}));
 vi.mock('./model/caller.js', () => ({callModelWithRetry:vi.fn(),callModel:vi.fn()}));
 vi.mock('./judge/index.js', async original => ({...await original<object>(),runTieredJudge:vi.fn()}));
 it('the retained free-text diagnostic stays fail-closed and cannot be rescued by an unvalidated Judge', async () => {

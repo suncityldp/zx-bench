@@ -1,5 +1,5 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {describe,it,expect} from 'vitest';
-import {readFileSync} from 'node:fs';
 import {runQuickJsObservationSuite,validQuickJsObservationContract,quickJsObservationOptions} from './quickJsObservation.js';
 import {runInContainer} from './containerRunner.js';
 import {QUICKJS_OBSERVATION_PILOTS} from '../evaluationLab/quickJsObservationGold.js';
@@ -7,7 +7,7 @@ import {QUICKJS_OBSERVATION_ATTACKS} from '../evaluationLab/quickJsObservationAt
 import {runTestCaseInContainer} from '../sandbox/index.js';
 import {codeRepairEvaluator} from '../evaluators/codeRepair.js';
 const integration=process.env.ZXBENCH_CONTAINER_TESTS==='1'?describe:describe.skip;
-const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+const bank=readLegacyBenchmark();
 integration('experimental QuickJS trusted observer: independent adversarial controls',()=>{
   for(const a of QUICKJS_OBSERVATION_ATTACKS)it(a.id,async()=>{
     const c={protocol:'quickjs-observation-v1' as const,entrypoint:'target',cases:[{id:a.id,calls:a.calls,expected:a.expected}]};

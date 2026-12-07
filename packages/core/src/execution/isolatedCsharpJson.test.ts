@@ -1,9 +1,9 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {beforeEach,expect,it,vi} from 'vitest';
 import {isolatedCsharpOptions,validIsolatedCsharpJsonContract,CSHARP_JSON_IMAGE} from './isolatedCsharpJson.js';
 import {ISOLATED_CSHARP_JSON_PILOTS} from '../evaluationLab/isolatedCsharpJsonGold.js';
 import {codeRepairEvaluator} from '../evaluators/codeRepair.js';
 import {runInContainer} from './containerRunner.js';
-import {readFileSync} from 'node:fs';
 vi.mock('./containerRunner.js',async original=>({...await original<object>(),runInContainer:vi.fn()}));
 beforeEach(()=>vi.mocked(runInContainer).mockReset());
 const fixture=ISOLATED_CSHARP_JSON_PILOTS['CP-L3-SEM-CS-002'];
@@ -32,7 +32,7 @@ it('does not permit a C# contract on another language before execution',async()=
   expect(r.environmentError).toBe(true);expect(r.axisCoverage).toBe(0);expect(runInContainer).not.toHaveBeenCalled();
 });
 it('binds every C# pilot to the reviewed bank without changing original test IDs',()=>{
-  const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+  const bank=readLegacyBenchmark();
   for(const [id,p] of Object.entries(ISOLATED_CSHARP_JSON_PILOTS)){
     const s=bank.find((x:any)=>x.id===id);
     expect(s.requirements.isolatedCsharpJson).toEqual(p.contract);

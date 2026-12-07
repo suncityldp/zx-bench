@@ -298,7 +298,7 @@ export default function EvalCreate() {
             }else{form.setFieldValue('evaluationMode','official');}}} options={[
               { value: 'default', label: 'v0.3 综合评测 · 973 道题' },
               { value: 'anchor-66', label: '跨家族锚点抽检 · 66 题（11 维 × 6 题分层代表集）' },
-              { value: 'migration-189', label: '九模型迁移部分：189 道来源题、306 个执行实例' },
+              { value: 'migration-189', label: '发行版迁移专项：125 道来源题、190 个执行实例' },
               { value: 'reviewed-tree-public', label: '已审核开发题：两道树编辑题（仅保存暂停快照）' },
               { value: 'go-freeboard', label: '围棋自由选点 · 反击与续着' },
               { value: 'go-six', label: '围棋通用能力 · 六维评测' },
@@ -318,7 +318,7 @@ export default function EvalCreate() {
               message={structuredPack === 'anchor-66'
                 ? '跨家族锚点抽检：从公开题库的 11 个维度各选 6 道，共 44 道迭代新题或替换题、22 道保留锚题。用于快速比较模型在同一组题上的表现。'
                 : structuredPack === 'migration-189'
-                ? '本次评测 189 道源题对应的 306 个执行实例，每个实例生成一次并按执行结果判分。'
+                ? '本次评测 125 道源题对应的 190 个执行实例，每个实例生成一次并按执行结果判分。'
                 : '本次只评测所选结构化输出开发题组，每题生成一次，使用规则判分。'}
               description="按来源题归并计分，每道来源题保留原难度权重。专项题组将覆盖下方维度与重复次数。" />
           )}

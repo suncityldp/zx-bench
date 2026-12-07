@@ -1,9 +1,9 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import type { Scenario, OutputMetadata } from '@zxbench/types';
 import { hashScenarioShort } from '../contracts/canonicalize.js';
 import { exactAnswerLineEvaluator as evaluator } from './exactAnswerLine.js';
-const scenarios: Scenario[] = JSON.parse(readFileSync(new URL('../../../../data/scenarios/benchmark.json', import.meta.url), 'utf8'));
+const scenarios: Scenario[] = readLegacyBenchmark();
 const scenario = (n: number) => scenarios.find(s => s.id === `RM-CN-${String(n).padStart(3, '0')}`)!;
 const meta = { truncated: false, incomplete: false } as OutputMetadata;
 // Preserve exact legacy comparisons independently from opt-in field credit.

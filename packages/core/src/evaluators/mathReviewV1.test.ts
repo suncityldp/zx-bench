@@ -1,15 +1,14 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {describe,it,expect} from 'vitest';
 import {exactAnswerLineEvaluator} from './exactAnswerLine.js';
 import {buildExamPaper,gradePart,gradeReviewedMathPart,referenceOutput,scoreExam} from '../evaluationLab/examExpansion/index.js';
 import {analyzeRunQuality} from '../quality.js';
 import {reviewAnswerFields} from './mathAnswerFields.js';
-import {readFileSync} from 'node:fs';
-
 const policy='math-content-protocol-20261007-v1';
 const compound:any={grader:'exact_answer_line',dimension:'reasoning_math',scoring:{comparisonMode:'strict',mathReviewPolicy:policy},requirements:{answer:'A=109万，B=114.91万，C=108.48万，B年化=4.74%，最高=B',answerFields:[{label:'A=',expected:'109万',weight:1},{label:'B=',expected:'114.91万',weight:1},{label:'C=',expected:'108.48万',weight:1},{label:'B年化=',expected:'4.74%',weight:1},{label:'最高=',expected:'B',weight:1}]}};
 describe('reviewed mathematical content and delivery contracts',()=>{
  it('keeps every declared field exact while applying independent credit across the reviewed bank',async()=>{
-   const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+   const bank=readLegacyBenchmark();
    const scenarios=bank.filter((s:any)=>s.scoring?.mathReviewPolicy===policy&&s.requirements?.answerFields);
    expect(scenarios.length).toBeGreaterThan(20);
    for(const s of scenarios){

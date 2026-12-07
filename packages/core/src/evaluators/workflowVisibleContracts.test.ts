@@ -1,9 +1,10 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {readFileSync} from 'node:fs';
 import {describe,it,expect} from 'vitest';
 import type {Scenario,ModelResponse} from '@zxbench/types';
 import {evaluateWorldTrace} from './worldTrace.js';
 
-const bank=JSON.parse(readFileSync(new URL('../../../../data/scenarios/benchmark.json',import.meta.url),'utf8')) as Scenario[];
+const bank=readLegacyBenchmark() as Scenario[];
 const fixtures=JSON.parse(readFileSync(new URL('./fixtures/workflow/visible-contracts.json',import.meta.url),'utf8'));
 describe('published workflow visibility and equivalent-input regression',()=>{
  it('replays all 216 synthetic Docker traces against their frozen published contracts',()=>{

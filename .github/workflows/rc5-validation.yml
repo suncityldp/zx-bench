@@ -1,0 +1,43 @@
+name: RC5 release validation
+on:
+  push:
+    branches: [fix/rc5-release-validation]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.3 jsonschema==4.26.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm build
+      - run: node scripts/freeze-runtime-source-snapshot.mjs
+      - name: Prepare pinned test images
+        id: images
+        run: |
+          docker version
+          docker pull node@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+          docker pull python@sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31
+          pnpm runtime:workflow
+      - name: Full regression including Docker integration
+        if: ${{ !cancelled() && (steps.images.outcome == 'success' || steps.images.outcome == 'failure') }}
+        env:
+          ZXBENCH_CONTAINER_TESTS: '1'
+          ZXBENCH_PR_WITNESS_CONTAINERS: '1'
+        run: pnpm exec vitest run
+      - name: Deployment import and diagnostics
+        if: ${{ !cancelled() }}
+        run: pnpm test:deployment

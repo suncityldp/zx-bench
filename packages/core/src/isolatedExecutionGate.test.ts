@@ -1,5 +1,5 @@
+import { readLegacyBenchmark } from '../test-fixtures/legacyBenchmark.js';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { orchestrateEvaluation } from './orchestrator.js';
 import { registerEvaluator } from './evaluators/index.js';
 import { codeRepairEvaluator } from './evaluators/codeRepair.js';
@@ -12,7 +12,7 @@ vi.mock('./model/caller.js',()=>({callModelWithRetry:vi.fn()}));
 vi.mock('./judge/index.js',async original=>({...await original<object>(),runTieredJudge:vi.fn()}));
 vi.mock('./execution/isolatedJson.js',async original=>({...await original<object>(),runIsolatedJsonSuite:vi.fn()}));
 vi.mock('./execution/quickJsObservation.js',async original=>({...await original<object>(),runQuickJsScoringSuite:vi.fn()}));
-const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'));
+const bank=readLegacyBenchmark();
 const base={modelConfig:{id:'mock',name:'mock',provider:'local',baseUrl:'http://unused',defaultParams:{}},
   modelParams:{maxTokens:8192},evalConfig:{judgeEnabled:true},judgeOptions:{localModel:{id:'judge'}}};
 beforeEach(()=>{vi.clearAllMocks();registerEvaluator(codeRepairEvaluator);});

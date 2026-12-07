@@ -1,11 +1,11 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
 import type { OutputMetadata, Scenario } from '@zxbench/types';
 import { hashScenarioShort } from '../contracts/canonicalize.js';
 import { validateScenario } from '../contracts/validateScenario.js';
 import { dataExtractionEvaluator } from './dataExtraction.js';
 
-const bank: Scenario[] = JSON.parse(readFileSync(new URL('../../../../data/scenarios/benchmark.json', import.meta.url), 'utf8'));
+const bank: Scenario[] = readLegacyBenchmark();
 // This suite freezes the reviewed atomic v3 bank. Ultra progressive parts use
 // a different contract and evaluator and are covered by ultraBatchRelease.
 const scenarios = bank.filter((scenario) => scenario.dimension === 'data_extraction'

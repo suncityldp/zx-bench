@@ -1,0 +1,82 @@
+import {
+  agentLoopTraceEvaluator,
+  agentTraceEvaluator,
+  bugFindingEvaluator,
+  canaryAuthorityEvaluator,
+  challengeExtensionEvaluator,
+  challengeSupplementEvaluator,
+  cliCommandEvaluator,
+  codeRepairEvaluator,
+  codeRepairEvidenceEvaluator,
+  dataExtractionEvaluator,
+  exactAnswerLineEvaluator,
+  extractionEvidenceEvaluator,
+  freeboardEvaluator,
+  goDecisionProfileEvaluator,
+  goFrontierEvaluator,
+  goIter17Evaluator,
+  goSix60Evaluator,
+  goSixEvaluator,
+  hallucinationResistanceEvaluator,
+  instructionChecklistEvaluator,
+  instructionRevisionEvaluator,
+  legacyHallucinationResistanceEvaluator,
+  llmJudgeEvaluator,
+  prExecutableEvidenceEvaluator,
+  projectRepairEvaluator,
+  registerEvaluator,
+  reviewedEvidenceEvaluator,
+  sandboxEvaluator,
+  structuredContractEvaluator,
+  structuredContractV2Evaluator,
+  structuredContractV3Evaluator,
+  structuredContractV4Evaluator,
+  structuredOutputEvaluator,
+  toolCallTraceEvaluator,
+  ultraBatchPartEvaluator,
+  ultraProofPartEvaluator,
+  yamlDatabaseReviewedEvaluator,
+} from '@zxbench/core';
+import { reviewedExtractionEvaluator } from './reviewedExtractionEvaluator.js';
+
+export function registerEvaluators() {
+  registerEvaluator(bugFindingEvaluator);
+  registerEvaluator(codeRepairEvidenceEvaluator);
+  registerEvaluator(codeRepairEvaluator);
+  registerEvaluator(projectRepairEvaluator);
+  registerEvaluator(structuredOutputEvaluator);
+  registerEvaluator(structuredContractEvaluator);
+  registerEvaluator(structuredContractV2Evaluator);
+  registerEvaluator(structuredContractV3Evaluator);
+  registerEvaluator(structuredContractV4Evaluator);
+  registerEvaluator(dataExtractionEvaluator);
+  registerEvaluator(extractionEvidenceEvaluator);
+  registerEvaluator(reviewedExtractionEvaluator);
+  registerEvaluator(instructionRevisionEvaluator);
+  registerEvaluator(exactAnswerLineEvaluator);
+  registerEvaluator(instructionChecklistEvaluator);
+  // Exact prospective source/version binding; no legacy alias or default dataset adoption.
+  registerEvaluator(yamlDatabaseReviewedEvaluator);
+  registerEvaluator(canaryAuthorityEvaluator);
+  registerEvaluator(toolCallTraceEvaluator);
+  registerEvaluator(agentTraceEvaluator);
+  registerEvaluator(cliCommandEvaluator);
+  registerEvaluator(hallucinationResistanceEvaluator);
+  // Untagged historical tasks stay on v6; decimal rejudging selects v7 explicitly.
+  registerEvaluator(legacyHallucinationResistanceEvaluator);
+  registerEvaluator(sandboxEvaluator);
+  registerEvaluator(llmJudgeEvaluator);
+  registerEvaluator(prExecutableEvidenceEvaluator);
+  registerEvaluator(challengeSupplementEvaluator);
+  registerEvaluator(challengeExtensionEvaluator);
+  registerEvaluator(goIter17Evaluator);
+  registerEvaluator(goDecisionProfileEvaluator);
+  registerEvaluator(goFrontierEvaluator);
+  registerEvaluator(goSixEvaluator);
+  registerEvaluator(goSix60Evaluator);
+  registerEvaluator(freeboardEvaluator);
+  registerEvaluator(reviewedEvidenceEvaluator);
+  registerEvaluator(agentLoopTraceEvaluator);
+  registerEvaluator(ultraBatchPartEvaluator);
+  registerEvaluator(ultraProofPartEvaluator);
+}

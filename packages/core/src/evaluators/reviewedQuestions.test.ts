@@ -1,12 +1,12 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {describe,it,expect} from 'vitest';
-import {readFileSync} from 'node:fs';
 import type {Scenario,OutputMetadata,JudgeResult} from '@zxbench/types';
 import {hashScenarioShort} from '../contracts/canonicalize.js';
 import {hallucinationResistanceEvaluator as hallucination} from './hallucinationResistance.js';
 import {exactAnswerLineEvaluator as math,validRiverCrossing} from './exactAnswerLine.js';
 import {applyReviewedVerdict,mixDeterministicJudge} from '../scoring.js';
 import {shouldEscalate} from '../judge/index.js';
-const bank:Scenario[]=JSON.parse(readFileSync(new URL('../../../../data/scenarios/benchmark.json',import.meta.url),'utf8'));
+const bank:Scenario[]=readLegacyBenchmark();
 const scenario=(id:string)=>bank.find(s=>s.id===id)!;
 const meta={truncated:false,incomplete:false} as OutputMetadata;
 const score=async(id:string,output:string)=>hallucination.evaluate(scenario(id),output,meta);

@@ -1,5 +1,5 @@
+import { readLegacyBenchmark } from '../test-fixtures/legacyBenchmark.js';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { orchestrateEvaluation } from './orchestrator.js';
 import { registerEvaluator } from './evaluators/index.js';
 import { prExecutableEvidenceEvaluator } from './evaluators/prExecutableEvidence.js';
@@ -7,9 +7,13 @@ import { PR_SHARDING_REFERENCE } from './evaluationLab/prWitnessSharding.js';
 import { callModelWithRetry, callModel } from './model/caller.js';
 import { runTieredJudge } from './judge/index.js';
 
+// These grading controls use synthetic model responses and do not execute Docker.
+vi.mock('./execution/containerRunner.js', async original => ({
+  ...await original<object>(), isDockerAvailable: vi.fn(async () => true),
+}));
 vi.mock('./model/caller.js', () => ({ callModelWithRetry: vi.fn(), callModel: vi.fn() }));
 vi.mock('./judge/index.js', async original => ({ ...await original<object>(), runTieredJudge: vi.fn() }));
-const scenario = () => JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8')).find((s: any) => s.id === 'PR-ELITE-013');
+const scenario = () => readLegacyBenchmark().find((s: any) => s.id === 'PR-ELITE-013');
 const options = () => ({ scenario: scenario(), modelConfig: { id: 'candidate', name: 'candidate', provider: 'local', baseUrl: 'http://unused', defaultParams: {} },
   modelParams: { maxTokens: 4096 }, evalConfig: { judgeEnabled: true }, judgeOptions: { localModel: { id: 'judge' } } } as any);
 

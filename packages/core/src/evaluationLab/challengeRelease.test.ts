@@ -1,3 +1,4 @@
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {buildChallengePack,gradeChallenge,referenceAnswer} from './challengePack.js';
@@ -25,8 +26,8 @@ describe('lightweight challenge supplement freeze',()=>{
     expect([...manifest.foundationOverflow,...manifest.reviseOrExperimental].some((id:string)=>selected.includes(id))).toBe(false);
   });
   it('publishes exactly the five frozen questions as prospective deterministic scenarios',()=>{
-    const bank=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8')) as Scenario[];
-    const archive=JSON.parse(readFileSync('data/scenarios/archive/benchmark-retired.json','utf8')) as Scenario[];
+    const bank=readLegacyBenchmark() as Scenario[];
+    const archive=readLegacyBenchmark('archive/benchmark-retired.json') as Scenario[];
     const promoted=[...bank,...archive].filter(item=>item.grader==='challenge_supplement');
     expect(promoted.map(item=>item.id).sort()).toEqual([...CHALLENGE_SUPPLEMENT_IDS].sort());
     for(const item of promoted){

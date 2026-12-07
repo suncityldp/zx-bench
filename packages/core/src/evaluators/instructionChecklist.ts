@@ -5,6 +5,7 @@
 // 支持 partialCredit（部分给分）
 // ============================================================
 
+import { lexer, type Token, type Tokens } from 'marked';
 import type { Scenario, ScenarioResult, OutputMetadata, ModelResponse, AxisEvidence } from '@zxbench/types';
 import type { Evaluator } from './index.js';
 import { weightedScoreByCoverage } from './scoreAggregate.js';
@@ -215,6 +216,8 @@ function checkConstraint(text: string, constraint: Constraint): ConstraintResult
       return checkNumericSequence(text, id, type, description, check);
     case 'line_structure':
       return checkLineStructure(text, id, type, description, check);
+    case 'markdown_lists':
+      return checkMarkdownLists(text, constraint);
     case 'json_valid':
       return checkJsonValid(text, id, type, description, check);
     case 'paragraph_structure':
@@ -229,6 +232,39 @@ function checkConstraint(text: string, constraint: Constraint): ConstraintResult
         detail: `UNKNOWN_CONSTRAINT_TYPE: "${type}" — check implementation missing`,
       };
   }
+}
+
+function checkMarkdownLists(text: string, { id, type, description, check }: Constraint): ConstraintResult {
+  const tokens = lexer(text).filter(token => token.type !== 'space');
+  const validCount = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0;
+  let passed: boolean;
+  if (check.mode === 'tail' && validCount(check.minItems)) {
+    const last = tokens.at(-1);
+    passed = last?.type === 'list' && (last as Tokens.List).ordered
+      && (last as Tokens.List).items.length >= check.minItems;
+  } else if (check.mode === 'features' && validCount(check.minSections) && validCount(check.count)) {
+    const sections: Token[][] = [];
+    let current: Token[] | undefined;
+    for (const token of tokens) {
+      const depth = token.type === 'heading' ? (token as Tokens.Heading).depth : undefined;
+      if (depth === 2) {
+        current = [];
+        sections.push(current);
+      } else if (depth === 1) {
+        current = undefined;
+      } else {
+        current?.push(token);
+      }
+    }
+    const bulletCounts = sections.map(section => section
+      .filter((token): token is Tokens.List => token.type === 'list' && !(token as Tokens.List).ordered)
+      .reduce((count, list) => count + list.items.length, 0));
+    passed = bulletCounts.filter(count => count > 0).length >= check.minSections
+      && bulletCounts.every(count => count === 0 || count === check.count);
+  } else {
+    return { id, type, description, passed: false, detail: 'CONFIG_ERROR: Invalid Markdown list rule' };
+  }
+  return { id, type, description, passed, detail: passed ? 'Markdown list matches' : 'Markdown list does not match' };
 }
 
 /** 精确词位置检查：指定词必须出现在文本首/尾（如"全文首字必须是春"） */
