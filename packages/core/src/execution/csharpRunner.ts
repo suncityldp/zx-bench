@@ -7,6 +7,7 @@
 import type { HiddenTestCase } from '@zxbench/types';
 import { runInContainer } from './containerRunner.js';
 import { completionToken, completed } from './completion.js';
+import { CSHARP_JSON_IMAGE } from './isolatedCsharpJson.js';
 
 export interface CsharpFixture {
   wrapInClass?: boolean;
@@ -24,9 +25,6 @@ export interface CsharpRunResult {
   durationMs: number;
   tests: { name: string; passed: boolean }[];
 }
-
-// Use the .NET 8 SDK, not a Mono approximation of the language/runtime.
-const CS_IMAGE = 'mcr.microsoft.com/dotnet/sdk:8.0-alpine';
 
 const ASSERT_CLASS = [
   'static class Assert {',
@@ -109,7 +107,7 @@ export async function runCsharpTestsInContainer(
     const token = completionToken();
     const harness = buildCsharpHarness(sourceCode, [{ ...testCases[i], testCode: testCases[i].testCode + `\nConsole.WriteLine("\\n${token}");` }], fixture);
     const res = await runInContainer({
-      image: CS_IMAGE,
+      image: CSHARP_JSON_IMAGE,
       command: ['sh', '-c', `dotnet build app.csproj -o /tmp/build -p:BaseIntermediateOutputPath=/tmp/obj/ && printf '\\n${token}_COMPILED\\n' && dotnet /tmp/build/app.dll`],
       files: [
         { path: 'Program.cs', content: harness['Program.cs'] },
