@@ -1,0 +1,66 @@
+name: Verify and publish v0.3.1
+on:
+  push:
+    branches: [release-publish/v0.3.1]
+permissions:
+  contents: write
+concurrency: publish-v0.3.1
+jobs:
+  publish:
+    if: github.repository == 'suncityldp/zx-bench'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - name: Reconstruct the reviewed source revision
+        run: |
+          set -euo pipefail
+          cp .github/release-v0.3.1.gz.b64 "$RUNNER_TEMP/release.gz.b64"
+          echo "dc18ff920232ba8d88740ac742ddfe72325fc37a64f35b2e06fdbabe11dea711  $RUNNER_TEMP/release.gz.b64" | sha256sum -c
+          git checkout --detach bba6fa8be829c3caaa056d90dcc30ebde76580cc
+          base64 -d "$RUNNER_TEMP/release.gz.b64" | gzip -d | git apply --index
+          test "$(git write-tree)" = 7962f7cf8a2884dbee8937834f64765ad48b9ef1
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Bundle all 973 public benchmark questions"
+          git archive --format=zip --prefix=zxbench-0.3.1/ --output="$RUNNER_TEMP/zxbench-0.3.1.zip" HEAD
+          cd "$RUNNER_TEMP"
+          unzip -tq zxbench-0.3.1.zip
+          sha256sum zxbench-0.3.1.zip > zxbench-0.3.1.zip.sha256
+          unzip -q zxbench-0.3.1.zip
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the actual release archive in a clean installation
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/zxbench-0.3.1"
+          pnpm install --frozen-lockfile
+          pnpm db:generate
+          pnpm build
+          node scripts/freeze-runtime-source-snapshot.mjs
+          pnpm test:deployment
+          pnpm exec vitest run apps/server/src/releasedBenchmark.test.ts apps/server/src/scenarioSelection.test.ts packages/core/src/evaluators/structuredContract.test.ts
+          export DATABASE_URL="file:$RUNNER_TEMP/clean.sqlite" PORT=3357 BASE_URL=http://127.0.0.1:3357
+          unset ZXBENCH_LOCAL_BENCHMARK_ROOT
+          node scripts/init-database.mjs
+          (cd apps/server && exec node dist/index.js) > "$RUNNER_TEMP/server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS "$BASE_URL/api/health" >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          node scripts/seed-benchmark.mjs
+          node scripts/check-deployment.mjs | tee "$RUNNER_TEMP/deployment.json"
+          jq -s -e 'last | .ready and .releasedScenarioCount == 973 and .runnableScenarioCount == 973' < <(sed -n '/^{/,$p' "$RUNNER_TEMP/deployment.json")
+      - name: Publish verified source and mark v0.3.1 Latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git push origin HEAD:refs/heads/release/v0.3.1
+          gh release create v0.3.1 "$RUNNER_TEMP/zxbench-0.3.1.zip" "$RUNNER_TEMP/zxbench-0.3.1.zip.sha256" \
+            --repo suncityldp/zx-bench --target "$(git rev-parse HEAD)" --title "ZxBench v0.3.1" --latest --notes-file docs/release-v0.3.1.md
+          gh release view v0.3.1 --repo suncityldp/zx-bench --json isPrerelease,isDraft,tagName,url,assets
