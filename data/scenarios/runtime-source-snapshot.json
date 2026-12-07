@@ -114,7 +114,7 @@
     "packages/core/src/execution/isolatedFixtureExit.integration.test.ts": "726acd30345fdbe782f624bfdaafac84ab422eda89e006c167897ef83dfaadce",
     "packages/core/src/execution/isolatedFixtureExit.test.ts": "e3b127dc4600894345665cb972322bc76bdb4d4dcdbfb0d2cb0ac48070a8a424",
     "packages/core/src/execution/isolatedFixtureExit.ts": "eb82403c047e8d0f13e0eca60cd1465fe16c1178a0191c07b8d3737f46edc058",
-    "packages/core/src/execution/isolatedGoJson.integration.test.ts": "7d929f6c3de850730fa53cf5fad2bb065f95a6382b5d9d760b0003e56c9cefa7",
+    "packages/core/src/execution/isolatedGoJson.integration.test.ts": "f4b2164e7be3644214951334abc1870e259dd29f1ae57c0a116e06cf62210d20",
     "packages/core/src/execution/isolatedGoJson.test.ts": "343b57f5d00f8e8c0d7e44aa4a75fda51d843996c5a879538f2b9422eeb06a6c",
     "packages/core/src/execution/isolatedGoJson.ts": "8a97ee4d2cf6a5288ae076fae5bef44a5a7187bba6934e96e23c772433a8e189",
     "packages/core/src/execution/isolatedJavaJson.integration.test.ts": "0bf1c5e6aa38bcdb6391ec826f6871789618c8b87322b0f4c55824ef72c2107e",

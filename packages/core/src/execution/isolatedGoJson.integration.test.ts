@@ -11,6 +11,7 @@ const bank = readLegacyBenchmark();
 integration('isolated Go adapters', () => {
   for (const [id, fixture] of Object.entries(ISOLATED_GO_JSON_PILOTS)) {
     // The HTTP controls cold-build the race-enabled networking stack in each container.
+    const legacyTimeoutMs = fixture.contract.adapter === 'first-http' ? 60_000 : undefined;
     it(`${id}: gold, original and mutant preserve legacy verdicts`, async () => {
       const scenario = bank.find((x: any) => x.id === id);
       const variants = [['gold', fixture.correct], ['original', scenario.sourceCode], ['mutant', fixture.mutant]]
@@ -24,8 +25,8 @@ integration('isolated Go adapters', () => {
           expect(result.axisScores?.test_pass, JSON.stringify(failed)).toBe(100);
         }
         else expect(result.axisScores?.test_pass).toBeLessThan(100);
-        const legacy = await runGoTestsInContainer(code, scenario.hiddenTests, scenario.requirements.fixture);
-        expect(legacy.timedOut).toBe(false);
+        const legacy = await runGoTestsInContainer(code, scenario.hiddenTests, scenario.requirements.fixture, legacyTimeoutMs);
+        expect(legacy.timedOut, `${id}/${kind} legacy runner after ${legacy.durationMs}ms: ${legacy.stderr}`).toBe(false);
         for (const [i, test] of scenario.hiddenTests.entries()) {
           expect(result.runtimeEvaluation?.details.find((d:any) => d.testId === test.id)?.passed, `${id}/${kind}/${test.id}`)
             .toBe(legacy.tests[i].passed);
