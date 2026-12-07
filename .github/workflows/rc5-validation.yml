@@ -25,19 +25,29 @@ jobs:
       - run: pnpm db:generate
       - run: pnpm build
       - run: node scripts/freeze-runtime-source-snapshot.mjs
+      - name: Enable Docker OCI image store
+        run: |
+          if [ ! -f /etc/docker/daemon.json ]; then echo '{}' | sudo tee /etc/docker/daemon.json >/dev/null; fi
+          sudo jq '.features["containerd-snapshotter"] = true' /etc/docker/daemon.json > "$RUNNER_TEMP/zxbench-daemon.json"
+          sudo install -m 644 "$RUNNER_TEMP/zxbench-daemon.json" /etc/docker/daemon.json
+          sudo systemctl restart docker
+          docker info --format '{{json .DriverStatus}}'
       - name: Prepare pinned test images
         id: images
         run: |
-          docker version
+          pnpm runtime:prepare --image python:3.12-alpine --image gcc:13 --image zxbench/workflow-contracts:2026-10-01
+          docker pull node:20-alpine
           docker pull node@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
-          docker pull python@sha256:d09d15e60962ca365d1cd544a48773bac9d33f2fb1b00f2aa0deec78ade7dc31
-          pnpm runtime:workflow
+          docker pull php@sha256:6d3dcc922fa36d06d6eefba5697a0aee599cf2f306b3cc2700a6526bc8fd5c09
+          docker pull maven@sha256:c7baad7b0d2c869227cda4a574cb4b218781c80632bb5afce2282db8e5f7f0bc
+          docker pull mcr.microsoft.com/dotnet/sdk@sha256:8a80a27ddac789b4cb6d09d244f9c8d840da599c5ad22f7233c04be470e55261
+          pnpm runtime:program
       - name: Full regression including Docker integration
         if: ${{ !cancelled() && (steps.images.outcome == 'success' || steps.images.outcome == 'failure') }}
         env:
           ZXBENCH_CONTAINER_TESTS: '1'
           ZXBENCH_PR_WITNESS_CONTAINERS: '1'
-        run: pnpm exec vitest run
+        run: pnpm test
       - name: Deployment import and diagnostics
         if: ${{ !cancelled() }}
         run: pnpm test:deployment

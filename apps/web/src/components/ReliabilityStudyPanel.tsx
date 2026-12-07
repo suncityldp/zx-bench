@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, Card, Collapse, Input, Select, Space, Table, Tag } from 'antd';
 import ReactECharts from 'echarts-for-react';
 import type { ReliabilityStudy, ReliabilityStudyCall } from '@zxbench/types';
-import type { ReliabilityStudyReport } from '../../../../packages/core/src/reliability/study';
+import type { ReliabilityStudyReport } from '@zxbench/core';
 
 type Study = Omit<ReliabilityStudy, 'report'> & { report: ReliabilityStudyReport | null; calls: ReliabilityStudyCall[]; active: boolean };
 const number = (v: number | null | undefined) => v == null ? '—' : v.toFixed(4);

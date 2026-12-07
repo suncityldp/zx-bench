@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import{describe,expect,it}from'vitest';import{readFileSync}from'node:fs';import{runIsolatedTypescriptJsonSuite}from'./isolatedTypescriptJson.js';import{runIsolatedTypescriptTypeSuite}from'./isolatedTypescriptType.js';import{ISOLATED_TYPESCRIPT_JSON_PILOTS}from'../evaluationLab/isolatedTypescriptJsonGold.js';import{ISOLATED_TYPESCRIPT_TYPE_PILOTS}from'../evaluationLab/isolatedTypescriptTypeGold.js';
 const integration=process.env.ZXBENCH_CONTAINER_TESTS==='1'?describe:describe.skip,bank=readLegacyBenchmark();
 integration('TypeScript final migration controls',()=>{it('passes gold/dev and rejects original/mutant',async()=>{

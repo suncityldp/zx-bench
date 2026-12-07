@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import { describe, it, expect } from 'vitest';
 import { ISOLATED_GO_JSON_PILOTS } from '../evaluationLab/isolatedGoJsonGold.js';
 import { runIsolatedGoJsonSuite } from './isolatedGoJson.js';

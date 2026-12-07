@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, Card, Input, Select, Space, Table, Tag } from 'antd';
-import type { summarizeReliability } from '../../../../packages/core/src/reliability/metrics';
-import type { confidenceCost } from '../../../../packages/core/src/reliability/report';
+import type { confidenceCost, summarizeReliability } from '@zxbench/core';
 import { useLanguage } from '../i18n';
 import ReliabilityStudyPanel from './ReliabilityStudyPanel';
 

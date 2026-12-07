@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../test-fixtures/legacyBenchmark.mjs';
 import { describe, expect, it, vi } from 'vitest';
 import { orchestrateEvaluation } from './orchestrator.js';
 import { callModelWithRetry } from './model/caller.js';

@@ -76,6 +76,9 @@ importers:
       '@ant-design/icons':
         specifier: ^6.3.2
         version: 6.3.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@zxbench/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@zxbench/types':
         specifier: workspace:*
         version: link:../../packages/types

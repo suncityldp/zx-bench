@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import { describe, expect, it } from 'vitest';
 import type { Scenario, OutputMetadata } from '@zxbench/types';
 import { exactAnswerLineEvaluator, normalizeSkeletonSeparators } from './exactAnswerLine.js';

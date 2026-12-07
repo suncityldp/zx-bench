@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import{beforeEach,expect,it,vi}from'vitest';import{readFileSync}from'node:fs';import{isolatedSqlOptions,validIsolatedSqlJsonContract}from'./isolatedSqlJson.js';import{ISOLATED_SQL_JSON_PILOTS}from'../evaluationLab/isolatedSqlJsonGold.js';import{runInContainer}from'./containerRunner.js';
 vi.mock('./containerRunner.js',async o=>({...await o<object>(),runInContainer:vi.fn()}));beforeEach(()=>vi.mocked(runInContainer).mockReset());const f=ISOLATED_SQL_JSON_PILOTS['CP-L2-SQL-001'];
 it('validates bounded SQL result and plan contracts',()=>{expect(validIsolatedSqlJsonContract(f.contract)).toBe(true);expect(validIsolatedSqlJsonContract({...f.contract,protocol:'isolated-sql-json-v2'})).toBe(false);expect(validIsolatedSqlJsonContract({...f.contract,cases:[]})).toBe(false)});

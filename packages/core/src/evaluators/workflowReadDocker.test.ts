@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import {it,expect} from 'vitest';
 import {evaluateWorldTrace} from './worldTrace.js';
 import {DockerToolWorld} from '../execution/toolWorld.js';

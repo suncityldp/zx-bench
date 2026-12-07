@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import {describe,it,expect} from 'vitest';
 import type {Scenario,OutputMetadata,JudgeResult} from '@zxbench/types';
 import {hashScenarioShort} from '../contracts/canonicalize.js';

@@ -1,3 +1,4 @@
+import { readLegacyBenchmark } from '../packages/core/test-fixtures/legacyBenchmark.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import {repairWorkflowVisibility} from './lib/workflow-visible-contracts.mjs';
 import {buildWorkflowRubric} from './lib/workflow-checkpoints.mjs';
 import {recoveryWorldTasks} from './lib/recovery-world-tasks.mjs';
-const bank=JSON.parse(fs.readFileSync(new URL('../data/scenarios/benchmark.json',import.meta.url),'utf8'));
+const bank=readLegacyBenchmark();
 
 test('published workflow repairs are idempotent, including normalized path evidence',()=>{
   for(const s of bank.filter(s=>s.dimension==='agent_workflow')) {

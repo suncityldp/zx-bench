@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import {describe,expect,it} from 'vitest';
 import {runIsolatedJavascriptJsonSuite} from './isolatedJavascriptJson.js';
 import {ISOLATED_JAVASCRIPT_JSON_PILOTS} from '../evaluationLab/isolatedJavascriptJsonGold.js';

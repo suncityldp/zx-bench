@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import{beforeEach,expect,it,vi}from'vitest';import{readFileSync}from'node:fs';import{isolatedJavascriptOptions,validIsolatedJavascriptJsonContract}from'./isolatedJavascriptJson.js';import{ISOLATED_JAVASCRIPT_JSON_PILOTS}from'../evaluationLab/isolatedJavascriptJsonGold.js';import{codeRepairEvaluator}from'../evaluators/codeRepair.js';import{runInContainer,CONTAINER_IMAGES}from'./containerRunner.js';
 vi.mock('./containerRunner.js',async o=>({...await o<object>(),runInContainer:vi.fn()}));beforeEach(()=>vi.mocked(runInContainer).mockReset());const f=ISOLATED_JAVASCRIPT_JSON_PILOTS['CP-L1-JS-003'];
 it('validates only bounded JavaScript adapter contracts',()=>{expect(validIsolatedJavascriptJsonContract(f.contract)).toBe(true);expect(validIsolatedJavascriptJsonContract({...f.contract,protocol:'isolated-javascript-json-v2'})).toBe(false);expect(validIsolatedJavascriptJsonContract({...f.contract,cases:[{...f.contract.cases[0],expected:[]}]})).toBe(false)});

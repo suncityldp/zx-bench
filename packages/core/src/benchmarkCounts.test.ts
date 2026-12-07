@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../test-fixtures/legacyBenchmark.mjs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error Plain Node ESM release script.
 import { benchmarkCounts } from '../../../scripts/benchmark-counts.mjs';

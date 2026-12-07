@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import {describe,it,expect} from 'vitest';
 import {randomUUID} from 'node:crypto';
 import {ISOLATED_JAVA_JSON_PILOTS} from '../evaluationLab/isolatedJavaJsonGold.js';

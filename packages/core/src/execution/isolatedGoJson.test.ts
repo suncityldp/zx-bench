@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import{beforeEach,expect,it,vi}from'vitest';import{readFileSync}from'node:fs';
 import{isolatedGoOptions,validIsolatedGoJsonContract,GO_JSON_IMAGE}from'./isolatedGoJson.js';import{ISOLATED_GO_JSON_PILOTS}from'../evaluationLab/isolatedGoJsonGold.js';import{codeRepairEvaluator}from'../evaluators/codeRepair.js';import{runInContainer}from'./containerRunner.js';
 vi.mock('./containerRunner.js',async o=>({...await o<object>(),runInContainer:vi.fn()}));beforeEach(()=>vi.mocked(runInContainer).mockReset());const f=ISOLATED_GO_JSON_PILOTS['CP-L2-TD-GO-001'];

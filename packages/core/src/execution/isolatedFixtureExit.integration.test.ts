@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import{describe,expect,it}from'vitest';import{readFileSync}from'node:fs';import{ISOLATED_FIXTURE_EXIT_PILOTS}from'../evaluationLab/isolatedFixtureExitGold.js';import{runIsolatedFixtureExitSuite}from'./isolatedFixtureExit.js';
 const integration=process.env.ZXBENCH_CONTAINER_TESTS==='1'?describe:describe.skip;
 const bank=readLegacyBenchmark();

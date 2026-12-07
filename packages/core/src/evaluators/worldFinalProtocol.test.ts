@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import {describe,it,expect,vi} from 'vitest';
 import fs from 'node:fs';
 import {extractWorldFinalMessage,normalizeWorldFinalTrace} from '../execution/worldLoop.js';

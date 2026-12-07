@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import {beforeEach,expect,it,vi} from 'vitest';
 import {isolatedCsharpOptions,validIsolatedCsharpJsonContract,CSHARP_JSON_IMAGE} from './isolatedCsharpJson.js';
 import {ISOLATED_CSHARP_JSON_PILOTS} from '../evaluationLab/isolatedCsharpJsonGold.js';

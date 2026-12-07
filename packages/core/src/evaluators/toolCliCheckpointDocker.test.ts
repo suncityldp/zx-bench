@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import type {Scenario,OutputMetadata} from '@zxbench/types';

@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {buildChallengePack,gradeChallenge,referenceAnswer} from './challengePack.js';

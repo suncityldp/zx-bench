@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { runInContainer, type ContainerRunOptions } from '../execution/containerRunner.js';
 import {

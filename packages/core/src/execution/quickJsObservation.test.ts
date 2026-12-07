@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import {expect,it,vi} from 'vitest';
 import {QUICKJS_OBSERVATION_PILOTS} from '../evaluationLab/quickJsObservationGold.js';
 import {validObservationJson,validQuickJsObservationContract,quickJsObservationOptions,runQuickJsObservationSuite,runQuickJsScoringSuite,compareQuickJsObservations} from './quickJsObservation.js';

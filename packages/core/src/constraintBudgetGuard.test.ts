@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../test-fixtures/legacyBenchmark.mjs';
 // ============================================================
 // token 预算守卫（2026-09-17）
 //

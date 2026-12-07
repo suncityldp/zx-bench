@@ -1,4 +1,4 @@
-import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.js';
+import { readLegacyBenchmark } from '../../test-fixtures/legacyBenchmark.mjs';
 import { expect, it, vi, beforeEach } from 'vitest';
 import { compareJsonObservation, isolatedCandidateOptions, runIsolatedJsonSuite, validIsolatedJsonContract } from './isolatedJson.js';
 import { runInContainer } from './containerRunner.js';
