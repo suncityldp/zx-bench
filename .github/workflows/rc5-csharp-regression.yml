@@ -1,0 +1,42 @@
+name: RC5 CSharp regression
+on:
+  push:
+    branches: [ci/rc5-csharp-regression]
+permissions:
+  contents: read
+jobs:
+  csharp-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r --filter './packages/*' run build
+      - run: docker pull mcr.microsoft.com/dotnet/sdk@sha256:8a80a27ddac789b4cb6d09d244f9c8d840da599c5ad22f7233c04be470e55261
+      - name: Compile and run an archived gold answer
+        run: |
+          node --input-type=module <<'JS'
+          import { readLegacyBenchmark } from './packages/core/test-fixtures/legacyBenchmark.mjs';
+          import { ISOLATED_CSHARP_JSON_PILOTS } from './packages/core/dist/evaluationLab/isolatedCsharpJsonGold.js';
+          import { runCsharpTestsInContainer } from './packages/core/dist/execution/csharpRunner.js';
+          const bank = readLegacyBenchmark();
+          for (const id of ['CP-L3-CS-003', 'CS-001']) {
+            const s = bank.find(row => row.id === id);
+            const r = await runCsharpTestsInContainer(ISOLATED_CSHARP_JSON_PILOTS[id].correct, s.hiddenTests.slice(0,1), s.requirements.fixture);
+            console.log(JSON.stringify({id, ...r}, null, 2));
+            if (!r.success) process.exitCode = 1;
+          }
+          JS
+      - name: Reexecute the CSharp controls
+        env:
+          ZXBENCH_CONTAINER_TESTS: '1'
+        run: |
+          pnpm exec vitest run packages/core/src/execution/crossLanguage.integration.test.ts -t "C#:"
+          pnpm exec vitest run packages/core/src/execution/isolatedCsharpJson.integration.test.ts
