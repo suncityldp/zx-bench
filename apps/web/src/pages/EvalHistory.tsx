@@ -4,18 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { EyeOutlined, MonitorOutlined, PlayCircleOutlined, FileSearchOutlined, DeleteOutlined } from '@ant-design/icons';
 import ScoreFormulaTooltip from '../components/ScoreFormulaTooltip';
 import { useLanguage, dimLabel } from '../i18n';
-
-interface RunItem {
-  id: string;
-  name: string;
-  status: string;
-  createdAt: string;
-  updatedAt: string;
-  groupName: string | null;
-  parentRunId: string | null;
-  summary: { averageScore: number; totalScenarios: number; safetyRedLineCount: number; completedScenarios: number; totalOutputTokens?: number; avgTokensPerSecond?: number } | null;
-  modelConfig: { name: string };
-}
+import type { RunOverview as RunItem } from '@zxbench/types';
 
 interface GroupedRun {
   groupKey: string;
@@ -28,7 +17,6 @@ interface GroupedRun {
   createdAt: string;
   finishedAt: string | null;
   avgTokensPerSecond: number | null;
-  totalOutputTokens: number | null;
 }
 
 const statusColors: Record<string, string> = {
@@ -72,7 +60,7 @@ export default function EvalHistory() {
   const fetchRuns = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const res = await fetch('/api/runs');
+      const res = await fetch('/api/runs/overview');
       const json = await res.json();
       if (json.success) setRuns(json.data);
     } catch (e) {
@@ -113,7 +101,7 @@ export default function EvalHistory() {
       const latestCompleted = completedRuns.length > 0
         ? completedRuns.reduce((a, b) => (new Date(b.updatedAt).getTime() > new Date(a.updatedAt).getTime() ? b : a))
         : null;
-      const latestScore = latestCompleted ? latestCompleted.summary!.averageScore : (main.summary?.averageScore ?? 0);
+      const latestScore = (latestCompleted ? latestCompleted.summary.averageScore : main.summary.averageScore) ?? 0;
 
       // 完成时间：取所有子运行中最大的 updatedAt（仅 completed 运行）
       const completedRunsAll = groupRuns.filter((r) => r.status === 'completed');
@@ -126,7 +114,6 @@ export default function EvalHistory() {
       const bestTps = completedWithTokens.length > 0
         ? Math.max(...completedWithTokens.map((r) => r.summary!.avgTokensPerSecond!))
         : null;
-      const totalOutput = completedRuns.reduce((sum, r) => sum + (r.summary?.totalOutputTokens || 0), 0);
 
       result.push({
         groupKey: key,
@@ -139,7 +126,6 @@ export default function EvalHistory() {
         createdAt: main.createdAt,
         finishedAt,
         avgTokensPerSecond: bestTps,
-        totalOutputTokens: totalOutput > 0 ? totalOutput : null,
       });
     }
     return result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());

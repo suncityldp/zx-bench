@@ -35,7 +35,7 @@ export default function ReportList() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/runs?status=completed')
+    fetch('/api/runs/overview')
       .then((r) => r.json())
       .then((res) => {
         if (res.success && Array.isArray(res.data)) {
@@ -45,8 +45,6 @@ export default function ReportList() {
               id: string;
               name: string;
               modelConfig?: { name: string; provider: string };
-              modelConfigId?: string;
-              _count?: { scenarioResults: number };
               createdAt: string;
               status: string;
             }) => ({
@@ -55,7 +53,7 @@ export default function ReportList() {
               modelName: r.modelConfig?.name || '未知模型',
               provider: r.modelConfig?.provider || '-',
               status: r.status,
-              totalScenarios: r._count?.scenarioResults ?? 0,
+              totalScenarios: 0,
               averageScore: null,
               passRate: null,
               passCount: null,

@@ -30,3 +30,40 @@ describe('paired candidate costs', () => {
     expect(aggregate([original, replay], { consumed: true })).toMatchObject({ sampleCount: 1, totalOutputTokens: 100 });
   });
 });
+
+it('accounts for every generated attempt exactly once across mixed legacy records and Judge-only reviews', () => {
+  const sample = (n: number, generated: boolean, timed: boolean, tool: boolean) => ({
+    inputTokens: n, outputTokens: n * 2, inferenceMs: timed ? 400 : 0,
+    nativeTokensPerSecond: n * 3, candidateGenerated: generated, ...(tool ? { agentLoopTrace: {} } : {}),
+  });
+  for (let mask = 0; mask < 256; mask++) {
+    const bit = (i: number) => Boolean(mask & (1 << i));
+    const first = sample(1, bit(0), bit(1), bit(2));
+    const second = sample(2, bit(3), bit(4), bit(5));
+    const replay = sample(3, bit(6), bit(7), false);
+    const rows = [
+      { outputMetadata: JSON.stringify(first) },
+      row({ candidateGenerated: bit(7), evaluationAudit: { attempts: [row(second), row(replay)] } }),
+      { outputMetadata: 'invalid legacy JSON' },
+    ];
+    for (const consumed of [false, true]) {
+      const included = (consumed && !bit(7) ? [first] : [first, second, replay])
+        .filter(item => !consumed || item.candidateGenerated);
+      const timed = included.filter(item => item.inferenceMs > 0);
+      const speeds = included.filter(item => !item.agentLoopTrace).map(item => item.nativeTokensPerSecond);
+      const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+      const n = included.length + 1;
+      const expected = aggregate(rows, { consumed });
+      expect(expected).toMatchObject({
+        sampleCount: n, tokenSampleCount: included.length, timedSampleCount: timed.length,
+        tokenCoverage: included.length / n, timingCoverage: timed.length / n, generationCoverage: speeds.length / n,
+        totalOutputTokens: included.length ? sum(included.map(item => item.outputTokens)) : null,
+        candidateTokensPerSecond: timed.length ? sum(timed.map(item => item.outputTokens)) * 1000 / (400 * timed.length) : null,
+        generationTokensPerSecond: speeds.length ? (speeds[Math.floor((speeds.length - 1) / 2)] + speeds[Math.floor(speeds.length / 2)]) / 2 : null,
+      });
+      const combined = combineCandidateMetrics(rows.map(item => aggregate([item], { consumed })));
+      expect(combined.candidateTokensPerSecond).toBe(expected.candidateTokensPerSecond);
+      expect(combined.totalOutputTokens).toBe(expected.totalOutputTokens);
+    }
+  }
+});

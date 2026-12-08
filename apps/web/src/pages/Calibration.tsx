@@ -39,7 +39,7 @@ export default function Calibration() {
     setRows(data.candidates); setTotal(data.total); setStored(data.stored); setScanned(data.scanned);
   };
   useEffect(() => { load().catch(e => message.error(String(e))); }, [page, split, state]);
-  useEffect(() => { api('/api/runs').then(data => setRuns(data.filter((r: { status: string }) => ['completed', 'failed', 'cancelled'].includes(r.status)))).catch(e => message.error(String(e))); }, []);
+  useEffect(() => { api('/api/runs/overview').then(data => setRuns(data.filter((r: { status: string }) => ['completed', 'failed', 'cancelled'].includes(r.status)))).catch(e => message.error(String(e))); }, []);
   const open = async (row: QueueRow) => {
     if (reviewer.trim().length < 2) { message.warning('先填写实际审核者姓名/标识，再打开样本'); return; }
     const data = await api(`/api/calibration/${row.id}?reviewer=${encodeURIComponent(reviewer)}&adjudicate=${adjudicate}`);

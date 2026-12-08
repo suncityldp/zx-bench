@@ -73,6 +73,39 @@ describe('audited run API without network or real database', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json().data[0].summary).toMatchObject({ totalOutputTokens: 1100, timedOutputTokens: 200, candidateTokensPerSecond: 100, timingCoverage: .5, engineeringFailures: { total: 2 }, consumedCandidateMetrics: { totalOutputTokens: 1200 } });
   });
+  it('projects every list field without loading answers, manifests, reports, or credentials', async () => {
+    const modelConfig = { name: model.name, provider: model.provider };
+    const date = new Date('2026-09-02T00:00:00Z');
+    const row = {
+      name: 'History', groupName: null, parentRunId: null, createdAt: date, updatedAt: date, modelConfig,
+    };
+    db.evalRun.findMany.mockResolvedValue([
+      { ...row, id: 'completed', status: 'completed', summary: JSON.stringify({
+        averageScore: 0, completedScenarios: 15, totalScenarios: 16, safetyRedLineCount: 2, avgTokensPerSecond: 35,
+        consumedCandidateMetrics: { totalOutputTokens: 200 },
+      }) },
+      { ...row, id: 'paused', status: 'paused', summary: 'invalid historical JSON' },
+      { ...row, id: 'pending', status: 'pending', summary: null },
+    ]);
+    const response = await app.inject({ url: '/api/runs/overview' });
+    expect(response.statusCode).toBe(200);
+    const query = db.evalRun.findMany.mock.calls[0][0];
+    expect(query).toEqual({
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true, name: true, status: true, createdAt: true, updatedAt: true,
+        groupName: true, parentRunId: true, summary: true,
+        modelConfig: { select: { name: true, provider: true } },
+      },
+    });
+    expect(response.json()).toEqual({ success: true, data: [
+      { ...row, id: 'completed', status: 'completed', createdAt: date.toISOString(), updatedAt: date.toISOString(),
+        summary: { averageScore: 0, completedScenarios: 15, totalScenarios: 16, safetyRedLineCount: 2, avgTokensPerSecond: 35 } },
+      { ...row, id: 'paused', status: 'paused', createdAt: date.toISOString(), updatedAt: date.toISOString(), summary: {} },
+      { ...row, id: 'pending', status: 'pending', createdAt: date.toISOString(), updatedAt: date.toISOString(), summary: {} },
+    ] });
+  });
+
   it('serves the public 66-question office sample and counts its eleven dimensions', async () => {
     const response = await app.inject({ method: 'GET', url: '/api/scenarios/anchor-pack/office' });
     expect(response.statusCode).toBe(200);

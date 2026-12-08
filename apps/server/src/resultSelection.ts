@@ -32,13 +32,17 @@ function compareResultOrder(
   left: { finishedAt: Date | string; startedAt?: Date | string; id?: string },
   right: { finishedAt: Date | string; startedAt?: Date | string; id?: string },
 ): number {
-  const finished = timestamp(left.finishedAt) - timestamp(right.finishedAt);
-  if (finished !== 0) return finished;
+  const leftFinished = timestamp(left.finishedAt);
+  const rightFinished = timestamp(right.finishedAt);
+  if (leftFinished !== rightFinished) return leftFinished - rightFinished;
 
-  const started = timestamp(left.startedAt) - timestamp(right.startedAt);
-  if (started !== 0) return started;
+  const leftStarted = timestamp(left.startedAt);
+  const rightStarted = timestamp(right.startedAt);
+  if (leftStarted !== rightStarted) return leftStarted - rightStarted;
 
-  return (left.id ?? '').localeCompare(right.id ?? '');
+  const leftId = left.id ?? '';
+  const rightId = right.id ?? '';
+  return leftId.localeCompare(rightId) || (leftId === rightId ? 0 : leftId < rightId ? -1 : 1);
 }
 
 function timestamp(value: Date | string | undefined): number {

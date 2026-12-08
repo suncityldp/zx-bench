@@ -48,6 +48,8 @@ model EvalRun {
 
   modelConfig ModelConfig    @relation(fields: [modelConfigId], references: [id])
   results     ScenarioResult[]
+
+  @@index([createdAt, id, name, status, updatedAt, groupName, parentRunId, summary, modelConfigId], map: "EvalRun_overview_idx")
 }
 
 // ===== 单题评测结果 =====

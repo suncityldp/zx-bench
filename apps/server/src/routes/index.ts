@@ -58,6 +58,7 @@ import { lookup as dnsLookup } from 'node:dns/promises';
 import { URL } from 'node:url';
 import { encryptApiKey,decryptApiKey,maskApiKey } from '../modelSecrets.js';
 import { selectLatestResultsByKey, selectLatestScenarioResults } from '../resultSelection.js';
+import { listRunOverviews } from '../runOverview.js';
 import { ScenarioSelectionError, selectionConfig } from '../scenarioSelection.js';
 import { hasReleasedMaterial, releasedBenchmark, releasedEligibility, selectReleasedPack } from '../releasedBenchmark.js';
 import { go60Axes, go60Pack, selectGoIter17Pack } from '../goIter17Pack.js';
@@ -1289,6 +1290,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   });
 
   // ===== 评测运行 =====
+  app.get('/api/runs/overview', async () => ({ success: true, data: await listRunOverviews(prisma) }));
+
   app.get('/api/runs', async () => {
     const runs = await prisma.evalRun.findMany({
       orderBy: { createdAt: 'desc' },

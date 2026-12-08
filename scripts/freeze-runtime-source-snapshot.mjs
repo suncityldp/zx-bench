@@ -45,7 +45,11 @@ const optionalResourcePaths = [
   'scripts/prepare-program-images.mjs','scripts/prepare-scoring-images.mjs',
   'data/execution/selected-json.json','data/execution/source11-native.json','packages/core/src/evaluationLab/selectedJson.ts','data/office/file-release-1.2.json',
 ];
-const paths = [...new Set([...historical.flatMap(([, artifact]) => Object.keys(artifact.sourceHashes)),...workflowPaths,...toolPaths,...visibleContractPaths,...reviewPaths,...programPaths,...semanticPaths,...deploymentPaths,...bugfixPaths,...optionalResourcePaths,'packages/core/src/execution/inspectContainerState.ts'])].sort();
+const evaluationHistoryPaths = [
+  'apps/server/prisma/schema.prisma', 'apps/server/src/runOverview.ts', 'apps/server/src/resultSelection.ts',
+  'packages/types/src/runOverview.ts', 'packages/utils/src/candidateMetrics.ts',
+];
+const paths = [...new Set([...historical.flatMap(([, artifact]) => Object.keys(artifact.sourceHashes)),...workflowPaths,...toolPaths,...visibleContractPaths,...reviewPaths,...programPaths,...semanticPaths,...deploymentPaths,...bugfixPaths,...optionalResourcePaths,...evaluationHistoryPaths,'packages/core/src/execution/inspectContainerState.ts'])].sort();
 const snapshot = {
   schemaVersion: 1,
   version: 'runtime-source-2026-12-07-v0.3.2',

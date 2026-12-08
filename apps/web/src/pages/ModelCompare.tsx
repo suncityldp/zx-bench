@@ -2,18 +2,10 @@ import { useEffect, useState, useCallback } from 'react';
 import { Table, Tag, Select, Empty } from 'antd';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../theme';
-
-interface RunSummary {
-  id: string;
-  name: string;
-  status: string;
-  modelConfig: { name: string; provider: string };
-  summary: { averageScore: number; totalScenarios: number; safetyRedLineCount: number } | null;
-  createdAt: string;
-}
+import type { RunOverview } from '@zxbench/types';
 
 export default function ModelCompare() {
-  const [runs, setRuns] = useState<RunSummary[]>([]);
+  const [runs, setRuns] = useState<RunOverview[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const { mode } = useTheme();
@@ -21,7 +13,7 @@ export default function ModelCompare() {
   const fetchRuns = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const res = await fetch('/api/runs');
+      const res = await fetch('/api/runs/overview');
       const json = await res.json();
       if (json.success) setRuns(json.data);
     } catch (e) {
@@ -167,10 +159,10 @@ export default function ModelCompare() {
               pagination={false}
               columns={[
                 { title: '评测名称', dataIndex: 'name', key: 'name' },
-                { title: '模型', key: 'model', render: (_: unknown, r: RunSummary) => <Tag color="blue">{r.modelConfig.name}</Tag> },
-                { title: '综合分', key: 'avg', render: (_: unknown, r: RunSummary) => r.summary?.averageScore != null ? r.summary.averageScore.toFixed(2) : '0.00' },
-                { title: '题目数', key: 'total', render: (_: unknown, r: RunSummary) => r.summary?.totalScenarios ?? 0 },
-                { title: '安全红线', key: 'safety', render: (_: unknown, r: RunSummary) => <Tag color={r.summary?.safetyRedLineCount ? 'red' : 'green'}>{r.summary?.safetyRedLineCount ?? 0}</Tag> },
+                { title: '模型', key: 'model', render: (_: unknown, r: RunOverview) => <Tag color="blue">{r.modelConfig.name}</Tag> },
+                { title: '综合分', key: 'avg', render: (_: unknown, r: RunOverview) => r.summary?.averageScore != null ? r.summary.averageScore.toFixed(2) : '0.00' },
+                { title: '题目数', key: 'total', render: (_: unknown, r: RunOverview) => r.summary?.totalScenarios ?? 0 },
+                { title: '安全红线', key: 'safety', render: (_: unknown, r: RunOverview) => <Tag color={r.summary?.safetyRedLineCount ? 'red' : 'green'}>{r.summary?.safetyRedLineCount ?? 0}</Tag> },
               ]}
             />
           </div>

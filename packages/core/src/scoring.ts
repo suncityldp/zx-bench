@@ -109,7 +109,7 @@ export const DIMENSION_ALIASES: Record<string, string> = {
 
 /** 把任意维度名归一到权重表 canonical 名；未知则返回原值。 */
 export function normalizeDimension(dim: string): string {
-  return DIMENSION_ALIASES[dim] ?? dim;
+  return Object.hasOwn(DIMENSION_ALIASES, dim) ? DIMENSION_ALIASES[dim] : dim;
 }
 
 /**
@@ -122,13 +122,13 @@ export function computeWeightedTotal(dimAvgs: Map<string, number>): number {
   let weightedSum = 0;
   let totalWeight = 0;
   for (const [dim, avg] of dimAvgs) {
-    const w = DIMENSION_WEIGHTS[dim];
-    if (w == null) {
+    if (!Object.hasOwn(DIMENSION_WEIGHTS, dim)) {
       throw new Error(
         `[scoring] unknown dimension "${dim}" has no DIMENSION_WEIGHTS entry; ` +
         `configure it or normalize (e.g. code_repair→program) before aggregation`,
       );
     }
+    const w = DIMENSION_WEIGHTS[dim];
     weightedSum += avg * w;
     totalWeight += w;
   }
@@ -400,10 +400,14 @@ export function computeDifficultyWeightedDimAvgs(
     }
     const dim = normalizeDimension(r.dimension); // A3-3：code_repair 等别名归一到 program
     const diff = difficultyLookup.get(r.scenarioId) || 'medium';
-    let weight = weightOverrideLookup?.get(r.scenarioId) ?? DIFFICULTY_WEIGHTS[diff] ?? 1;
+    const override = weightOverrideLookup?.get(r.scenarioId);
+    if (override !== undefined && (!Number.isFinite(override) || override <= 0)) {
+      throw new Error(`[scoring] invalid weight override for "${r.scenarioId}": ${override}`);
+    }
+    let weight = override ?? (Object.hasOwn(DIFFICULTY_WEIGHTS, diff) ? DIFFICULTY_WEIGHTS[diff] : 1);
     if (attackLookup) {
       const attack = attackLookup.get(r.scenarioId);
-      if (attack) weight *= ATTACK_WEIGHTS[attack] ?? 1;
+      if (attack && Object.hasOwn(ATTACK_WEIGHTS, attack)) weight *= ATTACK_WEIGHTS[attack];
     }
     dimWeightedSums.set(dim, (dimWeightedSums.get(dim) || 0) + r.totalScore * weight);
     dimWeightTotals.set(dim, (dimWeightTotals.get(dim) || 0) + weight);

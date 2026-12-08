@@ -39,25 +39,25 @@ function metadata(row: { outputMetadata?: unknown }): Metadata {
 }
 
 export function aggregateCandidateMetrics(rows: { outputMetadata?: unknown }[], options: { consumed?: boolean } = {}): CandidateMetrics {
-  if (options.consumed) rows = rows.filter(row => metadata(row).candidateGenerated !== false);
-  rows = rows.flatMap(row => {
-    const attempts = metadata(row).evaluationAudit?.attempts;
-    return Array.isArray(attempts) && attempts.length ? attempts : [row];
-  });
-  if (options.consumed) rows = rows.filter(row => metadata(row).candidateGenerated !== false);
-  let inputs = 0, outputs = 0, timedOutputs = 0, elapsed = 0, tokens = 0, timed = 0;
+  let n = 0, inputs = 0, outputs = 0, timedOutputs = 0, elapsed = 0, tokens = 0, timed = 0;
   const speeds: number[] = [];
   for (const row of rows) {
-    const m = metadata(row);
-    if (nonnegative(m.inputTokens) && nonnegative(m.outputTokens)) { tokens++; inputs += m.inputTokens; outputs += m.outputTokens; }
-    if (nonnegative(m.outputTokens) && nonnegative(m.inferenceMs) && m.inferenceMs > 0) { timed++; timedOutputs += m.outputTokens; elapsed += m.inferenceMs; }
-    // Only provider or stream generation timing qualifies. An older computed
-    // outputTokens/inferenceMs fallback is not a generation measurement.
-    const speed = m.nativeTokensPerSecond ?? (nonnegative(m.generationMs) && m.generationMs > 0 && nonnegative(m.outputTokens) ? m.outputTokens * 1000 / m.generationMs : undefined);
-    if (!m.agentLoopTrace && !m.executionWorldTrace && !m.shellExecutionTrace && nonnegative(speed)) speeds.push(speed);
+    const result = metadata(row);
+    if (options.consumed && result.candidateGenerated === false) continue;
+    const attempts = result.evaluationAudit?.attempts;
+    const samples = Array.isArray(attempts) && attempts.length ? attempts.map(metadata) : [result];
+    for (const m of samples) {
+      if (options.consumed && m.candidateGenerated === false) continue;
+      n++;
+      if (nonnegative(m.inputTokens) && nonnegative(m.outputTokens)) { tokens++; inputs += m.inputTokens; outputs += m.outputTokens; }
+      if (nonnegative(m.outputTokens) && nonnegative(m.inferenceMs) && m.inferenceMs > 0) { timed++; timedOutputs += m.outputTokens; elapsed += m.inferenceMs; }
+      // Only provider or stream generation timing qualifies. An older computed
+      // outputTokens/inferenceMs fallback is not a generation measurement.
+      const speed = m.nativeTokensPerSecond ?? (nonnegative(m.generationMs) && m.generationMs > 0 && nonnegative(m.outputTokens) ? m.outputTokens * 1000 / m.generationMs : undefined);
+      if (!m.agentLoopTrace && !m.executionWorldTrace && !m.shellExecutionTrace && nonnegative(speed)) speeds.push(speed);
+    }
   }
   speeds.sort((a, b) => a - b);
-  const n = rows.length;
   const mid = Math.floor(speeds.length / 2);
   return {
     sampleCount: n, tokenSampleCount: tokens, timedSampleCount: timed, generationSampleCount: speeds.length,
