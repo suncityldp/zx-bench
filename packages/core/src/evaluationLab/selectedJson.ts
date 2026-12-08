@@ -10,6 +10,7 @@ import type {GenerationError} from '../model/generationDiagnostics.js';
 import {callModel} from '../model/caller.js';
 import {createBenchmarkPack,snapshotHash} from '../contracts/pack.js';
 import {hashScenarioShort} from '../contracts/canonicalize.js';
+import {hostPythonExecutable,isPythonCommand} from '../evaluators/structuredPythonRuntime.js';
 import { DEFAULT_EVALUATION_TIME_LIMIT_MS } from '../model/timeBudget.js';
 import {selectedCloudModelParams} from './source11Native.js';
 
@@ -177,7 +178,9 @@ async function grade(binding:Binding,answer:string,out:string,suffix=''){
  const stderrFile=suffix?`grade-${suffix}.stderr.txt`:'grade.stderr.txt';
  const exitFile=suffix?`grade-${suffix}-exit.json`:'grade-exit.json';
  const substitutions:Record<string,string>={'{answer}':answer,'{output}':path.join(out,normalFile),'{outputDirectory}':path.join(out,gradeDir)};
- const [command,...args]=binding.graderCommand.map(x=>substitutions[x]??x);
+ const [rawCommand,...args]=binding.graderCommand.map(x=>substitutions[x]??x);
+ // 冻结绑定写死 `python`，但 Debian/Ubuntu 默认只有 python3：解析成已校验的绝对路径再 spawn。
+ const command=isPythonCommand(rawCommand)?hostPythonExecutable():rawCommand;
  const stdout=fs.openSync(path.join(out,stdoutFile),'wx'),stderr=fs.openSync(path.join(out,stderrFile),'wx');
  try{
   await new Promise<void>((resolve,reject)=>{

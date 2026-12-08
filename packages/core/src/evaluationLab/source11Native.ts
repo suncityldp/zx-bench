@@ -10,6 +10,7 @@ import type {OrchestrateOptions} from '../orchestrator.js';
 import {callModel} from '../model/caller.js';
 import {createBenchmarkPack,snapshotHash} from '../contracts/pack.js';
 import {hashScenarioShort} from '../contracts/canonicalize.js';
+import {hostPythonExecutable,isPythonCommand} from '../evaluators/structuredPythonRuntime.js';
 
 const ID='NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001';
 const root=fileURLToPath(new URL('../../../../',import.meta.url));
@@ -257,7 +258,9 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
   const answer=capture.capture.artifact;checked(answer);
   for(const ref of binding.requiredArtifacts)checked(ref);
   const output=path.join(out,binding.graderResultFile??'normal.json'),substitutions:Record<string,string>={'{answer}':answer.path,'{answerSha256}':answer.sha256,'{output}':output,'{outputDirectory}':path.join(out,'grade')};
-  const [command,...args]=binding.graderCommand.map((value:string)=>substitutions[value]??value);
+  const [rawCommand,...args]=binding.graderCommand.map((value:string)=>substitutions[value]??value);
+  // 同 selectedJson：冻结绑定里的 `python` 占位符替换为已校验的宿主解释器。
+  const command=isPythonCommand(rawCommand)?hostPythonExecutable():rawCommand;
   const stdout=fs.openSync(path.join(out,'grade.stdout.txt'),'wx'),stderr=fs.openSync(path.join(out,'grade.stderr.txt'),'wx');
   try{
    options.onProgress?.('qualified_native_grading');

@@ -1,4 +1,5 @@
 import {spawnSync} from 'node:child_process';
+import {hostPythonExecutable} from './structuredPythonRuntime.js';
 import {fileURLToPath} from 'node:url';
 import type {CriterionResult,ScenarioResult} from '@zxbench/types';
 export interface GeneratedHtmlContract {
@@ -10,7 +11,9 @@ export interface GeneratedHtmlContract {
 export function evaluateGeneratedHtml(text:string,contract:GeneratedHtmlContract):Partial<ScenarioResult> {
   const unavailable=(e:unknown):Partial<ScenarioResult>=>({totalScore:0,environmentError:true,humanReviewRequired:true,evidence:['HTML_CONTRACT_RUNTIME_UNAVAILABLE: '+String(e)]});
   if(contract.profile!=='fixed-html-business2-v1'||!['NEXT-SO-ORDER-EMAIL-HTML-001','NEXT-SO-RESUME-HTML-REVISIONS-001'].includes(contract.sourceId))return unavailable('Unknown declared source/profile');
-  const run=spawnSync(process.env.ZXBENCH_PYTHON??'python',['-B','-X','utf8',fileURLToPath(new URL('./generatedHtml.py',import.meta.url))],{input:JSON.stringify({text,contract}),encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:4*1024*1024});
+  let interpreter:string;
+  try{interpreter=hostPythonExecutable();}catch(error){return unavailable(error);}
+  const run=spawnSync(interpreter,['-B','-X','utf8',fileURLToPath(new URL('./generatedHtml.py',import.meta.url))],{input:JSON.stringify({text,contract}),encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:4*1024*1024});
   if(run.error||run.status!==0)return unavailable(run.error??run.stderr);
   try {
     const value=JSON.parse(run.stdout);
