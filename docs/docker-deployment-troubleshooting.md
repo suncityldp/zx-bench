@@ -107,4 +107,16 @@ docker image inspect python:3.12-alpine --format '{{.Id}} {{json .RepoDigests}}'
 
 目标端需要能保留冻结契约所用的 OCI target；classic 存储不支持 image index，见 [Docker 官方说明](https://docs.docker.com/desktop/features/containerd/)。因此 `docker load` 返回成功也不能保证冻结 ID 通过，必须重新运行镜像检查。若需要调整存储模式，先按官方说明评估：切换模式会隐藏另一个模式已有的镜像与容器。长期跨后端兼容应通过新版契约记录平台配置/manifest 的明确身份来解决，不能默默改变旧题包的比较规则。
 
-Docker 运行恢复后，未完成的评测可继续；已生成但因环境失败的编程答案可走[保存答案恢复流程](docker-readiness-and-saved-answer-recovery.md)，避免重新生成。该 CLI 当前只支持 `code_repair` / `project_repair`，不能直接用于 CLI、工具世界或 agent 题；后者需按原冻结题包和已保存转录另行恢复，不要以环境错误当作模型失败，也不要直接覆盖历史成绩。
+Docker 运行恢复后，未完成的评测可继续；已生成但因环境失败的编程答案可走[保存答案恢复流程](#saved-answer-replay)，避免重新生成。该 CLI 当前只支持 `code_repair` / `project_repair`，不能直接用于 CLI、工具世界或 agent 题；后者需按原冻结题包和已保存转录另行恢复，不要以环境错误当作模型失败，也不要直接覆盖历史成绩。
+
+## Saved-answer replay
+
+构建工作区后，从仓库根目录运行。先暂停目标评测，等正在作答的题落库。
+
+```sh
+node apps/server/src/scripts/replay-environment-results.mjs --run RUN_ID
+node apps/server/src/scripts/replay-environment-results.mjs --run RUN_ID --apply
+node apps/server/src/scripts/replay-environment-results.mjs --run RUN_ID --scenario SCENARIO_ID --apply
+```
+
+首条命令只生成恢复计划。`--apply` 使用原答卷补评支持的编程题，先备份 SQLite，再写入逐题恢复记录。冻结题包和答卷保留。查看 `logs/` 中的恢复报告，确认仍有故障的题目以及需要复核的评分。

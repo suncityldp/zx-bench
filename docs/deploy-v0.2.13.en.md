@@ -149,4 +149,4 @@ Open <http://127.0.0.1:3001>. When handing off deployment, report the actual com
 2. In a clean checkout run `git pull --ff-only`, then repeat step 2. Preserve local changes instead of using `git reset --hard`; `setup:env` preserves configuration and keys.
 3. Restart, verify the new health version, and run `bank:sync`, `bank:check`, `runtime:prepare` for the intended scope, and `deploy:check`.
 
-Updating code, the bank or images does not rescore saved answers or replace the frozen pack of an existing run. [Historical regrading](release-v0.2.10.md) · [Saved programming-answer recovery](docker-readiness-and-saved-answer-recovery.md)
+Updating code, the bank or images does not rescore saved answers or replace the frozen pack of an existing run. [Historical regrading](release-v0.2.10.md) · [Saved programming-answer recovery](docker-deployment-troubleshooting.md#saved-answer-replay)

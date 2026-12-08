@@ -276,7 +276,7 @@ export interface RequestWireEvidence {
   outputPolicy: 'provider-context' | 'explicit-cap' | 'legacy-fixed';
   policySource: 'default' | 'model-params';
   /** Legacy root numeric fields only. Empty does not prove absence in wrappers. */
-  fixedCaps: Partial<Record<'max_tokens' | 'max_completion_tokens' | 'n_predict', number>>;
+  fixedCaps: Partial<Record<'max_tokens' | 'max_completion_tokens' | 'n_predict' | 'max_output_tokens', number>>;
   /** Optional for compatibility with frozen v1 journals. No arbitrary string values. */
   capObservations?: Array<{path:string;jsonType:'number'|'string'|'boolean'|'null'|'object'|'array';numericValue:number|null}>;
   /** Client bytes do not independently establish what a relay/provider received. */

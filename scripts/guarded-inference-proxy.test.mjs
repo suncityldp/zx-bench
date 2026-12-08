@@ -2,21 +2,35 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import {once} from 'node:events';
+import {randomInt} from 'node:crypto';
 import {createGuardedInferenceProxy} from './lib/guarded-inference-proxy.mjs';
 
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const event=x=>'data: '+JSON.stringify(x)+'\n\n';
+// Keep relay fixtures on ports that Fetch can access. The OS dynamic range may include restricted ports.
+async function listen(server) {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    server.listen(randomInt(49152, 65536), '127.0.0.1');
+    try {
+      await once(server, 'listening');
+      return;
+    } catch (error) {
+      if (!['EADDRINUSE', 'EACCES'].includes(error.code)) throw error;
+    }
+  }
+  throw new Error('Could not bind a loopback relay fixture port');
+}
 async function fixture(t,{backend,prepare,timeout=1000,onFailure,record}={}){
   const sockets=new Set();let calls=0;const failures=[],records=[];
   const upstream=http.createServer((req,res)=>{calls++;backend?.(req,res)??res.end(event({choices:[{delta:{content:'OK'},finish_reason:'stop'}],usage:{completion_tokens:3},timings:{draft_n_accepted:2}})+'data: [DONE]\n\n');});
   upstream.on('connection',s=>{sockets.add(s);s.on('close',()=>sockets.delete(s));});
-  upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+  await listen(upstream);
   const plan={runId:'isolated-test',benchmarkStarted:true};
   const relay=createGuardedInferenceProxy({readPlan:()=>plan,authorize:r=>r.headers.authorization==='Bearer test-only',
     prepare:prepare??(async({body})=>({body,url:'http://127.0.0.1:'+upstream.address().port,headers:{},responseHeaders:{'x-zxbench-reasoning-budget-tokens':'98000'}})),
     health:async()=>({ok:true}),record:(type,value)=>{record?.(type,value);records.push({type,value});},
     onFailure:async incident=>{failures.push(incident);await onFailure?.(incident);},upstreamTimeoutMs:timeout});
-  relay.server.listen(0,'127.0.0.1');await once(relay.server,'listening');const base='http://127.0.0.1:'+relay.server.address().port;
+  await listen(relay.server);const base='http://127.0.0.1:'+relay.server.address().port;
   const post=()=>fetch(base+'/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer test-only'},body:JSON.stringify({max_tokens:131072,reasoning_budget_tokens:98000})});
   t.after(async()=>{relay.server.closeAllConnections();for(const s of sockets)s.destroy();await Promise.all([new Promise(r=>relay.server.close(r)),new Promise(r=>upstream.close(r))]);});
   return {...relay,base,post,records,failures,sockets,calls:()=>calls};

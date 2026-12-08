@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildConstraintInstructions, callModel, callModelWithRetry, type CallModelOptions } from './caller.js';
+import { buildConstraintInstructions, buildOpenAIResponsesPayload, callModel, callModelWithRetry, type CallModelOptions } from './caller.js';
 
 const options = { config: { name: 'test', provider: 'openai', baseUrl: 'http://unused/v1' }, params: {}, userPrompt: 'test', stream: true } as CallModelOptions;
 const event = (data: unknown) => `data: ${JSON.stringify(data)}\n\n`;
@@ -7,6 +7,15 @@ function stream(text: string, close = true, cancel = vi.fn()) {
   return new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(text)); if (close) c.close(); }, cancel }), { headers: { 'content-type': 'text/event-stream' } });
 }
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+it('keeps the native Responses ceiling opt-in and uses its protocol-specific field', () => {
+  const explicit = { ...options, params: { outputLimitPolicy: 'explicit-cap' as const, maxTokens: 120 },
+    constraints: { maxTotalTokens: 90 } };
+  const messages = [{ role: 'user' as const, content: 'Return the answer.' }];
+  expect(buildOpenAIResponsesPayload(explicit, messages)).toMatchObject({ max_output_tokens: 90 });
+  expect(buildOpenAIResponsesPayload({ ...explicit, params: { ...explicit.params, outputLimitPolicy: 'provider-context' } }, messages))
+    .not.toHaveProperty('max_output_tokens');
+});
 
 describe('request cancellation and idle recovery', () => {
   it.each([true,false])('makes no request for an already cancelled signal (stream=%s)', async stream => {

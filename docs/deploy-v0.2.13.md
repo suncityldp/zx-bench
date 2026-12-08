@@ -149,4 +149,4 @@ pnpm deploy:check
 2. 在干净工作区执行 `git pull --ff-only`，重复第 2 步安装、初始化、构建。已有本地改动先保留，不使用 `git reset --hard`；配置和密钥不会被 `setup:env` 覆盖。
 3. 重新启动服务，确认健康接口显示新版本，再执行 `bank:sync`、`bank:check`、所选范围的 `runtime:prepare` 和 `deploy:check`。
 
-代码升级、题库导入、镜像准备均不会自动重评历史成绩或替换运行中冻结的题包。[历史重评说明](release-v0.2.10.md) · [已保存编程答案恢复](docker-readiness-and-saved-answer-recovery.md)
+代码升级、题库导入、镜像准备均不会自动重评历史成绩或替换运行中冻结的题包。[历史重评说明](release-v0.2.10.md) · [已保存编程答案恢复](docker-deployment-troubleshooting.md#saved-answer-replay)

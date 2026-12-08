@@ -15,4 +15,4 @@
 
 本轮以题目逻辑、环境状态和评分规则的审查收尾。参考解和核心错误示例覆盖关键规则，不构成对全部合法替代解或所有边界的证明。原版区分度证据保留；升级后的八模型成绩修正待用户另行安排，不在本轮执行。正式榜单替换、GitHub 推送和 Release 也未在本轮进行。
 
-逐题覆盖见 [迁移完成记录](execution-migration-continuation-2026-09-26.md)，任务及复用规则见 [题库维护说明](execution-task-governance.md)，最后两道精修题见 [定向精修记录](execution-difficulty-refinement-2026-09-26.md)。
+逐题覆盖见 [迁移完成记录](execution-migration-continuation-2026-09-26.md)，任务及复用规则见 [题库维护说明](https://github.com/suncityldp/zx-bench/blob/9b0e0a831dde900d521c23b821584d8f8e2c550d/docs/execution-task-governance.md)，最后两道精修题见 [定向精修记录](execution-difficulty-refinement-2026-09-26.md)。

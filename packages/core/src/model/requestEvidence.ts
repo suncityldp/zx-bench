@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { EvalConstraints, ModelParams, RequestWireEvidence } from '@zxbench/types';
 
-const capFields = ['max_tokens', 'max_completion_tokens', 'n_predict'] as const;
+const capFields = ['max_tokens', 'max_completion_tokens', 'n_predict', 'max_output_tokens'] as const satisfies readonly (keyof RequestWireEvidence['fixedCaps'])[];
 const controlFields = ['reasoning_budget_tokens', 'thinking_budget', 'max_thinking_tokens', 'n_ctx', 'num_ctx', 'context_length', 'n_parallel', 'mtp', 'enable_thinking'] as const;
 const budgetFields: ReadonlySet<string> = new Set(['reasoning_budget_tokens', 'thinking_budget', 'max_thinking_tokens']);
 
