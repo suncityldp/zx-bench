@@ -15,7 +15,7 @@
     "pretest": "pnpm test:inference-reliability && pnpm test:world-contracts && pnpm -r --filter \"./packages/*\" run build",
     "test:inference-reliability": "node --test scripts/guarded-inference-proxy.test.mjs scripts/runtime-fault-policy.test.mjs scripts/exception-once.test.mjs scripts/process-fault-supervisor.test.mjs scripts/atomic-runtime-json.test.mjs scripts/gpu-reserve-observation.test.mjs",
     "test": "vitest run",
-    "test:deployment": "node --test scripts/seed-benchmark.test.mjs scripts/check-docker-images.test.mjs scripts/init-database.test.mjs scripts/export-docker-images.test.mjs scripts/prepare-docker-images.test.mjs scripts/configure-server-env.test.mjs scripts/check-deployment.test.mjs",
+    "test:deployment": "node --test scripts/published-contracts.test.mjs scripts/seed-benchmark.test.mjs scripts/check-docker-images.test.mjs scripts/init-database.test.mjs scripts/export-docker-images.test.mjs scripts/prepare-docker-images.test.mjs scripts/configure-server-env.test.mjs scripts/check-deployment.test.mjs",
     "bank:sync": "node scripts/seed-benchmark.mjs",
     "bank:check": "node scripts/seed-benchmark.mjs --check",
     "runtime:check": "node scripts/check-docker-images.mjs",
