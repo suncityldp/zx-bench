@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 DB = Path(r"J:/AI/zxbench-webui/apps/data/zxbench_experiment.db")
-SRC = Path(r"J:/AI/zxbench-webui/apps/server/src/scripts/l2_pilot_v2_questions.json")
+SOURCE_DIR = Path(r"J:/AI/zxbench-webui/apps/server/src/scripts")
 BACKUP_DIR = Path(r"J:/AI/zxbench-webui/apps/data/backups")
 
 ALL_COLS = [
@@ -40,7 +40,7 @@ BANK_WEIGHTS = {
 }
 
 
-def validate(records, known_ids):
+def validate(records, known_ids, revision="v2"):
     errs, conflicts = [], []
     seen = set()
     for q in records:
@@ -68,7 +68,7 @@ def validate(records, known_ids):
             if not req.get(key):
                 errs.append(f"{qid}: requirements 缺 {key}")
         if len(req.get("files", [])) < 4:
-            errs.append(f"{qid}: v2 题应含 ≥4 个文件（含干扰文件），实际 {len(req.get('files', []))}")
+            errs.append(f"{qid}: {revision} 题应含 ≥4 个文件（含干扰文件），实际 {len(req.get('files', []))}")
         for ht in req.get("hiddenTests", []):
             if not ht.get("script"):
                 errs.append(f"{qid}: hiddenTests 元素缺 script")
@@ -81,20 +81,21 @@ def validate(records, known_ids):
     return errs, conflicts
 
 
-def main():
+def main(revision="v2"):
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
-    records = json.loads(SRC.read_text(encoding="utf-8"))
+    source = SOURCE_DIR / f"l2_pilot_{revision}_questions.json"
+    records = json.loads(source.read_text(encoding="utf-8"))
     print(f"输入记录数: {len(records)}")
     conn = sqlite3.connect(str(DB), timeout=30)
     conn.execute("PRAGMA busy_timeout = 30000")
     known = {r[0] for r in conn.execute("select id from ScenarioDefinition")}
     print(f"库中既有题目数: {len(known)}")
 
-    errs, conflicts = validate(records, known)
+    errs, conflicts = validate(records, known, revision)
     print("\n=== 校验 ===")
     if conflicts:
         print(f"  ⚠ id 冲突 {len(conflicts)} 个（{'覆盖' if args.force else '将跳过'}）")
