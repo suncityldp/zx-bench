@@ -12,6 +12,7 @@ export function computeSourceQuestionDimAvgs(results: ScoreRow[], scenarios: Sce
   const byId = new Map(scenarios.map(s => [s.id,s]));
   const weights: Array<{ id: string; difficulty?: string; category?: string; requirements?: unknown }> = [...scenarios];
   const projected: ScoreRow[] = [];
+  const failedInstances: ScoreRow[] = [];
   const groups = new Map<string, { source: NonNullable<Scenario['benchmarkSource']>; rows: ScoreRow[] }>();
   for (const row of results) {
     const source = byId.get(row.scenarioId)?.benchmarkSource;
@@ -26,8 +27,7 @@ export function computeSourceQuestionDimAvgs(results: ScoreRow[], scenarios: Sce
     // instances would improve a source score when its harder instance failed.
     const failed = rows.filter(r => classifyEngineeringFailure(r));
     if (failed.length) {
-      const lookup = buildDimAvgWeightLookups(scenarios);
-      computeDifficultyWeightedDimAvgs(failed,lookup.difficultyLookup,lookup.attackLookup,lookup.weightOverrideLookup,statsOut);
+      if (statsOut) failedInstances.push(...failed);
       continue;
     }
     if (new Set(rows.map(r => r.scenarioId)).size !== source.taskCount) continue;
@@ -35,5 +35,8 @@ export function computeSourceQuestionDimAvgs(results: ScoreRow[], scenarios: Sce
       totalScore:rows.reduce((sum,r) => sum+r.totalScore,0)/rows.length });
   }
   const lookup = buildDimAvgWeightLookups(weights);
+  if (failedInstances.length) {
+    computeDifficultyWeightedDimAvgs(failedInstances,lookup.difficultyLookup,lookup.attackLookup,lookup.weightOverrideLookup,statsOut);
+  }
   return computeDifficultyWeightedDimAvgs(projected,lookup.difficultyLookup,lookup.attackLookup,lookup.weightOverrideLookup,statsOut);
 }

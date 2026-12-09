@@ -3,8 +3,10 @@ import type { EvalConstraints, ModelParams, Scenario } from '@zxbench/types';
 import { finalizeRequestBody, requestWireEvidence } from './model/requestEvidence.js';
 import { DEFAULT_EVALUATION_TIME_LIMIT_MS, resolveCallTimeBudget } from './model/timeBudget.js';
 import { inspectMeasurement, summarizeMeasurements } from './report/measurement.js';
-import { classifyEngineeringFailure, computeDifficultyWeightedDimAvgs, computeWeightedTotal, createDimAvgExclusionStats, normalizeDimension } from './scoring.js';
+import { classifyEngineeringFailure, computeDifficultyWeightedDimAvgs, computeWeightedTotal, createDimAvgExclusionStats, detectFormatBlindspot, mixDeterministicJudge, normalizeDimension } from './scoring.js';
 import { createBenchmarkPack, verifyBenchmarkPack, snapshotHash } from './contracts/pack.js';
+import { computeSourceQuestionDimAvgs } from './sourceQuestionScoring.js';
+import { envErrorOf } from './evaluators/harnessErrors.js';
 import { summarizeReliability, type TrialEvent } from './evaluationLab/reliability.js';
 
 const caps = ['max_tokens', 'max_completion_tokens', 'max_output_tokens', 'n_predict'];
@@ -175,5 +177,113 @@ it('freezes generated packs independently of input order and rejects every cover
       expect(() => verifyBenchmarkPack(changed)).toThrow('integrity check failed');
     }
     expect(() => createBenchmarkPack([source[0], source[0]])).toThrow('Duplicate scenario IDs');
+  }
+});
+
+
+describe('historical grading, timeout and harness properties', () => {
+  it('bounds Judge influence as execution coverage varies, keeping verified execution authoritative', () => {
+    for (const judgeCap of [0.3, 0.7, 1]) {
+      for (const judge of [.05, .1, .2, .3, .5, .7, 1]) {
+        let previous = 1;
+        for (let points = 0; points <= 20; points++) {
+          const weights = mixDeterministicJudge(1 - judge, judge, points / 20, judgeCap);
+          expect(weights.judgeW).toBeLessThanOrEqual(judgeCap);
+          expect(weights.judgeW).toBeLessThanOrEqual(previous);
+          expect(weights.detW + weights.judgeW).toBeCloseTo(1, 14);
+          previous = weights.judgeW;
+        }
+      }
+    }
+    for (const points of [0, 1, 10, 24]) {
+      for (const axis of ['compilation', 'test_pass']) {
+        const input = { scenario: { grader: 'project_repair' } as Scenario, deterministicScore: points,
+          modelOutput: 'a substantive code answer with failed tests', formatParseSuccess: true };
+        expect(detectFormatBlindspot(input)).toBe(true);
+        expect(detectFormatBlindspot({ ...input, axisEvidence: { [axis]: 'verified' } })).toBe(false);
+        expect(detectFormatBlindspot({ ...input, axisEvidence: { [axis]: 'verified' }, codeExtractionFailed: true })).toBe(true);
+      }
+    }
+  });
+
+  it('interprets archived timeout evidence with or without runtime diagnostics and keeps measured partial credit', () => {
+    for (const totalScore of [0, 17, 59, 60, 100]) {
+      for (const modelOutput of ['', 'partial work']) {
+        for (const persisted of [true, false]) {
+          const markers = ['progress note', 'HARD_TIME_LIMIT: model timed out after 3600000 ms'];
+          const evidence = persisted ? JSON.stringify(markers) : markers;
+          const row = { scenarioId: 'archived', dimension: 'program', totalScore, modelOutput, evidence };
+          const legacy = inspectMeasurement(row);
+          const current = inspectMeasurement({ ...row, outputMetadata: { generationDiagnostics: [{ stopSource: 'hard_timeout' }] } });
+          expect(legacy).toMatchObject({ measured: true, kind: 'timeout', state: 'task_failed', fullSuccess: false });
+          expect(current).toEqual(legacy);
+          expect(computeDifficultyWeightedDimAvgs([row], new Map()).get('program')).toBe(totalScore);
+          const budget = { ...row, totalScore: 0, evidence: ['REASONING_TOKEN_BUDGET: context consumed'] };
+          expect(inspectMeasurement(budget)).toMatchObject({ measured: true, state: 'task_failed' });
+          expect(inspectMeasurement({ ...row, evidence: [...markers, 'ENVIRONMENT_ERROR: Docker daemon stopped'] })).toMatchObject({ measured: false, kind: 'infrastructure' });
+        }
+      }
+    }
+  });
+
+  it('keeps compiler, SQL and application-network failures distinct from package registry and daemon faults', () => {
+    const modelFailures = ['syntax error near SELECT', 'CS1002: ; expected', 'An issue was encountered verifying workloads', 'AssertionError: expected 1'];
+    const transport = ['ETIMEDOUT', 'ECONNRESET', 'could not resolve host', 'TLS failure'];
+    const hosts = ['registry.npmjs.org', 'api.nuget.org', 'index.crates.io', 'pypi.org'];
+    for (const failure of modelFailures) for (const signal of transport) for (const host of hosts) {
+      expect(envErrorOf({ stderr: failure, stdout: `GET business.invalid: ${signal}` }).isEnv).toBe(false);
+      expect(envErrorOf({ stderr: failure, stdout: `registry configured: ${host}` }).isEnv).toBe(false);
+      expect(envErrorOf({ stderr: `fetch failed: ${signal}`, stdout: host })).toEqual({ isEnv: true, reason: 'package registry network unavailable' });
+    }
+    for (const quote of [['',''], ['"', '"'], ["'", "'"], ['\u2018', '\u2019']]) {
+      const row = `Cannot create directory ${quote[0]}/root${quote[1]}: Permission denied`;
+      expect(envErrorOf({ stdout: row, stderr: modelFailures.join('\n') }).isEnv).toBe(true);
+    }
+  });
+
+  it('reports exact frozen coverage and exposes unrelated rows or ambiguous historical counts without mutating scores', () => {
+    for (let size = 0; size <= 6; size++) for (let seen = 0; seen <= 6; seen++) {
+      const planned = Array.from({ length: size }, (_, i) => String(i));
+      const rows = Array.from({ length: seen }, (_, i) => ({
+        scenarioId: String(i), modelOutput: 'saved answer', totalScore: i * 7,
+        environmentError: i % 2 === 1,
+      }));
+      const saved = structuredClone(rows);
+      const exact = summarizeMeasurements(rows, planned);
+      const valid = Math.min(seen, size);
+      expect(exact).toMatchObject({ expected: size, completed: valid, missing: size - valid, measured: Math.ceil(valid / 2),
+        effectiveCoverage: size ? Math.ceil(valid / 2) / size : 0 });
+      expect(exact.outOfScopeScenarioIds ?? []).toEqual(rows.slice(size).map(row => row.scenarioId));
+      const historic = summarizeMeasurements(rows, size);
+      if (seen > size) {
+        expect(historic).toMatchObject({ expected: size, completed: seen, measured: Math.ceil(seen / 2),
+          effectiveCoverage: null, scoringComplete: false, scopeMismatch: { excess: seen - size } });
+      } else {
+        expect(historic).toEqual(exact);
+      }
+      expect(rows).toEqual(saved);
+    }
+    expect(() => summarizeMeasurements([], -1)).toThrow('MEASUREMENT_INVALID_SCOPE');
+    expect(() => summarizeMeasurements([], ['same', 'same'])).toThrow('MEASUREMENT_INVALID_SCOPE');
+  });
+});
+
+it('counts each complete source question once and keeps grouped environment exclusions invariant under input reordering', () => {
+  for (let groups = 1; groups <= 5; groups++) for (let instances = 2; instances <= 4; instances++) {
+    const scenarios = Array.from({ length: groups * instances }, (_, index) => ({
+      id: `source-part-${index}`, dimension: 'program', difficulty: 'medium',
+      benchmarkSource: { releaseId: 'frozen-bank', id: String(Math.floor(index / instances)), dimension: 'program',
+        taskCount: instances, difficulty: 'medium' },
+    })) as Scenario[];
+    const rows = scenarios.map((scenario, index) => ({
+      scenarioId: scenario.id, dimension: scenario.dimension, totalScore: index < instances ? 100 : 30,
+      environmentError: index >= instances && index % instances === 0, modelOutput: 'saved answer',
+    }));
+    for (const input of [rows, [...rows].reverse()]) {
+      const exclusions = createDimAvgExclusionStats();
+      expect(computeSourceQuestionDimAvgs(input, scenarios, exclusions).get('program')).toBe(100);
+      expect(exclusions.excludedTotal).toBe(groups - 1);
+      expect(exclusions.excludedByKind.get('environment_error') ?? 0).toBe(groups - 1);
+    }
   }
 });

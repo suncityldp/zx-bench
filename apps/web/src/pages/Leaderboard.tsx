@@ -33,7 +33,7 @@ interface DimensionScore {
 
 interface LeaderboardEntry {
   comparison?:{cohort:string|null;rank:number|null;status:string;missing:string[];warnings?:string[]};
-  measurement?:{byState:Record<string,number>;measured:number;expected:number};
+  measurement?:{byState:Record<string,number>;measured:number;expected:number;scopeMismatch?:{excess:number}};
   componentScores?:Record<string,DimensionScore>;
   modelId: string;
   modelName: string;
@@ -133,7 +133,7 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
 
   const columns: ColumnsType<LeaderboardEntry> = [
     {title:lang==='en'?'Measurement':'测量状态',key:'measurement',width:170,render:(_:unknown,r:LeaderboardEntry)=>r.measurement
-      ? <span title={JSON.stringify(r.measurement.byState)}>有效 {r.measurement.measured}/{r.measurement.expected} · 无效提交 {r.measurement.byState.invalid_submission??0}</span>
+      ? <span title={JSON.stringify(r.measurement.byState)}>{r.measurement.scopeMismatch?(lang==='en'?'Coverage unknown':'覆盖率未知'):`有效 ${r.measurement.measured}/${r.measurement.expected}`} · 无效提交 {r.measurement.byState.invalid_submission??0}</span>
       : <span>unknown</span>},
 
     {

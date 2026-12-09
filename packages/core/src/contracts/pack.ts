@@ -2,17 +2,29 @@ import { createHash } from 'node:crypto';
 import type { BenchmarkPack, Scenario } from '@zxbench/types';
 import { checkScenarioEligibility } from './eligibility.js';
 
-function sorted(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sorted);
-  if (value && typeof value === 'object') return Object.fromEntries(
-    Object.entries(value).sort(([a], [b]) => a.localeCompare(b, 'en')).map(([k, v]) => [k, sorted(v)]),
-  );
+const compareLegacyKeys = (a: string, b: string) => a.localeCompare(b, 'en');
+const compareCanonicalKeys = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
+const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+
+function sorted(value: unknown, compare: (a: string, b: string) => number, observe?: (keys: string[]) => void): unknown {
+  if (Array.isArray(value)) return value.map(item => sorted(item, compare, observe));
+  if (value && typeof value === 'object') {
+    const object = value as Record<string, unknown>;
+    const keys = Object.keys(object).sort(compare);
+    observe?.(keys);
+    return Object.fromEntries(keys.map(key => [key, sorted(object[key], compare, observe)]));
+  }
   return value;
 }
 
-/** Hash ALL serialized fields, including tool schemas, gold and judge hints. */
+/** Persisted v1 identifiers use the original locale collation. */
 export function snapshotHash(value: unknown): string {
-  return createHash('sha256').update(JSON.stringify(sorted(JSON.parse(JSON.stringify(value))))).digest('hex');
+  return digest(sorted(JSON.parse(JSON.stringify(value)), compareLegacyKeys));
+}
+
+/** Stable key ordering for new fingerprints that must distinguish every JSON key. */
+export function canonicalSnapshotHash(value: unknown): string {
+  return digest(['zxbench-snapshot-v2', sorted(JSON.parse(JSON.stringify(value)), compareCanonicalKeys)]);
 }
 
 export function createBenchmarkPack(scenarios: Scenario[], mode: 'development' | 'official' = 'development', now = Date.now()): BenchmarkPack {
@@ -27,13 +39,23 @@ export function createBenchmarkPack(scenarios: Scenario[], mode: 'development' |
     });
     if (rejected.length) throw new Error(`Official eligibility rejected (${rejected.length}): ${rejected.slice(0, 20).join('\n')}`);
   }
-  const frozen: Scenario[] = JSON.parse(JSON.stringify([...scenarios].sort((a, b) => a.id.localeCompare(b.id, 'en'))));
-  return { schemaVersion: 1, hash: snapshotHash(frozen), scenarios: frozen };
+  const frozen: Scenario[] = JSON.parse(JSON.stringify([...scenarios].sort((a, b) => compareLegacyKeys(a.id, b.id))));
+  let ambiguous = false;
+  const observeOrder = (keys: string[]) => {
+    ambiguous ||= keys.some((key, i) => i > 0 && compareLegacyKeys(keys[i - 1], key) === 0);
+  };
+  observeOrder(frozen.map(scenario => scenario.id));
+  const legacyOrdered = sorted(frozen, compareLegacyKeys, observeOrder);
+  if (!ambiguous) return { schemaVersion: 1, hash: digest(legacyOrdered), scenarios: frozen };
+
+  const canonical = sorted(frozen.sort((a, b) => compareCanonicalKeys(a.id, b.id)), compareCanonicalKeys) as Scenario[];
+  return { schemaVersion: 2, hash: canonicalSnapshotHash(canonical), scenarios: canonical };
 }
 
 export function verifyBenchmarkPack(pack: BenchmarkPack): void {
-  if (pack.schemaVersion !== 1 || !Array.isArray(pack.scenarios) || !pack.scenarios.length ||
-      new Set(pack.scenarios.map(s => s.id)).size !== pack.scenarios.length || snapshotHash(pack.scenarios) !== pack.hash) {
+  if ((pack.schemaVersion !== 1 && pack.schemaVersion !== 2) || !Array.isArray(pack.scenarios) || !pack.scenarios.length ||
+      new Set(pack.scenarios.map(s => s.id)).size !== pack.scenarios.length ||
+      (pack.schemaVersion === 1 ? snapshotHash(pack.scenarios) : canonicalSnapshotHash(pack.scenarios)) !== pack.hash) {
     throw new Error('Benchmark snapshot integrity check failed');
   }
 }

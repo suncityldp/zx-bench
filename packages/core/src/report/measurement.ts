@@ -14,6 +14,12 @@ export function readMeasurementEvidence(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 }
 
+export function recordedCandidateLimit(markers: string[]): 'timeout' | 'reasoning_budget' | undefined {
+  if (markers.some(marker => /^HARD_TIME_LIMIT:/i.test(marker))) return 'timeout';
+  if (markers.some(marker => /^REASONING_TOKEN_BUDGET:/i.test(marker))) return 'reasoning_budget';
+  return undefined;
+}
+
 export function scoringBlocker(markers: string[]): 'semantic_certificate_required' | 'judge_result_unavailable' | undefined {
   if (markers.includes('GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE')) return 'semantic_certificate_required';
   if (markers.some(line => /^(?:JUDGE_UNAVAILABLE|GRADING_UNAVAILABLE: (?:semantic rubric|proof rubric|semantic final-answer|semantic meaning review|failed Judge)\b)/i.test(line)))
@@ -41,10 +47,11 @@ export function inspectMeasurement(row: MeasurementRow) {
   const markers = readMeasurementEvidence(row.evidence);
   const missing=markers.includes('RESULT_MISSING');
   const interrupted=diagnostics.some(d=>['request_error','stream_eof','stream_idle','caller_cancel'].includes(d.stopSource));
-  const timeout = trace.terminationReason === 'timeout' || diagnostics.some(d => d.stopSource === 'hard_timeout');
+  const limit = recordedCandidateLimit(markers);
+  const timeout = limit === 'timeout' || trace.terminationReason === 'timeout' || diagnostics.some(d => d.stopSource === 'hard_timeout');
   const protocol = trace.terminationReason === 'protocol_error';
   const toolLimit = ['tool_timeout','tool_output_limit'].includes(trace.terminationReason);
-  const limited=meta.finishReason==='length'||meta.truncated===true||timeout||protocol;
+  const limited=meta.finishReason==='length'||meta.truncated===true||timeout||protocol||limit==='reasoning_budget';
   const executed=events.length>0||trace.turns?.some((t:any)=>t.calls?.length)||Object.keys(trace).length>0&&Object.values(storedObject(row.axisEvidence)).includes('verified');
   const noCode=markers.some(e=>/^No code found in output$|^INVALID_SUBMISSION:/.test(e));
   const blocker = scoringBlocker(markers);
@@ -79,17 +86,30 @@ export function inspectMeasurement(row: MeasurementRow) {
     // Text growth, accepted tool calls, state change and verified checkpoints are separate signals.
     textObservationAvailable: diagnostics.some(d => d.observedNonWhitespaceChars != null) };
 }
-export function summarizeMeasurements(rows: MeasurementRow[], expected: number) {
+export function summarizeMeasurements(rows: MeasurementRow[], scope: number | readonly string[]) {
   if (new Set(rows.map(r=>r.scenarioId)).size !== rows.length) throw Error('MEASUREMENT_DUPLICATE_SCENARIO');
-  const items = rows.map(inspectMeasurement);
+  const planned = typeof scope === 'number' ? null : new Set(scope);
+  const expected = typeof scope === 'number' ? scope : scope.length;
+  if (!Number.isSafeInteger(expected) || expected < 0 || (planned && planned.size !== expected)) {
+    throw Error('MEASUREMENT_INVALID_SCOPE');
+  }
+  const included = planned ? rows.filter(row => planned.has(row.scenarioId)) : rows;
+  const outOfScopeScenarioIds = planned ? rows.filter(row => !planned.has(row.scenarioId)).map(row => row.scenarioId).sort() : [];
+  const completed = included.length;
+  const missing = Math.max(0, expected - completed);
+  const excess = Math.max(0, completed - expected);
+  const items = included.map(inspectMeasurement);
+  const measured = items.filter(item => item.measured).length;
   const byKind = Object.fromEntries((['infrastructure','scoring_unmeasured','invalid_submission','protocol','timeout','tool_execution','task','none'] as FailureKind[])
     .map(kind => [kind, items.filter(i=>i.kind===kind).length]));
   const observed = items.filter(i=>i.protocolObserved);
   const byState=Object.fromEntries((['complete','task_failed','invalid_submission','environment_error','scoring_unmeasured','missing'] as MeasurementState[]).map(state=>[state,items.filter(i=>i.state===state).length]));
-  byState.missing+=Math.max(0,expected-rows.length);
-  return { version:'measurement-v4', expected, completed:rows.length, missing:Math.max(0,expected-rows.length),byState,
-    measured:items.filter(i=>i.measured).length, scoringComplete:rows.length===expected && items.every(i=>i.measured),
-    effectiveCoverage:expected ? items.filter(i=>i.measured).length/expected : 0, byKind,
+  byState.missing += missing;
+  return { version:'measurement-v4', expected, completed, missing, byState,
+    measured, scoringComplete:completed === expected && measured === expected,
+    effectiveCoverage:excess ? null : expected ? measured / expected : 0, byKind,
+    ...(excess ? { scopeMismatch: { excess } } : {}),
+    ...(outOfScopeScenarioIds.length ? { outOfScopeScenarioIds } : {}),
     protocol:{observed:observed.length,firstPassValid:observed.filter(i=>i.firstPassProtocolValid).length,
       recovered:observed.filter(i=>i.protocolRecovered).length,firstPassRate:observed.length ? observed.filter(i=>i.firstPassProtocolValid).length/observed.length : null},
     activity:{successfulToolCalls:items.reduce((n,i)=>n+i.successfulToolCalls,0),stateChangedTasks:items.filter(i=>i.stateChanged).length,

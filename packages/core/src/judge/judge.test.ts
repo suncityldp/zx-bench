@@ -68,6 +68,22 @@ describe('Judge integrity', () => {
     await expect(runTieredJudge({ ...input, judgeEvidenceContract: 'criterion_evidence_v1' }, options))
       .rejects.toThrow(/shadow evidence contract/);
   });
+  it('retries transient or truncated verdicts at most once and only adopts a complete response', async () => {
+    const complete = { content: JSON.stringify(valid), finishReason: 'stop', usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } } as ModelResponse;
+    for (const first of ['timeout', 'bad-json', 'length']) {
+      for (const recovered of [false, true]) {
+        const mock = vi.mocked(callModel).mockReset();
+        if (first === 'timeout') mock.mockRejectedValueOnce(new Error('request timed out'));
+        else mock.mockResolvedValueOnce({ ...complete, ...(first === 'length' ? { finishReason: 'length' } : { content: '{' }) });
+        mock.mockResolvedValueOnce(recovered ? complete : { ...complete, finishReason: 'length' });
+        if (recovered) expect((await runTieredJudge(input, options)).finalJudge.patchCorrectness).toBe(1);
+        else await expect(runTieredJudge(input, options)).rejects.toThrow('JUDGE_OUTPUT_TRUNCATED');
+        expect(mock).toHaveBeenCalledTimes(2);
+        expect(mock.mock.calls[1][0].systemPrompt).toContain('Retry mode');
+      }
+    }
+  });
+
   it('accepts the hallucination-specific factuality contract', async () => {
     response(JSON.stringify({ verdict: 'correct', factuality: 1, confidence: 0.9 }));
     expect((await runTieredJudge({ ...input, dimension: 'hallucination_resistance' }, options)).finalJudge.factuality).toBe(1);

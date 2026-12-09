@@ -34,7 +34,7 @@ interface ReportData {
     id:string;label:string;labelEn:string;score:number|null;nominalWeight:number;expected:number|null;measured:number|null;
     status:'complete'|'partial'|'unmeasured'|'coverage_unknown';members:Array<{dimension:string;weight:number}>}>};
   completeAssessment?:{averageScore:number;dimensionScores:Record<string,number>;policy:string}|null;
-  measurement?:{expected:number;completed:number;measured:number;missing:number;scoringComplete:boolean;effectiveCoverage:number;byKind:Record<string,number>;byState?:Record<string,number>;protocol:{observed:number;firstPassValid:number;recovered:number}};
+  measurement?:{expected:number;completed:number;measured:number;missing:number;scoringComplete:boolean;effectiveCoverage:number|null;scopeMismatch?:{excess:number};outOfScopeScenarioIds?:string[];byKind:Record<string,number>;byState?:Record<string,number>;protocol:{observed:number;firstPassValid:number;recovered:number}};
   adoption?:{retained:number;replaced:number;policy:{baseRunId:string;supplementalRunId:string};rows:Array<{scenarioId:string;adoptedRunId:string;originalRunId:string}>}|null;
   comparisonContract?:{verified:boolean;missing:string[];runtimeObservation?:string};
   runId: string;
@@ -310,8 +310,8 @@ export default function Report() {
       </div>
 
       {report.measurement && <Alert type={report.measurement.scoringComplete?'success':'warning'} showIcon style={{marginBottom:16}}
-        message={`完整测试：已完成 ${report.measurement.completed}/${report.measurement.expected}；有效测量 ${report.measurement.measured}/${report.measurement.expected}；${report.measurement.scoringComplete?'评分已完整':'存在缺测或待复核项'}`}
-        description={<><div>无效提交 {report.measurement.byState?.invalid_submission??0}；任务未完全达成 {report.measurement.byState?.task_failed??0}；环境故障 {report.measurement.byKind.infrastructure}；评分未测量 {report.measurement.byKind.scoring_unmeasured}；已记录协议失败 {report.measurement.byKind.protocol}；超时 {report.measurement.byKind.timeout}；工具执行失败 {report.measurement.byKind.tool_execution}。低分与空输出本身不构成环境故障证据。</div>
+        message={`完整测试：已完成 ${report.measurement.completed}/${report.measurement.expected}；有效测量 ${report.measurement.measured}/${report.measurement.expected}；${report.measurement.scopeMismatch?'历史计划范围与记录不一致，覆盖率未知':report.measurement.scoringComplete?'评分已完整':'存在缺测或待复核项'}`}
+        description={<>{!!report.measurement.outOfScopeScenarioIds?.length&&<div>另有 {report.measurement.outOfScopeScenarioIds.length} 条记录不在冻结计划内。</div>}<div>无效提交 {report.measurement.byState?.invalid_submission??0}；任务未完全达成 {report.measurement.byState?.task_failed??0}；环境故障 {report.measurement.byKind.infrastructure}；评分未测量 {report.measurement.byKind.scoring_unmeasured}；已记录协议失败 {report.measurement.byKind.protocol}；超时 {report.measurement.byKind.timeout}；工具执行失败 {report.measurement.byKind.tool_execution}。低分与空输出本身不构成环境故障证据。</div>
           {report.measurement.protocol.observed>0?<div>首轮协议合法 {report.measurement.protocol.firstPassValid}/{report.measurement.protocol.observed}；一次纠错后协议恢复 {report.measurement.protocol.recovered}。协议合法不代表任务成功。</div>:<div>原记录未采集首轮协议与纠错指标；这些指标未知，不能将记录中的0次失败解释为全部遵循了协议。</div>}
           <div>{report.completeAssessment?.policy}</div>
           <div>{report.comparisonContract?.runtimeObservation}</div>

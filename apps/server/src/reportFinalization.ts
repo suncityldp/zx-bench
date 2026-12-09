@@ -59,7 +59,7 @@ export function completeAssessment(rows:any[],scenarios:any[]) {
   const averages=computeSourceQuestionDimAvgs(scores,scenarios);
   const expectedSources=new Set(scenarios.map(sourceKey)).size;
   return {version:'complete-fixed-denominator-v2',averageScore:computeWeightedTotal(averages),
-    dimensionScores:Object.fromEntries(averages),measurement:summarizeMeasurements(rows,scenarios.length),
+    dimensionScores:Object.fromEntries(averages),measurement:summarizeMeasurements(rows,scenarios.map(scenario=>scenario.id)),
     sourceMeasurement:{expected:expectedSources,measured:expectedSources-incompleteSources.size,unmeasured:incompleteSources.size},
     policy:'全量固定分母v2；任一子任务未测量的来源题按0分记账并披露为未测量，不代表已测能力为0；原始题级得分和历史答卷不改写。只有显式白名单的一次补测可覆盖原记录，不择高分。'};
 }

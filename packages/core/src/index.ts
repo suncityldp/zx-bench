@@ -195,7 +195,7 @@ export type { EvaluationRouteInput } from './evaluationLab/dimensionEvaluationPo
 export { buildHardApiControlPlan, hardApiBody, gradeHardApi } from './evaluationLab/hardApiControlPlan.js';
 export { checkRegression, parseRegressionExport } from './regression.js';
 export type { RegressionRun } from './regression.js';
-export { createBenchmarkPack, verifyBenchmarkPack, snapshotHash } from './contracts/pack.js';
+export { canonicalSnapshotHash, createBenchmarkPack, verifyBenchmarkPack, snapshotHash } from './contracts/pack.js';
 export { qualifyExecutionReference, assertExecutionQualification } from './contracts/executionReference.js';
 export { comparisonContract, compareRunContracts, freezeInteractionHashes } from './contracts/comparison.js';
 export { assertNextInferenceProtocol } from './model/reasoningPolicy.js';

@@ -6,7 +6,7 @@
  * 维度权重配置（总和 = 1.0），按大模型实际应用中各能力重要性分配，并与题量份额匹配
  */
 import type { ScenarioResult, JudgeResult, Scenario } from '@zxbench/types';
-import { readMeasurementEvidence, scoringBlocker } from './report/measurement.js';
+import { readMeasurementEvidence, recordedCandidateLimit, scoringBlocker } from './report/measurement.js';
 
 export const DIMENSION_WEIGHTS: Record<string, number> = {
   program: 0.17,           // 编程能力：最高频落地场景，保持最高权重（原 0.20，让 0.03 给新增的 agent_loop）
@@ -297,7 +297,6 @@ const EVALUATION_FAILED_RE = /^Evaluation failed:/i;
  * 模型能力约束提前终止。该标记用于避免后续的空输出兜底把它误归为工程失败；
  * HARD_TIME_LIMIT / REASONING_TOKEN_BUDGET 对所有模型采用同一约束，故按 0 分计入聚合。
  */
-const LIMIT_EXCEEDED_EVIDENCE_RE = /^(REASONING_TOKEN_BUDGET|HARD_TIME_LIMIT):/i;
 
 
 /** Missing SAY is distinct from an empty model response. */
@@ -338,7 +337,7 @@ export function classifyEngineeringFailure(r: EngineeringFailureInput): Engineer
   if (worldCapabilityFailure(r)) return null;
   if (ev.some(e => e.startsWith('STRUCTURED_EMPTY_ANSWER:'))) return null;
   // 统一能力约束内未作答：按 0 分计入总分，不能再被空输出证据/空 modelOutput 剔除。
-  if (ev.some((e) => LIMIT_EXCEEDED_EVIDENCE_RE.test(e))) return null;
+  if (recordedCandidateLimit(ev)) return null;
   if (ev.some((e) => EMPTY_OUTPUT_EVIDENCE_RE.test(e))) return 'empty_output';
   // 仅当调用方显式提供 modelOutput 且为空白时才据此判定（聚合映射常省略该字段，不可臆断）
   if (r.modelOutput !== undefined && r.modelOutput !== null && !r.modelOutput.trim()) return 'empty_output';

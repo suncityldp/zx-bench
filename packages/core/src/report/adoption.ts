@@ -1,5 +1,5 @@
 import type { Scenario } from '@zxbench/types';
-import { snapshotHash } from '../contracts/pack.js';
+import { canonicalSnapshotHash, snapshotHash } from '../contracts/pack.js';
 export interface AdoptionPolicy {
   version:'fixed-infrastructure-v1'|'lineage-v2'; baseRunId:string; supplementalRunId:string;
   scenarioIds:string[]; reasons:Record<string,string>;
@@ -18,7 +18,7 @@ export function adoptCompleteResults<T extends {scenarioId:string}>(base:Adoptio
     ||supplement.results.some(r=>!ids.has(r.scenarioId)))throw Error('ADOPTION_SUPPLEMENT_INCOMPLETE');
   for(const s of supplement.scenarios) {
     const old=originals.get(s.id);
-    if(!ids.has(s.id)||!old||snapshotHash(old)!==snapshotHash(s))throw Error('ADOPTION_QUESTION_HASH_MISMATCH');
+    if(!ids.has(s.id)||!old||canonicalSnapshotHash(old)!==canonicalSnapshotHash(s))throw Error('ADOPTION_QUESTION_HASH_MISMATCH');
   }
   const replacements=new Map(supplement.results.map(r=>[r.scenarioId,r]));
   const lineage=(r:T)=>{let meta:any=(r as any).outputMetadata;try{if(typeof meta==='string')meta=JSON.parse(meta);}catch{meta={};}return (r as any).lineage??meta?.evaluationAudit?.lineage??null;};

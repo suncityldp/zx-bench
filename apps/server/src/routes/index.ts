@@ -873,11 +873,12 @@ async function rejudgeSavedResult(
 }
 
 async function refreshRunSummaryAfterJudgeRescore(runId: string): Promise<void> {
-  const [run, results] = await Promise.all([
+  const [run, attempts] = await Promise.all([
     prisma.evalRun.findUnique({ where: { id: runId } }),
     prisma.scenarioResult.findMany({ where: { evalRunId: runId } }),
   ]);
   if (!run) return;
+  const results = selectLatestScenarioResults(attempts);
   const engStats = createDimAvgExclusionStats();
   const dimAverages = await computeDifficultyWeightedDimAvgs(
     results.map((item) => ({
@@ -3161,7 +3162,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         reportContent: run.reportContent || null,
         completeAssessment:fixedAssessment,
         adoption:finalAdoption?.provenance??null,
-        measurement:summarizeMeasurements(results,benchmarkTotal),
+        measurement:summarizeMeasurements(results,runSnapshot?.map(scenario=>scenario.id)??benchmarkTotal),
         programmingExecution: summarizeProgrammingExecution(results, runSnapshot),
         comparisonContract:comparisonContract(parseStoredJson<RunManifest|null>(run.manifest,null)),
         model: modelInfo,
@@ -3854,7 +3855,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         runCount: group.runIds.length,
         evaluatedAt: group.createdAt,
         latestRunId: group.latestRunId,
-        measurement:summarizeMeasurements(results,benchmarkTotal),
+        measurement:summarizeMeasurements(results,scope==='latest'&&group.latestSnapshot ? group.latestSnapshot.map(scenario=>scenario.id) : benchmarkTotal),
         totalInputTokens: Math.max(group.latestSummary?.totalInputTokens ?? 0, sumInputTokens),
         totalOutputTokens: Math.max(group.latestSummary?.totalOutputTokens ?? 0, sumOutputTokens),
         totalTokens: (sumInputTokens + sumOutputTokens) || ((group.latestSummary?.totalInputTokens ?? 0) + (group.latestSummary?.totalOutputTokens ?? 0)),
@@ -4020,20 +4021,15 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           ] },
         ],
       },
-      select: { id: true, evalRunId: true, scenarioId: true, dimension: true, finishedAt: true },
-      orderBy: [{ dimension: 'asc' }, { finishedAt: 'asc' }],
+      select: { id: true, scenarioId: true },
     });
-    // A run can contain multiple historical result rows for the same scenario
-    // (retries/resumes). Judge-only recovery is question-scoped: rejudge only the
-    // newest missing-Judge row per run/scenario, otherwise one answer is charged
-    // repeatedly and the aggregate still deduplicates it later.
-    const targetByQuestion = new Map<string, typeof rawTargets[number]>();
-    for (const target of rawTargets) {
-      const key = `${target.evalRunId}\u0000${target.scenarioId}`;
-      const previous = targetByQuestion.get(key);
-      if (!previous || target.finishedAt > previous.finishedAt) targetByQuestion.set(key, target);
-    }
-    const targets = [...targetByQuestion.values()];
+    const pendingIds = new Set(rawTargets.map(row => row.id));
+    const attempts = rawTargets.length ? await prisma.scenarioResult.findMany({
+      where: { evalRunId: { in: runIds }, scenarioId: { in: [...new Set(rawTargets.map(row => row.scenarioId))] } },
+      select: { id: true, evalRunId: true, scenarioId: true, dimension: true, startedAt: true, finishedAt: true },
+    }) : [];
+    const targets = selectLatestResultsByKey(attempts, row => JSON.stringify([row.evalRunId, row.scenarioId]))
+      .filter(row => pendingIds.has(row.id));
     // Start single-call dimensions first so a provider problem is detected before
     // entering the more expensive 3-pass program Judge ensemble.
     targets.sort((a, b) => Number(a.dimension === 'program') - Number(b.dimension === 'program')
@@ -4063,6 +4059,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     void (async () => {
       try {
         let cursor = 0;
+        const updatedRuns = new Set<string>();
         const rateLimitStateFor = (judgeConfigId?: string): JudgeRecoveryRateLimitState => {
           const key = judgeConfigId || '__frozen_judge__';
           let state = rateLimitStateByJudgeConfigId.get(key);
@@ -4099,8 +4096,10 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
                 }
               }
               job.judgeCalls += outcome.judgeCalls;
-              if (outcome.status === 'rescored') job.rescored++;
-              else job.skipped++;
+              if (outcome.status === 'rescored') {
+                updatedRuns.add(target.evalRunId);
+                job.rescored++;
+              } else job.skipped++;
             } catch (error) {
               job.failed++;
               job.errors.push({
@@ -4117,7 +4116,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           { length: Math.min(concurrency, targets.length) },
           (_, workerIndex) => worker(workerIndex),
         ));
-        await Promise.all(runIds.map((runId) => refreshRunSummaryAfterJudgeRescore(runId)));
+        await Promise.all([...updatedRuns].map(refreshRunSummaryAfterJudgeRescore));
         job.status = 'completed';
       } catch (error) {
         job.status = 'failed';

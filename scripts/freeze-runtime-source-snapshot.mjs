@@ -46,6 +46,8 @@ const optionalResourcePaths = [
   'data/execution/selected-json.json','data/execution/source11-native.json','packages/core/src/evaluationLab/selectedJson.ts','data/office/file-release-1.2.json',
 ];
 const evaluationHistoryPaths = [
+  'packages/core/src/contracts/pack.ts', 'packages/core/src/report/adoption.ts', 'packages/core/src/sourceQuestionScoring.ts',
+  'apps/server/src/reportFinalization.ts',
   'apps/server/prisma/schema.prisma', 'apps/server/src/runOverview.ts', 'apps/server/src/resultSelection.ts',
   'packages/types/src/runOverview.ts', 'packages/utils/src/candidateMetrics.ts',
 ];

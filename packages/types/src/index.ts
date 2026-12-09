@@ -937,7 +937,7 @@ export interface MultiRunStats {
 
 /** Content-addressed, JSON-compatible snapshot. Never includes model credentials. */
 export interface BenchmarkPack {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   hash: string;
   scenarios: Scenario[];
 }
