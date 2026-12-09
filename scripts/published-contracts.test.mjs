@@ -45,6 +45,11 @@ test('the public selection, scenario definitions, and execution bindings ship to
   assert.ok(checked.size > 0);
 });
 
+test('the Office formula calculator keeps its frozen release bytes', () => {
+  assert.equal(digest(read('scripts/office_calc_values.py')),
+    'cc1373162dce2877a63020031569e2260e2a3eff039e0f99b74de926ae36249f');
+});
+
 test('the public deployment entry points link to files in the checkout', () => {
   for (const document of ['README.md', 'README.en.md', 'docs/install-optional-resources-v0.3.md']) {
     for (const match of read(document).toString('utf8').matchAll(/\]\(([^)\s]+)\)/g)) {

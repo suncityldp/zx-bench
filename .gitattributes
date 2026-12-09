@@ -15,3 +15,4 @@ data/gold/independent-20261205/** -text
 data/evidence/current-selected-results-service-20261111/** -text
 packages/core/released-evaluators/** -text
 data/office/file-release-1.2.json -text
+scripts/office_calc_values.py -text whitespace=cr-at-eol
