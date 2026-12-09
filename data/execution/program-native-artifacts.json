@@ -19,7 +19,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-001/release-qualification.json",
@@ -46,7 +46,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -101,7 +101,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-002/release-qualification.json",
@@ -128,7 +128,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -183,7 +183,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-003/release-qualification.json",
@@ -210,7 +210,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -265,7 +265,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-004/release-qualification.json",
@@ -292,7 +292,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -347,7 +347,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-005/release-qualification.json",
@@ -374,7 +374,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -429,7 +429,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-006/release-qualification.json",
@@ -456,7 +456,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -511,7 +511,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-007/release-qualification.json",
@@ -538,7 +538,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -593,7 +593,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-008/release-qualification.json",
@@ -620,7 +620,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -675,7 +675,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-009/release-qualification.json",
@@ -702,7 +702,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -757,7 +757,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-010/release-qualification.json",
@@ -784,7 +784,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -839,7 +839,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-011/release-qualification.json",
@@ -866,7 +866,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -921,7 +921,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-012/release-qualification.json",
@@ -948,7 +948,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1003,7 +1003,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-013/release-qualification.json",
@@ -1030,7 +1030,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1085,7 +1085,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-014/release-qualification.json",
@@ -1112,7 +1112,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1167,7 +1167,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-015/release-qualification.json",
@@ -1194,7 +1194,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1249,7 +1249,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-016/release-qualification.json",
@@ -1276,7 +1276,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1331,7 +1331,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-017/release-qualification.json",
@@ -1358,7 +1358,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1413,7 +1413,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-018/release-qualification.json",
@@ -1440,7 +1440,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1495,7 +1495,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-019/release-qualification.json",
@@ -1522,7 +1522,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1577,7 +1577,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-020/release-qualification.json",
@@ -1604,7 +1604,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1659,7 +1659,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-021/release-qualification.json",
@@ -1686,7 +1686,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1741,7 +1741,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-022/release-qualification.json",
@@ -1768,7 +1768,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1823,7 +1823,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-023/release-qualification.json",
@@ -1850,7 +1850,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1905,7 +1905,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-024/release-qualification.json",
@@ -1932,7 +1932,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -1987,7 +1987,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-025/release-qualification.json",
@@ -2014,7 +2014,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -2069,7 +2069,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-026/release-qualification.json",
@@ -2096,7 +2096,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -2151,7 +2151,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-027/release-qualification.json",
@@ -2178,7 +2178,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -2233,7 +2233,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-028/release-qualification.json",
@@ -2260,7 +2260,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -2315,7 +2315,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-029/release-qualification.json",
@@ -2342,7 +2342,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -2397,7 +2397,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-030/release-qualification.json",
@@ -2424,7 +2424,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -2479,7 +2479,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-031/release-qualification.json",
@@ -2506,7 +2506,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -2561,7 +2561,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-032/release-qualification.json",
@@ -2588,7 +2588,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -2643,7 +2643,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-033/release-qualification.json",
@@ -2670,7 +2670,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -2725,7 +2725,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-034/release-qualification.json",
@@ -2752,7 +2752,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -2807,7 +2807,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-035/release-qualification.json",
@@ -2834,7 +2834,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -2889,7 +2889,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-036/release-qualification.json",
@@ -2916,7 +2916,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -2971,7 +2971,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-037/release-qualification.json",
@@ -2998,7 +2998,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -3053,7 +3053,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-038/release-qualification.json",
@@ -3080,7 +3080,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -3135,7 +3135,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-039/release-qualification.json",
@@ -3162,7 +3162,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -3217,7 +3217,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-040/release-qualification.json",
@@ -3240,11 +3240,11 @@
         },
         {
           "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-040/hidden-grader.json",
-          "sha256": "8ac4a886abce862d9007bf47d63f9b96972ffed2a8bc217f58e51d8bd193eb22"
+          "sha256": "b14cac0b06b72a9f1d25b6cdb175942afb4c6a47f311a39080426cc5e2d847f4"
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -3299,7 +3299,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-041/release-qualification.json",
@@ -3326,7 +3326,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -3381,7 +3381,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-042/release-qualification.json",
@@ -3408,7 +3408,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -3463,7 +3463,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-043/release-qualification.json",
@@ -3490,7 +3490,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -3545,7 +3545,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-044/release-qualification.json",
@@ -3572,7 +3572,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -3627,7 +3627,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-045/release-qualification.json",
@@ -3654,7 +3654,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -3709,7 +3709,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-046/release-qualification.json",
@@ -3736,7 +3736,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -3791,7 +3791,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-047/release-qualification.json",
@@ -3818,7 +3818,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -3873,7 +3873,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-048/release-qualification.json",
@@ -3900,7 +3900,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -3955,7 +3955,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-049/release-qualification.json",
@@ -3982,7 +3982,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -4037,7 +4037,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-050/release-qualification.json",
@@ -4064,7 +4064,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -4119,7 +4119,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-051/release-qualification.json",
@@ -4146,7 +4146,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -4201,7 +4201,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-052/release-qualification.json",
@@ -4228,7 +4228,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -4283,7 +4283,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-053/release-qualification.json",
@@ -4310,7 +4310,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -4365,7 +4365,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-054/release-qualification.json",
@@ -4392,7 +4392,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -4447,7 +4447,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-055/release-qualification.json",
@@ -4474,7 +4474,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -4529,7 +4529,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-056/release-qualification.json",
@@ -4556,7 +4556,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -4611,7 +4611,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-057/release-qualification.json",
@@ -4638,7 +4638,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -4693,7 +4693,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-058/release-qualification.json",
@@ -4720,7 +4720,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -4775,7 +4775,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-059/release-qualification.json",
@@ -4802,7 +4802,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",
@@ -4857,7 +4857,7 @@
       },
       "runtime": {
         "path": "data/execution/program-engineering/runtime.mjs",
-        "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+        "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
       },
       "qualification": {
         "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-060/release-qualification.json",
@@ -4884,7 +4884,7 @@
         },
         {
           "path": "data/execution/program-engineering/runtime.mjs",
-          "sha256": "836eb2f610e244a6ae42753c5e16a18e0d478cf6d739b3cb94473f900380b1e9"
+          "sha256": "1db97b3e270565de251a62c7aea1a8a99cd0de13703cd4e58693c5322e97f29e"
         },
         {
           "path": "packages/core/dist/execution/containerRunner.js",

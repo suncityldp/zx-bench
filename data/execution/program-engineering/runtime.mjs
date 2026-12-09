@@ -127,16 +127,26 @@ export async function createWorld(arm, out) {
         at: new Date().toISOString(),
         remainingMs: left,
       });
-      const res = await dockerExec(
-        s.containerName,
-        ['sh', '-c', `export HOME=/tmp GOCACHE=/tmp/go-build GOPATH=/tmp/gopath; cd /workspace/project && ${args.command}`],
-        Math.min(120_000, left),
-      );
+      const res = args.command.includes('\0')
+        ? {
+          exitCode: 2,
+          timedOut: false,
+          outputLimitExceeded: false,
+          stdout: '',
+          stderr: 'run_sh received a NUL byte in command. Resend the command without embedded NUL bytes.',
+          durationMs: 0,
+          errorClass: 'invalid_argument',
+        }
+        : await dockerExec(
+          s.containerName,
+          ['sh', '-c', `export HOME=/tmp GOCACHE=/tmp/go-build GOPATH=/tmp/gopath; cd /workspace/project && ${args.command}`],
+          Math.min(120_000, left),
+        );
       saveJson(path.join(out, `tool-${i}.result.json`), res);
       return {
         ...res,
         ok: res.exitCode === 0 && !res.timedOut,
-        errorClass: res.timedOut ? 'timeout' : res.exitCode !== 0 ? 'non_zero_exit' : null,
+        errorClass: res.errorClass ?? (res.timedOut ? 'timeout' : res.exitCode !== 0 ? 'non_zero_exit' : null),
         executionBudget: {
           remainingAssistantReplies: budget?.remainingReplies ?? null,
           trajectoryMillisecondsRemaining: Math.max(0, (budget?.deadlineAt ?? startedAt + 1_200_000) - Date.now()),

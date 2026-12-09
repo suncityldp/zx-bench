@@ -9353,7 +9353,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -9384,7 +9384,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "21961ad3b999c92f",
+    "scenarioHash": "daef109d8216e25b",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-031/release-qualification.json",
     "benchmarkSource": {
@@ -9418,7 +9418,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -9449,7 +9449,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "7c955fbc0c716d50",
+    "scenarioHash": "d474141fccf66b89",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-032/release-qualification.json",
     "benchmarkSource": {
@@ -9483,7 +9483,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -9514,7 +9514,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "1397f26626d0ed96",
+    "scenarioHash": "a48775a363268059",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-033/release-qualification.json",
     "benchmarkSource": {
@@ -9548,7 +9548,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -9579,7 +9579,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "d8353bd59949c6fe",
+    "scenarioHash": "f940ca8f31a39f8b",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-034/release-qualification.json",
     "benchmarkSource": {
@@ -9902,7 +9902,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -9933,7 +9933,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "266f842590c0de40",
+    "scenarioHash": "4829ca8949d0fd00",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-035/release-qualification.json",
     "benchmarkSource": {
@@ -10041,7 +10041,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -10072,7 +10072,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "8701bfc627cf8447",
+    "scenarioHash": "ea034679ade2b4d4",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-036/release-qualification.json",
     "benchmarkSource": {
@@ -10106,7 +10106,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -10137,7 +10137,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "bf8624ccbc87d7f4",
+    "scenarioHash": "0992a9079ca53298",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-037/release-qualification.json",
     "benchmarkSource": {
@@ -10171,7 +10171,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -10202,7 +10202,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "424a932a4f9823d4",
+    "scenarioHash": "8d2039840afe8841",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-038/release-qualification.json",
     "benchmarkSource": {
@@ -10236,7 +10236,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -10267,7 +10267,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "8ab3fbc87d0c0cb3",
+    "scenarioHash": "fc93dacd34021a66",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-039/release-qualification.json",
     "benchmarkSource": {
@@ -11020,7 +11020,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -11051,7 +11051,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "bc845ee54f24de94",
+    "scenarioHash": "6acc37d0835001a4",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-040/release-qualification.json",
     "benchmarkSource": {
@@ -11616,7 +11616,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -11647,7 +11647,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "380099af7ce9191c",
+    "scenarioHash": "e0d960fc0d7e26dd",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-041/release-qualification.json",
     "benchmarkSource": {
@@ -11681,7 +11681,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -11712,7 +11712,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "af0f20db596553df",
+    "scenarioHash": "cf0a5f4ec51ee7f8",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-042/release-qualification.json",
     "benchmarkSource": {
@@ -11746,7 +11746,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -11777,7 +11777,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "7816408f453b66e5",
+    "scenarioHash": "a5066b7643ad51ec",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-001/release-qualification.json",
     "benchmarkSource": {
@@ -11811,7 +11811,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -11842,7 +11842,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "33a5d442e67f27fc",
+    "scenarioHash": "bbcc810eb0c01cb9",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-043/release-qualification.json",
     "benchmarkSource": {
@@ -11876,7 +11876,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -11907,7 +11907,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "8295b123fc39b84b",
+    "scenarioHash": "3e3b888eb87a2af6",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-044/release-qualification.json",
     "benchmarkSource": {
@@ -11941,7 +11941,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -11972,7 +11972,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "ac2537909aac2239",
+    "scenarioHash": "80f0fe8e3e3c6611",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-045/release-qualification.json",
     "benchmarkSource": {
@@ -12292,7 +12292,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -12323,7 +12323,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "a39c6bcb89c838bb",
+    "scenarioHash": "128129d1b932f6c3",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-046/release-qualification.json",
     "benchmarkSource": {
@@ -12357,7 +12357,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -12388,7 +12388,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "2afacbb002db90e7",
+    "scenarioHash": "aee4cd6ff68565f9",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-047/release-qualification.json",
     "benchmarkSource": {
@@ -12546,7 +12546,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -12577,7 +12577,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "26a51db09238e675",
+    "scenarioHash": "96633c25724ec3a3",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-002/release-qualification.json",
     "benchmarkSource": {
@@ -12675,7 +12675,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -12706,7 +12706,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "001763fc917761e5",
+    "scenarioHash": "49c7660c21502464",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-004/release-qualification.json",
     "benchmarkSource": {
@@ -12740,7 +12740,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -12771,7 +12771,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "6f8d0b6a6b6bbed1",
+    "scenarioHash": "765cb0572d1103e1",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-005/release-qualification.json",
     "benchmarkSource": {
@@ -12805,7 +12805,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -12836,7 +12836,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "4f77d85497d17b3a",
+    "scenarioHash": "db7429782b3641ea",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-048/release-qualification.json",
     "benchmarkSource": {
@@ -13528,7 +13528,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -13559,7 +13559,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "61f5c13df75abf3c",
+    "scenarioHash": "8e22b6486bce9e7c",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-049/release-qualification.json",
     "benchmarkSource": {
@@ -14029,7 +14029,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -14060,7 +14060,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "f3576c99a14eea49",
+    "scenarioHash": "06bad415e0c4191c",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-050/release-qualification.json",
     "benchmarkSource": {
@@ -14262,7 +14262,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -14293,7 +14293,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "6e1803f90c966760",
+    "scenarioHash": "9d155dcd3b4fd720",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-051/release-qualification.json",
     "benchmarkSource": {
@@ -14327,7 +14327,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -14358,7 +14358,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "1b6a3c754b04b020",
+    "scenarioHash": "f12393c6b0d549d8",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-052/release-qualification.json",
     "benchmarkSource": {
@@ -14941,7 +14941,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -14972,7 +14972,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "3e632a629cf5e685",
+    "scenarioHash": "7556659ba88dca49",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-053/release-qualification.json",
     "benchmarkSource": {
@@ -15006,7 +15006,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -15037,7 +15037,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "08f93e6bc2c7c904",
+    "scenarioHash": "d55fbddf4dd74742",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-016/release-qualification.json",
     "benchmarkSource": {
@@ -15071,7 +15071,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -15102,7 +15102,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "7831a5f48ae75f98",
+    "scenarioHash": "39987ee91681fb64",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-003/release-qualification.json",
     "benchmarkSource": {
@@ -15136,7 +15136,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -15167,7 +15167,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "76e16bab4be236f0",
+    "scenarioHash": "de30a5888cb94386",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-054/release-qualification.json",
     "benchmarkSource": {
@@ -15874,7 +15874,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -15905,7 +15905,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "4ea103732bc18b59",
+    "scenarioHash": "937575fec57b500b",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-007/release-qualification.json",
     "benchmarkSource": {
@@ -15939,7 +15939,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -15970,7 +15970,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "fe36b5aeb4659bb2",
+    "scenarioHash": "88d14865db5499c2",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-006/release-qualification.json",
     "benchmarkSource": {
@@ -16551,7 +16551,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -16582,7 +16582,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "1f7fe1f7bb6e8760",
+    "scenarioHash": "520b2907d22db5b7",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-017/release-qualification.json",
     "benchmarkSource": {
@@ -16782,7 +16782,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -16813,7 +16813,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "b5af66c84a8a4036",
+    "scenarioHash": "334f52a73b534ea4",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-055/release-qualification.json",
     "benchmarkSource": {
@@ -16893,7 +16893,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -16924,7 +16924,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "a8487c8edee8d71e",
+    "scenarioHash": "f4c885bae032f675",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-056/release-qualification.json",
     "benchmarkSource": {
@@ -16958,7 +16958,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -16989,7 +16989,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "e6a2e47be4f791f7",
+    "scenarioHash": "99d6a4f31757829c",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-010/release-qualification.json",
     "benchmarkSource": {
@@ -17023,7 +17023,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -17054,7 +17054,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "bf4f9120c6282351",
+    "scenarioHash": "1002dbf0d339f844",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-011/release-qualification.json",
     "benchmarkSource": {
@@ -17307,7 +17307,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -17338,7 +17338,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "9eeb7eacceb8c99d",
+    "scenarioHash": "e9b3944f779dbf81",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-057/release-qualification.json",
     "benchmarkSource": {
@@ -17372,7 +17372,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -17403,7 +17403,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "8f8861c0912196e9",
+    "scenarioHash": "8c5d97fcd0df5594",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-018/release-qualification.json",
     "benchmarkSource": {
@@ -17437,7 +17437,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -17468,7 +17468,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "91b0032f8a02208c",
+    "scenarioHash": "6f9f4953e3a4fb1d",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-058/release-qualification.json",
     "benchmarkSource": {
@@ -17502,7 +17502,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -17533,7 +17533,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "08fd26cfcc1bcfec",
+    "scenarioHash": "7bf5042b0d954bd4",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-019/release-qualification.json",
     "benchmarkSource": {
@@ -17910,7 +17910,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -17941,7 +17941,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "b838b33b6b13d2c3",
+    "scenarioHash": "6dcac130f2c770f5",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-020/release-qualification.json",
     "benchmarkSource": {
@@ -17975,7 +17975,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -18006,7 +18006,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "10334ba869b04e78",
+    "scenarioHash": "caa935554a042274",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-021/release-qualification.json",
     "benchmarkSource": {
@@ -18040,7 +18040,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -18071,7 +18071,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "769d29e144924309",
+    "scenarioHash": "0edd33f50fa514ed",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-022/release-qualification.json",
     "benchmarkSource": {
@@ -18105,7 +18105,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -18136,7 +18136,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "e7f099e5b77e1ccc",
+    "scenarioHash": "463d9baf34f05c2d",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-023/release-qualification.json",
     "benchmarkSource": {
@@ -18318,7 +18318,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -18349,7 +18349,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "e9cfff4caf698d74",
+    "scenarioHash": "db33a3fdad21b47d",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-012/release-qualification.json",
     "benchmarkSource": {
@@ -18383,7 +18383,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -18414,7 +18414,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "6335ab9f19f14b55",
+    "scenarioHash": "71dfd89508767d31",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-024/release-qualification.json",
     "benchmarkSource": {
@@ -18448,7 +18448,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -18479,7 +18479,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "dbe2d9879b803331",
+    "scenarioHash": "bd19f84f779c1985",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-059/release-qualification.json",
     "benchmarkSource": {
@@ -18635,7 +18635,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -18666,7 +18666,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "7d3383324074f9fc",
+    "scenarioHash": "609c5a7f52eab061",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-025/release-qualification.json",
     "benchmarkSource": {
@@ -18700,7 +18700,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -18731,7 +18731,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "05454612e255e7b2",
+    "scenarioHash": "ada00d85b567198a",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-026/release-qualification.json",
     "benchmarkSource": {
@@ -18765,7 +18765,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -18796,7 +18796,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "d5e8623b05552c2c",
+    "scenarioHash": "ae02e4c5ec3b75f9",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-027/release-qualification.json",
     "benchmarkSource": {
@@ -19548,7 +19548,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -19579,7 +19579,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "6b583424aa125299",
+    "scenarioHash": "9125a5660170d129",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-060/release-qualification.json",
     "benchmarkSource": {
@@ -19752,7 +19752,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -19783,7 +19783,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "e79579093e389334",
+    "scenarioHash": "4d2720cdcd9b9ab0",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-008/release-qualification.json",
     "benchmarkSource": {
@@ -19817,7 +19817,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -19848,7 +19848,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "ced7ad924d2e433a",
+    "scenarioHash": "506dac6393939933",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-009/release-qualification.json",
     "benchmarkSource": {
@@ -19882,7 +19882,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -19913,7 +19913,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "e79a09ac3c79b459",
+    "scenarioHash": "b66c6decde203156",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-028/release-qualification.json",
     "benchmarkSource": {
@@ -22867,7 +22867,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -22898,7 +22898,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "ee83f4b89ae2945c",
+    "scenarioHash": "2233941ac8248a42",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-013/release-qualification.json",
     "benchmarkSource": {
@@ -22932,7 +22932,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -22963,7 +22963,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "59228e7e4a3482fb",
+    "scenarioHash": "26107c05af006d21",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-015/release-qualification.json",
     "benchmarkSource": {
@@ -23069,7 +23069,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -23100,7 +23100,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "0d49347eba442dc1",
+    "scenarioHash": "4be039967f2f0502",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-014/release-qualification.json",
     "benchmarkSource": {
@@ -53530,7 +53530,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -53561,7 +53561,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "ce7030a3e1a2ccc7",
+    "scenarioHash": "b7835d055552bebd",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-029/release-qualification.json",
     "benchmarkSource": {
@@ -54310,7 +54310,7 @@
       "nativeSource": {
         "binding": {
           "path": "data/execution/program-native-artifacts.json",
-          "sha256": "7c23d4f5c94c6091372263f473513d175f1ecb05b50c48b432707dd446d0c59a"
+          "sha256": "8ab954cec0967691fbbdb125969bdfa251215aa2622e24ec36e30df6ceb1d6c9"
         },
         "integrationRevision": "program-engineering-v2",
         "systemPrompt": "You are an autonomous senior systems engineer solving a real engineering task inside an isolated Docker container (`/workspace/project`) using the `run_sh` shell tool. Inspect `INCIDENT.md` and the repository first, write targeted tests/benchmarks to reproduce every failure and bottleneck, edit source files directly in `/workspace/project`, and verify both correctness and performance before concluding. Never modify protected files. When finished, stop calling tools and provide a brief summary of your changes.",
@@ -54341,7 +54341,7 @@
       }
     },
     "scenarioVersion": "2.0.0-program-agent-v2",
-    "scenarioHash": "faa2dffd7d6841fe",
+    "scenarioHash": "f316e6a3593ab0b9",
     "reviewStatus": "docker_baseline_and_reference_verified",
     "goldSource": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-030/release-qualification.json",
     "benchmarkSource": {
