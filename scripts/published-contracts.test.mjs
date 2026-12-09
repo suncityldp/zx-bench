@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {existsSync, readFileSync, realpathSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {runtimeOutput} from './runtime-resource.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {test} from 'node:test';
@@ -48,6 +50,22 @@ test('the public selection, scenario definitions, and execution bindings ship to
 test('the Office formula calculator keeps its frozen release bytes', () => {
   assert.equal(digest(read('scripts/office_calc_values.py')),
     'cc1373162dce2877a63020031569e2260e2a3eff039e0f99b74de926ae36249f');
+});
+
+test('frozen local graders may retain their output path inside the opted-in root', (t) => {
+  const allowed = path.resolve(tmpdir());
+  const external = path.join(allowed, 'zxbench-frozen-verifier', 'case-A');
+  const outside = path.join(path.dirname(allowed), 'zxbench-other', 'case-A');
+  const original = process.env;
+  t.after(() => { process.env = original; });
+  process.env = { ...original };
+  delete process.env.ZXBENCH_LOCAL_BENCHMARK_ROOT;
+  process.env.ZXBENCH_FROZEN_BENCHMARK_ROOT = allowed;
+  delete process.env.ZXBENCH_LOCAL_BENCHMARK_OUTPUT_ROOT;
+  assert.ok(isWithinRoot(runtimeOutput(external)));
+  process.env.ZXBENCH_LOCAL_BENCHMARK_OUTPUT_ROOT = allowed;
+  assert.equal(runtimeOutput(external), external);
+  assert.ok(isWithinRoot(runtimeOutput(outside)));
 });
 
 test('the public deployment entry points link to files in the checkout', () => {

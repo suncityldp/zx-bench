@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {boundRuntimeResource,localBenchmarkWorkspace,runtimeOutput} from '../../../../scripts/runtime-resource.mjs';
+import {boundRuntimeResource,localFrozenBenchmarkWorkspace,runtimeOutput} from '../../../../scripts/runtime-resource.mjs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
@@ -21,7 +21,7 @@ interface Binding {
 }
 const root=fileURLToPath(new URL('../../../../',import.meta.url));
 const selectedBindings=()=>{
- const local=localBenchmarkWorkspace();
+ const local=localFrozenBenchmarkWorkspace();
  return (local?[local,root]:[root]).map(dir=>path.join(dir,'data/execution/selected-json.json')).filter(file=>fs.existsSync(file));
 };
 const digest=(value:Buffer|string)=>createHash('sha256').update(value).digest('hex');
@@ -58,7 +58,9 @@ function selected(sourceId:string,frozenBinding?:FileRef){
    checked(binding.dialogueUserTurns[0]).toString('utf8')!==messages[0].content)throw Error('PUBLICATION31_FROZEN_THREE_USER_TURNS_REQUIRED');
   for(const turn of binding.dialogueUserTurns)checked(turn);
  }
- return {binding,messages,bindingRef:{path:path.relative(root,bindingPath).replaceAll(path.sep,'/'),sha256:digest(bytes)}};
+ const relative=path.relative(root,bindingPath);
+ const location=path.isAbsolute(relative)||relative.startsWith('..'+path.sep)?bindingPath:relative.replaceAll(path.sep,'/');
+ return {binding,messages,bindingRef:{path:location,sha256:digest(bytes)}};
 }
 function requiredConfig(config:EvalRunConfig){
  if(config.evaluationMode!=='development'||config.runsPerQuestion!==1||config.judgeEnabled||config.semanticFinalReviewEnabled
