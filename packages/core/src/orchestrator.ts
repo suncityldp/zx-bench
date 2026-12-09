@@ -123,6 +123,7 @@ export function resolveConstraints(
   runConstraints?: EvalConstraints,
   reasoningPolicy?: EvalRunConfig['reasoningPolicy'],
   modelDefaults?: ModelParams,
+  budgetPolicy?: EvalRunConfig['candidateBudgetPolicy'],
 ): EvalConstraints {
   const c: EvalConstraints = { ...(runConstraints || {}) };
   // I3（2026-08-31）：program 维度 answerFirst 默认开启——推理模型在 maxTokens 耗尽时
@@ -141,9 +142,8 @@ export function resolveConstraints(
   if (scenario.maxAnswerTokens != null) c.maxAnswerTokens = scenario.maxAnswerTokens;
   if (reasoningPolicy === 'legacy-dimension-no-think-v1') {
     if (scenario.maxReasoningTokens != null) c.maxReasoningTokens = scenario.maxReasoningTokens;
-  } else {
-    // Authored task budgets must not silently replace the user's independent thinking budget.
-    c.maxReasoningTokens = runConstraints?.maxReasoningTokens ?? 98000;
+  } else if (budgetPolicy !== 'configured' && c.maxReasoningTokens == null) {
+    c.maxReasoningTokens = 98000;
   }
   if (runConstraints?.minimumReasoningTokens != null) {
     c.maxReasoningTokens = Math.max(c.maxReasoningTokens ?? 0, runConstraints.minimumReasoningTokens);
@@ -307,7 +307,7 @@ export async function orchestrateEvaluation(options: OrchestrateOptions): Promis
       status: 'fail', critical: c.critical === true, source: 'rule', evidence: 'No candidate answer' }));
   }
   // Keep evaluator checks and runtime checks together so strict pass includes both.
-  const runtimeConstraints = resolveConstraints(options.scenario, executionConstraints, options.evalConfig.reasoningPolicy, options.modelConfig.defaultParams);
+  const runtimeConstraints = resolveConstraints(options.scenario, executionConstraints, options.evalConfig.reasoningPolicy, options.modelConfig.defaultParams, options.evalConfig.candidateBudgetPolicy);
   const runtimeCriteria = buildConstraintCriteria(runtimeConstraints, result);
   if (runtimeCriteria.length > 0) result.criterionResults = [...(result.criterionResults ?? []), ...runtimeCriteria];
   if (options.scenario.grader === 'structured_contract' && !result.environmentError) {
@@ -327,7 +327,7 @@ export async function orchestrateEvaluation(options: OrchestrateOptions): Promis
   }
   result.lineage=resultLineage(result,options.scenario,options.modelConfig.id,!!options.savedCandidate,options.savedCandidate?.metadata.evaluationAudit?.lineage,options.generationId,
     {systemPrompt:options.systemPrompt,priorMessages:options.priorMessages,modelParams:options.modelParams,
-      constraints:resolveConstraints(options.scenario,options.constraints,options.evalConfig.reasoningPolicy,options.modelConfig.defaultParams),
+      constraints:resolveConstraints(options.scenario,options.constraints,options.evalConfig.reasoningPolicy,options.modelConfig.defaultParams,options.evalConfig.candidateBudgetPolicy),
       toolProtocol:options.evalConfig.toolProtocol,reasoningPolicy:options.evalConfig.reasoningPolicy,inferenceProtocolVersion:options.evalConfig.inferenceProtocolVersion});
   return attachEvaluationAudit(result);
 }
@@ -416,7 +416,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   onProgress?.(options.savedCandidate ? 'replaying_saved_answer' : 'calling_model');
 
   // 合并题目级 + 运行级约束（反拖尾：防止模型无限思考）
-  const effectiveConstraints = resolveConstraints(scenario, constraints, evalConfig.reasoningPolicy, modelConfig.defaultParams);
+  const effectiveConstraints = resolveConstraints(scenario, constraints, evalConfig.reasoningPolicy, modelConfig.defaultParams, evalConfig.candidateBudgetPolicy);
   // The scorer must honor the same answer-placement contract that was injected
   // into the candidate prompt. In particular, run-level answerFirst overrides a
   // scenario prompt that normally requires the answer on the final line.
@@ -760,8 +760,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   // ===== Stage 3-4: 收集原始响应 + 提取输出和元数据 =====
   onProgress?.('building_metadata');
   const configuredOutputTokens = effectiveMaxTokens ?? modelParams.maxTokens ?? 8192;
-  const hasFixedOutputLimit = modelParams.outputLimitPolicy === 'explicit-cap' || modelParams.outputLimitPolicy === 'legacy-fixed'
-    || effectiveConstraints.maxTotalTokens != null || effectiveConstraints.maxAnswerTokens != null;
+  const hasFixedOutputLimit = modelParams.outputLimitPolicy === 'explicit-cap' || modelParams.outputLimitPolicy === 'legacy-fixed';
   let outputMetadata: OutputMetadata = buildOutputMetadata(
     modelResponse.content,
     modelResponse.finishReason,

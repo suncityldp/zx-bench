@@ -233,6 +233,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
    startedAt:new Date(started).toISOString(),finishedAt:new Date().toISOString()
   };
  }
+ const thinkingBudget=options.evalConfig.candidateBudgetPolicy==='configured'?options.evalConfig.constraints?.maxReasoningTokens??null:200000;
  const runLimit=options.evalConfig.constraints?.hardTimeLimitMs;
  const allowance=runLimit??2400000,directory=runtimeOutput(binding.outputRoot);
  fs.mkdirSync(directory,{recursive:true});const out=fs.mkdtempSync(path.join(directory,'run-'));fs.mkdirSync(path.join(out,'temp'));
@@ -250,8 +251,8 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
    if(binding.dialogueUserTurns)save(path.join(out,'dialogue','turn-'+(turn+1),'history-before.json'),history);
    const remaining=runLimit!=null?allowance-(Date.now()-started):allowance;
    if(remaining<=0)throw Error('SELECTED_JSON_TASK_TIME_LIMIT');
-   const params=selectedCloudModelParams(modelConfig,options.modelParams,remaining);
-   response=await callModel({...options,config:modelConfig,params,constraints:{maxReasoningTokens:200000,hardTimeLimitMs:remaining},
+   const params=selectedCloudModelParams(modelConfig,options.modelParams,remaining,undefined,thinkingBudget);
+   response=await callModel({...options,config:modelConfig,params,constraints:{...(thinkingBudget===null?{}:{maxReasoningTokens:thinkingBudget}),hardTimeLimitMs:remaining},
     systemPrompt:undefined,userPrompt:userTurns[turn],messages:history,exactNativeMessages:true,httpTimeoutMs:remaining,stream:true,
     tools:undefined,retryUnsupportedStreamOptions:false,traceDirectory:path.join(out,binding.dialogueUserTurns?'dialogue/turn-'+(turn+1)+'/generation':'generation'),traceContext:options.traceContext});
    responses.push(response);

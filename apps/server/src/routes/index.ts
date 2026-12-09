@@ -183,7 +183,8 @@ function manifestForPack(runId: string, model: { id: string; name: string; provi
       snapshotHash(contracts.map(({id,contract})=>({id,systemPromptHash:contract.systemPromptHash,messagesHash:contract.messagesHash??null})));
     manifest.toolSchemaHash=contracts.length===1?contracts[0].contract.toolSchemaHash:
       snapshotHash(contracts.map(({id,contract})=>({id,toolSchemaHash:contract.toolSchemaHash})));
-    manifest.models[0].parameters={...selectedCloudModelParams(model,{...JSON.parse(model.defaultParams),temperature:config.temperature},config.constraints?.hardTimeLimitMs??2400000)};
+    const thinkingBudget=config.candidateBudgetPolicy==='configured'?config.constraints?.maxReasoningTokens??null:200000;
+    manifest.models[0].parameters={...selectedCloudModelParams(model,{...JSON.parse(model.defaultParams),temperature:config.temperature},config.constraints?.hardTimeLimitMs??2400000,undefined,thinkingBudget)};
   }
   return manifest;
 }
@@ -1682,17 +1683,9 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       try{assertReviewedTreePausedCreation(config,body.startPaused);}
       catch(error){return reply.status(409).send({success:false,error:String(error)});}
 
-      // 拉齐评测配置：推理模型强制 maxTokens 下限
-      // （防止同一排行榜下不同模型评测条件不一致导致排名失真，如 27B 推理模型被 8192 预算系统性压低）
-      let configNotice: string | null = null;
       let pack: BenchmarkPack;
       try { pack = await selectBenchmarkPack(config, body.dimensionIds); }
       catch (err) { return reply.status(400).send({ success: false, error: String(err) }); }
-      const sourceBound=pack.scenarios.every(scenario=>qualifiedSourceContract(scenario));
-      if (!sourceBound&&modelConfig.reasoningModel && (!config.maxTokens || config.maxTokens < 32768)) {
-        config.maxTokens = 49152;
-        configNotice = `推理模型 ${modelConfig.name} 的 maxTokens 低于 32768，已自动提升至 49152（拉齐评测配置，避免思考链截断压低分数）`;
-      }
       // Bind any available Judge for semantic final-answer review, even when
       // generic mixed Judge scoring is disabled.
       const judgeOptions = await resolveJudgeOptionsForNewRun(config, body.judgeModelConfigId, pack);
@@ -1711,7 +1704,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         },
       });
 
-      reply.send({ success: true, data: { id: run.id, status: run.status, configNotice } });
+      reply.send({ success: true, data: { id: run.id, status: run.status, configNotice: null } });
 
       // A prerequisite-context binding must exist before the first worker can run.
       if (body.startPaused === true) return;
@@ -1821,11 +1814,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           skipped.push({ modelConfigId: mcId, reason: '模型配置不存在' });
           continue;
         }
-        // 逐模型拉齐评测配置：推理模型强制 maxTokens 下限（避免不同模型评测条件不一致）
-        const modelCfg = { ...config } as EvalRunConfig;
-        if (mc.reasoningModel && typeof modelCfg.maxTokens === 'number' && modelCfg.maxTokens < 32768) {
-          modelCfg.maxTokens = 49152;
-        }
+        const modelCfg = { ...config };
         const runId = generateRunId();
         const runName = `${body.name ? body.name + ' · ' : ''}${mc.name}`;
         await prisma.evalRun.create({
@@ -1934,6 +1923,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       // runEvaluation 重新读取 DB 快照后恢复，避免“配置已改但内存仍旧”的隐性漂移。
       console.log(`[Resume] paused controller replaced with fresh DB snapshot for ${id}`);
       cancelEvaluation(id);
+      await ctrl.completionPromise;
       await prisma.evalRun.update({ where: { id }, data: { status: 'failed' } });
     }
 

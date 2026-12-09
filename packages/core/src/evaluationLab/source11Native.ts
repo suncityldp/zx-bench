@@ -35,14 +35,16 @@ function nativeConfig(config:EvalRunConfig){
 function runtimeConfig(config:EvalRunConfig){
  if(config.constraints?.maxTotalTokens!=null||config.constraints?.maxAnswerTokens!=null)throw Error('SOURCE11_FIXED_OUTPUT_CAP_FORBIDDEN');
 }
-export function selectedCloudModelParams(model:Pick<ModelConfig,'name'|'baseUrl'>,params:ModelParams,remaining:number,previousResponseId?:string):ModelParams{
+export function selectedCloudModelParams(model:Pick<ModelConfig,'name'|'baseUrl'>,params:ModelParams,remaining:number,previousResponseId?:string,thinkingBudget:number|null=200000):ModelParams{
  const base=model.baseUrl.replace(/\/$/,'');
  const qwenFlash=model.name==='qwen3.8-flash'&&base==='https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1';
  const deepseekDirect=model.name==='deepseek-flash'&&base==='https://api.deepseek.com';
  const extra={...params.extra};for(const name of ['max_tokens','max_completion_tokens','n_predict','reasoning_effort','previous_response_id'])delete extra[name];
  if(previousResponseId)extra.previous_response_id=previousResponseId;
  if(qwenFlash){
-  Object.assign(extra,{enable_thinking:true,thinking_budget:200000,preserve_thinking:true});
+  Object.assign(extra,{enable_thinking:true,preserve_thinking:true});
+  if (thinkingBudget === null) delete extra.thinking_budget;
+  else extra.thinking_budget=thinkingBudget;
   return {...params,extra,maxTokens:undefined,outputLimitPolicy:'provider-context',retryCount:0,
    reasoningBudgetManagedByProvider:true,timeout:remaining,hardTimeoutMs:remaining};
  }
@@ -143,7 +145,8 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
  runtimeConfig(options.evalConfig);
  if(frozen.binding.sha256!==bindingRef.sha256||scenario.scenarioHash!==hashScenarioShort(scenario))throw Error('QUALIFIED_NATIVE_FROZEN_SCENARIO_CHANGED');
  if(options.savedCandidate)throw Error('SOURCE11_NATIVE_ARTIFACT_REPLAY_REQUIRES_ITS_SAVED_PHYSICAL_DELIVERY');
- selectedCloudModelParams(modelConfig,options.modelParams,allowance);
+ const thinkingBudget=options.evalConfig.candidateBudgetPolicy==='configured'?options.evalConfig.constraints?.maxReasoningTokens??null:200000;
+ selectedCloudModelParams(modelConfig,options.modelParams,allowance,undefined,thinkingBudget);
  const isDeepSeek=modelConfig.name==='deepseek-flash';
  const directory=runtimeOutput(binding.outputRoot);
  fs.mkdirSync(directory,{recursive:true});const out=fs.mkdtempSync(path.join(directory,'run-'));fs.mkdirSync(path.join(out,'temp'));
@@ -195,8 +198,8 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
    const priorRaw=responses.at(-1)?.raw as {object?:string;id?:string}|undefined;
    const previousResponseId=!binding.historyViewTool&&!binding.continuityResponseHandling&&historyViews.length===0
     &&priorRaw?.object==='response'&&typeof priorRaw.id==='string'?priorRaw.id:undefined;
-   const response=await callModel({...options,config:modelConfig,params:selectedCloudModelParams(modelConfig,options.modelParams,remaining,previousResponseId),
-    constraints:{maxReasoningTokens:200000,hardTimeLimitMs:remaining},systemPrompt:contract.systemPrompt,userPrompt:scenario.promptTemplate,
+   const response=await callModel({...options,config:modelConfig,params:selectedCloudModelParams(modelConfig,options.modelParams,remaining,previousResponseId,thinkingBudget),
+    constraints:{...(thinkingBudget===null?{}:{maxReasoningTokens:thinkingBudget}),hardTimeLimitMs:remaining},systemPrompt:contract.systemPrompt,userPrompt:scenario.promptTemplate,
     messages,tools:frozen.tools,parallelToolCalls:binding.parallelToolCalls??false,exactNativeMessages:true,httpTimeoutMs:remaining,stream:true,retryUnsupportedStreamOptions:false,
     traceDirectory:path.join(out,'turn-'+turn,'generation'),traceContext:options.traceContext});
    responses.push(response);save(path.join(out,'turn-'+turn,'response.json'),response);

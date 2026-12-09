@@ -821,6 +821,8 @@ export interface EvalRun {
 }
 
 export interface EvalRunConfig {
+  /** New runs only send explicitly configured reasoning budgets on qualified-source routes. */
+  candidateBudgetPolicy?: 'configured';
   difficultyFilter?: Difficulty[];
   dimensionFilter?: string[];
   specialPack?: 'default' | 'mixed' | 'all' | 'migration-189';

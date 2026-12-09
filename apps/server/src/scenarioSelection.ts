@@ -15,7 +15,8 @@ function enumList(value: unknown, allowed: string[], name: string): void {
 
 /** The same persisted selection configuration is used by preview, single and batch. */
 export function selectionConfig(config: EvalRunConfig, request: { scenarioIds?: string[]; difficultyIds?: Difficulty[]; dimensionIds?: string[] }): EvalRunConfig {
-  const result = { ...config, constraints: { ...config.constraints, hardTimeLimitMs: CANDIDATE_QUESTION_TIMEOUT_MS } };
+  const result: EvalRunConfig = { ...config, candidateBudgetPolicy: 'configured',
+    constraints: { ...config.constraints, hardTimeLimitMs: CANDIDATE_QUESTION_TIMEOUT_MS } };
   if (request.scenarioIds !== undefined) result.scenarioIds = request.scenarioIds;
   if (request.difficultyIds !== undefined) result.difficultyFilter = request.difficultyIds;
   if (request.dimensionIds !== undefined) result.dimensionFilter = request.dimensionIds;

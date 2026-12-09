@@ -27,6 +27,7 @@ import { readLegacyBenchmark } from '../test-fixtures/legacyBenchmark.mjs';
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import type { ModelConfig, ModelParams, Scenario, ScenarioTier } from '@zxbench/types';
 import { callModel } from './model/caller.js';
+import { resolveConstraints } from './orchestrator.js';
 
 /** caller.ts 里 NORMAL_DEFAULT_TOKENS 的值；题级上限低于它一定是废口径遗留 */
 const SAFE_MIN_BUDGET = 8192;
@@ -112,6 +113,14 @@ it('默认策略独立保留思考限制，不发送固定总输出上限', asyn
   const result = await captureRequest({ maxReasoningTokens: 98000, maxAnswerTokens: 1024 }, { maxTokens: RUN_LEVEL_MAX_TOKENS });
   expect(result.maxTokens).toBeUndefined();
   expect(result.prompt).toContain('最终答案必须控制在 1024 个 token');
+});
+
+it('keeps archived reasoning budgets and leaves a new run unbounded unless configured', () => {
+  const scenario = bank[0];
+  expect(resolveConstraints(scenario).maxReasoningTokens).toBe(98000);
+  expect(resolveConstraints(scenario, undefined, undefined, undefined, 'configured').maxReasoningTokens).toBeUndefined();
+  expect(resolveConstraints(scenario, { maxReasoningTokens: 32000 }, undefined, undefined, 'configured').maxReasoningTokens)
+    .toBe(32000);
 });
 
 describe('题库 token 上限数据守卫', () => {

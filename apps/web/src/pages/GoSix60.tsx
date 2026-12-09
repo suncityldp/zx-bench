@@ -40,7 +40,7 @@ export default function GoSix60() {
       setRun(await api<Run>('/api/runs', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: '围棋六维 · 60 题', modelConfigId: model, dimensionIds: [],
-          config: { benchmarkSuite: 'go_six_60', parallelism: 1, constraints: { maxReasoningTokens: 98000 } } }),
+          config: { benchmarkSuite: 'go_six_60', parallelism: 1 } }),
       }));
     } catch (err) { setError((err as Error).message); }
     finally { setLoading(false); }

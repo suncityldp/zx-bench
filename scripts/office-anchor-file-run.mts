@@ -116,7 +116,7 @@ try {
         response=await callModel({config:{id:model.id,name,baseUrl,provider:'openai',apiKey:key,defaultParams:storedParams},
           params:{...params,timeout:remaining,hardTimeoutMs:remaining},userPrompt,messages,tools,parallelToolCalls:false,
           exactNativeMessages:true,stream:true,retryUnsupportedStreamOptions:false,httpTimeoutMs:remaining,
-          constraints:{maxReasoningTokens:98000,hardTimeLimitMs:remaining},traceDirectory:path.join(directory,traceName)});
+          constraints:{...(storedParams.reasoningBudgetManagedByProvider?{}:{maxReasoningTokens:98000}),hardTimeLimitMs:remaining},traceDirectory:path.join(directory,traceName)});
         const terminal=response.generationDiagnostics?.at(-1);
         if(suite.startsWith('formal-')&&terminal?.stopSource==='stream_eof'&&!terminal.providerFinishReason){
           if(streamRetried)throw Error('Provider stream ended before the finish marker in turn '+turn);
