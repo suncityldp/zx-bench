@@ -203,7 +203,7 @@
     "scripts/lib/workflow-read-verification.mjs": "1f637186b9a69a9a7b7b6610b164cdbf1ded2d12ce5b8152b6571337a99c27f0",
     "scripts/lib/workflow-visible-contracts.mjs": "54aa30df3e31e93bc1fcebe0c02a1b838316ceb42facbd7e1dabfac7dfd70b04",
     "scripts/office-anchor-file-run.mts": "831b3a49b1f989044e3c9f33ec37418b477af89161a19d8a4a1f19a61c738de5",
-    "scripts/office-cloud-profile.mts": "967edf5453a54affbed9ef71e28750e63a6b5733eed2cc359b0081bedb756fe0",
+    "scripts/office-cloud-profile.mts": "a9a5d8e3fd7e45a896470227d7cb785c26bd6fcfc12f321cea346d1fd3e4ddd6",
     "scripts/office-extension-judge.mts": "ec2e9fb708a84ab80017b868645b5e3821df92a7ab0aa924a90288d9f00551b4",
     "scripts/office-file-program.mts": "0fb25b1776f8183d8f70feaf8c43c2e0dfbbc9aa9158dc622852658dea4a4319",
     "scripts/office_calc_values.py": "8381a32e433af11f958e3c46dc5fd2568e8ba1c3bbceb3989adc70fbcead206b",

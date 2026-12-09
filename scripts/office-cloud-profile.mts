@@ -16,7 +16,7 @@ export async function officeCloudProfile(provider: 'qwen' | 'deepseek') {
       where: {id: storedId},
       select: {name: true, baseUrl: true, provider: true, apiKey: true},
     }).finally(() => db.$disconnect());
-    if (model?.provider !== 'openai' || !model.apiKey) {
+    if (!model?.apiKey || !['openai', 'openai-compatible'].includes(model.provider)) {
       throw Error(prefix + '_MODEL_CONFIG_ID must identify a saved OpenAI-compatible model with an API key');
     }
     return {name: model.name, baseUrl: model.baseUrl, key: decryptApiKey(model.apiKey)};
