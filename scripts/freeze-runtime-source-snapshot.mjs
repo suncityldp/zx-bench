@@ -29,6 +29,7 @@ const optionalResourcePaths = [
   'data/execution/program-engineering/runtime.mjs',
   'data/execution/program-engineering/grade-captured-project.mjs',
   'data/scenarios/anchor-pack-66.json', 'data/scenarios/anchor-pack-66-office.json',
+  'data/scenarios/anchor-pack-66-v2.json', 'data/scenarios/anchor-pack-66-office-v2.json',
   'apps/server/src/office/file-results.ts', 'apps/server/src/officeComposite.ts', 'apps/server/src/scenarioSelection.ts',
   'packages/core/src/model/timeBudget.ts', 'packages/core/src/evaluators/instructionChecklist.ts',
   'scripts/office-anchor-file-run.mts', 'scripts/office-file-program.mts', 'scripts/office_file_candidate.py',

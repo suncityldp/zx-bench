@@ -1567,7 +1567,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
 
   app.get('/api/scenarios/anchor-pack', async (_request, reply) => {
     try {
-      const packUrl = new URL('../../../../data/scenarios/anchor-pack-66.json', import.meta.url);
+      const packUrl = new URL('../../../../data/scenarios/anchor-pack-66-v2.json', import.meta.url);
       const pack = JSON.parse(fs.readFileSync(packUrl, 'utf8'));
       return { success: true, data: pack };
     } catch (err) {
@@ -1575,8 +1575,9 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     }
   });
 
-  function officeAnchorPack() {
-    const file = new URL('../../../../data/scenarios/anchor-pack-66-office.json', import.meta.url);
+  function officeAnchorPack(revision: 'legacy' | 'current' = 'current') {
+    const file = new URL(revision === 'legacy' ? '../../../../data/scenarios/anchor-pack-66-office.json'
+      : '../../../../data/scenarios/anchor-pack-66-office-v2.json', import.meta.url);
     return JSON.parse(fs.readFileSync(file, 'utf8')) as {
       packId: string; officeSuite: 'formal-1.2'; officeReleaseSha256: string;
       totalTasks: number; generalIds: string[]; officeIds: string[];
@@ -1586,23 +1587,36 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   }
 
   app.get('/api/scenarios/anchor-pack/office', async () => ({ success: true, data: officeAnchorPack() }));
-  app.get('/api/runs/batch/:groupName/anchor-office', async (request) => {
+  app.get('/api/runs/batch/:groupName/anchor-office', async (request, reply) => {
     const { groupName } = request.params as { groupName: string };
-    const pack = officeAnchorPack();
     const runs = await prisma.evalRun.findMany({
       where: { groupName },
       orderBy: { createdAt: 'asc' },
       select: { id: true, manifest: true, modelConfig: { select: { name: true, displayName: true, baseUrl: true } } },
     });
+    const snapshots = runs.flatMap(run => {
+      const scenarios = benchmarkSnapshotFromManifest(run.manifest);
+      return scenarios ? [{run, scenarios}] : [];
+    });
+    const matches = (definition: ReturnType<typeof officeAnchorPack>) => {
+      const required = definition.entries.filter(entry => entry.dimension !== 'office');
+      return snapshots.filter(({scenarios}) => {
+        const byId = new Map(scenarios.map(scenario => [scenario.id, scenario.scenarioHash]));
+        return required.every(entry => byId.get(entry.id) === entry.scenarioHash);
+      });
+    };
+    const current = officeAnchorPack();
+    const legacy = officeAnchorPack('legacy');
+    const currentRuns = matches(current);
+    const legacyRuns = matches(legacy);
+    if (currentRuns.length && legacyRuns.length) {
+      return reply.status(409).send({success: false, error: 'Office anchor batch contains incompatible sample revisions'});
+    }
+    const pack = legacyRuns.length ? legacy : current;
+    const compatible = legacyRuns.length ? legacyRuns : currentRuns;
     const general = pack.entries.filter(entry => entry.dimension !== 'office');
     const dimensionIds = [...new Set(pack.entries.map(entry => entry.displayDimension))];
     const packDetails = { officeIds: pack.officeIds, packId: pack.packId, generalTotal: general.length, dimensionIds };
-    const compatible = runs.flatMap(run => {
-      const scenarios = benchmarkSnapshotFromManifest(run.manifest);
-      if (!scenarios) return [];
-      const byId = new Map(scenarios.map(scenario => [scenario.id, scenario.scenarioHash]));
-      return general.every(entry => byId.get(entry.id) === entry.scenarioHash) ? [{run, scenarios}] : [];
-    });
     if (!compatible.length) return { success: true, data: { ...packDetails, models: [] } };
     const workflow = new OfficeWorkflow();
     const legacyAgentDimensions = ['agent_workflow', 'agent_loop'];
