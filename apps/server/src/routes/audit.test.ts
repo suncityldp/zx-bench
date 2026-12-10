@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { registerRoutes } from './index.js';
 import { selectGoIter17Pack } from '../goIter17Pack.js';
 import { createBenchmarkPack, runMultipleEvaluations, runTieredJudge, snapshotHash, verifyBenchmarkPack } from '@zxbench/core';
@@ -14,6 +15,7 @@ const db = vi.hoisted(() => ({
 }));
 vi.mock('../index.js', () => ({ prisma: db }));
 vi.mock('../calibration/store.js', () => ({ getCalibrationStore: vi.fn() }));
+vi.mock('../office/file-results.js', () => ({ officeFileResults: vi.fn().mockResolvedValue(null) }));
 vi.mock('../calibration/intake.js', () => ({ intakeRuns: vi.fn() }));
 vi.mock('../goIter17Pack.js', async original => ({ ...await original<object>(), selectGoIter17Pack: vi.fn() }));
 vi.mock('@zxbench/core', async importOriginal => ({ ...await importOriginal<object>(), runMultipleEvaluations: vi.fn(), runTieredJudge: vi.fn() }));
@@ -106,24 +108,89 @@ describe('audited run API without network or real database', () => {
     ] });
   });
 
-  it('serves the public 66-question office sample and counts its eleven dimensions', async () => {
-    const response = await app.inject({ method: 'GET', url: '/api/scenarios/anchor-pack/office' });
+  const readScenarioData = (name: string) => JSON.parse(readFileSync('data/scenarios/' + name + '.json', 'utf8'));
+  const bank = new Map<string, any>(readScenarioData('benchmark').map((scenario: any) => [scenario.id, scenario]));
+  const oldGeneral = readScenarioData('anchor-pack-66');
+  const oldOffice = readScenarioData('anchor-pack-66-office');
+  const currentGeneral = readScenarioData('anchor-pack-66-v2');
+  const currentOffice = readScenarioData('anchor-pack-66-office-v2');
+  const reboundIds = ['NEXT-PR-AGENT-001', 'NEXT-PR-AGENT-003', 'NEXT-PR-AGENT-013'];
+  const entriesHash = (entries: unknown) => createHash('sha256').update(JSON.stringify(entries)).digest('hex');
+
+  it('serves both current 66-question samples bound to the public bank and preserves the legacy pair', async () => {
+    const generalResponse = await app.inject({ url: '/api/scenarios/anchor-pack' });
+    const officeResponse = await app.inject({ url: '/api/scenarios/anchor-pack/office' });
+    expect(generalResponse.statusCode).toBe(200);
+    expect(officeResponse.statusCode).toBe(200);
+    const general = generalResponse.json().data;
+    const office = officeResponse.json().data;
+    expect(general).toEqual(currentGeneral);
+    expect(office).toEqual(currentOffice);
+    expect(general.ids).toEqual(oldGeneral.ids);
+    expect(general.entries.map((entry: any) => entry.id)).toEqual(general.ids);
+    expect(general.ids).toHaveLength(66);
+    expect(new Set(general.ids).size).toBe(66);
+    expect(office.generalIds).toEqual(oldOffice.generalIds);
+    expect(office.officeIds).toEqual(oldOffice.officeIds);
+    expect(office.generalIds).toHaveLength(60);
+    expect(office.officeIds).toHaveLength(6);
+    expect(general.packId).not.toBe(oldGeneral.packId);
+    expect(office.packId).not.toBe(oldOffice.packId);
+    expect(general.packSha256).toBe(entriesHash(general.entries));
+    expect(office.sourcePackSha256).toBe(general.packSha256);
+    expect(oldGeneral.packSha256).toBe('819ea4621b10f5ce1b1b6ae79845b0f07ab860d019de6788f29f2791609c395d');
+    expect(entriesHash(oldGeneral.entries)).toBe(oldGeneral.packSha256);
+    expect(oldOffice.sourcePackSha256).toBe(oldGeneral.packSha256);
+    for (const [pack, previous, key] of [[general, oldGeneral, 'dimension'], [office, oldOffice, 'displayDimension']]) {
+      const counts = new Map<string, number>();
+      for (const entry of pack.entries) counts.set(entry[key], (counts.get(entry[key]) ?? 0) + 1);
+      expect([...counts.values()]).toEqual(Array<number>(11).fill(6));
+      const generalEntries = pack.entries.filter((entry: any) => entry.dimension !== 'office');
+      const incompatible = generalEntries.filter((entry: any) =>
+        bank.get(entry.id)?.scenarioHash !== entry.scenarioHash || !bank.has(entry.id)
+        || bank.get(entry.id).requirements?.requiresLocalMaterial === true).map((entry: any) => entry.id);
+      expect(incompatible).toEqual([]);
+      const changedIds = pack.entries.filter((entry: any, i: number) =>
+        entry.scenarioHash !== previous.entries[i].scenarioHash).map((entry: any) => entry.id).sort();
+      expect(changedIds).toEqual(reboundIds);
+    }
+  });
+
+  function officeFixtureRun(id: string, pack: typeof currentOffice) {
+    const defs = pack.entries.filter((entry: any) => entry.dimension !== 'office').map((entry: any) =>
+      ({...bank.get(entry.id), scenarioHash: entry.scenarioHash}));
+    return {id, manifest: JSON.stringify({benchmarkPack:createBenchmarkPack(defs)}),
+      modelConfig:{name:'mock',displayName:id,baseUrl:'https://example.invalid'}};
+  }
+
+  it.each(['legacy', 'current'])('reports a %s Office batch using only its frozen sample revision', async revision => {
+    const pack = revision === 'legacy' ? oldOffice : currentOffice;
+    db.evalRun.findMany.mockResolvedValueOnce([officeFixtureRun(revision, pack)]);
+    const response = await app.inject({ url: '/api/runs/batch/sample/anchor-office' });
     expect(response.statusCode).toBe(200);
-    const pack = response.json().data;
-    expect(pack.generalIds).toHaveLength(60);
-    expect(pack.officeIds).toHaveLength(6);
-    const counts = new Map<string, number>();
-    for (const { displayDimension } of pack.entries) {
-      counts.set(displayDimension, (counts.get(displayDimension) ?? 0) + 1);
-    }
-    expect(counts.size).toBe(11);
-    expect([...counts.values()]).toEqual(Array<number>(11).fill(6));
-    const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8'));
-    for (const entry of pack.entries.filter((entry: any) => entry.dimension !== 'office')) {
-      const row = bank.find((scenario: any) => scenario.id === entry.id);
-      expect(row?.scenarioHash).toBe(entry.scenarioHash);
-      expect(row.requirements?.requiresLocalMaterial).not.toBe(true);
-    }
+    expect(response.json().data).toMatchObject({packId: pack.packId, generalTotal: 60,
+      models: [{runId: revision, generalMeasured: 0, compositeScore: null}]});
+  });
+
+  it('rejects mixed Office sample revisions rather than combining their scores', async () => {
+    db.evalRun.findMany.mockResolvedValueOnce([officeFixtureRun('old', oldOffice), officeFixtureRun('new', currentOffice)]);
+    const response = await app.inject({ url: '/api/runs/batch/sample/anchor-office' });
+    expect(response.statusCode).toBe(409);
+    expect(response.json().error).toContain('incompatible sample revisions');
+    expect(db.scenarioResult.findMany).not.toHaveBeenCalled();
+  });
+
+  it('previews all 66 current anchor tasks offline without starting a run', async () => {
+    const rows = currentGeneral.ids.map((id: string) => bank.get(id)).map((scenario: any) => ({...scenario,
+      scoring: JSON.stringify(scenario.scoring), requirements: JSON.stringify(scenario.requirements),
+      hiddenTests: JSON.stringify(scenario.hiddenTests), tags: JSON.stringify(scenario.tags)}));
+    db.scenarioDefinition.findMany.mockResolvedValueOnce(rows);
+    const response = await app.inject({ method: 'POST', url: '/api/runs/preview',
+      payload: { scenarioIds: currentGeneral.ids, config: { scenarioIds: currentGeneral.ids } } });
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.json().data.scenarioIds.slice().sort()).toEqual(currentGeneral.ids.slice().sort());
+    expect(runMultipleEvaluations).not.toHaveBeenCalled();
+    expect(db.evalRun.create).not.toHaveBeenCalled();
   });
   it('preview and single/batch creation freeze the same difficulty-selected IDs and hash', async () => {
     db.modelConfig.findMany.mockResolvedValue([model, { ...model, id: 'mock2' }]);
@@ -441,6 +508,54 @@ describe('audited run API without network or real database', () => {
       if (isStream) vi.unstubAllGlobals();
     }
   });
+  it('pauses a refused candidate call without saving a result, then retries it', async () => {
+    const cause = Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:8080'), { code: 'ECONNREFUSED' });
+    vi.mocked(runMultipleEvaluations).mockRejectedValueOnce(
+      new Error('Model request failed: fetch failed (ECONNREFUSED: connect ECONNREFUSED 127.0.0.1:8080)',
+        { cause: new TypeError('fetch failed', { cause }) }));
+    const response = await app.inject({ method: 'POST', url: '/api/runs', payload: {
+      modelConfigId: 'mock', scenarioIds: [row.id], config: { parallelism: 1 },
+    } });
+    expect(response.statusCode, response.body).toBe(200);
+    const id = response.json().data.id;
+    await vi.waitFor(() => expect(saved.get(id)?.status).toBe('paused'));
+    expect(db.scenarioResult.create).not.toHaveBeenCalled();
+    expect(JSON.parse(saved.get(id)!.summary).pauseReason).toContain('CANDIDATE_CONNECTION_REFUSED');
+    const resumed = await app.inject({ method: 'POST', url: `/api/runs/${id}/resume`, payload: {} });
+    expect(resumed.statusCode, resumed.body).toBe(200);
+    await vi.waitFor(() => expect(saved.get(id)?.status).toBe('completed'));
+    expect(runMultipleEvaluations).toHaveBeenCalledTimes(2);
+    expect(db.scenarioResult.create).toHaveBeenCalledOnce();
+  });
+
+  it('only reopens a completed historical run with explicit recovery and preserves measured rows', async () => {
+    const preserved = { ...releasedFixture, id: 'saved-zero' };
+    const frozen = createBenchmarkPack([releasedFixture, preserved]);
+    const runId = 'legacy-connection';
+    const date = new Date('2026-12-08');
+    const base = { dimension: row.dimension, totalScore: 0, modelOutput: '', scenarioVersion: '1',
+      safetyLevel: 'safe', startedAt: date, finishedAt: date, judgeScore: null, deterministicScore: null };
+    const rows = [
+      { ...base, scenarioId: releasedFixture.id, environmentError: true, graderVersion: 'n/a', outputMetadata: JSON.stringify({
+        error: 'Model request failed: fetch failed (ECONNREFUSED: connect ECONNREFUSED 127.0.0.1:8080)',
+        hadPartialOutput: false, outputTokens: 0, finishReason: 'error',
+      }) },
+      { ...base, scenarioId: preserved.id, environmentError: false, graderVersion: preserved.graderVersion, outputMetadata: '{}' },
+    ];
+    db.scenarioResult.findMany.mockResolvedValue(rows);
+    saved.set(runId, { id: runId, status: 'completed', config: JSON.stringify({ inferenceProtocolVersion: 1, parallelism: 1 }),
+      manifest: JSON.stringify({ benchmarkPack: frozen }) });
+    const url = `/api/runs/${runId}/resume`;
+    expect((await app.inject({ method: 'POST', url, payload: {} })).statusCode).toBe(400);
+    const recovered = await app.inject({ method: 'POST', url, payload: { recoverConnectionRefusals: true } });
+    expect(recovered.statusCode, recovered.body).toBe(200);
+    await vi.waitFor(() => expect(db.scenarioResult.create).toHaveBeenCalledOnce());
+    expect(vi.mocked(runMultipleEvaluations).mock.calls.map(([scenario]) => scenario.id)).toEqual([releasedFixture.id]);
+    expect(db.scenarioResult.deleteMany).not.toHaveBeenCalled();
+    expect(db.scenarioResult.update).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(saved.get(runId)?.status).toBe('completed'));
+  });
+
   it('keeps a Docker-blocked question in the queue and retries it after resume', async () => {
     const evaluate = vi.mocked(runMultipleEvaluations).getMockImplementation()!;
     vi.mocked(runMultipleEvaluations).mockRejectedValueOnce(new Error('DOCKER_NOT_READY: startup failed')).mockImplementation(evaluate);

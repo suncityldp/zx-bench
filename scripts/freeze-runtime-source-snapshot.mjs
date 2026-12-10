@@ -15,7 +15,7 @@ const reviewPaths = ['packages/core/src/scoring.ts','packages/core/src/quality.t
 const programPaths = ['packages/core/src/evaluators/repairSubmission.ts','packages/core/src/execution/goSubmission.ts','packages/core/src/execution/isolatedGoJson.ts','packages/core/src/execution/typescriptTypeWorker.ts','scripts/revise-program-contracts.mjs','data/scenarios/program-revision-manifest.json'];
 const semanticPaths = ['packages/core/src/evaluators/semanticMeaningReview.ts','packages/core/src/evaluators/semanticMeaningReview.test.ts','scripts/freeze-runtime-source-snapshot.mjs'];
 const deploymentPaths = ['packages/core/src/execution/imagePreflight.ts','packages/core/src/execution/sessionRunner.ts','packages/core/src/orchestrator.ts','apps/server/src/index.ts','apps/server/src/registerEvaluators.ts','apps/server/src/applicationVersion.ts','scripts/check-docker-images.mjs','scripts/prepare-docker-images.mjs','scripts/export-docker-images.mjs','scripts/configure-server-env.mjs','scripts/check-deployment.mjs','docker/execution-images/runtime.json'];
-const bugfixPaths = ["apps/server/src/modelSecrets.ts","packages/core/src/model/caller.ts","packages/core/src/model/requestEvidence.ts","packages/core/src/model/requestEvidence.test.ts","packages/core/src/evaluators/codeRepair.ts","packages/core/src/evaluators/reviewedWorldFacts.ts","scripts/lib/safety-contract-repairs.mjs"];
+const bugfixPaths = ["apps/server/src/candidateConnection.ts","packages/core/src/evaluators/reviewedHallucination.ts","packages/core/src/evaluators/hallucinationResistance.ts","apps/server/src/modelSecrets.ts","packages/core/src/model/caller.ts","packages/core/src/model/requestEvidence.ts","packages/core/src/model/requestEvidence.test.ts","packages/core/src/evaluators/codeRepair.ts","packages/core/src/evaluators/reviewedWorldFacts.ts","scripts/lib/safety-contract-repairs.mjs"];
 const optionalResourcePaths = [
   'scripts/runtime-resource.mjs',
   'scripts/qualified-native-worker.mjs',
@@ -29,6 +29,7 @@ const optionalResourcePaths = [
   'data/execution/program-engineering/runtime.mjs',
   'data/execution/program-engineering/grade-captured-project.mjs',
   'data/scenarios/anchor-pack-66.json', 'data/scenarios/anchor-pack-66-office.json',
+  'data/scenarios/anchor-pack-66-v2.json', 'data/scenarios/anchor-pack-66-office-v2.json',
   'apps/server/src/office/file-results.ts', 'apps/server/src/officeComposite.ts', 'apps/server/src/scenarioSelection.ts',
   'packages/core/src/model/timeBudget.ts', 'packages/core/src/evaluators/instructionChecklist.ts',
   'scripts/office-anchor-file-run.mts', 'scripts/office-file-program.mts', 'scripts/office_file_candidate.py',
