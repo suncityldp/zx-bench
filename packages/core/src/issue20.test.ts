@@ -41,6 +41,7 @@ describe('Issue #20 offline replay', () => {
     const result = await evaluate(id);
     expect(result).toMatchObject({ totalScore: 100, formatParseSuccess: true, environmentError: false });
     expect(result.evidence).toContainEqual(expect.stringContaining('PROGRESSIVE_RECORDS: submitted=1/1'));
+    expect(result.evidence).toContain(`PROGRESSIVE_ITEM: result, submitted=true, earned=${part(id).points}/${part(id).points}`);
   });
 
   it('accepts formatting permitted by the record parser and keeps separate reasoning out of the grader', async () => {

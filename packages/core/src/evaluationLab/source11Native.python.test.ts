@@ -1,0 +1,91 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { EvalRunConfig } from '@zxbench/types';
+import type { OrchestrateOptions } from '../orchestrator.js';
+import { runSource11Native, selectQualifiedNativePack } from './source11Native.js';
+
+const { spawn, probe, candidate } = vi.hoisted(() => ({ spawn:vi.fn(), probe:vi.fn(), candidate:vi.fn() }));
+vi.mock('node:child_process', async original => ({...await original<object>(), spawn, spawnSync:probe}));
+vi.mock('../model/caller.js', async original => ({...await original<object>(), callModel:candidate}));
+
+const syntheticAnswer='{"submitted":true}\n';
+const resolvedPython=path.resolve('mock-python3');
+const missing=()=>({status:null,error:Object.assign(new Error('missing'),{code:'ENOENT'}),stdout:'',stderr:''});
+const version=()=>({status:0,stdout:JSON.stringify({executable:resolvedPython,version:[3,12,3]}),stderr:''});
+const sourceId='NEXT-O803-SA-CN-024';
+const config={
+ scenarioIds:[sourceId],evaluationMode:'development',runsPerQuestion:1,judgeEnabled:false,
+ semanticFinalReviewEnabled:false,toolProtocol:'native',protocolCorrectionRetries:0,reasoningPolicy:'preserve',
+ constraints:{hardTimeLimitMs:2400000,maxReasoningTokens:200000},
+} as EvalRunConfig;
+
+function ref(file:string) {
+ return {path:file,sha256:createHash('sha256').update(fs.readFileSync(file)).digest('hex')};
+}
+
+function stubNativeWorkerAndGrader() {
+ candidate.mockReset().mockResolvedValue({content:'candidate finished',finishReason:'stop',usage:{inputTokens:2,outputTokens:3,totalTokens:5}});
+ spawn.mockReset().mockImplementation((command:string,args:string[])=>{
+  if(!args[0].endsWith('qualified-native-worker.mjs')){
+   expect(command).toBe(resolvedPython);
+   const child=new EventEmitter();
+   queueMicrotask(()=>{
+    fs.writeFileSync(args.at(-1)!,JSON.stringify({state:'normal_scored',score:75}));
+    child.emit('close',0,null);
+   });
+   return child;
+  }
+  const out=args[2],child=Object.assign(new EventEmitter(),{stdin:new PassThrough(),stdout:new PassThrough(),stderr:new PassThrough()});
+  child.stdin.setEncoding('utf8').on('data',(line:string)=>{
+   const packet=JSON.parse(line), request=JSON.parse(fs.readFileSync(packet.request.path,'utf8'));
+   const replyFile=path.join(out,'reply-'+packet.id+'.json');
+   let value=null;
+   if(request.action==='capture'){
+    const file=path.join(out,'fixture-delivery.json');
+    fs.writeFileSync(file,syntheticAnswer);
+    value={available:true,parseSucceeded:true,protectedInput:true,capture:{artifact:ref(file)}};
+   }
+   fs.writeFileSync(replyFile,JSON.stringify(value));
+   child.stdout.write(JSON.stringify({id:packet.id,ok:true,result:ref(replyFile)})+'\n');
+   if(request.action==='close')queueMicrotask(()=>child.emit('close',0,null));
+  });
+  queueMicrotask(()=>child.stdout.write('{"ready":true}\n'));
+  return child;
+ });
+}
+afterEach(()=>vi.unstubAllEnvs());
+
+describe('qualified native artifact and Python availability', ()=>{
+ it.each(['neither alias','invalid explicit','python3 only'] as const)('preserves physical delivery and finalizes when %s',async mode=>{
+  stubNativeWorkerAndGrader();
+  const explicit=path.resolve('fixture-missing-python');
+  vi.stubEnv('ZXBENCH_PYTHON',mode==='invalid explicit'?explicit:undefined);
+  vi.stubEnv('ZXBENCH_LOCAL_BENCHMARK_ROOT',undefined);
+  probe.mockReset().mockImplementation((cmd:string)=>mode==='python3 only'&&cmd==='python3'?version():missing());
+  const pack=await selectQualifiedNativePack(config);
+  expect(pack?.scenarios[0].id).toBe(sourceId);
+  const result=await runSource11Native({
+   scenario:pack!.scenarios[0],evalConfig:config,
+   modelConfig:{id:'fixture',name:'fixture',baseUrl:'https://example.invalid',apiKey:null},
+   modelParams:{},constraints:config.constraints,
+  } as OrchestrateOptions);
+  const detail=result.outputMetadata.nativeSource as any;
+  expect(result.modelOutput).toBe(syntheticAnswer);
+  expect(detail.artifact.sha256).toBe(ref(detail.artifact.path).sha256);
+  expect(JSON.parse(fs.readFileSync(path.join(detail.outputDirectory,'closed.json'),'utf8')).captured).toBe(true);
+  expect(result.outputMetadata.executionWorldTrace).toMatchObject({physicalDeliveryAvailable:true,workerTerminal:true});
+  expect(probe.mock.calls.map(c=>c[0])).toEqual(mode==='invalid explicit'?[explicit]:['python','python3']);
+  if(mode==='python3 only'){
+   expect(result).toMatchObject({totalScore:75,scoreHistory:[75],environmentError:false});
+   expect(spawn).toHaveBeenCalledTimes(2);
+  }else{
+   expect(result).toMatchObject({scoreHistory:[],environmentError:true});
+   expect(result.evidence).toContain('GRADING_UNAVAILABLE: PYTHON_RUNTIME_UNAVAILABLE');
+   expect(spawn).toHaveBeenCalledTimes(1);
+  }
+ });
+});

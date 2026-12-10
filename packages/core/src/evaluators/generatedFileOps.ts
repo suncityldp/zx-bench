@@ -1,3 +1,4 @@
+import { requireStructuredPython } from './structuredPythonRuntime.js';
 import type { ScenarioResult, CriterionResult } from '@zxbench/types';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -12,8 +13,8 @@ const maintenanceIds = new Set(['NEXT-CLI-SHEBANG-DIRECT-RUN-001','NEXT-CLI-ZERO
 /** Declared fixed fixtures only. Private expected state never enters the candidate namespace. */
 export function evaluateGeneratedFileOps(sourceId: string, output: string, contract: GeneratedFileOpsContract): Partial<ScenarioResult> {
   if (sourceId !== contract.sourceId || !((contract.profile === 'cli-fileops4-fixed-v1' && ids.has(sourceId)) || (contract.profile === 'cli-workflows2-fixed-v1' && newIds.has(sourceId)) || (contract.profile === 'cli-archives2-fixed-v1' && archiveIds.has(sourceId)) || (contract.profile === 'cli-records3-fixed-v1' && recordIds.has(sourceId)) || (contract.profile === 'cli-configs3-fixed-v1' && configIds.has(sourceId)) || (contract.profile === 'cli-maintenance3-fixed-v1' && maintenanceIds.has(sourceId)) || (contract.profile === 'cli-ordered-config-execution-witness-v1' && sourceId === 'NEXT-CLI-ORDERED-FIELD-CONFIG-001'))) return {totalScore:0,environmentError:true,humanReviewRequired:true,evidence:['Declared file-operation profile unavailable']};
-  const called = spawnSync('python',['-B','-X','utf8',fileURLToPath(new URL('./generatedFileOps.py',import.meta.url))],{input:JSON.stringify({sourceId,modelOutput:output,evidenceKey:contract.evidenceKey,profile:contract.profile}),encoding:'utf8',windowsHide:true,timeout:180000,maxBuffer:4194304});
   try {
+    const called = spawnSync(requireStructuredPython('grader').executable,['-B','-X','utf8',fileURLToPath(new URL('./generatedFileOps.py',import.meta.url))],{input:JSON.stringify({sourceId,modelOutput:output,evidenceKey:contract.evidenceKey,profile:contract.profile}),encoding:'utf8',windowsHide:true,timeout:180000,maxBuffer:4194304});
     if (called.status !== 0) throw Error(called.stderr || String(called.error));
     const actual=JSON.parse(called.stdout) as {status:string;checks:Array<{id:string;status:'pass'|'fail';detail:unknown}>;evidencePath?:string;issue?:string};
     const unknown=actual.status==='unknown';const score=actual.status==='pass'?100:0;

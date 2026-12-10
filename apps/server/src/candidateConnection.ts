@@ -45,3 +45,18 @@ export function recoverableCandidateRefusalIds(rows: readonly SavedCandidateAtte
   for (const id of protectedIds) eligible.delete(id);
   return eligible;
 }
+
+// Historical evidence is diagnostic only; it does not authorize a retry.
+export function hasRecordedCandidateRefusal(row: {
+  environmentError?: boolean | null; outputMetadata?: string | null; evidence?: string | null;
+}): boolean {
+  if (!row.environmentError) return false;
+  try {
+    if (row.outputMetadata && isCapturedCandidateRefusal(JSON.parse(row.outputMetadata)?.error)) return true;
+  } catch { /* Try the independently stored evidence. */ }
+  try {
+    const evidence: unknown = row.evidence ? JSON.parse(row.evidence) : null;
+    return Array.isArray(evidence) && evidence.some(entry => typeof entry === 'string'
+      && entry.startsWith('Evaluation failed: ') && isCapturedCandidateRefusal(entry.slice('Evaluation failed: '.length)));
+  } catch { return false; }
+}
