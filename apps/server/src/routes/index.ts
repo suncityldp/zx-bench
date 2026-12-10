@@ -1520,7 +1520,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       data: {
         runId: run.id,
         runName: run.name,
-        measurement: frozenIds ? summarizeMeasurements(selectLatestScenarioResults(runRows), frozenIds) : undefined,
+        measurement: frozenIds ? summarizeMeasurements(selectLatestScenarioResults(runRows).filter(row => frozenIds.includes(row.scenarioId)), frozenIds.length) : undefined,
         connectionRecoveryCount,
         benchmarkPackHash: run.manifest ? (JSON.parse(run.manifest) as RunManifest).benchmarkPack?.hash : undefined,
         status: run.status,
@@ -4302,7 +4302,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         scenario,
         modelConfig,
         modelParams: { ...modelConfig.defaultParams, maxTokens: evalConfig.maxTokens, temperature: evalConfig.temperature },
-        evalConfig: scenario.benchmarkSource ? { ...evalConfig, judgeEnabled: false, escalationEnabled: false } : evalConfig,
+        evalConfig: scenario.benchmarkSource && scenario.graderVersion !== 'hallucination_v8_citation_context' ? { ...evalConfig, judgeEnabled: false, escalationEnabled: false } : evalConfig,
         judgeOptions,
         priorMessages,
         constraints: { ...evalConfig.constraints, hardTimeLimitMs: CANDIDATE_QUESTION_TIMEOUT_MS },
@@ -4849,7 +4849,7 @@ async function runEvaluation(
         scenario,
         modelConfig,
         modelParams: { ...modelConfig.defaultParams, maxTokens: config.maxTokens, temperature: config.temperature },
-        evalConfig: scenario.benchmarkSource ? { ...config, judgeEnabled: false, escalationEnabled: false } : config,
+        evalConfig: scenario.benchmarkSource && scenario.graderVersion !== 'hallucination_v8_citation_context' ? { ...config, judgeEnabled: false, escalationEnabled: false } : config,
         judgeOptions,
         constraints: { ...config.constraints, hardTimeLimitMs: CANDIDATE_QUESTION_TIMEOUT_MS },
         priorMessages,
@@ -5324,7 +5324,7 @@ async function runEvaluation(
           byDimension: Object.fromEntries(summaryEngStats.excludedByDimension),
         },
         qualityReport,
-        measurement: summarizeMeasurements(results, filteredScenarios.map(s => s.id)),
+        measurement: summarizeMeasurements(results, total),
         // P1：清单声明评分器版本 vs 实际执行版本的差异（空对象 = 无漂移，可安全比对历史）
         scorerVersionDrift,
         // ===== 耗时（多模型并行汇总用；resume 后从全量结果还原，见上方 P1 修复）=====

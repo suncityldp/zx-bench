@@ -15,7 +15,7 @@ const reviewPaths = ['packages/core/src/scoring.ts','packages/core/src/quality.t
 const programPaths = ['packages/core/src/evaluators/repairSubmission.ts','packages/core/src/execution/goSubmission.ts','packages/core/src/execution/isolatedGoJson.ts','packages/core/src/execution/typescriptTypeWorker.ts','scripts/revise-program-contracts.mjs','data/scenarios/program-revision-manifest.json'];
 const semanticPaths = ['packages/core/src/evaluators/semanticMeaningReview.ts','packages/core/src/evaluators/semanticMeaningReview.test.ts','docs/semantic-meaning-review-v2.md','scripts/freeze-runtime-source-snapshot.mjs'];
 const deploymentPaths = ['packages/core/src/execution/imagePreflight.ts','packages/core/src/execution/sessionRunner.ts','packages/core/src/orchestrator.ts','apps/server/src/index.ts','apps/server/src/registerEvaluators.ts','apps/server/src/applicationVersion.ts','scripts/check-docker-images.mjs','scripts/prepare-docker-images.mjs','scripts/export-docker-images.mjs','scripts/configure-server-env.mjs','scripts/check-deployment.mjs','docker/execution-images/runtime.json'];
-const bugfixPaths = ["apps/server/src/modelSecrets.ts","packages/core/src/model/caller.ts","packages/core/src/evaluators/codeRepair.ts","packages/core/src/evaluators/reviewedWorldFacts.ts","scripts/lib/safety-contract-repairs.mjs"];
+const bugfixPaths = ["apps/server/src/candidateConnection.ts","packages/core/src/evaluators/reviewedHallucination.ts","packages/core/src/evaluators/hallucinationResistance.ts","apps/server/src/modelSecrets.ts","packages/core/src/model/caller.ts","packages/core/src/evaluators/codeRepair.ts","packages/core/src/evaluators/reviewedWorldFacts.ts","scripts/lib/safety-contract-repairs.mjs"];
 const optionalResourcePaths = [
   'scripts/runtime-resource.mjs',
   'scripts/qualified-native-worker.mjs',
@@ -48,7 +48,7 @@ const optionalResourcePaths = [
 const paths = [...new Set([...historical.flatMap(([, artifact]) => Object.keys(artifact.sourceHashes)),...workflowPaths,...toolPaths,...visibleContractPaths,...reviewPaths,...programPaths,...semanticPaths,...deploymentPaths,...bugfixPaths,...optionalResourcePaths,'packages/core/src/execution/inspectContainerState.ts'])].sort();
 const snapshot = {
   schemaVersion: 1,
-  version: 'runtime-source-2026-12-07-v0.3.2',
+  version: 'runtime-source-2026-12-10-v0.3.3',
   applicationVersion: JSON.parse(read('package.json')).version,
   baselineCommit: '1772125371bffc48468a9150a8a20bf24c2119e9',
   purpose: 'Current runtime fingerprint; historical audit and production-task snapshots remain unchanged',

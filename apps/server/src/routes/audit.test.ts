@@ -369,7 +369,7 @@ describe('audited run API without network or real database', () => {
     await vi.waitFor(() => expect(db.scenarioResult.create).toHaveBeenCalledOnce());
     expect(vi.mocked(runMultipleEvaluations).mock.calls.map(([scenario]) => scenario.id)).toEqual([releasedFixture.id]);
     expect(db.scenarioResult.deleteMany).not.toHaveBeenCalled();
-    expect(db.scenarioResult.update).not.toHaveBeenCalled();
+    expect(rows[1].totalScore).toBe(0);
     await vi.waitFor(() => expect(saved.get(runId)?.status).toBe('completed'));
   });
 
