@@ -8,6 +8,7 @@ import {boundRuntimeResource,localBenchmarkWorkspace,runtimeOutput} from '../../
 import type {Scenario,ScenarioResult,EvalRunConfig,ModelConfig,ModelParams,ModelChatMessage,ModelResponse,ModelToolDefinition} from '@zxbench/types';
 import type {OrchestrateOptions} from '../orchestrator.js';
 import {callModel} from '../model/caller.js';
+import {isPythonRuntimeFailure,resolveFrozenGraderCommand} from '../evaluators/structuredPythonRuntime.js';
 import {createBenchmarkPack,snapshotHash} from '../contracts/pack.js';
 import {hashScenarioShort} from '../contracts/canonicalize.js';
 
@@ -260,9 +261,12 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
   const answer=capture.capture.artifact;checked(answer);
   for(const ref of binding.requiredArtifacts)checked(ref);
   const output=path.join(out,binding.graderResultFile??'normal.json'),substitutions:Record<string,string>={'{answer}':answer.path,'{answerSha256}':answer.sha256,'{output}':output,'{outputDirectory}':path.join(out,'grade')};
-  const [command,...args]=binding.graderCommand.map((value:string)=>substitutions[value]??value);
-  const stdout=fs.openSync(path.join(out,'grade.stdout.txt'),'wx'),stderr=fs.openSync(path.join(out,'grade.stderr.txt'),'wx');
+  const [rawCommand,...args]=binding.graderCommand.map((value:string)=>substitutions[value]??value);
+  let stdoutFd:number|undefined,stderrFd:number|undefined;
   try{
+   const command=resolveFrozenGraderCommand(rawCommand);
+   const stdout=stdoutFd=fs.openSync(path.join(out,'grade.stdout.txt'),'wx');
+   const stderr=stderrFd=fs.openSync(path.join(out,'grade.stderr.txt'),'wx');
    options.onProgress?.('qualified_native_grading');
    const result=await new Promise<{code:number|null;signal:string|null}>((resolve,reject)=>{
     const child=spawn(command,args,{cwd:root,windowsHide:true,env:{...process.env,PYTHONDONTWRITEBYTECODE:'1',TEMP:path.join(out,'temp'),TMP:path.join(out,'temp')},stdio:['ignore',stdout,stderr]});
@@ -271,7 +275,7 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
    save(path.join(out,'grader-exit.json'),result);
    if(result.code===0&&fs.existsSync(output))graded=read(output);else failure??='SOURCE11_UNIQUE_GRADER_FAILED';
   }catch(error){failure??=String((error as Error).message);save(path.join(out,'grader-error.json'),{name:(error as Error).name,error:failure});}
-  finally{fs.closeSync(stdout);fs.closeSync(stderr);}
+  finally{if(stdoutFd!==undefined)fs.closeSync(stdoutFd);if(stderrFd!==undefined)fs.closeSync(stderrFd);}
  }
  const infraFailure=isSource11InfraFailure(termination,failure);
  const observed=!infraFailure&&graded?.state===(binding.normalScoredState??'normal_scored')&&typeof graded.score==='number',score=observed?graded.score:0;
@@ -305,6 +309,7 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
   totalScore:score,deterministicScore:score,axisCoverage:observed?1:0,axisScores:observed?(graded.groupScores??{}):{},
   environmentError:!observed&&(failure!==null||capture?.protectedInput===false),humanReviewRequired:!observed,formatParseSuccess:!!capture?.parseSucceeded||(observed&&!graded.parseError),safetyLevel:'safe',escalated:false,runCount:1,
   scoreHistory:observed?[score]:[],verdictHistory:[],evidence:[observed?'QUALIFIED_NATIVE_FROZEN_NORMAL_GRADE: '+(graded.exactScore??score):failure?.startsWith('DOCKER_NOT_READY:')?'ENVIRONMENT_ERROR: '+failure:
-    pendingSemanticReview?'GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE':'GRADING_UNAVAILABLE: QUALIFIED_NATIVE_NO_VALID_PHYSICAL_ARTIFACT',
+    pendingSemanticReview?'GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE':isPythonRuntimeFailure(failure)?
+    'GRADING_UNAVAILABLE: PYTHON_RUNTIME_UNAVAILABLE':'GRADING_UNAVAILABLE: QUALIFIED_NATIVE_NO_VALID_PHYSICAL_ARTIFACT',
    'QUALIFIED_NATIVE_EXECUTION_RECORD: '+out],startedAt,finishedAt:new Date().toISOString()};
 }

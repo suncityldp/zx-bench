@@ -556,6 +556,27 @@ describe('audited run API without network or real database', () => {
     await vi.waitFor(() => expect(saved.get(runId)?.status).toBe('completed'));
   });
 
+  it('explains why an old connection failure cannot be retried without altering historical attempts', async () => {
+    const runId = 'legacy-without-inference-version';
+    const refusal = 'Model request failed: fetch failed (ECONNREFUSED: connect ECONNREFUSED 127.0.0.1:8080)';
+    const date = new Date('2026-12-08');
+    saved.set(runId,{id:runId,status:'completed',config:'{}',manifest:null});
+    db.scenarioResult.findMany.mockResolvedValueOnce([{
+      id:'legacy-error',evalRunId:runId,scenarioId:releasedFixture.id,dimension:row.dimension,
+      modelOutput:'',environmentError:true,scenarioVersion:'1',graderVersion:'n/a',totalScore:0,
+      evidence:JSON.stringify(['Evaluation failed: '+refusal]),outputMetadata:JSON.stringify({error:refusal,hadPartialOutput:false}),
+      startedAt:date,finishedAt:date,safetyLevel:'safe',axisScores:'{}',scoreHistory:'[]',verdictHistory:'[]',
+    }]);
+    const response = await app.inject({url:'/api/runs/'+runId+'/group-results'});
+    expect(response.statusCode,response.body).toBe(200);
+    expect(response.json().data).toMatchObject({connectionRecoveryCount:0,connectionRecoveryBlock:'legacy_protocol'});
+    const resume = await app.inject({method:'POST',url:'/api/runs/'+runId+'/resume',payload:{recoverConnectionRefusals:true}});
+    expect(resume.statusCode).toBe(409);
+    expect(runMultipleEvaluations).not.toHaveBeenCalled();
+    expect(db.scenarioResult.create).not.toHaveBeenCalled();
+    expect(db.scenarioResult.update).not.toHaveBeenCalled();
+  });
+
   it('keeps a Docker-blocked question in the queue and retries it after resume', async () => {
     const evaluate = vi.mocked(runMultipleEvaluations).getMockImplementation()!;
     vi.mocked(runMultipleEvaluations).mockRejectedValueOnce(new Error('DOCKER_NOT_READY: startup failed')).mockImplementation(evaluate);

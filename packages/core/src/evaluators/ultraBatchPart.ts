@@ -101,6 +101,8 @@ export const ultraBatchPartEvaluator: Evaluator = {
       axisEvidence: { progressive_part: 'rule', ...(reviewed ? {content_accuracy:'rule' as const,format_valid:'rule' as const} : {}) },
       evidence: [`PROGRESSIVE_PART: earned=${result.earned}/${result.points}`, ...(submitted === undefined ? [] : [
         `PROGRESSIVE_RECORDS: submitted=${submitted}/${result.items.length}, rejected=${result.rejectedRecords}, incompleteTail=${result.incompleteTail}, overflow=${result.overflow}`,
+        ...(result as ReturnType<typeof gradeEvidencePart>).items.map(item =>
+          `PROGRESSIVE_ITEM: ${item.key}, submitted=${item.submitted}, earned=${item.earned}/${item.points}`),
       ])],
       formatParseSuccess: reviewed ? reviewed.protocolValid : submitted !== 0 && result.rejectedRecords === 0 && !result.incompleteTail && !result.overflow,
     };

@@ -1,3 +1,4 @@
+import { requireStructuredPython } from './structuredPythonRuntime.js';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import type {CriterionResult, ScenarioResult} from '@zxbench/types';
@@ -17,10 +18,10 @@ const unavailable=(error:unknown):Partial<ScenarioResult>=>({totalScore:0,enviro
 export function evaluateGeneratedXsd(output:string, contract:GeneratedXsdContract):Partial<ScenarioResult> {
   if(contract.profile!=='fixed-xsd1-witnesses-v1'||!Array.isArray(contract.instances)||!contract.instances.length
     ||contract.instances.some(x=>typeof x.id!=='string'||typeof x.xml!=='string'||typeof x.expectedAccept!=='boolean'))return unavailable('Invalid fixed XSD witness declaration');
-  const run=spawnSync(process.env.ZXBENCH_PYTHON??'python',['-B','-X','utf8',fileURLToPath(new URL('./generatedXsd.py',import.meta.url))],
-    {input:JSON.stringify({text:output,instances:contract.instances}),encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:4*1024*1024});
-  if(run.error||run.status!==0)return unavailable(run.error??run.stderr);
-  try {
+    try {
+    const run=spawnSync(requireStructuredPython('grader').executable,['-B','-X','utf8',fileURLToPath(new URL('./generatedXsd.py',import.meta.url))],
+        {input:JSON.stringify({text:output,instances:contract.instances}),encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:4*1024*1024});
+      if(run.error||run.status!==0)return unavailable(run.error??run.stderr);
     const value=JSON.parse(run.stdout) as {runtimeUnavailable?:boolean;error?:string;strict:Outcome;semanticContent:Outcome;runtime:unknown;contentDiagnosticOnly:boolean};
     if(value.runtimeUnavailable)return unavailable(value.error);
     const strict=value.strict, semantic=value.semanticContent;
