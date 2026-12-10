@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import type { Scenario, EvalRunConfig, BenchmarkPack } from '@zxbench/types';
-import { checkScenarioEligibility, createBenchmarkPack } from '@zxbench/core';
+import { checkScenarioEligibility, createBenchmarkPack, hashScenarioShort } from '@zxbench/core';
 import { localBenchmarkWorkspace } from '../../../scripts/runtime-resource.mjs';
 import { verifyReleasedExecutionQualifications } from './executionQualification.js';
 
@@ -118,5 +118,11 @@ export function selectReleasedPack(
   if (rejected.length) throw new Error(`Released eligibility rejected: ${rejected.slice(0,20).join('\n')}`);
   // Validation above enforces the published allowlist. Freeze the complete file
   // definition, including fields not representable in ScenarioDefinition's schema.
-  return createBenchmarkPack(required, 'development');
+  // Rebind only the affected released contract for new runs. Historical
+  // manifests keep the original grader. The source catalogue and IDs stay fixed.
+  return createBenchmarkPack(required.map(s => {
+    if (s.id !== 'GC-064' || s.grader !== 'hallucination_resistance' || s.graderVersion !== 'hallucination_v5') return s;
+    const revised = { ...s, scenarioVersion: '5.0.1', graderVersion: 'hallucination_v8_citation_context' };
+    return { ...revised, scenarioHash: hashScenarioShort(revised) };
+  }), 'development');
 }
