@@ -8,6 +8,7 @@ import type {EvalRunConfig,ModelChatMessage,ModelResponse,Scenario,ScenarioResul
 import type {OrchestrateOptions} from '../orchestrator.js';
 import type {GenerationError} from '../model/generationDiagnostics.js';
 import {callModel} from '../model/caller.js';
+import {isPythonRuntimeFailure,resolveFrozenGraderCommand} from '../evaluators/structuredPythonRuntime.js';
 import {createBenchmarkPack,snapshotHash} from '../contracts/pack.js';
 import {hashScenarioShort} from '../contracts/canonicalize.js';
 import { DEFAULT_EVALUATION_TIME_LIMIT_MS } from '../model/timeBudget.js';
@@ -177,7 +178,8 @@ async function grade(binding:Binding,answer:string,out:string,suffix=''){
  const stderrFile=suffix?`grade-${suffix}.stderr.txt`:'grade.stderr.txt';
  const exitFile=suffix?`grade-${suffix}-exit.json`:'grade-exit.json';
  const substitutions:Record<string,string>={'{answer}':answer,'{output}':path.join(out,normalFile),'{outputDirectory}':path.join(out,gradeDir)};
- const [command,...args]=binding.graderCommand.map(x=>substitutions[x]??x);
+ const [rawCommand,...args]=binding.graderCommand.map(x=>substitutions[x]??x);
+ const command=resolveFrozenGraderCommand(rawCommand);
  const stdout=fs.openSync(path.join(out,stdoutFile),'wx'),stderr=fs.openSync(path.join(out,stderrFile),'wx');
  try{
   await new Promise<void>((resolve,reject)=>{
@@ -358,6 +360,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
   formatParseSuccess:!recoveredMalformedPolicy&&(objectParsed||carrierExtracted),safetyLevel:'safe',escalated:false,runCount:1,scoreHistory:observed?[score]:[],verdictHistory:[],
   evidence:[observed?(program?'SELECTED_PROGRAM_FROZEN_NORMAL_GRADE: ':structured?'SELECTED_STRUCTURED_FROZEN_NORMAL_GRADE: ':'SELECTED_JSON_FROZEN_NORMAL_GRADE: ')+score:
    pendingSemanticReview?'GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE':
+   isPythonRuntimeFailure(failure)?'GRADING_UNAVAILABLE: PYTHON_RUNTIME_UNAVAILABLE':
    'GRADING_UNAVAILABLE: '+(program?'SELECTED_PROGRAM':structured?'SELECTED_STRUCTURED':'SELECTED_JSON')+'_NO_COMPLETE_MEASUREMENT',
    ...(carrierExtracted?['SELECTED_JSON_CARRIER_EXTRACTED: true']:[]),
    ...(providerContextExhausted?['STRUCTURED_EMPTY_ANSWER: provider context limit yielded no final answer']:[]),

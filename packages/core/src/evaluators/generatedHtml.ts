@@ -1,3 +1,4 @@
+import { requireStructuredPython } from './structuredPythonRuntime.js';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import type {CriterionResult,ScenarioResult} from '@zxbench/types';
@@ -10,9 +11,9 @@ export interface GeneratedHtmlContract {
 export function evaluateGeneratedHtml(text:string,contract:GeneratedHtmlContract):Partial<ScenarioResult> {
   const unavailable=(e:unknown):Partial<ScenarioResult>=>({totalScore:0,environmentError:true,humanReviewRequired:true,evidence:['HTML_CONTRACT_RUNTIME_UNAVAILABLE: '+String(e)]});
   if(contract.profile!=='fixed-html-business2-v1'||!['NEXT-SO-ORDER-EMAIL-HTML-001','NEXT-SO-RESUME-HTML-REVISIONS-001'].includes(contract.sourceId))return unavailable('Unknown declared source/profile');
-  const run=spawnSync(process.env.ZXBENCH_PYTHON??'python',['-B','-X','utf8',fileURLToPath(new URL('./generatedHtml.py',import.meta.url))],{input:JSON.stringify({text,contract}),encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:4*1024*1024});
-  if(run.error||run.status!==0)return unavailable(run.error??run.stderr);
-  try {
+    try {
+    const run=spawnSync(requireStructuredPython('grader').executable,['-B','-X','utf8',fileURLToPath(new URL('./generatedHtml.py',import.meta.url))],{input:JSON.stringify({text,contract}),encoding:'utf8',windowsHide:true,timeout:10000,maxBuffer:4*1024*1024});
+      if(run.error||run.status!==0)return unavailable(run.error??run.stderr);
     const value=JSON.parse(run.stdout);
     if(value.runtimeUnavailable)return unavailable(value.error);
     const criteria:CriterionResult[]=[{id:'html_declared_syntax',description:'Explicitly closed standalone finite HTML subset',status:value.semantic.syntaxValid?'pass':'fail',critical:true,source:'verified',evidence:JSON.stringify(value.semantic.syntaxErrors)}, {id:'html_raw_output',description:'Original answer is raw HTML',status:value.outerFenceDiagnosticOnly?'fail':'pass',critical:true,source:'verified',evidence:'No answer rewriting; outer fence extraction is content diagnosis only'}];

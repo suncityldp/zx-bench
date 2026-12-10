@@ -7,7 +7,7 @@ export default defineConfig({
     '@zxbench/utils': fileURLToPath(new URL('./packages/utils/src/index.ts', import.meta.url)),
   } },
   test: {
-    include: ['packages/**/*.test.ts', 'apps/server/src/**/*.test.ts'],
+    include: ['packages/**/*.test.ts', 'apps/server/src/**/*.test.ts', 'apps/web/src/**/*.test.ts'],
     environment: 'node',
     // Keep test-process fan-out bounded on high-core Windows machines. This
     // does not change model inference or benchmark execution concurrency.

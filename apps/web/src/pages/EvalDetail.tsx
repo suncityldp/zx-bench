@@ -5,6 +5,7 @@ import { DownloadOutlined, FileSearchOutlined, ReloadOutlined, SearchOutlined, R
 import type { ScenarioResult } from '@zxbench/types';
 import { useLanguage, dimLabel } from '../i18n';
 import { formatScore } from '../utils/formatScore';
+import { groupRecordedChecks } from '../utils/recordedChecks';
 
 import FreeboardResults from './FreeboardResults';
 import GoReadingProfile, { type GoReadingStudy } from './GoReadingProfile';
@@ -21,6 +22,7 @@ interface GroupResultsData {
   status: string;
   measurement?: { measured: number; expected: number };
   connectionRecoveryCount?: number;
+  connectionRecoveryBlock?: keyof typeof connectionRecoveryNotes;
   groupName: string | null;
   totalRuns: number;
   totalResults: number;
@@ -67,6 +69,25 @@ function formatDuration(start: string | null, end: string | null, lang: 'zh' | '
   if (lang === 'en') return m > 0 ? `${h}h ${m}m` : `${h}h`;
   return m > 0 ? `${h} 小时 ${m} 分钟` : `${h} 小时`;
 }
+
+const connectionRecoveryNotes = {
+  "legacy_protocol": [
+    "This run predates verified retry. Existing scores are unchanged.",
+    "这轮使用旧版协议，无法验证哪些题可以安全补跑。已评分结果保持不变。"
+  ],
+  "missing_snapshot": [
+    "The original question snapshot is missing or invalid. Existing scores are unchanged.",
+    "原始题目快照缺失或无法验证，不能安全补跑。已评分结果保持不变。"
+  ],
+  "candidate_plan": [
+    "This run uses a reserved candidate plan and cannot be extended here.",
+    "这轮使用预留评测计划，不能在这里补跑。"
+  ],
+  "insufficient_evidence": [
+    "The saved records do not identify any unanswered, standalone questions that are safe to retry.",
+    "现有记录无法确认哪些独立题没有收到答案，暂不能安全补跑。"
+  ]
+} as const;
 
 export default function EvalDetail() {
   const { id } = useParams<{ id: string }>();
@@ -381,6 +402,11 @@ export default function EvalDetail() {
             {lang === 'en' ? `Retry ${data.connectionRecoveryCount} connection failures` : `补跑 ${data.connectionRecoveryCount} 道连接失败题`}
           </Button> : undefined} />
       )}
+      {data.connectionRecoveryBlock && (
+        <Alert style={{ marginBottom: 16 }} type="info" showIcon
+          message={lang === 'en' ? "Connection failures cannot be retried in this run" : "本轮的连接失败题不能安全补跑"}
+          description={connectionRecoveryNotes[data.connectionRecoveryBlock][lang === 'en' ? 0 : 1]} />
+      )}
       {data.status === 'paused' && data.summary?.pauseReason && (
         <Alert style={{ marginBottom: 16 }} type="warning" showIcon
           message={lang === 'en' ? 'Evaluation paused' : '评测已暂停'} description={data.summary.pauseReason} />
@@ -510,13 +536,37 @@ export default function EvalDetail() {
               render: (v: boolean) => v ? <Tag color="purple">{lang === 'en' ? 'Escalated' : '已升级'}</Tag> : <Tag>{lang === 'en' ? 'Not escalated' : '未升级'}</Tag>,
             },
             {
-              title: lang === 'en' ? 'Strict AND' : '严格通过', key: 'strict', width: 120,
+              title: <Tooltip title={lang === 'en'
+                ? 'Recorded checks are separate from the question score.'
+                : '这里显示已记录的检查，与本题得分是两回事。'}>{lang === 'en' ? 'Recorded checks' : '已记录检查'}</Tooltip>,
+              key: 'strict', width: 190,
               render: (_: unknown, r: ScenarioResult) => {
-                const criteria = r.criterionResults;
-                if (!criteria?.length) return <Tag>N/A</Tag>;
-                return <Tooltip title={criteria.filter(c => c.status !== 'pass').map(c => `${c.id}: ${c.evidence}`).join('\n')}>
-                  <Tag color={criteria.every(c => c.status === 'pass') ? 'green' : 'red'}>{criteria.filter(c => c.status === 'pass').length}/{criteria.length}</Tag>
-                </Tooltip>;
+                const groups = groupRecordedChecks(r.criterionResults);
+                if (!groups.length) return <Tag>{lang === 'en' ? 'Not recorded' : '无检查记录'}</Tag>;
+                const groupLabel = (kind: 'runtime' | 'other') => kind === 'runtime'
+                  ? (lang === 'en' ? 'Run constraints' : '运行约束')
+                  : (lang === 'en' ? 'Other checks' : '其他检查');
+                return <Collapse size="small" items={[{
+                  key: 'recorded-checks',
+                  label: <Space size={2} wrap>{groups.map(group => <Tag key={group.kind} color={group.color}>
+                    {groupLabel(group.kind)} {group.passed}/{group.checks.length}
+                  </Tag>)}</Space>,
+                  children: <>
+                    <p>{lang === 'en' ? 'Passing these checks does not mean the answer is correct.' : '通过检查不等于答案正确。'}</p>
+                    {groups.map(group => <section key={group.kind}>
+                      <strong>{groupLabel(group.kind)} · {lang === 'en' ? 'Passed / Failed / Unmeasured' : '通过 / 未通过 / 未测'}: {group.passed} / {group.failed} / {group.unmeasured}</strong>
+                      <ul>{group.checks.map((check, i) => <li key={check.id + ':' + i}>
+                        <Tag color={check.status === 'pass' ? 'green' : check.status === 'fail' ? 'red' : undefined}>
+                          {check.status === 'pass' ? (lang === 'en' ? 'Passed' : '通过')
+                            : check.status === 'fail' ? (lang === 'en' ? 'Failed' : '未通过')
+                            : (lang === 'en' ? 'Unmeasured' : '未测')}
+                        </Tag>
+                        {check.description || check.id}
+                        {check.evidence && <div style={{ overflowWrap: 'anywhere' }}>{check.evidence}</div>}
+                      </li>)}</ul>
+                    </section>)}
+                  </>,
+                }]} />;
               },
             },
             {

@@ -37,7 +37,7 @@ import { intakeRuns } from '../calibration/intake.js';
 import type { BenchmarkPack, RunManifest } from '@zxbench/types';
 import { createBenchmarkPack, verifyBenchmarkPack, checkScenarioEligibility, runMultipleEvaluations, snapshotHash } from '@zxbench/core';
 import { DOCKER_NOT_READY, isDockerInfrastructureFailure } from '@zxbench/core';
-import { CANDIDATE_CONNECTION_REFUSED, isCandidateConnectionRefused, isCapturedCandidateRefusal, recoverableCandidateRefusalIds } from '../candidateConnection.js';
+import { CANDIDATE_CONNECTION_REFUSED, isCandidateConnectionRefused, isCapturedCandidateRefusal, recoverableCandidateRefusalIds, hasRecordedCandidateRefusal } from '../candidateConnection.js';
 import type { APIResponse, ModelConfig, EvalRunConfig, CreateEvalRunRequest, CreateBatchEvalRunRequest, CreateBatchEvalRunResponse, BatchProgressResponse, BatchRunStatus, BatchRunInfo, ScenarioTier, EvalProgress, DimensionProgress, QuestionLiveResult, EvalStage, OutputPolicy, OutputMetadata, Scenario, ScoringConfig, JudgeResult, ScenarioResult } from '@zxbench/types';
 import { aggregateCandidateMetrics, generateId, generateRunId } from '@zxbench/utils';
 import { orchestrateEvaluation, buildProgressiveHistory, progressiveMemberIds, generateManifest, callModel, runTieredJudge, runJudgeEnsemble, computeJudgeScore, applyReviewedVerdict, applyCliSemanticReview, detectFormatBlindspot, getJudgeWeights, mixDeterministicJudge, getEvaluator, scoreExactAnswerContent } from '@zxbench/core';
@@ -1506,14 +1506,18 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       if (!evalFinishedAt || r.finishedAt > evalFinishedAt) evalFinishedAt = r.finishedAt;
     }
 
-    const frozen = run.manifest ? (JSON.parse(run.manifest) as RunManifest).benchmarkPack : undefined;
+    const frozenScenarios = benchmarkSnapshotFromManifest(run.manifest);
     const runRows = allResults.filter(row => row.evalRunId === run.id);
     const runConfig = JSON.parse(run.config) as EvalRunConfig;
-    const frozenIds = frozen?.scenarios.map(scenario => scenario.id);
-    const refusals = run.status === 'completed' && frozen && runConfig.inferenceProtocolVersion === 1 && !runConfig.candidatePlan
+    const frozenIds = frozenScenarios?.map(scenario => scenario.id);
+    const refusals = run.status === 'completed' && frozenScenarios && runConfig.inferenceProtocolVersion === 1 && !runConfig.candidatePlan
       ? recoverableCandidateRefusalIds(runRows) : new Set<string>();
-    const connectionRecoveryCount = frozen?.scenarios.filter(s => refusals.has(s.id) &&
+    const connectionRecoveryCount = frozenScenarios?.filter(s => refusals.has(s.id) &&
       !s.category?.includes('progressive') && !(s.requirements as { groupId?: string } | undefined)?.groupId).length ?? 0;
+    const connectionRecoveryBlock = run.status === 'completed' && !connectionRecoveryCount && runRows.some(hasRecordedCandidateRefusal)
+      ? runConfig.inferenceProtocolVersion !== 1 ? 'legacy_protocol'
+        : !frozenScenarios ? 'missing_snapshot' : runConfig.candidatePlan ? 'candidate_plan' : 'insufficient_evidence'
+      : undefined;
 
     return {
       success: true,
@@ -1522,6 +1526,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         runName: run.name,
         measurement: frozenIds ? summarizeMeasurements(selectLatestScenarioResults(runRows).filter(row => frozenIds.includes(row.scenarioId)), frozenIds.length) : undefined,
         connectionRecoveryCount,
+        connectionRecoveryBlock,
         benchmarkPackHash: run.manifest ? (JSON.parse(run.manifest) as RunManifest).benchmarkPack?.hash : undefined,
         status: run.status,
         groupName,
