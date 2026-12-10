@@ -67,7 +67,8 @@ interface ReportData {
   radarData: { name: string; value: number }[];
   /** 幻觉抵抗专项指标（仅当该维度有结果时存在） */
   hallucinationStats?: {
-    hrs: number;
+    hrs: number | null;
+    measuredCount?: number;
     overRefusalRate: number | null;
     answerableCount: number;
     labeledCount?: number;
@@ -499,12 +500,13 @@ export default function Report() {
               <Col xs={24} md={8}>
                 <Statistic
                   title={lang === 'en' ? 'HRS Score' : '幻觉抵抗分 (HRS)'}
-                  value={hs.hrs}
-                  suffix="分"
+                  value={hs.hrs ?? '—'}
+                  suffix={hs.hrs == null ? '' : '分'}
                   precision={1}
-                  valueStyle={{ color: scoreColor(hs.hrs), fontSize: 30 }}
+                  valueStyle={{ color: hs.hrs == null ? '#8c8c8c' : scoreColor(hs.hrs), fontSize: 30 }}
                 />
-                <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>{lang === 'en' ? 'Higher = more resistant, max 100' : '越高越能抵抗幻觉，满分 100'}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>{hs.measuredCount == null ? (lang === 'en' ? 'Measured scores only' : '仅统计有效评分') :
+                  (lang === 'en' ? `Measured: ${hs.measuredCount}/${hs.total}` : `有效评分：${hs.measuredCount}/${hs.total}`)}</div>
               </Col>
               <Col xs={24} md={8}>
                 <Statistic

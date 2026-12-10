@@ -5,6 +5,7 @@ import { DownloadOutlined, FileSearchOutlined, ReloadOutlined, SearchOutlined, R
 import type { ScenarioResult } from '@zxbench/types';
 import { useLanguage, dimLabel } from '../i18n';
 import { formatScore } from '../utils/formatScore';
+import { retryMeasurementView } from '../utils/retryMeasurement';
 import { groupRecordedChecks, readRecordedPartPoints } from '../utils/recordedChecks';
 
 import FreeboardResults from './FreeboardResults';
@@ -140,13 +141,18 @@ export default function EvalDetail() {
       const res = await fetch(`/api/runs/${id}/results/${scenarioId}/retry`, { method: 'POST' });
       const json = await res.json();
       if (json.success) {
-        message.success(lang === 'en' ? `Retry complete: ${scenarioId}, score ${formatScore(json.data.totalScore)}` : `重试完成：${scenarioId}，得分 ${formatScore(json.data.totalScore)}`);
+        const outcome = retryMeasurementView(json.data);
+        if (outcome.kind === 'unmeasured') {
+          message.warning(lang === 'en' ? `Retry complete: ${scenarioId}, no valid score` : `重试完成：${scenarioId}，未取得有效评分`);
+        } else {
+          message.success(lang === 'en' ? `Retry complete: ${scenarioId}, score ${formatScore(outcome.score)}` : `重试完成：${scenarioId}，得分 ${formatScore(outcome.score)}`);
+        }
         // 立即更新本地数据，无需等待 fetchData
-        const { totalScore, groupStats } = json.data;
+        const { totalScore, groupStats, measurement } = json.data;
         setData((prev) => {
           if (!prev) return prev;
           const updatedResults = prev.results.map((r) =>
-            r.scenarioId === scenarioId ? { ...r, totalScore } : r
+            r.scenarioId === scenarioId ? { ...r, totalScore, measurement: measurement ?? r.measurement } : r
           );
           return {
             ...prev,

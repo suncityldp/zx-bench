@@ -62,6 +62,28 @@ export function buildHx303P3Revision(part: EvidenceExam['parts'][number]) {
   const question = { id: part.id, dimension: part.dimension, messages: [{ role: 'user' as const, content }] };
   return { ...part, question: { ...question, questionHash: snapshotHash(question) } };
 }
+/** Select only explicitly versioned question revisions; v3 exam hashes remain immutable. */
+export function buildRevisedEvidencePart(part: EvidenceExam['parts'][number]) {
+  if (part.id === 'HX3-03-P3') return buildHx303P3Revision(part);
+  if (part.id !== 'DX3-10-P3') return undefined;
+  const original = part.question.messages[0].content;
+  const old = '提交{affected_customers,affected_units_by_customer,unaffected_units,sources}；客户升序。';
+  if (!original.includes(old)) throw new Error('DX3-10-P3 frozen prompt no longer matches revision base');
+  const content = original.replace(old, [
+    '提交{affected_customers,affected_units_by_customer,unaffected_units,sources}；客户升序。',
+    'R4没有给出拆分时R0来源物料在C、D之间的分配比例；不得假设均匀混合。',
+    'A、B的受影响数量填整数；C、D的受影响数量与不受影响数量分别填整数闭区间对象{min,max}。两个客户的数量区间是各自的可能范围，不代表上下界能同时取到。',
+  ].join('\n'));
+  const question = { id: part.id, dimension: part.dimension, messages: [{ role: 'user' as const, content }] };
+  const expected: JsonValue = {
+    affected_customers: ['A','B','C','D'],
+    affected_units_by_customer: { A:40, B:20, C:{min:20,max:30}, D:{min:10,max:20} },
+    unaffected_units: { C:{min:0,max:10}, D:{min:0,max:10} },
+    sources: ['T02','T03','T04','T05','T06'],
+  };
+  const items: ExactEvidenceItem[] = [{ key:'result', points:part.points, kind:'exact', expected }];
+  return { ...part, items, question:{ ...question, questionHash:snapshotHash(question) } };
+}
 export function referenceOutput(part:EvidenceExam['parts'][number]){return part.items.map(i=>JSON.stringify({item:i.key,answer:i.kind==='snapshot'?snapshot(i.slot):i.kind==='rule'?referenceRule(i.rules,i.variable):i.expected})).join('\n');}
 const round=(n:number)=>Math.round(n*1000000)/1000000;
 const leaves=(value:unknown,path='$',out=new Map<string,unknown>())=>{
@@ -78,11 +100,62 @@ export function gradeExact(expected:JsonValue,answer:unknown,points:number){
   const semanticCap=statusErrors?0.5:contentErrors?0.8:1;
   return {earned:points*Math.min(fieldF1,semanticCap),fieldF1,semanticCap,statusErrors,contentErrors,correctLeaves:correct,expectedLeaves:gold.size,submittedLeaves:submitted.size};
 }
-export function gradePart(part:EvidenceExam['parts'][number],output:string){
+const reviewedUnorderedPaths: Readonly<Record<string, readonly string[]>> = {
+  'DX3-03-P4': ['second_contributor.candidates'],
+  'DX3-06-P4': ['month6_payment.candidates'],
+  'DX3-07-P4': ['usd_amount.candidates'],
+  'DX3-08-P4': ['final_result.candidates'],
+  'DX3-10-P1': ['children'],
+  'DX3-11-P3': ['allowed'],
+  'DX3-11-P4': ['write_A.candidates'],
+  'DX3-12-P3': ['A8_entity.candidates'],
+  'DX3-12-P4': ['address.candidates', 'A8_entity.candidates'],
+  'HX3-02-P2': ['candidates'],
+  'HX3-02-P3': ['ph.candidates'],
+  'HX3-06-P4': ['witness_models'],
+  'HX3-07-P4': ['facts_still_true'],
+  'HX3-08-P1': ['candidates'],
+  'HX3-08-P3': ['department.candidates'],
+  'HX3-12-P2': ['A_color.candidates'],
+  'HX3-12-P3': ['A_color.candidates', 'A_has_R.candidates'],
+};
+export const EVIDENCE_UNORDERED_VERSION = '1.2.0-unordered-v1';
+export function hasUnorderedEvidenceFields(id: string) {
+  return Object.hasOwn(reviewedUnorderedPaths, id);
+}
+
+function property(value: unknown, key: string): unknown {
+  return value !== null && typeof value === 'object' && Object.hasOwn(value, key)
+    ? (value as Record<string, unknown>)[key] : undefined;
+}
+
+// Only canonicalize exact permutations at individually audited paths. Any
+// missing/extra/duplicated or changed value follows the frozen partial-credit path.
+function normalizeReviewedArrays(expected: JsonValue, answer: unknown, paths: readonly string[]): unknown {
+  if (paths.length === 0 || !answer || typeof answer !== 'object') return answer;
+  const normalized = structuredClone(answer);
+  for (const path of paths) {
+    const keys = path.split('.');
+    const field = keys.pop()!;
+    const goldParent = keys.reduce<unknown>(property, expected);
+    const parent = keys.reduce<unknown>(property, normalized);
+    const expectedArray = property(goldParent, field);
+    const actualArray = property(parent, field);
+    if (!Array.isArray(expectedArray) || !Array.isArray(actualArray) || actualArray.length !== expectedArray.length) continue;
+    const signature = (row: unknown[]) => row.map(value => JSON.stringify(value)).sort();
+    if (JSON.stringify(signature(expectedArray)) === JSON.stringify(signature(actualArray))) {
+      (parent as Record<string, unknown>)[field] = expectedArray;
+    }
+  }
+  return normalized;
+}
+export function gradePart(part:EvidenceExam['parts'][number],output:string, scenarioVersion?:string){
+  const unordered = scenarioVersion === EVIDENCE_UNORDERED_VERSION && hasUnorderedEvidenceFields(part.id)
+    ? reviewedUnorderedPaths[part.id] : [];
   const parsed=committedItems(output,part.items.map(i=>i.key));
   const items=part.items.map(i=>{
     const submitted=parsed.items.has(i.key),answer=parsed.items.get(i.key);
-    const result=i.kind==='snapshot'?gradeSnapshot(i.slot,answer,i.points):i.kind==='rule'?gradeRule(i.rules,i.variable,answer,i.points):gradeExact(i.expected,answer,i.points);
+    const result=i.kind==='snapshot'?gradeSnapshot(i.slot,answer,i.points):i.kind==='rule'?gradeRule(i.rules,i.variable,answer,i.points):gradeExact(i.expected,normalizeReviewedArrays(i.expected,answer,unordered),i.points);
     return {key:i.key,points:i.points,submitted,...result,earned:round(result.earned)};
   });
   return {items,points:part.points,earned:round(items.reduce((s,x)=>s+x.earned,0)),incompleteTail:parsed.incompleteTail,rejectedRecords:parsed.rejected,overflow:parsed.overflow};

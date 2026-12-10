@@ -79,7 +79,7 @@ interface RunInfo {
   modelConfig: { name: string; provider: string; defaultParams?: { outputLimitPolicy?: string } };
   groupRuns?: GroupRunInfo[];
   retrying?: string[];
-  results?: Array<{ scenarioId: string; environmentError: boolean; totalScore: number }>;
+  results?: Array<{ scenarioId: string; environmentError: boolean; totalScore: number; measurement?: { measured: boolean } }>;
   config: Record<string, unknown>;
   createdAt: string;
   parentRunId?: string;
@@ -476,7 +476,7 @@ export default function EvalLive() {
   const savedResults = new Map(runInfo?.results?.map(result => [result.scenarioId, result]));
   const recentResults = (progress?.recentResults ?? []).map((result): QuestionLiveResult => {
     const saved = savedResults.get(result.scenarioId);
-    return result.stage === 'environment_error' && saved && !saved.environmentError
+    return result.stage === 'environment_error' && saved?.measurement?.measured === true && !saved.environmentError
       ? { ...result, stage: 'completed', totalScore: saved.totalScore, passed: saved.totalScore >= 60 }
       : result;
   });

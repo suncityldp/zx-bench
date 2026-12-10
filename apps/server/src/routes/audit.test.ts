@@ -3,7 +3,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { readFileSync } from 'node:fs';
 import { registerRoutes } from './index.js';
 import { selectGoIter17Pack } from '../goIter17Pack.js';
-import { createBenchmarkPack, runMultipleEvaluations, verifyBenchmarkPack } from '@zxbench/core';
+import { callModel, createBenchmarkPack, runMultipleEvaluations, verifyBenchmarkPack } from '@zxbench/core';
 
 const db = vi.hoisted(() => ({
   modelConfig: { findUnique: vi.fn(), findMany: vi.fn(), delete: vi.fn() },
@@ -16,7 +16,10 @@ vi.mock('../index.js', () => ({ prisma: db }));
 vi.mock('../calibration/store.js', () => ({ getCalibrationStore: vi.fn() }));
 vi.mock('../calibration/intake.js', () => ({ intakeRuns: vi.fn() }));
 vi.mock('../goIter17Pack.js', async original => ({ ...await original<object>(), selectGoIter17Pack: vi.fn() }));
-vi.mock('@zxbench/core', async importOriginal => ({ ...await importOriginal<object>(), runMultipleEvaluations: vi.fn() }));
+vi.mock('@zxbench/core', async importOriginal => {
+  const actual=await importOriginal<typeof import('@zxbench/core')>();
+  return {...actual,callModel:vi.fn(actual.callModel),runMultipleEvaluations:vi.fn()};
+});
 const model = { id: 'mock', name: 'mock', provider: 'openai', baseUrl: 'https://example.invalid', defaultParams: '{}', apiKey: null };
 const releasedFixture = JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'))
   .find((s: any) => s.id === 'IF-CN-002');
@@ -210,6 +213,39 @@ describe('audited run API without network or real database', () => {
     expect(saved.get('legacy-time-limit')!.config).toBe(config);
   });
 
+  it('uses the versioned, explicitly enabled Judge route for released prose without enabling it for executable or rule-scored tasks', async () => {
+    const s = JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8')).find((q:any)=>q.id==='HP-039');
+    const prose = { ...s, scoring:JSON.stringify(s.scoring), requirements:JSON.stringify(s.requirements), tags:JSON.stringify(s.tags) };
+    db.scenarioDefinition.findMany.mockResolvedValue([row,prose]);
+    db.scenarioDefinition.findUnique.mockResolvedValue(prose);
+    const judge={...model,id:'judge',modelType:'judge',reasoningModel:false};
+    db.modelConfig.findUnique.mockImplementation(async ({where})=>where.id===judge.id?judge:model);
+    vi.mocked(callModel).mockResolvedValueOnce({content:'OK'} as Awaited<ReturnType<typeof callModel>>);
+    const request = await app.inject({method:'POST',url:'/api/runs',payload:{modelConfigId:'mock',judgeModelConfigId:judge.id,
+      config:{scenarioIds:[row.id,s.id],judgeEnabled:true}}});
+    expect(request.statusCode,request.body).toBe(200);
+    const id=request.json().data.id;
+    await vi.waitFor(()=>expect(saved.get(id)?.status).toBe('completed'));
+    const byId=new Map(vi.mocked(runMultipleEvaluations).mock.calls.map(([spec,options])=>[spec.id,[spec.scenarioVersion,options.evalConfig.judgeEnabled]]));
+    expect(byId.get(s.id)).toEqual(['5.0.0+reviewed-judge-v1',true]);
+    expect(byId.get(row.id)?.[1]).toBe(false);
+    const retry=await app.inject({method:'POST',url:`/api/runs/${id}/results/${s.id}/retry`});
+    expect(retry.statusCode,retry.body).toBe(200);
+    expect(vi.mocked(runMultipleEvaluations).mock.calls.at(-1)?.[1].evalConfig.judgeEnabled).toBe(true);
+  });
+
+  it('returns an unmeasured retry outcome instead of a measured zero in every dimension', async () => {
+    const evaluate=vi.mocked(runMultipleEvaluations).getMockImplementation()!;
+    vi.mocked(runMultipleEvaluations).mockImplementationOnce(async (...args) => ({
+      ...await evaluate(...args), environmentError: true, totalScore: 0, evidence: ['GRADING_UNAVAILABLE: failed Judge'],
+    }));
+    saved.set('retry-unmeasured',{id:'retry-unmeasured',config:'{"inferenceProtocolVersion":1}',manifest:null});
+    db.scenarioDefinition.findUnique.mockResolvedValue(row);
+    const response=await app.inject({method:'POST',url:`/api/runs/retry-unmeasured/results/${row.id}/retry`});
+    expect(response.statusCode,response.body).toBe(200);
+    expect(response.json().data).toMatchObject({totalScore:0,passed:null,measurement:{measured:false,state:'scoring_unmeasured'}});
+  });
+
   it('retains a measured result when retry only produces an unavailable-Judge placeholder', async () => {
     const evaluate = vi.mocked(runMultipleEvaluations).getMockImplementation()!;
     vi.mocked(runMultipleEvaluations).mockImplementationOnce(async (...args) => ({
@@ -245,7 +281,7 @@ describe('audited run API without network or real database', () => {
     const response = await app.inject({ method: 'GET', url: '/api/runs/hallucination-report/report' });
     expect(response.statusCode, response.body).toBe(200);
     expect(response.json().data.hallucinationStats).toMatchObject({
-      hrs: 33.3, answerableCount: 0, labelDistribution: { hallucination: 1, unknown: 2 },
+      hrs: 33.3, measuredCount:3, unmeasuredCount:1, answerableCount: 0, labelDistribution: { hallucination: 1, unknown: 3 },
     });
   });
 

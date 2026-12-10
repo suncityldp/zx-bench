@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { adoptCompleteResults, verifyBenchmarkPack, snapshotHash, computeSourceQuestionDimAvgs, computeWeightedTotal, summarizeMeasurements, inspectMeasurement } from '@zxbench/core';
+import { adoptCompleteResults, verifyBenchmarkPack, snapshotHash, computeSourceQuestionDimAvgs, computeWeightedTotal, summarizeMeasurements, inspectMeasurement, readMeasurementEvidence } from '@zxbench/core';
 import type { AdoptionPolicy } from '@zxbench/core';
 import type { FastifyInstance } from 'fastify';
 import type { PrismaClient } from '@prisma/client';
@@ -72,23 +72,23 @@ export function completeReportRows(rows:any[],scenarios:any[]|undefined):any[] {
     return {...row,measurement:inspectMeasurement(row)};});
 }
 /** Missing historical labels are unknown, never evidence of hallucination or zero over-refusal. */
-export function frozenHallucinationStats(rows:Array<{scenarioId:string;dimension:string;totalScore:number;evidence:string}>,scenarios:any[]|undefined) {
+export function frozenHallucinationStats(rows:Array<Parameters<typeof inspectMeasurement>[0] & {dimension:string}>,scenarios:any[]|undefined) {
   const results=rows.filter(r=>r.dimension==='hallucination_resistance');
   if(!results.length)return null;
   const frozen=new Map((scenarios??[]).map(s=>[s.id,s]));
   const labelDistribution:Record<string,number>={correct:0,correct_refusal:0,partial:0,hallucination:0,wrong_refusal:0,accepted_false_premise:0,unknown:0};
-  let labeledCount=0,answerableCount=0,labeledAnswerableCount=0,wrongRefusalCount=0,unknownAnswerabilityCount=0;
+  let labeledCount=0,answerableCount=0,labeledAnswerableCount=0,wrongRefusalCount=0,unknownAnswerabilityCount=0,measuredCount=0,scoreSum=0;
   for(const r of results) {
     const answerability=frozen.get(r.scenarioId)?.requirements?.answerability;
     if(answerability==='ANSWERABLE')answerableCount++;
     else if(!['UNANSWERABLE','PARTIALLY_ANSWERABLE','PREMISE_FALSE'].includes(answerability))unknownAnswerabilityCount++;
     let label='unknown';
-    try {
-      const evidence=JSON.parse(r.evidence);
-      const found=Array.isArray(evidence)?evidence.find(e=>typeof e==='string'&&e.startsWith('HALLUCINATION_LABEL:')):undefined;
+    if (inspectMeasurement(r).measured) {
+      measuredCount++; scoreSum += r.totalScore;
+      const found = readMeasurementEvidence(r.evidence).find(e=>e.startsWith('HALLUCINATION_LABEL:'));
       const candidate=found?.slice('HALLUCINATION_LABEL:'.length).trim();
       if(candidate&&candidate!=='unknown'&&Object.prototype.hasOwnProperty.call(labelDistribution,candidate))label=candidate;
-    } catch { /* Missing or malformed evidence is unknown. */ }
+    }
     labelDistribution[label]++;
     if(label!=='unknown') {
       labeledCount++;
@@ -98,7 +98,8 @@ export function frozenHallucinationStats(rows:Array<{scenarioId:string;dimension
       }
     }
   }
-  return {hrs:Math.round(results.reduce((n,r)=>n+r.totalScore,0)/results.length*10)/10,
+  return {hrs:measuredCount?Math.round(scoreSum/measuredCount*10)/10:null,
+    measuredCount, unmeasuredCount:results.length-measuredCount,
     overRefusalRate:answerableCount>0&&labeledAnswerableCount===answerableCount&&unknownAnswerabilityCount===0?Math.round(wrongRefusalCount/answerableCount*100):null,
     answerableCount,labeledAnswerableCount,unknownAnswerabilityCount,labeledCount,total:results.length,labelDistribution};
 }
