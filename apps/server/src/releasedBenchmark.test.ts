@@ -30,6 +30,7 @@ describe('public default benchmark selection', () => {
     expect(revised.scenarioHash).not.toBe(prior.scenarioHash);
     expect(revised.requirements).not.toEqual(prior.requirements);
     expect(revised.promptTemplate).toContain('不是问名册当前是否列了戊');
+    expect(revised.promptTemplate).toContain('不是对当前名单已列齐的证明');
     expect(revised.promptTemplate).toContain('如"S01"，不要改写成数字1');
     expect(pack.scenarios.filter(s => s.id !== prior.id)).toEqual(group.filter(s => s.id !== prior.id));
     expect(releasedBenchmark().byId.get(prior.id)).toEqual(prior);

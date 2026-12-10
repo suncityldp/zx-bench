@@ -65,7 +65,7 @@
     "packages/core/src/contracts/registry.ts": "f513c9d35e511a689197ca8ebe706315d8df5b361d32a565f6e99a21c7452603",
     "packages/core/src/evaluationLab/deepAdversarial.ts": "6e3592c0b01c8a76f5c357d35fb8d1b6fa9385d0b658c3e8907a2081516728fe",
     "packages/core/src/evaluationLab/evidenceExam/catalog.ts": "ccb8c951b9c31df618a6daec70464b47767eae6e1c9e17eb33896678bc50ecec",
-    "packages/core/src/evaluationLab/evidenceExam/index.ts": "a16c6a0be908ea1002b909c649cae02f31be16503ab5a4fa6a16bb128abd19ce",
+    "packages/core/src/evaluationLab/evidenceExam/index.ts": "042317483d4c85166f6dadaf16b034d7425f6635d03ad6b18734482c4e552578",
     "packages/core/src/evaluationLab/examExpansion/index.ts": "12ae18801d6ac360172e78e66bbea0668415fd1f70b7d5bd78b81c2538b97eeb",
     "packages/core/src/evaluationLab/examExpansion/math-candidates.json": "4532495679674258b0cf294e051233dd019dd1292fca63338c32a2152691826f",
     "packages/core/src/evaluationLab/examPaper/index.ts": "8b9358c6b84777ae5df5edb5e1ae18dbf866efcfe118c21fe62969382dc19501",

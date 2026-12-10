@@ -54,7 +54,7 @@ export function buildHx303P3Revision(part: EvidenceExam['parts'][number]) {
   if (!original.includes(task)) throw new Error('HX3-03-P3 frozen prompt no longer matches revision base');
   const content = original.replace(task, [
     '分别判断：(1) 丁是否是A组成员；(2) 依据现有规则，戊是否必须列入联合名册（不是问名册当前是否列了戊）。',
-    'S02所称的完整覆盖对象未指明，不能把它当成名册A完整覆盖A组的声明。联合名册可以列入非A组人员；S04没有规定只有A组成员才可列入。',
+    'S02所称的完整覆盖对象未指明，不能把它当成名册A完整覆盖A组的声明。S04的覆盖声明是应满足的规则，不是对当前名单已列齐的证明。联合名册可以列入非A组人员；未列名也不证明此人不属于A组。',
     '提交{丁属于A,戊应列入联合名册}。两个槽位都包含status、value、sources。',
     'value仅用JSON布尔值true/false表达唯一可确定的结论；不能唯一确定或材料冲突时填null，不填解释性长句。',
     'sources用材料原文的编号字符串（如"S01"，不要改写成数字1），按编号升序列出与结论直接相关的事实和规则。',
