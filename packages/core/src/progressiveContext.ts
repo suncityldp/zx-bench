@@ -1,7 +1,7 @@
 import { candidateQuestionPrompt } from './execution/budget.js';
 import type { Scenario } from '@zxbench/types';
 import { committedItems } from './evaluationLab/examPaper/index.js';
-import { buildEvidenceExam } from './evaluationLab/evidenceExam/index.js';
+import { buildEvidenceExam, buildHx303P3Revision } from './evaluationLab/evidenceExam/index.js';
 import { buildExamPaper } from './evaluationLab/examExpansion/index.js';
 import { differsOnlyByHardTimeLimit } from './evaluationLab/questionHashCompatibility.js';
 
@@ -103,8 +103,16 @@ export function buildProgressiveHistory(
     } else if (frozen.reviewedCitationRule) {
       keys = Object.keys(frozen.reviewedCitationRule.reference);
     } else {
-      const part = paperParts.find(item => item.id === id);
+      const revisedP3 = id === 'HX3-03-P3' && scenario.scenarioVersion === '1.2.0';
+      const original = paperParts.find(item => item.id === id);
+      const part = revisedP3
+        ? buildHx303P3Revision(buildEvidenceExam().parts.find(item => item.id === id)!)
+        : original;
       if (!part) throw new Error(`Missing frozen prior part or result: ${current.id} needs ${id}`);
+      if (revisedP3 && (frozen.questionHash !== part.question.questionHash
+          || scenario.promptTemplate !== part.question.messages[0].content)) {
+        throw new Error(`Progressive paper drift: ${id}`);
+      }
       if (frozen.questionHash && frozen.questionHash !== part.question.questionHash) {
         const currentPrompt = part.question.messages.length === 1 && part.question.messages[0].role === 'user'
           ? part.question.messages[0].content : '';

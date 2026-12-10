@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import type { Scenario, EvalRunConfig, BenchmarkPack } from '@zxbench/types';
-import { checkScenarioEligibility, createBenchmarkPack, hashScenarioShort } from '@zxbench/core';
+import { buildHx303P3Revision, buildUltraEvidenceExam, checkScenarioEligibility, createBenchmarkPack, hashScenarioShort } from '@zxbench/core';
 import { localBenchmarkWorkspace } from '../../../scripts/runtime-resource.mjs';
 import { verifyReleasedExecutionQualifications } from './executionQualification.js';
 
@@ -121,6 +121,17 @@ export function selectReleasedPack(
   // Rebind only the affected released contract for new runs. Historical
   // manifests keep the original grader. The source catalogue and IDs stay fixed.
   return createBenchmarkPack(required.map(s => {
+    if (s.id === 'HX3-03-P3' && s.grader === 'ultra_batch_part' && s.scenarioVersion === '1.1.0') {
+      const original = buildUltraEvidenceExam().parts.find(part => part.id === s.id)!;
+      if (s.promptTemplate === original.question.messages[0].content
+          && (s.requirements as { questionHash?: string })?.questionHash === original.question.questionHash) {
+        const revisedPart = buildHx303P3Revision(original);
+        const revised = { ...s, scenarioVersion: '1.2.0',
+          promptTemplate: revisedPart.question.messages[0].content,
+          requirements: { ...s.requirements, questionHash: revisedPart.question.questionHash } };
+        return { ...revised, scenarioHash: hashScenarioShort(revised) };
+      }
+    }
     if (s.id !== 'GC-064' || s.grader !== 'hallucination_resistance' || s.graderVersion !== 'hallucination_v5') return s;
     const revised = { ...s, scenarioVersion: '5.0.1', graderVersion: 'hallucination_v8_citation_context' };
     return { ...revised, scenarioHash: hashScenarioShort(revised) };
