@@ -94,7 +94,7 @@ export type { WorldConfig, WorldTrace, WorldTurn } from './execution/worldLoop.j
 export type { LocalCLISandboxRunnerOptions } from './evaluators/cliSandbox.js';
 export { registerToolCatalog, getRegisteredToolCatalog, validateToolCall } from './evaluators/toolCatalog.js';
 export type { ToolCatalog, ToolSpec, ToolParamSpec, ToolCallValidation } from './evaluators/toolCatalog.js';
-export { hallucinationResistanceEvaluator, legacyHallucinationResistanceEvaluator } from './evaluators/hallucinationResistance.js';
+export { hallucinationResistanceEvaluator, legacyHallucinationResistanceEvaluator, citationAwareHallucinationEvaluator } from './evaluators/hallucinationResistance.js';
 export { sandboxEvaluator } from './evaluators/sandbox.js';
 export { llmJudgeEvaluator } from './evaluators/llmJudge.js';
 export { prExecutableEvidenceEvaluator } from './evaluators/prExecutableEvidence.js';

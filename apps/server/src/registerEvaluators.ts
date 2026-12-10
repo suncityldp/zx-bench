@@ -18,6 +18,7 @@ import {
   goSix60Evaluator,
   goSixEvaluator,
   hallucinationResistanceEvaluator,
+  citationAwareHallucinationEvaluator,
   instructionChecklistEvaluator,
   instructionRevisionEvaluator,
   legacyHallucinationResistanceEvaluator,
@@ -62,6 +63,7 @@ export function registerEvaluators() {
   registerEvaluator(agentTraceEvaluator);
   registerEvaluator(cliCommandEvaluator);
   registerEvaluator(hallucinationResistanceEvaluator);
+  registerEvaluator(citationAwareHallucinationEvaluator);
   // Untagged historical tasks stay on v6; decimal rejudging selects v7 explicitly.
   registerEvaluator(legacyHallucinationResistanceEvaluator);
   registerEvaluator(sandboxEvaluator);

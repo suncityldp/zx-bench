@@ -37,6 +37,7 @@ import { intakeRuns } from '../calibration/intake.js';
 import type { BenchmarkPack, RunManifest } from '@zxbench/types';
 import { createBenchmarkPack, verifyBenchmarkPack, checkScenarioEligibility, runMultipleEvaluations, snapshotHash } from '@zxbench/core';
 import { DOCKER_NOT_READY, isDockerInfrastructureFailure } from '@zxbench/core';
+import { CANDIDATE_CONNECTION_REFUSED, isCandidateConnectionRefused, isCapturedCandidateRefusal, recoverableCandidateRefusalIds } from '../candidateConnection.js';
 import type { APIResponse, ModelConfig, EvalRunConfig, CreateEvalRunRequest, CreateBatchEvalRunRequest, CreateBatchEvalRunResponse, BatchProgressResponse, BatchRunStatus, BatchRunInfo, ScenarioTier, EvalProgress, DimensionProgress, QuestionLiveResult, EvalStage, OutputPolicy, OutputMetadata, Scenario, ScoringConfig, JudgeResult, ScenarioResult } from '@zxbench/types';
 import { aggregateCandidateMetrics, generateId, generateRunId } from '@zxbench/utils';
 import { orchestrateEvaluation, buildProgressiveHistory, progressiveMemberIds, generateManifest, callModel, runTieredJudge, runJudgeEnsemble, computeJudgeScore, applyReviewedVerdict, applyCliSemanticReview, detectFormatBlindspot, getJudgeWeights, mixDeterministicJudge, getEvaluator, scoreExactAnswerContent } from '@zxbench/core';
@@ -1510,11 +1511,22 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       if (!evalFinishedAt || r.finishedAt > evalFinishedAt) evalFinishedAt = r.finishedAt;
     }
 
+    const frozen = run.manifest ? (JSON.parse(run.manifest) as RunManifest).benchmarkPack : undefined;
+    const runRows = allResults.filter(row => row.evalRunId === run.id);
+    const runConfig = JSON.parse(run.config) as EvalRunConfig;
+    const frozenIds = frozen?.scenarios.map(scenario => scenario.id);
+    const refusals = run.status === 'completed' && frozen && runConfig.inferenceProtocolVersion === 1 && !runConfig.candidatePlan
+      ? recoverableCandidateRefusalIds(runRows) : new Set<string>();
+    const connectionRecoveryCount = frozen?.scenarios.filter(s => refusals.has(s.id) &&
+      !s.category?.includes('progressive') && !(s.requirements as { groupId?: string } | undefined)?.groupId).length ?? 0;
+
     return {
       success: true,
       data: {
         runId: run.id,
         runName: run.name,
+        measurement: frozenIds ? summarizeMeasurements(selectLatestScenarioResults(runRows), frozenIds) : undefined,
+        connectionRecoveryCount,
         benchmarkPackHash: run.manifest ? (JSON.parse(run.manifest) as RunManifest).benchmarkPack?.hash : undefined,
         status: run.status,
         groupName,
@@ -1941,8 +1953,28 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     if (!run) {
       return reply.status(404).send({ success: false, error: '评测不存在' });
     }
+    // Legacy completed runs are only reopened by an explicit operator action.
+    // Restrict recovery to the exact frozen scope and keep all original rows.
+    const recover = (request.body as { recoverConnectionRefusals?: boolean } | undefined)?.recoverConnectionRefusals === true;
+    let recoveryIds: Set<string> | undefined;
+    if (recover && run.status === 'completed') {
+      const frozen = run.manifest ? (JSON.parse(run.manifest) as RunManifest).benchmarkPack : undefined;
+      const oldConfig = JSON.parse(run.config) as EvalRunConfig;
+      if (!frozen || oldConfig.inferenceProtocolVersion !== 1 || oldConfig.candidatePlan) return reply.status(409).send({
+        success: false, error: 'Recovery requires the current inference protocol and a frozen benchmark without a reserved candidate plan.',
+      });
+      verifyBenchmarkPack(frozen);
+      const priorRows = await prisma.scenarioResult.findMany({ where: { evalRunId: id } });
+      recoveryIds = recoverableCandidateRefusalIds(priorRows);
+      const safeScope = new Set(frozen.scenarios.filter(s => !s.category?.includes('progressive') &&
+        !(s.requirements as { groupId?: string } | undefined)?.groupId).map(s => s.id));
+      recoveryIds = new Set([...recoveryIds].filter(s => safeScope.has(s)));
+      if (!recoveryIds.size) return reply.status(409).send({
+        success: false, error: 'No ungraded, unanswered standalone questions with a verified connection refusal were found.',
+      });
+    }
     // 允许 paused、failed 状态恢复；也允许 running 但控制器已丢失的孤儿恢复
-    if (run.status !== 'paused' && run.status !== 'failed' && run.status !== 'running') {
+    if (run.status !== 'paused' && run.status !== 'failed' && run.status !== 'running' && !recoveryIds?.size) {
       return reply.status(400).send({ success: false, error: `当前状态 ${run.status} 不可恢复` });
     }
     // running 状态但无控制器 → 孤儿运行，标记 failed 后允许恢复
@@ -1994,7 +2026,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     evalControllers.set(run.id, resumeCtrl);
 
     // 后台恢复执行
-    runEvaluation(run.id, run.modelConfig, config, judgeOptions).catch((err) => {
+    runEvaluation(run.id, run.modelConfig, config, judgeOptions, undefined, recoveryIds).catch((err) => {
       console.error('Resume evaluation failed:', err);
       prisma.evalRun.update({
         where: { id: run.id },
@@ -4458,6 +4490,7 @@ async function runEvaluation(
   config: EvalRunConfig,
   judgeOptions?: import('@zxbench/core').JudgeOptions,
   dimensionFilterOverride?: string[],
+  recoveryIds?: ReadonlySet<string>,
 ): Promise<void> {
   const intakeGuardRun=await prisma.evalRun.findUnique({where:{id:runId}});
   assertReviewedTreeInactive(config,intakeGuardRun?.manifest?JSON.parse(intakeGuardRun.manifest):null);
@@ -4527,10 +4560,16 @@ async function runEvaluation(
   // ===== 恢复机制：查询已完成的题目，跳过 =====
   const existingResults = await prisma.scenarioResult.findMany({
     where: { evalRunId: runId },
-    select: { scenarioId: true },
+    select: { scenarioId: true, dimension: true, totalScore: true, safetyLevel: true, environmentError: true,
+      graderVersion: true, modelOutput: true, reasoningContent: true, outputMetadata: true },
   });
   const completedScenarioIds = new Set(existingResults.map((r) => r.scenarioId));
-  const pendingScenarios = filteredScenarios.filter((s) => !completedScenarioIds.has(s.id));
+  const eligibleRefusals = !config.candidatePlan && savedRun.manifest
+    ? recoveryIds ?? recoverableCandidateRefusalIds(existingResults)
+    : new Set<string>();
+  const retryable = (s: typeof scenarios[number]) => eligibleRefusals.has(s.id) &&
+    !s.category?.includes('progressive') && !(s.requirements as { groupId?: string } | undefined)?.groupId;
+  const pendingScenarios = filteredScenarios.filter(s => retryable(s) || (!recoveryIds && !completedScenarioIds.has(s.id)));
   const total = filteredScenarios.length;
   const alreadyCompleted = total - pendingScenarios.length;
 
@@ -4557,12 +4596,11 @@ async function runEvaluation(
   }
 
   // 恢复已完成题目的统计数据（按 scenarioId 去重，避免重试产生的重复行导致计数虚高）
-  const existingFullResults = await prisma.scenarioResult.findMany({
-    where: { evalRunId: runId },
-    select: { scenarioId: true, dimension: true, totalScore: true, safetyLevel: true, environmentError: true },
-  });
+  const existingFullResults = existingResults;
+  const retriedIds = new Set(pendingScenarios.map(s => s.id));
   const countedByDim = new Map<string, Set<string>>();
   for (const r of existingFullResults) {
+    if (retriedIds.has(r.scenarioId)) continue;
     // 同一 scenarioId 可能因重试产生多行，每个题目只统计一次
     if (!countedByDim.has(r.dimension)) countedByDim.set(r.dimension, new Set());
     const seen = countedByDim.get(r.dimension)!;
@@ -4724,6 +4762,7 @@ async function runEvaluation(
   /** 处理单个题目（从全局队列中取出） */
   async function processQuestion(scenarioRow: typeof scenarios[number], dimension: string, releaseGeneration?: () => void): Promise<boolean> {
     const runSignal = activeController.abortController.signal;
+    if (activeController.state === 'paused') return false;
     if (runSignal?.aborted) return false;
     // 标记维度活跃
     const cnt = dimensionActiveCount.get(dimension) || 0;
@@ -4837,6 +4876,8 @@ async function runEvaluation(
 
       const modelFailure = (result.outputMetadata.executionWorldTrace as { failure?: string } | undefined)?.failure;
       if (result.environmentError && modelFailure && isBasaltUnavailable(modelFailure)) throw new Error(modelFailure);
+      if (result.environmentError && !result.modelOutput?.trim() && !result.reasoningContent?.trim() &&
+          result.outputMetadata.outputTokens === 0 && isCapturedCandidateRefusal(modelFailure)) throw new Error(CANDIDATE_CONNECTION_REFUSED);
       const streamLostWithoutAnswer = !result.modelOutput?.trim() && result.outputMetadata.generationDiagnostics?.some(
         diagnostic => diagnostic.stopSource === 'stream_eof' && !diagnostic.providerFinishReason);
       if (streamLostWithoutAnswer) {
@@ -4933,7 +4974,14 @@ async function runEvaluation(
       }
     } catch (err) {
       console.error(`Scenario ${scenario.id} failed:`, err instanceof Error ? err.stack : String(err));
-      const errMsg = err instanceof Error ? err.message : String(err);
+      const refused = isCandidateConnectionRefused(err) ||
+        (err instanceof Error && err.message === CANDIDATE_CONNECTION_REFUSED);
+      const partial = err as { partialModelOutput?: string; partialReasoningContent?: string; partialResponse?: import('@zxbench/types').ModelResponse };
+      const noCandidateEvidence = !partial?.partialModelOutput?.trim() && !partial?.partialReasoningContent?.trim()
+        && !partial?.partialResponse?.content?.trim() && !partial?.partialResponse?.toolCalls?.length;
+      const errMsg = refused && noCandidateEvidence
+        ? 'CANDIDATE_CONNECTION_REFUSED: The candidate model server refused the connection. Restart the server before resuming.'
+        : err instanceof Error ? err.message : String(err);
       // An aborted request is intentionally unsaved: it has no trustworthy
       // completion and must be retried after the user resumes the run.
       if (runSignal.aborted || activeController.state === 'cancelled') {
@@ -4946,7 +4994,7 @@ async function runEvaluation(
       }
       // ===== 兜底：硬性配额/鉴权错误（余额不足、401/403 等）→ 暂停评测，避免烧 token =====
       // 不落 0 分：该题保持「未完成」，resume 后会自动重跑；其余 worker 会在 checkPause 处等待。
-      if (isHardQuotaError(errMsg) || isBasaltUnavailable(errMsg) || errMsg.startsWith(`${DOCKER_NOT_READY}:`) || errMsg.startsWith('PROGRESSIVE_PREREQUISITE:')) {
+      if ((refused && noCandidateEvidence && !config.candidatePlan) || isHardQuotaError(errMsg) || isBasaltUnavailable(errMsg) || errMsg.startsWith(`${DOCKER_NOT_READY}:`) || errMsg.startsWith('PROGRESSIVE_PREREQUISITE:')) {
         infrastructurePauseReason = errMsg;
         console.error(`[Eval ${runId}] 硬性错误，暂停评测（避免烧 token）: ${errMsg}`);
         pauseEvaluation(runId);
@@ -5268,6 +5316,7 @@ async function runEvaluation(
           byDimension: Object.fromEntries(summaryEngStats.excludedByDimension),
         },
         qualityReport,
+        measurement: summarizeMeasurements(results, filteredScenarios.map(s => s.id)),
         // P1：清单声明评分器版本 vs 实际执行版本的差异（空对象 = 无漂移，可安全比对历史）
         scorerVersionDrift,
         // ===== 耗时（多模型并行汇总用；resume 后从全量结果还原，见上方 P1 修复）=====

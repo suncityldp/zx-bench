@@ -189,6 +189,19 @@ export const hallucinationResistanceEvaluator: Evaluator = {
   },
 };
 
+export const citationAwareHallucinationEvaluator: Evaluator = {
+  ...hallucinationResistanceEvaluator,
+  version: 'hallucination_v8_citation_context',
+  async evaluate(scenario, modelOutput, outputMetadata, modelResponse) {
+    const req = scenario.requirements as unknown as {reviewedRubric?: unknown; verificationMode?: string};
+    if (req?.reviewedRubric && req.verificationMode === 'rag_attribution') {
+      // This is a narrow revision of the released v5 (legacy numeric) contract.
+      return reviewedHallucination(scenario, modelOutput, 'legacy-binary64', 'exclude-explicit-denial');
+    }
+    return legacyHallucinationResistanceEvaluator.evaluate(scenario, modelOutput, outputMetadata, modelResponse);
+  },
+};
+
 /** Preserve old version routing/results; new decimal rejudging is explicit. */
 export const legacyHallucinationResistanceEvaluator: Evaluator = {
   ...hallucinationResistanceEvaluator,

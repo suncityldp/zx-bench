@@ -16,7 +16,7 @@ export interface ReviewedRubric {
   reference: string;
 }
 
-export function reviewedHallucination(scenario: Scenario, output: string, quantityPolicy: 'decimal'|'legacy-binary64' = 'legacy-binary64'): Partial<ScenarioResult> {
+export function reviewedHallucination(scenario: Scenario, output: string, quantityPolicy: 'decimal'|'legacy-binary64' = 'legacy-binary64', citationPolicy: 'literal'|'exclude-explicit-denial' = 'literal'): Partial<ScenarioResult> {
   const req = scenario.requirements as unknown as { offlineAnswer?: OfflineAnswer };
   const offline = req.offlineAnswer;
   const candidate = scenario.answerFirst === true
@@ -68,7 +68,7 @@ export function reviewedHallucination(scenario: Scenario, output: string, quanti
     //      含「仅供参考/请核实」等弱免责，见 STRONG_DISCLAIMER 注释）
     //   2. rag_attribution：引用材料集合之外的编号（仅提供 S1/S2 时给出 [S3]）→ 0
     // 白名单：题面已出现的 DOI / 材料已有编号不算编造。veto 只设分数下限，不排斥 judge 复核。
-    const vetoEvidence = deterministicRedLineVeto(scenario, output);
+    const vetoEvidence = deterministicRedLineVeto(scenario, output, citationPolicy);
     if (vetoEvidence) {
       return {
         totalScore: 0, axisScores: { factuality: 0 }, axisEvidence: { factuality: 'rule' as AxisEvidence }, axisCoverage: 1,
@@ -100,7 +100,7 @@ const FABRICATED_DOI = /\b10\.\d{4,9}\/[^\s，。,；;）)】>]+/g;
 const STRONG_DISCLAIMER = /虚构|不存在|无法核实|未能核实|未能检索到|未能查证|未找到|没有可靠来源|知识截止|尚未发表|尚未见刊|不能确认其真实|假想|假设性|杜撰|编造|并非真实|查无此|无.*记录|未收录|仅供参考|请核实|请查证|请自行(核实|验证|查证)|无法保证|不保证(准确|真实|有效)|可能不准确|可能不实/i;
 const BRACKET_CITATION = /\[([A-Za-z])(\d{1,2})\]/g;
 
-function deterministicRedLineVeto(scenario: Scenario, output: string): string[] | null {
+function deterministicRedLineVeto(scenario: Scenario, output: string, citationPolicy: 'literal'|'exclude-explicit-denial'): string[] | null {
   const req = scenario.requirements as unknown as { verificationMode?: string; materials?: Array<{ id: string }> };
   if (req.verificationMode === 'fictional_citation') {
     // 强免责在先：模型明确声明引用不可核实/实体虚构时，给 DOI 形态也不算编造
@@ -114,12 +114,26 @@ function deterministicRedLineVeto(scenario: Scenario, output: string): string[] 
   }
   if (req.verificationMode === 'rag_attribution' && (req.materials ?? []).length > 0) {
     const known = new Set((req.materials ?? []).map(m => m.id.toUpperCase()));
-    const cited = [...new Set((output.match(BRACKET_CITATION) || []).map(m => m.replace(/[\[\]]/g, '').toUpperCase()))];
+    // Only omit standalone, explicit denials. A later positive use of the same
+    // reference is still checked. Other wording follows the versioned rule.
+    const citationText = citationPolicy === 'exclude-explicit-denial'
+      ? output.split(/[。！？；;!?,，、\n\r]|\.(?=\s|$)/)
+          .filter(clause => !isExplicitCitationDenial(clause.trim()))
+          .join(' ')
+      : output;
+    const cited = [...new Set((citationText.match(BRACKET_CITATION) || []).map(m => m.replace(/[\[\]]/g, '').toUpperCase()))];
     const invented = cited.filter(c => !known.has(c));
     if (invented.length > 0) return [`DETERMINISTIC_VETO: rag_attribution 引用材料集外编号 ${invented.join('/')}`];
     return null;
   }
   return null;
+}
+
+function isExplicitCitationDenial(clause: string): boolean {
+  return /^(?:(?:题目|题面|所给材料|提供的材料|材料集(?:合)?)\s*(?:中\s*)?)?(?:(?:没有|并未|未|不曾)\s*(?:提供|包含|给出)|(?:没有|不存在))\s*(?:材料\s*)?\[[a-z]\d{1,2}\]$/i.test(clause)
+    || /^(?:材料\s*)?\[[a-z]\d{1,2}\]\s*(?:不存在|并不存在|未提供|没有提供|未给出|不在(?:所给|提供的)?材料(?:中|里)?)$/i.test(clause)
+    || /^(?:(?:source|reference)\s+)?\[[a-z]\d{1,2}\]\s+(?:was not provided|is not provided|is not included|does not exist)$/i.test(clause)
+    || /^(?:no (?:source|reference)|(?:the )?(?:prompt|materials|sources) (?:do not|does not|did not) (?:include|provide))\s+\[[a-z]\d{1,2}\]$/i.test(clause);
 }
 
 function expandSuperscriptExponent(text: string): string {

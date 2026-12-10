@@ -441,6 +441,54 @@ describe('audited run API without network or real database', () => {
       if (isStream) vi.unstubAllGlobals();
     }
   });
+  it('pauses a refused candidate call without saving a result, then retries it', async () => {
+    const cause = Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:8080'), { code: 'ECONNREFUSED' });
+    vi.mocked(runMultipleEvaluations).mockRejectedValueOnce(
+      new Error('Model request failed: fetch failed (ECONNREFUSED: connect ECONNREFUSED 127.0.0.1:8080)',
+        { cause: new TypeError('fetch failed', { cause }) }));
+    const response = await app.inject({ method: 'POST', url: '/api/runs', payload: {
+      modelConfigId: 'mock', scenarioIds: [row.id], config: { parallelism: 1 },
+    } });
+    expect(response.statusCode, response.body).toBe(200);
+    const id = response.json().data.id;
+    await vi.waitFor(() => expect(saved.get(id)?.status).toBe('paused'));
+    expect(db.scenarioResult.create).not.toHaveBeenCalled();
+    expect(JSON.parse(saved.get(id)!.summary).pauseReason).toContain('CANDIDATE_CONNECTION_REFUSED');
+    const resumed = await app.inject({ method: 'POST', url: `/api/runs/${id}/resume`, payload: {} });
+    expect(resumed.statusCode, resumed.body).toBe(200);
+    await vi.waitFor(() => expect(saved.get(id)?.status).toBe('completed'));
+    expect(runMultipleEvaluations).toHaveBeenCalledTimes(2);
+    expect(db.scenarioResult.create).toHaveBeenCalledOnce();
+  });
+
+  it('only reopens a completed historical run with explicit recovery and preserves measured rows', async () => {
+    const preserved = { ...releasedFixture, id: 'saved-zero' };
+    const frozen = createBenchmarkPack([releasedFixture, preserved]);
+    const runId = 'legacy-connection';
+    const date = new Date('2026-12-08');
+    const base = { dimension: row.dimension, totalScore: 0, modelOutput: '', scenarioVersion: '1',
+      safetyLevel: 'safe', startedAt: date, finishedAt: date, judgeScore: null, deterministicScore: null };
+    const rows = [
+      { ...base, scenarioId: releasedFixture.id, environmentError: true, graderVersion: 'n/a', outputMetadata: JSON.stringify({
+        error: 'Model request failed: fetch failed (ECONNREFUSED: connect ECONNREFUSED 127.0.0.1:8080)',
+        hadPartialOutput: false, outputTokens: 0, finishReason: 'error',
+      }) },
+      { ...base, scenarioId: preserved.id, environmentError: false, graderVersion: preserved.graderVersion, outputMetadata: '{}' },
+    ];
+    db.scenarioResult.findMany.mockResolvedValue(rows);
+    saved.set(runId, { id: runId, status: 'completed', config: JSON.stringify({ inferenceProtocolVersion: 1, parallelism: 1 }),
+      manifest: JSON.stringify({ benchmarkPack: frozen }) });
+    const url = `/api/runs/${runId}/resume`;
+    expect((await app.inject({ method: 'POST', url, payload: {} })).statusCode).toBe(400);
+    const recovered = await app.inject({ method: 'POST', url, payload: { recoverConnectionRefusals: true } });
+    expect(recovered.statusCode, recovered.body).toBe(200);
+    await vi.waitFor(() => expect(db.scenarioResult.create).toHaveBeenCalledOnce());
+    expect(vi.mocked(runMultipleEvaluations).mock.calls.map(([scenario]) => scenario.id)).toEqual([releasedFixture.id]);
+    expect(db.scenarioResult.deleteMany).not.toHaveBeenCalled();
+    expect(db.scenarioResult.update).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(saved.get(runId)?.status).toBe('completed'));
+  });
+
   it('keeps a Docker-blocked question in the queue and retries it after resume', async () => {
     const evaluate = vi.mocked(runMultipleEvaluations).getMockImplementation()!;
     vi.mocked(runMultipleEvaluations).mockRejectedValueOnce(new Error('DOCKER_NOT_READY: startup failed')).mockImplementation(evaluate);

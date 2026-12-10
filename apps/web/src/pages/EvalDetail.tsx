@@ -19,6 +19,8 @@ interface GroupResultsData {
   runName: string;
   benchmarkPackHash?: string;
   status: string;
+  measurement?: { measured: number; expected: number };
+  connectionRecoveryCount?: number;
   groupName: string | null;
   totalRuns: number;
   totalResults: number;
@@ -72,6 +74,7 @@ export default function EvalDetail() {
   const { lang } = useLanguage();
   const [data, setData] = useState<GroupResultsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [recoveringConnection, setRecoveringConnection] = useState(false);
   const [retryingIds, setRetryingIds] = useState<string[]>([]);
 
   // 筛选状态
@@ -91,6 +94,24 @@ export default function EvalDetail() {
   useEffect(() => { fetchData(); }, [fetchData]);
 
   // 单题重试（最多同时4题）
+  const handleConnectionRecovery = async () => {
+    if (!id || recoveringConnection) return;
+    setRecoveringConnection(true);
+    try {
+      const response = await fetch(`/api/runs/${id}/resume`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ recoverConnectionRefusals: true }),
+      });
+      const payload = await response.json();
+      if (!response.ok || !payload.success) throw new Error(payload.error);
+      navigate(`/eval/live/${id}`);
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      setRecoveringConnection(false);
+    }
+  };
+
   const handleRetry = useCallback(async (scenarioId: string) => {
     if (!id || retryingIds.includes(scenarioId) || retryingIds.length >= 4) return;
     setRetryingIds((prev) => [...prev, scenarioId]);
@@ -351,6 +372,15 @@ export default function EvalDetail() {
         </Descriptions>
       </div>
 
+      {data.measurement && data.measurement.measured < data.measurement.expected && (
+        <Alert style={{ marginBottom: 16 }} type="warning" showIcon
+          message={lang === 'en' ? `Valid scores: ${data.measurement.measured}/${data.measurement.expected}`
+            : `有效评分：${data.measurement.measured}/${data.measurement.expected}`}
+          description={lang === 'en' ? 'The run may have finished without a score for every question.' : '队列结束不等于每道题都已评分。'}
+          action={data.connectionRecoveryCount ? <Button loading={recoveringConnection} onClick={handleConnectionRecovery}>
+            {lang === 'en' ? `Retry ${data.connectionRecoveryCount} connection failures` : `补跑 ${data.connectionRecoveryCount} 道连接失败题`}
+          </Button> : undefined} />
+      )}
       {data.status === 'paused' && data.summary?.pauseReason && (
         <Alert style={{ marginBottom: 16 }} type="warning" showIcon
           message={lang === 'en' ? 'Evaluation paused' : '评测已暂停'} description={data.summary.pauseReason} />
@@ -562,7 +592,13 @@ export default function EvalDetail() {
             {
               title: lang === 'en' ? 'Evidence' : '证据', key: 'evidence', width: 120,
               render: (_: unknown, r: ScenarioResult) => (
-                <Collapse size="small" items={[{ key: '1', label: lang === 'en' ? `${r.evidence.length} evidence items` : `${r.evidence.length} 条证据`, children: r.evidence.map((e, i) => <div key={i}>{e}</div>) }]} />
+                <Collapse size="small" items={[{ key: '1', label: lang === 'en' ? `${r.evidence.length} evidence items` : `${r.evidence.length} 条证据`, children: <>
+                  <div>{lang === 'en' ? 'Grader' : '评分器'}: {r.graderVersion || '—'}</div>
+                  <div>Judge: {r.finalJudge ? r.finalJudge.verdict : (r.evidence.some(e => /JUDGE|GRADING_UNAVAILABLE/.test(e))
+                    ? (lang === 'en' ? 'See evidence below' : '见下方记录')
+                    : (lang === 'en' ? 'No recorded verdict' : '无判定记录'))}</div>
+                  {r.evidence.map((e, i) => <div key={i}>{e}</div>)}
+                </> }]} />
               ),
             },
             {
