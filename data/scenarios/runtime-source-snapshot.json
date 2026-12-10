@@ -33,7 +33,7 @@
     "apps/server/src/releasedBenchmark.ts": "226a5a0c1e5888df7f143ce1cffff1796b3dbb1326c69437e5d22718883f019f",
     "apps/server/src/reportFinalization.ts": "eb278d39631599ec88b92f588671c21079522a85acf9c4c0a90d9732078c6a14",
     "apps/server/src/resultSelection.ts": "5aa5bd904c5e486db7e68a07cf91594badc83c4dea638bac004591925974f3f4",
-    "apps/server/src/routes/index.ts": "b305361ce58a1dd5f9253edbb2ab4449707396332c4e44a51f362746213e1e4f",
+    "apps/server/src/routes/index.ts": "aa687f1955ce7993c362bec1d222d874018fc09f2836d2c9707e831ad7194d6f",
     "apps/server/src/runOverview.ts": "1ca1f32f10027d2e5a199de1937fc8d3c6cc2742002e4cdd932b34e8fa8687fa",
     "apps/server/src/scenarioSelection.ts": "04a54ad5c4c736def98ad8bd990a7d122e771235d52ba91312f4a6c9259a99e2",
     "data/execution/native-artifacts.json": "a652a3a0e7665dd0ccd4fa8053dacd1164485a357d63fbed3c45fc8a454d7dc4",
