@@ -9,7 +9,7 @@ const db = vi.hoisted(() => ({
   modelConfig: { findUnique: vi.fn(), findMany: vi.fn(), delete: vi.fn() },
   scenarioDefinition: { count: vi.fn(), findMany: vi.fn(), findUnique: vi.fn(), upsert: vi.fn() },
   evalRun: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), count: vi.fn(), findMany: vi.fn() },
-  scenarioResult: { create: vi.fn(), findMany: vi.fn(), findFirst: vi.fn(), deleteMany: vi.fn() },
+  scenarioResult: { create: vi.fn(), update: vi.fn(), findMany: vi.fn(), findFirst: vi.fn(), deleteMany: vi.fn() },
   $transaction: vi.fn(),
 }));
 vi.mock('../index.js', () => ({ prisma: db }));
