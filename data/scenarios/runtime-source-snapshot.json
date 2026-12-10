@@ -118,7 +118,7 @@
     "packages/core/src/evaluators/semanticMeaningReview.ts": "99b922dc7132f0a5282d4c9f682ebd52eb7f7d75d2ded01ff3c899faad3967db",
     "packages/core/src/evaluators/structuredPythonRuntime.ts": "bcd4502ffa5e03618e69ac4112f4bcf52da96e2524d53ef8d682033aab01cf4d",
     "packages/core/src/evaluators/toolCallTrace.ts": "6daf8ec0c6cc55ec738e1629605353f0f36ab27ec31f257976b825c36e0f041f",
-    "packages/core/src/evaluators/ultraBatchPart.ts": "d7935de1abd53036fb2b896e8128aec3107535e7cbfbc9796be8197af8f4b146",
+    "packages/core/src/evaluators/ultraBatchPart.ts": "f2bde8cd3351e7072c1db41ddf8a4fb219fa159ed3d1be7c6992fc50c0c2ada0",
     "packages/core/src/evaluators/worldCheckpoints.ts": "06b53394e9c0efa5bf8c3c0245e6c2aaa6ae74d4a8c07d70e0ec2e62b406d6cb",
     "packages/core/src/evaluators/worldTrace.ts": "fafd2a48365225c79c7e4906872adcff953d0cbd58f47e4b0fc8b4adcf5dd5fc",
     "packages/core/src/evaluators/yamlDatabaseReviewed.ts": "aa28163dbf07006fad2e1a24e8d70f0096cb5da3039221b8fa0308cc509f9096",

@@ -24,3 +24,13 @@ export function groupRecordedChecks(criteria: readonly CriterionResult[] | undef
     };
   });
 }
+
+export function readRecordedPartPoints(evidence: readonly string[]) {
+  const summaries = evidence.filter(line => line.startsWith('PROGRESSIVE_PART:'));
+  if (summaries.length !== 1) return undefined;
+  const match = /^PROGRESSIVE_PART: earned=(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/.exec(summaries[0]);
+  if (!match) return undefined;
+  const [earned, available] = [Number(match[1]), Number(match[2])];
+  if (!Number.isFinite(earned) || !Number.isFinite(available) || available <= 0 || earned > available) return undefined;
+  return { earned, available };
+}

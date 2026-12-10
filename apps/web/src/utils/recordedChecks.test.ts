@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CriterionResult } from '@zxbench/types';
-import { groupRecordedChecks } from './recordedChecks';
+import { groupRecordedChecks, readRecordedPartPoints } from './recordedChecks';
 
 const check = (id: string, status: CriterionResult['status'], evidence = 'Recorded evidence'): CriterionResult =>
   ({ id, status, evidence, description: id, source: 'rule', critical: false });
@@ -35,5 +35,20 @@ describe('display of recorded evaluation checks', () => {
   it('leaves unrecorded historical checks empty rather than inventing a pass or failure', () => {
     expect(groupRecordedChecks(undefined)).toEqual([]);
     expect(groupRecordedChecks([])).toEqual([]);
+  });
+});
+
+describe('display of recorded progressive stage points', () => {
+  it('decodes raw points without inventing a historical grade', () => {
+    expect(readRecordedPartPoints(['PROGRESSIVE_PART: earned=8.571429/30'])).toEqual({ earned: 8.571429, available: 30 });
+    expect(readRecordedPartPoints(['PROGRESSIVE_PART: earned=0/30'])).toEqual({ earned: 0, available: 30 });
+  });
+
+  it.each([
+    [], ['PROGRESSIVE_PART: earned=31/30'], ['PROGRESSIVE_PART: earned=0/0'],
+    ['PROGRESSIVE_PART: earned=5/30', 'PROGRESSIVE_PART: earned=10/30'],
+    ['PROGRESSIVE_PART: not recorded'],
+  ].map(evidence => ({ evidence })))('omits missing, impossible or conflicting metadata: $evidence', ({ evidence }) => {
+    expect(readRecordedPartPoints(evidence)).toBeUndefined();
   });
 });
