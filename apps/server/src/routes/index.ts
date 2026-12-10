@@ -61,6 +61,7 @@ import { encryptApiKey,decryptApiKey,maskApiKey } from '../modelSecrets.js';
 import { selectLatestResultsByKey, selectLatestScenarioResults } from '../resultSelection.js';
 import { listRunOverviews } from '../runOverview.js';
 import { ScenarioSelectionError, selectionConfig } from '../scenarioSelection.js';
+import { releasedJudgeConfig } from '../releasedJudgePolicy.js';
 import { hasReleasedMaterial, releasedBenchmark, releasedEligibility, selectReleasedPack } from '../releasedBenchmark.js';
 import { go60Axes, go60Pack, selectGoIter17Pack } from '../goIter17Pack.js';
 import { createBasaltGoAdmission } from '../go/basaltAdmission.js';
@@ -3150,7 +3151,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     }).sort((a, b) => b.averageScore - a.averageScore);
 
     // Use the frozen answerability contract and recorded labels; absent labels stay unknown.
-    const hallucinationStats=frozenHallucinationStats(results.filter(r => !classifyEngineeringFailure(r)),runSnapshot);
+    const hallucinationStats=frozenHallucinationStats(displayResults,runSnapshot);
 
     // ===== 编程维度长任务专项统计：长任务工程能力（long_task_* 20 题单独出分） =====
     const longTaskStats = await computeLongTaskStats(displayResults,runSnapshot);
@@ -4313,7 +4314,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         scenario,
         modelConfig,
         modelParams: { ...modelConfig.defaultParams, maxTokens: evalConfig.maxTokens, temperature: evalConfig.temperature },
-        evalConfig: scenario.benchmarkSource && scenario.graderVersion !== 'hallucination_v8_citation_context' ? { ...evalConfig, judgeEnabled: false, escalationEnabled: false } : evalConfig,
+        evalConfig: releasedJudgeConfig(scenario, evalConfig),
         judgeOptions,
         priorMessages,
         constraints: { ...evalConfig.constraints, hardTimeLimitMs: CANDIDATE_QUESTION_TIMEOUT_MS },
@@ -4370,7 +4371,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         },
       });
 
-      const newIsMeasured = inspectMeasurement(result).measured;
+      const retryMeasurement = inspectMeasurement(result);
+      const newIsMeasured = retryMeasurement.measured;
       const liveEntry: QuestionLiveResult = {
         scenarioId: result.scenarioId,
         dimension: result.dimension,
@@ -4460,7 +4462,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         data: {
           scenarioId,
           totalScore: result.totalScore,
-          passed: result.totalScore >= 60,
+          passed: newIsMeasured ? result.totalScore >= 60 : null,
+          measurement: retryMeasurement,
           groupStats: {
             totalScenarios: scores.length,
             averageScore: groupAvg,
@@ -4860,7 +4863,7 @@ async function runEvaluation(
         scenario,
         modelConfig,
         modelParams: { ...modelConfig.defaultParams, maxTokens: config.maxTokens, temperature: config.temperature },
-        evalConfig: scenario.benchmarkSource && scenario.graderVersion !== 'hallucination_v8_citation_context' ? { ...config, judgeEnabled: false, escalationEnabled: false } : config,
+        evalConfig: releasedJudgeConfig(scenario, config),
         judgeOptions,
         constraints: { ...config.constraints, hardTimeLimitMs: CANDIDATE_QUESTION_TIMEOUT_MS },
         priorMessages,

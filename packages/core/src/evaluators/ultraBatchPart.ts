@@ -1,6 +1,6 @@
 import type { OutputMetadata, Scenario, ScenarioResult } from '@zxbench/types';
 import type { Evaluator } from './index.js';
-import { buildEvidenceExam, buildHx303P3Revision, gradePart as gradeEvidencePart } from '../evaluationLab/evidenceExam/index.js';
+import { buildEvidenceExam, buildRevisedEvidencePart, gradePart as gradeEvidencePart } from '../evaluationLab/evidenceExam/index.js';
 import { buildExamPaper, gradePart as gradeMathPart, gradeReviewedMathPart, paperSourceIdentity, paperSourceVersion } from '../evaluationLab/examExpansion/index.js';
 import {committedItems} from '../evaluationLab/examPaper/index.js';
 import { differsOnlyByHardTimeLimit } from '../evaluationLab/questionHashCompatibility.js';
@@ -19,8 +19,8 @@ function resolvePart(id: string, scenarioVersion: string | undefined): { part: R
   const math = buildExamPaper().parts.find((p) => p.id === id);
   if (math) return { part: math, kind: 'math' };
   const evidence = buildEvidenceExam().parts.find((p) => p.id === id);
-  if (evidence) return { part: id === 'HX3-03-P3' && scenarioVersion === '1.2.0'
-    ? buildHx303P3Revision(evidence) : evidence, kind: 'evidence' };
+  if (evidence) return { part: (scenarioVersion === '1.2.0' ? buildRevisedEvidencePart(evidence) : undefined)
+    ?? evidence, kind: 'evidence' };
   return null;
 }
 
@@ -65,7 +65,7 @@ export const ultraBatchPartEvaluator: Evaluator = {
     const safeLegacyTimeLimit = scenario.dimension === part.question.dimension
       && typeof scenario.promptTemplate === 'string'
       && differsOnlyByHardTimeLimit(scenario.promptTemplate, currentPrompt);
-    const revisedP3 = scenario.id === 'HX3-03-P3' && scenario.scenarioVersion === '1.2.0';
+    const revisedP3 = ['HX3-03-P3','DX3-10-P3'].includes(scenario.id) && scenario.scenarioVersion === '1.2.0';
     const revisionMismatch = revisedP3
       && (recorded !== part.question.questionHash || scenario.promptTemplate !== currentPrompt);
     if (revisionMismatch || (typeof recorded === 'string' && recorded.length > 0
@@ -88,7 +88,7 @@ export const ultraBatchPartEvaluator: Evaluator = {
     }
 
     const result = kind === 'evidence'
-      ? gradeEvidencePart(part as ReturnType<typeof buildEvidenceExam>['parts'][number], modelOutput)
+      ? gradeEvidencePart(part as ReturnType<typeof buildEvidenceExam>['parts'][number], modelOutput, scenario.scenarioVersion)
       : (scenario.scoring as unknown as Record<string,unknown>)?.mathReviewPolicy === 'math-content-protocol-20261007-v1'
         ? gradeReviewedMathPart(part as ReturnType<typeof buildExamPaper>['parts'][number],modelOutput)
         : gradeMathPart(part as ReturnType<typeof buildExamPaper>['parts'][number], modelOutput);

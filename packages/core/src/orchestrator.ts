@@ -964,7 +964,11 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   // 当 judge 权重为 0 时，跳过 Judge 调用（节省 API 成本和时间）
   // 环境/测试基础设施故障（environmentError）同样跳过：harness 无法执行，
   // AI Judge 没有可评判的执行结果，调用只会浪费 token 且可能覆盖隔离标记。
-  if (evalConfig.judgeEnabled && judgeOptions && weights.judge > 0 && result.environmentError !== true) {
+  const adoptedReviewedSemantic = Boolean(scenario.benchmarkSource) && scenario.grader === 'hallucination_resistance'
+    && (scenario.scenarioVersion?.endsWith('+reviewed-judge-v1') || scenario.scenarioVersion === '5.0.2');
+  const requiresSemanticJudge = result.evidence?.some(e => e.startsWith('SEMANTIC_JUDGE_REQUIRED:'));
+  if (evalConfig.judgeEnabled && judgeOptions && weights.judge > 0 && result.environmentError !== true
+      && (!adoptedReviewedSemantic || requiresSemanticJudge)) {
     onProgress?.('ai_judge');
     const judgeInput: JudgeInput = {
       questionId: scenario.id,
@@ -1198,10 +1202,9 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     verdictHistory: [(structuredAnswer as Record<string, unknown>)?.verdict as string || 'unknown'],
     graderVersion: evaluator ? `${evaluator.name}@${evaluator.version}` : `${scenario.grader}@${scenario.graderVersion}`,
     evidence: result.evidence || [],
-    // A deterministic PR failure is a measured model failure, not human work.
-    humanReviewRequired: result.humanReviewRequired === true || escalated
-      || ((result.totalScore ?? 0) < 30 && evaluator?.scoringAuthority !== 'deterministic' && evaluator?.name !== 'pr_executable_evidence'
-        && evaluator?.name !== 'structured_contract'),
+    // A low score is not missing grading evidence. Evaluators and Judge gates
+    // still flag actual uncertainty explicitly; never infer it from the number.
+    humanReviewRequired: result.humanReviewRequired === true || escalated,
     humanReviewNotes: result.humanReviewNotes,
     codeExtractionFailed,
     // 环境/测试基础设施故障标志必须透传：评分器置位后，编排层据此跳过 Judge，

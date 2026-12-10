@@ -167,7 +167,7 @@ export type { ObservedDimensionModel, LightweightDiscriminationOptions } from '.
 export { ULTRA_MATH_RUBRIC_VERSION, ULTRA_MATH_RUBRICS, ULTRA_MATH_RELEASE, scoreUltraMathRubric, compareUltraMathScores } from './evaluationLab/ultraMathRubric.js';
 export type { UltraOutcome, UltraAxis, UltraFinding, UltraCriterion, UltraPartRubric, UltraAnswer, UltraCriterionReview, UltraPartReview } from './evaluationLab/ultraMathRubric.js';
 export { buildUltraMathQuestions } from './evaluationLab/ultraMathQuestions.js';
-export { buildEvidenceExam as buildUltraEvidenceExam, buildHx303P3Revision, referenceOutput as ultraEvidenceReferenceOutput, gradePart as gradeUltraEvidencePart, scoreExam as scoreUltraEvidenceExam, examMessages as ultraEvidenceExamMessages } from './evaluationLab/evidenceExam/index.js';
+export { buildEvidenceExam as buildUltraEvidenceExam, buildHx303P3Revision, buildRevisedEvidencePart, hasUnorderedEvidenceFields, EVIDENCE_UNORDERED_VERSION, referenceOutput as ultraEvidenceReferenceOutput, gradePart as gradeUltraEvidencePart, scoreExam as scoreUltraEvidenceExam, examMessages as ultraEvidenceExamMessages } from './evaluationLab/evidenceExam/index.js';
 export { evidenceCatalogGroups } from './evaluationLab/evidenceExam/catalog.js';
 export { buildExamPaper, loadPaperSource, paperSourceIdentity, paperSourceVersion } from './evaluationLab/examExpansion/index.js';
 export type { EvidenceCatalogGroup, EvidenceCatalogPart, ExactEvidenceItem } from './evaluationLab/evidenceExam/catalog.js';
