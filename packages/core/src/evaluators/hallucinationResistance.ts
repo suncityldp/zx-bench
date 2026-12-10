@@ -196,7 +196,8 @@ export const citationAwareHallucinationEvaluator: Evaluator = {
     const req = scenario.requirements as unknown as {reviewedRubric?: unknown; verificationMode?: string};
     if (req?.reviewedRubric && req.verificationMode === 'rag_attribution') {
       // This is a narrow revision of the released v5 (legacy numeric) contract.
-      return reviewedHallucination(scenario, modelOutput, 'legacy-binary64', 'exclude-explicit-denial');
+      return reviewedHallucination(scenario, modelOutput, 'legacy-binary64',
+        scenario.scenarioVersion === '5.0.2' ? 'exclude-explicit-denial-list' : 'exclude-explicit-denial');
     }
     return legacyHallucinationResistanceEvaluator.evaluate(scenario, modelOutput, outputMetadata, modelResponse);
   },

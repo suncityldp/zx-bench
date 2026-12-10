@@ -19,7 +19,12 @@ export function referenceAnswerWarnings(rows: ReferenceAnswerRow[]): string[] {
       continue;
     }
     if (/^(?:FR|UB|TD|HP|GC|CI)-\d{3}$/.test(row.scenarioId)) {
-      if (row.scenarioVersion !== '5.0.0' || !['hallucination_v5','hallucination_resistance@hallucination_v5','hallucination_v6','hallucination_resistance@hallucination_v6'].includes(row.graderVersion ?? '')) warnings.add(row.scenarioId + ': needs reviewed hallucination 5.0.0 / hallucination_v5-v6');
+      const grader = (row.graderVersion ?? '').replace(/^hallucination_resistance@/, '');
+      const reviewed = ['5.0.0','5.0.0+reviewed-judge-v1'].includes(row.scenarioVersion ?? '')
+        && ['hallucination_v5','hallucination_v6'].includes(grader);
+      const citation = row.scenarioId === 'GC-064' && ['5.0.1','5.0.2'].includes(row.scenarioVersion ?? '')
+        && grader === 'hallucination_v8_citation_context';
+      if (!reviewed && !citation) warnings.add(row.scenarioId + ': needs an approved reviewed hallucination contract');
       continue;
     }
     if (!mathIds.has(row.scenarioId)) continue;
