@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { OutputMetadata, Scenario } from '@zxbench/types';
 import { ultraBatchPartEvaluator } from './evaluators/ultraBatchPart.js';
-import { buildEvidenceExam, referenceOutput } from './evaluationLab/evidenceExam/index.js';
+import { buildEvidenceExam, buildHx303P3Revision, referenceOutput } from './evaluationLab/evidenceExam/index.js';
 
 const scenario = (JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8')) as Scenario[])
   .find(s => s.id === 'HX3-03-P3')!;
@@ -98,5 +98,35 @@ describe('HX3-03-P3 frozen scoring, issue #23', () => {
     const result = await grade(referenceOutput(part));
     expect(result.totalScore).toBe(100);
     expect(result.evidence).toContain('PROGRESSIVE_PART: earned=30/30');
+  });
+});
+
+describe('HX3-03-P3 new question binding', () => {
+  const revisedPart = buildHx303P3Revision(part);
+  const revised: Scenario = {
+    ...scenario,
+    scenarioVersion: '1.2.0',
+    promptTemplate: revisedPart.question.messages[0].content,
+    requirements: { ...scenario.requirements, questionHash: revisedPart.question.questionHash },
+  };
+
+  it('scores a valid response without changing the legacy scoring contract', async () => {
+    expect(revisedPart.question.questionHash).not.toBe(part.question.questionHash);
+    expect(referenceOutput(revisedPart)).toEqual(referenceOutput(part));
+    expect(await ultraBatchPartEvaluator.evaluate(revised, referenceOutput(part), {} as OutputMetadata))
+      .toMatchObject({ totalScore: 100, formatParseSuccess: true });
+    expect(await ultraBatchPartEvaluator.evaluate(revised, JSON.stringify(submissions[0]), {} as OutputMetadata))
+      .toMatchObject({ totalScore: 29 });
+  });
+
+  it('isolates mismatched version bindings rather than recording a measured zero', async () => {
+    for (const invalid of [
+      { ...revised, requirements: scenario.requirements },
+      { ...revised, promptTemplate: scenario.promptTemplate },
+      { ...scenario, requirements: revised.requirements },
+    ]) {
+      expect(await ultraBatchPartEvaluator.evaluate(invalid, referenceOutput(part), {} as OutputMetadata))
+        .toMatchObject({ environmentError: true, humanReviewRequired: true });
+    }
   });
 });

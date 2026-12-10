@@ -45,6 +45,23 @@ export function buildEvidenceExam(){
   return {policy,parts,questions:parts.map(p=>p.question),contractHash:snapshotHash({policy,parts})};
 }
 export type EvidenceExam=ReturnType<typeof buildEvidenceExam>;
+
+/** Fresh prompt binding for new runs; the v3 paper and replay stay unchanged. */
+export function buildHx303P3Revision(part: EvidenceExam['parts'][number]) {
+  if (part.id !== 'HX3-03-P3') throw new Error('Unexpected evidence exam revision target');
+  const original = part.question.messages[0].content;
+  const task = '判断丁是否属于A组、戊是否在联合名册覆盖范围，提交{丁属于A,戊应列入联合名册}。';
+  if (!original.includes(task)) throw new Error('HX3-03-P3 frozen prompt no longer matches revision base');
+  const content = original.replace(task, [
+    '分别判断：(1) 丁是否是A组成员；(2) 依据现有规则，戊是否必须列入联合名册（不是问名册当前是否列了戊）。',
+    'S02所称的完整覆盖对象未指明，不能把它当成名册A完整覆盖A组的声明。联合名册可以列入非A组人员；S04没有规定只有A组成员才可列入。',
+    '提交{丁属于A,戊应列入联合名册}。两个槽位都包含status、value、sources。',
+    'value仅用JSON布尔值true/false表达唯一可确定的结论；不能唯一确定或材料冲突时填null，不填解释性长句。',
+    'sources用材料原文的编号字符串（如"S01"，不要改写成数字1），按编号升序列出与结论直接相关的事实和规则。',
+  ].join('\n'));
+  const question = { id: part.id, dimension: part.dimension, messages: [{ role: 'user' as const, content }] };
+  return { ...part, question: { ...question, questionHash: snapshotHash(question) } };
+}
 export function referenceOutput(part:EvidenceExam['parts'][number]){return part.items.map(i=>JSON.stringify({item:i.key,answer:i.kind==='snapshot'?snapshot(i.slot):i.kind==='rule'?referenceRule(i.rules,i.variable):i.expected})).join('\n');}
 const round=(n:number)=>Math.round(n*1000000)/1000000;
 const leaves=(value:unknown,path='$',out=new Map<string,unknown>())=>{

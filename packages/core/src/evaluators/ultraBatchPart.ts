@@ -1,6 +1,6 @@
 import type { OutputMetadata, Scenario, ScenarioResult } from '@zxbench/types';
 import type { Evaluator } from './index.js';
-import { buildEvidenceExam, gradePart as gradeEvidencePart } from '../evaluationLab/evidenceExam/index.js';
+import { buildEvidenceExam, buildHx303P3Revision, gradePart as gradeEvidencePart } from '../evaluationLab/evidenceExam/index.js';
 import { buildExamPaper, gradePart as gradeMathPart, gradeReviewedMathPart, paperSourceIdentity, paperSourceVersion } from '../evaluationLab/examExpansion/index.js';
 import {committedItems} from '../evaluationLab/examPaper/index.js';
 import { differsOnlyByHardTimeLimit } from '../evaluationLab/questionHashCompatibility.js';
@@ -15,11 +15,12 @@ import {evaluateReviewedCitationRule,type ReviewedCitationRuleContract} from './
 // 现在每次评分解析一次（buildExamPaper 内部按文件 sha256 自动重载），并加一道
 // fail-closed 一致性守卫：题库记录的 questionHash 与已加载评卷表不一致时，
 // **判为环境错误（不计分、不静默判 0）**，并在证据里直接写明要重启服务。
-function resolvePart(id: string): { part: ReturnType<typeof buildExamPaper>['parts'][number] | ReturnType<typeof buildEvidenceExam>['parts'][number]; kind: 'math' | 'evidence' } | null {
+function resolvePart(id: string, scenarioVersion: string | undefined): { part: ReturnType<typeof buildExamPaper>['parts'][number] | ReturnType<typeof buildEvidenceExam>['parts'][number]; kind: 'math' | 'evidence' } | null {
   const math = buildExamPaper().parts.find((p) => p.id === id);
   if (math) return { part: math, kind: 'math' };
   const evidence = buildEvidenceExam().parts.find((p) => p.id === id);
-  if (evidence) return { part: evidence, kind: 'evidence' };
+  if (evidence) return { part: id === 'HX3-03-P3' && scenarioVersion === '1.2.0'
+    ? buildHx303P3Revision(evidence) : evidence, kind: 'evidence' };
   return null;
 }
 
@@ -53,7 +54,7 @@ export const ultraBatchPartEvaluator: Evaluator = {
       if(reviewedTemporal.sourceId!==scenario.id)return {totalScore:0,environmentError:true,evidence:['Staged temporal source binding mismatch']};
       return evaluateReviewedTemporal(modelOutput,reviewedTemporal);
     }
-    const resolved = resolvePart(scenario.id);
+    const resolved = resolvePart(scenario.id, scenario.scenarioVersion);
     if (!resolved) throw new Error(`Unknown ultra-batch part: ${scenario.id}`);
     const { part, kind } = resolved;
 
@@ -64,8 +65,11 @@ export const ultraBatchPartEvaluator: Evaluator = {
     const safeLegacyTimeLimit = scenario.dimension === part.question.dimension
       && typeof scenario.promptTemplate === 'string'
       && differsOnlyByHardTimeLimit(scenario.promptTemplate, currentPrompt);
-    if (typeof recorded === 'string' && recorded.length > 0
-      && recorded !== part.question.questionHash && !safeLegacyTimeLimit) {
+    const revisedP3 = scenario.id === 'HX3-03-P3' && scenario.scenarioVersion === '1.2.0';
+    const revisionMismatch = revisedP3
+      && (recorded !== part.question.questionHash || scenario.promptTemplate !== currentPrompt);
+    if (revisionMismatch || (typeof recorded === 'string' && recorded.length > 0
+      && recorded !== part.question.questionHash && !safeLegacyTimeLimit)) {
       return {
         axisScores: {},
         axisEvidence: {},
@@ -75,7 +79,7 @@ export const ultraBatchPartEvaluator: Evaluator = {
         humanReviewRequired: true,
         safetyLevel: 'safe',
         evidence: [
-          `STALE_GRADER_PAPER: 题库记录的 questionHash=${recorded.slice(0, 12)}… 与已加载评卷表 `
+          `STALE_GRADER_PAPER: 题库记录的 questionHash=${(typeof recorded === 'string' ? recorded : '缺失').slice(0, 12)}… 与已加载评卷表 `
           + `${part.question.questionHash.slice(0, 12)}…（${paperSourceVersion()} / ${paperSourceIdentity()}）不一致。`,
           `题面与评分项可能已更新但进程仍持有旧评卷表 —— 判分不可信，已按环境错误隔离（不计入均分）。`
           + `请重启服务后重跑；若重启后仍报此错，说明题库未按当前评卷表重新播种。`,
