@@ -5,7 +5,7 @@ import { DownloadOutlined, FileSearchOutlined, ReloadOutlined, SearchOutlined, R
 import type { ScenarioResult } from '@zxbench/types';
 import { useLanguage, dimLabel } from '../i18n';
 import { formatScore } from '../utils/formatScore';
-import { groupRecordedChecks } from '../utils/recordedChecks';
+import { groupRecordedChecks, readRecordedPartPoints } from '../utils/recordedChecks';
 
 import FreeboardResults from './FreeboardResults';
 import GoReadingProfile, { type GoReadingStudy } from './GoReadingProfile';
@@ -641,15 +641,21 @@ export default function EvalDetail() {
             },
             {
               title: lang === 'en' ? 'Evidence' : '证据', key: 'evidence', width: 120,
-              render: (_: unknown, r: ScenarioResult) => (
-                <Collapse size="small" items={[{ key: '1', label: lang === 'en' ? `${r.evidence.length} evidence items` : `${r.evidence.length} 条证据`, children: <>
+              render: (_: unknown, r: ScenarioResult) => {
+                const part = readRecordedPartPoints(r.evidence);
+                return <Collapse size="small" items={[{ key: '1', label: part
+                  ? (lang === 'en' ? `${part.earned}/${part.available} raw pts` : `原始分 ${part.earned}/${part.available}`)
+                  : (lang === 'en' ? `${r.evidence.length} evidence items` : `${r.evidence.length} 条证据`), children: <>
+                  {part && <div>{lang === 'en'
+                    ? 'Recorded raw points for this stage. The table score uses a 0–100 scale; passing run checks does not establish answer correctness.'
+                    : '这是本阶段记录的原始分。表格分数使用百分制；运行检查通过不代表答案正确。'}</div>}
                   <div>{lang === 'en' ? 'Grader' : '评分器'}: {r.graderVersion || '—'}</div>
                   <div>Judge: {r.finalJudge ? r.finalJudge.verdict : (r.evidence.some(e => /JUDGE|GRADING_UNAVAILABLE/.test(e))
                     ? (lang === 'en' ? 'See evidence below' : '见下方记录')
                     : (lang === 'en' ? 'No recorded verdict' : '无判定记录'))}</div>
                   {r.evidence.map((e, i) => <div key={i}>{e}</div>)}
-                </> }]} />
-              ),
+                </> }]} />;
+              },
             },
             {
               title: lang === 'en' ? 'Actions' : '操作', key: 'action', width: 80, fixed: 'right' as const,

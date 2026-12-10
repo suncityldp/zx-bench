@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hasReleasedMaterial, releasedBenchmark, releasedDatabaseStatus, selectReleasedPack } from './releasedBenchmark.js';
-import { verifyBenchmarkPack } from '@zxbench/core';
+import { buildProgressiveHistory, verifyBenchmarkPack } from '@zxbench/core';
 import type { EvalRunConfig } from '@zxbench/types';
 
 const config = { runsPerQuestion:1 } as EvalRunConfig;
@@ -18,6 +18,26 @@ describe('public default benchmark selection', () => {
     expect(new Set(pack.scenarios.map(s => s.benchmarkSource?.id ?? s.id)).size).toBe(908);
     expect(pack.scenarios.map(s => s.id)).not.toContain('CLI-CN-002');
     expect(pack.scenarios.map(s => s.id)).not.toContain('unrelated-development');
+  });
+  it('binds only new HX3-03-P3 runs to the clarified prompt and leaves the frozen bank untouched', () => {
+    const group = bank.filter(s => /^HX3-03-P[1-4]$/.test(s.id));
+    const pack = selectReleasedPack(group, { ...config, scenarioIds: group.map(s => s.id) });
+    verifyBenchmarkPack(pack);
+    const prior = group.find(s => s.id === 'HX3-03-P3')!;
+    const revised = pack.scenarios.find(s => s.id === prior.id)!;
+    expect(prior.scenarioVersion).toBe('1.1.0');
+    expect(revised.scenarioVersion).toBe('1.2.0');
+    expect(revised.scenarioHash).not.toBe(prior.scenarioHash);
+    expect(revised.requirements).not.toEqual(prior.requirements);
+    expect(revised.promptTemplate).toContain('不是问名册当前是否列了戊');
+    expect(revised.promptTemplate).toContain('不是对当前名单已列齐的证明');
+    expect(revised.promptTemplate).toContain('如"S01"，不要改写成数字1');
+    expect(pack.scenarios.filter(s => s.id !== prior.id)).toEqual(group.filter(s => s.id !== prior.id));
+    expect(releasedBenchmark().byId.get(prior.id)).toEqual(prior);
+    const ref = '{"item":"result","answer":{"丁属于A":{"status":"insufficient","value":null,"sources":["S04"]},"戊应列入联合名册":{"status":"insufficient","value":null,"sources":["S03","S04"]}}}';
+    expect(buildProgressiveHistory(group.find(s => s.id === 'HX3-03-P4')!, pack.scenarios,
+      new Map(group.slice(0, 3).map(s => [s.id, { modelOutput: ref }]))).filter(m => m.role === 'user').at(-1)?.content)
+      .toContain('不是问名册当前是否列了戊');
   });
   it('rejects obsolete source IDs even with explicit development mode', () => {
     expect(() => selectReleasedPack(bank,{ ...config,evaluationMode:'development',scenarioIds:['CLI-CN-002'] }))
