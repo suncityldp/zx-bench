@@ -335,7 +335,11 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  const explicitNoSubmission=responseComplete&&protectedInput&&graded?.state==='carrier_unknown'
   &&/^\s*\{\s*"status"\s*:\s*"error"\s*,\s*"message"\s*:\s*"(?:[^"\\]|\\.)*"\s*\}\s*$/su.test(content);
  const normalScoreObserved=graded?.state===(binding.normalScoredState??'normal_scored')&&typeof graderScore==='number';
- const observed=normalScoreObserved||!!providerContextExhausted||explicitNoSubmission,score=normalScoreObserved?graderScore:0;
+ // This frozen roster grader reports an invalid submitted object as unresolved;
+ // a complete response violating its explicit JSON delivery contract is measured failure.
+ const invalidRosterDelivery=responseComplete&&protectedInput&&binding.sourceId==='NEXT-O803-GC-068'
+  &&graded?.state==='unresolved_roster_exports'&&graded.parseSucceeded===false&&!objectParsed;
+ const observed=normalScoreObserved||!!providerContextExhausted||explicitNoSubmission||invalidRosterDelivery,score=normalScoreObserved?graderScore:0;
  const pendingSemanticReview=binding.semanticReviewCaseId&&eligibleDelivery?
   {caseId:binding.semanticReviewCaseId,state:'awaiting_certificate',sourceVersion:binding.sourceVersion}:undefined;
  const usage=responses.reduce((sum,r)=>({inputTokens:sum.inputTokens+r.usage.inputTokens,outputTokens:sum.outputTokens+r.usage.outputTokens,totalTokens:sum.totalTokens+r.usage.totalTokens}),{inputTokens:0,outputTokens:0,totalTokens:0});
@@ -377,6 +381,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
    ...(carrierExtracted?['SELECTED_JSON_CARRIER_EXTRACTED: true']:[]),
    ...(providerContextExhausted?['STRUCTURED_EMPTY_ANSWER: provider context limit yielded no final answer']:[]),
    ...(explicitNoSubmission?['MODEL_DELIVERY_FAILURE: candidate reported an error without supplying the requested object']:[]),
+   ...(invalidRosterDelivery?['MODEL_DELIVERY_FAILURE: complete roster response does not supply the required JSON object']:[]),
    ...(recoveredMalformedPolicy?['MALFORMED_POLICY_PARTIAL_CREDIT: only the intact initial order was considered']:[]),
    (program?'SELECTED_PROGRAM':structured?'SELECTED_STRUCTURED':'SELECTED_JSON')+'_EXECUTION_RECORD: '+out],startedAt,finishedAt:new Date().toISOString()};
 }

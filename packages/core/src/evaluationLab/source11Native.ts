@@ -172,9 +172,20 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
   const copy=path.join(out,'saved-delivery'+path.extname(artifact.path));
   fs.writeFileSync(copy,bytes,{flag:'wx'});
   capture.capture.artifact={path:copy,sha256:artifact.sha256};
+  // Dashboard replays also grade the captured solver beside its rendered SVG.
+  const original=capture.capture.original;
+  if(original){
+   if(path.dirname(path.resolve(original.path))!==path.dirname(path.resolve(artifact.path)))
+    throw Error('SAVED_PHYSICAL_COMPANION_NOT_ADJACENT: '+scenario.id);
+   const originalBytes=fs.readFileSync(original.path);
+   if(digest(originalBytes)!==original.sha256)throw Error('SAVED_PHYSICAL_COMPANION_CHANGED: '+scenario.id);
+   const originalCopy=path.join(out,path.basename(original.path));
+   fs.writeFileSync(originalCopy,originalBytes,{flag:'wx'});
+   capture.capture.original={path:originalCopy,sha256:original.sha256};
+  }
   finalMessage=options.savedCandidate.response.content;termination='saved_delivery_replay';
   save(path.join(out,'artifact-capture.json'),capture);
-  save(path.join(out,'replay.json'),{policy:'saved-delivery-v1',originalArtifact:artifact,newModelCalls:0});
+  save(path.join(out,'replay.json'),{policy:'saved-delivery-v2',originalArtifact:artifact,originalCompanion:original,newModelCalls:0});
  }else if(world){
  try{
   await world.ready;
