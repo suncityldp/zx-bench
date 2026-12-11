@@ -1,4 +1,4 @@
-import { Agent } from 'undici';
+import { Agent, EnvHttpProxyAgent } from 'undici';
 import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
 import { resolveCallTimeBudget } from './timeBudget.js';
 import { finalizeRequestBody, requestPolicyImplementation } from './requestEvidence.js';
@@ -12,6 +12,13 @@ import type { ModelConfig, ModelParams, ModelResponse, TokenUsage, FinishReason,
 import { GenerationRecorder, combineGenerationResponses, type GenerationError, type GenerationTraceOptions } from './generationDiagnostics.js';
 
 const candidateDispatcher = new Agent({ headersTimeout: 0, bodyTimeout: 0 });
+const proxyDispatcher = new EnvHttpProxyAgent({ headersTimeout: 0, bodyTimeout: 0 });
+
+function transportDispatcher(url: string) {
+  const host = new URL(url).hostname;
+  return host === 'localhost' || host === '0.0.0.0' || host === '[::1]' || /^127\./.test(host)
+    ? candidateDispatcher : proxyDispatcher;
+}
 
 export class ModelDeadlineError extends Error {
   readonly stopSource = 'hard_timeout';
@@ -94,11 +101,10 @@ export async function callModel(options: CallModelOptions): Promise<ModelRespons
 }
 
 function requestDispatcher(timeoutMs:number|undefined,url:string){
-  if(timeoutMs==null)return undefined;
-  // Reuse the qualified cloud transport; AbortSignal owns the whole deadline.
-  new Request(url);
+  const dispatcher = transportDispatcher(url);
+  if(timeoutMs==null)return dispatcher;
   return {dispatch(options:any,handler:any){
-    return (globalThis as any)[Symbol.for('undici.globalDispatcher.2')].dispatch({...options,headersTimeout:timeoutMs,bodyTimeout:timeoutMs},handler);
+    return dispatcher.dispatch({...options,headersTimeout:timeoutMs,bodyTimeout:timeoutMs},handler);
   }};
 }
 
@@ -266,7 +272,7 @@ async function callModelOpenAIResponses(options: CallModelOptions, recorder: Gen
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/responses`;
   const headers = buildHeaders(config);
-  const dispatcher = constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? candidateDispatcher : requestDispatcher(options.httpTimeoutMs ?? timeoutMs, url);
+  const dispatcher = constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? transportDispatcher(url) : requestDispatcher(options.httpTimeoutMs ?? timeoutMs, url);
 
   try {
     const serialized = JSON.stringify(body);
@@ -320,7 +326,7 @@ async function callModelNonStreaming(options: CallModelOptions, recorder: Genera
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
   const headers = buildHeaders(config);
-  const dispatcher=constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? candidateDispatcher : requestDispatcher(options.httpTimeoutMs ?? timeoutMs,url);
+  const dispatcher=constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? transportDispatcher(url) : requestDispatcher(options.httpTimeoutMs ?? timeoutMs,url);
 
   try {
     const response = await fetch(url, {
@@ -380,7 +386,7 @@ async function callModelStreaming(options: CallModelOptions, recorder: Generatio
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
   const headers = buildHeaders(config);
-  const dispatcher=constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? candidateDispatcher : requestDispatcher(options.httpTimeoutMs ?? timeoutMs,url);
+  const dispatcher=constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? transportDispatcher(url) : requestDispatcher(options.httpTimeoutMs ?? timeoutMs,url);
 
   try {
     const response = await fetch(url, {
@@ -423,7 +429,7 @@ async function fetchAndParseStream(
   maxReasoningTokens?: number,
   onProgress?:CallModelOptions['onGenerationProgress'],
   recorder?: GenerationRecorder,
-  dispatcher?:ReturnType<typeof requestDispatcher> | Agent,
+  dispatcher?:ReturnType<typeof requestDispatcher>,
 ): Promise<ModelResponse> {
   const response = await fetch(url, {
     method: 'POST',

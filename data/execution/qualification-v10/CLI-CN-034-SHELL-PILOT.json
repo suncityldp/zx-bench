@@ -1,0 +1,43 @@
+{
+  "version": "execution-reference-v2",
+  "scenarioId": "CLI-CN-034-SHELL-PILOT",
+  "scenarioHash": "6d266acee0565f25",
+  "graderVersion": "cli_command_v10",
+  "passed": true,
+  "observations": [
+    {
+      "id": "reference",
+      "kind": "reference",
+      "inputHash": "bedcb933fe8a79aa4a2c649d73889b70276fc8b828b65500f54ffacc92873a8b",
+      "score": 100,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker shell investigation: 1 commands, answer=2.31.0"
+      ]
+    },
+    {
+      "id": "equivalent",
+      "kind": "equivalent",
+      "inputHash": "6eb03cfc755854f95ba651414ce8c04494b62afde8e5a94453ae323119132565",
+      "score": 100,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker shell investigation: 1 commands, answer=2.31.0"
+      ]
+    },
+    {
+      "id": "negative",
+      "kind": "negative",
+      "inputHash": "bac4f6bc463f9981bd35de90fdd4e13438e73918643622660b5cb1cd8f26a441",
+      "score": 40,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker shell investigation: 1 commands, answer=2.31.0"
+      ]
+    }
+  ],
+  "evaluatorArtifactHash": "671a2b97da07e1d5220e14a38196e43e2f9c73a8fcebf0e813fb5c31bec31f6b"
+}

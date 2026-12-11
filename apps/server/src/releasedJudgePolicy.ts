@@ -4,9 +4,12 @@ const reviewedSemanticVersion = /\+reviewed-judge-v1$/;
 export const RELEASED_CITATION_LIST_VERSION = '5.0.2';
 
 export function hasReviewedReleasedRubric(scenario: Scenario): boolean {
-  const requirements = scenario.requirements as { reviewedRubric?: { version?: string; criteria?: unknown[] } } | undefined;
+  const requirements = scenario.requirements as { reviewedRubric?: { version?: string; scoreMode?: string; criteria?: { checks?: unknown[] }[] } } | undefined;
+  const rubric = requirements?.reviewedRubric;
+  const supported = rubric?.version === '5.0' || (['6.0','6.1'].includes(rubric?.version ?? '') && rubric?.scoreMode === 'checklist_v1'
+    && rubric.criteria?.every(criterion => (criterion.checks?.length ?? 0) > 0));
   return scenario.dimension === 'hallucination_resistance' && scenario.grader === 'hallucination_resistance'
-    && requirements?.reviewedRubric?.version === '5.0' && (requirements.reviewedRubric.criteria?.length ?? 0) > 0;
+    && Boolean(supported) && (rubric?.criteria?.length ?? 0) > 0;
 }
 
 // A new snapshot version opts in. Old snapshots retain their original routing;

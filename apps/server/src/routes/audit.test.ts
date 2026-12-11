@@ -227,7 +227,7 @@ describe('audited run API without network or real database', () => {
     const id=request.json().data.id;
     await vi.waitFor(()=>expect(saved.get(id)?.status).toBe('completed'));
     const byId=new Map(vi.mocked(runMultipleEvaluations).mock.calls.map(([spec,options])=>[spec.id,[spec.scenarioVersion,options.evalConfig.judgeEnabled]]));
-    expect(byId.get(s.id)).toEqual(['5.0.0+reviewed-judge-v1',true]);
+    expect(byId.get(s.id)).toEqual([`${s.scenarioVersion}+reviewed-judge-v1`,true]);
     expect(byId.get(row.id)?.[1]).toBe(false);
     const retry=await app.inject({method:'POST',url:`/api/runs/${id}/results/${s.id}/retry`});
     expect(retry.statusCode,retry.body).toBe(200);

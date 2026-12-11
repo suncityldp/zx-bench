@@ -1,5 +1,5 @@
 {
-  "version": "1.62.1",
+  "version": "1.63.7",
   "count": 973,
   "totalCount": 973,
   "validCount": 973,
@@ -17,5 +17,6 @@
     "tool_cli_workflow": 87
   },
   "releaseId": "zxbench-next-ceiling-repair418-20261129-v190",
-  "receiptScoringRevision": "json-types-v2"
+  "receiptScoringRevision": "json-types-v2",
+  "questionReview": "math-3.2-hallucination-6.1-checklist"
 }

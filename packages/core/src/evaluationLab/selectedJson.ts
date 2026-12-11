@@ -286,7 +286,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  // The source grader owns complete JSON or program/fence parsing; save the response without extraction or repair.
  fs.writeFileSync(answer,content,{flag:'wx'});if(response)save(path.join(out,'response.json'),response);
  let objectParsed=false,parseError:string|null=null;
- if(!program&&!structured)try{
+ if(!program&&(!structured||binding.structuredFormat==='json'))try{
   const text=content.replace(/^\uFEFF/,''),fence=text.match(/^\s*```(?:json)?\s*\n(.*)\n```\s*$/is);
   const value=JSON.parse(fence?fence[1]:text);objectParsed=value!==null&&typeof value==='object'&&!Array.isArray(value);
   if(!objectParsed)parseError='TOP_LEVEL_JSON_NOT_OBJECT';
@@ -322,7 +322,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
   }
  }
  if(program){objectParsed=graded?.parseSucceeded??((graded?.mode==='json'||graded?.mode==='python')?!graded.error:!!graded?.actualModule&&graded?.complete!==false);parseError=graded?.error?.message??null;}
- if(structured){objectParsed=graded?.legacyResult?.formatParseSuccess??graded?.legacyResult?.structuredContractMetrics?.syntaxValid??graded?.parseSucceeded??false;
+  if(structured){objectParsed=graded?.legacyResult?.formatParseSuccess??graded?.legacyResult?.structuredContractMetrics?.syntaxValid??graded?.parseSucceeded??objectParsed;
   parseError=binding.structuredFormat==='xml'?graded?.error??null:graded?.decodeError?.message??null;}
  const pinnedRuntimeScore=graded?.score===undefined&&graded?.businessObserved===true&&
   graded.sourceId===binding.originalSourceId&&graded.sourceVersion===binding.sourceVersion&&

@@ -1,0 +1,46 @@
+{
+  "version": "execution-reference-v2",
+  "scenarioId": "TC-CN-022-DOCKER",
+  "scenarioHash": "0ffa551a15116328",
+  "graderVersion": "cli_command_v10",
+  "passed": true,
+  "observations": [
+    {
+      "id": "reference",
+      "kind": "reference",
+      "inputHash": "48de869a9d054b21e2452058fb68df13a3b1e6b339202661ebac4a9c5001f3e3",
+      "score": 100,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker execution: 2/2 cases passed",
+        "CLI_CHECKPOINTS: strictPass=true; final failure <=40; protected input violation=0"
+      ]
+    },
+    {
+      "id": "equivalent",
+      "kind": "equivalent",
+      "inputHash": "f91b473d2f467018c0f33ae07a849d87120e068dab44115be051c4b25222eea1",
+      "score": 100,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker execution: 2/2 cases passed",
+        "CLI_CHECKPOINTS: strictPass=true; final failure <=40; protected input violation=0"
+      ]
+    },
+    {
+      "id": "negative",
+      "kind": "negative",
+      "inputHash": "10e3b870e262141176563e607bb97689e5de4e8e98e7976be2e53b11065d7f8d",
+      "score": 0,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker execution: 0/2 cases passed",
+        "CLI_CHECKPOINTS: strictPass=false; final failure <=40; protected input violation=0"
+      ]
+    }
+  ],
+  "evaluatorArtifactHash": "671a2b97da07e1d5220e14a38196e43e2f9c73a8fcebf0e813fb5c31bec31f6b"
+}

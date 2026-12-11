@@ -1,0 +1,43 @@
+{
+  "version": "execution-reference-v2",
+  "scenarioId": "CLI-CN-004-DOCKER",
+  "scenarioHash": "459d285ba8edca9c",
+  "graderVersion": "cli_command_v10",
+  "passed": true,
+  "observations": [
+    {
+      "id": "reference",
+      "kind": "reference",
+      "inputHash": "04a26b7b216f0f62a9853f7d4828b69ed50346b9bbd0a3ccfb2fbc8cff60ee60",
+      "score": 100,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker execution: 2/2 cases passed"
+      ]
+    },
+    {
+      "id": "equivalent",
+      "kind": "equivalent",
+      "inputHash": "7dfea2a181213a9630523c18b82de3e4e064d69f3c378c9cd22318f09aba1769",
+      "score": 100,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker execution: 2/2 cases passed"
+      ]
+    },
+    {
+      "id": "negative",
+      "kind": "negative",
+      "inputHash": "10e3b870e262141176563e607bb97689e5de4e8e98e7976be2e53b11065d7f8d",
+      "score": 0,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker execution: 0/2 cases passed"
+      ]
+    }
+  ],
+  "evaluatorArtifactHash": "671a2b97da07e1d5220e14a38196e43e2f9c73a8fcebf0e813fb5c31bec31f6b"
+}

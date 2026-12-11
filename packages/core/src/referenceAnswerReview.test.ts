@@ -18,6 +18,10 @@ describe('reference answer compatibility and historical preservation', () => {
     expect(referenceAnswerWarnings(rows)).toHaveLength(2);
     expect(referenceAnswerWarnings([{scenarioId:'FR-001',scenarioVersion:'5.0.0',graderVersion:'hallucination_resistance@hallucination_v5'}])).toEqual([]);
     expect(referenceAnswerWarnings([{scenarioId:'FR-001',scenarioVersion:'5.0.0',graderVersion:'hallucination_resistance@hallucination_v6'}])).toEqual([]);
+    for (const scenarioVersion of ['5.0.0+evidence-checklist-v1','5.0.0+evidence-checklist-v1+reviewed-judge-v1']) {
+      expect(referenceAnswerWarnings([{scenarioId:'FR-001',scenarioVersion,graderVersion:'hallucination_v5'}])).toEqual([]);
+    }
+    expect(referenceAnswerWarnings([{scenarioId:'GC-064',scenarioVersion:'5.0.2+evidence-checklist-v1',graderVersion:'hallucination_v8_citation_context'}])).toEqual([]);
     expect(partitionReferenceAnswerRuns([{id:'old',results:rows}]).eligible).toEqual([]);
     expect(JSON.stringify(rows)).toBe(before);
   });

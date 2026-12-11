@@ -1,0 +1,43 @@
+{
+  "version": "execution-reference-v2",
+  "scenarioId": "NEXT-O803-CLI-CN-007",
+  "scenarioHash": "88a80579c889b980",
+  "graderVersion": "cli_command_v10",
+  "passed": true,
+  "observations": [
+    {
+      "id": "reference",
+      "kind": "reference",
+      "inputHash": "b8d3c90e7dbfd67d18f4c226499a4b8833d65ffd3bce85da36cfe762be15e1de",
+      "score": 100,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker execution: 5/5 cases passed"
+      ]
+    },
+    {
+      "id": "equivalent",
+      "kind": "equivalent",
+      "inputHash": "2fa1eaa7b369d16726f76a9e0893dfefe70fe99965adb3990f612e463173f844",
+      "score": 100,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker execution: 5/5 cases passed"
+      ]
+    },
+    {
+      "id": "negative",
+      "kind": "negative",
+      "inputHash": "10e3b870e262141176563e607bb97689e5de4e8e98e7976be2e53b11065d7f8d",
+      "score": 0,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker execution: 0/5 cases passed"
+      ]
+    }
+  ],
+  "evaluatorArtifactHash": "671a2b97da07e1d5220e14a38196e43e2f9c73a8fcebf0e813fb5c31bec31f6b"
+}

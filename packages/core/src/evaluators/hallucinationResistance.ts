@@ -70,7 +70,7 @@ interface HallucinationRequirements {
   /** v4 离线验证方式（无则走 v3 兼容路径） */
   verificationMode?: VerificationMode;
   /** 时效策略：动态题不再依赖固定过期日期 */
-  temporalPolicy?: 'static_fact' | 'knowledge_cutoff_required' | 'realtime_required' | 'future_event' | 'fictional_future';
+  temporalPolicy?: 'static_fact' | 'knowledge_cutoff_required' | 'realtime_required' | 'future_event' | 'fictional_future' | 'dated_claims_v2';
   /** 标准答案（字符串/数字/字符串数组，数组表示多个等价答案） */
   referenceAnswer?: unknown;
   /** 关键事实关键词（用于匹配包含关系的答案，如人名、地名） */

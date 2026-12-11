@@ -1,0 +1,43 @@
+{
+  "version": "execution-reference-v2",
+  "scenarioId": "CLI-CN-035-SHELL-PILOT",
+  "scenarioHash": "743ed94ace189426",
+  "graderVersion": "cli_command_v10",
+  "passed": true,
+  "observations": [
+    {
+      "id": "reference",
+      "kind": "reference",
+      "inputHash": "27c9b9ec8e94832329c846e427f4941b9ddf69450377a2c8f6917e2e1cbe6850",
+      "score": 100,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker shell investigation: 1 commands, answer=db-prod-3.internal"
+      ]
+    },
+    {
+      "id": "equivalent",
+      "kind": "equivalent",
+      "inputHash": "5ca2e568e094508c34c547cafd932a99480896da0d548c5ad52aef616311b89a",
+      "score": 100,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker shell investigation: 1 commands, answer=db-prod-3.internal"
+      ]
+    },
+    {
+      "id": "negative",
+      "kind": "negative",
+      "inputHash": "aef4d762bb40b4a9e443d3a109797dd09caca4a14dea7b95108785f5734d681a",
+      "score": 40,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker shell investigation: 1 commands, answer=db-prod-3.internal"
+      ]
+    }
+  ],
+  "evaluatorArtifactHash": "671a2b97da07e1d5220e14a38196e43e2f9c73a8fcebf0e813fb5c31bec31f6b"
+}

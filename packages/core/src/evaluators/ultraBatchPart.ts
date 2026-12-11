@@ -1,7 +1,7 @@
 import type { OutputMetadata, Scenario, ScenarioResult } from '@zxbench/types';
 import type { Evaluator } from './index.js';
 import { buildEvidenceExam, buildRevisedEvidencePart, gradePart as gradeEvidencePart } from '../evaluationLab/evidenceExam/index.js';
-import { buildExamPaper, gradePart as gradeMathPart, gradeReviewedMathPart, paperSourceIdentity, paperSourceVersion } from '../evaluationLab/examExpansion/index.js';
+import { buildExamPaper, mathPartForSnapshot, gradePart as gradeMathPart, gradeReviewedMathPart, gradeReviewedMathPartV2, paperSourceIdentity, paperSourceVersion } from '../evaluationLab/examExpansion/index.js';
 import {committedItems} from '../evaluationLab/examPaper/index.js';
 import { differsOnlyByHardTimeLimit } from '../evaluationLab/questionHashCompatibility.js';
 import {evaluateReviewedTemporal,type ReviewedTemporalContract} from './reviewedTemporalPart.js';
@@ -15,8 +15,8 @@ import {evaluateReviewedCitationRule,type ReviewedCitationRuleContract} from './
 // 现在每次评分解析一次（buildExamPaper 内部按文件 sha256 自动重载），并加一道
 // fail-closed 一致性守卫：题库记录的 questionHash 与已加载评卷表不一致时，
 // **判为环境错误（不计分、不静默判 0）**，并在证据里直接写明要重启服务。
-function resolvePart(id: string, scenarioVersion: string | undefined): { part: ReturnType<typeof buildExamPaper>['parts'][number] | ReturnType<typeof buildEvidenceExam>['parts'][number]; kind: 'math' | 'evidence' } | null {
-  const math = buildExamPaper().parts.find((p) => p.id === id);
+function resolvePart(id: string, scenarioVersion: string | undefined, questionHash: unknown): { part: ReturnType<typeof buildExamPaper>['parts'][number] | ReturnType<typeof buildEvidenceExam>['parts'][number]; kind: 'math' | 'evidence' } | null {
+  const math = mathPartForSnapshot(id, questionHash);
   if (math) return { part: math, kind: 'math' };
   const evidence = buildEvidenceExam().parts.find((p) => p.id === id);
   if (evidence) return { part: (scenarioVersion === '1.2.0' ? buildRevisedEvidencePart(evidence) : undefined)
@@ -25,11 +25,11 @@ function resolvePart(id: string, scenarioVersion: string | undefined): { part: R
 }
 
 type ReviewedMathStage={profile:'fixed-math-mothers12-v1'|'fixed-math-combinatorics8-v1'|'fixed-math-orders8-v1'|'fixed-math-series8-v1'|'fixed-math-field4-v1'|'original803-inventory-lp4-v1'|'original803-network-ring8-v1'|'original803-coupled-series-certificate12-v1';mother:'lifting4'|'assignment4'|'ring4'|'weightedtree4'|'binarycode4'|'cycleorbit4'|'posetorder4'|'genseries4'|'telescopes4'|'modfield4'|'inventorycredit4'|'processingflow4'|'mixedring4'|'coupledlift4'|'repeatedseries4'|'certwindow4';sourceId:string;stage:number;points:number;hardSeconds:number;items:Parameters<typeof gradeReviewedMathPart>[0]['items']};
-function evaluateReviewedMathStage(output:string,c:ReviewedMathStage):Partial<ScenarioResult>{
+function evaluateReviewedMathStage(output:string,c:ReviewedMathStage,policy:unknown):Partial<ScenarioResult>{
  const expectedId=`NEXT-MATH-${c.mother.toUpperCase()}-P${c.stage}-001`;
  if(!((c.profile==='fixed-math-mothers12-v1'&&['lifting4','assignment4','ring4'].includes(c.mother))||(c.profile==='fixed-math-combinatorics8-v1'&&['weightedtree4','binarycode4'].includes(c.mother))||(c.profile==='fixed-math-orders8-v1'&&['cycleorbit4','posetorder4'].includes(c.mother))||(c.profile==='fixed-math-series8-v1'&&['genseries4','telescopes4'].includes(c.mother))||(c.profile==='fixed-math-field4-v1'&&c.mother==='modfield4')||(c.profile==='original803-inventory-lp4-v1'&&c.mother==='inventorycredit4')||(c.profile==='original803-network-ring8-v1'&&['processingflow4','mixedring4'].includes(c.mother))||(c.profile==='original803-coupled-series-certificate12-v1'&&['coupledlift4','repeatedseries4','certwindow4'].includes(c.mother)))||c.sourceId!==expectedId||![1,2,3,4].includes(c.stage)||c.points!==[10,20,30,40][c.stage-1]||c.hardSeconds!==(c.profile.startsWith('original803-')?2400:[300,600,900,1200][c.stage-1])||!Array.isArray(c.items)||c.items.reduce((a,x)=>a+x.points,0)!==c.points)return {totalScore:0,environmentError:true,evidence:['Invalid fixed math mother stage binding']};
  const part={id:c.sourceId,number:c.stage,points:c.points,hardSeconds:c.hardSeconds,items:c.items} as Parameters<typeof gradeReviewedMathPart>[0];
- const r=gradeReviewedMathPart(part,output),parsed=committedItems(output,c.items.map(x=>x.key));
+ const r=(policy==='math-content-protocol-20261211-v2'?gradeReviewedMathPartV2:gradeReviewedMathPart)(part,output),parsed=committedItems(output,c.items.map(x=>x.key));
  if(r.overflow)return {totalScore:0,environmentError:true,humanReviewRequired:true,evidence:['Original2M-char parser evidence overflow unknown, not request output cap']};
  const observation={...r,stage:c.stage,mother:c.mother,complete:r.earned===c.points,contentComplete:r.contentEarned===c.points,items:r.items.map(x=>{const spec=c.items.find(i=>i.key===x.key)!;return {...x,kind:spec.kind,expected:spec.kind==='exact'?spec.expected:spec.reference,answer:parsed.items.get(x.key)??null,canonicalSubmitted:parsed.items.has(x.key)};}),scoring:'Unchanged native gradeReviewedMathPart90%content10%protocol, any native-valid certificate accepted; original last complete record semantics.'};
  const score=Math.round(100*r.earned/c.points);return {totalScore:score,deterministicScore:score,axisScores:{progressive_part:score,content_accuracy:100*r.contentEarned/c.points,format_valid:r.protocolValid?100:0},axisEvidence:{progressive_part:'verified',content_accuracy:'verified',format_valid:'verified'},axisCoverage:1,formatParseSuccess:r.protocolValid,evidence:[JSON.stringify(observation)]};
@@ -43,7 +43,7 @@ export const ultraBatchPartEvaluator: Evaluator = {
     const citationRule=(scenario.requirements as unknown as {reviewedCitationRule?:ReviewedCitationRuleContract})?.reviewedCitationRule;
     if(citationRule){if(citationRule.sourceId!==scenario.id)return {totalScore:0,environmentError:true,evidence:['Citation/rule exact source binding mismatch']};return evaluateReviewedCitationRule(modelOutput,citationRule);}
     const reviewedMath=(scenario.requirements as unknown as {reviewedMathStage?:ReviewedMathStage})?.reviewedMathStage;
-    if(reviewedMath){if(reviewedMath.sourceId!==scenario.id)return {totalScore:0,environmentError:true,evidence:['Math staged source binding mismatch']};return evaluateReviewedMathStage(modelOutput,reviewedMath);}
+    if(reviewedMath){if(reviewedMath.sourceId!==scenario.id)return {totalScore:0,environmentError:true,evidence:['Math staged source binding mismatch']};return evaluateReviewedMathStage(modelOutput,reviewedMath,(scenario.scoring as unknown as Record<string,unknown>).mathReviewPolicy);}
     const reviewedStock=(scenario.requirements as unknown as {reviewedStock?:ReviewedStockContract})?.reviewedStock;
     if(reviewedStock){
       if(reviewedStock.sourceId!==scenario.id)return {totalScore:0,environmentError:true,evidence:['Stock replay source binding mismatch']};
@@ -54,7 +54,7 @@ export const ultraBatchPartEvaluator: Evaluator = {
       if(reviewedTemporal.sourceId!==scenario.id)return {totalScore:0,environmentError:true,evidence:['Staged temporal source binding mismatch']};
       return evaluateReviewedTemporal(modelOutput,reviewedTemporal);
     }
-    const resolved = resolvePart(scenario.id, scenario.scenarioVersion);
+    const resolved = resolvePart(scenario.id, scenario.scenarioVersion, (scenario.requirements as {questionHash?: unknown}|undefined)?.questionHash);
     if (!resolved) throw new Error(`Unknown ultra-batch part: ${scenario.id}`);
     const { part, kind } = resolved;
 
@@ -89,6 +89,8 @@ export const ultraBatchPartEvaluator: Evaluator = {
 
     const result = kind === 'evidence'
       ? gradeEvidencePart(part as ReturnType<typeof buildEvidenceExam>['parts'][number], modelOutput, scenario.scenarioVersion)
+      : (scenario.scoring as unknown as Record<string,unknown>)?.mathReviewPolicy === 'math-content-protocol-20261211-v2'
+        ? gradeReviewedMathPartV2(part as ReturnType<typeof buildExamPaper>['parts'][number],modelOutput)
       : (scenario.scoring as unknown as Record<string,unknown>)?.mathReviewPolicy === 'math-content-protocol-20261007-v1'
         ? gradeReviewedMathPart(part as ReturnType<typeof buildExamPaper>['parts'][number],modelOutput)
         : gradeMathPart(part as ReturnType<typeof buildExamPaper>['parts'][number], modelOutput);

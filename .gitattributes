@@ -7,6 +7,19 @@ data/execution/qualified-release-cli/** text eol=lf
 data/execution/native-artifacts.json -text
 data/execution/selected-json.json -text
 data/execution/selected-json-typed-v2.json -text
+data/execution/selected-json-independent-v2.json -text
+data/execution/selected-json-reviewed-v3.json -text
+data/execution/qualification-v10/** -text
+data/execution/json-value-comparison-v3.py -text
+packages/core/src/execution/execTraceFs.py text eol=lf whitespace=-blank-at-eof
+data/scenarios/archive/pre-json-math-filesystem-v3/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-cli-output-inventory-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-workflow-state-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-public-output-schema-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-review-contracts-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-source-anchors-v1/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-loop-communication-v1/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-cli-contracts-v2/** -text whitespace=cr-at-eol
 data/scenarios/archive/pre-typed-receipt-v2/** -text whitespace=cr-at-eol
 data/execution/source11-native.json -text
 data/execution/native-worlds/** -text

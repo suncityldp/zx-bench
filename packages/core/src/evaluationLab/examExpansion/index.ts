@@ -152,6 +152,15 @@ export function buildExamPaper(options?: { groupIds?: string[] }) {
     questions: parts.map(p => p.question), contractHash: snapshotHash({ options: canonicalOptions, policy, parts }) };
 }
 export type ExamPaper = ReturnType<typeof buildExamPaper>;
+/** Select the exact retained public part when replaying a snapshot from before clarification. */
+export function mathPartForSnapshot(id: string, questionHash: unknown) {
+  const current = buildExamPaper().parts.find(part => part.id === id);
+  if (current && questionHash && current.question.questionHash !== questionHash && ['MX3-11-P1', 'MX3-11-P4'].includes(id)) {
+    const legacy = JSON.parse(readFileSync(new URL('./legacy-parity-parts-20261211.json', import.meta.url), 'utf8')) as ExamPaper['parts'];
+    return legacy.find(part => part.id === id && part.question.questionHash === questionHash) ?? current;
+  }
+  return current;
+}
 export function assertExamPaper(p: ExamPaper) {
   if (!p || snapshotHash(p) !== snapshotHash(buildExamPaper(p.options))) throw new Error('Candidate paper mismatch');
 }
@@ -194,6 +203,39 @@ export function gradeReviewedMathPart(part: ExamPaper['parts'][number], output: 
   const records=Object.entries(combined).map(([item,answer])=>JSON.stringify({item,answer})).join('\n');
   const content=gradePart(part,records);
   return {...content,earned:content.earned*.9,contentEarned:content.earned,protocolValid:false};
+}
+/** Preserve each complete submission, including content in a combined object before a truncated revision. */
+export function gradeReviewedMathPartV2(part: ExamPaper['parts'][number], output: string) {
+  const original = gradePart(part, output);
+  if (original.overflow) return {...original, contentEarned: original.earned, protocolValid: false};
+  const submitted = new Map<string, {answer: unknown; canonical: boolean}>();
+  let start = -1, depth = 0, quoted = false, escaped = false;
+  for (let at = 0; at < output.length; at++) {
+    const ch = output[at];
+    if (start < 0) { if (ch === '{') { start = at; depth = 1; } continue; }
+    if (quoted) { if (escaped) escaped = false; else if (ch === '\\') escaped = true; else if (ch === '"') quoted = false; continue; }
+    if (ch === '"') { quoted = true; continue; }
+    if (ch === '{') depth++;
+    if (ch !== '}' || --depth !== 0) continue;
+    const chunk = output.slice(start, at + 1); start = -1;
+    let record: Record<string, unknown>;
+    try { record = JSON.parse(quoteLongIntegerLiterals(chunk)); } catch { continue; }
+    const canonical = committedItems(chunk, part.items.map(i => i.key));
+    if (canonical.accepted === 1) {
+      for (const [key, answer] of canonical.items) submitted.set(key, {answer, canonical: true});
+      continue;
+    }
+    for (const item of part.items) {
+      if (!Object.hasOwn(record, item.key)) continue;
+      const duplicates = Array.isArray(record.items) ? record.items.filter(row => row && typeof row === 'object' && row.item === item.key) : [];
+      const conflict = duplicates.some(row => !Object.hasOwn(row, 'answer') || !exactAnswer(record[item.key], row.answer));
+      submitted.set(item.key, {answer: conflict ? undefined : record[item.key], canonical: false});
+    }
+  }
+  const content = gradePart(part, [...submitted].map(([item, value]) => JSON.stringify({item, answer: value.answer})).join('\n'));
+  const items = content.items.map(item => ({...item, earned: item.earned * (submitted.get(item.key)?.canonical ? 1 : .9)}));
+  return {...original, items, earned: items.reduce((sum, item) => sum + item.earned, 0), contentEarned: content.earned,
+    protocolValid: original.rejectedRecords === 0 && !original.incompleteTail};
 }
 export function scoreExam(paper: ExamPaper, input: Submission) {
   assertExamPaper(paper);

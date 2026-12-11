@@ -696,6 +696,7 @@ export interface JudgeResult {
     responseHash?: string; outcome: 'accepted' | 'rejected'; phase: 'response' | 'transport'; errorCode?: string;
     stage: 'local' | 'frontier'; attemptIndex: number; ensembleMember?: number }>;
   rubricScores?: Record<string, number>;
+  rubricChecks?: Record<string, boolean>;
   scoreEvidence?: Record<string, { kind: 'assertion' | 'omission'; quote?: string; explanation: string }>;
   judgeModel: string;
   verdict: JudgeVerdict;

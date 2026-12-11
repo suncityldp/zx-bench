@@ -41,6 +41,7 @@ import { createBenchmarkPack, verifyBenchmarkPack, checkScenarioEligibility, run
 import { DOCKER_NOT_READY, isDockerInfrastructureFailure } from '@zxbench/core';
 import { CANDIDATE_CONNECTION_REFUSED, isCandidateConnectionRefused, isCapturedCandidateRefusal, recoverableCandidateRefusalIds, hasRecordedCandidateRefusal } from '../candidateConnection.js';
 import type { APIResponse, ModelConfig, EvalRunConfig, CreateEvalRunRequest, CreateBatchEvalRunRequest, CreateBatchEvalRunResponse, BatchProgressResponse, BatchRunStatus, BatchRunInfo, ScenarioTier, EvalProgress, DimensionProgress, QuestionLiveResult, EvalStage, OutputPolicy, OutputMetadata, Scenario, ScoringConfig, JudgeResult, ScenarioResult } from '@zxbench/types';
+import { createHash } from 'node:crypto';
 import { aggregateCandidateMetrics, generateId, generateRunId } from '@zxbench/utils';
 import { orchestrateEvaluation, buildProgressiveHistory, progressiveMemberIds, generateManifest, callModel, runTieredJudge, runJudgeEnsemble, computeJudgeScore, applyReviewedVerdict, applyCliSemanticReview, detectFormatBlindspot, getJudgeWeights, mixDeterministicJudge, getEvaluator, scoreExactAnswerContent } from '@zxbench/core';
 import { generateReport, generateCompareReport, analyzeRunQuality, referenceAnswerWarnings, partitionReferenceAnswerRuns } from '@zxbench/core';
@@ -1590,25 +1591,40 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     }
   });
 
-  function officeAnchorPack() {
+  function officeAnchorPack(frozenScenarios?: Scenario[]) {
     const file = new URL('../../../../data/scenarios/anchor-pack-66-office.json', import.meta.url);
-    return JSON.parse(fs.readFileSync(file, 'utf8')) as {
+    const pack = JSON.parse(fs.readFileSync(file, 'utf8')) as {
       packId: string; officeSuite: 'formal-1.2'; officeReleaseSha256: string;
+      sourcePackSha256?: string; originPackId?: string;
       totalTasks: number; generalIds: string[]; officeIds: string[];
       entries: Array<{id: string; dimension: string; displayDimension: string; difficulty: string;
         scenarioHash?: string; title?: string}>;
     };
+    const source = new Map((frozenScenarios ?? [...releasedBenchmark().byId.values()]).map(scenario => [scenario.id, scenario]));
+    const entries = pack.entries.map(entry => {
+      if (entry.dimension === 'office') return entry;
+      const scenario = source.get(entry.id);
+      if (!scenario) throw new Error('Office anchor scenario missing from its selected source: ' + entry.id);
+      return { ...entry, scenarioHash: scenario.scenarioHash };
+    });
+    if (entries.every((entry, index) => entry.scenarioHash === pack.entries[index].scenarioHash)) return pack;
+    const sourcePackSha256 = createHash('sha256').update(JSON.stringify(entries)).digest('hex');
+    return { ...pack, entries, originPackId: pack.packId, sourcePackSha256,
+      packId: pack.packId + '+contracts-' + sourcePackSha256.slice(0, 12) };
   }
 
   app.get('/api/scenarios/anchor-pack/office', async () => ({ success: true, data: officeAnchorPack() }));
   app.get('/api/runs/batch/:groupName/anchor-office', async (request) => {
     const { groupName } = request.params as { groupName: string };
-    const pack = officeAnchorPack();
+    const currentPack = officeAnchorPack();
     const runs = await prisma.evalRun.findMany({
       where: { groupName },
       orderBy: { createdAt: 'asc' },
       select: { id: true, manifest: true, modelConfig: { select: { name: true, displayName: true, baseUrl: true } } },
     });
+    const frozen = runs.map(run => benchmarkSnapshotFromManifest(run.manifest)).find(scenarios =>
+      scenarios && currentPack.generalIds.every(id => scenarios.some(scenario => scenario.id === id)));
+    const pack = frozen ? officeAnchorPack(frozen) : currentPack;
     const general = pack.entries.filter(entry => entry.dimension !== 'office');
     const dimensionIds = [...new Set(pack.entries.map(entry => entry.displayDimension))];
     const packDetails = { officeIds: pack.officeIds, packId: pack.packId, generalTotal: general.length, dimensionIds };

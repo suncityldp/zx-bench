@@ -73,7 +73,7 @@ export function releasedEligibility(scenario: Scenario) {
   }
   const reasons = checkScenarioEligibility(frozen).reasons.filter(reason =>
     !(frozen.benchmarkSource?.releaseId === release.metadata.releaseId && reason === '开发影子题不进入正式分数'));
-  if(release.metadata.executionScope && ['cli_command_v7','cli_command_v8'].includes(frozen.graderVersion)) {
+  if(release.metadata.executionScope && ['cli_command_v7','cli_command_v8','cli_command_v10'].includes(frozen.graderVersion)) {
     try {
       verifyReleasedExecutionQualifications([frozen]);
     } catch {reasons.push('缺少当前版本的执行合同校验凭证');}

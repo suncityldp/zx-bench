@@ -47,11 +47,20 @@ const optionalResourcePaths = [
   'scripts/prepare-go-engine.py',
   'scripts/prepare-program-images.mjs','scripts/prepare-scoring-images.mjs',
   'data/execution/selected-json.json','data/execution/source11-native.json','packages/core/src/evaluationLab/selectedJson.ts','data/office/file-release-1.2.json',
+  'data/execution/selected-json-typed-v2.json', 'data/execution/receipt-scoring/score-v2.py',
+  'data/execution/selected-json-independent-v2.json', 'data/gold/independent-20261205/grade-independent-v2.py',
+  'data/execution/selected-json-reviewed-v3.json','data/execution/json-value-comparison-v3.py',
+  'packages/core/src/execution/execTraceFs.py','packages/core/src/execution/filesystemAudit.ts','packages/core/src/execution/shellLoop.ts',
+  'packages/core/src/evaluationLab/examExpansion/legacy-parity-parts-20261211.json','scripts/copy-core-assets.mjs',
+  'apps/server/src/executionQualification.ts','apps/server/src/releasedBenchmark.ts',
+  'packages/core/src/judge/index.ts', 'packages/core/src/judge/prompts.ts', 'packages/core/src/judge/integrity.ts',
+  'packages/core/src/evaluators/fileComparison.ts', 'packages/core/src/evaluators/requiredExecution.ts',
+  'packages/core/src/evaluators/agentLoopTrace.ts', 'packages/core/src/evaluators/communicationPatterns.ts',
 ];
 const paths = [...new Set([...historical.flatMap(([, artifact]) => Object.keys(artifact.sourceHashes)),...workflowPaths,...toolPaths,...visibleContractPaths,...reviewPaths,...programPaths,...semanticPaths,...deploymentPaths,...bugfixPaths,...optionalResourcePaths,'packages/core/src/execution/inspectContainerState.ts'])].sort();
 const snapshot = {
   schemaVersion: 1,
-  version: 'runtime-source-2026-12-10-v0.3.5',
+  version: `runtime-source-2026-12-11-v${JSON.parse(read('package.json')).version}`,
   applicationVersion: JSON.parse(read('package.json')).version,
   baselineCommit: '1772125371bffc48468a9150a8a20bf24c2119e9',
   purpose: 'Current runtime fingerprint; historical audit and production-task snapshots remain unchanged',

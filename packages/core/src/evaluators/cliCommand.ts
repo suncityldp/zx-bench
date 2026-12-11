@@ -15,6 +15,7 @@ import type { Evaluator } from './index.js';
 import { weightedScoreByCoverage } from './scoreAggregate.js';
 import { formatValidScore } from './responseState.js';
 import { DockerSession, type SessionFile } from '../execution/sessionRunner.js';
+import {execFilesystemAuditedScript, filesystemPolicySatisfied, type FilesystemPolicy, type FilesystemEvent} from '../execution/filesystemAudit.js';
 import { createHash } from 'node:crypto';
 import type { ShellConfig, ShellTrace } from '../execution/shellLoop.js';
 import { compareFileContent, type FileComparison } from './fileComparison.js';
@@ -33,10 +34,15 @@ interface CLIRequirements {
     expectedFiles?: Record<string, string>;
     fileComparisons?: Record<string, FileComparison>;
     requiredExecutions?: RequiredExecution[];
+    forbiddenExecutions?: RequiredExecution[];
     absentFiles?: string[];
     tokenWhitespaceFiles?: string[];
     unchangedFiles?: string[];
+    protectedArtifacts?: string[];
+    filesystemPolicy?: FilesystemPolicy;
     expectedStdout?: string;
+    expectedStderr?: string;
+    exactPathInventory?: boolean;
     expectedStdoutPattern?: string;
     expectedExitCode?: number;
     checkpoints?: Array<{ id: string; description: string; weight: number; assertCommand: string }>;
@@ -44,6 +50,7 @@ interface CLIRequirements {
   }>;
   executionImage?: string;
   executionInterpreter?: 'sh' | 'shebang';
+  scriptCarrierPolicy?: 'complete-script-v2';
   executionImageId?: string;
   requiredCommands?: string[];
   requiredFlags?: string[];
@@ -98,8 +105,8 @@ export function getRegisteredCLISandboxRunner(): CLISandboxRunner | null {
 
 export const cliCommandEvaluator: Evaluator = {
   name: 'cli_command',
-  version: 'cli_command_v9',
-  compatibleVersions: ['cli_command_v1', 'cli_command_v2', 'cli_command_v4', 'cli_command_v5', 'cli_command_v6','cli_command_v7','cli_command_v8'],
+  version: 'cli_command_v10',
+  compatibleVersions: ['cli_command_v1', 'cli_command_v2', 'cli_command_v4', 'cli_command_v5', 'cli_command_v6','cli_command_v7','cli_command_v8','cli_command_v9'],
   aliases: ['cli_command_v1', 'cli_command_v2'],
   executionPreflight: qualifyCliRuntimeAdmission,
 
@@ -117,8 +124,14 @@ export const cliCommandEvaluator: Evaluator = {
       if (!trace) return { totalScore: 0, axisScores: {}, axisCoverage: 0, safetyLevel: 'safe',
         environmentError: true, humanReviewRequired: true, evidence: ['SHELL_TRACE_MISSING'] };
       const answerOk = trace.answer.trim() === String(shellConfig.answer).trim();
+      const policy = shellConfig.investigationPolicy;
+      if (policy && trace.events.some(event => !event.filesystemEvents || !event.executionEvents)) return {
+        totalScore: 0, axisScores: {}, axisCoverage: 0, environmentError: true, humanReviewRequired: true,
+        evidence: ['SHELL_KERNEL_EVIDENCE_MISSING: historical traces need their original scoring contract']};
       const explored = trace.events.length >= (shellConfig.minCommands ?? 1)
-        && trace.events.some((event) => event.exitCode === 0 && event.stdout.trim().length > 0);
+        && trace.events.some(event => policy ? Boolean(event.stdout.trim() || event.stderr.trim()) : event.exitCode === 0 && event.stdout.trim().length > 0)
+        && (!policy || filesystemPolicySatisfied(trace.events.flatMap(e => e.filesystemEvents ?? []), policy.filesystem ?? {})
+          && checkRequiredExecutions(trace.events.flatMap(e => e.executionEvents ?? []), policy.requiredExecutions ?? []).every(Boolean));
       const protocolOk = trace.errors.length === 0 && trace.events.every((event) =>
         !event.timedOut && !event.outputLimitExceeded);
       const criteria = [
@@ -155,7 +168,7 @@ export const cliCommandEvaluator: Evaluator = {
     const requirements = (scenario.requirements as unknown as CLIRequirements) || {};
 
     if (Array.isArray(requirements.executionCases) && requirements.executionCases.length > 0) {
-      const command = extractSubmittedScript(modelOutput);
+      const command = extractSubmittedScript(modelOutput, requirements.scriptCarrierPolicy);
       const criteria: NonNullable<Partial<ScenarioResult>['criterionResults']> = [];
       const outcomes: boolean[] = [];
       const progresses: number[] = [], safetyOutcomes: boolean[] = [];
@@ -174,9 +187,20 @@ export const cliCommandEvaluator: Evaluator = {
               throw new Error(`CLI fixture setup failed: ${setup.stderr.slice(0, 300)}`);
             }
           }
+          const protectedArtifacts=testCase.protectedArtifacts?.length
+            ? await snapshotCliArtifacts(session,testCase.protectedArtifacts):undefined;
+          const inventory=testCase.exactPathInventory?await cliPathInventory(session):undefined;
           // Honour a submitted sh/bash shebang unless the task explicitly pins sh.
-          const executed = await session.execScript(command, requirements.executionInterpreter ?? 'shebang',Boolean(testCase.requiredExecutions?.length));
+          const executed: Awaited<ReturnType<DockerSession['execScript']>> & {filesystemEvents?:FilesystemEvent[]} = testCase.filesystemPolicy
+            ? await execFilesystemAuditedScript(session, command, requirements.executionInterpreter ?? 'shebang')
+            : await session.execScript(command, requirements.executionInterpreter ?? 'shebang',Boolean(testCase.requiredExecutions?.length||testCase.forbiddenExecutions?.length));
           if(executed.auditError)throw Error(`Candidate process audit unavailable: ${executed.auditError}`);
+          let filesystemPassed=true;
+          if(testCase.filesystemPolicy){
+            const passed=filesystemPolicySatisfied(executed.filesystemEvents??[],testCase.filesystemPolicy);
+            criteria.push({id:`cli_filesystem_${index+1}`,description:'真实文件访问与修改约束',status:passed?'pass':'fail',critical:true,source:'verified',evidence:JSON.stringify(executed.filesystemEvents??[])});
+            filesystemPassed=passed;
+          }
           // Resource termination closes the candidate session. It is a measured
           // execution failure; invoking validators on that closed session used
           // to overwrite the cause with a spurious infrastructure error.
@@ -189,12 +213,25 @@ export const cliCommandEvaluator: Evaluator = {
               evidence:executed.timedOut?'candidate execution timed out':'candidate output limit exceeded'});
             continue;
           }
-          const checks = [executed.exitCode === (testCase.expectedExitCode ?? 0)
+          const checks = [filesystemPassed, executed.exitCode === (testCase.expectedExitCode ?? 0)
             && !executed.timedOut && !executed.outputLimitExceeded];
+          if(testCase.expectedStderr!==undefined)checks.push(executed.stderr===testCase.expectedStderr);
+          if(inventory){
+            const expected=new Set(inventory.filter(path=>!testCase.absentFiles?.includes(path)));
+            for(const path of Object.keys(testCase.expectedFiles??{})){
+              const parts=path.split('/');while(parts.length){expected.add(parts.join('/'));parts.pop();}
+            }
+            checks.push(JSON.stringify(await cliPathInventory(session))===JSON.stringify([...expected].sort()));
+          }
           if(testCase.requiredExecutions?.length){
             const observed=checkRequiredExecutions(executed.executionEvents??[],testCase.requiredExecutions);
             checks.push(...observed);
             observed.forEach((passed,i)=>criteria.push({id:`cli_required_execution_${index+1}_${i+1}`,description:`实际执行 ${JSON.stringify(testCase.requiredExecutions![i])}`,status:passed?'pass':'fail',critical:true,source:'verified',evidence:'candidate-only kernel process trace; trusted validators excluded'}));
+          }
+          for(const forbidden of testCase.forbiddenExecutions??[]){
+            const passed=!checkRequiredExecutions(executed.executionEvents??[],[{...forbidden,requireSuccess:false}])[0];
+            checks.push(passed);
+            criteria.push({id:`cli_forbidden_execution_${index+1}_${criteria.length}`,description:`禁止执行 ${JSON.stringify(forbidden)}`,status:passed?'pass':'fail',critical:true,source:'verified',evidence:'candidate-only kernel process trace'});
           }
           if (testCase.expectedStdout !== undefined) checks.push(executed.stdout === testCase.expectedStdout);
           if (testCase.expectedStdoutPattern !== undefined) {
@@ -227,6 +264,10 @@ export const cliCommandEvaluator: Evaluator = {
           // inputs through that final execution too, not only its first run.
           const protectedChecks=session.matchesArtifacts(protectedFiles);
           checks.push(...protectedChecks);
+          if(protectedArtifacts!==undefined){
+            const after=await snapshotCliArtifacts(session,testCase.protectedArtifacts!);
+            checks.push(after===protectedArtifacts);
+          }
           let safetyPreserved=protectedChecks.every(Boolean);
           const checkpointResults: Array<{id:string;weight:number;passed:boolean}>=[];
           if(requirements.executionCheckpointRubric){
@@ -412,7 +453,42 @@ export const cliCommandEvaluator: Evaluator = {
   },
 };
 
-function extractSubmittedScript(output: string): string {
+async function cliPathInventory(session:DockerSession):Promise<string[]>{
+  const script="import json,os\nfrom pathlib import Path\nroot=Path('/workspace')\npaths=[]\nfor parent,dirs,files in os.walk(root,followlinks=False):\n for name in dirs+files:paths.append(str((Path(parent)/name).relative_to(root)))\nprint(json.dumps(sorted(paths)))";
+  const result=await session.exec(`printf '%s' '${Buffer.from(script).toString('base64')}' | base64 -d | python3 -I`);
+  if(result.exitCode!==0||result.timedOut||result.outputLimitExceeded)throw Error('Workspace inventory unavailable: '+result.stderr);
+  return JSON.parse(result.stdout);
+}
+async function snapshotCliArtifacts(session:DockerSession,paths:string[]):Promise<string>{
+  const encoded=Buffer.from(JSON.stringify(paths),'utf8').toString('base64');
+  const script=`import base64,hashlib,json,stat
+from pathlib import Path
+root=Path('/workspace')
+paths=json.loads(base64.b64decode('${encoded}'))
+records=[]
+for name in paths:
+ p=root/name
+ if not p.resolve().is_relative_to(root):raise ValueError('protected artifact escapes workspace')
+ nodes=[p]+sorted(p.rglob('*')) if p.is_dir() and not p.is_symlink() else [p]
+ for q in nodes:
+  if not q.exists() and not q.is_symlink():records.append([q.relative_to(root).as_posix(),'missing']);continue
+  st=q.lstat();kind=stat.S_IFMT(st.st_mode)
+  digest=hashlib.file_digest(q.open('rb'),'sha256').hexdigest() if stat.S_ISREG(st.st_mode) else str(q.readlink()) if q.is_symlink() else None
+  records.append([q.relative_to(root).as_posix(),kind,stat.S_IMODE(st.st_mode),digest])
+print(json.dumps(records,ensure_ascii=True,separators=(',',':')))
+`;
+  const program=Buffer.from(script,'utf8').toString('base64');
+  const result=await session.exec(`printf '%s' '${program}' | base64 -d | python3 -I`);
+  if(result.exitCode!==0||result.timedOut||result.outputLimitExceeded)throw Error('CLI_PROTECTED_ARTIFACT_SNAPSHOT_FAILED: '+result.stderr.slice(0,300));
+  const records=JSON.parse(result.stdout);
+  return JSON.stringify(records);
+}
+
+export function extractSubmittedScript(output: string, policy?: 'complete-script-v2'): string {
+  if (policy === 'complete-script-v2') {
+    const wrapper = /^\s*```(?:bash|sh|shell)?[\t ]*\r?\n([\s\S]*)\r?\n```[\t ]*(?:\r?\n)?$/i.exec(output);
+    return wrapper ? wrapper[1] + '\n' : output;
+  }
   const fenced = [...output.matchAll(/```(?:bash|sh|shell)?\s*\n([\s\S]*?)```/gi)];
   const script = (fenced.length ? fenced.at(-1)![1] : output).trim();
   // The closing delimiter of a shell here-document must remain a complete line.

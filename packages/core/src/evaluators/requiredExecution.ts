@@ -1,9 +1,26 @@
 import {posix} from 'node:path';
 export interface ExecutionEvent {path:string;argv:string[];cwd:string;pid:number;parentPid?:number;exitCode:number|null;executable?:string}
-export interface RequiredExecution {path?:string;command?:string;args?:string[];descendant?:{command:string;args?:string[]}}
+export interface RequiredExecution {path?:string;command?:string;args?:string[];argPattern?:string;requireSuccess?:boolean;direct?:boolean;exitCodes?:number[];anyOf?:RequiredExecution[];descendant?:{command:string;args?:string[]}}
+export function isExecutionRule(value:unknown):boolean {
+  const r=value as RequiredExecution|undefined;
+  if(!r||typeof r!=='object'||Array.isArray(r))return false;
+  if(r.anyOf!==undefined)return Object.keys(r).length===1&&Array.isArray(r.anyOf)&&r.anyOf.length>0&&r.anyOf.every(isExecutionRule);
+  if((typeof r.path==='string')===(typeof r.command==='string'))return false;
+  if(r.path!==undefined&&(typeof r.path!=='string'||!r.path||!/^[A-Za-z0-9_./-]+$/.test(r.path)||r.path.startsWith('/')||r.path.split('/').includes('..')))return false;
+  if(r.command!==undefined&&(typeof r.command!=='string'||!r.command||!/^[A-Za-z0-9_.-]+$/.test(r.command)))return false;
+  if(r.args!==undefined&&(!Array.isArray(r.args)||r.args.some(a=>typeof a!=='string')))return false;
+  if(r.direct!==undefined&&typeof r.direct!=='boolean'||r.requireSuccess!==undefined&&typeof r.requireSuccess!=='boolean')return false;
+  if(r.exitCodes!==undefined&&(!Array.isArray(r.exitCodes)||!r.exitCodes.length||r.exitCodes.some(n=>!Number.isInteger(n)||n<0||n>255)))return false;
+  if(r.argPattern!==undefined){if(typeof r.argPattern!=='string')return false;try{new RegExp(r.argPattern);}catch{return false;}}
+  if(r.descendant!==undefined&&(!r.descendant||typeof r.descendant.command!=='string'||!/^[A-Za-z0-9_.-]+$/.test(r.descendant.command)||r.descendant.args!==undefined&&(!Array.isArray(r.descendant.args)||r.descendant.args.some(a=>typeof a!=='string'))))return false;
+  return true;
+}
 function matches(event:ExecutionEvent,required:RequiredExecution,events:ExecutionEvent[]):boolean {
-  if(event.exitCode!==0)return false;
+  if(required.anyOf)return required.anyOf.some(rule=>matches(event,rule,events));
+  if(required.requireSuccess!==false&&!(required.exitCodes??[0]).includes(event.exitCode as number))return false;
   if(required.args?.some(arg=>!event.argv.slice(1).includes(arg)))return false;
+  const argPattern=required.argPattern&&new RegExp(required.argPattern);
+  if(argPattern&&!event.argv.slice(1).some(arg=>argPattern.test(arg)))return false;
   if(required.command){
     if(event.path.startsWith('/workspace/')||posix.basename(event.path)!==required.command)return false;
     if(required.command==='make'&&event.argv.slice(1).some(a=>/^-[^-]*[nqt]/.test(a)||['--just-print','--dry-run','--recon','--question','--touch'].includes(a)))return false;
@@ -21,6 +38,7 @@ function matches(event:ExecutionEvent,required:RequiredExecution,events:Executio
   if(!required.path)return false;
   const target=posix.resolve('/workspace',required.path);
   if(event.path===target||event.executable===target)return true;
+  if(required.direct)return false;
   // Recognize ordinary interpreter invocations, without accepting an arbitrary
   // trailing argument after `sh -c` or `python -c` as evidence of script execution.
   const executable=event.executable??event.path;

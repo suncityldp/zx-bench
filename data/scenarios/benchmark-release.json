@@ -963,7 +963,7 @@
   "programEngineeringReplacements": 60,
   "executionScope": {
     "path": "released-execution-ids.json",
-    "sha256": "2e9240b8ad338728b91662140c0c211aaa455fb5d45e3aad73819e58898fe592"
+    "sha256": "a633f2db5e940c680f5b13d72f445103a396bfc25380ca92abc4af344b5ea9d1"
   },
   "publicRuntime": {
     "bundledQuestions": 973,
@@ -974,5 +974,56 @@
     "version": "json-types-v2",
     "executionCount": 48,
     "historicalScorerRetained": true
+  },
+  "independentNumberRevision": {
+    "version": "json-number-equivalence-v2",
+    "executionCount": 28,
+    "historicalScorerRetained": true
+  },
+  "semanticRubricRevision": {
+    "version": "6.1",
+    "scoreMode": "checklist_v1",
+    "executionCount": 24,
+    "criterionWeightsPreserved": true
+  },
+  "loopCommunicationRevision": {
+    "version": "communication-facts-v1",
+    "executionCount": 4,
+    "legacyDefinitionsPreserved": true
+  },
+  "cliContractRevision": {
+    "version": "cli-contracts-v2",
+    "executionCount": 48,
+    "historyPreserved": true
+  },
+  "jsonValueRevision": {
+    "version": "json-values-v3",
+    "executionCount": 39,
+    "historicalArtifactsRetained": true
+  },
+  "mathProtocolRevision": {
+    "version": "math-content-protocol-20261211-v2",
+    "executionCount": 50,
+    "clarifiedInputs": [
+      "MX3-11-P1",
+      "MX3-11-P4"
+    ],
+    "criterionWeightsPreserved": true
+  },
+  "filesystemEvidenceRevision": {
+    "version": "kernel-filesystem-v2",
+    "executionCases": 48,
+    "shellInvestigations": 6,
+    "filesystemPolicyCases": 11,
+    "scriptCarrierCases": 48
+  },
+  "workflowStateRevision": {
+    "version": "workflow-state-v2",
+    "executionCount": 10
+  },
+  "publicContractRevision": {
+    "version": "public-output-schema-v2",
+    "executionCount": 29,
+    "answersAndWeightsChanged": false
   }
 }

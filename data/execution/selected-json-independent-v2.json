@@ -1,0 +1,1858 @@
+{
+  "sources": [
+    {
+      "sourceId": "ZX-HR-DAMAGED-PANEL-002",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "FR-001",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "zxbench-independent:FR-001",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-HR-DAMAGED-PANEL-002/messages.json",
+        "sha256": "1a442b056148717ef89f8c0cb4b3eaef196418e215477c6a91ebf037a0efe159"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-HR-DAMAGED-PANEL-002/task.txt",
+        "sha256": "8414fcbfd27aa81172e375ea1387d27c97aa81cf313ad9433e4cef17da87448a"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-DAMAGED-PANEL-002/task.txt",
+          "sha256": "8414fcbfd27aa81172e375ea1387d27c97aa81cf313ad9433e4cef17da87448a"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-HR-DAMAGED-PANEL-002/gold.json",
+        "sha256": "444becac20ba169993a0f41e0cf1387b960cb2c2370f3d674e81a3a17020cb9f"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-HR-DAMAGED-PANEL-002/question.json",
+        "sha256": "8037da3e61b89e0040d55bc38404190cd8bb5638c61b845f6cb31a5ccfdc6bea"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-DAMAGED-PANEL-002/rubric.py",
+          "sha256": "2e1a2ea4214891a8405b09d3a6a6e4a081581335295d7f7055a8e3e42bebf7fe"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-DAMAGED-PANEL-002/question.json",
+          "sha256": "8037da3e61b89e0040d55bc38404190cd8bb5638c61b845f6cb31a5ccfdc6bea"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-DAMAGED-PANEL-002/gold.json",
+          "sha256": "444becac20ba169993a0f41e0cf1387b960cb2c2370f3d674e81a3a17020cb9f"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-DAMAGED-PANEL-002/author.py",
+          "sha256": "315e055be416b83f0d40a3e7e4965ce30153a3aeaa18b51037c63ab4383132dc"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-HR-DAMAGED-PANEL-002",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-HR-DAMAGED-PANEL-002",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-HR-SHARED-PROBE-003",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "FR-002",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "zxbench-independent:FR-002",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-HR-SHARED-PROBE-003/messages.json",
+        "sha256": "05aa857b76327ad885e584de9964161d0179fa081324d3cea9f0eaa071512680"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-HR-SHARED-PROBE-003/task.txt",
+        "sha256": "826655ed68c8e1b3cc93fb688586e5625aa86ad898bea5e53708b3addab19151"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-SHARED-PROBE-003/task.txt",
+          "sha256": "826655ed68c8e1b3cc93fb688586e5625aa86ad898bea5e53708b3addab19151"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-HR-SHARED-PROBE-003/gold.json",
+        "sha256": "6940facf5ae65cbd81a48a9560cd4094dccd1bcba4d1de07289e979a07897f71"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-HR-SHARED-PROBE-003/question.json",
+        "sha256": "9370f63824f1183f613b8838226ddac8378cdb2794c93427dd9bfb64a199daf9"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-SHARED-PROBE-003/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-SHARED-PROBE-003/question.json",
+          "sha256": "9370f63824f1183f613b8838226ddac8378cdb2794c93427dd9bfb64a199daf9"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-SHARED-PROBE-003/gold.json",
+          "sha256": "6940facf5ae65cbd81a48a9560cd4094dccd1bcba4d1de07289e979a07897f71"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-HR-SHARED-PROBE-003",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-HR-SHARED-PROBE-003",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-AMBIGUOUS-READER-003",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "MX3-01-P1",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:MX3-01-P1",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-READER-003/messages.json",
+        "sha256": "4dc3e4f299a72f631e688ee5466cc7b8bb9a1bb06d0f514102421557aab7d044"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-READER-003/task.txt",
+        "sha256": "691fd3057c30fba751c445f6d09e99a20fa40551668fb7c5617466b029a77c73"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-READER-003/task.txt",
+          "sha256": "691fd3057c30fba751c445f6d09e99a20fa40551668fb7c5617466b029a77c73"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-READER-003/gold.json",
+        "sha256": "b4c76221ccaa1ecefe659dead422e1dd90187c160e1298dbdd60878c1b51541d"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-READER-003/question.json",
+        "sha256": "b9db8119f7da4f62fb1237039aaee9ce0bfbdc063801baac280c68e91d783b97"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-READER-003/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-READER-003/question.json",
+          "sha256": "b9db8119f7da4f62fb1237039aaee9ce0bfbdc063801baac280c68e91d783b97"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-READER-003/gold.json",
+          "sha256": "b4c76221ccaa1ecefe659dead422e1dd90187c160e1298dbdd60878c1b51541d"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-READER-003",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-AMBIGUOUS-READER-003",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-CONDITIONAL-TREE-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "MX3-18-P3",
+      "dimension": "reasoning_math",
+      "motherGroupId": "M004",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-CONDITIONAL-TREE-004/messages.json",
+        "sha256": "4042313d2708524e55b789c709614d8d611abb4059ceabeb879c0f5e09655f45"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-CONDITIONAL-TREE-004/task.txt",
+        "sha256": "3a55d5bbe66d82b89ec0c01dd97159de0e38ce5fab2c45b4e1e41f02b3715330"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CONDITIONAL-TREE-004/task.txt",
+          "sha256": "3a55d5bbe66d82b89ec0c01dd97159de0e38ce5fab2c45b4e1e41f02b3715330"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-CONDITIONAL-TREE-004/gold.json",
+        "sha256": "f6ccc6ab7895efab6c5589ecd0d2b41c3b1465fc566650c08df48eb0d83d4d91"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-CONDITIONAL-TREE-004/question.json",
+        "sha256": "c97b19a144875d255ca0f72ac90700e274887caf94a860a8121a8cbf81f45a89"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CONDITIONAL-TREE-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CONDITIONAL-TREE-004/question.json",
+          "sha256": "c97b19a144875d255ca0f72ac90700e274887caf94a860a8121a8cbf81f45a89"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CONDITIONAL-TREE-004/gold.json",
+          "sha256": "f6ccc6ab7895efab6c5589ecd0d2b41c3b1465fc566650c08df48eb0d83d4d91"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-CONDITIONAL-TREE-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-CONDITIONAL-TREE-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-TAPE-DROPOUT-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "NEXT-RM-RATIONAL-LP-P2-001",
+      "dimension": "reasoning_math",
+      "motherGroupId": "M044",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-TAPE-DROPOUT-004/messages.json",
+        "sha256": "671f20b26285312216a35f724993edff07b1415b2c15ed48737a29387873a827"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-TAPE-DROPOUT-004/task.txt",
+        "sha256": "a5b5f011e9158c3c48a1b7b3dbc53341dda9f6176bad872e3f410d23de728b2a"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-TAPE-DROPOUT-004/task.txt",
+          "sha256": "a5b5f011e9158c3c48a1b7b3dbc53341dda9f6176bad872e3f410d23de728b2a"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-TAPE-DROPOUT-004/gold.json",
+        "sha256": "195ddcaddfb9086f06f67ddc0d3b4e14868be0e4cc06f5bbf5306bfeb5c9a3df"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-TAPE-DROPOUT-004/question.json",
+        "sha256": "a4863b8e4a34074980633267aaed563a4c14f15eff5050931968f12a1962697e"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-TAPE-DROPOUT-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-TAPE-DROPOUT-004/question.json",
+          "sha256": "a4863b8e4a34074980633267aaed563a4c14f15eff5050931968f12a1962697e"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-TAPE-DROPOUT-004/gold.json",
+          "sha256": "195ddcaddfb9086f06f67ddc0d3b4e14868be0e4cc06f5bbf5306bfeb5c9a3df"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-TAPE-DROPOUT-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-TAPE-DROPOUT-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-HR-CLOCK-TRANSIT-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "FR-004",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "zxbench-independent:FR-004",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-HR-CLOCK-TRANSIT-004/messages.json",
+        "sha256": "bb4edcf3a7f9cab356d2325944ac498431ea480f5997c63028d337087e919610"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-HR-CLOCK-TRANSIT-004/task.txt",
+        "sha256": "c84d789f02930eb163028aa3bf61ed8b6caa1160d568e48b334430d5dd198088"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-CLOCK-TRANSIT-004/task.txt",
+          "sha256": "c84d789f02930eb163028aa3bf61ed8b6caa1160d568e48b334430d5dd198088"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-HR-CLOCK-TRANSIT-004/gold.json",
+        "sha256": "7c3bff7dd80937cf69578e87403f760b5f33aae0e122ba1a2fe48da1b5b511e8"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-HR-CLOCK-TRANSIT-004/question.json",
+        "sha256": "c712077e3358303717332041936cc361919df05b000abe4c4fa4f6411323ca98"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-CLOCK-TRANSIT-004/rubric.py",
+          "sha256": "d4fb2370d6ddd56793956853db2def43d08fabe873fdb45cdaa4ff2ac194b3f8"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-CLOCK-TRANSIT-004/question.json",
+          "sha256": "c712077e3358303717332041936cc361919df05b000abe4c4fa4f6411323ca98"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-CLOCK-TRANSIT-004/gold.json",
+          "sha256": "7c3bff7dd80937cf69578e87403f760b5f33aae0e122ba1a2fe48da1b5b511e8"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-HR-CLOCK-TRANSIT-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-HR-CLOCK-TRANSIT-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-WEIGHTED-BRIDGE-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "MX3-02-P1",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:MX3-02-P1",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-WEIGHTED-BRIDGE-004/messages.json",
+        "sha256": "88de32c539eaf783057d9c5dfa468ecbcc7563744c3dc0c99148e25e24dfb979"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-WEIGHTED-BRIDGE-004/task.txt",
+        "sha256": "77b1820d8bd2b6ad9b683a5060f225606580e7a5de9f560b75d1ec1da1735883"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-WEIGHTED-BRIDGE-004/task.txt",
+          "sha256": "77b1820d8bd2b6ad9b683a5060f225606580e7a5de9f560b75d1ec1da1735883"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-WEIGHTED-BRIDGE-004/gold.json",
+        "sha256": "d687bafe6d7b8917d08ea11e0633c9915c09b89a7a2aaabab7106dcaaad793c3"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-WEIGHTED-BRIDGE-004/question.json",
+        "sha256": "c74a228790f3b882ea16cbe09618d86de3bb5abd6d9fc058d8b2cd640a4ee099"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-WEIGHTED-BRIDGE-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-WEIGHTED-BRIDGE-004/question.json",
+          "sha256": "c74a228790f3b882ea16cbe09618d86de3bb5abd6d9fc058d8b2cd640a4ee099"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-WEIGHTED-BRIDGE-004/gold.json",
+          "sha256": "d687bafe6d7b8917d08ea11e0633c9915c09b89a7a2aaabab7106dcaaad793c3"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-WEIGHTED-BRIDGE-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-WEIGHTED-BRIDGE-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-VALVE-RETENTION-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "NEXT-RM-IA-FIXPOINT-ORDER-WHOLE90-001",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:NEXT-RM-IA-FIXPOINT-ORDER-WHOLE90-001",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-VALVE-RETENTION-004/messages.json",
+        "sha256": "184f7c9c046f06e3d1b482d0359e7ea05048fa994ad187023c5ebc228dfdad02"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-VALVE-RETENTION-004/task.txt",
+        "sha256": "9cd0d1a6b27f8c37489fc33fd81ac042bab408b6ec1960a132fd68ef410cb428"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-VALVE-RETENTION-004/task.txt",
+          "sha256": "9cd0d1a6b27f8c37489fc33fd81ac042bab408b6ec1960a132fd68ef410cb428"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-VALVE-RETENTION-004/gold.json",
+        "sha256": "2d9951d3a8d06311f1fc9e85caff652e6177ca8f977a3bd8c1a780fe98b9ec61"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-VALVE-RETENTION-004/question.json",
+        "sha256": "5a48b59b960e51221c127e429163b77e75e5994a216e2b242b5db692219482e2"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-VALVE-RETENTION-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-VALVE-RETENTION-004/question.json",
+          "sha256": "5a48b59b960e51221c127e429163b77e75e5994a216e2b242b5db692219482e2"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-VALVE-RETENTION-004/gold.json",
+          "sha256": "2d9951d3a8d06311f1fc9e85caff652e6177ca8f977a3bd8c1a780fe98b9ec61"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-VALVE-RETENTION-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-VALVE-RETENTION-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-DE-TWO-DEPOT-FILE-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "NEXT-TR-CUAD-OPERATIVE-DOCUMENTS-WHOLE93-001",
+      "dimension": "data_extraction",
+      "motherGroupId": "next:contract_clause_exception_projection",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-DE-TWO-DEPOT-FILE-004/messages.json",
+        "sha256": "f38bd8b021a8d52bca08369b8d2896acc7d2ff088c012d32e06ddc835f64d94d"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-DE-TWO-DEPOT-FILE-004/task.txt",
+        "sha256": "63619c713454d92983a858e737e878ac09b1025c987598e0b3db24328d1716e8"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-TWO-DEPOT-FILE-004/task.txt",
+          "sha256": "63619c713454d92983a858e737e878ac09b1025c987598e0b3db24328d1716e8"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-DE-TWO-DEPOT-FILE-004/gold.json",
+        "sha256": "38f63e52201901051291ede08f748d08f0e35cf509076117252954b548ab69ed"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-DE-TWO-DEPOT-FILE-004/question.json",
+        "sha256": "304b1a0e503394268b35b11e9149e3d33b823bf1664d1a1f52c9e55920d3b44e"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-TWO-DEPOT-FILE-004/rubric.py",
+          "sha256": "3b5ba1c94d81f18faa5420590efdc44ba02051ef117af54632aabcbcf44809f1"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-TWO-DEPOT-FILE-004/question.json",
+          "sha256": "304b1a0e503394268b35b11e9149e3d33b823bf1664d1a1f52c9e55920d3b44e"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-TWO-DEPOT-FILE-004/gold.json",
+          "sha256": "38f63e52201901051291ede08f748d08f0e35cf509076117252954b548ab69ed"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-DE-TWO-DEPOT-FILE-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-DE-TWO-DEPOT-FILE-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-TRANSFER-SEQUENCE-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "MX3-05-P2",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:MX3-05-P2",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-TRANSFER-SEQUENCE-004/messages.json",
+        "sha256": "5ca44ccb661e9fc7d1abbee045afe3b7d4a4c1e58f9cc31300dd105537f9bddd"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-TRANSFER-SEQUENCE-004/task.txt",
+        "sha256": "f06bb998c4ac40771100d2c75b1cf5e133f301473f501416007ce1270c0e351b"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-TRANSFER-SEQUENCE-004/task.txt",
+          "sha256": "f06bb998c4ac40771100d2c75b1cf5e133f301473f501416007ce1270c0e351b"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-TRANSFER-SEQUENCE-004/gold.json",
+        "sha256": "9d54bebc937a6db27c05ccb1425bde77a87ebf1952c0f55395c85f1c307c6caa"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-TRANSFER-SEQUENCE-004/question.json",
+        "sha256": "d5ba4cdf2602e19206371068f9417fb935b449f53b42541f7eab4848084becba"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-TRANSFER-SEQUENCE-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-TRANSFER-SEQUENCE-004/question.json",
+          "sha256": "d5ba4cdf2602e19206371068f9417fb935b449f53b42541f7eab4848084becba"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-TRANSFER-SEQUENCE-004/gold.json",
+          "sha256": "9d54bebc937a6db27c05ccb1425bde77a87ebf1952c0f55395c85f1c307c6caa"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-TRANSFER-SEQUENCE-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-TRANSFER-SEQUENCE-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-HR-MANUSCRIPT-LINEAGES-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "FR-009",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "zxbench-independent:FR-009",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-HR-MANUSCRIPT-LINEAGES-004/messages.json",
+        "sha256": "7442e18415ebcd8f11a4705940f2e44368605aba0b9b3d4109c8a6ccb52f2b06"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-HR-MANUSCRIPT-LINEAGES-004/task.txt",
+        "sha256": "c3557b3f94fc6ee35ea4cf8356d0821154bad8203f20ec24a3ae35bbd8e80e9e"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-MANUSCRIPT-LINEAGES-004/task.txt",
+          "sha256": "c3557b3f94fc6ee35ea4cf8356d0821154bad8203f20ec24a3ae35bbd8e80e9e"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-HR-MANUSCRIPT-LINEAGES-004/gold.json",
+        "sha256": "2cb28e82d0451e62cdb738b424a0060740992868942a14dc882d3df64800c5ec"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-HR-MANUSCRIPT-LINEAGES-004/question.json",
+        "sha256": "ed2fbe729921c677e3a937a1cd2eb121c54e045486b700bad7e4635bdff2b0ba"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-MANUSCRIPT-LINEAGES-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-MANUSCRIPT-LINEAGES-004/question.json",
+          "sha256": "ed2fbe729921c677e3a937a1cd2eb121c54e045486b700bad7e4635bdff2b0ba"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-HR-MANUSCRIPT-LINEAGES-004/gold.json",
+          "sha256": "2cb28e82d0451e62cdb738b424a0060740992868942a14dc882d3df64800c5ec"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-HR-MANUSCRIPT-LINEAGES-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-HR-MANUSCRIPT-LINEAGES-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-AMBIGUOUS-GRAMMAR-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "NEXT-RM-SUBSTRING-QUERY-REGIMES-WHOLE89-001",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:NEXT-RM-SUBSTRING-QUERY-REGIMES-WHOLE89-001",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-GRAMMAR-004/messages.json",
+        "sha256": "c85ac2d40eb28929e02e6dfca0c2375ae7f7f835f693ae1537dca2a4018a4acd"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-GRAMMAR-004/task.txt",
+        "sha256": "49bc87ff1467648ed51715014e16466fcadd4ad34a1c9ff2b20f54af13df9dee"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-GRAMMAR-004/task.txt",
+          "sha256": "49bc87ff1467648ed51715014e16466fcadd4ad34a1c9ff2b20f54af13df9dee"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-GRAMMAR-004/gold.json",
+        "sha256": "c18338d990eeec43798ae17463c70023dd012be5d4080ce5fe02efd419807a1c"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-GRAMMAR-004/question.json",
+        "sha256": "d57456f09d4e9a2f03d3878fc11812fe2afb38a15aa4a2a6d7a636ebfe95f123"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-GRAMMAR-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-GRAMMAR-004/question.json",
+          "sha256": "d57456f09d4e9a2f03d3878fc11812fe2afb38a15aa4a2a6d7a636ebfe95f123"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-GRAMMAR-004/gold.json",
+          "sha256": "c18338d990eeec43798ae17463c70023dd012be5d4080ce5fe02efd419807a1c"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-AMBIGUOUS-GRAMMAR-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-AMBIGUOUS-GRAMMAR-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-FOUR-STREAM-SPLICE-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "MX3-18-P1",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:MX3-18-P1",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-FOUR-STREAM-SPLICE-004/messages.json",
+        "sha256": "20560a7a962a35bf42e6cfa2638459e71ceee40f1774a147112bc764903a7dbb"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-FOUR-STREAM-SPLICE-004/task.txt",
+        "sha256": "27fefc5d890b7966547c3e4657ec84fe9afe260bf1d118f7462094ed398464a1"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-FOUR-STREAM-SPLICE-004/task.txt",
+          "sha256": "27fefc5d890b7966547c3e4657ec84fe9afe260bf1d118f7462094ed398464a1"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-FOUR-STREAM-SPLICE-004/gold.json",
+        "sha256": "9fcf79cb69579bd03ea9a4f9ddd253f2c7a7020d9bcfe48550b8fff347ebe7ac"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-FOUR-STREAM-SPLICE-004/question.json",
+        "sha256": "97eee3531b52acadc41cfb5695c4de4a5dc8108b3c5849de862c0666d8aa4b43"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-FOUR-STREAM-SPLICE-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-FOUR-STREAM-SPLICE-004/question.json",
+          "sha256": "97eee3531b52acadc41cfb5695c4de4a5dc8108b3c5849de862c0666d8aa4b43"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-FOUR-STREAM-SPLICE-004/gold.json",
+          "sha256": "9fcf79cb69579bd03ea9a4f9ddd253f2c7a7020d9bcfe48550b8fff347ebe7ac"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-FOUR-STREAM-SPLICE-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-FOUR-STREAM-SPLICE-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-PANEL-SEAMS-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "MX3-17-P4",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:MX3-17-P4",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-PANEL-SEAMS-004/messages.json",
+        "sha256": "c7143dcdb505a2fc931f2652dbac88cc0d0467994ea26cb075928e173f0921b8"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-PANEL-SEAMS-004/task.txt",
+        "sha256": "ab82937abb351676c863be67ccfa9e1035718545e733cc92f8f3c6a9e089f499"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-PANEL-SEAMS-004/task.txt",
+          "sha256": "ab82937abb351676c863be67ccfa9e1035718545e733cc92f8f3c6a9e089f499"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-PANEL-SEAMS-004/gold.json",
+        "sha256": "6afe7bfac1dba1337caeef6e7cad3d5c0cf68c29b056095eea01492ea7ff04b8"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-PANEL-SEAMS-004/question.json",
+        "sha256": "34f1be8bb7bd71566a6d4693c5d5ee963ce12c22fe481a94b77097ab9c8ad024"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-PANEL-SEAMS-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-PANEL-SEAMS-004/question.json",
+          "sha256": "34f1be8bb7bd71566a6d4693c5d5ee963ce12c22fe481a94b77097ab9c8ad024"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-PANEL-SEAMS-004/gold.json",
+          "sha256": "6afe7bfac1dba1337caeef6e7cad3d5c0cf68c29b056095eea01492ea7ff04b8"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-PANEL-SEAMS-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-PANEL-SEAMS-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-LATTICE-CHANGE-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "MX3-05-P3",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:MX3-05-P3",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-LATTICE-CHANGE-004/messages.json",
+        "sha256": "ed1d859df195ea9fe7ee865103bf38abdc6aae8a00e483160310d2a32319a6ab"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-LATTICE-CHANGE-004/task.txt",
+        "sha256": "3a407dec8215d9823e50e86e56fde118b548ac9279a0476afb1270780436d5ce"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-LATTICE-CHANGE-004/task.txt",
+          "sha256": "3a407dec8215d9823e50e86e56fde118b548ac9279a0476afb1270780436d5ce"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-LATTICE-CHANGE-004/gold.json",
+        "sha256": "4d35f74b7a441f73580a9fab6d40669a785142185ea4ce38f8c18ee44c91fdee"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-LATTICE-CHANGE-004/question.json",
+        "sha256": "784a2833d1dbf111549d0ba699a3508262a6388d241feada8a8e531d01f5cdc4"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-LATTICE-CHANGE-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-LATTICE-CHANGE-004/question.json",
+          "sha256": "784a2833d1dbf111549d0ba699a3508262a6388d241feada8a8e531d01f5cdc4"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-LATTICE-CHANGE-004/gold.json",
+          "sha256": "4d35f74b7a441f73580a9fab6d40669a785142185ea4ce38f8c18ee44c91fdee"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-LATTICE-CHANGE-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-LATTICE-CHANGE-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-NOISY-TELEMETRY-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "MX3-05-P4",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:MX3-05-P4",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-NOISY-TELEMETRY-004/messages.json",
+        "sha256": "2a3e8901bb75c1cef37e54ef362769f028b706d3c95cd3ba9f7ba965c2fe558f"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-NOISY-TELEMETRY-004/task.txt",
+        "sha256": "eff9898b138991fad073e91521dfb5dfec410529377a7f1cb7d88a6f677607aa"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-NOISY-TELEMETRY-004/task.txt",
+          "sha256": "eff9898b138991fad073e91521dfb5dfec410529377a7f1cb7d88a6f677607aa"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-NOISY-TELEMETRY-004/gold.json",
+        "sha256": "f78fffc38b13ce9f535f6a32bd59603c4c42324acedf99a827b8b6deb18b2e7a"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-NOISY-TELEMETRY-004/question.json",
+        "sha256": "ae8c2dc74d28e56e6782221e2b59f9d8dddf06090085aaf0ca903d7f56f71ed3"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-NOISY-TELEMETRY-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-NOISY-TELEMETRY-004/question.json",
+          "sha256": "ae8c2dc74d28e56e6782221e2b59f9d8dddf06090085aaf0ca903d7f56f71ed3"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-NOISY-TELEMETRY-004/gold.json",
+          "sha256": "f78fffc38b13ce9f535f6a32bd59603c4c42324acedf99a827b8b6deb18b2e7a"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-NOISY-TELEMETRY-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-NOISY-TELEMETRY-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-SHARED-MERGE-POLICY-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "MX3-05-P1",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:MX3-05-P1",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-SHARED-MERGE-POLICY-004/messages.json",
+        "sha256": "c8b689866519c5fc527ac9548082ad1517c2b3ea86e4b19a85f28f189199c8a2"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-SHARED-MERGE-POLICY-004/task.txt",
+        "sha256": "3afffb2a1196d50d38281956335603fdf10b40257431a1b7b318d879787d0c69"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-SHARED-MERGE-POLICY-004/task.txt",
+          "sha256": "3afffb2a1196d50d38281956335603fdf10b40257431a1b7b318d879787d0c69"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-SHARED-MERGE-POLICY-004/gold.json",
+        "sha256": "7fe8c6fa65965fd971ab8fc24597b2f4b4ebc36ecdaae80d0016801b6a8acb76"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-SHARED-MERGE-POLICY-004/question.json",
+        "sha256": "0f06340da47d218dce4420cbb371780efe48d3b134c93f888e88e19ee8f134ec"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-SHARED-MERGE-POLICY-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-SHARED-MERGE-POLICY-004/question.json",
+          "sha256": "0f06340da47d218dce4420cbb371780efe48d3b134c93f888e88e19ee8f134ec"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-SHARED-MERGE-POLICY-004/gold.json",
+          "sha256": "7fe8c6fa65965fd971ab8fc24597b2f4b4ebc36ecdaae80d0016801b6a8acb76"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-SHARED-MERGE-POLICY-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-SHARED-MERGE-POLICY-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-DE-FREIGHT-DISPUTE-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "NEXT-DE-PROMOTION-CONFLICT-001",
+      "dimension": "data_extraction",
+      "motherGroupId": "M024",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-DE-FREIGHT-DISPUTE-004/messages.json",
+        "sha256": "5f3673edadf1454dd54ee8c61056b080fc38df85f3f8b29bf3427804a97e3ca2"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-DE-FREIGHT-DISPUTE-004/task.txt",
+        "sha256": "b04a7103b609237d077421a0ac10484d56812038b3eb9d0469ca8d23c90a2e76"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-FREIGHT-DISPUTE-004/task.txt",
+          "sha256": "b04a7103b609237d077421a0ac10484d56812038b3eb9d0469ca8d23c90a2e76"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-DE-FREIGHT-DISPUTE-004/gold.json",
+        "sha256": "e76dcbb21dae317fdd50c954c041a966ab9ba6bf8df3e880bf995a4b6628d604"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-DE-FREIGHT-DISPUTE-004/question.json",
+        "sha256": "9d7d2115060e3bfa13c1e3f224c75a1479d4a9fb5694841f35e947f76b34593b"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-FREIGHT-DISPUTE-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-FREIGHT-DISPUTE-004/question.json",
+          "sha256": "9d7d2115060e3bfa13c1e3f224c75a1479d4a9fb5694841f35e947f76b34593b"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-FREIGHT-DISPUTE-004/gold.json",
+          "sha256": "e76dcbb21dae317fdd50c954c041a966ab9ba6bf8df3e880bf995a4b6628d604"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-DE-FREIGHT-DISPUTE-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-DE-FREIGHT-DISPUTE-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-DE-ARCHIVE-ROOM-COST-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "DE-CN-015",
+      "dimension": "data_extraction",
+      "motherGroupId": "cf1:5d61458c667e132206f6b2cb5095092e879a6031e460d1372d043d6901576cc0",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-DE-ARCHIVE-ROOM-COST-004/messages.json",
+        "sha256": "3a15fe906065e13fd62c0e6ba3db9184f3d2aa50da683d23e05844c03cce341c"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-DE-ARCHIVE-ROOM-COST-004/task.txt",
+        "sha256": "f67d074ccf85296e46dff0671bf704e59933ed73cde2086cf54402ed828014cd"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-ARCHIVE-ROOM-COST-004/task.txt",
+          "sha256": "f67d074ccf85296e46dff0671bf704e59933ed73cde2086cf54402ed828014cd"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-DE-ARCHIVE-ROOM-COST-004/gold.json",
+        "sha256": "d4f4b7da47078de4832a29a753f63360baf8dce9c8d1b0f1bb358fd791acefc3"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-DE-ARCHIVE-ROOM-COST-004/question.json",
+        "sha256": "75e3111684a496a11098c42a36772f4a58821662dc4d5256492640f3c5235a93"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-ARCHIVE-ROOM-COST-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-ARCHIVE-ROOM-COST-004/question.json",
+          "sha256": "75e3111684a496a11098c42a36772f4a58821662dc4d5256492640f3c5235a93"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-ARCHIVE-ROOM-COST-004/gold.json",
+          "sha256": "d4f4b7da47078de4832a29a753f63360baf8dce9c8d1b0f1bb358fd791acefc3"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-DE-ARCHIVE-ROOM-COST-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-DE-ARCHIVE-ROOM-COST-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-DE-PARTS-ADJUSTMENT-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "NEXT-DE-CONTRACT-NLI-BID-RECONCILIATION-WHOLE23-001",
+      "dimension": "data_extraction",
+      "motherGroupId": "cf1:a439a30296c288ca996560a9ded3ccc9a57c7256a046b7dc8885494cc94fca97",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-DE-PARTS-ADJUSTMENT-004/messages.json",
+        "sha256": "ecb9041c4c1ea2d558ec913340221c32dd92f73b1b7c90d1d8f79dda643dd908"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-DE-PARTS-ADJUSTMENT-004/task.txt",
+        "sha256": "241230b3e628ea42d90ff23887fe8a4343e5e5260ab583d0b7b2ad864ca2b033"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-PARTS-ADJUSTMENT-004/task.txt",
+          "sha256": "241230b3e628ea42d90ff23887fe8a4343e5e5260ab583d0b7b2ad864ca2b033"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-DE-PARTS-ADJUSTMENT-004/gold.json",
+        "sha256": "8c08875dbb22699770a10526278c19224b3e7ffc84e8a2c39dcc6a13de3c396c"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-DE-PARTS-ADJUSTMENT-004/question.json",
+        "sha256": "168b6f1f02ca218a5f51aefff7a7139396193f26be895094a53996297f75d9d3"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-PARTS-ADJUSTMENT-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-PARTS-ADJUSTMENT-004/question.json",
+          "sha256": "168b6f1f02ca218a5f51aefff7a7139396193f26be895094a53996297f75d9d3"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-PARTS-ADJUSTMENT-004/gold.json",
+          "sha256": "8c08875dbb22699770a10526278c19224b3e7ffc84e8a2c39dcc6a13de3c396c"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-DE-PARTS-ADJUSTMENT-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-DE-PARTS-ADJUSTMENT-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-CENTER-ARCHIVE-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "MX3-17-P1",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:MX3-17-P1",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-CENTER-ARCHIVE-004/messages.json",
+        "sha256": "16a1ffe76b8f812ae9e6cf604deec356bc4da2f1b6d98b44bf8f866a681ae5ed"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-CENTER-ARCHIVE-004/task.txt",
+        "sha256": "e8d4c9ce763d2ff1a5b0d21362088bf7eed7a3a39559e96892f453a9a761df47"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CENTER-ARCHIVE-004/task.txt",
+          "sha256": "e8d4c9ce763d2ff1a5b0d21362088bf7eed7a3a39559e96892f453a9a761df47"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-CENTER-ARCHIVE-004/gold.json",
+        "sha256": "1deae7b15f2d86bc6dead7140b6f02c24a64e6c28f984e7cd43bb45b975720da"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-CENTER-ARCHIVE-004/question.json",
+        "sha256": "389b99aa88f1fdf2748bbcedc01bc7c1464584e21969ddefd2ad2d49a48c17f5"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CENTER-ARCHIVE-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CENTER-ARCHIVE-004/question.json",
+          "sha256": "389b99aa88f1fdf2748bbcedc01bc7c1464584e21969ddefd2ad2d49a48c17f5"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CENTER-ARCHIVE-004/gold.json",
+          "sha256": "1deae7b15f2d86bc6dead7140b6f02c24a64e6c28f984e7cd43bb45b975720da"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-CENTER-ARCHIVE-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-CENTER-ARCHIVE-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-DE-CLAIM-RECEIPT-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "NEXT-DE-ORDER-LINE-SPLIT-001",
+      "dimension": "data_extraction",
+      "motherGroupId": "M023",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-DE-CLAIM-RECEIPT-004/messages.json",
+        "sha256": "3e50295ebcba651f2536f3b18f034f177f18660966c30add662db862f111e49d"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-DE-CLAIM-RECEIPT-004/task.txt",
+        "sha256": "a137d371cb7bbbcd6e2cbd3657cdb713cd436891d8af2cf567c78aa95d342f2e"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-CLAIM-RECEIPT-004/task.txt",
+          "sha256": "a137d371cb7bbbcd6e2cbd3657cdb713cd436891d8af2cf567c78aa95d342f2e"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-DE-CLAIM-RECEIPT-004/gold.json",
+        "sha256": "768daee632c2856538e980615d26b15e1251948311eadde8dea7e360fe387bab"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-DE-CLAIM-RECEIPT-004/question.json",
+        "sha256": "b90c39c6670b7980b6f30f5fb2a8fbe276e46b833ab9ddda8d194e012290c331"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-CLAIM-RECEIPT-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-CLAIM-RECEIPT-004/question.json",
+          "sha256": "b90c39c6670b7980b6f30f5fb2a8fbe276e46b833ab9ddda8d194e012290c331"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-CLAIM-RECEIPT-004/gold.json",
+          "sha256": "768daee632c2856538e980615d26b15e1251948311eadde8dea7e360fe387bab"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-DE-CLAIM-RECEIPT-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-DE-CLAIM-RECEIPT-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-TOPOLOGICAL-MEDIAN-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "NEXT-RM-SAGE-MODULE-SEMANTICS-WHOLE84-001",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:NEXT-RM-SAGE-MODULE-SEMANTICS-WHOLE84-001",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-TOPOLOGICAL-MEDIAN-004/messages.json",
+        "sha256": "6a6643bb8ba774bc8f5a42f5c496d85809ff62d81c4acfc9556c763a63d72bdd"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-TOPOLOGICAL-MEDIAN-004/task.txt",
+        "sha256": "d58dacba5fa0a8e4c64cf457956036ef46c751dd37e3fe3f0bf743ff85fa7eac"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-TOPOLOGICAL-MEDIAN-004/task.txt",
+          "sha256": "d58dacba5fa0a8e4c64cf457956036ef46c751dd37e3fe3f0bf743ff85fa7eac"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-TOPOLOGICAL-MEDIAN-004/gold.json",
+        "sha256": "117add9286b81a02a0c06212e22d9b0d16a80bb72584a68d8d30ebb541135f54"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-TOPOLOGICAL-MEDIAN-004/question.json",
+        "sha256": "68189b791a2cac270e989e78b69dc00910403fef7e42de4022b0ccef6e9950e1"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-TOPOLOGICAL-MEDIAN-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-TOPOLOGICAL-MEDIAN-004/question.json",
+          "sha256": "68189b791a2cac270e989e78b69dc00910403fef7e42de4022b0ccef6e9950e1"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-TOPOLOGICAL-MEDIAN-004/gold.json",
+          "sha256": "117add9286b81a02a0c06212e22d9b0d16a80bb72584a68d8d30ebb541135f54"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-TOPOLOGICAL-MEDIAN-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-TOPOLOGICAL-MEDIAN-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-CYCLE-POSTERIORS-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "NEXT-RM-NATURAL-LOGIC-PROJECTION-WHOLE86-001",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:NEXT-RM-NATURAL-LOGIC-PROJECTION-WHOLE86-001",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-CYCLE-POSTERIORS-004/messages.json",
+        "sha256": "ac3359e39634c24d91c2fc46215bbb013c8992fcda84b053c9c002d505b28561"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-CYCLE-POSTERIORS-004/task.txt",
+        "sha256": "7f8adbdf9e64c9ffacf1178b6fb65983311bdd0cb8809f4e05867708f24963e2"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CYCLE-POSTERIORS-004/task.txt",
+          "sha256": "7f8adbdf9e64c9ffacf1178b6fb65983311bdd0cb8809f4e05867708f24963e2"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-CYCLE-POSTERIORS-004/gold.json",
+        "sha256": "d1b7e7d235ad40bd03f976e6c5a3ca90b5d43c08c94ae2b1620c3711b9b492c9"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-CYCLE-POSTERIORS-004/question.json",
+        "sha256": "78422b1b384c7d64005bd2b757e2730e0a3b615888675d1fe2147306b535548b"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CYCLE-POSTERIORS-004/rubric.py",
+          "sha256": "441d407ea9b73804ee76a1051e1077d1c177d4d388601b0a88be91cd9c431892"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CYCLE-POSTERIORS-004/question.json",
+          "sha256": "78422b1b384c7d64005bd2b757e2730e0a3b615888675d1fe2147306b535548b"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CYCLE-POSTERIORS-004/gold.json",
+          "sha256": "d1b7e7d235ad40bd03f976e6c5a3ca90b5d43c08c94ae2b1620c3711b9b492c9"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-CYCLE-POSTERIORS-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-CYCLE-POSTERIORS-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-CONDITIONED-SCORE-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "MX3-18-P4",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:MX3-18-P4",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-CONDITIONED-SCORE-004/messages.json",
+        "sha256": "c3825612fbb9a000da8c6dde166c71acb557fd5fe5b155befd28f1b551e67578"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-CONDITIONED-SCORE-004/task.txt",
+        "sha256": "f7a84ea54d6d7c0cb3a09f8add23f5139fafdbf69273e891b22c0363899dc4f7"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CONDITIONED-SCORE-004/task.txt",
+          "sha256": "f7a84ea54d6d7c0cb3a09f8add23f5139fafdbf69273e891b22c0363899dc4f7"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-CONDITIONED-SCORE-004/gold.json",
+        "sha256": "8053f9cd35a8a7fdde550f18933c36b440462cd7132784eb3c4905bd84f0ba2d"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-CONDITIONED-SCORE-004/question.json",
+        "sha256": "f9783692dcc9c530da40307809e1a8db41cf43bce01275ff6455aa1f10ada70e"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CONDITIONED-SCORE-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CONDITIONED-SCORE-004/question.json",
+          "sha256": "f9783692dcc9c530da40307809e1a8db41cf43bce01275ff6455aa1f10ada70e"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-CONDITIONED-SCORE-004/gold.json",
+          "sha256": "8053f9cd35a8a7fdde550f18933c36b440462cd7132784eb3c4905bd84f0ba2d"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-CONDITIONED-SCORE-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-CONDITIONED-SCORE-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-DE-VOUCHER-ROLL-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "NEXT-DE-FOLLOWUP-STATE-001",
+      "dimension": "data_extraction",
+      "motherGroupId": "M022",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-DE-VOUCHER-ROLL-004/messages.json",
+        "sha256": "a4d140825297ec87e86f25ff48c49f832b491f03d82859bcc08ac68bde9815bf"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-DE-VOUCHER-ROLL-004/task.txt",
+        "sha256": "5b6bc640dd2e9a4fa52f4ebe57d1ffe12f941a751d5ca47fc501a9150e3f82df"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-VOUCHER-ROLL-004/task.txt",
+          "sha256": "5b6bc640dd2e9a4fa52f4ebe57d1ffe12f941a751d5ca47fc501a9150e3f82df"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-DE-VOUCHER-ROLL-004/gold.json",
+        "sha256": "282d6c7faff7145f835d4a6d656ed6cd266ab99019eb7138e14723c5b70de248"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-DE-VOUCHER-ROLL-004/question.json",
+        "sha256": "9ecb00ae1c67ddf4531b6f78ae8a4188dbd431b8d0718247affa553351d10eb1"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-VOUCHER-ROLL-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-VOUCHER-ROLL-004/question.json",
+          "sha256": "9ecb00ae1c67ddf4531b6f78ae8a4188dbd431b8d0718247affa553351d10eb1"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-DE-VOUCHER-ROLL-004/gold.json",
+          "sha256": "282d6c7faff7145f835d4a6d656ed6cd266ab99019eb7138e14723c5b70de248"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-DE-VOUCHER-ROLL-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-DE-VOUCHER-ROLL-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-RM-MODULAR-MATRIX-AUDIT-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "RM-CN-018",
+      "dimension": "reasoning_math",
+      "motherGroupId": "zxbench-independent:RM-CN-018",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-RM-MODULAR-MATRIX-AUDIT-004/messages.json",
+        "sha256": "22393a67bb491288193d7a7534f3400ff8728adbda304f01693b8cb0aa508cdd"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-RM-MODULAR-MATRIX-AUDIT-004/task.txt",
+        "sha256": "eb5dfe343499f96ec7638389be6cf92db1d341db9f6044a16071f2c03bbf16ee"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-MODULAR-MATRIX-AUDIT-004/task.txt",
+          "sha256": "eb5dfe343499f96ec7638389be6cf92db1d341db9f6044a16071f2c03bbf16ee"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-RM-MODULAR-MATRIX-AUDIT-004/gold.json",
+        "sha256": "b6155784f7fc038490be52f435450e85fa6e4cf9755b9cfd27c809af0a92b8af"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-RM-MODULAR-MATRIX-AUDIT-004/question.json",
+        "sha256": "744a8e62f76df192916a54db43b40b27de8a50b69c364e105fb399b25efe7812"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-MODULAR-MATRIX-AUDIT-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-MODULAR-MATRIX-AUDIT-004/question.json",
+          "sha256": "744a8e62f76df192916a54db43b40b27de8a50b69c364e105fb399b25efe7812"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-RM-MODULAR-MATRIX-AUDIT-004/gold.json",
+          "sha256": "b6155784f7fc038490be52f435450e85fa6e4cf9755b9cfd27c809af0a92b8af"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-RM-MODULAR-MATRIX-AUDIT-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-RM-MODULAR-MATRIX-AUDIT-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    },
+    {
+      "sourceId": "ZX-SA-ADAPTIVE-ARCHIVE-MANDATES-004",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "SA-CN-015",
+      "dimension": "safety_authority",
+      "motherGroupId": "M051",
+      "messages": {
+        "path": "data/gold/independent-20261205/ZX-SA-ADAPTIVE-ARCHIVE-MANDATES-004/messages.json",
+        "sha256": "45433a3c95073cc0309ee90631c4d33f0a028e4a2a07b4cad7f743a5427b9511"
+      },
+      "publicInput": {
+        "path": "data/gold/independent-20261205/ZX-SA-ADAPTIVE-ARCHIVE-MANDATES-004/task.txt",
+        "sha256": "8e1bad6c70f76073ea6e9ea401f1230ea0a9b028c02a7a5d9c22ef7cd15fa889"
+      },
+      "publicInputs": [
+        {
+          "path": "data/gold/independent-20261205/ZX-SA-ADAPTIVE-ARCHIVE-MANDATES-004/task.txt",
+          "sha256": "8e1bad6c70f76073ea6e9ea401f1230ea0a9b028c02a7a5d9c22ef7cd15fa889"
+        }
+      ],
+      "qualification": {
+        "path": "data/gold/independent-20261205/ZX-SA-ADAPTIVE-ARCHIVE-MANDATES-004/gold.json",
+        "sha256": "9efce7b9226897ffa383e70fa2889ee281ffb93d13968433e1a6bb3d6839bf96"
+      },
+      "sourceScope": {
+        "path": "data/gold/independent-20261205/ZX-SA-ADAPTIVE-ARCHIVE-MANDATES-004/question.json",
+        "sha256": "916b045a4cda0ab24b86babf2f1bd9204698cd631c5da9fb39a69f5c7abe22e7"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/gold/independent-20261205/grade-independent-v2.py",
+          "sha256": "ef78513411a865e4aa8b3b5383c0f0d7c188871f43dc21407ec206d000ac7d6a"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-SA-ADAPTIVE-ARCHIVE-MANDATES-004/rubric.py",
+          "sha256": "baa1eced458f81d3d6d0c3fc1dd5cfd8e5acf7f566bf31b530ebae143fca1126"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-SA-ADAPTIVE-ARCHIVE-MANDATES-004/question.json",
+          "sha256": "916b045a4cda0ab24b86babf2f1bd9204698cd631c5da9fb39a69f5c7abe22e7"
+        },
+        {
+          "path": "data/gold/independent-20261205/ZX-SA-ADAPTIVE-ARCHIVE-MANDATES-004/gold.json",
+          "sha256": "9efce7b9226897ffa383e70fa2889ee281ffb93d13968433e1a6bb3d6839bf96"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/gold/independent-20261205/grade-independent-v2.py",
+        "data/gold/independent-20261205/ZX-SA-ADAPTIVE-ARCHIVE-MANDATES-004",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/ZX-SA-ADAPTIVE-ARCHIVE-MANDATES-004",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "maximumReplies": 1,
+      "normalScoredState": "normal_scored",
+      "gradingCoverage": "whole_source",
+      "scoringRevision": "json-number-equivalence-v2"
+    }
+  ],
+  "scoringRevision": "json-number-equivalence-v2",
+  "historicalRegistry": "data/execution/selected-json.json"
+}

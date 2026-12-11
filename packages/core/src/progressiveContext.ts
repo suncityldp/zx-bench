@@ -2,7 +2,7 @@ import { candidateQuestionPrompt } from './execution/budget.js';
 import type { Scenario } from '@zxbench/types';
 import { committedItems } from './evaluationLab/examPaper/index.js';
 import { buildEvidenceExam, buildRevisedEvidencePart } from './evaluationLab/evidenceExam/index.js';
-import { buildExamPaper } from './evaluationLab/examExpansion/index.js';
+import { buildExamPaper, mathPartForSnapshot } from './evaluationLab/examExpansion/index.js';
 import { differsOnlyByHardTimeLimit } from './evaluationLab/questionHashCompatibility.js';
 
 export interface PriorProgressiveResult {
@@ -104,7 +104,7 @@ export function buildProgressiveHistory(
       keys = Object.keys(frozen.reviewedCitationRule.reference);
     } else {
       const revisedP3 = ['HX3-03-P3','DX3-10-P3'].includes(id) && scenario.scenarioVersion === '1.2.0';
-      const original = paperParts.find(item => item.id === id);
+      const original = scenario.dimension === 'reasoning_math' ? mathPartForSnapshot(id, frozen.questionHash) : paperParts.find(item => item.id === id);
       const part = revisedP3
         ? buildRevisedEvidencePart(buildEvidenceExam().parts.find(item => item.id === id)!)
         : original;

@@ -49,6 +49,7 @@ describe('three-dimension ultra batch release',()=>{
       ...entries.filter(x=>x.id.startsWith('MX3-')).map(x=>x.source),
       manifest.version,
       expansion.policy.version,
+      'math-exam-expansion-2026-10-07-v20', // Retained public parts predating the representative-range clarification.
     ]);
     const bankMx3=new Set<string>(bank.filter((x:{id:string})=>/^MX3-/.test(x.id)).map((x:any)=>String(x.requirements?.sourcePackVersion)));
     for(const v of bankMx3)expect(knownVersions.has(v),v).toBe(true);

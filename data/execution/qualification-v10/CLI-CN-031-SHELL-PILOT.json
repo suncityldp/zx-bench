@@ -1,0 +1,43 @@
+{
+  "version": "execution-reference-v2",
+  "scenarioId": "CLI-CN-031-SHELL-PILOT",
+  "scenarioHash": "884e2073c0a41869",
+  "graderVersion": "cli_command_v10",
+  "passed": true,
+  "observations": [
+    {
+      "id": "reference",
+      "kind": "reference",
+      "inputHash": "50cd171d32cc3171edd78f1e26ee07c79d170dbcfd4db76cc0ec4e4d1a43afb4",
+      "score": 100,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker shell investigation: 1 commands, answer=/workspace/data/archive/biggest.dat"
+      ]
+    },
+    {
+      "id": "equivalent",
+      "kind": "equivalent",
+      "inputHash": "1eca3c05edfc70bbe0bbbf6df223dd95580468d6e40debb9557044a19514d65d",
+      "score": 100,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker shell investigation: 1 commands, answer=/workspace/data/archive/biggest.dat"
+      ]
+    },
+    {
+      "id": "negative",
+      "kind": "negative",
+      "inputHash": "b5ee2e9911780373ac944cc9749c6364bb5a21aeaf4769fb055a5bdcbb3c8538",
+      "score": 40,
+      "measured": true,
+      "passed": true,
+      "evidence": [
+        "Docker shell investigation: 1 commands, answer=/workspace/data/archive/biggest.dat"
+      ]
+    }
+  ],
+  "evaluatorArtifactHash": "671a2b97da07e1d5220e14a38196e43e2f9c73a8fcebf0e813fb5c31bec31f6b"
+}

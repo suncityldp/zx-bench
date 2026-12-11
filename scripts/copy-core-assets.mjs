@@ -22,6 +22,7 @@ const outputRoot = process.argv[2] ? resolve(process.argv[2]) : join(coreRoot, '
 /** 运行时代码通过 readFileSync 读取的资源（相对 packages/core） */
 const RUNTIME_ASSETS = [
   'src/execution/execTrace.py',
+  'src/execution/execTraceFs.py',
   'src/execution/exportBinary.py',
   'src/go/contract.schema.json',
   'src/evaluators/structuredFormats.py',
@@ -30,6 +31,7 @@ const RUNTIME_ASSETS = [
   'src/evaluators/generatedXsd.py',
   'src/evaluators/structuredSvg.mjs',
   'src/evaluationLab/examExpansion/math-candidates.json',
+  'src/evaluationLab/examExpansion/legacy-parity-parts-20261211.json',
 ];
 
 let copied = 0;

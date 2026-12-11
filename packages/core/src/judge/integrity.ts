@@ -8,23 +8,26 @@ export function judgeConfigurationHash(model: ModelConfig, params: unknown, cons
 }
 export function judgeProvenance(input: JudgeInput, system: string, user: string, response: string, judgeModel: string, outputProtocol?: JudgeOutputProtocol, configurationHash?: string): NonNullable<JudgeResult['provenance']>[number] {
   const protocol = resolveJudgeOutputProtocol(outputProtocol);
-  return { policyVersion: protocol === 'legacy_compact_v1' ? JUDGE_AUDIT_VERSION : `${JUDGE_AUDIT_VERSION}:${protocol}`, candidateHash: snapshotHash({ raw: input.rawModelOutput ?? null, structured: input.candidateAnswer }),
+  const checklist = (input.requirements as unknown as { reviewedRubric?: { scoreMode?: string } })?.reviewedRubric?.scoreMode === 'checklist_v1';
+  return { policyVersion: checklist ? `${JUDGE_AUDIT_VERSION}:checklist_v1` : protocol === 'legacy_compact_v1' ? JUDGE_AUDIT_VERSION : `${JUDGE_AUDIT_VERSION}:${protocol}`, candidateHash: snapshotHash({ raw: input.rawModelOutput ?? null, structured: input.candidateAnswer }),
     inputHash: snapshotHash(input), promptHash: snapshotHash({ system, user }), responseHash: snapshotHash(response), judgeModel,
-    ...(protocol === 'judge_json_unbounded_v1' && configurationHash ? { configurationHash } : {}) };
+    ...((protocol === 'judge_json_unbounded_v1' || checklist) && configurationHash ? { configurationHash } : {}) };
 }
 
 /** Verifies citation existence, NOT whether the cited claim is semantically wrong. */
 export function validateScoreEvidence(input: JudgeInput, parsed: Record<string, unknown>): JudgeResult['scoreEvidence'] {
-  if (input.judgeEvidenceContract !== 'criterion_evidence_v1') return undefined;
-  const req = input.requirements as unknown as { reviewedRubric?: { criteria: { id: string }[] } };
-  const scores = (req?.reviewedRubric ? parsed.rubric_scores : input.dimension === 'reasoning_math'
+  const req = input.requirements as unknown as { reviewedRubric?: { scoreMode?: string; criteria: { id: string; checks?: { id: string }[] }[] } };
+  const checklist = req?.reviewedRubric?.scoreMode === 'checklist_v1';
+  if (input.judgeEvidenceContract !== 'criterion_evidence_v1' && !checklist) return undefined;
+  const scores = (checklist ? Object.fromEntries(req.reviewedRubric!.criteria.flatMap(c => c.checks!.map(check => [check.id, Number((parsed.check_results as Record<string, boolean>)[check.id])])))
+    : req?.reviewedRubric ? parsed.rubric_scores : input.dimension === 'reasoning_math'
     ? Object.fromEntries(['math_correctness','reasoning_validity','task_completeness'].map(k => [k, parsed[k]]))
     : { factuality: parsed.factuality }) as Record<string, number>;
-  const ids = req?.reviewedRubric?.criteria.map(c => c.id) ?? Object.keys(scores);
+  const ids = checklist ? req.reviewedRubric!.criteria.flatMap(c => c.checks!.map(check => check.id)) : req?.reviewedRubric?.criteria.map(c => c.id) ?? Object.keys(scores);
   const raw = parsed.score_evidence;
   const fail = (reason: string): never => { throw new Error(`JUDGE_EVIDENCE_INVALID: ${reason}; manual Judge-only review required`); };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fail('score_evidence must be an object');
-  const rows = raw as Record<string, { kind: string; quote?: string; explanation: string }>;
+  const rows = (checklist ? Object.fromEntries(Object.entries(raw).filter(([id]) => ids.includes(id))) : raw) as Record<string, { kind: string; quote?: string; explanation: string }>;
   if (Object.keys(rows).some(id => !ids.includes(id))) return fail('unknown criterion evidence');
   for (const id of ids) {
     const row = rows[id];

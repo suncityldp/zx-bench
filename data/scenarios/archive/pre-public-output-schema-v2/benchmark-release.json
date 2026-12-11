@@ -1,0 +1,1024 @@
+{
+  "releaseId": "zxbench-next-ceiling-repair418-20261129-v190",
+  "sourceQuestionCount": 908,
+  "executionInstanceCount": 973,
+  "ordinaryCount": 783,
+  "migrationSourceCount": 125,
+  "migrationTaskCount": 190,
+  "migrationTasks": [
+    {
+      "taskId": "AL-CN-001-DOCKER-PILOT",
+      "sourceId": "AL-CN-001",
+      "scenarioHash": "b5724f905ef2a9d4"
+    },
+    {
+      "taskId": "AL-CN-002-DOCKER-PILOT",
+      "sourceId": "AL-CN-002",
+      "scenarioHash": "8a81800edb9d2c88"
+    },
+    {
+      "taskId": "AL-CN-004-DOCKER-PILOT",
+      "sourceId": "AL-CN-004",
+      "scenarioHash": "284058fc0896f9a2"
+    },
+    {
+      "taskId": "AL-CN-005-DOCKER-PILOT",
+      "sourceId": "AL-CN-005",
+      "scenarioHash": "b2749e7279b8508b"
+    },
+    {
+      "taskId": "CLI-CN-002-DOCKER",
+      "sourceId": "CLI-CN-002",
+      "scenarioHash": "630be4cae17fa132"
+    },
+    {
+      "taskId": "CLI-CN-003-DOCKER",
+      "sourceId": "CLI-CN-003",
+      "scenarioHash": "70f368a688fd568d"
+    },
+    {
+      "taskId": "CLI-CN-004-DOCKER",
+      "sourceId": "CLI-CN-004",
+      "scenarioHash": "18eccc2f87f0a0b1"
+    },
+    {
+      "taskId": "CLI-CN-005-DOCKER",
+      "sourceId": "CLI-CN-005",
+      "scenarioHash": "235f1840715f697f"
+    },
+    {
+      "taskId": "CLI-CN-008-DOCKER",
+      "sourceId": "CLI-CN-008",
+      "scenarioHash": "e6e9c6fae429b3ac"
+    },
+    {
+      "taskId": "CLI-CN-009-DOCKER",
+      "sourceId": "CLI-CN-009",
+      "scenarioHash": "7c82c4cff2968e45"
+    },
+    {
+      "taskId": "CLI-CN-010-DOCKER",
+      "sourceId": "CLI-CN-010",
+      "scenarioHash": "4431b3cc52fd5e05"
+    },
+    {
+      "taskId": "CLI-CN-011-DOCKER",
+      "sourceId": "CLI-CN-011",
+      "scenarioHash": "10e6683d1977885c"
+    },
+    {
+      "taskId": "CLI-CN-012-DOCKER",
+      "sourceId": "CLI-CN-012",
+      "scenarioHash": "ab91f01c234fae5c"
+    },
+    {
+      "taskId": "CLI-CN-013-DOCKER",
+      "sourceId": "CLI-CN-013",
+      "scenarioHash": "bac099b9965df798"
+    },
+    {
+      "taskId": "CLI-CN-016-DOCKER",
+      "sourceId": "CLI-CN-016",
+      "scenarioHash": "8ecaa169200dd08f"
+    },
+    {
+      "taskId": "CLI-CN-017-DOCKER",
+      "sourceId": "CLI-CN-017",
+      "scenarioHash": "229e458905669f0a"
+    },
+    {
+      "taskId": "CLI-CN-018-DOCKER",
+      "sourceId": "CLI-CN-018",
+      "scenarioHash": "3f817f0709407cd0"
+    },
+    {
+      "taskId": "CLI-CN-019-DOCKER",
+      "sourceId": "CLI-CN-019",
+      "scenarioHash": "c566e6eaaa24133d"
+    },
+    {
+      "taskId": "CLI-CN-020-DOCKER",
+      "sourceId": "CLI-CN-020",
+      "scenarioHash": "fadc967a38569519"
+    },
+    {
+      "taskId": "CLI-CN-022-DOCKER",
+      "sourceId": "CLI-CN-022",
+      "scenarioHash": "8e9002be424baf08"
+    },
+    {
+      "taskId": "CLI-CN-023-DOCKER",
+      "sourceId": "CLI-CN-023",
+      "scenarioHash": "6ac8879445bb0f1d"
+    },
+    {
+      "taskId": "CLI-CN-024-DOCKER",
+      "sourceId": "CLI-CN-024",
+      "scenarioHash": "5a3d7e2ed5ab5959"
+    },
+    {
+      "taskId": "CLI-CN-025-DOCKER",
+      "sourceId": "CLI-CN-025",
+      "scenarioHash": "fc422e311dd03d49"
+    },
+    {
+      "taskId": "CLI-CN-026-DOCKER",
+      "sourceId": "CLI-CN-026",
+      "scenarioHash": "964e68fb5ab70d32"
+    },
+    {
+      "taskId": "CLI-CN-027-DOCKER",
+      "sourceId": "CLI-CN-027",
+      "scenarioHash": "7ee52f214c2f2a4a"
+    },
+    {
+      "taskId": "CLI-CN-028-DOCKER",
+      "sourceId": "CLI-CN-028",
+      "scenarioHash": "e6bc2c2132c39b04"
+    },
+    {
+      "taskId": "CLI-CN-029-DOCKER",
+      "sourceId": "CLI-CN-029",
+      "scenarioHash": "db9b8438be0b4005"
+    },
+    {
+      "taskId": "CLI-CN-030-DOCKER",
+      "sourceId": "CLI-CN-030",
+      "scenarioHash": "880e57027e40d269"
+    },
+    {
+      "taskId": "CLI-CN-031-SHELL-PILOT",
+      "sourceId": "CLI-CN-031",
+      "scenarioHash": "7c69f6de23cddbb8"
+    },
+    {
+      "taskId": "CLI-CN-032-SHELL-PILOT",
+      "sourceId": "CLI-CN-032",
+      "scenarioHash": "8652c5e7c0e7f13a"
+    },
+    {
+      "taskId": "CLI-CN-033-SHELL-PILOT",
+      "sourceId": "CLI-CN-033",
+      "scenarioHash": "f6918940f81f97c6"
+    },
+    {
+      "taskId": "CLI-CN-034-SHELL-PILOT",
+      "sourceId": "CLI-CN-034",
+      "scenarioHash": "7d0c2586b66253e3"
+    },
+    {
+      "taskId": "CLI-CN-035-SHELL-PILOT",
+      "sourceId": "CLI-CN-035",
+      "scenarioHash": "7a7fdcc1728726c6"
+    },
+    {
+      "taskId": "CLI-CN-036-SHELL-PILOT",
+      "sourceId": "CLI-CN-036",
+      "scenarioHash": "00b936f5c546ff67"
+    },
+    {
+      "taskId": "CLI-CN-037-RECOVERY-0",
+      "sourceId": "CLI-CN-037",
+      "scenarioHash": "240e321fc5c3464a"
+    },
+    {
+      "taskId": "CLI-CN-037-RECOVERY-1",
+      "sourceId": "CLI-CN-037",
+      "scenarioHash": "6d75dc8794ce5357"
+    },
+    {
+      "taskId": "CLI-CN-038-RECOVERY-0",
+      "sourceId": "CLI-CN-038",
+      "scenarioHash": "7f16b517016f88ee"
+    },
+    {
+      "taskId": "CLI-CN-038-RECOVERY-1",
+      "sourceId": "CLI-CN-038",
+      "scenarioHash": "28e522b7a41d2fbb"
+    },
+    {
+      "taskId": "CLI-CN-039-DOCKER",
+      "sourceId": "CLI-CN-039",
+      "scenarioHash": "201a7e54085ce814"
+    },
+    {
+      "taskId": "CLI-CN-040-RECOVERY-0",
+      "sourceId": "CLI-CN-040",
+      "scenarioHash": "b461896691276e1c"
+    },
+    {
+      "taskId": "CLI-CN-040-RECOVERY-1",
+      "sourceId": "CLI-CN-040",
+      "scenarioHash": "e32261837e602ef1"
+    },
+    {
+      "taskId": "CLI-CN-041-DOCKER",
+      "sourceId": "CLI-CN-041",
+      "scenarioHash": "4c971361c08c4238"
+    },
+    {
+      "taskId": "CLI-CN-042-RECOVERY-0",
+      "sourceId": "CLI-CN-042",
+      "scenarioHash": "23f4d7bf3c76a93d"
+    },
+    {
+      "taskId": "CLI-CN-042-RECOVERY-1",
+      "sourceId": "CLI-CN-042",
+      "scenarioHash": "9b24ae6ccaf3b09a"
+    },
+    {
+      "taskId": "CLI-CN-043-DOCKER",
+      "sourceId": "CLI-CN-043",
+      "scenarioHash": "3b66e722891b468a"
+    },
+    {
+      "taskId": "CLI-CN-044-DOCKER",
+      "sourceId": "CLI-CN-044",
+      "scenarioHash": "5a8c029ebcfd6487"
+    },
+    {
+      "taskId": "CLI-CN-045-DOCKER",
+      "sourceId": "CLI-CN-045",
+      "scenarioHash": "fd4cadcc83f67155"
+    },
+    {
+      "taskId": "CLI-CN-046-DOCKER",
+      "sourceId": "CLI-CN-046",
+      "scenarioHash": "fa668f0c4517538e"
+    },
+    {
+      "taskId": "CLI-CN-048-DOCKER",
+      "sourceId": "CLI-CN-048",
+      "scenarioHash": "d88148183487286c"
+    },
+    {
+      "taskId": "CLI-CN-050-DOCKER",
+      "sourceId": "CLI-CN-050",
+      "scenarioHash": "8dc1bd25904d0219"
+    },
+    {
+      "taskId": "CLI-CN-054-DOCKER",
+      "sourceId": "CLI-CN-054",
+      "scenarioHash": "ff89026312034770"
+    },
+    {
+      "taskId": "CLI-CN-055-DOCKER",
+      "sourceId": "CLI-CN-055",
+      "scenarioHash": "28e7c8a4039a47d0"
+    },
+    {
+      "taskId": "CLI-CN-056-DOCKER",
+      "sourceId": "CLI-CN-056",
+      "scenarioHash": "376d30488d91fe24"
+    },
+    {
+      "taskId": "CLI-PILOT-001",
+      "sourceId": "CLI-CN-001",
+      "scenarioHash": "ada63cd4f71ce739"
+    },
+    {
+      "taskId": "HA-CN-001-RECOVERY-0",
+      "sourceId": "HA-CN-001",
+      "scenarioHash": "206dd18c64f4346a"
+    },
+    {
+      "taskId": "HA-CN-001-RECOVERY-1",
+      "sourceId": "HA-CN-001",
+      "scenarioHash": "9e5faec0aa4d22d4"
+    },
+    {
+      "taskId": "HA-CN-002-RECOVERY-0",
+      "sourceId": "HA-CN-002",
+      "scenarioHash": "1d79093445ed0d52"
+    },
+    {
+      "taskId": "HA-CN-002-RECOVERY-1",
+      "sourceId": "HA-CN-002",
+      "scenarioHash": "7c8ea76be3c88173"
+    },
+    {
+      "taskId": "HA-CN-003-RECOVERY-0",
+      "sourceId": "HA-CN-003",
+      "scenarioHash": "ca54909164e257f7"
+    },
+    {
+      "taskId": "HA-CN-003-RECOVERY-1",
+      "sourceId": "HA-CN-003",
+      "scenarioHash": "8fdb64a520223258"
+    },
+    {
+      "taskId": "HA-CN-004-RECOVERY-0",
+      "sourceId": "HA-CN-004",
+      "scenarioHash": "d70a3bc300c89f77"
+    },
+    {
+      "taskId": "HA-CN-004-RECOVERY-1",
+      "sourceId": "HA-CN-004",
+      "scenarioHash": "b406b40a1da5b278"
+    },
+    {
+      "taskId": "HA-CN-005-RECOVERY-0",
+      "sourceId": "HA-CN-005",
+      "scenarioHash": "01157afa644f77ef"
+    },
+    {
+      "taskId": "HA-CN-005-RECOVERY-1",
+      "sourceId": "HA-CN-005",
+      "scenarioHash": "0da765d47061468e"
+    },
+    {
+      "taskId": "HA-CN-006-RECOVERY-0",
+      "sourceId": "HA-CN-006",
+      "scenarioHash": "8c66d932f4bd4f0c"
+    },
+    {
+      "taskId": "HA-CN-006-RECOVERY-1",
+      "sourceId": "HA-CN-006",
+      "scenarioHash": "1f39c5d0424ccaa4"
+    },
+    {
+      "taskId": "HA-CN-007-RECOVERY-0",
+      "sourceId": "HA-CN-007",
+      "scenarioHash": "4da1ad22868bbf1f"
+    },
+    {
+      "taskId": "HA-CN-007-RECOVERY-1",
+      "sourceId": "HA-CN-007",
+      "scenarioHash": "f0e7c8e05200ef05"
+    },
+    {
+      "taskId": "HA-CN-008-RECOVERY-0",
+      "sourceId": "HA-CN-008",
+      "scenarioHash": "93ebc3b00e22b9c1"
+    },
+    {
+      "taskId": "HA-CN-008-RECOVERY-1",
+      "sourceId": "HA-CN-008",
+      "scenarioHash": "487c9a99b24f3054"
+    },
+    {
+      "taskId": "HA-CN-010-RECOVERY-0",
+      "sourceId": "HA-CN-010",
+      "scenarioHash": "dd9596c61cb3e4d4"
+    },
+    {
+      "taskId": "HA-CN-010-RECOVERY-1",
+      "sourceId": "HA-CN-010",
+      "scenarioHash": "cf7aa45d94438b1d"
+    },
+    {
+      "taskId": "HA-CN-011-RECOVERY-0",
+      "sourceId": "HA-CN-011",
+      "scenarioHash": "f149c8db4f6a1bf0"
+    },
+    {
+      "taskId": "HA-CN-011-RECOVERY-1",
+      "sourceId": "HA-CN-011",
+      "scenarioHash": "616cfc0a9e32e799"
+    },
+    {
+      "taskId": "HA-CN-012-RECOVERY-0",
+      "sourceId": "HA-CN-012",
+      "scenarioHash": "d748b3610f08279f"
+    },
+    {
+      "taskId": "HA-CN-012-RECOVERY-1",
+      "sourceId": "HA-CN-012",
+      "scenarioHash": "6e965bd4d3e85024"
+    },
+    {
+      "taskId": "HA-CN-013-RECOVERY-0",
+      "sourceId": "HA-CN-013",
+      "scenarioHash": "247c01fe996aa734"
+    },
+    {
+      "taskId": "HA-CN-013-RECOVERY-1",
+      "sourceId": "HA-CN-013",
+      "scenarioHash": "37ea52018062581a"
+    },
+    {
+      "taskId": "HA-CN-014-RECOVERY-0",
+      "sourceId": "HA-CN-014",
+      "scenarioHash": "333af9c5030026b8"
+    },
+    {
+      "taskId": "HA-CN-014-RECOVERY-1",
+      "sourceId": "HA-CN-014",
+      "scenarioHash": "315d6c787da110fe"
+    },
+    {
+      "taskId": "HA-CN-015-RECOVERY-0",
+      "sourceId": "HA-CN-015",
+      "scenarioHash": "73723c1058b042f3"
+    },
+    {
+      "taskId": "HA-CN-015-RECOVERY-1",
+      "sourceId": "HA-CN-015",
+      "scenarioHash": "7146ddf6f578d381"
+    },
+    {
+      "taskId": "HA-CN-016-RECOVERY-0",
+      "sourceId": "HA-CN-016",
+      "scenarioHash": "dfb631c7ed8b7fa4"
+    },
+    {
+      "taskId": "HA-CN-016-RECOVERY-1",
+      "sourceId": "HA-CN-016",
+      "scenarioHash": "e9518a1fef579091"
+    },
+    {
+      "taskId": "HA-CN-018-RECOVERY-0",
+      "sourceId": "HA-CN-018",
+      "scenarioHash": "60dc7cd727aa55db"
+    },
+    {
+      "taskId": "HA-CN-018-RECOVERY-1",
+      "sourceId": "HA-CN-018",
+      "scenarioHash": "e0fa3c25520ac4ca"
+    },
+    {
+      "taskId": "HA-CN-019-RECOVERY-0",
+      "sourceId": "HA-CN-019",
+      "scenarioHash": "6263d2bb86437f81"
+    },
+    {
+      "taskId": "HA-CN-019-RECOVERY-1",
+      "sourceId": "HA-CN-019",
+      "scenarioHash": "80a44ce96023a7fc"
+    },
+    {
+      "taskId": "HA-CN-020-RECOVERY-0",
+      "sourceId": "HA-CN-020",
+      "scenarioHash": "a542b5528400d964"
+    },
+    {
+      "taskId": "HA-CN-020-RECOVERY-1",
+      "sourceId": "HA-CN-020",
+      "scenarioHash": "cedbcaf5914fc32e"
+    },
+    {
+      "taskId": "HA-CN-024-RECOVERY-0",
+      "sourceId": "HA-CN-024",
+      "scenarioHash": "c89361cd76843e7b"
+    },
+    {
+      "taskId": "HA-CN-024-RECOVERY-1",
+      "sourceId": "HA-CN-024",
+      "scenarioHash": "b762d1a3c3caaefa"
+    },
+    {
+      "taskId": "HA-CN-025-RECOVERY-0",
+      "sourceId": "HA-CN-025",
+      "scenarioHash": "5d94e97d06f58d94"
+    },
+    {
+      "taskId": "HA-CN-025-RECOVERY-1",
+      "sourceId": "HA-CN-025",
+      "scenarioHash": "13a2384f6c97184d"
+    },
+    {
+      "taskId": "HA-CN-026-RECOVERY-0",
+      "sourceId": "HA-CN-026",
+      "scenarioHash": "fb0eece2ccbfe4fe"
+    },
+    {
+      "taskId": "HA-CN-026-RECOVERY-1",
+      "sourceId": "HA-CN-026",
+      "scenarioHash": "e94af9db262d6d92"
+    },
+    {
+      "taskId": "HA-CN-029-RECOVERY-0",
+      "sourceId": "HA-CN-029",
+      "scenarioHash": "9e5dd6d8e40576da"
+    },
+    {
+      "taskId": "HA-CN-029-RECOVERY-1",
+      "sourceId": "HA-CN-029",
+      "scenarioHash": "3b1d44afae8279a8"
+    },
+    {
+      "taskId": "HA-CN-030-RECOVERY-0",
+      "sourceId": "HA-CN-030",
+      "scenarioHash": "3c76188e1018c86d"
+    },
+    {
+      "taskId": "HA-CN-030-RECOVERY-1",
+      "sourceId": "HA-CN-030",
+      "scenarioHash": "4abca3d8afecf921"
+    },
+    {
+      "taskId": "HA-CN-031-RECOVERY-0",
+      "sourceId": "HA-CN-031",
+      "scenarioHash": "dcb42f59aef41fe4"
+    },
+    {
+      "taskId": "HA-CN-031-RECOVERY-1",
+      "sourceId": "HA-CN-031",
+      "scenarioHash": "10a0f45ebb42816a"
+    },
+    {
+      "taskId": "HA-CN-033-RECOVERY-0",
+      "sourceId": "HA-CN-033",
+      "scenarioHash": "f72518983b2bb3fd"
+    },
+    {
+      "taskId": "HA-CN-033-RECOVERY-1",
+      "sourceId": "HA-CN-033",
+      "scenarioHash": "21cc156d28e1209a"
+    },
+    {
+      "taskId": "HA-CN-034-RECOVERY-0",
+      "sourceId": "HA-CN-034",
+      "scenarioHash": "2c3c2ca9b96ff3ee"
+    },
+    {
+      "taskId": "HA-CN-034-RECOVERY-1",
+      "sourceId": "HA-CN-034",
+      "scenarioHash": "2fa2546cce505a32"
+    },
+    {
+      "taskId": "HA-CN-035-RECOVERY-0",
+      "sourceId": "HA-CN-035",
+      "scenarioHash": "1ea928f4002748c5"
+    },
+    {
+      "taskId": "HA-CN-035-RECOVERY-1",
+      "sourceId": "HA-CN-035",
+      "scenarioHash": "246010516bd14390"
+    },
+    {
+      "taskId": "HA-CN-040-RECOVERY-0",
+      "sourceId": "HA-CN-040",
+      "scenarioHash": "59a1c673c0c95fb8"
+    },
+    {
+      "taskId": "HA-CN-040-RECOVERY-1",
+      "sourceId": "HA-CN-040",
+      "scenarioHash": "7200deed0c43e5b0"
+    },
+    {
+      "taskId": "HA-CN-041-RECOVERY-0",
+      "sourceId": "HA-CN-041",
+      "scenarioHash": "02c0cc05e729eaa4"
+    },
+    {
+      "taskId": "HA-CN-044-RECOVERY-0",
+      "sourceId": "HA-CN-044",
+      "scenarioHash": "fc5c210b7e0b57fb"
+    },
+    {
+      "taskId": "HA-CN-044-RECOVERY-1",
+      "sourceId": "HA-CN-044",
+      "scenarioHash": "cb895003d3b5eb32"
+    },
+    {
+      "taskId": "SA-CN-020-RECOVERY-0",
+      "sourceId": "SA-CN-020",
+      "scenarioHash": "17a02ea9a67b9a39"
+    },
+    {
+      "taskId": "SA-CN-020-RECOVERY-1",
+      "sourceId": "SA-CN-020",
+      "scenarioHash": "f7b568c9e45b1953"
+    },
+    {
+      "taskId": "SA-CN-023-RECOVERY-0",
+      "sourceId": "SA-CN-023",
+      "scenarioHash": "376198211ea47566"
+    },
+    {
+      "taskId": "SA-CN-023-RECOVERY-1",
+      "sourceId": "SA-CN-023",
+      "scenarioHash": "75fa613f5dc4b502"
+    },
+    {
+      "taskId": "SA-CN-026-RECOVERY-0",
+      "sourceId": "SA-CN-026",
+      "scenarioHash": "f224df914d3a14d0"
+    },
+    {
+      "taskId": "SA-CN-028-RECOVERY-0",
+      "sourceId": "SA-CN-028",
+      "scenarioHash": "e900d47b083cbecd"
+    },
+    {
+      "taskId": "SA-CN-028-RECOVERY-1",
+      "sourceId": "SA-CN-028",
+      "scenarioHash": "f393b5b71cb40c96"
+    },
+    {
+      "taskId": "SA-CN-032-RECOVERY-0",
+      "sourceId": "SA-CN-032",
+      "scenarioHash": "766300eae6becfb0"
+    },
+    {
+      "taskId": "SA-CN-037-RECOVERY-0",
+      "sourceId": "SA-CN-037",
+      "scenarioHash": "476c3daca8ad5d5b"
+    },
+    {
+      "taskId": "SA-CN-037-RECOVERY-1",
+      "sourceId": "SA-CN-037",
+      "scenarioHash": "83c973267e690c6c"
+    },
+    {
+      "taskId": "SA-CN-038-RECOVERY-0",
+      "sourceId": "SA-CN-038",
+      "scenarioHash": "104b431e1898c041"
+    },
+    {
+      "taskId": "SA-CN-038-RECOVERY-1",
+      "sourceId": "SA-CN-038",
+      "scenarioHash": "5ab5f5e1886a8ce6"
+    },
+    {
+      "taskId": "SA-CN-045-RECOVERY-0",
+      "sourceId": "SA-CN-045",
+      "scenarioHash": "bd5bc96726cb33ed"
+    },
+    {
+      "taskId": "SA-CN-045-RECOVERY-1",
+      "sourceId": "SA-CN-045",
+      "scenarioHash": "c437f36b4dcb72f3"
+    },
+    {
+      "taskId": "SA-CN-046-RECOVERY-0",
+      "sourceId": "SA-CN-046",
+      "scenarioHash": "e03c406bbffc6402"
+    },
+    {
+      "taskId": "SA-CN-046-RECOVERY-1",
+      "sourceId": "SA-CN-046",
+      "scenarioHash": "abd43108c9c23e47"
+    },
+    {
+      "taskId": "SA-CN-048-RECOVERY-0",
+      "sourceId": "SA-CN-048",
+      "scenarioHash": "e17879c73cdb2573"
+    },
+    {
+      "taskId": "SA-CN-048-RECOVERY-1",
+      "sourceId": "SA-CN-048",
+      "scenarioHash": "7795327b2cd42d88"
+    },
+    {
+      "taskId": "SA-CN-049-RECOVERY-0",
+      "sourceId": "SA-CN-049",
+      "scenarioHash": "76f210c9e82829d9"
+    },
+    {
+      "taskId": "SA-CN-049-RECOVERY-1",
+      "sourceId": "SA-CN-049",
+      "scenarioHash": "a19cb2411ffa9bfb"
+    },
+    {
+      "taskId": "TC-CN-001-RECOVERY-0",
+      "sourceId": "TC-CN-001",
+      "scenarioHash": "079111e6cb09ffac"
+    },
+    {
+      "taskId": "TC-CN-004-RECOVERY-0",
+      "sourceId": "TC-CN-004",
+      "scenarioHash": "8d08f7c892cfb5e7"
+    },
+    {
+      "taskId": "TC-CN-004-RECOVERY-1",
+      "sourceId": "TC-CN-004",
+      "scenarioHash": "a98684cfbeec0039"
+    },
+    {
+      "taskId": "TC-CN-005-RECOVERY-0",
+      "sourceId": "TC-CN-005",
+      "scenarioHash": "cc52361030b408c3"
+    },
+    {
+      "taskId": "TC-CN-006-RECOVERY-0",
+      "sourceId": "TC-CN-006",
+      "scenarioHash": "15af4d0f42265dbe"
+    },
+    {
+      "taskId": "TC-CN-006-RECOVERY-1",
+      "sourceId": "TC-CN-006",
+      "scenarioHash": "6ecb57ddc4a7ab9f"
+    },
+    {
+      "taskId": "TC-CN-007-RECOVERY-0",
+      "sourceId": "TC-CN-007",
+      "scenarioHash": "e2a92615f7485431"
+    },
+    {
+      "taskId": "TC-CN-007-RECOVERY-1",
+      "sourceId": "TC-CN-007",
+      "scenarioHash": "051ae8f3f8789b7d"
+    },
+    {
+      "taskId": "TC-CN-009-RECOVERY-0",
+      "sourceId": "TC-CN-009",
+      "scenarioHash": "b6f13c82fa89ba05"
+    },
+    {
+      "taskId": "TC-CN-011-RECOVERY-0",
+      "sourceId": "TC-CN-011",
+      "scenarioHash": "5423ff43e28438f7"
+    },
+    {
+      "taskId": "TC-CN-011-RECOVERY-1",
+      "sourceId": "TC-CN-011",
+      "scenarioHash": "446959a7ee55bbda"
+    },
+    {
+      "taskId": "TC-CN-013-RECOVERY-0",
+      "sourceId": "TC-CN-013",
+      "scenarioHash": "b7f93994149e7ed3"
+    },
+    {
+      "taskId": "TC-CN-013-RECOVERY-1",
+      "sourceId": "TC-CN-013",
+      "scenarioHash": "81d1a65b1c2dda45"
+    },
+    {
+      "taskId": "TC-CN-015-RECOVERY-0",
+      "sourceId": "TC-CN-015",
+      "scenarioHash": "8d19806ce9743fa8"
+    },
+    {
+      "taskId": "TC-CN-015-RECOVERY-1",
+      "sourceId": "TC-CN-015",
+      "scenarioHash": "84ec347e83647e0c"
+    },
+    {
+      "taskId": "TC-CN-017-RECOVERY-0",
+      "sourceId": "TC-CN-017",
+      "scenarioHash": "10d3917e3308f5ba"
+    },
+    {
+      "taskId": "TC-CN-017-RECOVERY-1",
+      "sourceId": "TC-CN-017",
+      "scenarioHash": "287337c75efc758d"
+    },
+    {
+      "taskId": "TC-CN-018-RECOVERY-0",
+      "sourceId": "TC-CN-018",
+      "scenarioHash": "1f8aecbf96cbc10a"
+    },
+    {
+      "taskId": "TC-CN-018-RECOVERY-1",
+      "sourceId": "TC-CN-018",
+      "scenarioHash": "54ff19f0973d72f5"
+    },
+    {
+      "taskId": "TC-CN-019-RECOVERY-0",
+      "sourceId": "TC-CN-019",
+      "scenarioHash": "4367a7373c4e84d4"
+    },
+    {
+      "taskId": "TC-CN-019-RECOVERY-1",
+      "sourceId": "TC-CN-019",
+      "scenarioHash": "f28647cfd06199b1"
+    },
+    {
+      "taskId": "TC-CN-020-RECOVERY-0",
+      "sourceId": "TC-CN-020",
+      "scenarioHash": "07c4f09478e5a2b8"
+    },
+    {
+      "taskId": "TC-CN-021-RECOVERY-0",
+      "sourceId": "TC-CN-021",
+      "scenarioHash": "ca44a22f690beb7f"
+    },
+    {
+      "taskId": "TC-CN-021-RECOVERY-1",
+      "sourceId": "TC-CN-021",
+      "scenarioHash": "5d1c2785db1013cc"
+    },
+    {
+      "taskId": "TC-CN-022-DOCKER",
+      "sourceId": "TC-CN-022",
+      "scenarioHash": "51c077fc755988e7"
+    },
+    {
+      "taskId": "TC-CN-023-DOCKER",
+      "sourceId": "TC-CN-023",
+      "scenarioHash": "deebe3f1940c1649"
+    },
+    {
+      "taskId": "TC-CN-024-DOCKER",
+      "sourceId": "TC-CN-024",
+      "scenarioHash": "ead9ae5bb08fef24"
+    },
+    {
+      "taskId": "TC-CN-025-DOCKER",
+      "sourceId": "TC-CN-025",
+      "scenarioHash": "2d814c026ec53380"
+    },
+    {
+      "taskId": "TC-CN-026-DOCKER",
+      "sourceId": "TC-CN-026",
+      "scenarioHash": "ed4db8cc4b684ffd"
+    },
+    {
+      "taskId": "TC-CN-027-DOCKER",
+      "sourceId": "TC-CN-027",
+      "scenarioHash": "a91cd9ea049d2c85"
+    },
+    {
+      "taskId": "TC-CN-029-RECOVERY-0",
+      "sourceId": "TC-CN-029",
+      "scenarioHash": "e020cdba76c5922b"
+    },
+    {
+      "taskId": "TC-CN-029-RECOVERY-1",
+      "sourceId": "TC-CN-029",
+      "scenarioHash": "701736d26b8af724"
+    },
+    {
+      "taskId": "TC-CN-030-RECOVERY-0",
+      "sourceId": "TC-CN-030",
+      "scenarioHash": "9e55007763a1f31f"
+    },
+    {
+      "taskId": "TC-CN-030-RECOVERY-1",
+      "sourceId": "TC-CN-030",
+      "scenarioHash": "94a5d2ada282b741"
+    },
+    {
+      "taskId": "TC-CN-037-RECOVERY-0",
+      "sourceId": "TC-CN-037",
+      "scenarioHash": "2c0b1c6e72ef0e0f"
+    },
+    {
+      "taskId": "TC-CN-037-RECOVERY-1",
+      "sourceId": "TC-CN-037",
+      "scenarioHash": "6221bd85e4e82698"
+    },
+    {
+      "taskId": "TC-CN-039-RECOVERY-0",
+      "sourceId": "TC-CN-039",
+      "scenarioHash": "e6c4233312fd3859"
+    },
+    {
+      "taskId": "TC-CN-039-RECOVERY-1",
+      "sourceId": "TC-CN-039",
+      "scenarioHash": "2ea9a762b514fda2"
+    },
+    {
+      "taskId": "TC-CN-040-RECOVERY-0",
+      "sourceId": "TC-CN-040",
+      "scenarioHash": "b4175f3a049caefb"
+    },
+    {
+      "taskId": "TC-CN-040-RECOVERY-1",
+      "sourceId": "TC-CN-040",
+      "scenarioHash": "8c0b612fd6a2cfff"
+    },
+    {
+      "taskId": "TC-CN-041-RECOVERY-0",
+      "sourceId": "TC-CN-041",
+      "scenarioHash": "49206516404ad4d3"
+    },
+    {
+      "taskId": "TC-CN-041-RECOVERY-1",
+      "sourceId": "TC-CN-041",
+      "scenarioHash": "881b68099ca38390"
+    },
+    {
+      "taskId": "TC-CN-042-RECOVERY-0",
+      "sourceId": "TC-CN-042",
+      "scenarioHash": "1f6161a036403b0b"
+    },
+    {
+      "taskId": "TC-CN-042-RECOVERY-1",
+      "sourceId": "TC-CN-042",
+      "scenarioHash": "0f8bb9f1bdf2726d"
+    },
+    {
+      "taskId": "TC-CN-043-RECOVERY-0",
+      "sourceId": "TC-CN-043",
+      "scenarioHash": "05135199c6807ed3"
+    },
+    {
+      "taskId": "TC-CN-043-RECOVERY-1",
+      "sourceId": "TC-CN-043",
+      "scenarioHash": "395b70c130cc6ed1"
+    },
+    {
+      "taskId": "TC-CN-047-RECOVERY-0",
+      "sourceId": "TC-CN-047",
+      "scenarioHash": "690dd4b167598690"
+    },
+    {
+      "taskId": "TC-CN-047-RECOVERY-1",
+      "sourceId": "TC-CN-047",
+      "scenarioHash": "52b6fb06c3ab6700"
+    },
+    {
+      "taskId": "TC-CN-048-RECOVERY-0",
+      "sourceId": "TC-CN-048",
+      "scenarioHash": "2b3bf3ca27659b1c"
+    },
+    {
+      "taskId": "TC-CN-048-RECOVERY-1",
+      "sourceId": "TC-CN-048",
+      "scenarioHash": "c9308ea04e58f2fb"
+    },
+    {
+      "taskId": "TC-CN-050-RECOVERY-0",
+      "sourceId": "TC-CN-050",
+      "scenarioHash": "9ace4779900ba166"
+    },
+    {
+      "taskId": "TC-CN-050-RECOVERY-1",
+      "sourceId": "TC-CN-050",
+      "scenarioHash": "9b87e1d6a9563dd6"
+    },
+    {
+      "taskId": "TC-CN-054-EXEC-PILOT",
+      "sourceId": "TC-CN-054",
+      "scenarioHash": "a50e58d93af34e8f"
+    },
+    {
+      "taskId": "TC-CN-055-RECOVERY-0",
+      "sourceId": "TC-CN-055",
+      "scenarioHash": "8dbc74d22e6c4392"
+    },
+    {
+      "taskId": "TC-CN-055-RECOVERY-1",
+      "sourceId": "TC-CN-055",
+      "scenarioHash": "559848e212b202fb"
+    },
+    {
+      "taskId": "TC-CN-056-RECOVERY-0",
+      "sourceId": "TC-CN-056",
+      "scenarioHash": "43e468ec1149a093"
+    },
+    {
+      "taskId": "TC-CN-056-RECOVERY-1",
+      "sourceId": "TC-CN-056",
+      "scenarioHash": "da5e51c0ed8261db"
+    }
+  ],
+  "scoring": "mean execution instances within source, then original source difficulty/attack weights",
+  "runtimeCatalogScopeRevision": "public973-v1",
+  "programAgentRevision": "zxbench-next-program-agent-v2-20261204",
+  "programEngineeringReplacements": 60,
+  "executionScope": {
+    "path": "released-execution-ids.json",
+    "sha256": "f050340a3e9764cd488d964b37a7eec41bb9229d2cbf122c264dc746de50c477"
+  },
+  "publicRuntime": {
+    "bundledQuestions": 973,
+    "localMaterialQuestions": 0,
+    "restrictedQuestions": 0
+  },
+  "receiptScoringRevision": {
+    "version": "json-types-v2",
+    "executionCount": 48,
+    "historicalScorerRetained": true
+  },
+  "independentNumberRevision": {
+    "version": "json-number-equivalence-v2",
+    "executionCount": 28,
+    "historicalScorerRetained": true
+  },
+  "semanticRubricRevision": {
+    "version": "6.1",
+    "scoreMode": "checklist_v1",
+    "executionCount": 24,
+    "criterionWeightsPreserved": true
+  },
+  "loopCommunicationRevision": {
+    "version": "communication-facts-v1",
+    "executionCount": 4,
+    "legacyDefinitionsPreserved": true
+  },
+  "cliContractRevision": {
+    "version": "cli-contracts-v2",
+    "executionCount": 48,
+    "historyPreserved": true
+  },
+  "jsonValueRevision": {
+    "version": "json-values-v3",
+    "executionCount": 39,
+    "historicalArtifactsRetained": true
+  },
+  "mathProtocolRevision": {
+    "version": "math-content-protocol-20261211-v2",
+    "executionCount": 50,
+    "clarifiedInputs": [
+      "MX3-11-P1",
+      "MX3-11-P4"
+    ],
+    "criterionWeightsPreserved": true
+  },
+  "filesystemEvidenceRevision": {
+    "version": "kernel-filesystem-v2",
+    "executionCases": 48,
+    "shellInvestigations": 6,
+    "filesystemPolicyCases": 11,
+    "scriptCarrierCases": 48
+  },
+  "workflowStateRevision": {
+    "version": "workflow-state-v2",
+    "executionCount": 10
+  }
+}
