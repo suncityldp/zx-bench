@@ -31,7 +31,7 @@
     "apps/server/src/registerEvaluators.ts": "4bbe2754e065bc932c0544e16c4d725e69386bc99d0826806ac2a09a8bcf593e",
     "apps/server/src/registeredCases.ts": "b7aac910a344242c5b60d2017c403fab2488f0138e03a53471a59c2e72da3ba3",
     "apps/server/src/releasedBenchmark.ts": "6b5fbeb2f9fc9cd0c6886c3b1d49b2a1e7bd031879b83783eef760d53d55ad05",
-    "apps/server/src/releasedJudgePolicy.ts": "97db8cf091dad0085dc8eb0484c65da7eb5220bf9de5ab2f0930664f3b52caca",
+    "apps/server/src/releasedJudgePolicy.ts": "b284d12bde342aa0ec9341fe6d22f1629cca92c68e8efc9e0745a32260f9a5a1",
     "apps/server/src/routes/index.ts": "c6bb4ae88c3c175ae70651edaa48e54ed844937648af9d5c5c8ab6823b32e3ff",
     "apps/server/src/scenarioSelection.ts": "7c0601e0dc9593dca5eaad284cb546ce855240ae8bef56f97aed11d540bec445",
     "data/execution/json-value-comparison-v3.py": "4012e9e2790eef5539d827668e9ff55bf5e92ebd9e997516927a65f1191ba417",

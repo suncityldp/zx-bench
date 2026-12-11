@@ -15,7 +15,7 @@ describe('release acceptance: scoring routes across all dimensions',()=>{
     expect(new Set(pack.scenarios.map(s=>s.dimension)).size).toBe(11);
     const adopted=pack.scenarios.filter(s=>s.benchmarkSource);
     const reviewed=adopted.filter(hasReviewedReleasedRubric);
-    expect(reviewed).toHaveLength(56);
+    expect(reviewed).toHaveLength(58);
     expect(reviewed.filter(s=>s.graderVersion==='4.18.0').map(s=>s.id).sort()).toEqual(['CR2-CC-003','CR2-SH-001','PR-ELITE-006']);
     expect(reviewed.filter(s=>s.scenarioVersion?.endsWith('+reviewed-judge-v1'))).toHaveLength(23);
     for(const s of adopted){
@@ -23,6 +23,17 @@ describe('release acceptance: scoring routes across all dimensions',()=>{
       expect(releasedJudgeConfig(s,{...openJudge,judgeEnabled:false}).judgeEnabled,s.id).toBe(false);
     }
     expect(pack.scenarios.filter(s=>s.grader==='ultra_proof_part')).toHaveLength(0);
+  });
+
+  it('keeps the required operational Judge enabled for released Spring and SQL projects',()=>{
+    const projects=pack.scenarios.filter(s=>s.grader==='project_repair'&&s.graderVersion==='1.8.0');
+    expect(projects.map(s=>s.id).sort()).toEqual(['CP-L4-JV-001','CP-L4-SQL-001']);
+    for(const scenario of projects){
+      expect(hasReviewedReleasedRubric(scenario),scenario.id).toBe(true);
+      expect(releasedJudgeConfig(scenario,openJudge).judgeEnabled,scenario.id).toBe(true);
+      expect(releasedJudgeConfig(scenario,{...openJudge,judgeEnabled:false}).judgeEnabled,scenario.id).toBe(false);
+      expect(releasedJudgeConfig({...scenario,graderVersion:'1.7.0'},openJudge).judgeEnabled,scenario.id).toBe(false);
+    }
   });
 
   it('preserves frozen old routing while new selections opt in to the reviewed contract',()=>{
