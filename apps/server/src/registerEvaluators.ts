@@ -31,6 +31,7 @@ import {
   llmJudgeEvaluator,
   prExecutableEvidenceEvaluator,
   projectRepairEvaluator,
+  reviewedProjectRepairEvaluator,
   registerEvaluator,
   reviewedEvidenceEvaluator,
   sandboxEvaluator,
@@ -57,6 +58,7 @@ export function registerEvaluators() {
   registerEvaluator(reviewedRepairDeliveryEvaluator);
   registerEvaluator(codeRepairEvaluator);
   registerEvaluator(projectRepairEvaluator);
+  registerEvaluator(reviewedProjectRepairEvaluator);
   registerEvaluator(reviewedStructuredOutputEvaluator);
   registerEvaluator(reviewedRegexOutputEvaluator);
   registerEvaluator(structuredOutputEvaluator);

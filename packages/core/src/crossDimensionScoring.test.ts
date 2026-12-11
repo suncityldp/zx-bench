@@ -20,7 +20,9 @@ const metadata = {} as OutputMetadata;
 const evaluate = (scenario:Scenario, output:string) => ultraBatchPartEvaluator.evaluate(scenario,output,metadata);
 describe('released exact evidence versioning', () => {
   it.each(cases)('%s accepts reordered %s, retaining original scorer and rejecting wrong multiplicities', async (id,path) => {
-    const scenario=bank.get(id)!;
+    const current=bank.get(id)!,original=parts.get(id)!;
+    const scenario={...current,scenarioVersion:'1.0.0',promptTemplate:original.question.messages[0].content,
+      requirements:{...current.requirements,questionHash:original.question.questionHash}};
     const revised={ ...scenario, scenarioVersion:EVIDENCE_UNORDERED_VERSION };
     const ref=referenceOutput(parts.get(id)!);
     const response=JSON.parse(ref);

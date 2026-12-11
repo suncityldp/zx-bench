@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hasReleasedMaterial, releasedBenchmark, releasedDatabaseStatus, selectReleasedPack } from './releasedBenchmark.js';
-import { buildProgressiveHistory, verifyBenchmarkPack } from '@zxbench/core';
+import { buildProgressiveHistory, EVIDENCE_PUBLIC_CONTRACT_VERSION, verifyBenchmarkPack } from '@zxbench/core';
 import type { EvalRunConfig } from '@zxbench/types';
 
 const config = { runsPerQuestion:1 } as EvalRunConfig;
@@ -19,16 +19,14 @@ describe('public default benchmark selection', () => {
     expect(pack.scenarios.map(s => s.id)).not.toContain('CLI-CN-002');
     expect(pack.scenarios.map(s => s.id)).not.toContain('unrelated-development');
   });
-  it('binds only new HX3-03-P3 runs to the clarified prompt and leaves the frozen bank untouched', () => {
+  it('preserves the published progressive revision instead of downgrading new selections', () => {
     const group = bank.filter(s => /^HX3-03-P[1-4]$/.test(s.id));
     const pack = selectReleasedPack(group, { ...config, scenarioIds: group.map(s => s.id) });
     verifyBenchmarkPack(pack);
     const prior = group.find(s => s.id === 'HX3-03-P3')!;
     const revised = pack.scenarios.find(s => s.id === prior.id)!;
-    expect(prior.scenarioVersion).toBe('1.1.0');
-    expect(revised.scenarioVersion).toBe('1.2.0');
-    expect(revised.scenarioHash).not.toBe(prior.scenarioHash);
-    expect(revised.requirements).not.toEqual(prior.requirements);
+    expect(prior.scenarioVersion).toBe(EVIDENCE_PUBLIC_CONTRACT_VERSION);
+    expect(revised).toEqual(prior);
     expect(revised.promptTemplate).toContain('不是问名册当前是否列了戊');
     expect(revised.promptTemplate).toContain('不是对当前名单已列齐的证明');
     expect(revised.promptTemplate).toContain('如"S01"，不要改写成数字1');

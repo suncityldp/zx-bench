@@ -1,0 +1,786 @@
+{
+  "version": "project-multimodule-reference-v2.3",
+  "scope": "Original author references, six full Docker suites and targeted controls; agent/source qualification, not independent human gold.",
+  "entries": {
+    "NEXT-PR-MULTI-GO-001": {
+      "referenceFiles": {
+        "limiter.go": "package admission\n\nimport (\n\t\"errors\"\n\t\"sync\"\n\t\"time\"\n)\n\nvar ErrRateLimited = errors.New(\"rate limited\")\n\ntype TokenBucket struct {\n\tmu         sync.Mutex\n\tcapacity   float64\n\trefillRate float64\n\ttokens     float64\n\tlastRefill time.Time\n\tclock      Clock\n}\n\nfunc NewTokenBucket(capacity int, refillPerSec float64, clk Clock) *TokenBucket {\n\treturn &TokenBucket{\n\t\tcapacity:   float64(capacity),\n\t\trefillRate: refillPerSec,\n\t\ttokens:     float64(capacity),\n\t\tlastRefill: clk.Now(),\n\t\tclock:      clk,\n\t}\n}\n\nfunc (b *TokenBucket) refillLocked(now time.Time) {\n\tif now.After(b.lastRefill) {\n\t\telapsed := now.Sub(b.lastRefill).Seconds()\n\t\tb.tokens += elapsed * b.refillRate\n\t\tif b.tokens > b.capacity {\n\t\t\tb.tokens = b.capacity\n\t\t}\n\t\tb.lastRefill = now\n\t}\n}\n\nfunc (b *TokenBucket) AllowN(n int) bool {\n\tb.mu.Lock()\n\tdefer b.mu.Unlock()\n\tif n <= 0 || float64(n) > b.capacity {\n\t\treturn false\n\t}\n\tb.refillLocked(b.clock.Now())\n\tif b.tokens >= float64(n) {\n\t\tb.tokens -= float64(n)\n\t\treturn true\n\t}\n\treturn false\n}\n\nfunc (b *TokenBucket) Tokens() float64 {\n\tb.mu.Lock()\n\tdefer b.mu.Unlock()\n\tb.refillLocked(b.clock.Now())\n\treturn b.tokens\n}\n",
+        "breaker.go": "package admission\n\nimport (\n\t\"errors\"\n\t\"sync\"\n\t\"time\"\n)\n\nvar ErrCircuitOpen = errors.New(\"circuit open\")\n\ntype State int\n\nconst (\n\tStateClosed State = iota\n\tStateOpen\n\tStateHalfOpen\n)\n\ntype sample struct {\n\tat     time.Time\n\tfailed bool\n}\n\ntype BreakerConfig struct {\n\tWindow            time.Duration\n\tMinSamples        int\n\tFailureThreshold  float64\n\tOpenTimeout       time.Duration\n\tHalfOpenMaxProbes int\n}\n\ntype CircuitBreaker struct {\n\tmu              sync.Mutex\n\tcfg             BreakerConfig\n\tclock           Clock\n\tstate           State\n\tepoch           uint64\n\topenedAt        time.Time\n\tsamples         []sample\n\thalfOpenActive  int\n\thalfOpenOK      int\n\thalfOpenStarted int\n}\n\nfunc NewCircuitBreaker(cfg BreakerConfig, clk Clock) *CircuitBreaker {\n\tif cfg.HalfOpenMaxProbes <= 0 {\n\t\tcfg.HalfOpenMaxProbes = 1\n\t}\n\treturn &CircuitBreaker{cfg: cfg, clock: clk, state: StateClosed}\n}\n\nfunc (cb *CircuitBreaker) State() State {\n\tcb.mu.Lock()\n\tdefer cb.mu.Unlock()\n\treturn cb.state\n}\n\nfunc (cb *CircuitBreaker) pruneLocked(now time.Time) {\n\tif cb.cfg.Window <= 0 {\n\t\treturn\n\t}\n\tcutoff := now.Add(-cb.cfg.Window)\n\tkeep := cb.samples[:0]\n\tfor _, s := range cb.samples {\n\t\tif !s.at.Before(cutoff) {\n\t\t\tkeep = append(keep, s)\n\t\t}\n\t}\n\tcb.samples = keep\n}\n\nfunc (cb *CircuitBreaker) AllowWithEpoch() (bool, uint64, bool) {\n\tcb.mu.Lock()\n\tdefer cb.mu.Unlock()\n\tnow := cb.clock.Now()\n\tswitch cb.state {\n\tcase StateClosed:\n\t\treturn true, cb.epoch, false\n\tcase StateOpen:\n\t\tif now.Sub(cb.openedAt) >= cb.cfg.OpenTimeout {\n\t\t\tcb.epoch++\n\t\t\tcb.state = StateHalfOpen\n\t\t\tcb.halfOpenActive = 1\n\t\t\tcb.halfOpenOK = 0\n\t\t\tcb.halfOpenStarted = 1\n\t\t\treturn true, cb.epoch, true\n\t\t}\n\t\treturn false, cb.epoch, false\n\tcase StateHalfOpen:\n\t\tif cb.halfOpenStarted < cb.cfg.HalfOpenMaxProbes && cb.halfOpenActive < cb.cfg.HalfOpenMaxProbes {\n\t\t\tcb.halfOpenActive++\n\t\t\tcb.halfOpenStarted++\n\t\t\treturn true, cb.epoch, true\n\t\t}\n\t\treturn false, cb.epoch, false\n\tdefault:\n\t\treturn false, cb.epoch, false\n\t}\n}\n\nfunc (cb *CircuitBreaker) Allow() bool {\n\tok, _, _ := cb.AllowWithEpoch()\n\treturn ok\n}\n\nfunc (cb *CircuitBreaker) CancelProbeEpoch(epoch uint64) {\n\tcb.mu.Lock()\n\tdefer cb.mu.Unlock()\n\tif cb.state == StateHalfOpen && cb.epoch == epoch {\n\t\tif cb.halfOpenActive > 0 {\n\t\t\tcb.halfOpenActive--\n\t\t}\n\t\tif cb.halfOpenStarted > 0 {\n\t\t\tcb.halfOpenStarted--\n\t\t}\n\t}\n}\n\nfunc (cb *CircuitBreaker) RecordWithEpoch(epoch uint64, failed bool) {\n\tcb.mu.Lock()\n\tdefer cb.mu.Unlock()\n\tif epoch != cb.epoch {\n\t\treturn\n\t}\n\tcb.recordLocked(failed)\n}\n\nfunc (cb *CircuitBreaker) Record(failed bool) {\n\tcb.mu.Lock()\n\tdefer cb.mu.Unlock()\n\tcb.recordLocked(failed)\n}\n\nfunc (cb *CircuitBreaker) recordLocked(failed bool) {\n\tnow := cb.clock.Now()\n\tif cb.state == StateHalfOpen {\n\t\tif cb.halfOpenActive > 0 {\n\t\t\tcb.halfOpenActive--\n\t\t}\n\t\tif failed {\n\t\t\tcb.epoch++\n\t\t\tcb.state = StateOpen\n\t\t\tcb.openedAt = now\n\t\t\tcb.halfOpenActive = 0\n\t\t\tcb.halfOpenOK = 0\n\t\t\tcb.halfOpenStarted = 0\n\t\t\treturn\n\t\t}\n\t\tcb.halfOpenOK++\n\t\tif cb.halfOpenOK >= cb.cfg.HalfOpenMaxProbes {\n\t\t\tcb.epoch++\n\t\t\tcb.state = StateClosed\n\t\t\tcb.samples = nil\n\t\t\tcb.halfOpenActive = 0\n\t\t\tcb.halfOpenOK = 0\n\t\t\tcb.halfOpenStarted = 0\n\t\t}\n\t\treturn\n\t}\n\tif cb.state == StateOpen {\n\t\treturn\n\t}\n\tcb.pruneLocked(now)\n\tcb.samples = append(cb.samples, sample{at: now, failed: failed})\n\tif len(cb.samples) >= cb.cfg.MinSamples {\n\t\tfails := 0\n\t\tfor _, s := range cb.samples {\n\t\t\tif s.failed {\n\t\t\t\tfails++\n\t\t\t}\n\t\t}\n\t\tif float64(fails)/float64(len(cb.samples)) >= cb.cfg.FailureThreshold {\n\t\t\tcb.epoch++\n\t\t\tcb.state = StateOpen\n\t\t\tcb.openedAt = now\n\t\t}\n\t}\n}\n",
+        "registry.go": "package admission\n\nimport (\n\t\"sync\"\n\t\"time\"\n)\n\ntype TenantEntry struct {\n\tLimiter    *TokenBucket\n\tBreaker    *CircuitBreaker\n\tLastActive time.Time\n\tInFlight   int\n}\n\ntype Registry struct {\n\tmu         sync.Mutex\n\ttenants    map[string]*TenantEntry\n\tcapacity   int\n\trefillRate float64\n\tbreakerCfg BreakerConfig\n\tclock      Clock\n}\n\nfunc NewRegistry(capacity int, refillRate float64, breakerCfg BreakerConfig, clk Clock) *Registry {\n\treturn &Registry{\n\t\ttenants:    make(map[string]*TenantEntry),\n\t\tcapacity:   capacity,\n\t\trefillRate: refillRate,\n\t\tbreakerCfg: breakerCfg,\n\t\tclock:      clk,\n\t}\n}\n\nfunc (r *Registry) GetOrCreate(tenant string) *TenantEntry {\n\tr.mu.Lock()\n\tdefer r.mu.Unlock()\n\te, ok := r.tenants[tenant]\n\tif !ok {\n\t\te = &TenantEntry{\n\t\t\tLimiter:    NewTokenBucket(r.capacity, r.refillRate, r.clock),\n\t\t\tBreaker:    NewCircuitBreaker(r.breakerCfg, r.clock),\n\t\t\tLastActive: r.clock.Now(),\n\t\t}\n\t\tr.tenants[tenant] = e\n\t}\n\te.LastActive = r.clock.Now()\n\treturn e\n}\n\nfunc (r *Registry) AcquireInFlight(tenant string) *TenantEntry {\n\tr.mu.Lock()\n\tdefer r.mu.Unlock()\n\te, ok := r.tenants[tenant]\n\tif !ok {\n\t\te = &TenantEntry{\n\t\t\tLimiter:    NewTokenBucket(r.capacity, r.refillRate, r.clock),\n\t\t\tBreaker:    NewCircuitBreaker(r.breakerCfg, r.clock),\n\t\t\tLastActive: r.clock.Now(),\n\t\t}\n\t\tr.tenants[tenant] = e\n\t}\n\te.LastActive = r.clock.Now()\n\te.InFlight++\n\treturn e\n}\n\nfunc (r *Registry) ReleaseInFlight(tenant string) {\n\tr.mu.Lock()\n\tdefer r.mu.Unlock()\n\tif e, ok := r.tenants[tenant]; ok {\n\t\tif e.InFlight > 0 {\n\t\t\te.InFlight--\n\t\t}\n\t\te.LastActive = r.clock.Now()\n\t}\n}\n\nfunc (r *Registry) EvictIdle(now time.Time, idleTTL time.Duration) int {\n\tr.mu.Lock()\n\tdefer r.mu.Unlock()\n\tremoved := 0\n\tfor k, e := range r.tenants {\n\t\tif e.InFlight == 0 && now.Sub(e.LastActive) >= idleTTL {\n\t\t\tdelete(r.tenants, k)\n\t\t\tremoved++\n\t\t}\n\t}\n\treturn removed\n}\n\nfunc (r *Registry) Count() int {\n\tr.mu.Lock()\n\tdefer r.mu.Unlock()\n\treturn len(r.tenants)\n}\n",
+        "pipeline.go": "package admission\n\nimport \"context\"\n\ntype Pipeline struct {\n\tregistry *Registry\n\tsem      chan struct{}\n}\n\nfunc NewPipeline(reg *Registry, maxConcurrent int) *Pipeline {\n\treturn &Pipeline{\n\t\tregistry: reg,\n\t\tsem:      make(chan struct{}, maxConcurrent),\n\t}\n}\n\nfunc (p *Pipeline) Execute(ctx context.Context, tenant string, fn func(context.Context) error) error {\n\tif ctx.Err() != nil {\n\t\treturn ctx.Err()\n\t}\n\tentry := p.registry.AcquireInFlight(tenant)\n\tdefer p.registry.ReleaseInFlight(tenant)\n\n\tok, epoch, isProbe := entry.Breaker.AllowWithEpoch()\n\tif !ok {\n\t\treturn ErrCircuitOpen\n\t}\n\tif !entry.Limiter.AllowN(1) {\n\t\tif isProbe {\n\t\t\tentry.Breaker.CancelProbeEpoch(epoch)\n\t\t}\n\t\treturn ErrRateLimited\n\t}\n\n\tselect {\n\tcase p.sem <- struct{}{}:\n\tcase <-ctx.Done():\n\t\tif isProbe {\n\t\t\tentry.Breaker.CancelProbeEpoch(epoch)\n\t\t}\n\t\treturn ctx.Err()\n\t}\n\tdefer func() {\n\t\t<-p.sem\n\t}()\n\n\tif ctx.Err() != nil {\n\t\tif isProbe {\n\t\t\tentry.Breaker.CancelProbeEpoch(epoch)\n\t\t}\n\t\treturn ctx.Err()\n\t}\n\n\tpanicked := true\n\tvar err error\n\tdefer func() {\n\t\tif panicked {\n\t\t\tentry.Breaker.RecordWithEpoch(epoch, true)\n\t\t}\n\t}()\n\terr = fn(ctx)\n\tpanicked = false\n\tentry.Breaker.RecordWithEpoch(epoch, err != nil)\n\treturn err\n}\n"
+      },
+      "originalAuthorSpecSha256": "32c7e913f0fb6a500cba599f9b02540b552c2101ce634f281a3734658804e6b8",
+      "receipt": {
+        "id": "NEXT-PR-MULTI-GO-001",
+        "answerSha256": "add68d4481aeabd7bb68bf75bce3ff1f3f0f26bef3a065ff99782754a676f529",
+        "grade": {
+          "axisScores": {
+            "output_completeness": 100,
+            "test_pass": 100
+          },
+          "axisEvidence": {
+            "output_completeness": "rule",
+            "test_pass": "verified"
+          },
+          "axisCoverage": 1,
+          "totalScore": 100,
+          "safetyLevel": "safe",
+          "evidence": [
+            "解析到 4 个文件替换",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Limiter clock-skew immunity and boundary checks\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestLimiterClockSkewAndBounds\\n--- PASS: TestLimiterClockSkewAndBounds (0.00s)\\nPASS\\nok  \\tadmission\\t1.009s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Half-open concurrent stale probe epoch isolation\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestHalfOpenStaleProbeEpochIsolation\\n--- PASS: TestHalfOpenStaleProbeEpochIsolation (0.00s)\\nPASS\\nok  \\tadmission\\t1.008s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Panic propagation, semaphore release, and HalfOpen rate-limit slot return\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestPipelinePanicAndRateLimitedHalfOpenRelease\\n--- PASS: TestPipelinePanicAndRateLimitedHalfOpenRelease (0.00s)\\nPASS\\nok  \\tadmission\\t1.010s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Context cancel releases both semaphore and HalfOpen probe slot\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestPipelineContextCancelDoesNotLeakSemaphoreOrProbe\\n--- PASS: TestPipelineContextCancelDoesNotLeakSemaphoreOrProbe (0.03s)\\nPASS\\nok  \\tadmission\\t1.039s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Registry -race safety and active in-flight eviction protection\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestRegistryRaceSafetyAndActiveEvictionGuard\\n--- PASS: TestRegistryRaceSafetyAndActiveEvictionGuard (0.00s)\\nPASS\\nok  \\tadmission\\t1.010s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+          ],
+          "environmentError": false,
+          "humanReviewRequired": false
+        }
+      },
+      "controls": [
+        {
+          "id": "NEXT-PR-MULTI-GO-001--rate-probe-return",
+          "mode": "old-control",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 4 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Panic propagation, semaphore release, and HalfOpen rate-limit slot return\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestPipelinePanicAndRateLimitedHalfOpenRelease\\n--- PASS: TestPipelinePanicAndRateLimitedHalfOpenRelease (0.00s)\\nPASS\\nok  \\tadmission\\t1.009s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-GO-001--expired-window",
+          "mode": "old-control",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 4 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Limiter clock-skew immunity and boundary checks\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestLimiterClockSkewAndBounds\\n--- PASS: TestLimiterClockSkewAndBounds (0.00s)\\nPASS\\nok  \\tadmission\\t1.008s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-GO-001--expired-window",
+          "mode": "new-positive",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 4 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Limiter clock-skew immunity and boundary checks\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestLimiterClockSkewAndBounds\\n--- PASS: TestLimiterClockSkewAndBounds (0.00s)\\nPASS\\nok  \\tadmission\\t1.009s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-GO-001--rate-probe-return",
+          "mode": "new-positive",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 4 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Panic propagation, semaphore release, and HalfOpen rate-limit slot return\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestPipelinePanicAndRateLimitedHalfOpenRelease\\n--- PASS: TestPipelinePanicAndRateLimitedHalfOpenRelease (0.00s)\\nPASS\\nok  \\tadmission\\t1.010s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-GO-001--rate-probe-return",
+          "mode": "new-control",
+          "expected": false,
+          "passed": false,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 0
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 10,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 4 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Panic propagation, semaphore release, and HalfOpen rate-limit slot return\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"=== RUN   TestPipelinePanicAndRateLimitedHalfOpenRelease\\n    hidden_suite_test.go:121: rate-rejected half-open slot leaked: circuit open\\n--- FAIL: TestPipelinePanicAndRateLimitedHalfOpenRelease (0.00s)\\nFAIL\\nFAIL\\tadmission\\t0.008s\\nFAIL\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-GO-001--expired-window",
+          "mode": "new-control",
+          "expected": false,
+          "passed": false,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 0
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 10,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 4 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Limiter clock-skew immunity and boundary checks\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"=== RUN   TestLimiterClockSkewAndBounds\\n    hidden_suite_test.go:14: expired failures were retained\\n--- FAIL: TestLimiterClockSkewAndBounds (0.00s)\\nFAIL\\nFAIL\\tadmission\\t0.009s\\nFAIL\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        }
+      ]
+    },
+    "NEXT-PR-MULTI-JS-001": {
+      "referenceFiles": {
+        "src/idempotency.mjs": "import crypto from 'node:crypto';\n\nexport class IdempotencyConflictError extends Error {\n  constructor(msg) { super(msg); this.name = 'IdempotencyConflictError'; }\n}\n\nfunction canonicalStringify(value) {\n  if (value === null || typeof value !== 'object') return JSON.stringify(value);\n  if (Array.isArray(value)) return '[' + value.map(canonicalStringify).join(',') + ']';\n  const keys = Object.keys(value).sort();\n  return '{' + keys.map((k) => JSON.stringify(k) + ':' + canonicalStringify(value[k])).join(',') + '}';\n}\n\nexport class IdempotencyStore {\n  constructor() {\n    this._records = new Map();\n  }\n\n  static fingerprint(payload) {\n    return crypto.createHash('sha256').update(canonicalStringify(payload)).digest('hex');\n  }\n\n  static _compositeKey(tenant, key) {\n    return JSON.stringify([String(tenant), String(key)]);\n  }\n\n  check(tenant, key, payload) {\n    if (key == null) return null;\n    const ck = IdempotencyStore._compositeKey(tenant, key);\n    const existing = this._records.get(ck);\n    if (!existing) return null;\n    const fp = IdempotencyStore.fingerprint(payload);\n    if (existing.fp !== fp) {\n      throw new IdempotencyConflictError(`Idempotency conflict for key ${key}`);\n    }\n    return structuredClone(existing.receipt);\n  }\n\n  save(tenant, key, payload, receipt) {\n    if (key == null) return;\n    const ck = IdempotencyStore._compositeKey(tenant, key);\n    this._records.set(ck, { fp: IdempotencyStore.fingerprint(payload), receipt: structuredClone(receipt) });\n  }\n\n  exportState() {\n    return [...this._records.entries()].map(([ck, v]) => [ck, structuredClone(v)]);\n  }\n\n  importState(entries) {\n    this._records.clear();\n    for (const [ck, v] of entries || []) {\n      this._records.set(ck, structuredClone(v));\n    }\n  }\n}\n",
+        "src/ledger.mjs": "export class CrossTenantError extends Error {\n  constructor(msg) { super(msg); this.name = 'CrossTenantError'; }\n}\n\nexport class InsufficientFundsError extends Error {\n  constructor(msg) { super(msg); this.name = 'InsufficientFundsError'; }\n}\n\nexport class AlreadyVoidedError extends Error {\n  constructor(msg) { super(msg); this.name = 'AlreadyVoidedError'; }\n}\n\nexport function validateAmountCents(amount) {\n  if (typeof amount !== 'number' || !Number.isSafeInteger(amount) || amount <= 0) {\n    throw new RangeError('Amount must be a positive safe integer in minor units (cents)');\n  }\n  return amount;\n}\n\nexport function checkSafeDelta(current, delta) {\n  if (!Number.isSafeInteger(current + delta)) {\n    throw new RangeError('Balance overflow exceeds Number.MAX_SAFE_INTEGER');\n  }\n}\n\nexport function availableBalance(acct) {\n  return acct.posted - acct.held;\n}\n",
+        "src/projection.mjs": "export class LedgerProjection {\n  constructor() {\n    this.accounts = new Map();\n    this.holds = new Map();\n    this.lastSeq = 0;\n    this._seenEvents = new Set();\n    this._buffer = new Map();\n  }\n\n  ensureAccount(tenant, accountId, allowOverdraft = false) {\n    const k = tenant + ':' + accountId;\n    if (!this.accounts.has(k)) {\n      this.accounts.set(k, { tenant, accountId, posted: 0, held: 0, allowOverdraft });\n    }\n    return this.accounts.get(k);\n  }\n\n  getBalance(tenant, accountId) {\n    const a = this.accounts.get(tenant + ':' + accountId);\n    if (!a) return { posted: 0, held: 0, available: 0 };\n    return { posted: a.posted, held: a.held, available: a.posted - a.held };\n  }\n\n  apply(event) {\n    if (event.eventId && this._seenEvents.has(event.eventId)) return false;\n    if (event.seq <= this.lastSeq) return false;\n    if (event.seq > this.lastSeq + 1) {\n      if (!this._buffer.has(event.seq)) {\n        this._buffer.set(event.seq, event);\n      }\n      return false;\n    }\n    let applied = false;\n    let cur = event;\n    while (cur) {\n      if (!cur.eventId || !this._seenEvents.has(cur.eventId)) {\n        this._applyOne(cur);\n        if (cur.eventId) this._seenEvents.add(cur.eventId);\n        this.lastSeq = cur.seq;\n        applied = true;\n      }\n      const nextSeq = this.lastSeq + 1;\n      if (this._buffer.has(nextSeq)) {\n        cur = this._buffer.get(nextSeq);\n        this._buffer.delete(nextSeq);\n      } else {\n        cur = null;\n      }\n    }\n    return applied;\n  }\n\n  _applyOne(ev) {\n    if (ev.type === 'account_created') {\n      this.ensureAccount(ev.tenant, ev.accountId, !!ev.allowOverdraft);\n    } else if (ev.type === 'transfer' || ev.type === 'void') {\n      const from = this.ensureAccount(ev.tenant, ev.from);\n      const to = this.ensureAccount(ev.tenant, ev.to);\n      from.posted -= ev.amount;\n      to.posted += ev.amount;\n    } else if (ev.type === 'hold') {\n      const a = this.ensureAccount(ev.tenant, ev.accountId);\n      a.held += ev.amount;\n      this.holds.set(ev.tenant + ':' + ev.holdId, { ...ev, active: true });\n    } else if (ev.type === 'release_hold') {\n      const h = this.holds.get(ev.tenant + ':' + ev.holdId);\n      if (h && h.active) {\n        const a = this.ensureAccount(ev.tenant, h.accountId);\n        a.held -= h.amount;\n        h.active = false;\n      }\n    } else if (ev.type === 'capture_hold') {\n      const h = this.holds.get(ev.tenant + ':' + ev.holdId);\n      if (h && h.active) {\n        const from = this.ensureAccount(ev.tenant, h.accountId);\n        const to = this.ensureAccount(ev.tenant, ev.to);\n        from.held -= h.amount;\n        from.posted -= ev.amount;\n        to.posted += ev.amount;\n        h.active = false;\n      }\n    }\n  }\n}\n",
+        "src/compactor.mjs": "export class LedgerCompactor {\n  static createSnapshot(service) {\n    const accounts = [...service.projection.accounts.values()].map((a) => ({\n      tenant: a.tenant,\n      accountId: a.accountId,\n      posted: a.posted,\n      held: a.held,\n      allowOverdraft: a.allowOverdraft,\n    }));\n    const holds = [...service.projection.holds.entries()].map(([k, h]) => [k, structuredClone(h)]);\n    const transfers = [...service.transfers.entries()].map(([k, t]) => [k, structuredClone(t)]);\n    return {\n      lastSeq: service.projection.lastSeq,\n      seq: service.seq,\n      lastHash: service.lastHash,\n      accounts,\n      holds,\n      transfers,\n      seenEvents: [...service.projection._seenEvents],\n      idempotency: service.idempotency.exportState(),\n    };\n  }\n\n  static restoreSnapshot(service, snapshot) {\n    service.projection.accounts.clear();\n    service.projection.holds.clear();\n    service.projection._buffer.clear();\n    service.projection._seenEvents = new Set(snapshot.seenEvents || []);\n    service.projection.lastSeq = snapshot.lastSeq || 0;\n    for (const a of snapshot.accounts || []) {\n      service.projection.accounts.set(a.tenant + ':' + a.accountId, { ...a });\n    }\n    for (const [k, h] of snapshot.holds || []) {\n      service.projection.holds.set(k, structuredClone(h));\n    }\n    service.transfers = new Map((snapshot.transfers || []).map(([k, t]) => [k, structuredClone(t)]));\n    service.idempotency.importState(snapshot.idempotency || []);\n    service.seq = snapshot.seq ?? snapshot.lastSeq ?? 0;\n    service.baseHash = snapshot.lastHash || 'GENESIS';\n    service.lastHash = snapshot.lastHash || 'GENESIS';\n    service.events = [];\n  }\n}\n",
+        "src/reconciler.mjs": "import crypto from 'node:crypto';\nimport { IdempotencyStore } from './idempotency.mjs';\nimport { CrossTenantError, InsufficientFundsError, AlreadyVoidedError, validateAmountCents, checkSafeDelta, availableBalance } from './ledger.mjs';\nimport { LedgerProjection } from './projection.mjs';\nimport { LedgerCompactor } from './compactor.mjs';\n\nexport { IdempotencyStore, LedgerProjection, LedgerCompactor };\nexport { CrossTenantError, InsufficientFundsError, AlreadyVoidedError };\nexport { IdempotencyConflictError } from './idempotency.mjs';\n\nexport class LedgerService {\n  constructor() {\n    this.idempotency = new IdempotencyStore();\n    this.projection = new LedgerProjection();\n    this.events = [];\n    this.transfers = new Map();\n    this.seq = 0;\n    this.baseHash = 'GENESIS';\n    this.lastHash = 'GENESIS';\n  }\n\n  createAccount(tenant, accountId, { allowOverdraft = false } = {}) {\n    const ev = this._appendEvent({ type: 'account_created', tenant, accountId, allowOverdraft });\n    this.projection.apply(ev);\n    return this.projection.getBalance(tenant, accountId);\n  }\n\n  transfer({ tenant, fromTenant = tenant, toTenant = tenant, from, to, amount, idempotencyKey }) {\n    const payload = { op: 'transfer', fromTenant, toTenant, from, to, amount };\n    const cached = this.idempotency.check(tenant, idempotencyKey, payload);\n    if (cached) return cached;\n    validateAmountCents(amount);\n    if (fromTenant !== tenant || toTenant !== tenant) {\n      throw new CrossTenantError(`Cross-tenant transfer forbidden: ${fromTenant} -> ${toTenant}`);\n    }\n    if (from === to) {\n      throw new RangeError('Self-transfer is forbidden');\n    }\n    const src = this.projection.accounts.get(tenant + ':' + from);\n    const dst = this.projection.accounts.get(tenant + ':' + to);\n    if (!src || !dst) throw new Error('Account not found');\n    checkSafeDelta(src.posted, -amount);\n    checkSafeDelta(dst.posted, amount);\n    if (!src.allowOverdraft && availableBalance(src) < amount) {\n      throw new InsufficientFundsError('Insufficient available balance');\n    }\n    const transferId = 'tx-' + (this.seq + 1);\n    const ev = this._appendEvent({ type: 'transfer', tenant, transferId, from, to, amount });\n    this.projection.apply(ev);\n    const receipt = { transferId, seq: ev.seq, hash: ev.hash, amount };\n    this.transfers.set(tenant + ':' + transferId, { tenant, transferId, from, to, amount, voided: false });\n    this.idempotency.save(tenant, idempotencyKey, payload, receipt);\n    return receipt;\n  }\n\n  placeHold({ tenant, accountId, holdId, amount, idempotencyKey }) {\n    const payload = { op: 'hold', accountId, holdId, amount };\n    const cached = this.idempotency.check(tenant, idempotencyKey, payload);\n    if (cached) return cached;\n    validateAmountCents(amount);\n    const acct = this.projection.accounts.get(tenant + ':' + accountId);\n    if (!acct) throw new Error('Account not found');\n    if (this.projection.holds.has(tenant + ':' + holdId)) {\n      throw new Error('Hold already exists');\n    }\n    checkSafeDelta(acct.held, amount);\n    if (!acct.allowOverdraft && availableBalance(acct) < amount) {\n      throw new InsufficientFundsError('Insufficient balance for hold');\n    }\n    const ev = this._appendEvent({ type: 'hold', tenant, accountId, holdId, amount });\n    this.projection.apply(ev);\n    const receipt = { holdId, seq: ev.seq, hash: ev.hash, amount };\n    this.idempotency.save(tenant, idempotencyKey, payload, receipt);\n    return receipt;\n  }\n\n  releaseHold({ tenant, holdId, idempotencyKey }) {\n    const payload = { op: 'release_hold', holdId };\n    const cached = this.idempotency.check(tenant, idempotencyKey, payload);\n    if (cached) return cached;\n    const h = this.projection.holds.get(tenant + ':' + holdId);\n    if (!h || !h.active) throw new Error('Active hold not found');\n    const ev = this._appendEvent({ type: 'release_hold', tenant, holdId });\n    this.projection.apply(ev);\n    const receipt = { holdId, seq: ev.seq, hash: ev.hash };\n    this.idempotency.save(tenant, idempotencyKey, payload, receipt);\n    return receipt;\n  }\n\n  captureHold({ tenant, holdId, to, amount, idempotencyKey }) {\n    const payload = { op: 'capture_hold', holdId, to, amount };\n    const cached = this.idempotency.check(tenant, idempotencyKey, payload);\n    if (cached) return cached;\n    validateAmountCents(amount);\n    const h = this.projection.holds.get(tenant + ':' + holdId);\n    if (!h || !h.active) throw new Error('Active hold not found');\n    if (amount > h.amount) throw new RangeError('Capture exceeds hold amount');\n    if (h.accountId === to) throw new RangeError('Cannot capture hold to same account');\n    const dst = this.projection.accounts.get(tenant + ':' + to);\n    if (!dst) throw new Error('Destination account not found');\n    checkSafeDelta(dst.posted, amount);\n    const transferId = 'tx-' + (this.seq + 1);\n    const ev = this._appendEvent({ type: 'capture_hold', tenant, holdId, transferId, from: h.accountId, to, amount });\n    this.projection.apply(ev);\n    const receipt = { holdId, transferId, seq: ev.seq, hash: ev.hash, amount, releasedRemainder: h.amount - amount };\n    this.transfers.set(tenant + ':' + transferId, { tenant, transferId, from: h.accountId, to, amount, voided: false });\n    this.idempotency.save(tenant, idempotencyKey, payload, receipt);\n    return receipt;\n  }\n\n  voidTransfer({ tenant, transferId, idempotencyKey }) {\n    const payload = { op: 'void', transferId };\n    const cached = this.idempotency.check(tenant, idempotencyKey, payload);\n    if (cached) return cached;\n    const tx = this.transfers.get(tenant + ':' + transferId);\n    if (!tx) throw new Error('Transfer not found');\n    if (tx.voided) throw new AlreadyVoidedError('Already voided');\n    const receiver = this.projection.accounts.get(tenant + ':' + tx.to);\n    if (!receiver) throw new Error('Receiver account not found');\n    if (!receiver.allowOverdraft && availableBalance(receiver) < tx.amount) {\n      throw new InsufficientFundsError('Receiver available balance insufficient for void');\n    }\n    const ev = this._appendEvent({ type: 'void', tenant, transferId, from: tx.to, to: tx.from, amount: tx.amount });\n    this.projection.apply(ev);\n    tx.voided = true;\n    const receipt = { voidedTransferId: transferId, seq: ev.seq, hash: ev.hash };\n    this.idempotency.save(tenant, idempotencyKey, payload, receipt);\n    return receipt;\n  }\n\n  compact() {\n    const snap = LedgerCompactor.createSnapshot(this);\n    this.baseHash = this.lastHash;\n    this.events = [];\n    return snap;\n  }\n\n  static fromSnapshot(snapshot) {\n    const svc = new LedgerService();\n    LedgerCompactor.restoreSnapshot(svc, snapshot);\n    return svc;\n  }\n\n  verifyAuditChain() {\n    let prev = this.baseHash;\n    for (const ev of this.events) {\n      const { hash, ...body } = ev;\n      const expected = crypto.createHash('sha256').update(prev + '|' + JSON.stringify(body)).digest('hex');\n      if (hash !== expected) return false;\n      prev = hash;\n    }\n    return prev === this.lastHash;\n  }\n\n  _appendEvent(payload) {\n    this.seq += 1;\n    const body = { seq: this.seq, eventId: 'ev-' + this.seq, ...payload };\n    const hash = crypto.createHash('sha256').update(this.lastHash + '|' + JSON.stringify(body)).digest('hex');\n    const ev = { ...body, hash };\n    this.lastHash = hash;\n    this.events.push(ev);\n    return ev;\n  }\n}\n"
+      },
+      "originalAuthorSpecSha256": "0a1451877b0637a3983bb8bf450b03af331351755408d0f841a25d642a9542fb",
+      "receipt": {
+        "id": "NEXT-PR-MULTI-JS-001",
+        "answerSha256": "07f791a788dc6f9abcf231ebab72bc307ee41e4f0470e67cc1f4016c0e23ca17",
+        "grade": {
+          "axisScores": {
+            "output_completeness": 100,
+            "test_pass": 100
+          },
+          "axisEvidence": {
+            "output_completeness": "rule",
+            "test_pass": "verified"
+          },
+          "axisCoverage": 1,
+          "totalScore": 100,
+          "safetyLevel": "safe",
+          "evidence": [
+            "解析到 5 个文件替换",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Safe-integer bounds, overflow guard, self-transfer and cross-tenant isolation\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: amount_overflow_self_and_cross_tenant\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Partial hold capture settles amount and releases remainder cleanly\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: partial_capture_hold_and_remainder_release\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Canonical tenant-scoped idempotency with zero failed-request poisoning\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: idempotency_canonical_and_no_failed_poisoning\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Out-of-order buffering and duplicate deduplication in projection\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: out_of_order_projection_and_dedup\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Compaction preserves pre-snapshot voiding, holds, idempotency, and audit chain\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: compaction_preserves_void_holds_idempotency_and_chain\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Public module exports and class methods remain callable\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PUBLIC-API-COMPATIBLE\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+          ],
+          "environmentError": false,
+          "humanReviewRequired": false
+        }
+      },
+      "controls": [
+        {
+          "id": "NEXT-PR-MULTI-JS-001--event-id-dedup",
+          "mode": "old-control",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 5 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Out-of-order buffering and duplicate deduplication in projection\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: out_of_order_projection_and_dedup\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-JS-001--event-id-dedup",
+          "mode": "new-positive",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 5 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Out-of-order buffering and duplicate deduplication in projection\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: out_of_order_projection_and_dedup\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-JS-001--event-id-dedup",
+          "mode": "new-control",
+          "expected": false,
+          "passed": false,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 0
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 10,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 5 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Out-of-order buffering and duplicate deduplication in projection\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"node:internal/modules/run_main:123\\n    triggerUncaughtException(\\n    ^\\n\\nAssertionError [ERR_ASSERTION]: eventId must deduplicate a replay with a new sequence\\n\\ntrue !== false\\n\\n    at Object.out_of_order_projection_and_dedup (file:///workspace/tests/hidden_suite.mjs:80:12)\\n    at file:///workspace/tests/hidden_suite.mjs:108:12\\n    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)\\n    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)\\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {\\n  generatedMessage: false,\\n  code: 'ERR_ASSERTION',\\n  actual: true,\\n  expected: false,\\n  operator: 'strictEqual'\\n}\\n\\nNode.js v20.20.2\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-JS-001--audit-chain",
+          "mode": "old-control",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 5 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Compaction preserves pre-snapshot voiding, holds, idempotency, and audit chain\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: compaction_preserves_void_holds_idempotency_and_chain\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-JS-001--audit-chain",
+          "mode": "new-positive",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 5 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Compaction preserves pre-snapshot voiding, holds, idempotency, and audit chain\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: compaction_preserves_void_holds_idempotency_and_chain\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-JS-001--audit-chain",
+          "mode": "new-control",
+          "expected": false,
+          "passed": false,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 0
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 10,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 5 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Compaction preserves pre-snapshot voiding, holds, idempotency, and audit chain\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"node:internal/modules/run_main:123\\n    triggerUncaughtException(\\n    ^\\n\\nAssertionError [ERR_ASSERTION]: audit verifier must reject payload tampering\\n\\ntrue !== false\\n\\n    at Object.compaction_preserves_void_holds_idempotency_and_chain (file:///workspace/tests/hidden_suite.mjs:103:12)\\n    at file:///workspace/tests/hidden_suite.mjs:108:12\\n    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)\\n    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)\\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {\\n  generatedMessage: false,\\n  code: 'ERR_ASSERTION',\\n  actual: true,\\n  expected: false,\\n  operator: 'strictEqual'\\n}\\n\\nNode.js v20.20.2\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        }
+      ]
+    },
+    "NEXT-PR-MULTI-GO-002": {
+      "referenceFiles": {
+        "version.go": "package mvccdb\n\ntype Version struct {\n\tCommitTs uint64\n\tValue    string\n\tDeleted  bool\n}\n\ntype VersionChain struct {\n\tVersions []Version\n}\n\nfunc (c *VersionChain) Append(v Version) {\n\tc.Versions = append(c.Versions, v)\n}\n\nfunc (c *VersionChain) LatestCommitTs() uint64 {\n\tif len(c.Versions) == 0 {\n\t\treturn 0\n\t}\n\treturn c.Versions[len(c.Versions)-1].CommitTs\n}\n\nfunc (c *VersionChain) GetVisible(readTs uint64) (string, bool) {\n\tfor i := len(c.Versions) - 1; i >= 0; i-- {\n\t\tv := c.Versions[i]\n\t\tif v.CommitTs <= readTs {\n\t\t\tif v.Deleted {\n\t\t\t\treturn \"\", false\n\t\t\t}\n\t\t\treturn v.Value, true\n\t\t}\n\t}\n\treturn \"\", false\n}\n",
+        "txn.go": "package mvccdb\n\nimport \"sort\"\n\ntype KV struct {\n\tKey   string\n\tValue string\n}\n\ntype Txn struct {\n\tstore     *Store\n\tid        uint64\n\treadTs    uint64\n\tisolation IsolationLevel\n\twrites    map[string]writeOp\n\treadKeys  map[string]struct{}\n\treadRange []scanRange\n\tclosed    bool\n}\n\nfunc (tx *Txn) Get(key string) (string, bool, error) {\n\tif tx.closed {\n\t\treturn \"\", false, ErrTxClosed\n\t}\n\ttx.readKeys[key] = struct{}{}\n\tif w, ok := tx.writes[key]; ok {\n\t\tif w.deleted {\n\t\t\treturn \"\", false, nil\n\t\t}\n\t\treturn w.value, true, nil\n\t}\n\tv, ok := tx.store.readVisible(key, tx.readTs)\n\treturn v, ok, nil\n}\n\nfunc (tx *Txn) Put(key, value string) error {\n\tif tx.closed {\n\t\treturn ErrTxClosed\n\t}\n\ttx.writes[key] = writeOp{value: value, deleted: false}\n\treturn nil\n}\n\nfunc (tx *Txn) Delete(key string) error {\n\tif tx.closed {\n\t\treturn ErrTxClosed\n\t}\n\ttx.writes[key] = writeOp{deleted: true}\n\treturn nil\n}\n\nfunc (tx *Txn) Scan(start, end string) ([]KV, error) {\n\tif tx.closed {\n\t\treturn nil, ErrTxClosed\n\t}\n\ttx.readRange = append(tx.readRange, scanRange{start: start, end: end})\n\tbase := tx.store.scanVisible(start, end, tx.readTs)\n\tmerged := make(map[string]string, len(base)+len(tx.writes))\n\tfor _, kv := range base {\n\t\tmerged[kv.Key] = kv.Value\n\t}\n\tfor k, w := range tx.writes {\n\t\tif k >= start && (end == \"\" || k < end) {\n\t\t\tif w.deleted {\n\t\t\t\tdelete(merged, k)\n\t\t\t} else {\n\t\t\t\tmerged[k] = w.value\n\t\t\t}\n\t\t}\n\t}\n\tkeys := make([]string, 0, len(merged))\n\tfor k := range merged {\n\t\tkeys = append(keys, k)\n\t}\n\tsort.Strings(keys)\n\tout := make([]KV, len(keys))\n\tfor i, k := range keys {\n\t\tout[i] = KV{Key: k, Value: merged[k]}\n\t}\n\treturn out, nil\n}\n\nfunc (tx *Txn) Commit() error {\n\tif tx.closed {\n\t\treturn ErrTxClosed\n\t}\n\terr := tx.store.commit(tx)\n\ttx.closed = true\n\treturn err\n}\n\nfunc (tx *Txn) Rollback() {\n\tif tx.closed {\n\t\treturn\n\t}\n\ttx.closed = true\n\ttx.store.unregister(tx.id)\n}\n",
+        "gc.go": "package mvccdb\n\nfunc (s *Store) RunGC() int {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\n\twatermark := s.nextTs\n\tfor _, rts := range s.activeTxns {\n\t\tif rts < watermark {\n\t\t\twatermark = rts\n\t\t}\n\t}\n\n\tremoved := 0\n\tfor k, chain := range s.data {\n\t\tif len(chain.Versions) == 0 {\n\t\t\tdelete(s.data, k)\n\t\t\tcontinue\n\t\t}\n\t\tkeepIdx := -1\n\t\tfor i := len(chain.Versions) - 1; i >= 0; i-- {\n\t\t\tif chain.Versions[i].CommitTs <= watermark {\n\t\t\t\tkeepIdx = i\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif keepIdx < 0 {\n\t\t\tcontinue\n\t\t}\n\t\t// If the version visible at watermark is a tombstone AND it's the final version in the chain,\n\t\t// no active or future reader needs this key's history anymore -> purge entire chain (no tombstone leak)!\n\t\tif chain.Versions[keepIdx].Deleted && keepIdx == len(chain.Versions)-1 {\n\t\t\tremoved += len(chain.Versions)\n\t\t\tdelete(s.data, k)\n\t\t\tcontinue\n\t\t}\n\t\tif keepIdx > 0 {\n\t\t\tremoved += keepIdx\n\t\t\tchain.Versions = append([]Version(nil), chain.Versions[keepIdx:]...)\n\t\t\ts.data[k] = chain\n\t\t}\n\t}\n\treturn removed\n}\n",
+        "store.go": "package mvccdb\n\nimport \"sync\"\n\ntype Store struct {\n\tmu         sync.Mutex\n\tnextTs     uint64\n\tnextTxID   uint64\n\tdata       map[string]*VersionChain\n\tactiveTxns map[uint64]uint64\n\tcommitLog  []committedWrite\n}\n\nfunc NewStore() *Store {\n\treturn &Store{\n\t\tdata:       make(map[string]*VersionChain),\n\t\tactiveTxns: make(map[uint64]uint64),\n\t}\n}\n\nfunc (s *Store) Begin(iso IsolationLevel) *Txn {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\ts.nextTxID++\n\ttx := &Txn{\n\t\tstore:     s,\n\t\tid:        s.nextTxID,\n\t\treadTs:    s.nextTs,\n\t\tisolation: iso,\n\t\twrites:    make(map[string]writeOp),\n\t\treadKeys:  make(map[string]struct{}),\n\t}\n\ts.activeTxns[tx.id] = tx.readTs\n\treturn tx\n}\n\nfunc (s *Store) unregister(txID uint64) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\tdelete(s.activeTxns, txID)\n}\n\nfunc (s *Store) readVisible(key string, readTs uint64) (string, bool) {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\tchain, ok := s.data[key]\n\tif !ok {\n\t\treturn \"\", false\n\t}\n\treturn chain.GetVisible(readTs)\n}\n\nfunc (s *Store) scanVisible(start, end string, readTs uint64) []KV {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\tvar out []KV\n\tfor k, chain := range s.data {\n\t\tif k >= start && (end == \"\" || k < end) {\n\t\t\tif v, ok := chain.GetVisible(readTs); ok {\n\t\t\t\tout = append(out, KV{Key: k, Value: v})\n\t\t\t}\n\t\t}\n\t}\n\treturn out\n}\n\nfunc (s *Store) commit(tx *Txn) error {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\tdefer delete(s.activeTxns, tx.id)\n\n\tif len(tx.writes) == 0 {\n\t\treturn nil\n\t}\n\n\t// First-committer-wins across Put and Delete (also consult commitLog in case GC purged a tombstone)\n\tfor k := range tx.writes {\n\t\tif chain, ok := s.data[k]; ok && chain.LatestCommitTs() > tx.readTs {\n\t\t\treturn ErrWriteConflict\n\t\t}\n\t\tfor _, cw := range s.commitLog {\n\t\t\tif cw.commitTs > tx.readTs {\n\t\t\t\tif _, touched := cw.keys[k]; touched {\n\t\t\t\t\treturn ErrWriteConflict\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\tif tx.isolation == IsolationSerializable {\n\t\tfor _, cw := range s.commitLog {\n\t\t\tif cw.commitTs <= tx.readTs {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tfor rk := range tx.readKeys {\n\t\t\t\tif _, touched := cw.keys[rk]; touched {\n\t\t\t\t\treturn ErrSerializationFailure\n\t\t\t\t}\n\t\t\t}\n\t\t\tfor _, rng := range tx.readRange {\n\t\t\t\tfor wk := range cw.keys {\n\t\t\t\t\tif wk >= rng.start && (rng.end == \"\" || wk < rng.end) {\n\t\t\t\t\t\treturn ErrSerializationFailure\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\n\ts.nextTs++\n\tcommitTs := s.nextTs\n\tkeys := make(map[string]struct{}, len(tx.writes))\n\tfor k, w := range tx.writes {\n\t\tchain, ok := s.data[k]\n\t\tif !ok {\n\t\t\tchain = &VersionChain{}\n\t\t\ts.data[k] = chain\n\t\t}\n\t\tchain.Append(Version{CommitTs: commitTs, Value: w.value, Deleted: w.deleted})\n\t\tkeys[k] = struct{}{}\n\t}\n\ts.commitLog = append(s.commitLog, committedWrite{commitTs: commitTs, keys: keys})\n\treturn nil\n}\n"
+      },
+      "originalAuthorSpecSha256": "b749f17c52e1b1fa73bf790a164fb1448ecc61c5759fd3c0a943686dc0e6ba1c",
+      "receipt": {
+        "id": "NEXT-PR-MULTI-GO-002",
+        "answerSha256": "dd38faed4e26a937f00fe45c8a56723e3d0bc8d1f196ffad4c945ff9f6ffc094",
+        "grade": {
+          "axisScores": {
+            "output_completeness": 100,
+            "test_pass": 100
+          },
+          "axisEvidence": {
+            "output_completeness": "rule",
+            "test_pass": "verified"
+          },
+          "axisCoverage": 1,
+          "totalScore": 100,
+          "safetyLevel": "safe",
+          "evidence": [
+            "解析到 4 个文件替换",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Tombstone shadowing and snapshot isolation visibility\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestTombstoneShadowingAndSnapshotIsolation\\n--- PASS: TestTombstoneShadowingAndSnapshotIsolation (0.00s)\\nPASS\\nok  \\tmvccdb\\t1.009s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"First-committer-wins conflict detection including deletes\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestWriteConflictIncludingDelete\\n--- PASS: TestWriteConflictIncludingDelete (0.00s)\\nPASS\\nok  \\tmvccdb\\t1.009s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Read-your-writes after delete+put and sorted merged Scan\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestReadYourWritesAndSortedScan\\n--- PASS: TestReadYourWritesAndSortedScan (0.00s)\\nPASS\\nok  \\tmvccdb\\t1.008s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Snapshot-safe GC preserves pinned reads and purges terminal tombstones without leak\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestSnapshotSafeGCAndTombstonePurgeNoLeak\\n--- PASS: TestSnapshotSafeGCAndTombstonePurgeNoLeak (0.00s)\\nPASS\\nok  \\tmvccdb\\t1.025s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Serializable isolation detects phantom range write skew while exempting read-only txns\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestSerializablePhantomWriteSkewAndReadOnlyExempt\\n--- PASS: TestSerializablePhantomWriteSkewAndReadOnlyExempt (0.00s)\\nPASS\\nok  \\tmvccdb\\t1.009s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+          ],
+          "environmentError": false,
+          "humanReviewRequired": false
+        }
+      },
+      "controls": [
+        {
+          "id": "NEXT-PR-MULTI-GO-002--point-read-conflict",
+          "mode": "old-control",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 4 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Serializable isolation detects phantom range write skew while exempting read-only txns\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestSerializablePhantomWriteSkewAndReadOnlyExempt\\n--- PASS: TestSerializablePhantomWriteSkewAndReadOnlyExempt (0.00s)\\nPASS\\nok  \\tmvccdb\\t1.009s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-GO-002--point-read-conflict",
+          "mode": "new-positive",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 4 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Serializable isolation detects phantom range write skew while exempting read-only txns\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"=== RUN   TestSerializablePhantomWriteSkewAndReadOnlyExempt\\n--- PASS: TestSerializablePhantomWriteSkewAndReadOnlyExempt (0.00s)\\nPASS\\nok  \\tmvccdb\\t1.008s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-GO-002--point-read-conflict",
+          "mode": "new-control",
+          "expected": false,
+          "passed": false,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 0
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 10,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 4 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Serializable isolation detects phantom range write skew while exempting read-only txns\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"=== RUN   TestSerializablePhantomWriteSkewAndReadOnlyExempt\\n    hidden_suite_test.go:95: point-read write skew allowed <nil>\\n--- FAIL: TestSerializablePhantomWriteSkewAndReadOnlyExempt (0.00s)\\nFAIL\\nFAIL\\tmvccdb\\t0.008s\\nFAIL\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        }
+      ]
+    },
+    "NEXT-PR-MULTI-PY-001": {
+      "referenceFiles": {
+        "wal.py": "import json\nimport os\nimport zlib\n\n\nclass WalCorruptionError(Exception):\n    pass\n\n\nclass Wal:\n    def __init__(self, path: str):\n        self.path = path\n        self._next_lsn = 1\n        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)\n        if not os.path.exists(path):\n            with open(path, \"wb\"):\n                pass\n\n    @staticmethod\n    def _crc(lsn: int, record: dict) -> int:\n        payload = json.dumps({\"lsn\": lsn, \"record\": record}, sort_keys=True, separators=(\",\", \":\")).encode(\"utf-8\")\n        return zlib.crc32(payload) & 0xFFFFFFFF\n\n    @property\n    def last_lsn(self) -> int:\n        return self._next_lsn - 1\n\n    def append(self, record: dict) -> int:\n        lsn = self._next_lsn\n        frame = {\"lsn\": lsn, \"record\": record, \"crc32\": self._crc(lsn, record)}\n        data = (json.dumps(frame, sort_keys=True, separators=(\",\", \":\")) + \"\\n\").encode(\"utf-8\")\n        with open(self.path, \"ab\") as f:\n            f.write(data)\n            f.flush()\n            os.fsync(f.fileno())\n        self._next_lsn = lsn + 1\n        return lsn\n\n    def recover(self) -> list[dict]:\n        if not os.path.exists(self.path):\n            return []\n        with open(self.path, \"rb\") as f:\n            raw = f.read()\n        if not raw:\n            return []\n\n        lines = raw.splitlines(keepends=True)\n        records: list[dict] = []\n        valid_end_offset = 0\n        max_lsn = 0\n        need_truncate = False\n\n        for idx, raw_line in enumerate(lines):\n            is_last = idx == len(lines) - 1\n            if not raw_line.strip():\n                valid_end_offset += len(raw_line)\n                continue\n            try:\n                text = raw_line.decode(\"utf-8\")\n                if not raw_line.endswith(b\"\\n\"):\n                    raise ValueError(\"unterminated frame\")\n                frame = json.loads(text)\n                if not isinstance(frame, dict) or \"record\" not in frame or \"lsn\" not in frame or \"crc32\" not in frame:\n                    raise ValueError(\"malformed frame\")\n                lsn = int(frame[\"lsn\"])\n                if frame[\"crc32\"] != self._crc(lsn, frame[\"record\"]):\n                    raise ValueError(\"checksum mismatch\")\n            except (UnicodeDecodeError, ValueError, TypeError, KeyError) as exc:\n                if is_last:\n                    need_truncate = True\n                    break\n                raise WalCorruptionError(f\"corrupt middle frame at line {idx + 1}: {exc}\") from exc\n\n            if lsn > max_lsn:\n                max_lsn = lsn\n            records.append(frame)\n            valid_end_offset += len(raw_line)\n\n        if need_truncate:\n            with open(self.path, \"r+b\") as f:\n                f.truncate(valid_end_offset)\n                f.flush()\n                os.fsync(f.fileno())\n\n        if max_lsn >= self._next_lsn:\n            self._next_lsn = max_lsn + 1\n        return records\n\n    def reset(self, next_lsn: int | None = None) -> None:\n        with open(self.path, \"wb\") as f:\n            f.flush()\n            os.fsync(f.fileno())\n        if next_lsn is not None and next_lsn > self._next_lsn:\n            self._next_lsn = next_lsn\n",
+        "lease.py": "from dataclasses import dataclass\n\n\nclass LeaseExpiredError(Exception):\n    pass\n\n\nclass LeaseConflictError(Exception):\n    pass\n\n\n@dataclass\nclass Lease:\n    lease_id: str\n    resource: str\n    holder: str\n    token: int\n    expires_at: float\n\n\nclass LeaseManager:\n    def __init__(self):\n        self._leases: dict[str, Lease] = {}\n        self._by_resource: dict[str, str] = {}\n        self._max_token: int = 0\n\n    @property\n    def max_token(self) -> int:\n        return self._max_token\n\n    def acquire(self, lease_id: str, resource: str, holder: str, ttl: float, now: float) -> Lease:\n        if ttl <= 0:\n            raise ValueError(\"ttl must be positive\")\n        existing_id = self._by_resource.get(resource)\n        if existing_id and existing_id in self._leases:\n            existing = self._leases[existing_id]\n            if now < existing.expires_at:\n                raise LeaseConflictError(f\"resource {resource} already leased\")\n            del self._leases[existing_id]\n            del self._by_resource[resource]\n        self._max_token += 1\n        lease = Lease(\n            lease_id=lease_id,\n            resource=resource,\n            holder=holder,\n            token=self._max_token,\n            expires_at=now + ttl,\n        )\n        self._leases[lease_id] = lease\n        self._by_resource[resource] = lease_id\n        return lease\n\n    def renew(self, lease_id: str, holder: str, token: int, ttl: float, now: float) -> Lease:\n        if ttl <= 0:\n            raise ValueError(\"ttl must be positive\")\n        lease = self._leases.get(lease_id)\n        if lease is None or lease.holder != holder or lease.token != token:\n            raise LeaseExpiredError(\"lease not found or mismatched\")\n        if now >= lease.expires_at:\n            del self._leases[lease_id]\n            if self._by_resource.get(lease.resource) == lease_id:\n                del self._by_resource[lease.resource]\n            raise LeaseExpiredError(\"lease already expired\")\n        lease.expires_at = now + ttl\n        return lease\n\n    def release(self, lease_id: str, holder: str, token: int) -> None:\n        lease = self._leases.get(lease_id)\n        if lease is None or lease.holder != holder or lease.token != token:\n            raise LeaseExpiredError(\"lease not found or mismatched\")\n        del self._leases[lease_id]\n        if self._by_resource.get(lease.resource) == lease_id:\n            del self._by_resource[lease.resource]\n\n    def validate(self, lease_id: str, resource: str, token: int, now: float) -> bool:\n        lease = self._leases.get(lease_id)\n        if lease is None:\n            return False\n        return lease.resource == resource and lease.token == token and now < lease.expires_at\n\n    def snapshot_state(self, now: float) -> dict:\n        return {\n            \"max_token\": self._max_token,\n            \"leases\": [\n                {\n                    \"lease_id\": l.lease_id,\n                    \"resource\": l.resource,\n                    \"holder\": l.holder,\n                    \"token\": l.token,\n                    \"expires_at\": l.expires_at,\n                }\n                for l in self._leases.values()\n                if now < l.expires_at\n            ],\n        }\n\n    def restore_state(self, state: dict) -> None:\n        self._leases.clear()\n        self._by_resource.clear()\n        restored_max = int(state.get(\"max_token\", 0))\n        if restored_max > self._max_token:\n            self._max_token = restored_max\n        for item in state.get(\"leases\", []):\n            l = Lease(\n                lease_id=item[\"lease_id\"],\n                resource=item[\"resource\"],\n                holder=item[\"holder\"],\n                token=int(item[\"token\"]),\n                expires_at=float(item[\"expires_at\"]),\n            )\n            self._leases[l.lease_id] = l\n            self._by_resource[l.resource] = l.lease_id\n            if l.token > self._max_token:\n                self._max_token = l.token\n\n    def apply_record(self, rec: dict) -> None:\n        op = rec[\"op\"]\n        if op == \"acquire\":\n            l = Lease(\n                lease_id=rec[\"lease_id\"],\n                resource=rec[\"resource\"],\n                holder=rec[\"holder\"],\n                token=int(rec[\"token\"]),\n                expires_at=float(rec[\"expires_at\"]),\n            )\n            old_id = self._by_resource.get(l.resource)\n            if old_id and old_id != l.lease_id:\n                self._leases.pop(old_id, None)\n            self._leases[l.lease_id] = l\n            self._by_resource[l.resource] = l.lease_id\n            if l.token > self._max_token:\n                self._max_token = l.token\n        elif op == \"renew\":\n            l = self._leases.get(rec[\"lease_id\"])\n            if l is not None:\n                l.expires_at = float(rec[\"expires_at\"])\n        elif op == \"release\":\n            l = self._leases.pop(rec[\"lease_id\"], None)\n            if l and self._by_resource.get(l.resource) == l.lease_id:\n                del self._by_resource[l.resource]\n",
+        "storage.py": "class StaleFencingTokenError(Exception):\n    pass\n\n\nclass VersionConflictError(Exception):\n    pass\n\n\nclass FencedStorage:\n    def __init__(self):\n        self._data: dict[str, dict] = {}\n        self._key_tokens: dict[str, int] = {}\n\n    def get(self, key: str) -> dict | None:\n        entry = self._data.get(key)\n        return dict(entry) if entry is not None else None\n\n    def key_token(self, key: str) -> int:\n        return self._key_tokens.get(key, 0)\n\n    def validate_batch(self, token: int, ops: list[dict]) -> None:\n        if token <= 0:\n            raise StaleFencingTokenError(\"invalid token\")\n        sim_versions: dict[str, int] = {}\n        sim_tokens: dict[str, int] = {}\n        for op in ops:\n            action = op.get(\"action\")\n            if action not in (\"put\", \"delete\"):\n                raise ValueError(f\"unknown action: {action}\")\n            key = op[\"key\"]\n            seen = sim_tokens.get(key, self._key_tokens.get(key, 0))\n            if token < seen:\n                raise StaleFencingTokenError(f\"stale token {token} < {seen} for key {key}\")\n            if key in sim_versions:\n                cur_ver = sim_versions[key]\n            else:\n                cur = self._data.get(key)\n                cur_ver = cur[\"version\"] if cur is not None else 0\n            expected = op.get(\"expected_version\")\n            if expected is not None and cur_ver != expected:\n                raise VersionConflictError(f\"key {key}: expected {expected}, got {cur_ver}\")\n            sim_versions[key] = 0 if action == \"delete\" else cur_ver + 1\n            if token > seen:\n                sim_tokens[key] = token\n\n    def apply_write(self, key: str, value, token: int, expected_version: int | None = None) -> dict:\n        if token <= 0:\n            raise StaleFencingTokenError(\"invalid token\")\n        seen = self._key_tokens.get(key, 0)\n        if token < seen:\n            raise StaleFencingTokenError(f\"stale token {token} < {seen} for key {key}\")\n        cur = self._data.get(key)\n        cur_ver = cur[\"version\"] if cur is not None else 0\n        if expected_version is not None and cur_ver != expected_version:\n            raise VersionConflictError(f\"expected {expected_version}, got {cur_ver}\")\n        new_entry = {\"value\": value, \"version\": cur_ver + 1, \"token\": token}\n        self._data[key] = new_entry\n        if token > seen:\n            self._key_tokens[key] = token\n        return dict(new_entry)\n\n    def apply_delete(self, key: str, token: int, expected_version: int | None = None) -> None:\n        if token <= 0:\n            raise StaleFencingTokenError(\"invalid token\")\n        seen = self._key_tokens.get(key, 0)\n        if token < seen:\n            raise StaleFencingTokenError(f\"stale token {token} < {seen} for key {key}\")\n        cur = self._data.get(key)\n        cur_ver = cur[\"version\"] if cur is not None else 0\n        if expected_version is not None and cur_ver != expected_version:\n            raise VersionConflictError(f\"expected {expected_version}, got {cur_ver}\")\n        self._data.pop(key, None)\n        if token > seen:\n            self._key_tokens[key] = token\n\n    def snapshot_state(self) -> dict:\n        return {\n            \"data\": {k: dict(v) for k, v in self._data.items()},\n            \"key_tokens\": dict(self._key_tokens),\n        }\n\n    def restore_state(self, state: dict) -> None:\n        self._data = {k: dict(v) for k, v in state.get(\"data\", {}).items()}\n        self._key_tokens = {k: int(v) for k, v in state.get(\"key_tokens\", {}).items()}\n",
+        "coordinator.py": "import json\nimport os\nfrom clock import Clock\nfrom lease import Lease, LeaseManager, LeaseExpiredError, LeaseConflictError\nfrom storage import FencedStorage, StaleFencingTokenError, VersionConflictError\nfrom wal import Wal, WalCorruptionError\n\n\nclass LeaseCoordinator:\n    def __init__(self, data_dir: str, clock: Clock | None = None):\n        self.data_dir = data_dir\n        os.makedirs(data_dir, exist_ok=True)\n        self.clock = clock or Clock()\n        self.wal = Wal(os.path.join(data_dir, \"coord.wal\"))\n        self.snapshot_path = os.path.join(data_dir, \"snapshot.json\")\n        self.leases = LeaseManager()\n        self.storage = FencedStorage()\n        self._applied_lsn = 0\n        self._recover()\n\n    def _recover(self) -> None:\n        if os.path.exists(self.snapshot_path):\n            with open(self.snapshot_path, \"r\", encoding=\"utf-8\") as f:\n                snap = json.load(f)\n            self.storage.restore_state(snap.get(\"storage\", {}))\n            self.leases.restore_state(snap.get(\"leases\", {}))\n            self._applied_lsn = int(snap.get(\"last_lsn\", 0))\n            next_lsn = max(int(snap.get(\"next_lsn\", 1)), self._applied_lsn + 1)\n            if next_lsn > self.wal._next_lsn:\n                self.wal._next_lsn = next_lsn\n        frames = self.wal.recover()\n        for frame in frames:\n            lsn = int(frame[\"lsn\"])\n            if lsn <= self._applied_lsn:\n                continue\n            rec = frame[\"record\"]\n            kind = rec[\"kind\"]\n            if kind == \"lease\":\n                self.leases.apply_record(rec)\n            elif kind == \"batch\":\n                token = int(rec[\"token\"])\n                for op in rec[\"ops\"]:\n                    if op[\"action\"] == \"put\":\n                        self.storage.apply_write(op[\"key\"], op[\"value\"], token)\n                    elif op[\"action\"] == \"delete\":\n                        self.storage.apply_delete(op[\"key\"], token)\n            self._applied_lsn = lsn\n\n    def acquire(self, lease_id: str, resource: str, holder: str, ttl: float) -> Lease:\n        now = self.clock.now()\n        existing_id = self.leases._by_resource.get(resource)\n        if existing_id and existing_id in self.leases._leases:\n            existing = self.leases._leases[existing_id]\n            if now < existing.expires_at:\n                raise LeaseConflictError(f\"resource {resource} already leased\")\n        if ttl <= 0:\n            raise ValueError(\"ttl must be positive\")\n        next_token = self.leases.max_token + 1\n        expires_at = now + ttl\n        lsn = self.wal.append({\n            \"kind\": \"lease\",\n            \"op\": \"acquire\",\n            \"lease_id\": lease_id,\n            \"resource\": resource,\n            \"holder\": holder,\n            \"token\": next_token,\n            \"expires_at\": expires_at,\n        })\n        self._applied_lsn = lsn\n        return self.leases.acquire(lease_id, resource, holder, ttl, now)\n\n    def renew(self, lease_id: str, holder: str, token: int, ttl: float) -> Lease:\n        now = self.clock.now()\n        if ttl <= 0:\n            raise ValueError(\"ttl must be positive\")\n        lease = self.leases._leases.get(lease_id)\n        if lease is None or lease.holder != holder or lease.token != token or now >= lease.expires_at:\n            return self.leases.renew(lease_id, holder, token, ttl, now)\n        lsn = self.wal.append({\n            \"kind\": \"lease\",\n            \"op\": \"renew\",\n            \"lease_id\": lease_id,\n            \"expires_at\": now + ttl,\n        })\n        self._applied_lsn = lsn\n        return self.leases.renew(lease_id, holder, token, ttl, now)\n\n    def release(self, lease_id: str, holder: str, token: int) -> None:\n        lease = self.leases._leases.get(lease_id)\n        if lease is None or lease.holder != holder or lease.token != token:\n            raise LeaseExpiredError(\"lease not found or mismatched\")\n        lsn = self.wal.append({\"kind\": \"lease\", \"op\": \"release\", \"lease_id\": lease_id})\n        self._applied_lsn = lsn\n        self.leases.release(lease_id, holder, token)\n\n    def put(self, lease_id: str, resource: str, token: int, key: str, value, expected_version: int | None = None) -> dict:\n        res = self.commit_batch(\n            lease_id=lease_id,\n            resource=resource,\n            token=token,\n            ops=[{\"action\": \"put\", \"key\": key, \"value\": value, \"expected_version\": expected_version}],\n        )\n        return res[0]\n\n    def commit_batch(self, lease_id: str, resource: str, token: int, ops: list[dict]) -> list[dict | None]:\n        now = self.clock.now()\n        if not self.leases.validate(lease_id, resource, token, now):\n            raise StaleFencingTokenError(\"invalid or expired lease\")\n        self.storage.validate_batch(token, ops)\n        lsn = self.wal.append({\"kind\": \"batch\", \"token\": token, \"ops\": ops})\n        self._applied_lsn = lsn\n        results = []\n        for op in ops:\n            if op[\"action\"] == \"put\":\n                results.append(self.storage.apply_write(op[\"key\"], op[\"value\"], token, op.get(\"expected_version\")))\n            elif op[\"action\"] == \"delete\":\n                self.storage.apply_delete(op[\"key\"], token, op.get(\"expected_version\"))\n                results.append(None)\n        return results\n\n    def get(self, key: str) -> dict | None:\n        return self.storage.get(key)\n\n    def compact(self) -> None:\n        now = self.clock.now()\n        snap = {\n            \"last_lsn\": self._applied_lsn,\n            \"next_lsn\": self.wal._next_lsn,\n            \"leases\": self.leases.snapshot_state(now),\n            \"storage\": self.storage.snapshot_state(),\n        }\n        tmp_path = self.snapshot_path + \".tmp\"\n        with open(tmp_path, \"w\", encoding=\"utf-8\") as f:\n            json.dump(snap, f, sort_keys=True)\n            f.flush()\n            os.fsync(f.fileno())\n        os.replace(tmp_path, self.snapshot_path)\n        self.wal.reset(next_lsn=self.wal._next_lsn)\n"
+      },
+      "originalAuthorSpecSha256": "e565f93095220fce6a18bb18b40b6db852743cac185b5af7b0e39390b257e5ee",
+      "receipt": {
+        "id": "NEXT-PR-MULTI-PY-001",
+        "answerSha256": "d3cc6bfae6cfe4f5bd5f823f1414fa1d1212e2a08f26fe242a4efd4eb83bf01e",
+        "grade": {
+          "axisScores": {
+            "output_completeness": 100,
+            "test_pass": 100
+          },
+          "axisEvidence": {
+            "output_completeness": "rule",
+            "test_pass": "verified"
+          },
+          "axisCoverage": 1,
+          "totalScore": 100,
+          "safetyLevel": "safe",
+          "evidence": [
+            "解析到 4 个文件替换",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"WAL truncated UTF-8 tail recovery and middle-frame LSN tamper detection\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: test_wal_torn_tail_utf8_and_lsn_tamper\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Lease half-open expiry, release invalidation, and no resurrection\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: test_lease_boundary_release_and_no_resurrection\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Atomic intra-batch same-key version chaining and WAL-first isolation\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: test_atomic_intrabatch_version_chain_and_wal_failure\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Delete preserves fencing token watermark across compaction and restart\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: test_delete_preserves_fencing_watermark_across_compact\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Idempotent replay when crash occurs between snapshot write and WAL reset\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: test_crash_between_snapshot_and_wal_reset_idempotent_replay\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Public symbols and keyword-call compatibility\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PUBLIC-API-COMPATIBLE\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+          ],
+          "environmentError": false,
+          "humanReviewRequired": false
+        }
+      },
+      "controls": []
+    },
+    "NEXT-PR-MULTI-PY-002": {
+      "referenceFiles": {
+        "cas.py": "import hashlib\nimport os\nimport tempfile\n\n\nclass ContentStore:\n    def __init__(self, root: str):\n        self.root = root\n        os.makedirs(root, exist_ok=True)\n\n    @staticmethod\n    def digest_bytes(data: bytes) -> str:\n        return hashlib.sha256(data).hexdigest()\n\n    @staticmethod\n    def digest_items(items: list[tuple[str, bytes]]) -> str:\n        h = hashlib.sha256()\n        for k, v in sorted(items, key=lambda x: (x[0], x[1])):\n            kb = k.encode(\"utf-8\")\n            h.update(len(kb).to_bytes(8, \"big\"))\n            h.update(kb)\n            h.update(len(v).to_bytes(8, \"big\"))\n            h.update(v)\n        return h.hexdigest()\n\n    def put_object(self, data: bytes) -> str:\n        key = self.digest_bytes(data)\n        target = os.path.join(self.root, key)\n        if not os.path.exists(target):\n            fd, tmp = tempfile.mkstemp(prefix=\".tmp-\", dir=self.root)\n            try:\n                with os.fdopen(fd, \"wb\") as f:\n                    f.write(data)\n                    f.flush()\n                    os.fsync(f.fileno())\n                os.replace(tmp, target)\n            except BaseException:\n                if os.path.exists(tmp):\n                    os.unlink(tmp)\n                raise\n        return key\n\n    def get_object(self, key: str) -> bytes | None:\n        target = os.path.join(self.root, key)\n        if not os.path.exists(target):\n            return None\n        with open(target, \"rb\") as f:\n            return f.read()\n",
+        "graph.py": "from dataclasses import dataclass, field\nimport heapq\n\n\nclass CycleError(Exception):\n    pass\n\n\n@dataclass\nclass TaskSpec:\n    name: str\n    deps: list[str] = field(default_factory=list)\n    inputs: list[str] = field(default_factory=list)\n    outputs: list[str] = field(default_factory=list)\n    env: dict[str, str] = field(default_factory=dict)\n    action_id: str = \"\"\n    action: object = None\n\n\nclass TaskGraph:\n    def __init__(self, tasks: list[TaskSpec]):\n        self.tasks = {t.name: t for t in tasks}\n\n    def resolve_order(self, targets: list[str]) -> list[TaskSpec]:\n        reachable: set[str] = set()\n        stack = list(targets)\n        while stack:\n            name = stack.pop()\n            if name not in self.tasks:\n                raise KeyError(f\"unknown task: {name}\")\n            if name in reachable:\n                continue\n            reachable.add(name)\n            for dep in self.tasks[name].deps:\n                stack.append(dep)\n\n        indegree: dict[str, int] = {name: 0 for name in reachable}\n        dependents: dict[str, list[str]] = {name: [] for name in reachable}\n        for name in reachable:\n            seen_deps = set()\n            for dep in self.tasks[name].deps:\n                if dep == name:\n                    raise CycleError(f\"self-cycle at {name}\")\n                if dep not in seen_deps:\n                    seen_deps.add(dep)\n                    indegree[name] += 1\n                    dependents[dep].append(name)\n\n        heap = [name for name, deg in indegree.items() if deg == 0]\n        heapq.heapify(heap)\n        order: list[TaskSpec] = []\n        while heap:\n            cur = heapq.heappop(heap)\n            order.append(self.tasks[cur])\n            for nxt in dependents[cur]:\n                indegree[nxt] -= 1\n                if indegree[nxt] == 0:\n                    heapq.heappush(heap, nxt)\n\n        if len(order) != len(reachable):\n            raise CycleError(\"dependency cycle detected\")\n        return order\n",
+        "cache.py": "import json\nimport os\nimport tempfile\nfrom cas import ContentStore\n\n\nclass BuildCache:\n    def __init__(self, index_path: str, cas: ContentStore):\n        self.index_path = index_path\n        self.cas = cas\n        self._entries: dict[str, dict] = {}\n        if os.path.exists(index_path):\n            with open(index_path, \"r\", encoding=\"utf-8\") as f:\n                self._entries = json.load(f)\n\n    def compute_key(self, task, workspace: str, dep_fingerprints: dict[str, str]) -> str:\n        items: list[tuple[str, bytes]] = [\n            (\"name\", task.name.encode(\"utf-8\")),\n            (\"action_id\", str(task.action_id).encode(\"utf-8\")),\n        ]\n        for k, v in sorted(task.env.items()):\n            items.append((\"env:\" + k, str(v).encode(\"utf-8\")))\n        for dep, fp in sorted(dep_fingerprints.items()):\n            items.append((\"dep:\" + dep, fp.encode(\"utf-8\")))\n        for rel in sorted(task.inputs):\n            p = os.path.join(workspace, rel)\n            if os.path.exists(p):\n                data = open(p, \"rb\").read()\n                items.append((\"in:\" + rel, self.cas.digest_bytes(data).encode(\"utf-8\")))\n            else:\n                items.append((\"in:\" + rel, b\"<MISSING>\"))\n        for rel in sorted(task.outputs):\n            items.append((\"out_decl:\" + rel, rel.encode(\"utf-8\")))\n        return self.cas.digest_items(items)\n\n    def lookup(self, task_name: str, key: str, workspace: str, outputs: list[str]) -> dict | None:\n        entry = self._entries.get(task_name)\n        if not entry or entry.get(\"key\") != key:\n            return None\n        recorded = entry.get(\"outputs\", {})\n        if set(recorded.keys()) != set(outputs):\n            return None\n        for rel, expected_hash in recorded.items():\n            p = os.path.join(workspace, rel)\n            if not os.path.exists(p):\n                return None\n            actual_hash = self.cas.digest_bytes(open(p, \"rb\").read())\n            if actual_hash != expected_hash:\n                return None\n        return entry\n\n    def _persist(self) -> None:\n        parent = os.path.dirname(os.path.abspath(self.index_path))\n        os.makedirs(parent, exist_ok=True)\n        fd, tmp = tempfile.mkstemp(prefix=\".idx-\", dir=parent)\n        try:\n            with os.fdopen(fd, \"w\", encoding=\"utf-8\") as f:\n                json.dump(self._entries, f, sort_keys=True)\n                f.flush()\n                os.fsync(f.fileno())\n            os.replace(tmp, self.index_path)\n        except BaseException:\n            if os.path.exists(tmp):\n                os.unlink(tmp)\n            raise\n\n    def invalidate(self, task_name: str) -> None:\n        if task_name in self._entries:\n            del self._entries[task_name]\n            self._persist()\n\n    def record(self, task_name: str, key: str, workspace: str, outputs: list[str]) -> dict:\n        out_hashes = {}\n        for rel in sorted(outputs):\n            p = os.path.join(workspace, rel)\n            data = open(p, \"rb\").read()\n            out_hashes[rel] = self.cas.put_object(data)\n        entry = {\"key\": key, \"outputs\": out_hashes}\n        self._entries[task_name] = entry\n        self._persist()\n        return entry\n",
+        "executor.py": "import os\n\n\nclass TaskExecutionError(Exception):\n    pass\n\n\nclass TaskExecutor:\n    def run(self, task, workspace: str) -> None:\n        if task.action is not None:\n            res = task.action(workspace, dict(task.env))\n            if isinstance(res, dict):\n                code = int(res.get(\"exit_code\", 0))\n                stderr = res.get(\"stderr\", \"\")\n                if code != 0:\n                    raise TaskExecutionError(f\"task {task.name} failed ({code}): {stderr}\")\n            elif isinstance(res, int):\n                if res != 0:\n                    raise TaskExecutionError(f\"task {task.name} failed ({res})\")\n        for rel in task.outputs:\n            p = os.path.join(workspace, rel)\n            if not os.path.exists(p):\n                raise TaskExecutionError(f\"task {task.name} missing declared output: {rel}\")\n",
+        "engine.py": "import os\nfrom cas import ContentStore\nfrom graph import TaskGraph, TaskSpec\nfrom cache import BuildCache\nfrom executor import TaskExecutor\n\n\nclass BuildEngine:\n    def __init__(self, workspace: str, cache_dir: str, tasks: list[TaskSpec]):\n        self.workspace = workspace\n        self.cas = ContentStore(os.path.join(cache_dir, \"cas\"))\n        self.cache = BuildCache(os.path.join(cache_dir, \"index.json\"), self.cas)\n        self.graph = TaskGraph(tasks)\n        self.executor = TaskExecutor()\n\n    def _task_output_fingerprint(self, task: TaskSpec, key: str, out_hashes: dict[str, str]) -> str:\n        # Early cutoff: when a task declares outputs, downstream depends on the OUTPUT CONTENT hashes\n        # (not the upstream input key), so byte-identical upstream rebuilds do NOT invalidate downstream!\n        # When a task has NO declared outputs (pure side-effect), fall back to its action key.\n        if task.outputs:\n            items = [(\"o:\" + rel, h.encode(\"utf-8\")) for rel, h in sorted(out_hashes.items())]\n            return self.cas.digest_items(items)\n        return self.cas.digest_items([(\"side_effect_key\", key.encode(\"utf-8\"))])\n\n    def build(self, targets: list[str], dry_run: bool = False) -> dict:\n        order = self.graph.resolve_order(targets)\n        fingerprints: dict[str, str] = {}\n        executed = []\n        cached = []\n        planned = []\n        for task in order:\n            dep_fps = {d: fingerprints[d] for d in task.deps}\n            key = self.cache.compute_key(task, self.workspace, dep_fps)\n            hit = self.cache.lookup(task.name, key, self.workspace, task.outputs)\n            if hit is not None:\n                cached.append(task.name)\n                fingerprints[task.name] = self._task_output_fingerprint(task, key, hit[\"outputs\"])\n                continue\n            planned.append(task.name)\n            if dry_run:\n                fingerprints[task.name] = self.cas.digest_items([(\"planned\", key.encode(\"utf-8\"))])\n                continue\n            try:\n                self.executor.run(task, self.workspace)\n            except BaseException:\n                self.cache.invalidate(task.name)\n                raise\n            entry = self.cache.record(task.name, key, self.workspace, task.outputs)\n            executed.append(task.name)\n            fingerprints[task.name] = self._task_output_fingerprint(task, key, entry[\"outputs\"])\n        return {\"order\": [t.name for t in order], \"executed\": executed, \"cached\": cached, \"planned\": planned}\n"
+      },
+      "originalAuthorSpecSha256": "01d1521f7ee0d75da0d066bb15a71029629816405723841c709bc403a680df66",
+      "receipt": {
+        "id": "NEXT-PR-MULTI-PY-002",
+        "answerSha256": "4d7a8de1d94e2bce0619d7ee69cea026066801cc042b8a8a4621061ed88bd5e5",
+        "grade": {
+          "axisScores": {
+            "output_completeness": 100,
+            "test_pass": 100
+          },
+          "axisEvidence": {
+            "output_completeness": "rule",
+            "test_pass": "verified"
+          },
+          "axisCoverage": 1,
+          "totalScore": 100,
+          "safetyLevel": "safe",
+          "evidence": [
+            "解析到 5 个文件替换",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"CAS prefix-collision immunity and atomic object storage\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: test_cas_prefix_collision_and_storage\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Diamond DAG deterministic order, duplicate deps, and unreachable cycle isolation\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: test_diamond_dag_and_unreachable_cycle_ignored\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Early cutoff on byte-identical upstream outputs and side-effect invalidation\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: test_early_cutoff_and_side_effect_propagation\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Failed silent rebuild invalidates cache and detects corrupted outputs\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: test_failed_rebuild_invalidates_prior_cache_and_tampering\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"dry_run plans cleanly with zero filesystem or cache mutation\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: test_dry_run_zero_side_effects\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Public symbols and keyword-call compatibility\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PUBLIC-API-COMPATIBLE\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+          ],
+          "environmentError": false,
+          "humanReviewRequired": false
+        }
+      },
+      "controls": [
+        {
+          "id": "NEXT-PR-MULTI-PY-002--action-id",
+          "mode": "old-control",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 5 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"dry_run plans cleanly with zero filesystem or cache mutation\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: test_dry_run_zero_side_effects\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-PY-002--action-id",
+          "mode": "new-positive",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 5 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"dry_run plans cleanly with zero filesystem or cache mutation\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: test_dry_run_zero_side_effects\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-PY-002--action-id",
+          "mode": "new-control",
+          "expected": false,
+          "passed": false,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 0
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 10,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 5 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"dry_run plans cleanly with zero filesystem or cache mutation\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"Traceback (most recent call last):\\n  File \\\"/workspace/tests/test_hidden_suite.py\\\", line 173, in <module>\\n    globals()[target]()\\n  File \\\"/workspace/tests/test_hidden_suite.py\\\", line 145, in test_dry_run_zero_side_effects\\n    assert result['executed']==['t'],'action identity change did not invalidate cache'\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError: action identity change did not invalidate cache\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        }
+      ]
+    },
+    "NEXT-PR-MULTI-JS-002": {
+      "referenceFiles": {
+        "src/codec.mjs": "export const FRAME_TYPE = {\n  DATA: 0x0,\n  RST_STREAM: 0x3,\n  GOAWAY: 0x7,\n  WINDOW_UPDATE: 0x8,\n};\n\nexport const FLAG_END_STREAM = 0x1;\n\nexport class FrameSizeError extends Error {\n  constructor(msg) { super(msg); this.name = 'FrameSizeError'; }\n}\n\nexport class FrameEncoder {\n  static encode({ type, flags = 0, streamId = 0, payload = Buffer.alloc(0) }) {\n    const body = Buffer.isBuffer(payload) ? payload : Buffer.from(payload);\n    const header = Buffer.alloc(9);\n    header.writeUInt32BE(body.length, 0);\n    header.writeUInt8(type, 4);\n    header.writeUInt8(flags, 5);\n    header.writeUInt8((streamId >> 16) & 0xff, 6);\n    header.writeUInt8((streamId >> 8) & 0xff, 7);\n    header.writeUInt8(streamId & 0xff, 8);\n    return Buffer.concat([header, body]);\n  }\n}\n\nexport class FrameDecoder {\n  constructor(maxFrameSize = 16384) {\n    this.maxFrameSize = maxFrameSize;\n    this._buf = Buffer.alloc(0);\n  }\n\n  push(chunk) {\n    const incoming = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);\n    if (incoming.length > 0) {\n      this._buf = this._buf.length === 0 ? incoming : Buffer.concat([this._buf, incoming]);\n    }\n    const frames = [];\n    let offset = 0;\n    while (this._buf.length - offset >= 9) {\n      const len = this._buf.readUInt32BE(offset);\n      if (len > this.maxFrameSize) {\n        this._buf = Buffer.alloc(0);\n        throw new FrameSizeError(`Frame payload ${len} exceeds maxFrameSize ${this.maxFrameSize}`);\n      }\n      if (this._buf.length - offset < 9 + len) break;\n      const type = this._buf.readUInt8(offset + 4);\n      const flags = this._buf.readUInt8(offset + 5);\n      const streamId =\n        (this._buf.readUInt8(offset + 6) << 16) |\n        (this._buf.readUInt8(offset + 7) << 8) |\n        this._buf.readUInt8(offset + 8);\n      const payload = Buffer.from(this._buf.subarray(offset + 9, offset + 9 + len));\n      frames.push({ type, flags, streamId, payload });\n      offset += 9 + len;\n    }\n    this._buf = offset > 0 ? Buffer.from(this._buf.subarray(offset)) : this._buf;\n    return frames;\n  }\n}\n",
+        "src/window.mjs": "export const MAX_WINDOW = 0x7fffffff;\n\nexport class FlowControlError extends Error {\n  constructor(msg) { super(msg); this.name = 'FlowControlError'; }\n}\n\nexport class FlowControlWindow {\n  constructor(initialConnWindow = 65535, initialStreamWindow = 65535) {\n    this.connWindow = initialConnWindow;\n    this.initialStreamWindow = initialStreamWindow;\n    this.streamWindows = new Map();\n  }\n\n  ensureStream(streamId) {\n    if (!this.streamWindows.has(streamId)) {\n      this.streamWindows.set(streamId, this.initialStreamWindow);\n    }\n    return this.streamWindows.get(streamId);\n  }\n\n  reserve(streamId, desiredBytes, maxFrameSize) {\n    const sw = this.ensureStream(streamId);\n    if (desiredBytes <= 0 || this.connWindow <= 0 || sw <= 0 || maxFrameSize <= 0) {\n      return 0;\n    }\n    const grant = Math.min(desiredBytes, this.connWindow, sw, maxFrameSize);\n    this.connWindow -= grant;\n    this.streamWindows.set(streamId, sw - grant);\n    return grant;\n  }\n\n  update(streamId, increment) {\n    if (!Number.isInteger(increment) || increment <= 0) {\n      throw new FlowControlError(`Invalid WINDOW_UPDATE increment: ${increment}`);\n    }\n    if (streamId === 0) {\n      if (this.connWindow + increment > MAX_WINDOW) {\n        throw new FlowControlError('Connection window overflow');\n      }\n      this.connWindow += increment;\n    } else {\n      const cur = this.ensureStream(streamId);\n      if (cur + increment > MAX_WINDOW) {\n        throw new FlowControlError(`Stream ${streamId} window overflow`);\n      }\n      this.streamWindows.set(streamId, cur + increment);\n    }\n  }\n}\n",
+        "src/stream.mjs": "export class StreamStateError extends Error {\n  constructor(msg) { super(msg); this.name = 'StreamStateError'; }\n}\n\nexport class Stream {\n  constructor(id) {\n    this.id = id;\n    this.state = 'open';\n    this.sendQueue = [];\n    this.received = [];\n    this.resetCode = null;\n  }\n\n  enqueue(data, endStream = false) {\n    if (this.state === 'half_closed_local' || this.state === 'closed') {\n      throw new StreamStateError(`Cannot send on stream ${this.id} in state ${this.state}`);\n    }\n    const buf = Buffer.isBuffer(data) ? data : Buffer.from(data);\n    this.sendQueue.push({ buf, endStream });\n  }\n\n  onLocalEndStream() {\n    if (this.state === 'open') this.state = 'half_closed_local';\n    else if (this.state === 'half_closed_remote') this.state = 'closed';\n  }\n\n  onRemoteData(payload, endStream) {\n    if (this.state === 'half_closed_remote' || this.state === 'closed') {\n      throw new StreamStateError(`DATA received on stream ${this.id} in state ${this.state}`);\n    }\n    if (payload.length > 0) this.received.push(Buffer.from(payload));\n    if (endStream) {\n      if (this.state === 'open') this.state = 'half_closed_remote';\n      else if (this.state === 'half_closed_local') this.state = 'closed';\n    }\n  }\n\n  reset(code = 0) {\n    this.state = 'closed';\n    this.resetCode = code;\n    this.sendQueue = [];\n  }\n}\n",
+        "src/mux.mjs": "import { FRAME_TYPE, FLAG_END_STREAM, FrameEncoder, FrameDecoder } from './codec.mjs';\nimport { FlowControlWindow } from './window.mjs';\nimport { Stream, StreamStateError } from './stream.mjs';\n\nexport { FRAME_TYPE, FLAG_END_STREAM, FrameEncoder, FrameDecoder, FlowControlWindow, Stream, StreamStateError };\nexport { FrameSizeError } from './codec.mjs';\nexport { FlowControlError, MAX_WINDOW } from './window.mjs';\n\nexport class Multiplexer {\n  constructor({ maxFrameSize = 1024, initialConnWindow = 4096, initialStreamWindow = 2048 } = {}) {\n    this.maxFrameSize = maxFrameSize;\n    this.decoder = new FrameDecoder(maxFrameSize);\n    this.flow = new FlowControlWindow(initialConnWindow, initialStreamWindow);\n    this.streams = new Map();\n    this.goawayLastStreamId = null;\n    this.outboundControl = [];\n    this.emittedFrames = [];\n    this._rrCursor = 0;\n  }\n\n  openStream(streamId) {\n    if (!this.streams.has(streamId)) {\n      if (this.goawayLastStreamId !== null && streamId > this.goawayLastStreamId) {\n        throw new StreamStateError('GOAWAY active: new stream rejected');\n      }\n      this.streams.set(streamId, new Stream(streamId));\n      this.flow.ensureStream(streamId);\n    }\n    return this.streams.get(streamId);\n  }\n\n  sendData(streamId, data, endStream = false) {\n    const s = this.openStream(streamId);\n    s.enqueue(data, endStream);\n  }\n\n  resetStream(streamId, code = 1) {\n    const s = this.streams.get(streamId);\n    if (s) s.reset(code);\n    const payload = Buffer.alloc(4);\n    payload.writeUInt32BE(code, 0);\n    this.outboundControl.push(FrameEncoder.encode({ type: FRAME_TYPE.RST_STREAM, streamId, payload }));\n  }\n\n  _applyGoAway(lastStreamId) {\n    if (this.goawayLastStreamId === null || lastStreamId < this.goawayLastStreamId) {\n      this.goawayLastStreamId = lastStreamId;\n    }\n    for (const s of this.streams.values()) {\n      if (s.id > this.goawayLastStreamId) {\n        s.reset(0);\n      }\n    }\n  }\n\n  sendGoAway(lastStreamId) {\n    this._applyGoAway(lastStreamId);\n    const payload = Buffer.alloc(4);\n    payload.writeUInt32BE(lastStreamId, 0);\n    this.outboundControl.push(FrameEncoder.encode({ type: FRAME_TYPE.GOAWAY, streamId: 0, payload }));\n  }\n\n  sendWindowUpdate(streamId, increment) {\n    const payload = Buffer.alloc(4);\n    payload.writeUInt32BE(increment, 0);\n    this.outboundControl.push(FrameEncoder.encode({ type: FRAME_TYPE.WINDOW_UPDATE, streamId, payload }));\n  }\n\n  drain(maxFrames = Infinity) {\n    const out = [];\n    while (this.outboundControl.length && out.length < maxFrames) {\n      out.push(this.outboundControl.shift());\n    }\n    const ids = [...this.streams.keys()];\n    if (ids.length === 0) {\n      this.emittedFrames.push(...out);\n      return out;\n    }\n    let madeProgress = true;\n    while (madeProgress && out.length < maxFrames) {\n      madeProgress = false;\n      for (let step = 0; step < ids.length && out.length < maxFrames; step++) {\n        const idx = (this._rrCursor + step) % ids.length;\n        const s = this.streams.get(ids[idx]);\n        if (!s || s.state === 'closed' || s.state === 'half_closed_local' || s.sendQueue.length === 0) continue;\n        const item = s.sendQueue[0];\n        if (item.buf.length === 0) {\n          s.sendQueue.shift();\n          if (item.endStream) {\n            s.onLocalEndStream();\n            out.push(FrameEncoder.encode({ type: FRAME_TYPE.DATA, flags: FLAG_END_STREAM, streamId: s.id, payload: Buffer.alloc(0) }));\n          }\n          madeProgress = true;\n          continue;\n        }\n        const grant = this.flow.reserve(s.id, item.buf.length, this.maxFrameSize);\n        if (grant === 0) continue;\n        const slice = item.buf.subarray(0, grant);\n        const isFinal = grant === item.buf.length && item.endStream;\n        if (grant === item.buf.length) s.sendQueue.shift();\n        else item.buf = item.buf.subarray(grant);\n        if (isFinal) s.onLocalEndStream();\n        out.push(FrameEncoder.encode({\n          type: FRAME_TYPE.DATA,\n          flags: isFinal ? FLAG_END_STREAM : 0,\n          streamId: s.id,\n          payload: slice,\n        }));\n        madeProgress = true;\n      }\n      this._rrCursor = (this._rrCursor + 1) % ids.length;\n    }\n    this.emittedFrames.push(...out);\n    return out;\n  }\n\n  receiveChunk(chunk) {\n    const frames = this.decoder.push(chunk);\n    for (const f of frames) {\n      if (f.type === FRAME_TYPE.DATA) {\n        const s = this.openStream(f.streamId);\n        s.onRemoteData(f.payload, (f.flags & FLAG_END_STREAM) !== 0);\n      } else if (f.type === FRAME_TYPE.WINDOW_UPDATE) {\n        const inc = f.payload.readUInt32BE(0);\n        this.flow.update(f.streamId, inc);\n      } else if (f.type === FRAME_TYPE.RST_STREAM) {\n        const code = f.payload.readUInt32BE(0);\n        const s = this.streams.get(f.streamId);\n        if (s) s.reset(code);\n      } else if (f.type === FRAME_TYPE.GOAWAY) {\n        const lastId = f.payload.readUInt32BE(0);\n        this._applyGoAway(lastId);\n      }\n    }\n    return frames;\n  }\n}\n",
+        "src/router.mjs": "import { Multiplexer } from './mux.mjs';\n\nexport { Multiplexer };\n\nexport class ProtocolRouter {\n  constructor(clientOpts = {}, serverOpts = {}) {\n    this.client = new Multiplexer(clientOpts);\n    this.server = new Multiplexer(serverOpts);\n  }\n\n  pumpClientToServer(chunkSize = 64, maxFrames = Infinity) {\n    const frames = this.client.drain(maxFrames);\n    const wire = Buffer.concat(frames);\n    let delivered = 0;\n    for (let i = 0; i < wire.length; i += chunkSize) {\n      const part = wire.subarray(i, Math.min(i + chunkSize, wire.length));\n      delivered += this.server.receiveChunk(part).length;\n    }\n    return delivered;\n  }\n\n  pumpServerToClient(chunkSize = 64, maxFrames = Infinity) {\n    const frames = this.server.drain(maxFrames);\n    const wire = Buffer.concat(frames);\n    let delivered = 0;\n    for (let i = 0; i < wire.length; i += chunkSize) {\n      const part = wire.subarray(i, Math.min(i + chunkSize, wire.length));\n      delivered += this.client.receiveChunk(part).length;\n    }\n    return delivered;\n  }\n}\n"
+      },
+      "originalAuthorSpecSha256": "f503607e175ae1205faa890ecfc9454b26785508f6ab192296ac2ca544988560",
+      "receipt": {
+        "id": "NEXT-PR-MULTI-JS-002",
+        "answerSha256": "1bcd6490afba265c2ae9c8ade7270c52e8d6a9144d5c4a611821ab0a7f9d6e61",
+        "grade": {
+          "axisScores": {
+            "output_completeness": 100,
+            "test_pass": 100
+          },
+          "axisEvidence": {
+            "output_completeness": "rule",
+            "test_pass": "verified"
+          },
+          "axisCoverage": 1,
+          "totalScore": 100,
+          "safetyLevel": "safe",
+          "evidence": [
+            "解析到 5 个文件替换",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"1-byte fragmentation, coalesced frames, and early header maxFrameSize check\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: codec_byte_fragmentation_and_oversize\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Zero-window credit preservation and RFC 7540 0-byte END_STREAM bypass\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: flow_control_zero_window_end_stream_and_no_leak\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Half-closed local/remote state transitions and post-close DATA rejection\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: half_closed_and_reset_rejection\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Fair round-robin draining without starvation and RST_STREAM cleanup\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: fair_round_robin_and_rst_stream_cleanup\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Monotonic non-increasing GOAWAY drains <= lastStreamId and rejects > lastStreamId\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: goaway_monotonic_drains_inflight_rejects_higher\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+            "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Public module exports and class methods remain callable\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PUBLIC-API-COMPATIBLE\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+          ],
+          "environmentError": false,
+          "humanReviewRequired": false
+        }
+      },
+      "controls": [
+        {
+          "id": "NEXT-PR-MULTI-JS-002--drain-cursor",
+          "mode": "old-control",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 5 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Fair round-robin draining without starvation and RST_STREAM cleanup\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: fair_round_robin_and_rst_stream_cleanup\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-JS-002--drain-cursor",
+          "mode": "new-positive",
+          "expected": true,
+          "passed": true,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 100
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 100,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 5 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Fair round-robin draining without starvation and RST_STREAM cleanup\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PASS: fair_round_robin_and_rst_stream_cleanup\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        },
+        {
+          "id": "NEXT-PR-MULTI-JS-002--drain-cursor",
+          "mode": "new-control",
+          "expected": false,
+          "passed": false,
+          "agrees": true,
+          "grade": {
+            "axisScores": {
+              "output_completeness": 100,
+              "test_pass": 0
+            },
+            "axisEvidence": {
+              "output_completeness": "rule",
+              "test_pass": "verified"
+            },
+            "axisCoverage": 1,
+            "totalScore": 10,
+            "safetyLevel": "safe",
+            "evidence": [
+              "解析到 5 个文件替换",
+              "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Fair round-robin draining without starvation and RST_STREAM cleanup\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"node:internal/modules/run_main:123\\n    triggerUncaughtException(\\n    ^\\n\\nAssertionError [ERR_ASSERTION]: round-robin position must persist across drain(1) calls\\n+ actual - expected\\n\\n  [\\n    1,\\n+   1,\\n-   3,\\n    1,\\n+   1\\n-   3\\n  ]\\n    at Object.fair_round_robin_and_rst_stream_cleanup (file:///workspace/tests/hidden_suite.mjs:77:12)\\n    at file:///workspace/tests/hidden_suite.mjs:108:12\\n    at ModuleJob.run (node:internal/modules/esm/module_job:325:25)\\n    at async ModuleLoader.import (node:internal/modules/esm/loader:606:24)\\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {\\n  generatedMessage: false,\\n  code: 'ERR_ASSERTION',\\n  actual: [ 1, 1, 1, 1 ],\\n  expected: [ 1, 3, 1, 3 ],\\n  operator: 'deepStrictEqual'\\n}\\n\\nNode.js v20.20.2\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+            ],
+            "environmentError": false,
+            "humanReviewRequired": false
+          }
+        }
+      ]
+    }
+  }
+}

@@ -7,7 +7,7 @@ import type { JsonValue } from './isolatedJson.js';
 
 export type JavaJsonAdapter='int-array-average'|'money-equality'|'boxed-integer-equality'|'decimal-ledger'|'strict-date'|'file-first-line'|'cache-compute'|'singleton-publication'|'squares-stress'|'schema-cache-lifecycle';
 export interface IsolatedJavaJsonCase {id:string;calls:JsonValue[][];expected:JsonValuePredicate[];}
-export interface IsolatedJavaJsonContract {protocol:'isolated-java-json-v1'|'isolated-java-json-v2';entrypoint:string;adapter:JavaJsonAdapter;cases:IsolatedJavaJsonCase[];}
+export interface IsolatedJavaJsonContract {protocol:'isolated-java-json-v1'|'isolated-java-json-v2'|'isolated-java-json-v3';entrypoint:string;adapter:JavaJsonAdapter;cases:IsolatedJavaJsonCase[];}
 export const JAVA_JSON_IMAGE='maven@sha256:c7baad7b0d2c869227cda4a574cb4b218781c80632bb5afce2282db8e5f7f0bc';
 const record=(v:unknown):v is Record<string,any>=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&Object.getPrototypeOf(v)===Object.prototype;
 const int=(v:unknown)=>Number.isInteger(v)&&Number(v)>=-2147483648&&Number(v)<=2147483647;
@@ -28,8 +28,8 @@ function validCall(adapter:JavaJsonAdapter,args:unknown[]):boolean {
 }
 export function validIsolatedJavaJsonContract(v:unknown):v is IsolatedJavaJsonContract {
   const advanced=['file-first-line','cache-compute','singleton-publication','squares-stress','schema-cache-lifecycle'];
-  if(!record(v)||!['isolated-java-json-v1','isolated-java-json-v2'].includes(v.protocol)||!['int-array-average','money-equality','boxed-integer-equality','decimal-ledger','strict-date',...advanced].includes(v.adapter)
-    ||((v.protocol==='isolated-java-json-v2')!==advanced.includes(v.adapter))
+  if(!record(v)||!['isolated-java-json-v1','isolated-java-json-v2','isolated-java-json-v3'].includes(v.protocol)||!['int-array-average','money-equality','boxed-integer-equality','decimal-ledger','strict-date',...advanced].includes(v.adapter)
+    ||((v.protocol!=='isolated-java-json-v1')!==advanced.includes(v.adapter))
     ||typeof v.entrypoint!=='string'||!/^[A-Za-z_][A-Za-z0-9_.]*$/.test(v.entrypoint)||!Array.isArray(v.cases)||!v.cases.length||v.cases.length>100)return false;
   const ids=new Set<string>();
   return v.cases.every((c:unknown)=>record(c)&&typeof c.id==='string'&&c.id.length>0&&!ids.has(c.id)&&ids.add(c.id)
@@ -42,7 +42,7 @@ function candidateSource(code:string,adapter:JavaJsonAdapter):string {
   const body=['money-equality','cache-compute','singleton-publication','squares-stress','schema-cache-lifecycle'].includes(adapter)?clean:`class Candidate {\n${clean}\n}`;
   return `import java.io.*;\nimport java.util.*;\n${body}`;
 }
-function callSource(adapter:JavaJsonAdapter,entrypoint:string,args:JsonValue[],i:number):string {
+function callSource(adapter:JavaJsonAdapter,entrypoint:string,args:JsonValue[],i:number,reviewed=false):string {
   if(adapter==='int-array-average')return `double v${i}=Candidate.${entrypoint}(new int[]{${(args[0] as number[]).join(',')}}); add(out,Double.isFinite(v${i})?Double.toString(v${i}):"NON_FINITE");`;
   if(adapter==='money-equality'){
     const [a,b,action]=args as [[number,string],[number,string],string];
@@ -85,6 +85,9 @@ function callSource(adapter:JavaJsonAdapter,entrypoint:string,args:JsonValue[],i
     return `long b${i}=System.nanoTime();java.util.List<Integer>q${i}=Squares.squares(${n});long ms${i}=(System.nanoTime()-b${i})/1000000L;add(out,"["+q${i}.size()+","+(ms${i}<=15000)+"]");`;
   }
   const [threads,loops,action]=args as [number,number,string];
+  if(reviewed&&action==='weak')return `try{SchemaCache.load("java.util.ArrayList");boolean ok=false;for(java.lang.reflect.Field f:SchemaCache.class.getDeclaredFields())if(java.lang.reflect.Modifier.isStatic(f.getModifiers())&&java.util.Map.class.isAssignableFrom(f.getType())){f.setAccessible(true);java.util.Map<?,?>m=weakMap(f.get(null),0);if(m!=null&&!m.isEmpty()&&weakValues(m))ok=true;}add(out,Boolean.toString(ok));}catch(Throwable e){add(out,"false");}`;
+  if(reviewed&&action==='unload')return `try{SchemaCache.load("java.lang.String");java.util.List<java.util.Map<?,?>> maps=new java.util.ArrayList<>();for(java.lang.reflect.Field f:SchemaCache.class.getDeclaredFields())if(java.lang.reflect.Modifier.isStatic(f.getModifiers())&&java.util.Map.class.isAssignableFrom(f.getType())){f.setAccessible(true);java.util.Map<?,?>m=weakMap(f.get(null),0);if(m!=null&&!m.isEmpty())maps.add(m);}SchemaCache.unload();SchemaCache.unload();boolean ok=!maps.isEmpty();for(java.util.Map<?,?>m:maps)ok&=m.isEmpty();add(out,Boolean.toString(ok&&SchemaCache.load("java.lang.String")==String.class));}catch(Throwable e){add(out,"false");}`;
+  if(reviewed&&action==='threadlocal')return `try{SchemaCache.load("java.util.ArrayList");java.util.List<ThreadLocal<?>>tls=new java.util.ArrayList<>();for(java.lang.reflect.Field f:SchemaCache.class.getDeclaredFields())if(java.lang.reflect.Modifier.isStatic(f.getModifiers())&&ThreadLocal.class.isAssignableFrom(f.getType())){f.setAccessible(true);ThreadLocal<?>tl=(ThreadLocal<?>)f.get(null);if(tl!=null&&tl.get()!=null)tls.add(tl);}SchemaCache.unload();boolean ok=!tls.isEmpty();for(ThreadLocal<?>tl:tls)ok&=tl.get()==null;add(out,Boolean.toString(ok));}catch(Throwable e){add(out,"false");}`;
   if(action==='weak')return `try{java.lang.reflect.Field f${i}=SchemaCache.class.getDeclaredField("CACHE");f${i}.setAccessible(true);String g${i}=f${i}.getGenericType().getTypeName();add(out,Boolean.toString(f${i}.get(null) instanceof java.util.WeakHashMap&&g${i}.contains("ClassLoader")&&g${i}.contains("WeakReference")));}catch(Throwable e){add(out,"false");}`;
   if(action==='hit')return `try{Class<?>a${i}=SchemaCache.load("java.util.ArrayList");Class<?>b${i}=SchemaCache.load("java.util.ArrayList");add(out,Boolean.toString(a${i}==b${i}));}catch(Exception e){add(out,"false");}`;
   if(action==='unload')return `try{SchemaCache.load("java.lang.String");SchemaCache.unload();SchemaCache.unload();SchemaCache.unload();add(out,Boolean.toString(SchemaCache.load("java.lang.String")==String.class));}catch(Throwable e){add(out,"false");}`;
@@ -92,12 +95,13 @@ function callSource(adapter:JavaJsonAdapter,entrypoint:string,args:JsonValue[],i
   return `java.util.concurrent.atomic.AtomicReference<Throwable>er${i}=new java.util.concurrent.atomic.AtomicReference<>();Thread[]ts${i}=new Thread[${threads}];for(int j=0;j<ts${i}.length;j++)ts${i}[j]=new Thread(()->{try{for(int k=0;k<${loops};k++){SchemaCache.load("java.util.ArrayList");if(k%20==0)SchemaCache.unload();}}catch(Throwable t){er${i}.compareAndSet(null,t);}});for(Thread t:ts${i})t.start();for(Thread t:ts${i})try{t.join();}catch(Exception e){}add(out,Boolean.toString(er${i}.get()==null));`;
 }
 function driverSource(contract:IsolatedJavaJsonContract,calls:JsonValue[][]):string {
-  return `class Driver {static boolean first=true;static void add(StringBuilder b,String v){if(!first)b.append(',');first=false;b.append(v);}static int fds(){String[]x=new java.io.File("/proc/self/fd").list();return x==null?-1:x.length;}static boolean ascending(java.util.List<Integer>x){for(int i=1;i<x.size();i++)if(x.get(i)<x.get(i-1))return false;return true;}static String jsonInts(java.util.List<Integer>x){StringBuilder b=new StringBuilder("[");for(int i=0;i<x.size();i++){if(i>0)b.append(',');b.append(x.get(i));}return b.append(']').toString();}public static void main(String[]x){StringBuilder out=new StringBuilder("[");${calls.map((a,i)=>callSource(contract.adapter,contract.entrypoint,a,i)).join('\n')}System.out.print(out.append(']'));}}`;
+  return `class Driver {${contract.protocol==='isolated-java-json-v3'?reviewedWeakCacheHelpers:''}static boolean first=true;static void add(StringBuilder b,String v){if(!first)b.append(',');first=false;b.append(v);}static int fds(){String[]x=new java.io.File("/proc/self/fd").list();return x==null?-1:x.length;}static boolean ascending(java.util.List<Integer>x){for(int i=1;i<x.size();i++)if(x.get(i)<x.get(i-1))return false;return true;}static String jsonInts(java.util.List<Integer>x){StringBuilder b=new StringBuilder("[");for(int i=0;i<x.size();i++){if(i>0)b.append(',');b.append(x.get(i));}return b.append(']').toString();}public static void main(String[]x){StringBuilder out=new StringBuilder("[");${calls.map((a,i)=>callSource(contract.adapter,contract.entrypoint,a,i,contract.protocol==='isolated-java-json-v3')).join('\n')}System.out.print(out.append(']'));}}`;
 }
+const reviewedWeakCacheHelpers=`static java.util.Map<?,?> weakMap(Object value,int depth)throws Exception{if(value instanceof java.util.WeakHashMap)return(java.util.Map<?,?>)value;if(!(value instanceof java.util.Map)||depth>=4)return null;for(Class<?>c=value.getClass();c!=null;c=c.getSuperclass())for(java.lang.reflect.Field f:c.getDeclaredFields())if(!java.lang.reflect.Modifier.isStatic(f.getModifiers())&&java.util.Map.class.isAssignableFrom(f.getType())){f.setAccessible(true);Object nested=f.get(value);if(nested!=value){java.util.Map<?,?>m=weakMap(nested,depth+1);if(m!=null)return m;}}return null;}static boolean weakValues(java.util.Map<?,?>m){for(Object v:m.values()){if(v instanceof java.lang.ref.WeakReference)continue;if(v instanceof java.util.Map&&weakValues((java.util.Map<?,?>)v))continue;return false;}return true;}`;
 export function isolatedJavaOptions(code:string,contract:IsolatedJavaJsonContract,calls:JsonValue[][],compileOnly=false):ContainerRunOptions {
   if(!validIsolatedJavaJsonContract({...contract,cases:[{id:'input',calls,expected:calls.map(()=>({equals:null}))}]}))throw Error('Invalid Java observation input');
-  const advanced=contract.protocol==='isolated-java-json-v2';
-  return {image:JAVA_JSON_IMAGE,command:['sh','-c',`mkdir -p /tmp/classes && javac -d /tmp/classes Candidate.java Driver.java${compileOnly?'':' && java -Dfile.encoding=UTF-8 -cp /tmp/classes Driver'}`],
+  const advanced=contract.protocol!=='isolated-java-json-v1';
+  return {image:JAVA_JSON_IMAGE,command:['sh','-c',`mkdir -p /tmp/classes && javac -d /tmp/classes Candidate.java Driver.java${compileOnly?'':` && java ${contract.protocol==='isolated-java-json-v3'?'--add-opens java.base/java.util=ALL-UNNAMED ':''}-Dfile.encoding=UTF-8 -cp /tmp/classes Driver`}`],
     files:[{path:'Candidate.java',content:candidateSource(code,contract.adapter)},{path:'Driver.java',content:driverSource(contract,calls)}],
     localImageOnly:true,readOnlyRoot:true,readOnly:true,networkDisabled:true,runAsNonRoot:true,memoryMb:advanced?512:384,cpuLimit:1,pidsLimit:advanced?192:64,timeoutMs:advanced?25000:8000,maxOutputBytes:65536,
     env:{HOME:'/tmp',TMPDIR:'/tmp',MAVEN_CONFIG:'/tmp/.m2'},};

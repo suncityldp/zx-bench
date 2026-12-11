@@ -112,7 +112,7 @@ const EVIDENCE_STREAM_LIMIT = 2_000;
 /** 以结构化形式保留两个输出流，既保留根因又避免数据库证据无限膨胀。 */
 function appendExecutionEvidence(
   evidence: string[],
-  kind: 'preflight' | 'hidden_test',
+  kind: 'preflight' | 'hidden_test' | 'public_test',
   description: string,
   result: ScriptRunResult,
 ) {
@@ -209,10 +209,10 @@ export async function qualifyProjectDependencies(scenario: Scenario): Promise<Ex
   return receipt;
 }
 
-export const projectRepairEvaluator: Evaluator = {
+function makeProjectRepairEvaluator(reviewed: boolean): Evaluator { return {
   name: 'project_repair',
-  version: '1.3.0',
-  compatibleVersions: ['1.2.0'],
+  version: reviewed ? '1.4.0' : '1.3.0',
+  compatibleVersions: reviewed ? [] : ['1.2.0'],
   executionPreflight: qualifyProjectDependencies,
 
   async evaluate(
@@ -230,6 +230,11 @@ export const projectRepairEvaluator: Evaluator = {
     const initialFiles = req.files ?? [];
     const hiddenFiles = req.hiddenTestFiles ?? [];
     const hiddenTests = req.hiddenTests ?? [];
+    const tests = reviewed
+      ? [...(req.publicTests ?? []).map(test => ({ ...test, kind: 'public_test' as const })),
+        ...hiddenTests.map(test => ({ ...test, kind: 'hidden_test' as const }))]
+      : hiddenTests.map(test => ({ ...test, kind: 'hidden_test' as const }));
+    if (reviewed && tests.some(test => !test.script.trim())) throw new Error(`Project test has no executable command: ${scenario.id}`);
     const image = req.image ?? LANG_IMAGE[lang] ?? 'python:3.12-alpine';
     const executionPolicy = req.executionPolicy;
     const requiresNetwork = executionPolicy?.network === 'required';
@@ -245,7 +250,9 @@ export const projectRepairEvaluator: Evaluator = {
 
     // 2. 物化工作区
     if (process.env.ZXB_PR_TRACE) console.log('[PR] 2 buildWorkspaceFiles 开始');
-    const workspaceFiles = buildWorkspaceFiles(initialFiles, replacements, hiddenFiles);
+    const trustedTests = reviewed
+      ? initialFiles.filter(file => /(^|\/)(?:tests?|__tests__)\//i.test(normalizePath(file.path))) : [];
+    const workspaceFiles = buildWorkspaceFiles(initialFiles, replacements, [...trustedTests, ...hiddenFiles]);
     if (process.env.ZXB_PR_TRACE) console.log('[PR] 2 完成 files=' + workspaceFiles.length);
 
     // 3. 跑隐藏测试脚本
@@ -310,7 +317,7 @@ export const projectRepairEvaluator: Evaluator = {
 
     const results: ScriptRunResult[] = [];
     let envErrorReason: string | null = null;
-    for (const ht of hiddenTests) {
+    for (const ht of tests) {
       if (!ht.script || !ht.script.trim()) {
         evidence.push('跳过无 script 的测试: ' + ht.description);
         continue;
@@ -323,7 +330,7 @@ export const projectRepairEvaluator: Evaluator = {
       // 测试（有 PASS/FAIL），却被 `mkdir /root: Permission denied` 命中
       // `HOME=/root unwritable` 模式，把已判的 test_pass 整块隔离掉。
       const stderr = stripMavenEntrypointNoise(r.stderr);
-      appendExecutionEvidence(evidence, 'hidden_test', ht.description, { ...r, stderr });
+      appendExecutionEvidence(evidence, ht.kind, ht.description, { ...r, stderr });
       // A compiler failure is already decisive for this workspace. Do not let a
       // later cold dependency fetch hide it by reclassifying the whole answer as
       // environment_error. Assertion/test failures still run the remaining cases.
@@ -338,7 +345,7 @@ export const projectRepairEvaluator: Evaluator = {
         envErrorReason = envInfo.reason ?? 'test environment unavailable';
         break;
       }
-      if (r.timedOut && executionPolicy?.coldStartTimeoutIsEnvironmentError === true) {
+      if (!reviewed && r.timedOut && executionPolicy?.coldStartTimeoutIsEnvironmentError === true) {
         envErrorReason = 'network-required cold container test timed out';
         break;
       }
@@ -352,13 +359,13 @@ export const projectRepairEvaluator: Evaluator = {
     } else {
       // 4. test_pass 得分（通过率）
       const passed = results.filter((r) => r.passed).length;
-      if (results.length > 0) axisScores.test_pass = Math.round((passed / results.length) * 100);
+      if (results.length > 0) axisScores.test_pass = reviewed ? passed / tests.length * 100 : Math.round((passed / results.length) * 100);
       axisEvidence.test_pass = results.length > 0 ? 'verified' : 'unmeasured';
     }
 
     // 5. api_stability：入口函数签名是否保留（启发式：替换文件中仍含 functionName）
     const fnName = req.functionName;
-    if (fnName) {
+    if (!reviewed && fnName) {
       const initialEntry = initialFiles.map((f) => f.content).join('\n');
       const hiddenPaths = new Set(hiddenFiles.map(f => normalizePath(f.path)));
       const finalEntry = workspaceFiles.filter(f => !hiddenPaths.has(normalizePath(f.path))).map(f => f.content).join('\n');
@@ -372,7 +379,7 @@ export const projectRepairEvaluator: Evaluator = {
 
     // 6. static_signals：关键词命中（错误处理/性能/重构质量由 LLM judge 复核）
     const keywords = req.explanationKeywords ?? [];
-    if (keywords.length > 0) {
+    if (!reviewed && keywords.length > 0) {
       const hit = keywords.filter((k) => modelOutput.includes(k)).length;
       axisScores.static_signals = Math.round((hit / keywords.length) * 100);
       axisEvidence.static_signals = 'rule';
@@ -380,8 +387,10 @@ export const projectRepairEvaluator: Evaluator = {
 
     // 7. scope_discipline：模型是否改动过多文件（简单启发式）
     const changedCount = Object.keys(replacements).length;
-    axisScores.scope_discipline = changedCount <= initialFiles.length ? 100 : Math.max(0, 100 - (changedCount - initialFiles.length) * 20);
-    axisEvidence.scope_discipline = 'rule';
+    if (!reviewed) {
+      axisScores.scope_discipline = changedCount <= initialFiles.length ? 100 : Math.max(0, 100 - (changedCount - initialFiles.length) * 20);
+      axisEvidence.scope_discipline = 'rule';
+    }
 
     // 8. 加权总分
     const weights = (scenario.scoring?.weights ?? {}) as Record<string, number>;
@@ -392,7 +401,7 @@ export const projectRepairEvaluator: Evaluator = {
       output_completeness: 0.15,
       scope_discipline: 0.15,
     };
-    const w = Object.keys(defaultWeights).length > 0 && Object.keys(weights).length > 0 ? weights : defaultWeights;
+    const w = reviewed ? { test_pass: 0.9, output_completeness: 0.1 } : Object.keys(weights).length > 0 ? weights : defaultWeights;
     let sum = 0;
     let wsum = 0;
     let declaredWeight = 0;
@@ -419,4 +428,7 @@ export const projectRepairEvaluator: Evaluator = {
       humanReviewRequired: results.length === 0,
     } as Partial<ScenarioResult>;
   },
-};
+}; }
+
+export const projectRepairEvaluator = makeProjectRepairEvaluator(false);
+export const reviewedProjectRepairEvaluator = makeProjectRepairEvaluator(true);

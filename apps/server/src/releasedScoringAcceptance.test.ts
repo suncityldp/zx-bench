@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EvalRunConfig, Scenario } from '@zxbench/types';
-import { buildUltraEvidenceExam, ultraEvidenceReferenceOutput, ultraBatchPartEvaluator, verifyBenchmarkPack } from '@zxbench/core';
+import { buildPublicEvidenceRevision, buildUltraEvidenceExam, EVIDENCE_PUBLIC_CONTRACT_VERSION, ultraEvidenceReferenceOutput, ultraBatchPartEvaluator, verifyBenchmarkPack } from '@zxbench/core';
 import { releasedBenchmark, selectReleasedPack } from './releasedBenchmark.js';
 import { hasReviewedReleasedRubric, releasedJudgeConfig } from './releasedJudgePolicy.js';
 
@@ -35,12 +35,15 @@ describe('release acceptance: scoring routes across all dimensions',()=>{
     expect(releasedBenchmark().byId.get(legacy.id)).toBe(legacy);
   });
 
-  it('replays both released legacy progressive groups on their canonical references',async()=>{
+  it('replays every released progressive contract on its matching canonical reference',async()=>{
     const parts = new Map(buildUltraEvidenceExam().parts.map(p=>[p.id,p]));
     const active = bank.filter(s=>/^([DH]X3)-\d+-P\d$/.test(s.id)&&s.grader==='ultra_batch_part');
     expect(active).toHaveLength(92);
     for (const s of active) {
-      const result = await ultraBatchPartEvaluator.evaluate(s,ultraEvidenceReferenceOutput(parts.get(s.id)!),{} as never);
+      const original = parts.get(s.id)!;
+      const part = s.scenarioVersion === EVIDENCE_PUBLIC_CONTRACT_VERSION
+        ? buildPublicEvidenceRevision(original)! : original;
+      const result = await ultraBatchPartEvaluator.evaluate(s,ultraEvidenceReferenceOutput(part),{} as never);
       expect(result.environmentError,s.id).not.toBe(true);
       expect(result.totalScore,s.id).toBe(100);
     }

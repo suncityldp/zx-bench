@@ -64,7 +64,7 @@ describe('qualified native artifact and Python availability', ()=>{
   vi.stubEnv('ZXBENCH_LOCAL_BENCHMARK_ROOT',undefined);
   const pack=await selectQualifiedNativePack({...config,scenarioIds:['NEXT-PR-AGENT-031']});
   const s=pack!.scenarios[0];
-  expect((s.requirements as any).nativeSource.binding.path).toBe('data/execution/program-native-artifacts-v4.json');
+  expect((s.requirements as any).nativeSource.binding.path).toBe('data/execution/program-native-artifacts-v5.json');
   expect(s.scenarioVersion).toBe('2.2.0-program-contract-v5');
   expect(s.goldSource).toBe('data/execution/program-engineering/qualification-v4/NEXT-PR-AGENT-031.json');
  });

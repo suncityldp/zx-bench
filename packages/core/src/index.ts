@@ -52,7 +52,7 @@ export type { GoCandidateOutput,GoSavedAnswer,GoCandidateSource,GoCandidateIdent
   GoExperimentReport,GoExperimentResult } from './go/experiment.js';
 export { bugFindingEvaluator } from './evaluators/bugFinding.js';
 export { codeRepairEvidenceEvaluator, codeRepairEvaluator, reviewedNoBugEvaluator,reviewedNoBugFenceEvaluator,reviewedRepairEvaluator,reviewedRepairDeliveryEvaluator } from './evaluators/codeRepair.js';
-export { projectRepairEvaluator } from './evaluators/projectRepair.js';
+export { projectRepairEvaluator, reviewedProjectRepairEvaluator } from './evaluators/projectRepair.js';
 export { structuredOutputEvaluator,reviewedStructuredOutputEvaluator,reviewedRegexOutputEvaluator } from './evaluators/structuredOutput.js';
 export { structuredContractEvaluator, prepareStructuredContract } from './evaluators/structuredContract.js';
 export { structuredContractV2Evaluator, structuredContractV3Evaluator, prepareExtendedContract } from './evaluators/structuredContractV2.js';
@@ -168,7 +168,7 @@ export type { ObservedDimensionModel, LightweightDiscriminationOptions } from '.
 export { ULTRA_MATH_RUBRIC_VERSION, ULTRA_MATH_RUBRICS, ULTRA_MATH_RELEASE, scoreUltraMathRubric, compareUltraMathScores } from './evaluationLab/ultraMathRubric.js';
 export type { UltraOutcome, UltraAxis, UltraFinding, UltraCriterion, UltraPartRubric, UltraAnswer, UltraCriterionReview, UltraPartReview } from './evaluationLab/ultraMathRubric.js';
 export { buildUltraMathQuestions } from './evaluationLab/ultraMathQuestions.js';
-export { buildEvidenceExam as buildUltraEvidenceExam, buildHx303P3Revision, buildRevisedEvidencePart, hasUnorderedEvidenceFields, EVIDENCE_UNORDERED_VERSION, referenceOutput as ultraEvidenceReferenceOutput, gradePart as gradeUltraEvidencePart, scoreExam as scoreUltraEvidenceExam, examMessages as ultraEvidenceExamMessages } from './evaluationLab/evidenceExam/index.js';
+export { buildEvidenceExam as buildUltraEvidenceExam, buildHx303P3Revision, buildRevisedEvidencePart, buildPublicEvidenceRevision, hasUnorderedEvidenceFields, EVIDENCE_UNORDERED_VERSION, EVIDENCE_PUBLIC_CONTRACT_VERSION, referenceOutput as ultraEvidenceReferenceOutput, gradePart as gradeUltraEvidencePart, scoreExam as scoreUltraEvidenceExam, examMessages as ultraEvidenceExamMessages } from './evaluationLab/evidenceExam/index.js';
 export { evidenceCatalogGroups } from './evaluationLab/evidenceExam/catalog.js';
 export { buildExamPaper, loadPaperSource, paperSourceIdentity, paperSourceVersion } from './evaluationLab/examExpansion/index.js';
 export type { EvidenceCatalogGroup, EvidenceCatalogPart, ExactEvidenceItem } from './evaluationLab/evidenceExam/catalog.js';

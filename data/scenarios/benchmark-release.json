@@ -963,7 +963,7 @@
   "programEngineeringReplacements": 60,
   "executionScope": {
     "path": "released-execution-ids.json",
-    "sha256": "cf15f3ca23922d08f507fbb5f014868d8bf50a5b2bdde87d3de6866ab28cee97"
+    "sha256": "ed773726ad85b6e82f4ddaa6460a4bbe45eee6ffa76afa57bb4be71477caf5c9"
   },
   "publicRuntime": {
     "bundledQuestions": 973,
@@ -1072,5 +1072,30 @@
     "noBug": 12,
     "regexBasicFormat": 1,
     "historicalRulesRetained": true
+  },
+  "nativeBoundaryRevision": {
+    "version": "program-boundary-and-coverage-v5",
+    "members": 60,
+    "behaviorChanged": 10,
+    "otherMembersBindingUpdated": 50,
+    "historicalScorersRetained": true
+  },
+  "projectExecutionRevision": {
+    "version": "project-execution-v2",
+    "tasks": 6,
+    "previousScorersRetained": true,
+    "otherLegacyProjectsPending": 20
+  },
+  "repairEquivalenceRevision": {
+    "version": "repair-equivalence-v2",
+    "tasks": 4,
+    "historicalScorersRetained": true
+  },
+  "progressivePublicContractRevision": {
+    "version": "1.3.0-public-v2",
+    "changes": 49,
+    "goldChanged": 1,
+    "originalPaperRetained": true,
+    "cumulativeProductionContextVerified": true
   }
 }

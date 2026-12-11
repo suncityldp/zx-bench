@@ -38,8 +38,8 @@ describe('project_repair executionPolicy 题库契约', () => {
     expect(projectRepair.filter(s => s.id.startsWith('NEXT-PR-MULTI-'))).toHaveLength(6);
     for (const scenario of projectRepair) {
       const multiFile = scenario.id.startsWith('NEXT-PR-MULTI-');
-      expect(scenario.graderVersion).toBe(multiFile || scenario.requirements.programRevision ? '1.3.0' : '1.2.0');
-      expect(scenario.scenarioVersion).toBe(multiFile ? '1.0.0' : scenario.requirements.programRevision ? '1.3.0' : scenario.id === 'CP-L4-RS-001' ? '1.2.1' : '1.2.0');
+      expect(scenario.graderVersion).toBe(multiFile ? '1.4.0' : scenario.requirements.programRevision ? '1.3.0' : '1.2.0');
+      expect(scenario.scenarioVersion).toBe(multiFile ? '2.0.0-project-contract' : scenario.requirements.programRevision ? '1.3.0' : scenario.id === 'CP-L4-RS-001' ? '1.2.1' : '1.2.0');
       expect(scenario.scenarioHash).toBe(hashScenarioShort(scenario));
     }
   });

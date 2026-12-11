@@ -286,8 +286,8 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
   // ---- 多文件项目修复：project_repair（长任务，多文件工作区 + 容器测试套件） ----
   project_repair: {
     grader: 'project_repair',
-    version: '1.3.0',
-    compatibleVersions: ['1.2.0'],
+    version: '1.4.0',
+    compatibleVersions: ['1.3.0', '1.2.0'],
     dimension: 'program',
     consumedFields: ['files', 'hiddenTestFiles', 'hiddenTests', 'publicTests', 'functionName', 'explanationKeywords', 'image', 'executionPolicy', 'developmentShadow'],
     declaredFields: ['files', 'hiddenTestFiles', 'hiddenTests', 'publicTests', 'functionName', 'explanationKeywords', 'image', 'executionPolicy', 'developmentShadow'],

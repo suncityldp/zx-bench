@@ -1,0 +1,124 @@
+{
+  "version": "program-boundary-and-coverage-v5",
+  "sourceId": "NEXT-PR-AGENT-022",
+  "qualifiedAt": "2026-12-11T10:05:36.805Z",
+  "scope": "Original or explicitly corrected source reference, executable public-obligation controls and complete Docker suites. Agent/source labels, no independent human gold.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-022.json",
+    "sha256": "0c2c61890bc511298eadd93b055fa6fbf59dbef48d243a0004c1058804fe3336"
+  },
+  "reference": {
+    "source": "Frozen author reference, no new model calls",
+    "reviewedReference": null,
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task22-rule-jit-js.mjs",
+    "sha256": "78bb75cf9fc18bab9a2f8fd2169cb1221064dc42ee7b9743c80b610ed5a67b13",
+    "candidateSha256": "24bbc201ae81eab19f83804ba9c16b04818d33e08e020cce56c270618da74a52",
+    "gradingAssets": {
+      "grade-captured-project-v8.mjs": "e19c3cc6d0f6082068820e92f8a14761fb07cbe0b9cfcdc21e9ebccbfb0e053f",
+      "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+      "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+      "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31",
+      "reviewed-hidden-v8/NEXT-PR-AGENT-022.json": "dc11d2d6eb179f3f91b94440ada0703ea82995937046599d28e1d763408ace63"
+    }
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 86.49,
+    "exactScore": 86.49,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 66.22
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 26.49,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_nested_paths_and_proto_safety",
+        "description": "Nested dot/array path extraction, falsy values, missing intermediates, and prototype-chain safety",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_nested_paths_and_proto_safety\n\nZXB_NATIVE_COMPLETED_d824aa1d-50ee-42bb-aa5a-c08e53418e69:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_wildcard_matching_and_escaping",
+        "description": "Wildcard matching, literal escapes, regex metacharacter safety, and anti-backtracking linearity",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_wildcard_matching_and_escaping\n\nZXB_NATIVE_COMPLETED_3dd9cec7-1824-4509-a540-a6858ae1a93c:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_numeric_ranges_and_type_strictness",
+        "description": "Type-strict numeric ranges, between boundaries, exists semantics, and missing-field handling",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_numeric_ranges_and_type_strictness\n\nZXB_NATIVE_COMPLETED_4b610bc2-8389-43d2-8f42-47d58b885376:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_boolean_nesting_and_short_circuit",
+        "description": "Nested all/any/not logic, empty clauses, and strict left-to-right short-circuit evaluation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_boolean_nesting_and_short_circuit\n\nZXB_NATIVE_COMPLETED_fceb8f80-4858-4fe1-ad83-89da03e07cde:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_rule_lifecycle_priority_and_first_match",
+        "description": "Priority tie-breaking, firstMatchOnly, updateRule/removeRule lifecycle, and streaming iterables",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_rule_lifecycle_priority_and_first_match\n\nZXB_NATIVE_COMPLETED_693f310e-6067-4bd9-9421-9a23cba44872:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_edge_cases_and_determinism",
+        "description": "Empty engine, duplicate rule rejection, non-object events, and case-insensitive string ops",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_edge_cases_and_determinism\n\nZXB_NATIVE_COMPLETED_1a369cb5-42df-48aa-80d8-9c3dd2d161ae:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "rules": 410,
+      "events_processed": 100000,
+      "matched_events": 48750,
+      "total_matches": 167600,
+      "checksum": 21644700,
+      "elapsed_ms": 85.23,
+      "events_per_sec": 1173256.5,
+      "perf_points": 26.49
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v8.mjs": "e19c3cc6d0f6082068820e92f8a14761fb07cbe0b9cfcdc21e9ebccbfb0e053f",
+    "reviewed-hidden-v8/NEXT-PR-AGENT-022.json": "dc11d2d6eb179f3f91b94440ada0703ea82995937046599d28e1d763408ace63",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false
+}

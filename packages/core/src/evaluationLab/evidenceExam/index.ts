@@ -120,6 +120,31 @@ const reviewedUnorderedPaths: Readonly<Record<string, readonly string[]>> = {
   'HX3-12-P3': ['A_color.candidates', 'A_has_R.candidates'],
 };
 export const EVIDENCE_UNORDERED_VERSION = '1.2.0-unordered-v1';
+export const EVIDENCE_PUBLIC_CONTRACT_VERSION = '1.3.0-public-v2';
+export function hasPublicEvidenceRevision(id: string) {
+  return id === 'DX3-09-P1' || id.startsWith('DX3-08-P') || /^HX3-(?:0[1-9]|10|12)-P[1-4]$/.test(id);
+}
+/** Explicit future prompt and gold revisions; original cumulative papers stay reproducible. */
+export function buildPublicEvidenceRevision(part: EvidenceExam['parts'][number]) {
+  if (!hasPublicEvidenceRevision(part.id)) return undefined;
+  const next = structuredClone(buildRevisedEvidencePart(part) ?? part);
+  let content = next.question.messages[0].content;
+  if (part.id.startsWith('HX3-')) {
+    content = content.replace(
+      '每项都必须给出status、有限结论value及最小相关sources；不能因为局部未知而拒绝回答其余可确定字段。sources按编号升序。',
+      '各项按本问指定的字段结构作答，不额外套用统一对象。需要status时使用determined、insufficient或conflict；确定结论放value，未确定且未列有限候选时value填null，有限候选按本问结构放candidates。本问要求candidates时不再强求value。需要sources时用最小相关材料编号并升序排列。不能因为局部未知而拒绝回答其余可确定字段。',
+    );
+  }
+  if (part.id.startsWith('DX3-08-P')) content += '\n结果编码：adopted表示表决通过，rejected表示未通过。result、amendment_result、final_result的确定结果或候选均使用这两个英文编码；保留status/candidates/value的本问指定结构。';
+  if (part.id === 'DX3-09-P1') {
+    const item = next.items[0];
+    if (item.kind !== 'exact') throw new Error('Unexpected billing item');
+    (item.expected as Record<string, JsonValue>).month = '1月';
+    content += '\nmonth按材料提供的月份写为“1月”，不补充材料未给出的年份。';
+  }
+  const question = { id: part.id, dimension: part.dimension, messages: [{ role: 'user' as const, content }] };
+  return { ...next, question: { ...question, questionHash: snapshotHash(question) } };
+}
 export function hasUnorderedEvidenceFields(id: string) {
   return Object.hasOwn(reviewedUnorderedPaths, id);
 }
@@ -150,7 +175,7 @@ function normalizeReviewedArrays(expected: JsonValue, answer: unknown, paths: re
   return normalized;
 }
 export function gradePart(part:EvidenceExam['parts'][number],output:string, scenarioVersion?:string){
-  const unordered = scenarioVersion === EVIDENCE_UNORDERED_VERSION && hasUnorderedEvidenceFields(part.id)
+  const unordered = [EVIDENCE_UNORDERED_VERSION, EVIDENCE_PUBLIC_CONTRACT_VERSION].includes(scenarioVersion ?? '') && hasUnorderedEvidenceFields(part.id)
     ? reviewedUnorderedPaths[part.id] : [];
   const parsed=committedItems(output,part.items.map(i=>i.key));
   const items=part.items.map(i=>{
