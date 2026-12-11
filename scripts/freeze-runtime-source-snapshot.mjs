@@ -17,6 +17,7 @@ const semanticPaths = ['packages/core/src/evaluators/semanticMeaningReview.ts','
 const deploymentPaths = ['packages/core/src/execution/imagePreflight.ts','packages/core/src/execution/sessionRunner.ts','packages/core/src/orchestrator.ts','apps/server/src/index.ts','apps/server/src/registerEvaluators.ts','apps/server/src/applicationVersion.ts','scripts/check-docker-images.mjs','scripts/prepare-docker-images.mjs','scripts/export-docker-images.mjs','scripts/configure-server-env.mjs','scripts/check-deployment.mjs','docker/execution-images/runtime.json'];
 const bugfixPaths = ["apps/server/src/candidateConnection.ts","packages/core/src/evaluators/reviewedHallucination.ts","packages/core/src/evaluators/hallucinationResistance.ts","apps/server/src/modelSecrets.ts","packages/core/src/model/caller.ts","packages/core/src/evaluators/codeRepair.ts","packages/core/src/evaluators/reviewedWorldFacts.ts","scripts/lib/safety-contract-repairs.mjs"];
 const optionalResourcePaths = [
+  'packages/core/src/evaluationLab/source11Native.ts',
   'packages/core/src/evaluators/reviewedRepair.ts','packages/core/src/execution/isolatedCsharpJson.ts','packages/core/src/execution/bashRunner.ts',
   'data/execution/program-native-artifacts-v4.json',
   'data/execution/program-engineering/grade-captured-project-v4.mjs','data/execution/program-engineering/grade-captured-project-v5.mjs',
