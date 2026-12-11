@@ -1,0 +1,221 @@
+{
+  "version": "program-public-contract-review-v4",
+  "sourceId": "NEXT-PR-AGENT-014",
+  "qualifiedAt": "2026-12-11T09:18:19.839Z",
+  "scope": "Public-obligation and valid-alternative controls, original author reference, actual container completion; not independent human gold or external performance certification.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-014.json",
+    "sha256": "90cf0283a6c6cf04ab9e762520d74b83eae7d7a2b5e5aceedf5aa74b58e93144"
+  },
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task14-robinhood-cpp.mjs",
+    "sha256": "6f93ee002466588a240750f295aec365ef309009ad1ceb6decf884f9bd371311",
+    "candidateSha256": "b662a9279ead9abd9a42d9b4c403f7ce1470c63d2d2cde3e50da5f847f62ca4f"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 92.21,
+    "exactScore": 92.21,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 80.53
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 32.21,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_probe_chain_erase",
+        "description": "Erase preserves probe chains and prevents duplicate re-insertions",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t1",
+            "stderr": "ZXB_NATIVE_COMPLETED_3f5469c2-11ca-44cc-b8eb-f15c5f916279:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t1",
+            "stderr": "ZXB_NATIVE_COMPLETED_c8b2d80a-dfcd-4ef5-9be8-85779edae25d:ok"
+          }
+        ]
+      },
+      {
+        "id": "t2_growth_and_rehash",
+        "description": "Growth, non-power-of-two initial capacities, and leak-free rehash under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t2",
+            "stderr": "ZXB_NATIVE_COMPLETED_4a41fed8-b7e9-4bc8-b6dc-fcf81851b4ff:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t2",
+            "stderr": "ZXB_NATIVE_COMPLETED_e9a6d320-7713-4b45-a042-b3fdeea08ef1:ok"
+          }
+        ]
+      },
+      {
+        "id": "t3_copy_move_semantics",
+        "description": "Deep copy, self-assignment, and move semantics under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t3",
+            "stderr": "ZXB_NATIVE_COMPLETED_a0c036d1-3f6e-401c-941c-5001bf392e55:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t3",
+            "stderr": "ZXB_NATIVE_COMPLETED_a9c92209-f193-46af-973a-0c5f86949821:ok"
+          }
+        ]
+      },
+      {
+        "id": "t4_edge_cases_and_reserve",
+        "description": "Empty/NUL/long keys, extreme int64 values, clear(), and reserve()",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t4",
+            "stderr": "ZXB_NATIVE_COMPLETED_4c2593ad-c614-467f-a34f-fef45158786f:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t4",
+            "stderr": "ZXB_NATIVE_COMPLETED_9201af67-3bca-4c96-94f0-ff63c3cde16d:ok"
+          }
+        ]
+      },
+      {
+        "id": "t5_randomized_oracle",
+        "description": "40,000-op randomized differential oracle against std::unordered_map",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t5",
+            "stderr": "ZXB_NATIVE_COMPLETED_3ed0d6a8-2063-4929-a640-bf05368702d7:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t5",
+            "stderr": "ZXB_NATIVE_COMPLETED_c5c02116-20e8-4544-8f1e-a8f20abb19a4:ok"
+          }
+        ]
+      },
+      {
+        "id": "t6_sustained_churn_bounded",
+        "description": "60,000 erase+insert churn cycles without unbounded capacity growth",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t6",
+            "stderr": "ZXB_NATIVE_COMPLETED_240d2609-727b-44b0-bfe7-6cdf5bd42579:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t6",
+            "stderr": "ZXB_NATIVE_COMPLETED_6a24697e-8e4e-4f31-a192-3cbe421d2e52:ok"
+          }
+        ]
+      }
+    ],
+    "perfMetrics": {
+      "ops": 300000,
+      "elapsed_sec": 0.0221,
+      "ops_per_sec": 13577802.6,
+      "final_size": 20000,
+      "final_capacity": 32768,
+      "load_efficiency": 0.6104,
+      "max_probe_distance": 11,
+      "speed_points": 26.21,
+      "mem_points": 6.01,
+      "checksum": 7535845255,
+      "perf_points": 32.21
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v6.1.mjs": "f0c7963e1cd66ca4d5887eedecb661735650628846a0931903c9f9919c07561c",
+    "reviewed-hidden-v6.1/NEXT-PR-AGENT-014.json": "17fad7e9c7b86db6eeac1dade2faefd70d7b304429e04d10a2f3a059baaebb9b",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false,
+  "controls": "ASan startup control and use-after-free canary, plus behavior-specific controls retained in the audit directory."
+}

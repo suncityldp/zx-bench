@@ -107,7 +107,7 @@ export const structuredOutputEvaluator: Evaluator = {
     const criterionResults: CriterionResult[] = [];
     const evidence: string[] = [];
     const requirements = readRequirements(scenario);
-    const reviewedFields=scenario.graderVersion==='schema_compliance_v7';
+    const reviewedFields=['schema_compliance_v7','schema_compliance_v8'].includes(scenario.graderVersion??'');
     if (requirements.generatedXml) return evaluateGeneratedXml(modelOutput, requirements.generatedXml);
     if (requirements.generatedHtml) return evaluateGeneratedHtml(modelOutput, requirements.generatedHtml);
     if (requirements.generatedXsd) return evaluateGeneratedXsd(modelOutput, requirements.generatedXsd);
@@ -815,17 +815,18 @@ function evaluateConstraint(constraint: string, data: unknown, corpus: string): 
       && (total[2] === '' || money(total[2]) === 845) && money(total[4]) === 465655;
   }
 
-  if (constraint === 'regexPatternFixtures'||constraint==='regexPatternFixturesV2') {
+  if (constraint === 'regexPatternFixtures'||constraint==='regexPatternFixturesV2'||constraint==='regexPatternFixturesV3') {
     const patterns = (data as { patterns?: unknown } | null)?.patterns;
     if (!Array.isArray(patterns) || patterns.length !== 5) return false;
     const fixtures: { name: RegExp; yes: string[]; no: string[] }[] = [
       { name: /手机|电话/, yes: ['13812345678','14712345678','16612345678','19912345678'], no: ['12812345678','23812345678','1381234567'] },
-      { name: /身份/, yes: ['11010119900307123X','440305198712120012'], no: ['11010119900307123','11010119901307123X'] },
+      { name: /身份/, yes: ['11010119900307123X','440305198712120012'], no: constraint==='regexPatternFixturesV3'
+        ?['11010119900307123','11010119900307123A','01010119900307123X']:['11010119900307123','11010119901307123X'] },
       { name: /车牌/, yes: ['京A12345','沪AD12345','粤B12345'], no: ['京A1234','AA12345'] },
       { name: /金额|人民币/, yes: ['¥1,234,567.89','99.9','¥100'], no: ['¥1,23,456.78','¥1234.567'] },
       { name: /日期/, yes: ['2024年3月15日','二〇二四年三月十五日'], no: ['2024/3/15','2024年3月'] },
     ];
-    if(constraint==='regexPatternFixturesV2'){
+    if(constraint==='regexPatternFixturesV2'||constraint==='regexPatternFixturesV3'){
       const matches=patterns.map(item=>{
         if(!item||typeof item!=='object'||typeof item.regex!=='string'
           ||!Array.isArray(item.examples)||!Array.isArray(item.non_examples)
@@ -1144,6 +1145,7 @@ function evaluateConstraint(constraint: string, data: unknown, corpus: string): 
 
 /** Explicit successor; old required-field and pattern-name contracts remain replayable. */
 export const reviewedStructuredOutputEvaluator:Evaluator={...structuredOutputEvaluator,version:'schema_compliance_v7',compatibleVersions:[],aliases:[]};
+export const reviewedRegexOutputEvaluator:Evaluator={...reviewedStructuredOutputEvaluator,version:'schema_compliance_v8'};
 
 /** 拆 `a.b[].c` → ["a.b", "c"]；无字段部分时返回数组路径本身。 */
 function splitFieldPath(spec: string): [string, string] {

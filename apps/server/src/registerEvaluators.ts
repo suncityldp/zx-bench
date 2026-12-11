@@ -10,6 +10,9 @@ import {
   codeRepairEvaluator,
   codeRepairEvidenceEvaluator,
   reviewedNoBugEvaluator,
+  reviewedNoBugFenceEvaluator,
+  reviewedRepairEvaluator,
+  reviewedRepairDeliveryEvaluator,
   dataExtractionEvaluator,
   exactAnswerLineEvaluator,
   extractionEvidenceEvaluator,
@@ -37,6 +40,7 @@ import {
   structuredContractV4Evaluator,
   structuredOutputEvaluator,
   reviewedStructuredOutputEvaluator,
+  reviewedRegexOutputEvaluator,
   toolCallTraceEvaluator,
   ultraBatchPartEvaluator,
   ultraProofPartEvaluator,
@@ -48,9 +52,13 @@ export function registerEvaluators() {
   registerEvaluator(bugFindingEvaluator);
   registerEvaluator(codeRepairEvidenceEvaluator);
   registerEvaluator(reviewedNoBugEvaluator);
+  registerEvaluator(reviewedNoBugFenceEvaluator);
+  registerEvaluator(reviewedRepairEvaluator);
+  registerEvaluator(reviewedRepairDeliveryEvaluator);
   registerEvaluator(codeRepairEvaluator);
   registerEvaluator(projectRepairEvaluator);
   registerEvaluator(reviewedStructuredOutputEvaluator);
+  registerEvaluator(reviewedRegexOutputEvaluator);
   registerEvaluator(structuredOutputEvaluator);
   registerEvaluator(structuredContractEvaluator);
   registerEvaluator(structuredContractV2Evaluator);

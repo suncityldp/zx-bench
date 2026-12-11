@@ -7,6 +7,15 @@ import {runInContainer} from './containerRunner.js';
 vi.mock('./containerRunner.js',async original=>({...await original<object>(),runInContainer:vi.fn()}));
 beforeEach(()=>vi.mocked(runInContainer).mockReset());
 const fixture=ISOLATED_CSHARP_JSON_PILOTS['CP-L3-SEM-CS-002'];
+it('opts decimal and double array support into v3 without changing the legacy double input driver',()=>{
+ const old=ISOLATED_CSHARP_JSON_PILOTS['CP-L2-CS-001'].contract;
+ const current={...old,protocol:'isolated-csharp-json-v3' as const};
+ expect(validIsolatedCsharpJsonContract(current)).toBe(true);
+ expect(validIsolatedCsharpJsonContract({...fixture.contract,protocol:'isolated-csharp-json-v3'})).toBe(false);
+ const driver=(c:typeof current|typeof old)=>isolatedCsharpOptions('public static decimal Sum(decimal[] p)=>0;',c,c.cases[0].calls).files!.find(f=>f.path==='Driver.cs')!.content;
+ expect(driver(current)).toContain('ParameterType==typeof(decimal[])');
+ expect(driver(old)).toContain('new List<double>');expect(driver(old)).not.toContain('GetParameters');
+});
 it('validates seven fixed C# adapters and rejects executable or malformed call shapes',()=>{
   expect(Object.keys(ISOLATED_CSHARP_JSON_PILOTS)).toHaveLength(7);
   for(const f of Object.values(ISOLATED_CSHARP_JSON_PILOTS))expect(validIsolatedCsharpJsonContract(f.contract)).toBe(true);

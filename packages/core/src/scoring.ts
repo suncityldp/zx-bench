@@ -547,7 +547,8 @@ export function applyReviewedVerdict(result: Partial<ScenarioResult>, judge?: Ju
       if (judge.rubricScores) {
         for (const [axis, score] of Object.entries(judge.rubricScores)) {
           result.axisScores[axis] = Math.round(score * 100);
-          result.axisEvidence[axis] = 'llm';
+          result.axisEvidence[axis] = judge.verifiedChecklistChecks?.[axis]
+            ? result.axisEvidence[axis]==='verified'?'verified':'rule' : 'llm';
         }
       }
       if(judge.verifiedChecklistChecks){

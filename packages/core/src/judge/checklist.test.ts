@@ -17,6 +17,14 @@ function mock(value:unknown,finishReason='stop'){
 }
 beforeEach(()=>vi.clearAllMocks());
 describe('versioned evidence checklist scoring',()=>{
+  it('cannot rescue a failed repair test or deduct a successful compile from Judge guesses',async()=>{
+    const ids=['patch_extraction','compilation','behavior_1','delivery_1'];
+    const requirements={reviewedRepair:{version:'repair-execution-evidence-v1',sourceId:'CR2-CC-003',semanticDelivery:true,language:'c',caseIds:['t1']},reviewedRubric:{version:'6.1',scoreMode:'checklist_v1',criteria:ids.map((id,i)=>({id,weight:[.1,.2,.6,.1][i],checks:[{id,description:id}]})),criticalErrors:[]}};
+    mock({...complete,check_results:{patch_extraction:true,compilation:false,behavior_1:true,delivery_1:true}});
+    const result=(await runTieredJudge({...input,questionId:'CR2-CC-003',dimension:'program',rawModelOutput:'```c\nvoid f(){}\n```',requirements,runtimeTests:{compilePassed:true,passed:0,failed:1,details:[{testId:'t1',passed:false}]}} as unknown as JudgeInput,options)).finalJudge;
+    expect(computeJudgeScore(result)).toBe(40);expect(result.rubricChecks?.compilation).toBe(true);expect(result.rubricChecks?.behavior_1).toBe(false);
+    expect(result.verifiedChecklistChecks?.behavior_1.passed).toBe(false);expect(result.scoreEvidence?.behavior_1).toBeUndefined();
+  });
   it('accepts complete nine-way checklists without rejecting 1.0000000000000002 as an invalid score',async()=>{
     const ids=Array.from({length:9},(_,i)=>'r'+i);
     mock({...complete,check_results:Object.fromEntries(ids.map(id=>[id,true]))});

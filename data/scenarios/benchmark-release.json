@@ -963,7 +963,7 @@
   "programEngineeringReplacements": 60,
   "executionScope": {
     "path": "released-execution-ids.json",
-    "sha256": "59bacdcea63e185efc466b2f428c92c81900b806814927977e1aae971343710f"
+    "sha256": "cf15f3ca23922d08f507fbb5f014868d8bf50a5b2bdde87d3de6866ab28cee97"
   },
   "publicRuntime": {
     "bundledQuestions": 973,
@@ -1051,5 +1051,26 @@
     "referenceCorrectnessQualified": 60,
     "legacyBindingsRetained": true,
     "publicInputsChanged": false
+  },
+  "repairExecutionRevision": {
+    "version": "repair-execution-evidence-v1",
+    "tasks": 39,
+    "behaviorOnly": 36,
+    "semanticDelivery": 3,
+    "historicalVersionsRetained": true
+  },
+  "nativePublicContractRevision": {
+    "version": "program-public-contract-v4",
+    "members": 60,
+    "behaviorChanged": 20,
+    "otherMembersBindingUpdated": 40,
+    "historicalScorersRetained": true,
+    "publicInputChanged": false
+  },
+  "standardFenceAndRegexRevision": {
+    "version": "fence-regex-v3",
+    "noBug": 12,
+    "regexBasicFormat": 1,
+    "historicalRulesRetained": true
   }
 }

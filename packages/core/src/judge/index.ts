@@ -18,6 +18,7 @@ import { callModel } from '../model/caller.js';
 import { getJudgeSystemPrompt, buildJudgeUserPrompt, resolveJudgeOutputProtocol, type JudgeOutputProtocol } from './prompts.js';
 import { judgeProvenance, judgeConfigurationHash, validateScoreEvidence } from './integrity.js';
 import {verifiedInstructionChecks,instructionOutputMeasurements} from '../evaluators/reviewedInstructionsV7.js';
+import {verifiedRepairChecks} from '../evaluators/reviewedRepair.js';
 
 export interface JudgeOptions {
   localModel: ModelConfig;
@@ -173,10 +174,10 @@ async function callJudgeModel(
   input: JudgeInput,
   options: JudgeCallOptions = {},
 ): Promise<JudgeResult> {
-  const verifiedChecks=verifiedInstructionChecks(input);
+  const verifiedChecks={...verifiedInstructionChecks(input),...verifiedRepairChecks(input)};
   const instructionMeasurements=instructionOutputMeasurements(input);
   const userPrompt = buildJudgeUserPrompt(input)+(Object.keys(verifiedChecks).length
-    ?'\n### Host-verified public instruction checks\nThese measured checks are authoritative. Judge only the remaining semantic conditions.\n'+JSON.stringify(verifiedChecks):'')
+    ?'\n### Host-verified public checks\nThese measured checks are authoritative. Judge only the remaining semantic conditions.\n'+JSON.stringify(verifiedChecks):'')
     +(instructionMeasurements?'\n### Measured output structure\n'+JSON.stringify(instructionMeasurements):'');
   const reviewedRubric = Boolean((input.requirements as unknown as Record<string, unknown> | undefined)?.reviewedRubric);
   const rubric = (input.requirements as unknown as { reviewedRubric?: { scoreMode?: string; criteria: { id: string; weight: number; checks?: { id: string; description: string }[] }[] } })?.reviewedRubric;
@@ -234,7 +235,12 @@ async function callJudgeModel(
       throw new Error('JUDGE_INVALID_SCHEMA: complete boolean checklist and evidence envelope required');
     }
     parsed.check_results = Object.fromEntries(ids.map(id => [id, checks[id]]));
-    parsed.rubric_scores = Object.fromEntries(rubric!.criteria.map(c => [c.id, c.checks!.filter(check => checks[check.id] === true).length / c.checks!.length]));
+    for(const [id,fact]of Object.entries(verifiedChecks)){
+      (parsed.check_results as Record<string,boolean>)[id]=fact.passed;
+      if(parsed.score_evidence&&typeof parsed.score_evidence==='object')delete (parsed.score_evidence as Record<string,unknown>)[id];
+    }
+    const measuredChecks=parsed.check_results as Record<string,boolean>;
+    parsed.rubric_scores = Object.fromEntries(rubric!.criteria.map(c => [c.id, c.checks!.filter(check => measuredChecks[check.id] === true).length / c.checks!.length]));
     parsed.factuality = Number(rubric!.criteria.reduce((sum, c) => sum + c.weight * (parsed.rubric_scores as Record<string, number>)[c.id], 0).toFixed(12));
   }
   const requiredScores = checklist || input.dimension === 'hallucination_resistance'
@@ -267,17 +273,18 @@ async function callJudgeModel(
     }
     parsed.evidence = [...(Array.isArray(parsed.evidence) ? parsed.evidence : []), `RUBRIC_SCORES:${JSON.stringify(parsed.rubric_scores)}; critical=${parsed.critical_error}`];
   }
-  const scoreEvidence = validateScoreEvidence(input, parsed);
+  const scoreEvidence = validateScoreEvidence(input, parsed, Object.keys(verifiedChecks));
   const instructionContract=(input.requirements as unknown as {reviewedInstruction?:{version:string}})?.reviewedInstruction?.version==='instruction-evidence-v7';
-  if(instructionContract){
-    if(parsed.critical_error===true)throw Error('JUDGE_INVALID_SCHEMA: this instruction contract scores each requirement without a whole-answer veto');
+  const repairContract=(input.requirements as unknown as {reviewedRepair?:{version:string}})?.reviewedRepair?.version==='repair-execution-evidence-v1';
+  if(instructionContract||repairContract){
+    if(parsed.critical_error===true&&(instructionContract||input.questionId!=='PR-ELITE-006'))throw Error('JUDGE_INVALID_SCHEMA: this contract scores each requirement without a whole-answer veto');
     const checks=parsed.check_results as Record<string,boolean>;
     for(const [id,fact]of Object.entries(verifiedChecks)){checks[id]=fact.passed;if(scoreEvidence)delete scoreEvidence[id];}
     parsed.rubric_scores=Object.fromEntries(rubric!.criteria.map(c=>[c.id,c.checks!.filter(check=>checks[check.id]).length/c.checks!.length]));
-    parsed.factuality=Number(rubric!.criteria.reduce((sum,c)=>sum+c.weight*(parsed.rubric_scores as Record<string,number>)[c.id],0).toFixed(12));
+    parsed.factuality=parsed.critical_error?0:Number(rubric!.criteria.reduce((sum,c)=>sum+c.weight*(parsed.rubric_scores as Record<string,number>)[c.id],0).toFixed(12));
     if(parsed.verdict!=='ambiguous')parsed.verdict=parsed.factuality===0?'incorrect':Number(parsed.factuality)>=1-1e-9?'correct':'partial';
     parsed.evidence=[...(parsed.evidence as string[]).filter(line=>!line.startsWith('RUBRIC_SCORES:')),
-      'VERIFIED_INSTRUCTION_CHECKS:'+JSON.stringify(verifiedChecks),'RUBRIC_SCORES:'+JSON.stringify(parsed.rubric_scores)+'; critical=false'];
+      'VERIFIED_PUBLIC_CHECKS:'+JSON.stringify(verifiedChecks),'RUBRIC_SCORES:'+JSON.stringify(parsed.rubric_scores)+'; critical='+parsed.critical_error];
   }
   if (input.dimension === 'reasoning_math') {
     // Stable storage mapping: 55% mathematical correctness, 25% reasoning, 20% completeness.
@@ -290,7 +297,7 @@ async function callJudgeModel(
     scoringPolicy: checklist ? 'reviewed-checklist-v1' : input.dimension === 'reasoning_math' ? 'math-v1' : 'six-axis-v2',
     rubricScores: rubric ? { ...(parsed.rubric_scores as Record<string, number>) } : undefined,
     rubricChecks: checklist ? { ...(parsed.check_results as Record<string, boolean>) } : undefined,
-    verifiedChecklistChecks:instructionContract?verifiedChecks:undefined,
+    verifiedChecklistChecks:instructionContract||repairContract?verifiedChecks:undefined,
     scoreEvidence,
     judgeModel: model.name,
     verdict: (parsed.verdict as JudgeVerdict) || 'ambiguous',

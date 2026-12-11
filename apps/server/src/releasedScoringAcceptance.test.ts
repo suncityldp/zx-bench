@@ -15,7 +15,8 @@ describe('release acceptance: scoring routes across all dimensions',()=>{
     expect(new Set(pack.scenarios.map(s=>s.dimension)).size).toBe(11);
     const adopted=pack.scenarios.filter(s=>s.benchmarkSource);
     const reviewed=adopted.filter(hasReviewedReleasedRubric);
-    expect(reviewed).toHaveLength(53);
+    expect(reviewed).toHaveLength(56);
+    expect(reviewed.filter(s=>s.graderVersion==='4.18.0').map(s=>s.id).sort()).toEqual(['CR2-CC-003','CR2-SH-001','PR-ELITE-006']);
     expect(reviewed.filter(s=>s.scenarioVersion?.endsWith('+reviewed-judge-v1'))).toHaveLength(23);
     for(const s of adopted){
       expect(releasedJudgeConfig(s,openJudge).judgeEnabled,s.id).toBe(hasReviewedReleasedRubric(s));

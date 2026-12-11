@@ -1,0 +1,22 @@
+{
+  "version": "1.65.0",
+  "count": 973,
+  "totalCount": 973,
+  "validCount": 973,
+  "dimensions": {
+    "agent_loop": 6,
+    "hallucination_resistance": 151,
+    "cli_deep_tasks": 60,
+    "program": 150,
+    "instruction_following": 46,
+    "data_extraction": 137,
+    "agent_workflow": 88,
+    "reasoning_math": 119,
+    "safety_authority": 61,
+    "structured_output": 68,
+    "tool_cli_workflow": 87
+  },
+  "releaseId": "zxbench-next-ceiling-repair418-20261129-v190",
+  "receiptScoringRevision": "json-types-v2",
+  "questionReview": "math-3.2-hallucination-6.1-checklist"
+}

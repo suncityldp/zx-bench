@@ -51,9 +51,9 @@ export { runGoExperiment,regradeGoExperiment,freezeGoExperiment,createSavedGoCan
 export type { GoCandidateOutput,GoSavedAnswer,GoCandidateSource,GoCandidateIdentity,GoExperimentManifest,
   GoExperimentReport,GoExperimentResult } from './go/experiment.js';
 export { bugFindingEvaluator } from './evaluators/bugFinding.js';
-export { codeRepairEvidenceEvaluator, codeRepairEvaluator, reviewedNoBugEvaluator } from './evaluators/codeRepair.js';
+export { codeRepairEvidenceEvaluator, codeRepairEvaluator, reviewedNoBugEvaluator,reviewedNoBugFenceEvaluator,reviewedRepairEvaluator,reviewedRepairDeliveryEvaluator } from './evaluators/codeRepair.js';
 export { projectRepairEvaluator } from './evaluators/projectRepair.js';
-export { structuredOutputEvaluator,reviewedStructuredOutputEvaluator } from './evaluators/structuredOutput.js';
+export { structuredOutputEvaluator,reviewedStructuredOutputEvaluator,reviewedRegexOutputEvaluator } from './evaluators/structuredOutput.js';
 export { structuredContractEvaluator, prepareStructuredContract } from './evaluators/structuredContract.js';
 export { structuredContractV2Evaluator, structuredContractV3Evaluator, prepareExtendedContract } from './evaluators/structuredContractV2.js';
 export { structuredContractV4Evaluator } from './evaluators/structuredContractV4.js';

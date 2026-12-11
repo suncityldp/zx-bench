@@ -88,7 +88,7 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
   schema_compliance: {
     grader: 'schema_compliance',
     version: 'schema_compliance_v6',
-    compatibleVersions: ['schema_compliance_v7','schema_compliance_v5', 'schema_compliance_v4', 'schema_compliance_v3', 'schema_compliance_v2'],
+    compatibleVersions: ['schema_compliance_v8','schema_compliance_v7','schema_compliance_v5', 'schema_compliance_v4', 'schema_compliance_v3', 'schema_compliance_v2'],
     dimension: 'structured_output',
     consumedFields: [
       'format', 'output_policy', 'requiredFields', 'crossFieldRules',
@@ -271,10 +271,10 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
   code_repair: {
     grader: 'code_repair',
     version: '4.15.2',
-    compatibleVersions: ['4.14.0', '4.15.0', '4.15.1','4.15.3','4.16.0'],
+    compatibleVersions: ['4.14.0', '4.15.0', '4.15.1','4.15.3','4.16.0','4.17.0','4.18.0','4.19.0'],
     dimension: 'program',
-    consumedFields: ['functionName', 'initialCode', 'hiddenTests', 'explanationKeywords', 'isCorrectCodeTrap', 'fixture', 'isolatedJson', 'isolatedJavaJson', 'isolatedCsharpJson', 'isolatedGoJson', 'isolatedPhpJson', 'isolatedPythonJson', 'isolatedJavascriptJson', 'quickJsObservation', 'submissionContract', 'programOperationalRevision','reviewedNoBug','reviewedRubric'],
-    declaredFields: ['functionName', 'initialCode', 'hiddenTests', 'explanationKeywords', 'isCorrectCodeTrap', 'fixture', 'referenceSolution', 'isolatedJson', 'isolatedJavaJson', 'isolatedCsharpJson', 'isolatedGoJson', 'isolatedPhpJson', 'isolatedPythonJson', 'isolatedJavascriptJson', 'quickJsObservation', 'submissionContract', 'programRevision', 'programOperationalRevision','reviewedNoBug','reviewedRubric'],
+    consumedFields: ['functionName', 'initialCode', 'hiddenTests', 'explanationKeywords', 'isCorrectCodeTrap', 'fixture', 'isolatedJson', 'isolatedJavaJson', 'isolatedCsharpJson', 'isolatedGoJson', 'isolatedPhpJson', 'isolatedPythonJson', 'isolatedJavascriptJson', 'quickJsObservation', 'submissionContract', 'programOperationalRevision','reviewedNoBug','reviewedRepair','isolatedSqlJson','isolatedTypescriptJson','isolatedTypescriptType','isolatedFixtureExit','forbidMutex','forbidTransmute','reviewedRubric'],
+    declaredFields: ['functionName', 'initialCode', 'hiddenTests', 'explanationKeywords', 'isCorrectCodeTrap', 'fixture', 'referenceSolution', 'isolatedJson', 'isolatedJavaJson', 'isolatedCsharpJson', 'isolatedGoJson', 'isolatedPhpJson', 'isolatedPythonJson', 'isolatedJavascriptJson', 'quickJsObservation', 'submissionContract', 'programRevision', 'programOperationalRevision','reviewedNoBug','reviewedRepair','isolatedSqlJson','isolatedTypescriptJson','isolatedTypescriptType','isolatedFixtureExit','forbidMutex','forbidTransmute','reviewedRubric'],
     requiredFields: [],
     capabilities: {
       supportedLanguages: ['javascript', 'typescript', 'python', 'go', 'java', 'c', 'cpp', 'csharp', 'rust', 'php', 'sql', 'bash', 'markdown'],

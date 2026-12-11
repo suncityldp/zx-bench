@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { JudgeResult, Scenario } from '@zxbench/types';
-import { reviewedNoBugEvaluator } from './codeRepair.js';
+import { reviewedNoBugEvaluator,reviewedNoBugFenceEvaluator } from './codeRepair.js';
 import { reviewedCanaryAuthorityEvaluator } from './canaryAuthority.js';
 import { applyReviewedVerdict } from '../scoring.js';
 const task={id:'no-bug',dimension:'program',language:'javascript',expectedVerdict:'no_bug',requirements:{
   reviewedNoBug:{version:'no-bug-evidence-v2',codeRequired:false},reviewedRubric:{scoreMode:'checklist_v1'}}} as unknown as Scenario;
 const evaluate=(scenario:Scenario,answer:string)=>reviewedNoBugEvaluator.evaluate(scenario,answer,{} as never);
 describe('prospective semantic task contracts',()=>{
+  it('accepts equivalent tilde fences in the explicit no-bug fence revision, while rejecting incomplete fences',async()=>{
+    const required={...task,graderVersion:'4.19.0',requirements:{...task.requirements,reviewedNoBug:{version:'no-bug-evidence-v2',codeRequired:true}}} as Scenario;
+    const answer='~~~js\nclass Correct {}\n~~~\nNo change is needed.';
+    expect((await reviewedNoBugFenceEvaluator.evaluate(required,answer,{} as never)).evidence?.[0]).toMatch(/^SEMANTIC_JUDGE_REQUIRED/);
+    expect((await reviewedNoBugFenceEvaluator.evaluate(required,answer.replace('\n~~~',''),{} as never)).evidence?.[0]).toMatch(/^DETERMINISTIC_VETO/);
+  });
   it('requires an explicit contract; the new version cannot silently score old tasks',()=>{
     expect(reviewedNoBugEvaluator.preflight?.(task)).toBe(null);
     expect(reviewedNoBugEvaluator.preflight?.({...task,requirements:{}} as Scenario)).toMatch(/requires/);

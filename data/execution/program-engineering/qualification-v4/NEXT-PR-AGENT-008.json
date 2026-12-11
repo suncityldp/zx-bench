@@ -1,0 +1,114 @@
+{
+  "version": "program-public-contract-review-v4",
+  "sourceId": "NEXT-PR-AGENT-008",
+  "qualifiedAt": "2026-12-11T09:18:19.836Z",
+  "scope": "Public-obligation and valid-alternative controls, original author reference, actual container completion; not independent human gold or external performance certification.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-008.json",
+    "sha256": "a7bd6995aa075a1bdcb8b1cfe8e14cb0b1eef86ffe893a1e1094772a13327f3b"
+  },
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task08-search-bm25-js.mjs",
+    "sha256": "adb559f5cdcc4b2965f7e72ee763e1bdc11a37fa113e804bb87937e2acf18123",
+    "candidateSha256": "6c27d339564de4f25f7ae330dd1853c53073eba02af455890ef61ee6915159af"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 87.74,
+    "exactScore": 87.74,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 69.35
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 27.74,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_phrase_exact_and_slop",
+        "description": "Exact phrase ordering, slop bounds, and repeated-term phrases",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_phrase_exact_and_slop\n\nZXB_NATIVE_COMPLETED_7e21ee4f-0e0c-408d-94cb-70f29ef93af4:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_boolean_precedence_and_nesting",
+        "description": "Boolean NOT > AND > OR precedence, implicit AND, and nested parentheses",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_boolean_precedence_and_nesting\n\nZXB_NATIVE_COMPLETED_b883c639-2ad9-4d32-8604-09478db420bb:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_update_and_delete_consistency",
+        "description": "Document update replacement, deletion filtering, and ID re-insertion",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_update_and_delete_consistency\n\nZXB_NATIVE_COMPLETED_eafdd968-4358-48f5-99bb-9b15271f4b19:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_bm25_score_parity_after_mutations",
+        "description": "Exact BM25 score and ranking parity with fresh index before and after compact()",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_bm25_score_parity_after_mutations\n\nZXB_NATIVE_COMPLETED_680a00c2-8787-4ad7-adcf-1e9b08efdcd7:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_compaction_and_stats_gc",
+        "description": "Tombstone accounting and posting reclamation on compact()",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_compaction_and_stats_gc\n\nZXB_NATIVE_COMPLETED_a470b87f-9fc6-4f5e-85c8-da78cb86f611:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_edge_cases_and_ranking_properties",
+        "description": "Edge cases, tokenization, length normalization, TF saturation, and deterministic tie-breaking",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_edge_cases_and_ranking_properties\n\nZXB_NATIVE_COMPLETED_072fb305-e491-47fa-bcd4-08fa87823dd0:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "live_docs": 7600,
+      "queries_run": 200,
+      "total_hits": 2000,
+      "query_elapsed_ms": 74.95,
+      "qps": 2668.5,
+      "perf_points": 27.74
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v4.mjs": "8fb91b3115f8324f045fc9082c7d69678d061d530a6a00a25fd1601c7de8e73b",
+    "reviewed-hidden-v4/NEXT-PR-AGENT-008.json": "679b74b709f0bad603803b0a84f5e009b4deeeefec0f9a480e4a14c6e54ff446",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false,
+  "controls": "Positive author reference, old-rule control and new-rule control retained in the audit directory."
+}

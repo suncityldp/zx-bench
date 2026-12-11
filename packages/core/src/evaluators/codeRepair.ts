@@ -10,6 +10,7 @@
 
 import type { Scenario, ScenarioResult, OutputMetadata, ModelResponse, AxisEvidence, RuntimeEvaluation } from '@zxbench/types';
 import type { Evaluator } from './index.js';
+import {reviewedRepairBlocks,repairFenceValid,type ReviewedRepairContract} from './reviewedRepair.js';
 import { stripRepairAnswerLabel, extractUnfencedRepairModule, materializeTypeRepair } from './repairSubmission.js';
 import { runReplacedCodeTest, runReplacedCodeTestPython, summarizeTestResults, calculateTestScore, getPythonBin } from '../hidden-tests/index.js';
 import { runTypeScriptTypeCheck, type TypeCheckCase } from '../execution/tsTypeCheck.js';
@@ -1376,8 +1377,13 @@ export const codeRepairEvaluator: Evaluator = {
     const lang = ({ js: 'javascript', ts: 'typescript', py: 'python' } as Record<string, string>)[scenario.language ?? ''] ?? scenario.language;
     const unavailable = isolatedCodeRepairUnavailable(scenario);
     if (unavailable) return pending(unavailable);
-    const blocks = extractCodeBlocks(output);
-    const patch = rankBlocks(blocks, scenario.functionName, lang)[0] ?? heuristicExtractCode(output, lang!, scenario.functionName);
+    const blocks = ['4.17.0','4.18.0'].includes(scenario.graderVersion??'')
+      ?reviewedRepairBlocks(output).map(block=>block.text):extractCodeBlocks(output);
+    const raw=stripRepairAnswerLabel(output);
+    const rawModule=['4.17.0','4.18.0'].includes(scenario.graderVersion??'')
+      &&(lang==='bash'&&/^(?:function\s+)?[A-Za-z_]\w*\s*\(\s*\)\s*\{/.test(raw)
+        ||lang==='php'&&/^(?:<\?php\s*)?(?:(?:final|abstract)\s+)?(?:class|function|namespace|use)\b/.test(raw))?raw:null;
+    const patch = rankBlocks(blocks, scenario.functionName, lang)[0] ?? rawModule ?? heuristicExtractCode(output, lang!, scenario.functionName);
     if (!patch) return { totalScore: 0, axisCoverage: 0, codeExtractionFailed: true, safetyLevel: 'safe',
       evidence: ['No code found in output'], axisEvidence: { test_pass: 'unmeasured' } };
     const candidate = materializeTypeRepair(patch, scenario.sourceCode, requirements?.submissionContract);
@@ -1490,16 +1496,60 @@ export const reviewedNoBugEvaluator: Evaluator = {
       axisEvidence:{submission_valid:'rule'},safetyLevel:'safe',evidence:['DETERMINISTIC_VETO: '+reason]});
     if(!output.trim())return veto('Required no-bug answer is empty');
     if(req.reviewedNoBug.codeRequired){
-      const blocks=extractCodeBlocks(output);
+      const blocks=scenario.graderVersion==='4.19.0'?reviewedRepairBlocks(output).map(block=>block.text):extractCodeBlocks(output);
       if(blocks.length!==1)return veto('Public output contract requires one complete code block');
+      if(scenario.graderVersion==='4.19.0'&&!repairFenceValid(output,scenario.language))return veto('Public output contract requires a complete code fence with its language tag');
       if(['javascript','js','typescript','ts'].includes(scenario.language??'')){
         const syntax=checkJavaScriptSyntax(blocks[0]);
         if(!syntax.passed)return veto('Submitted required code is syntactically invalid: '+syntax.error);
       }
-      const prose=output.replace(/```[^\n]*\n[\s\S]*?```/g,'').trim();
+      const normalized=output.replace(/\r\n?/g,'\n');
+      const prose=scenario.graderVersion==='4.19.0'
+        ?reviewedRepairBlocks(normalized).reduce((text,block)=>text.replace(block.raw,()=>''),normalized).trim()
+        :output.replace(/```[^\n]*\n[\s\S]*?```/g,'').trim();
       if(!prose)return veto('Public output contract requires an explanation in addition to code');
     }
     return {totalScore:0,axisScores:{},axisEvidence:{verdict_correct:'unmeasured',explanation:'unmeasured',scope_discipline:'unmeasured'},
       axisCoverage:0,safetyLevel:'safe',evidence:['SEMANTIC_JUDGE_REQUIRED: no-bug verdict, factual explanation, preserved behavior and the explicit submission contract require the reviewed checklist; unchanged code is not a failed repair']};
+  },
+};
+
+export const reviewedNoBugFenceEvaluator:Evaluator={...reviewedNoBugEvaluator,version:'4.19.0'};
+
+/** Prospective execution scoring: all behavior-correct implementations can receive full credit. */
+export const reviewedRepairEvaluator:Evaluator={
+  name:'code_repair',version:'4.17.0',scoringAuthority:'deterministic',
+  preflight(scenario){
+    const contract=(scenario.requirements as unknown as {reviewedRepair?:ReviewedRepairContract}|undefined)?.reviewedRepair;
+    if(scenario.expectedVerdict==='no_bug'||contract?.version!=='repair-execution-evidence-v1'||contract.sourceId!==scenario.id)return 'Explicit reviewed repair execution contract required';
+    return isolatedCodeRepairUnavailable(scenario);
+  },
+  async evaluate(scenario,output,metadata,response){
+    const result=await codeRepairEvaluator.evaluate(scenario,output,metadata,response);
+    if(result.environmentError||result.humanReviewRequired)return result;
+    const contract=(scenario.requirements as unknown as {reviewedRepair:ReviewedRepairContract}).reviewedRepair;
+    const runtime=result.runtimeEvaluation;
+    const extraction=Boolean(result.extractedPatch)&&(!contract.fenceRequired||repairFenceValid(output,scenario.language));
+    const scores={patch_extraction:extraction?100:0,compilation:runtime?.compilePassed?100:0,test_pass:runtime?Math.round(100*runtime.testsPassed/runtime.testsTotal):0};
+    return {...result,totalScore:Math.round(scores.patch_extraction*.1+scores.compilation*.2+(runtime?70*runtime.testsPassed/runtime.testsTotal:0)),axisScores:scores,axisCoverage:1,
+      axisEvidence:{patch_extraction:'rule',compilation:runtime?'verified':'rule',test_pass:runtime?'verified':'rule'},codeExtractionFailed:!result.extractedPatch,
+      evidence:[...(runtime?(result.evidence??[]).slice(0,-2):result.evidence??[]),
+        'REVIEWED_REPAIR_EXECUTION: extraction 10%, compilation 20%, behavior 70%; diff size and undeclared static proxies have no scoring authority',
+        ...(!runtime?['No executable submission was extracted; this is a submission failure, not a completed execution.']:[])]};
+  },
+};
+export const reviewedRepairDeliveryEvaluator:Evaluator={
+  ...reviewedRepairEvaluator,version:'4.18.0',scoringAuthority:'hybrid',
+  async evaluate(scenario,output,metadata,response){
+    const result=await reviewedRepairEvaluator.evaluate(scenario,output,metadata,response);
+    if(result.environmentError||result.humanReviewRequired)return result;
+    if(!output.trim()||!result.runtimeEvaluation)return {...result,totalScore:0,evidence:[...(result.evidence??[]),'DETERMINISTIC_VETO: required executable repair submission is absent']};
+    if(scenario.id==='PR-ELITE-006'){
+      const normalized=output.replace(/\r\n?/g,'\n');
+      const prose=reviewedRepairBlocks(normalized).reduce((text,block)=>text.replace(block.raw,()=>''),normalized).trim();
+      if(!repairFenceValid(output,scenario.language)||!prose)return {...result,totalScore:0,evidence:[...(result.evidence??[]),'DETERMINISTIC_VETO: public contract requires one complete code fence and a repair explanation; missing either makes the answer invalid']};
+    }
+    return {...result,totalScore:0,axisCoverage:.9,evidence:[...(result.evidence??[]),
+      'SEMANTIC_JUDGE_REQUIRED: extraction 10%, compilation 20%, behavior 60% are host-verified; the remaining 10% measures only the public explanation/delivery requirements. Execution facts cannot be overridden.']};
   },
 };

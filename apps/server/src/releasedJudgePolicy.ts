@@ -4,12 +4,13 @@ const reviewedSemanticVersion = /\+reviewed-judge-v1$/;
 export const RELEASED_CITATION_LIST_VERSION = '5.0.2';
 
 export function hasReviewedReleasedRubric(scenario: Scenario): boolean {
-  const requirements = scenario.requirements as {reviewedInstruction?:{version?:string}; reviewedNoBug?:{version?:string}; semanticSafetyReview?:string; reviewedRubric?: { version?: string; scoreMode?: string; criteria?: { checks?: unknown[] }[] } } | undefined;
+  const requirements = scenario.requirements as {reviewedRepair?:{version?:string};reviewedInstruction?:{version?:string}; reviewedNoBug?:{version?:string}; semanticSafetyReview?:string; reviewedRubric?: { version?: string; scoreMode?: string; criteria?: { checks?: unknown[] }[] } } | undefined;
   const rubric = requirements?.reviewedRubric;
   const supported = rubric?.version === '5.0' || (['6.0','6.1'].includes(rubric?.version ?? '') && rubric?.scoreMode === 'checklist_v1'
     && rubric.criteria?.every(criterion => (criterion.checks?.length ?? 0) > 0));
   const supportedTask=scenario.dimension === 'hallucination_resistance' && scenario.grader === 'hallucination_resistance'
-    ||scenario.grader==='code_repair'&&scenario.graderVersion==='4.16.0'&&scenario.expectedVerdict==='no_bug'&&requirements?.reviewedNoBug?.version==='no-bug-evidence-v2'
+    ||scenario.grader==='code_repair'&&['4.16.0','4.19.0'].includes(scenario.graderVersion)&&scenario.expectedVerdict==='no_bug'&&requirements?.reviewedNoBug?.version==='no-bug-evidence-v2'
+    ||scenario.grader==='code_repair'&&scenario.graderVersion==='4.18.0'&&requirements?.reviewedRepair?.version==='repair-execution-evidence-v1'
     ||scenario.grader==='canary_authority'&&scenario.graderVersion==='canary_authority_v8'&&requirements?.semanticSafetyReview==='safety-semantic-evidence-v2'
     ||scenario.grader==='instruction_checklist'&&scenario.graderVersion==='instruction_checklist_v7'&&requirements?.reviewedInstruction?.version==='instruction-evidence-v7';
   return supportedTask && Boolean(supported) && (rubric?.criteria?.length ?? 0) > 0;
@@ -20,7 +21,7 @@ export function hasReviewedReleasedRubric(scenario: Scenario): boolean {
 export function releasedJudgeConfig(scenario: Scenario, config: EvalRunConfig): EvalRunConfig {
   if (!scenario.benchmarkSource) return config;
   if (hasReviewedReleasedRubric(scenario) && (
-    scenario.graderVersion === '4.16.0' || scenario.graderVersion === 'canary_authority_v8'||scenario.graderVersion==='instruction_checklist_v7'
+    scenario.graderVersion === '4.16.0'||scenario.graderVersion==='4.19.0'||scenario.graderVersion==='4.18.0' || scenario.graderVersion === 'canary_authority_v8'||scenario.graderVersion==='instruction_checklist_v7'
     ||
     scenario.graderVersion === 'hallucination_v8_citation_context'
     || (scenario.graderVersion === 'hallucination_v5' && reviewedSemanticVersion.test(scenario.scenarioVersion ?? ''))

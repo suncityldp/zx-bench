@@ -1,0 +1,119 @@
+{
+  "version": "program-public-contract-review-v4",
+  "sourceId": "NEXT-PR-AGENT-037",
+  "qualifiedAt": "2026-12-11T09:18:19.847Z",
+  "scope": "Public-obligation and valid-alternative controls, original author reference, actual container completion; not independent human gold or external performance certification.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-037.json",
+    "sha256": "bdd33a308015fc7c47cfc070475183c3b7c4cefd16cfc1ec5d4824feeb589a45"
+  },
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task37-proxy-cache-js.mjs",
+    "sha256": "9387190922b3409c95ed3b61fda63ae639e5f9c4929cd3f5f9b5cd055bed8347",
+    "candidateSha256": "2ac9072177ea126f0b57447c25ee9124959802352a4375d1b5c0a6ced08765f4"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 86.56,
+    "exactScore": 86.56,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 66.4
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 26.56,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_cache_control_policies",
+        "description": "Cache-Control no-store, private, s-maxage, max-age=0, method bypass, and non-cacheable status filtering",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_cache_control_policies\n\nZXB_NATIVE_COMPLETED_443f6720-e3bf-4759-a07d-6ba3b1cb0a11:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_vary_header_keying",
+        "description": "Multi-header Vary variant isolation, case-insensitive matching, and Vary: * exclusion",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_vary_header_keying\n\nZXB_NATIVE_COMPLETED_98375da1-f73f-42db-b328-95b6b1ab2c06:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_etag_304_revalidation",
+        "description": "Conditional If-None-Match validation, 304 Not Modified header merge, and fresh body replacement",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_etag_304_revalidation\n\nZXB_NATIVE_COMPLETED_8c84f87b-a0b3-4ee8-9a87-442f462eddcb:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_stale_while_revalidate_and_must_revalidate",
+        "description": "Stale-while-revalidate background refresh deduplication and must-revalidate enforcement",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_stale_while_revalidate_and_must_revalidate\n\nZXB_NATIVE_COMPLETED_61f23727-5ac1-41b4-b555-beafb07b3cad:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_thundering_herd_coalescing_and_vary_safety",
+        "description": "Concurrent request collapsing under thundering herd with cold-miss Vary safety",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_thundering_herd_coalescing_and_vary_safety\n\nZXB_NATIVE_COMPLETED_4cf633e0-c7d6-4b93-bfde-a649ff2eca66:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_byte_bounded_eviction_and_hot_retention",
+        "description": "Strict maxBytes capacity enforcement, oversized entry handling, hot-entry retention, and header isolation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_byte_bounded_eviction_and_hot_retention\n\nZXB_NATIVE_COMPLETED_8692eac2-8d4c-4224-acf2-4ebc9b2b12b8:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "total_requests": 36000,
+      "origin_requests": 5655,
+      "origin_ratio": 0.1571,
+      "hits": 29847,
+      "stale_hits": 2374,
+      "coalesced": 137,
+      "revalidations": 2013,
+      "evictions": 2442,
+      "elapsed_ms": 140.66,
+      "qps": 255938.3,
+      "perf_points": 26.56
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v4.mjs": "8fb91b3115f8324f045fc9082c7d69678d061d530a6a00a25fd1601c7de8e73b",
+    "reviewed-hidden-v4/NEXT-PR-AGENT-037.json": "8c80ef959a4704332dcdcaa92b9cffe21b4de739a4c30160e74065b8305ce712",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false,
+  "controls": "Positive author reference, old-rule control and new-rule control retained in the audit directory."
+}

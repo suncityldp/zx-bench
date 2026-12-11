@@ -15,7 +15,7 @@ export function judgeProvenance(input: JudgeInput, system: string, user: string,
 }
 
 /** Verifies citation existence, NOT whether the cited claim is semantically wrong. */
-export function validateScoreEvidence(input: JudgeInput, parsed: Record<string, unknown>): JudgeResult['scoreEvidence'] {
+export function validateScoreEvidence(input: JudgeInput, parsed: Record<string, unknown>, hostVerifiedIds:readonly string[]=[]): JudgeResult['scoreEvidence'] {
   const req = input.requirements as unknown as { reviewedRubric?: { scoreMode?: string; criteria: { id: string; checks?: { id: string }[] }[] } };
   const checklist = req?.reviewedRubric?.scoreMode === 'checklist_v1';
   if (input.judgeEvidenceContract !== 'criterion_evidence_v1' && !checklist) return undefined;
@@ -27,9 +27,10 @@ export function validateScoreEvidence(input: JudgeInput, parsed: Record<string, 
   const raw = parsed.score_evidence;
   const fail = (reason: string): never => { throw new Error(`JUDGE_EVIDENCE_INVALID: ${reason}; manual Judge-only review required`); };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fail('score_evidence must be an object');
-  const rows = (checklist ? Object.fromEntries(Object.entries(raw).filter(([id]) => ids.includes(id))) : raw) as Record<string, { kind: string; quote?: string; explanation: string }>;
+  const rows = (checklist ? Object.fromEntries(Object.entries(raw).filter(([id]) => ids.includes(id)&&!hostVerifiedIds.includes(id))) : raw) as Record<string, { kind: string; quote?: string; explanation: string }>;
   if (Object.keys(rows).some(id => !ids.includes(id))) return fail('unknown criterion evidence');
   for (const id of ids) {
+    if(hostVerifiedIds.includes(id))continue;
     const row = rows[id];
     if (typeof scores?.[id] !== 'number' || !Number.isFinite(scores[id]) || scores[id] < 0 || scores[id] > 1) return fail(`invalid score: ${id}`);
     if (scores[id] < 1 && !row) return fail(`missing deduction evidence: ${id}`);

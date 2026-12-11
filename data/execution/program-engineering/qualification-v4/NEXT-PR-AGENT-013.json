@@ -1,0 +1,218 @@
+{
+  "version": "program-public-contract-review-v4",
+  "sourceId": "NEXT-PR-AGENT-013",
+  "qualifiedAt": "2026-12-11T09:18:19.837Z",
+  "scope": "Public-obligation and valid-alternative controls, original author reference, actual container completion; not independent human gold or external performance certification.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-013.json",
+    "sha256": "66023b287f4b88c00b1e5322df023c98e2e7b08d47aece83be7fe533f2a4be6f"
+  },
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task13-arena-c.mjs",
+    "sha256": "31106f14b153f42258030ba6b640cd0c00ab9e90b5574cd2b73d249b6905b442",
+    "candidateSha256": "977cfa6e83de29b7a3ed7eb199dc84dd4d5d29daf08ed5b4d14eb8dd8eec8da7"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 94.91,
+    "exactScore": 94.91,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 87.27
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 34.91,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_alignment_and_bounds",
+        "description": "16-byte alignment and strict backing buffer bounds under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t1",
+            "stderr": "ZXB_NATIVE_COMPLETED_51098df0-29ee-4fd6-a08b-5fa44e4e278b:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t1",
+            "stderr": "ZXB_NATIVE_COMPLETED_97884c98-f678-47eb-a2c2-f20e319a13a1:ok"
+          }
+        ]
+      },
+      {
+        "id": "t2_coalesce_and_reuse",
+        "description": "Full adjacent block coalescing and sustained churn reuse without false OOM",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t2",
+            "stderr": "ZXB_NATIVE_COMPLETED_dc376bef-c61e-471c-9423-ad601afdf8de:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t2",
+            "stderr": "ZXB_NATIVE_COMPLETED_fd67b48e-c6be-4968-9a2f-2051f2072c96:ok"
+          }
+        ]
+      },
+      {
+        "id": "t3_realloc_semantics",
+        "description": "arena_realloc shrink, grow, failed-grow preservation, and NULL/0 cases",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t3",
+            "stderr": "ZXB_NATIVE_COMPLETED_153e77ce-b632-4ec3-871e-cffd47a29760:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t3",
+            "stderr": "ZXB_NATIVE_COMPLETED_2ed4d684-dc4b-4d86-8b6d-732c60531285:ok"
+          }
+        ]
+      },
+      {
+        "id": "t4_edge_cases_and_multi_arena",
+        "description": "Edge cases, invalid inputs, and multiple independent arenas",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t4",
+            "stderr": "ZXB_NATIVE_COMPLETED_31939e7a-360a-4d3b-85cb-fcf7bb80d814:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t4",
+            "stderr": "ZXB_NATIVE_COMPLETED_de6c3272-dd7b-4b56-83a6-c3e7ac816999:ok"
+          }
+        ]
+      },
+      {
+        "id": "t5_randomized_shadow_oracle",
+        "description": "20,000-op randomized alloc/free/realloc oracle with overlap & integrity checks",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t5",
+            "stderr": "ZXB_NATIVE_COMPLETED_b547dc30-b710-426d-a480-be11c07ee6a5:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t5",
+            "stderr": "ZXB_NATIVE_COMPLETED_a14cd377-8e8d-4c33-9523-2dbd1266ef4c:ok"
+          }
+        ]
+      },
+      {
+        "id": "t6_churn_scale_asan",
+        "description": "60,000-op mixed-size churn stress test under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t6",
+            "stderr": "ZXB_NATIVE_COMPLETED_55a31e90-ca9d-44c5-bb25-e7c35278931b:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t6",
+            "stderr": "ZXB_NATIVE_COMPLETED_0d784ed0-a71f-4d5b-ada4-ccf06f15f563:ok"
+          }
+        ]
+      }
+    ],
+    "perfMetrics": {
+      "ops": 200000,
+      "elapsed_sec": 0.009,
+      "ops_per_sec": 22250747.7,
+      "utilization": 0.9165,
+      "speed_points": 24.36,
+      "util_points": 10.55,
+      "checksum": 24556353,
+      "perf_points": 34.91
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v6.1.mjs": "f0c7963e1cd66ca4d5887eedecb661735650628846a0931903c9f9919c07561c",
+    "reviewed-hidden-v6.1/NEXT-PR-AGENT-013.json": "386eebe7f3e5296c2a0920e4e521fffc92911c0b4f62f7d963b3d30dd1eb728d",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false,
+  "controls": "ASan startup control and use-after-free canary, plus behavior-specific controls retained in the audit directory."
+}
