@@ -76,7 +76,7 @@ interface RunInfo {
   id: string;
   name: string;
   status: string;
-  modelConfig: { name: string; provider: string; defaultParams?: { outputLimitPolicy?: string } };
+  modelConfig: { name: string; displayName?: string | null; provider: string; defaultParams?: { outputLimitPolicy?: string } };
   groupRuns?: GroupRunInfo[];
   retrying?: string[];
   results?: Array<{ scenarioId: string; environmentError: boolean; totalScore: number; measurement?: { measured: boolean } }>;
@@ -480,6 +480,8 @@ export default function EvalLive() {
       ? { ...result, stage: 'completed', totalScore: saved.totalScore, passed: saved.totalScore >= 60 }
       : result;
   });
+  const timedResults = recentResults.filter(result => result.durationMs > 0).slice(0, 24).reverse();
+  const longest = Math.max(1, ...timedResults.map(result => result.durationMs));
   const outputLimitPolicy = runInfo?.config.outputLimitPolicy
     ?? runInfo?.modelConfig.defaultParams?.outputLimitPolicy
     ?? 'provider-context';
@@ -518,21 +520,26 @@ export default function EvalLive() {
   return (
     <div>
       {/* ===== Header ===== */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+      <div className="run-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <Space>
           <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/eval/history')}>{lang === 'en' ? 'Back' : '返回'}</Button>
-          <h2 className="swiss-page-title" style={{ margin: 0 }}>{runInfo?.name || (lang === 'en' ? `Eval ${id}` : `评测 ${id}`)}</h2>
+          <div>
+            <h1 className="swiss-page-title" style={{ margin: 0 }}>
+              {runInfo?.modelConfig.displayName || runInfo?.modelConfig.name || (lang === 'en' ? 'Evaluation run' : '评测运行')}
+            </h1>
+            {runInfo && <p className="run-label">{runInfo.name}</p>}
+          </div>
           {!!runInfo?.retrying?.length && <Tooltip title={runInfo.retrying.join(' · ')}>
             <Tag color="processing">{lang === 'en' ? 'Retrying' : '补跑中'} · {runInfo.retrying.length}</Tag>
           </Tooltip>}
-          <Badge
+          {isActive && <Badge
             status={wsConnected ? 'success' : 'error'}
             text={wsConnected
               ? (lang === 'en' ? 'Live' : '实时连接')
               : (wsReconnectAttempt > 0
                   ? (lang === 'en' ? `Reconnecting (${wsReconnectAttempt}/5)...` : `重连中(${wsReconnectAttempt}/5)...`)
                   : (lang === 'en' ? 'Reconnecting...' : '断开重连中...'))}
-          />
+          />}
         </Space>
         <Space>
           {isRunning && (
@@ -673,7 +680,7 @@ export default function EvalLive() {
       )}
 
       {/* ===== 总体进度 ===== */}
-      <div className="swiss-card" style={{ marginBottom: 16 }}>
+      <div className="swiss-card run-progress-panel" style={{ marginBottom: 16 }}>
         {runInfo && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
             <ThunderboltOutlined style={{ color: '#fa8c16' }} />
@@ -704,13 +711,10 @@ export default function EvalLive() {
           </div>
         )}
         <Row gutter={24} align="middle">
-          <Col span={16}>
+          <Col xs={24} lg={15}>
             <div style={{ marginBottom: 8 }}>
               <Text strong style={{ fontSize: 16 }}>
                 {isRunning ? (lang === 'en' ? 'Running' : '正在评测中') : isCompleted ? (lang === 'en' ? 'Completed' : '评测完成') : (lang === 'en' ? 'Status' : '评测状态')}
-              </Text>
-              <Text type="secondary" style={{ marginLeft: 12 }}>
-                {progress?.completed || 0} / {progress?.total || 0} {lang === 'en' ? 'questions' : '题'}
               </Text>
               {progress?.totalTokens != null && totalTokensText && (
                 <Tag icon={<DashboardOutlined />} color="blue" style={{ marginLeft: 8 }}>
@@ -723,14 +727,24 @@ export default function EvalLive() {
                 </Tag>
               )}
             </div>
+            <p className="run-progress-title">{progress?.total ? `${progress.completed} / ${progress.total}` : '—'}</p>
             <Progress
               percent={progress?.percentage || 0}
               status={isCompleted ? 'success' : isFailed ? 'exception' : 'active'}
-              strokeColor={{ from: '#1890ff', to: '#52c41a' }}
+              strokeColor={isFailed ? '#ee9485' : '#d2ed70'}
+              trailColor="#45615a"
               size={['100%', 20]}
             />
           </Col>
-          <Col span={8}>
+          <Col xs={24} lg={9}>
+            {timedResults.length > 0 && <figure className="run-durations">
+              <figcaption>{lang === 'en' ? 'Recent question durations' : '近期逐题用时'} · {timedResults.length} · {lang === 'en' ? 'Max' : '最长'} {Math.round(longest / 1000)} s</figcaption>
+              <div className="run-duration-list" aria-label={lang === 'en' ? 'Earlier to later' : '从较早到最近'}>
+                {timedResults.map((result, index) => <span key={index}
+                  title={`${result.scenarioId} · ${Math.round(result.durationMs / 1000)} s`}
+                  style={{ height: `${result.durationMs / longest * 100}%` }} />)}
+              </div>
+            </figure>}
             <Row gutter={16}>
               <Col span={6}>
                 <Statistic title={lang === 'en' ? 'Passed' : '通过'} value={totalPassed} valueStyle={{ color: '#52c41a' }} />
@@ -1038,7 +1052,7 @@ export default function EvalLive() {
               }
 
               return (
-              <Col key={dim.dimension} span={6}>
+              <Col key={dim.dimension} xs={24} sm={12} xl={6}>
                 <div
                   className={`swiss-card dimension-progress-card${
                     isDimActive ? ' dimension-progress-card--active' :

@@ -2,6 +2,13 @@
 
 All notable changes to ZxBench are documented here.
 
+## [0.3.6] — 2026-12-11
+
+- Redesign the WebUI workspace, model setup, monitoring, reports, comparisons, leaderboard and specialized evaluation pages.
+- Add grouped desktop and mobile navigation, consistent light and dark themes, and motion with reduced-motion support.
+
+[完整发布说明](docs/release-v0.3.6.md)
+
 ## [0.3.2] — 2026-12-07
 
 - Add a 66-question sample with six Office deliverable tasks and six questions per dimension.

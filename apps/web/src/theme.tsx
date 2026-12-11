@@ -20,8 +20,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === 'dark' || saved === 'light') return saved;
-    // 默认使用深色莫兰迪主题
-    return 'dark';
+    return 'light';
   });
 
   useEffect(() => {

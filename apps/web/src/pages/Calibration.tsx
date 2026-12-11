@@ -1,3 +1,4 @@
+import PageIntro from '../components/PageIntro';
 import { useEffect, useState } from 'react';
 import { Alert, Button, Checkbox, Descriptions, Drawer, Form, Input, InputNumber, message, Select, Space, Table, Tag, Tabs } from 'antd';
 import type { CalibrationRecord, CalibrationReview, CalibrationSplit } from '@zxbench/types';
@@ -72,13 +73,16 @@ export default function Calibration() {
     } catch (e) { message.error(String(e)); } finally { setBusy(false); }
   };
   return <>
-    <Alert showIcon type="info" style={{ marginBottom: 16 }} message="P1 · 人工校准与评分规则审计"
-      description="入队不等于 gold。需要两名实际独立审核者一致标注，或第三人仲裁；题目来源必须核验。这里不会自动修改正式题库的 verified 状态。审核身份由本地用户自行填写，并非身份认证。" />
+    <PageIntro title="校准与审核" description="查看难度档案，从历史运行抽样，记录人工复核与仲裁。" />
+    <details className="inline-disclosure calibration-guide"><summary>审核与导出口径</summary>
+      <p>通过校准需要两名独立审核者一致标注，或第三人仲裁，并核验题目来源。审核者标识由本地用户填写。正式题库的 verified 状态须另行维护。</p>
+    </details>
+    <section className="section-surface">
     <Tabs items={[
       {key:'difficulty',label:'难度档案',children:<DifficultyProfiles/>},
       { key: 'queue', label: '待审队列', children: <>
         <Space wrap style={{ marginBottom: 16 }}>
-          <Select mode="multiple" style={{ minWidth: 380, maxWidth: 650 }} placeholder="选择已结束的评测运行（最多 20 个）" value={runIds} onChange={setRunIds} options={runs.map(r => ({ value: r.id, label: r.name }))} />
+          <Select mode="multiple" style={{ width: 380, maxWidth: '100%' }} placeholder="选择已结束的评测运行（最多 20 个）" value={runIds} onChange={setRunIds} options={runs.map(r => ({ value: r.id, label: r.name }))} />
           <InputNumber min={1} max={500} value={count} onChange={n => setCount(n ?? 60)} />
           <Button loading={busy} disabled={!runIds.length} onClick={intake}>分层抽样入队（含正常对照）</Button>
         </Space>
@@ -117,6 +121,7 @@ export default function Calibration() {
         </Descriptions><pre style={{ whiteSpace: 'pre-wrap', maxHeight: 700, overflow: 'auto' }}>{JSON.stringify(qa, null, 2)}</pre></>}
       </> },
     ]} />
+    </section>
     <Drawer open={!!detail} onClose={() => setDetail(undefined)} width="min(1100px, 95vw)" title={`独立审核 · ${detail?.candidate.scenario.id ?? ''}`}>
       {detail && <>
         <Alert type={detail.candidate.snapshotOrigin === 'run_manifest' ? 'info' : 'warning'} showIcon

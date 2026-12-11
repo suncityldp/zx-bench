@@ -4,7 +4,7 @@ import { Alert, Button, Skeleton } from 'antd';
 import { ArrowRightOutlined, HistoryOutlined, PlayCircleOutlined } from '@ant-design/icons';
 import { useLanguage } from '../i18n';
 
-interface MonitorRun {
+export interface MonitorRun {
   id: string;
   name: string;
   status: string;
@@ -14,10 +14,16 @@ interface MonitorRun {
   modelConfig: { name: string; displayName?: string };
 }
 
-interface MonitorOverview {
+export interface MonitorOverview {
   active: MonitorRun[];
   paused: MonitorRun[];
   recent: MonitorRun[];
+}
+
+export function monitorRunLink(run: MonitorRun) {
+  return run.groupName && !run.retrying?.length
+    ? `/eval/batch/${encodeURIComponent(run.groupName)}`
+    : `/eval/live/${encodeURIComponent(run.id)}`;
 }
 
 export default function MonitorHome() {
@@ -71,7 +77,7 @@ export default function MonitorHome() {
         const retrying = (run.retrying?.length ?? 0) > 0;
         const subtitle = retrying ? run.retrying!.join(' · ') : run.name;
         return <Link className="monitor-run" key={run.id}
-          to={run.groupName && !retrying ? `/eval/batch/${encodeURIComponent(run.groupName)}` : `/eval/live/${run.id}`}>
+          to={monitorRunLink(run)}>
           <div className="monitor-run-title">
             <strong>{run.modelConfig.displayName || run.modelConfig.name}</strong>
             <span title={subtitle}>{subtitle}</span>

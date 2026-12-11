@@ -8,74 +8,77 @@ import App from './App';
 import { ThemeProvider, useTheme } from './theme';
 import { LanguageProvider, useLanguage } from './i18n';
 import './global.css';
+import './workspace.css';
+
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function subscribeToMotion(listener: () => void) {
+  motionPreference.addEventListener('change', listener);
+  return () => motionPreference.removeEventListener('change', listener);
+}
 
 function ThemedApp() {
+  const reduceMotion = React.useSyncExternalStore(subscribeToMotion, () => motionPreference.matches);
   const { mode } = useTheme();
+  const dark = mode === 'dark';
+  const colors = dark ? {
+    paper: '#152122', surface: '#1d3030', quiet: '#233937', line: '#3b524b',
+    ink: '#edf1eb', muted: '#b7cbc1', placeholder: '#9eb5a9', accent: '#a1dcc7',
+    accentHover: '#b9e7d5', onAccent: '#142522', focus: '#a1dcc744',
+  } : {
+    paper: '#f5f4ef', surface: '#faf9f4', quiet: '#ecf0e8', line: '#d4d9d0',
+    ink: '#172728', muted: '#52645d', placeholder: '#61756c', accent: '#00675f',
+    accentHover: '#004c46', onAccent: '#ffffff', focus: '#00675f28',
+  };
   const { lang } = useLanguage();
 
   return (
     <ConfigProvider
       locale={lang === 'en' ? enUS : zhCN}
       theme={{
-        algorithm: mode === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+        algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
         token: {
-          colorPrimary: mode === 'dark' ? '#5b7bff' : '#002fa7',
-          borderRadius: 0,
-          fontFamily: '"Inter", "Helvetica Neue", "Helvetica", "Arial", "Segoe UI", system-ui, -apple-system, sans-serif, "PingFang SC", "Microsoft YaHei UI"',
-          fontSize: 15,
-          colorBgContainer: mode === 'dark' ? '#121212' : '#fafaf8',
-          colorBgLayout: mode === 'dark' ? '#0a0a0a' : '#fafaf8',
-          colorText: mode === 'dark' ? '#fafaf8' : '#0a0a0a',
-          colorTextSecondary: mode === 'dark' ? '#a8a8a8' : '#525252',
-          colorBorder: mode === 'dark' ? '#2a2a2a' : '#e0e0e0',
-          colorBorderSecondary: mode === 'dark' ? '#2a2a2a' : '#d4d4d2',
+          fontFamily: '"Inter", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif',
+          fontSize: 14,
+          colorPrimary: colors.accent,
+          colorLink: colors.accent,
+          colorLinkHover: colors.accentHover,
+          colorTextLightSolid: colors.onAccent,
+          colorText: colors.ink,
+          colorTextSecondary: colors.muted,
+          colorTextTertiary: colors.muted,
+          colorTextPlaceholder: colors.placeholder,
+          colorTextDisabled: colors.muted,
+          colorBgBase: colors.paper,
+          colorBgLayout: colors.paper,
+          colorBgContainer: colors.surface,
+          colorBgContainerDisabled: colors.quiet,
+          colorBgElevated: colors.surface,
+          colorBorder: colors.line,
+          colorBorderSecondary: colors.line,
+          borderRadius: 6,
+          controlHeight: 36,
+          controlHeightLG: 44,
+          motion: !reduceMotion,
+          motionDurationFast: '0.12s',
+          motionDurationMid: '0.18s',
+          motionDurationSlow: '0.24s',
           wireframe: false,
         },
         components: {
-          Layout: {
-            siderBg: mode === 'dark' ? '#000000' : '#0a0a0a',
-            headerBg: mode === 'dark' ? '#121212' : '#fafaf8',
-            headerHeight: 56,
-            bodyBg: mode === 'dark' ? '#0a0a0a' : '#fafaf8',
-          },
-          Menu: {
-            darkItemBg: 'transparent',
-            darkSubMenuItemBg: 'transparent',
-            darkItemSelectedBg: 'rgba(91, 123, 255, 0.2)',
-            darkItemHoverBg: 'rgba(255, 255, 255, 0.04)',
-            darkItemColor: 'rgba(255, 255, 255, 0.65)',
-            darkItemSelectedColor: '#ffffff',
-            itemBorderRadius: 0,
-            itemMarginInline: 0,
-          },
-          Card: {
-            headerFontSize: 14,
-            paddingLG: 24,
-          },
+          Button: { fontWeight: 650, primaryShadow: 'none', defaultShadow: 'none', paddingInline: 15 },
+          Card: { headerHeight: 52, headerFontSize: 15 },
+          Tabs: { titleFontSize: 14, horizontalItemGutter: 24, inkBarColor: colors.accent },
           Table: {
-            headerBg: mode === 'dark' ? '#121212' : '#fafaf8',
-            headerColor: mode === 'dark' ? '#a8a8a8' : '#525252',
-            rowHoverBg: mode === 'dark' ? 'rgba(91, 123, 255, 0.15)' : 'rgba(0, 47, 167, 0.06)',
-            borderColor: mode === 'dark' ? '#2a2a2a' : '#e0e0e0',
+            headerBg: colors.quiet,
+            headerColor: colors.muted,
+            rowHoverBg: colors.quiet,
+            borderColor: colors.line,
+            cellPaddingBlock: 12,
+            cellPaddingInline: 14,
           },
-          Button: {
-            borderRadius: 0,
-            primaryShadow: 'none',
-            defaultShadow: 'none',
-          },
-          Input: {
-            borderRadius: 0,
-            activeShadow: '0 0 0 2px rgba(0, 47, 167, 0.12)',
-          },
-          Select: {
-            borderRadius: 0,
-          },
-          Tag: {
-            borderRadiusSM: 0,
-          },
-          Progress: {
-            defaultColor: mode === 'dark' ? '#5b7bff' : '#002fa7',
-          },
+          Input: { activeShadow: `0 0 0 2px ${colors.focus}` },
+          Alert: { defaultPadding: '12px 14px', withDescriptionPadding: '12px 14px' },
         },
       }}
     >

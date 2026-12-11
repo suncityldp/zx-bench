@@ -17,3 +17,18 @@
 .office-evidence code { white-space: normal; font-size: 12px; }
 .office-page details summary, .office-drawer details summary { cursor: pointer; }
 @media (max-width: 600px) { .office-toolbar .ant-select { min-width: 0 !important; max-width: 100%; } .office-stat-value { font-size: 28px; } }
+
+.office-toolbar .ant-select{max-width:min(100%,300px)}
+.office-archive-status{display:grid;gap:4px;max-width:65ch;border:1px solid var(--warning-border);border-left:3px solid var(--warning-ink);background:var(--warning-bg);border-radius:6px;padding:12px 14px;color:var(--text-primary)}
+.office-archive-status span{color:var(--text-secondary);font-size:13px}
+.office-archive-status details{font-size:12px;color:var(--warning-ink)}
+.office-score-head{padding-bottom:14px;border-bottom:1px solid var(--border-subtle);margin-bottom:14px}
+.office-score-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.office-score-actions .ant-select{min-width:min(180px,100%);max-width:100%}
+.office-facts{display:flex;gap:10px 24px;flex-wrap:wrap;margin:0 0 6px;padding:10px 12px;border-radius:6px;background:var(--grey-1);color:var(--text-secondary);font-size:13px}
+.office-facts strong{color:var(--text-primary);font-variant-numeric:tabular-nums;margin-left:4px}
+.office-score-summary .content-stack h3{margin:6px 0 0;font-size:15px}
+.office-score-summary .ant-tabs-top>.ant-tabs-nav{margin-bottom:12px}
+
+.office-table-hint{margin:0 0 8px}
+@media(max-width:575px){.office-score-summary .ant-table-cell{padding-inline:8px}}

@@ -1,6 +1,7 @@
-import { useEffect, useState, useCallback } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { Table, Tag, Spin, Card, Empty, Tooltip, Segmented, Alert } from 'antd';
+import PageIntro from '../components/PageIntro';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Table, Tag, Card, Tooltip, Segmented, Alert, Grid, Button } from 'antd';
 import { TrophyOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import ScoreFormulaTooltip from '../components/ScoreFormulaTooltip';
@@ -55,10 +56,10 @@ interface LeaderboardEntry {
 }
 
 function scoreColor(score: number): string {
-  if (score >= 80) return '#52c41a';
-  if (score >= 60) return '#1890ff';
-  if (score >= 40) return '#faad14';
-  return '#f5222d';
+  if (score >= 80) return 'var(--success-ink)';
+  if (score >= 60) return 'var(--accent)';
+  if (score >= 40) return 'var(--warning-ink)';
+  return 'var(--error-ink)';
 }
 
 function rankStyle(rank: number): { color: string; fontSize: number; fontWeight: number } {
@@ -70,7 +71,7 @@ function rankStyle(rank: number): { color: string; fontSize: number; fontWeight:
 
 export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean}) {
   const navigate = useNavigate();
-  const location = useLocation();
+  const compact = Grid.useBreakpoint().sm === false;
   const { lang } = useLanguage();
   const [data, setData] = useState<LeaderboardEntry[]>([]);
   const [excludedRunCount, setExcludedRunCount] = useState(0);
@@ -78,31 +79,45 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
   const [rankBy, setRankBy] = useState<string>('overall');
   const [scope, setScope] = useState<'latest' | 'best' | 'office-composite-v1'>(officeEnabled?'office-composite-v1':'latest');
 
-  const fetchData = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const res = await fetch(scope === 'office-composite-v1' ? '/api/leaderboard?scoring=office-composite-v1' : `/api/leaderboard?scope=${scope}`);
-      const json = await res.json();
-      if (json.success) {
-        setData(json.data);
-        setExcludedRunCount(json.excludedRuns?.length ?? 0);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [scope]);
-
-  // 初次加载 + 每 8 秒轮询，重测/重试后的分数实时变动
+  const [error, setError] = useState(false);
+  const [revision, setRevision] = useState(0);
   useEffect(() => {
+    const controller = new AbortController();
+    let pending = false;
+    async function load() {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        const url = scope === 'office-composite-v1' ? '/api/leaderboard?scoring=office-composite-v1' : `/api/leaderboard?scope=${scope}`;
+        const res = await fetch(url, { signal: controller.signal });
+        const json = await res.json();
+        if (!res.ok || !json.success) throw new Error('Leaderboard unavailable');
+        if (!controller.signal.aborted) {
+          setData(json.data);
+          setExcludedRunCount(json.excludedRuns?.length ?? 0);
+          setError(false);
+        }
+      } catch {
+        if (!controller.signal.aborted) setError(true);
+      } finally {
+        pending = false;
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
     setLoading(true);
-    fetchData(false);
-    const timer = window.setInterval(() => fetchData(true), 8000);
-    return () => window.clearInterval(timer);
-  }, [location.key, scope, fetchData]);
+    setError(false);
+    setExcludedRunCount(0);
+    setData([]);
+    void load();
+    const timer = window.setInterval(load, 30000);
+    document.addEventListener('visibilitychange', load);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', load);
+    };
+  }, [scope, revision]);
 
-  if (loading) return <div style={{ padding: 80, textAlign: 'center' }}><Spin size="large" /></div>;
   const referenceWarning = excludedRunCount > 0 && scope !== 'office-composite-v1' ? <Alert showIcon type="warning" style={{ marginBottom: 16 }}
     message={lang === 'en' ? `${excludedRunCount} runs excluded after reference-answer review` : `${excludedRunCount} 轮评测因旧版答案或争议题暂不纳入榜单`}
     description={lang === 'en' ? 'Original results remain in history. Rerun with the revised math dataset before comparing scores.' : '原始结果保留在评测历史中。请更新推理题库后重新评测，再参与分数比较。'} /> : null;
@@ -265,14 +280,24 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
   const medalColors = ['#faad14', '#bfbfbf', '#d48806'];
   const medalLabels = lang === 'en' ? ['Champion', 'Runner-up', 'Third Place'] : ['冠军', '亚军', '季军'];
 
+  const compactColumns = ['modelName', 'averageScore', 'measurement', 'action'].map(key => {
+    const column = columns.find(item => item.key === key)!;
+    return {
+      ...column,
+      className: key === 'averageScore' ? 'leaderboard-compact-score' : undefined,
+      fixed: false as const,
+      width: key === 'modelName' ? 138 : key === 'measurement' ? 116 : key === 'averageScore' ? 100 : 64,
+    };
+  });
+
   return (
     <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-      {referenceWarning}
-      <h2 className="swiss-page-title" style={{ marginBottom: 16, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-        {lang === 'en' ? 'Model Leaderboard' : '模型排行榜'}
-        {scope === 'office-composite-v1' ? <Tooltip title={lang === 'en' ? '92% original capabilities + 8% Office. Agent workflow and tool loop combine 8:3.' : '原能力占 92%，办公占 8%。工作流和工具闭环按 8∶3 合成。'}><InfoCircleOutlined /></Tooltip> : <ScoreFormulaTooltip placement="bottom" icon={true} />}
-      </h2>
-
+      <PageIntro title={lang === 'en' ? 'Model leaderboard' : '模型排行榜'}
+        description={lang === 'en' ? 'Rankings apply within the same frozen evaluation conditions.' : '先选择计分口径，再比较同一冻结条件组内的成绩。'}
+        actions={scope === 'office-composite-v1'
+          ? <Tooltip title={lang === 'en' ? '92% original capabilities and 8% Office' : '原能力占 92%，办公占 8%。工作流和工具闭环按 8∶3 合成。'}><Button icon={<InfoCircleOutlined />}>{lang === 'en' ? 'Scoring basis' : '计分说明'}</Button></Tooltip>
+          : <ScoreFormulaTooltip placement="bottom" icon={true} />} />
+      <section className="section-surface leaderboard-controls">
       {/* 分数口径：最新 run（默认）或跨 run 最优 */}
       <div style={{ marginBottom: 12 }}>
         <span style={{ fontSize: 13, color: 'var(--text-secondary)', marginRight: 8 }}>{lang === 'en' ? 'Score basis: ' : '分数口径：'}</span>
@@ -288,7 +313,7 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
       </div>
 
       {/* 排名依据切换：总览（加权综合分）或单一维度均分 */}
-      <div style={{ marginBottom: 16 }}>
+      <div className="leaderboard-dimensions">
         <Segmented
           options={rankOptions}
           value={rankBy}
@@ -306,9 +331,10 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
         </div>
       </div>
 
-      {scope === 'office-composite-v1' && data.length === 0 &&
-        <Empty description={lang === 'en' ? 'No models with both verified complete benchmark and Office scores' : '暂没有同时具备完整新版评测与办公成绩的模型'} />}
-
+      </section>
+      {referenceWarning}
+      {error && <Alert type="error" showIcon message={lang === 'en' ? 'Could not load leaderboard' : '排行榜读取失败'}
+        action={<Button size="small" onClick={() => setRevision(value => value + 1)}>{lang === 'en' ? 'Retry' : '重试'}</Button>} />}
       {/* Top 3 Cards */}
       {top3.length > 0 && (
         <div style={{ display: 'flex', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
@@ -343,15 +369,20 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
       )}
 
       {/* Full Table */}
-      <Card className="swiss-card">
+      <Card className="swiss-card leaderboard-table">
         <Table
-          columns={columns}
+          loading={loading}
+          columns={compact ? compactColumns : columns}
           dataSource={ranked}
           rowKey="modelId"
-          scroll={{ x: 1100 }}
+          scroll={{ x: compact ? 418 : 1100 }}
           pagination={false}
           size="middle"
-          locale={isDimMode ? { emptyText: lang === 'en' ? `No models have scores in the ${dimLabel(rankBy, lang)} dimension` : `暂无模型在「${dimLabel(rankBy, lang)}」维度有成绩` } : undefined}
+          locale={{ emptyText: loading ? '' : isDimMode
+            ? (lang === 'en' ? `No models have scores in the ${dimLabel(rankBy, lang)} dimension` : `暂无模型在「${dimLabel(rankBy, lang)}」维度有成绩`)
+            : scope === 'office-composite-v1'
+              ? (lang === 'en' ? 'No models have both verified benchmark and Office scores' : '暂没有同时具备完整新版评测与办公成绩的模型')
+              : (lang === 'en' ? 'No scores available' : '当前口径暂无成绩') }}
         />
       </Card>
     </div>

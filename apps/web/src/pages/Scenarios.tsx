@@ -1,3 +1,4 @@
+import PageIntro from '../components/PageIntro';
 import { useEffect, useState } from 'react';
 import { Table, Tag, Select, Space, Button, Modal, Input, message, Popconfirm } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, CloudDownloadOutlined } from '@ant-design/icons';
@@ -174,8 +175,10 @@ export default function Scenarios() {
 
   return (
     <div style={{ minWidth: 0 }}>
-      <h2 className="swiss-page-title">题目管理</h2>
-      <Space wrap style={{ marginBottom: 16, width: '100%' }}>
+      <PageIntro title="题目管理" description="按维度查看题目、评分器和版本。"
+        actions={<><Button icon={<CloudDownloadOutlined />} onClick={() => setPackOpen(true)}>导入测试包</Button><Button type="primary" icon={<PlusOutlined />} onClick={openNew}>新增题目</Button></>} />
+      <section className="section-surface">
+      <div className="data-toolbar">
         <Select
           placeholder="按维度筛选"
           allowClear
@@ -185,9 +188,10 @@ export default function Scenarios() {
         >
           {dimensions.map((d) => <Select.Option key={d} value={d}>{d}</Select.Option>)}
         </Select>
-        <Button type="primary" icon={<PlusOutlined />} onClick={openNew}>新增题目</Button>
-        <Button icon={<CloudDownloadOutlined />} onClick={() => setPackOpen(true)}>导入测试包</Button>
         <Button onClick={() => setReferenceOpen(true)}>参考修订预览</Button>
+        <span className="data-caption">{loading ? '正在读取' : `${scenarios.length} 道题目`}</span>
+      </div>
+      <details className="inline-disclosure question-evidence"><summary>下载冻结题库与历史证据</summary><Space wrap>
         <Button icon={<CloudDownloadOutlined />}
           href="/api/development-pilot-datasets/next-current-selected120-evidence-current/export?format=zip"
           title="11月11日选定120题的版本与360格保存结果索引，保留未知、未测和组件层级；不是完整可执行题库或答卷包。">
@@ -208,7 +212,7 @@ export default function Scenarios() {
           title="10月29日历史采用126题、两个既有配置：当时111题已配对实测、15题未测；原答案、旧版本与协议保留。">
           下载10月29日126题与答卷
         </Button>
-      </Space>
+      </Space></details>
 
       {referenceOpen && <ReferenceSuccessorPreview onClose={() => setReferenceOpen(false)} />}
       <Table
@@ -239,9 +243,9 @@ export default function Scenarios() {
             title: '操作', key: 'actions', width: 120,
             render: (_: unknown, record: ScenarioItem) => (
               <Space size="small">
-                <Button size="small" icon={<EditOutlined />} onClick={() => openEdit(record)} />
+                <Button size="small" aria-label={`编辑题目 ${record.id}`} icon={<EditOutlined />} onClick={() => openEdit(record)} />
                 <Popconfirm title={`删除题目 ${record.id}？`} onConfirm={() => handleDelete(record.id)}>
-                  <Button size="small" danger icon={<DeleteOutlined />} />
+                  <Button size="small" danger aria-label={`删除题目 ${record.id}`} icon={<DeleteOutlined />} />
                 </Popconfirm>
               </Space>
             ),
@@ -249,6 +253,7 @@ export default function Scenarios() {
         ]}
       />
 
+      </section>
       <Modal
         title={editingId ? `编辑题目：${editingId}` : '新增题目（JSON）'}
         open={editorOpen}

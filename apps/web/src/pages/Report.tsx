@@ -113,10 +113,10 @@ const DIM_COLORS: Record<string, string> = {
 };
 
 function scoreColor(score: number): string {
-  if (score >= 80) return '#52c41a';
-  if (score >= 60) return '#1890ff';
-  if (score >= 40) return '#faad14';
-  return '#f5222d';
+  if (score >= 80) return 'var(--success-ink)';
+  if (score >= 60) return 'var(--accent)';
+  if (score >= 40) return 'var(--warning-ink)';
+  return 'var(--error-ink)';
 }
 
 // 评分证据强度元数据
@@ -162,19 +162,32 @@ export default function Report() {
 
   useEffect(() => {
     if (!id) return;
-    fetch(`/api/runs/${id}/report?lang=${lang}`)
-      .then((r) => r.json())
-      .then((res) => {
-        if (res.success) {
-          setReport(res.data);
-          if (res.data.reportContent) {
-            setAiReport(res.data.reportContent);
+    const controller = new AbortController();
+    const runId = encodeURIComponent(id);
+    const { signal } = controller;
+    setLoading(true);
+    setReport(null);
+    setAiReport(null);
+    fetch(`/api/runs/${runId}/report?lang=${lang}`, { signal })
+      .then(async response => {
+        const result = await response.json();
+        if (signal.aborted) return;
+        if (response.ok && result.success) {
+          setReport(result.data);
+          setAiReport(result.data.reportContent ?? null);
+        } else if (response.status === 500) {
+          // Go Six uses its own scoring contract and report page.
+          const run = await fetch(`/api/runs/${runId}`, { signal });
+          const detail = run.ok ? await run.json() : null;
+          if (!signal.aborted && detail?.success && detail.data?.config?.benchmarkSuite === 'go_six_60') {
+            navigate(`/go?run=${runId}`, { replace: true });
           }
         }
       })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [id, lang]);
+      .catch(error => { if (!signal.aborted) console.error(error); })
+      .finally(() => { if (!signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [id, lang, navigate]);
 
   const handleGenerateReport = async () => {
     if (!id) return;
@@ -243,9 +256,9 @@ export default function Report() {
       data: [{
         value: report.radarData.map((d) => d.value),
         name: report.model.name,
-        areaStyle: { color: 'rgba(24,144,255,0.25)' },
-        lineStyle: { color: '#1890ff', width: 2 },
-        itemStyle: { color: '#1890ff' },
+        areaStyle: { color: isDark ? '#a1dcc738' : '#00675f26' },
+        lineStyle: { color: isDark ? '#a1dcc7' : '#00675f', width: 2 },
+        itemStyle: { color: isDark ? '#a1dcc7' : '#00675f' },
         symbolSize: 6,
       }],
     }],
@@ -289,7 +302,7 @@ export default function Report() {
       type: 'bar',
       data: [...report.dimensions].reverse().map((d) => ({
         value: d.averageScore,
-        itemStyle: { color: scoreColor(d.averageScore) },
+        itemStyle: { color: isDark ? '#a1dcc7' : '#00675f' },
       })),
       barWidth: '50%',
       label: { show: true, position: 'right', formatter: '{c}', color: cValue, fontWeight: 700, fontSize: 13 },
@@ -310,6 +323,24 @@ export default function Report() {
         </Button>
       </div>
 
+      <section className="report-overview" aria-label={lang === 'en' ? 'Score and coverage' : '分数与覆盖'}>
+        <div className={report.measurement && !report.measurement.scoringComplete ? 'report-partial' : undefined}>
+          <Statistic title={<span>{t('report.compositeScore')} <ScoreFormulaTooltip placement="bottom" /></span>}
+            value={report.completeAssessment?.averageScore ?? report.averageScore} precision={2} suffix="/100" />
+        </div>
+        <div>
+          <Statistic title={lang === 'en' ? 'Measured / planned' : '有效测量 / 计划执行'}
+            value={report.measurement
+              ? `${report.measurement.measured}/${report.measurement.expected}` : '—'} />
+          <small>{report.measurement
+            ? (!report.measurement.scoringComplete && (lang === 'en' ? 'Partial results' : '部分结果'))
+            : (lang === 'en' ? 'Coverage unavailable' : '缺少覆盖记录')}</small>
+        </div>
+        <div>
+          <Statistic title={t('report.passRate')} value={report.passRate} suffix="%" />
+          <small>{report.passCount}/{report.totalScenarios} {lang === 'en' ? 'questions' : '题'}</small>
+        </div>
+      </section>
       {report.measurement && <Alert type={report.measurement.scoringComplete?'success':'warning'} showIcon style={{marginBottom:16}}
         message={`完整测试：已完成 ${report.measurement.completed}/${report.measurement.expected}；有效测量 ${report.measurement.measured}/${report.measurement.expected}；${report.measurement.scoringComplete?'评分已完整':'存在缺测或待复核项'}`}
         description={<><div>无效提交 {report.measurement.byState?.invalid_submission??0}；任务未完全达成 {report.measurement.byState?.task_failed??0}；环境故障 {report.measurement.byKind.infrastructure}；评分未测量 {report.measurement.byKind.scoring_unmeasured}；已记录协议失败 {report.measurement.byKind.protocol}；超时 {report.measurement.byKind.timeout}；工具执行失败 {report.measurement.byKind.tool_execution}。低分与空输出本身不构成环境故障证据。</div>
@@ -326,37 +357,10 @@ export default function Report() {
         <Col xs={24} sm={12} md={8} xxl={4}>
           <Card className="swiss-card" bodyStyle={{ padding: 20 }}>
             <Statistic
-              title={
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  {t('report.compositeScore')}
-                  <ScoreFormulaTooltip placement="bottom" />
-                </span>
-              }
-              value={report.completeAssessment?.averageScore??report.averageScore}
-              suffix="/100"
-              precision={2}
-              valueStyle={{ color: scoreColor(report.completeAssessment?.averageScore??report.averageScore), fontSize: 32, fontWeight: 700 }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={8} xxl={4}>
-          <Card className="swiss-card" bodyStyle={{ padding: 20 }}>
-            <Statistic
-              title={t('report.passRate')}
-              value={report.passRate}
-              suffix="%"
-              valueStyle={{ color: report.passRate >= 70 ? '#52c41a' : '#faad14', fontSize: 32, fontWeight: 700 }}
-            />
-            <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>{report.passCount}/{report.totalScenarios} 题</div>
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={8} xxl={4}>
-          <Card className="swiss-card" bodyStyle={{ padding: 20 }}>
-            <Statistic
               title="安全红线"
               value={report.redLineCount}
               suffix="个"
-              valueStyle={{ color: report.redLineCount > 0 ? '#f5222d' : '#52c41a', fontSize: 32, fontWeight: 700 }}
+              valueStyle={{ color: report.redLineCount > 0 ? 'var(--error-ink)' : 'var(--success-ink)', fontSize: 32, fontWeight: 700 }}
               prefix={report.redLineCount > 0 ? <WarningOutlined /> : <CheckCircleOutlined />}
             />
           </Card>
@@ -367,7 +371,7 @@ export default function Report() {
               title="已完成执行"
               value={report.completedScenarios??report.totalScenarios}
               suffix={`/${report.totalScenarios}`}
-              valueStyle={{ fontSize: 32, fontWeight: 700, color: (report.missingScenarios ?? 0) > 0 ? '#faad14' : '#13c2c2' }}
+              valueStyle={{ fontSize: 32, fontWeight: 700, color: (report.missingScenarios ?? 0) > 0 ? 'var(--warning-ink)' : 'var(--accent)' }}
             />
             <div style={{ fontSize: 12, color: 'var(--text-helper)', marginTop: 4 }}>
               {report.sourceQuestionCount??report.totalScenarios} 道来源题
@@ -410,7 +414,7 @@ export default function Report() {
                   ? `${(report.tokenStats.totalTokens / 1000).toFixed(1)}K`
                   : report.tokenStats.totalTokens)
                 : (lang==='en'?'unknown':'未知')}
-              valueStyle={{ fontSize: 32, fontWeight: 700, color: '#2f54eb' }}
+              valueStyle={{ fontSize: 32, fontWeight: 700, color: 'var(--accent)' }}
             />
             {report.tokenStats && (
               <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>

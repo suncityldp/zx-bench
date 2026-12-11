@@ -1,22 +1,40 @@
 import {useEffect,useState} from 'react';
-import {Alert,Button,Descriptions,Drawer,Input,Select,Space,Table,Tag,message} from 'antd';
+import {Alert,Button,Descriptions,Drawer,Input,Select,Space,Table,Tag,Skeleton} from 'antd';
 import type {DifficultyProfileCatalog,SourceDifficultyProfile,DifficultyDisposition} from '@zxbench/types';
 const labels:Record<DifficultyDisposition,string>={main_retain:'主卷保留候选',regression_sentinel:'回归哨兵候选',replace_candidate:'替换候选',repair_grader:'先修评分',investigate:'继续调查'};
 export default function DifficultyProfiles(){
   const [data,setData]=useState<DifficultyProfileCatalog>();const [query,setQuery]=useState('');
+  const [loadError,setLoadError]=useState('');
+  const [revision,setRevision]=useState(0);
   const [action,setAction]=useState<DifficultyDisposition>();const [scope,setScope]=useState('selected');
   const [detail,setDetail]=useState<SourceDifficultyProfile>();
-  useEffect(()=>{fetch('/api/difficulty-profiles').then(async r=>{const j=await r.json();if(!r.ok||!j.success)throw Error(j.error);setData(j.data);}).catch(e=>message.error(String(e)));},[]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadError('');
+    fetch('/api/difficulty-profiles', { signal: controller.signal })
+      .then(async response => {
+        const body = await response.json();
+        if (!response.ok || !body.success) throw new Error(body.error || `HTTP ${response.status}`);
+        if (!controller.signal.aborted) setData(body.data);
+      })
+      .catch(error => { if (!controller.signal.aborted) setLoadError(error.message); });
+    return () => controller.abort();
+  }, [revision]);
   const rows=data?.profiles.filter(p=>(scope==='all'||p.review.screen!=='not_selected')&&(!action||p.review.disposition===action)&&(!query||[p.sourceId,p.dimension,p.familyId,p.review.subject].join(' ').toLowerCase().includes(query.toLowerCase())))??[];
   const exportJSON=()=>{if(!data)return;const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download=`difficulty-${data.profileHash.slice(0,12)}.json`;link.click();URL.revokeObjectURL(url);};
+  if (loadError) return <Alert type="warning" showIcon message="难度档案暂不可用"
+    description={<details><summary>查看错误详情</summary><code>{loadError}</code></details>}
+    action={<Button size="small" onClick={() => setRevision(value => value + 1)}>重试</Button>} />;
+  if (!data) return <Skeleton active paragraph={{ rows: 4 }} />;
   return <>
-    <Alert type="warning" showIcon message="源题饱和筛查与处置提案" description="19 个相关配置不能当作 19 个独立模型家族。满分率不等于完整成功率；现有证据未覆盖的有效分母保持未知。此档案不改旧权重、历史成绩或正式题库。" style={{marginBottom:16}}/>
+    <div className="section-head"><h2>源题筛查与处置提案</h2></div>
+    <p className="data-caption">满分率按现有观测配置计算。独立模型家族数、完整成功率和未覆盖的有效分母保留未知。</p>
     {data&&<p>{data.summary.sourceQuestions} 源题 · {data.summary.executionInstances} 执行实例 · {data.summary.knownFamilies} 个已知题族；150 项优先复审、35 项单次明显失分。原难度标签与实测难度分开保存，当前实测难度尚未完成跨家族校准。</p>}
     <Space wrap style={{marginBottom:16}}><Input placeholder="源题 / 维度 / 题族" value={query} onChange={e=>setQuery(e.target.value)}/>
       <Select value={scope} onChange={setScope} options={[{value:'selected',label:'185 项处置提案'},{value:'all',label:'全部 803 源题'}]} style={{width:180}}/>
       <Select allowClear placeholder="处置方向" value={action} onChange={setAction} options={Object.entries(labels).map(([value,label])=>({value,label}))} style={{width:180}}/>
       <Button disabled={!data} onClick={exportJSON}>导出版本与证据档案</Button></Space>
-    <Table rowKey="sourceId" dataSource={rows} size="small" pagination={{pageSize:20,showSizeChanger:false}} columns={[
+    <Table rowKey="sourceId" scroll={{ x: 760 }} dataSource={rows} size="small" pagination={{pageSize:20,showSizeChanger:false}} columns={[
       {title:'源题',dataIndex:'sourceId',render:(s:string,p:SourceDifficultyProfile)=><Button type="link" onClick={()=>setDetail(p)}>{s}</Button>},
       {title:'维度',dataIndex:'dimension'},{title:'原难度',dataIndex:'authoredDifficulty'},
       {title:'满分率',render:(_:unknown,p:SourceDifficultyProfile)=>`${p.observed.fullScoreCount}/${p.observed.configurations}`},
