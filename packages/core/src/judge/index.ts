@@ -24,7 +24,7 @@ export interface JudgeOptions {
   escalationThreshold: number;  // 默认 0.85
   /** Shared evaluation cancellation signal; never persisted with the run config. */
   signal?: AbortSignal;
-  /** Explicit opt-in; omitted preserves the historical compact prompt bytes. */
+  /** Explicit response-envelope protocol. Scoring rules are independently versioned. */
   outputProtocol?: JudgeOutputProtocol;
   /** Explicit generation constraints, kept separate from visible JSON formatting. */
   constraints?: EvalConstraints;
@@ -79,63 +79,10 @@ export function shouldEscalate(
 
   // 无隐藏测试
   if (input.dimension === 'reasoning_math' || input.dimension === 'hallucination_resistance') return false;
-  if (!input.runtimeTests || input.runtimeTests.passed + input.runtimeTests.failed === 0) return true;
+  if (['program', 'code_repair', 'bug_finding'].includes(input.dimension ?? '')
+    && (!input.runtimeTests || input.runtimeTests.passed + input.runtimeTests.failed === 0)) return true;
 
   return false;
-}
-
-/**
- * 尝试修复被截断的 JSON（常见于 max_tokens 不足导致输出被切断）
- * 策略：
- * 1. 提取代码块中的 JSON
- * 2. 补齐缺失的闭合括号（} 和 ]）
- * 3. 移除末尾不完整的字段
- */
-function tryRepairTruncatedJson(content: string): Record<string, unknown> | null {
-  try {
-    // 提取 JSON 代码块
-    const jsonMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
-    let jsonStr = jsonMatch ? jsonMatch[1].trim() : content.trim();
-
-    // 移除末尾不完整的行（最后一个不完整的键值对或数组元素）
-    const lastComma = jsonStr.lastIndexOf(',');
-    const lastBrace = jsonStr.lastIndexOf('}');
-    const lastBracket = jsonStr.lastIndexOf(']');
-
-    // 如果末尾有未闭合的字符串（奇数个引号），截断到上一个完整位置
-    if (lastComma > Math.max(lastBrace, lastBracket)) {
-      jsonStr = jsonStr.slice(0, lastComma);
-    }
-
-    // 计算未闭合的括号
-    let braceDepth = 0;
-    let bracketDepth = 0;
-    let inString = false;
-    let escaped = false;
-
-    for (let i = 0; i < jsonStr.length; i++) {
-      const ch = jsonStr[i];
-      if (escaped) { escaped = false; continue; }
-      if (ch === '\\' && inString) { escaped = true; continue; }
-      if (ch === '"') { inString = !inString; continue; }
-      if (inString) continue;
-      if (ch === '{') braceDepth++;
-      if (ch === '}') braceDepth--;
-      if (ch === '[') bracketDepth++;
-      if (ch === ']') bracketDepth--;
-    }
-
-    // 补齐缺失的闭合括号
-    if (braceDepth > 0 || bracketDepth > 0) {
-      for (let i = 0; i < bracketDepth; i++) jsonStr += ']';
-      for (let i = 0; i < braceDepth; i++) jsonStr += '}';
-    }
-
-    // 尝试解析修复后的 JSON
-    return JSON.parse(jsonStr) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
 }
 
 /** 解析 Judge 调用温度：
@@ -248,7 +195,7 @@ async function callJudgeModel(
     throw new Error(`JUDGE_OUTPUT_INCOMPLETE: finishReason=${response.finishReason}; no score accepted`);
   }
 
-  // 解析 Judge 输出（多候选严格 JSON，带截断修复）
+  // Parse only complete JSON candidates.
   let parsed: Record<string, unknown>;
   const parsedCandidate = parseJudgeJson(response.content, Boolean(input.judgeEvidenceContract) || newProtocol);
   if (parsedCandidate !== undefined) {
@@ -256,13 +203,7 @@ async function callJudgeModel(
   } else if (input.judgeEvidenceContract || newProtocol) {
     throw new Error(input.judgeEvidenceContract ? 'JUDGE_INVALID_JSON: shadow evidence contract requires a complete bare JSON object' : 'JUDGE_INVALID_JSON: output protocol requires a complete bare JSON object');
   } else {
-    // JSON 解析失败 — 尝试修复截断的 JSON
-    const repaired = tryRepairTruncatedJson(response.content);
-    if (repaired) {
-      parsed = repaired;
-    } else {
-      throw new Error('JUDGE_INVALID_JSON: Judge returned no usable JSON; no score accepted');
-    }
+    throw new Error('JUDGE_INVALID_JSON: complete JSON required; truncated judgments are not repaired');
   }
 
   const requiredScores = input.dimension === 'hallucination_resistance'
@@ -305,6 +246,7 @@ async function callJudgeModel(
   }
   return {
     provenance: [judgeProvenance(input, systemPrompt, userPrompt, response.content, model.name, options.outputProtocol, configurationHash)],
+    scoringPolicy: input.dimension === 'reasoning_math' ? 'math-v1' : 'six-axis-v2',
     rubricScores: rubric ? { ...(parsed.rubric_scores as Record<string, number>) } : undefined,
     scoreEvidence,
     judgeModel: model.name,
@@ -388,6 +330,7 @@ function mergeDecisions(local: JudgeResult, frontier: JudgeResult, reviewedRubri
     ...((local.attempts || frontier.attempts) ? { attempts: [...(local.attempts ?? []), ...(frontier.attempts ?? [])] } : {}),
     rubricScores: reviewedRubric ? frontier.rubricScores : undefined,
     scoreEvidence: reviewedRubric ? frontier.scoreEvidence : undefined,
+    scoringPolicy: frontier.scoringPolicy,
     judgeModel: `${local.judgeModel}+${frontier.judgeModel}`,
     verdict: frontier.verdict,  // 以顶级模型为准
     bugDetection: local.bugDetection * 0.3 + frontier.bugDetection * 0.7,
@@ -452,6 +395,10 @@ export async function runTieredJudge(
 
 /** 计算 Judge 综合分（与 orchestrator / rescore 共用，避免重复加权逻辑） */
 export function computeJudgeScore(j: JudgeResult): number {
+  if (j.scoringPolicy === 'six-axis-v2') {
+    return Math.round(j.bugDetection * 20 + j.rootCause * 20 + j.patchCorrectness * 30
+      + j.patchCompleteness * 10 + j.scopeDiscipline * 10 + j.outputCompleteness * 10);
+  }
   return Math.round(
     j.bugDetection * 25 +
     j.rootCause * 25 +
@@ -520,13 +467,21 @@ export async function runJudgeEnsemble(
   const avgNum = (sel: (j: JudgeResult) => number): number =>
     runs.reduce((a, j) => a + sel(j), 0) / runs.length;
 
+  const verdictCounts = new Map<JudgeVerdict, number>();
+  for (const run of runs) verdictCounts.set(run.verdict, (verdictCounts.get(run.verdict) ?? 0) + 1);
+  const majority = [...verdictCounts].find(([, count]) => count > runs.length / 2)?.[0] ?? 'ambiguous';
+  const rubricIds = Object.keys(runs[0].rubricScores ?? {});
   const averaged: JudgeResult = {
     ...runs[0],
     provenance: runs.flatMap(j => j.provenance ?? []),
     ...(attemptHistory.length ? { attempts: attemptHistory } : {}),
-    // No single invocation's criterion evidence describes an averaged judgment.
-    rubricScores: n === 1 ? runs[0].rubricScores : undefined,
-    scoreEvidence: n === 1 ? runs[0].scoreEvidence : undefined,
+    // Preserve each invocation's evidence alongside averaged criterion scores.
+    verdict: majority,
+    rubricScores: rubricIds.length ? Object.fromEntries(rubricIds.map(id =>
+      [id, avgNum(run => run.rubricScores![id])])) : undefined,
+    ensembleDecisions: runs.map(run => ({ verdict: run.verdict, rubricScores: run.rubricScores,
+      scoreEvidence: run.scoreEvidence, evidence: run.evidence })),
+    scoreEvidence: runs.length === 1 ? runs[0].scoreEvidence : undefined,
     bugDetection: avgNum((j) => j.bugDetection),
     rootCause: avgNum((j) => j.rootCause),
     patchCorrectness: avgNum((j) => j.patchCorrectness),
@@ -536,7 +491,7 @@ export async function runJudgeEnsemble(
     factuality: runs[0].factuality != null ? avgNum((j) => j.factuality ?? 0) : undefined,
     confidence: avgNum((j) => j.confidence),
     // Repeated opinions cannot erase an unresolved run or become independent gold.
-    needsEscalation: runs.some(j => j.needsEscalation || j.verdict === 'ambiguous'),
+    needsEscalation: majority === 'ambiguous' || runs.some(j => j.needsEscalation || j.verdict === 'ambiguous'),
     evidence: runs.flatMap((j) => j.evidence),
     notes: runs.flatMap((j) => j.notes),
   };

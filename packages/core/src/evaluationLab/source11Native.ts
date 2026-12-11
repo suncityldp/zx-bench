@@ -30,27 +30,27 @@ const save=(p:string,value:unknown)=>{fs.mkdirSync(path.dirname(p),{recursive:tr
 function nativeConfig(config:EvalRunConfig){
  if(config.evaluationMode!=='development'||config.runsPerQuestion!==1||config.judgeEnabled||config.semanticFinalReviewEnabled
   ||config.toolProtocol!=='native'||config.protocolCorrectionRetries!==0||config.reasoningPolicy!=='preserve'
-  ||(config.constraints?.hardTimeLimitMs!==2400000&&config.constraints?.hardTimeLimitMs!==DEFAULT_EVALUATION_TIME_LIMIT_MS)||config.constraints.maxReasoningTokens!==200000
+  ||(config.constraints?.hardTimeLimitMs!==2400000&&config.constraints?.hardTimeLimitMs!==DEFAULT_EVALUATION_TIME_LIMIT_MS)
   ||config.constraints.maxTotalTokens!=null||config.constraints.maxAnswerTokens!=null)throw Error('SOURCE11_FROZEN_NATIVE_CONFIG_REQUIRED');
 }
 function runtimeConfig(config:EvalRunConfig){
  if(config.constraints?.maxTotalTokens!=null||config.constraints?.maxAnswerTokens!=null)throw Error('SOURCE11_FIXED_OUTPUT_CAP_FORBIDDEN');
 }
-export function selectedCloudModelParams(model:Pick<ModelConfig,'name'|'baseUrl'>,params:ModelParams,remaining:number,previousResponseId?:string):ModelParams{
+export function selectedCloudModelParams(model:Pick<ModelConfig,'name'|'baseUrl'>,params:ModelParams,remaining:number,previousResponseId?:string,reasoningBudget?:number):ModelParams{
  const base=model.baseUrl.replace(/\/$/,'');
  const qwenFlash=model.name==='qwen3.8-flash'&&base==='https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1';
  const deepseekDirect=model.name==='deepseek-flash'&&base==='https://api.deepseek.com';
- const extra={...params.extra};for(const name of ['max_tokens','max_completion_tokens','n_predict','reasoning_effort','previous_response_id'])delete extra[name];
+ const extra={...params.extra};for(const name of ['max_tokens','max_completion_tokens','n_predict','reasoning_effort','previous_response_id','thinking_budget','thinking_budget_tokens','reasoning_budget_tokens','max_thinking_tokens'])delete extra[name];
  if(previousResponseId)extra.previous_response_id=previousResponseId;
  if(qwenFlash){
-  Object.assign(extra,{enable_thinking:true,thinking_budget:200000,preserve_thinking:true});
+  Object.assign(extra,{enable_thinking:true,preserve_thinking:true,...(reasoningBudget==null?{}:{thinking_budget:reasoningBudget})});
   return {...params,extra,maxTokens:undefined,outputLimitPolicy:'provider-context',retryCount:0,
-   reasoningBudgetManagedByProvider:true,timeout:remaining,hardTimeoutMs:remaining};
+   reasoningBudgetManagedByProvider:reasoningBudget==null,timeout:remaining,hardTimeoutMs:remaining};
  }
  if(deepseekDirect){
   Object.assign(extra,{thinking:{type:'enabled'},reasoning_effort:'max'});
   return {...params,extra,maxTokens:undefined,outputLimitPolicy:'provider-context',retryCount:0,
-   reasoningBudgetManagedByProvider:true,timeout:remaining,hardTimeoutMs:remaining};
+   reasoningBudgetManagedByProvider:reasoningBudget==null,timeout:remaining,hardTimeoutMs:remaining};
  }
  // Generalized multi-family execution: preserve provider-context output policy (no fixed output cap)
  // and enable thinking on Alibaba TokenPlan Qwen/DeepSeek models without locking out other model families.
@@ -59,7 +59,7 @@ export function selectedCloudModelParams(model:Pick<ModelConfig,'name'|'baseUrl'
   else if(/deepseek/i.test(model.name))Object.assign(extra,{enable_thinking:true});
  }
  return {...params,extra,maxTokens:undefined,outputLimitPolicy:'provider-context',retryCount:0,
-  reasoningBudgetManagedByProvider:true,timeout:remaining,hardTimeoutMs:remaining};
+  reasoningBudgetManagedByProvider:reasoningBudget==null,timeout:remaining,hardTimeoutMs:remaining};
 }
 export function isSource11InfraFailure(termination:string,failure:string|null):boolean{
  return termination==='execution_error'&&typeof failure==='string'
@@ -141,14 +141,13 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
  const {binding,bindingRef,contract}=source(scenario.id,frozen.binding);
  const replyLimit=binding.maximumReplies??contract.maximumRepliesPerProfile;
  const allowance=options.evalConfig.constraints?.hardTimeLimitMs??binding.allowanceMilliseconds??contract.trajectoryAllowanceMilliseconds;
- runtimeConfig(options.evalConfig);
+ if(!options.savedCandidate)runtimeConfig(options.evalConfig);
  if(frozen.binding.sha256!==bindingRef.sha256||scenario.scenarioHash!==hashScenarioShort(scenario))throw Error('QUALIFIED_NATIVE_FROZEN_SCENARIO_CHANGED');
- if(options.savedCandidate)throw Error('SOURCE11_NATIVE_ARTIFACT_REPLAY_REQUIRES_ITS_SAVED_PHYSICAL_DELIVERY');
  selectedCloudModelParams(modelConfig,options.modelParams,allowance);
  const isDeepSeek=modelConfig.name==='deepseek-flash';
  const directory=runtimeOutput(binding.outputRoot);
  fs.mkdirSync(directory,{recursive:true});const out=fs.mkdtempSync(path.join(directory,'run-'));fs.mkdirSync(path.join(out,'temp'));
- const started=Date.now(),startedAt=new Date(started).toISOString(),world=startWorld(out,boundRuntimeResource(bindingRef),scenario.id);
+ const started=Date.now(),startedAt=new Date(started).toISOString(),world=options.savedCandidate?undefined:startWorld(out,boundRuntimeResource(bindingRef),scenario.id);
  let trajectoryStarted=started;
  const messages:ModelChatMessage[]=[{role:'user',content:scenario.promptTemplate}],responses:ModelResponse[]=[];
  const toolEvents:{sequence:number;tool:string;ok:boolean|null;errorClass:string|null}[]=[];
@@ -157,6 +156,22 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
  save(path.join(out,'frozen-contract.json'),{scenario,modelId:modelConfig.id,modelName:modelConfig.name,artifactContract:binding.artifactContract,
   maximumReplies:replyLimit,trajectoryAllowanceMilliseconds:allowance,
   ownReasoningHistoryPreserved:true,newReferenceOrJudgeCalls:0,ownPrefixContinuation:options.sourceOwnPrefixContinuation});
+ if(options.savedCandidate){
+  const stored = options.savedCandidate.metadata as unknown as Record<string,any>;
+  const saved = stored[scenario.id===ID?'source11Native':'nativeSource'];
+  capture=structuredClone(saved?.artifactCapture);
+  if(!capture?.available || !capture.capture?.artifact || !capture.protectedInput)
+   throw Error('SAVED_PHYSICAL_DELIVERY_UNAVAILABLE: '+scenario.id);
+  const artifact=capture.capture.artifact;
+  const bytes=fs.readFileSync(artifact.path);
+  if(digest(bytes)!==artifact.sha256)throw Error('SAVED_PHYSICAL_DELIVERY_CHANGED: '+scenario.id);
+  const copy=path.join(out,'saved-delivery'+path.extname(artifact.path));
+  fs.writeFileSync(copy,bytes,{flag:'wx'});
+  capture.capture.artifact={path:copy,sha256:artifact.sha256};
+  finalMessage=options.savedCandidate.response.content;termination='saved_delivery_replay';
+  save(path.join(out,'artifact-capture.json'),capture);
+  save(path.join(out,'replay.json'),{policy:'saved-delivery-v1',originalArtifact:artifact,newModelCalls:0});
+ }else if(world){
  try{
   await world.ready;
   if(binding.deadlineStartsAfterWorldReady)trajectoryStarted=Date.now();
@@ -196,8 +211,8 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
    const priorRaw=responses.at(-1)?.raw as {object?:string;id?:string}|undefined;
    const previousResponseId=!binding.historyViewTool&&!binding.continuityResponseHandling&&historyViews.length===0
     &&priorRaw?.object==='response'&&typeof priorRaw.id==='string'?priorRaw.id:undefined;
-   const response=await callModel({...options,config:modelConfig,params:selectedCloudModelParams(modelConfig,options.modelParams,remaining,previousResponseId),
-    constraints:{maxReasoningTokens:200000,hardTimeLimitMs:remaining},systemPrompt:contract.systemPrompt,userPrompt:scenario.promptTemplate,
+   const response=await callModel({...options,config:modelConfig,params:selectedCloudModelParams(modelConfig,options.modelParams,remaining,previousResponseId,options.constraints?.maxReasoningTokens??options.evalConfig.constraints?.maxReasoningTokens),
+    constraints:{maxReasoningTokens:options.constraints?.maxReasoningTokens??options.evalConfig.constraints?.maxReasoningTokens,hardTimeLimitMs:remaining},systemPrompt:contract.systemPrompt,userPrompt:scenario.promptTemplate,
     messages,tools:frozen.tools,parallelToolCalls:binding.parallelToolCalls??false,exactNativeMessages:true,httpTimeoutMs:remaining,stream:true,retryUnsupportedStreamOptions:false,
     traceDirectory:path.join(out,'turn-'+turn,'generation'),traceContext:options.traceContext});
    responses.push(response);save(path.join(out,'turn-'+turn,'response.json'),response);
@@ -252,6 +267,7 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
   catch(error){failure??=String((error as Error).message);}
   try{await world.close();}catch(error){failure??=String((error as Error).message);}
  }
+ }
  const pendingSemanticReview=capture?.available&&capture.parseSucceeded&&capture.protectedInput&&binding.semanticReviewCaseId?
   {caseId:binding.semanticReviewCaseId,state:'awaiting_certificate',sourceExecutionKind:'native_artifact'}:undefined;
  if(capture?.available&&(capture.parseSucceeded||binding.artifactKind==='integer_json_text')&&capture.protectedInput&&!pendingSemanticReview){
@@ -279,16 +295,16 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
  const modelOutput=capture?.capture?.artifact?fs.readFileSync(capture.capture.artifact.path,'utf8'):finalMessage;
  const usage=responses.reduce((a,r)=>({inputTokens:a.inputTokens+r.usage.inputTokens,outputTokens:a.outputTokens+r.usage.outputTokens,totalTokens:a.totalTokens+r.usage.totalTokens}),{inputTokens:0,outputTokens:0,totalTokens:0});
  const executionTrace={version:'source11-native-v1',events:toolEvents,terminationReason:termination,failure,
-  historyViews,
-  workerTerminal:world.terminal,toolContextClosed:fs.existsSync(path.join(out,binding.closedEvidenceRelative??'tool-context/closed.json')),
+  historyViews,replayed:!!options.savedCandidate,
+  workerTerminal:world?.terminal,toolContextClosed:fs.existsSync(path.join(out,binding.closedEvidenceRelative??'tool-context/closed.json')),
   physicalDeliveryAvailable:!!capture?.available,businessScoreObserved:observed,recordDirectory:out,inheritedModelCalls:inheritedAttempts,newModelCalls:attempts-inheritedAttempts,originalTrajectoryStartedAt:new Date(trajectoryStarted).toISOString(),
   scope:'Native tool metadata; complete request/result files remain in the recorded directory. Business score is evaluated from the physical delivery.'};
  save(path.join(out,'execution-trace.json'),executionTrace);
  save(path.join(out,'closed.json'),{at:new Date().toISOString(),termination,failure,captured:!!capture?.available,normalGradeObserved:observed,
-  attemptedModelCalls:attempts,workerTerminal:world.terminal,toolContextClosed:fs.existsSync(path.join(out,binding.closedEvidenceRelative??'tool-context/closed.json'))});
+  attemptedModelCalls:attempts,workerTerminal:world?.terminal,toolContextClosed:fs.existsSync(path.join(out,binding.closedEvidenceRelative??'tool-context/closed.json'))});
  return {scenarioId:scenario.id,scenarioVersion:scenario.scenarioVersion,scenarioHash:scenario.scenarioHash,dimension:scenario.dimension,
   graderVersion:scenario.grader+'@'+scenario.graderVersion,modelOutput,
-  outputMetadata:{finishReason:responses.at(-1)?.finishReason??'unknown',truncated:termination==='truncated',containsCodeBlock:false,
+  outputMetadata:{finishReason:options.savedCandidate?.response.finishReason??responses.at(-1)?.finishReason??'unknown',truncated:termination==='truncated',containsCodeBlock:false,
    containsFinalConclusion:!!capture?.available,outputLength:modelOutput.length,outputTokens:usage.outputTokens,inputTokens:usage.inputTokens,
    generationDiagnostics:responses.flatMap(r=>r.generationDiagnostics??[]),
    incomplete:!observed,inferenceMs:Date.now()-started,maxTokens:isDeepSeek?393216:0,

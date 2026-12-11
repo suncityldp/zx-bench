@@ -95,3 +95,11 @@ export function summarizeMeasurements(rows: MeasurementRow[], expected: number) 
     activity:{successfulToolCalls:items.reduce((n,i)=>n+i.successfulToolCalls,0),stateChangedTasks:items.filter(i=>i.stateChanged).length,
       repetitionSignals:items.reduce((n,i)=>n+i.repetitions,0),textObservedTasks:items.filter(i=>i.textObservationAvailable).length} };
 }
+
+/** Partial credit can pass the score threshold only when all critical checks pass. */
+export function passesTaskThreshold(row: MeasurementRow): boolean {
+  const audit = storedObject(storedObject(row.outputMetadata).evaluationAudit);
+  const criteria = (Array.isArray(audit.criterionResults) ? audit.criterionResults : []) as Array<{critical?:boolean;status:string}>;
+  return row.totalScore >= 60 && inspectMeasurement(row).measured
+    && criteria.every(criterion => !criterion.critical || criterion.status === 'pass');
+}

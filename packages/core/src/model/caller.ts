@@ -57,13 +57,18 @@ export async function callModel(options: CallModelOptions): Promise<ModelRespons
     delete extra.temperature;
     options = { ...options, params: { ...options.params, temperature: 1, extra } };
   }
-  if (options.config.defaultParams?.extra?.reasoning_budget === -1) {
+  if (options.config.defaultParams?.extra?.reasoning_budget === -1 && options.constraints?.maxReasoningTokens == null) {
     const constraints = { ...options.constraints };
     delete constraints.maxReasoningTokens;
     const extra: NonNullable<ModelParams['extra']> = { ...options.params.extra, reasoning_budget: -1 };
     delete extra.reasoning_budget_tokens;
     delete extra.thinking_budget_tokens;
     options = { ...options, constraints, params: { ...options.params, extra, reasoningBudgetManagedByProvider: true } };
+  }
+  if (options.constraints?.maxReasoningTokens != null && options.params.extra?.reasoning_budget === -1) {
+    const extra = { ...options.params.extra };
+    delete extra.reasoning_budget;
+    options = { ...options, params: { ...options.params, extra, reasoningBudgetManagedByProvider: false } };
   }
   if(options.externalTimeout&&(!options.stream||options.constraints?.hardTimeLimitMs!=null))throw Error('MODEL_EXTERNAL_TIMEOUT_REQUIRES_UNCONSTRAINED_STREAM');
   const recorder = new GenerationRecorder(options.config.name, options);
@@ -719,9 +724,6 @@ export function buildMessages(
   const NORMAL_DEFAULT_TOKENS = 8192;
   const isReasoningModel = config.reasoningModel === true;
 
-  const DEFAULT_SYSTEM = isReasoningModel
-    ? '请直接给出最终答案，禁止输出任何分析过程、思考过程或推理过程。不要解释你的思路，只输出最终结果。'
-    : '';
   const REASONING_SUFFIX = isReasoningModel
     ? '\n\nCRITICAL: You are a reasoning model. Your thinking/analysis tokens are SEPARATE from your output. DO NOT put your answer inside reasoning. Always produce the final answer in the content field.'
     : '';
@@ -731,14 +733,14 @@ export function buildMessages(
   const constraintSuffix = constraintInstructions ? `\n\n${constraintInstructions}` : '';
 
   const messages: ModelChatMessage[] = exactNativeMessages?[...(systemPrompt==null?[]:[{role:'system' as const,content:systemPrompt}]),...conversation!]:[];
-  const effectiveSystem = (systemPrompt || DEFAULT_SYSTEM) + constraintSuffix;
-  if (!exactNativeMessages&&effectiveSystem) {
+  const effectiveSystem = (systemPrompt ?? '') + constraintSuffix;
+  if (!exactNativeMessages&&(effectiveSystem || REASONING_SUFFIX)) {
     messages.push({ role: 'system', content: effectiveSystem + REASONING_SUFFIX });
   }
   if (!exactNativeMessages&&conversation) messages.push(...conversation);
   else if(!exactNativeMessages) {
     messages.push(...priorMessages);
-    messages.push({ role: 'user', content: constraintSuffix ? `${userPrompt}${constraintSuffix}` : userPrompt });
+    messages.push({ role: 'user', content: userPrompt });
   }
 
   // Compatibility calculation only: used for explicit historical protocols.
@@ -958,7 +960,7 @@ export function buildConstraintInstructions(constraints?: EvalConstraints): stri
     }
   }
   if (constraints.maxAnswerTokens) {
-    lines.push(`最终答案必须控制在 ${constraints.maxAnswerTokens} 个 token（约 ${Math.round(constraints.maxAnswerTokens * 0.75)} 个汉字或 ${Math.round(constraints.maxAnswerTokens * 3)} 个英文字符）以内。`);
+    lines.push(`最终答案必须控制在 ${constraints.maxAnswerTokens} 个 token 以内。`);
   }
   if (constraints.maxReasoningTokens) {
     lines.push(`思考过程必须控制在 ${constraints.maxReasoningTokens} 个 token 以内，不要过度展开、反复自我确认或输出冗余推理。`);

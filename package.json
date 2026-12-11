@@ -1,6 +1,6 @@
 {
   "name": "zxbench-webui",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "private": true,
   "description": "ZxBench Pro WebUI - 大模型评测系统",
   "scripts": {
@@ -64,7 +64,9 @@
     "runtime:scoring": "node scripts/prepare-scoring-images.mjs",
     "runtime:program": "node scripts/prepare-program-images.mjs",
     "runtime:export": "node scripts/export-docker-images.mjs",
-    "deploy:check": "node scripts/check-deployment.mjs"
+    "deploy:check": "node scripts/check-deployment.mjs",
+    "bank:audit": "node scripts/audit-release-quality.mjs",
+    "replay:saved": "node scripts/replay-saved-run.mjs"
   },
   "engines": {
     "node": ">=22.13.0",

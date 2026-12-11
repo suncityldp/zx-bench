@@ -105,3 +105,31 @@ describe('Judge integrity', () => {
     expect(result.finalJudge.confidence).toBeLessThanOrEqual(.5);
   });
 });
+
+
+describe('audit regression cases', () => {
+  it('rejects a missing closing brace even when the endpoint reports stop', async () => {
+    response(JSON.stringify(valid).slice(0,-1));
+    await expect(runTieredJudge(input,options)).rejects.toThrow('JUDGE_INVALID_JSON');
+  });
+  it('does not escalate a high-confidence instruction judgment for lack of code tests', async () => {
+    response(JSON.stringify(valid));
+    const result=await runTieredJudge({...input,dimension:'instruction_following'},options);
+    expect(result.finalJudge.needsEscalation).toBe(false);
+  });
+  it('counts patch completeness under the new six-axis policy', async () => {
+    const {computeJudgeScore}=await import('./index.js');
+    response(JSON.stringify({...valid,patch_completeness:0}));
+    const result=await runTieredJudge(input,options);
+    expect(computeJudgeScore(result.finalJudge)).toBe(90);
+    expect(computeJudgeScore({...result.finalJudge,scoringPolicy:undefined})).toBe(100);
+  });
+  it('uses the majority verdict and retains every ensemble member', async () => {
+    const {runJudgeEnsemble}=await import('./index.js');
+    const payload=(verdict:string)=>({content:JSON.stringify({...valid,verdict}),finishReason:'stop',usage:{inputTokens:1,outputTokens:1,totalTokens:2}} as ModelResponse);
+    vi.mocked(callModel).mockResolvedValueOnce(payload('correct')).mockResolvedValueOnce(payload('incorrect')).mockResolvedValueOnce(payload('incorrect'));
+    const result=await runJudgeEnsemble({...input,dimension:'instruction_following'},options,3);
+    expect(result.finalJudge.verdict).toBe('incorrect');
+    expect(result.finalJudge.ensembleDecisions?.map(r=>r.verdict)).toEqual(['correct','incorrect','incorrect']);
+  });
+});

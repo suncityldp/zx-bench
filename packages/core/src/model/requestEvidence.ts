@@ -38,8 +38,22 @@ function removeCaps(body: Record<string, unknown>): void {
   }
 }
 
+function removeImplicitReasoningBudgets(body: Record<string, unknown>): void {
+  for (const key of ['thinking_budget', 'thinking_budget_tokens', 'reasoning_budget', 'reasoning_budget_tokens', 'max_thinking_tokens']) {
+    if (Number(body[key]) > 0) delete body[key];
+  }
+  for (const wrapper of ['extra_body', 'extraBody', 'chat_template_kwargs']) {
+    const value = body[wrapper];
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      body[wrapper] = { ...value };
+      removeImplicitReasoningBudgets(body[wrapper] as Record<string, unknown>);
+    }
+  }
+}
+
 /** Called after extras/tools and before serialization; scheduler placeholders are not authorization. */
 export function finalizeRequestBody(body: Record<string, unknown>, params: ModelParams, constraints?: EvalConstraints): string {
+  if (constraints?.maxReasoningTokens == null) removeImplicitReasoningBudgets(body);
   const policy = params.outputLimitPolicy ?? 'provider-context';
   if (!['provider-context', 'explicit-cap', 'legacy-fixed'].includes(policy)) throw Error('INVALID_OUTPUT_LIMIT_POLICY');
   if (policy === 'provider-context') {
@@ -55,7 +69,7 @@ export function finalizeRequestBody(body: Record<string, unknown>, params: Model
 }
 
 export function requestPolicyImplementation(): string {
-  return finalizeRequestBody.toString() + '\n' + removeCaps.toString() + '\n' + JSON.stringify(capFields);
+  return finalizeRequestBody.toString() + '\n' + removeCaps.toString() + '\n' + removeImplicitReasoningBudgets.toString() + '\n' + JSON.stringify(capFields);
 }
 
 function capObservations(body:Record<string,unknown>,prefix=''):NonNullable<RequestWireEvidence['capObservations']> {

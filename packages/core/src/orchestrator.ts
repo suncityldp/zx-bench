@@ -143,12 +143,12 @@ export function resolveConstraints(
     if (scenario.maxReasoningTokens != null) c.maxReasoningTokens = scenario.maxReasoningTokens;
   } else {
     // Authored task budgets must not silently replace the user's independent thinking budget.
-    c.maxReasoningTokens = runConstraints?.maxReasoningTokens ?? 98000;
+    c.maxReasoningTokens = runConstraints?.maxReasoningTokens;
   }
   if (runConstraints?.minimumReasoningTokens != null) {
     c.maxReasoningTokens = Math.max(c.maxReasoningTokens ?? 0, runConstraints.minimumReasoningTokens);
   }
-  if (modelDefaults?.extra?.reasoning_budget === -1) delete c.maxReasoningTokens;
+  if (modelDefaults?.extra?.reasoning_budget === -1 && runConstraints?.maxReasoningTokens == null) delete c.maxReasoningTokens;
   return c;
 }
 

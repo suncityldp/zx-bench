@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.7] — 2026-12-11
+
+Fix source-question aggregation for incomplete provenance and subset selections, default independent thinking budgets, CLI critical-result passing, complete Judge JSON acceptance, six-axis weights and ensemble verdicts. Add saved-delivery shadow replay and public-release quality evidence. Keep historical records while reporting current fixed-denominator v3 assessments.
+
+
 All notable changes to ZxBench are documented here.
 
 ## [0.3.6] — 2026-12-11

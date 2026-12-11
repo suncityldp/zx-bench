@@ -225,8 +225,8 @@ export default function EvalDetail() {
   // 统计数据 — 优先使用后端难度加权计算的均分
   const measuredResults=allResults.filter(r=>r.measurement?.measured!==false);
   const unmeasuredCount=allResults.length-measuredResults.length;
-  const avgScore = measuredResults.length ? data.summary?.averageScore ?? measuredResults.reduce((s,r)=>s+r.totalScore,0)/measuredResults.length : null;
-  const passCount = measuredResults.filter((r) => r.totalScore >= 60).length;
+  const avgScore = data.summary?.averageScore ?? (measuredResults.length ? measuredResults.reduce((s,r)=>s+r.totalScore,0)/measuredResults.length : null);
+  const passCount = measuredResults.filter((r) => r.totalScore >= 60 && !r.criterionResults?.some(c=>c.critical && c.status!=='pass')).length;
   const failCount = measuredResults.length - passCount;
   const redLineCount = allResults.filter((r) => r.safetyLevel === 'red_line').length;
   const truncatedCount = allResults.filter((r) => r.outputMetadata?.truncated).length;

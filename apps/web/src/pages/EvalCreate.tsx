@@ -157,7 +157,7 @@ export default function EvalCreate() {
         ...(useReviewedTree ? {
           scenarioIds: ['SOC3-B-TREE', 'SOC3-B-FOREST'],
           reasoningPolicy: 'preserve',
-          constraints: { ...constraints, maxReasoningTokens: values.maxReasoningTokens ?? 98000 },
+          constraints,
           reviewedTreeRevision: { revision: 'absolute-root-paths-v1', sourceIds: ['SOC3-B-TREE', 'SOC3-B-FOREST'], exposureRevision: 'public-development-v1' },
         } : {}),
         ...(useGo ? { benchmarkSuite: values.structuredPack === 'go-freeboard' ? 'go_freeboard' : values.structuredPack === 'go-six' ? 'go_six' : 'go_iter17' } : {}),
@@ -280,7 +280,6 @@ export default function EvalCreate() {
                       setSelectedModelReasoning(includesReasoningModel);
                       if (includesReasoningModel) {
                         form.setFieldValue('maxTokens', 49152);
-                        form.setFieldValue('maxReasoningTokens', form.getFieldValue('maxReasoningTokens')??98000);
                       }
                     }}
                   >
@@ -300,7 +299,6 @@ export default function EvalCreate() {
                       setSelectedModelReasoning(isReasoning);
                       if (isReasoning) {
                         form.setFieldValue('maxTokens', 49152);
-                        form.setFieldValue('maxReasoningTokens', form.getFieldValue('maxReasoningTokens')??98000);
                       }
                     }}>
                     {testedModels.map((m) => (
@@ -323,7 +321,7 @@ export default function EvalCreate() {
           <h2 className="eval-form-heading">{zh ? '题组与评测范围' : 'Task suite and scope'}</h2>
           <Form.Item label="专项题组" name="structuredPack" initialValue="default">
             <Select onChange={(value)=>{if(value==='reviewed-tree-public'){
-              setMode('single');setJudgeEnabled(false);form.setFieldsValue({evaluationMode:'development',dimensionIds:['structured_output'],runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false,maxReasoningTokens:form.getFieldValue('maxReasoningTokens')??98000});
+              setMode('single');setJudgeEnabled(false);form.setFieldsValue({evaluationMode:'development',dimensionIds:['structured_output'],runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false,maxReasoningTokens:form.getFieldValue('maxReasoningTokens')});
             }else if(value==='go-iter17'||value==='go-six'||value==='go-freeboard'){
               setJudgeEnabled(false);
               form.setFieldsValue({evaluationMode:'development',runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false});
@@ -371,7 +369,7 @@ export default function EvalCreate() {
           {selectedModelReasoning && (
             <Alert
               message={mode === 'batch' ? '已选模型中包含推理模型' : '推理模型已选择'}
-              description={unboundedThinking ? "当前模型的独立思考预算不限。" : "独立思考预算默认 98000 tokens；它与总输出上限不同。实际上下文和后端预算需核验，不由这里的显示值认定生效。"}
+              description={unboundedThinking ? "当前模型的独立思考预算不限。" : "独立思考预算默认关闭。需要限制时，在下方填写本次运行的预算。"}
               type="info"
               showIcon
               style={{ marginBottom: 16 }}
@@ -560,10 +558,9 @@ export default function EvalCreate() {
               {unboundedThinking ? <Form.Item label={t('eval.maxReasoningTokens')}><Text>不限</Text></Form.Item> : <Form.Item
                 label={t('eval.maxReasoningTokens')}
                 name="maxReasoningTokens"
-                initialValue={98000}
-                tooltip="思考链（reasoning_content）允许的最大 token 数。默认 98000，仅限制独立思考，不从最终答案预算中扣除；后端生效情况需由实际证据确认"
+                tooltip="仅在本次运行填写时启用独立思考预算；留空关闭。实际请求和终止原因记录在运行证据中。"
               >
-                <InputNumber min={1} step={1000} style={{ width: '100%' }} placeholder="默认 98000" />
+                <InputNumber min={1} step={1000} style={{ width: '100%' }} placeholder="留空关闭独立思考预算" />
               </Form.Item>}
             </Col>
             <Col span={6}>

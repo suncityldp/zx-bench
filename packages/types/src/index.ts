@@ -516,6 +516,7 @@ export interface ResultLineage {
 export interface EvaluationAudit {
   lineage?:ResultLineage;
   version: 1;
+    scoringPolicyVersion?: string;
   scenarioHash: string;
   axisCoverage?: number;
   runtimeEvaluation?: RuntimeEvaluation;
@@ -685,6 +686,9 @@ export interface JudgeInput {
 
 /** Judge 输出（严格 JSON） */
 export interface JudgeResult {
+  scoringPolicy?: 'six-axis-v2' | 'math-v1';
+  ensembleDecisions?: Array<{ verdict: JudgeVerdict; rubricScores?: Record<string, number>;
+    scoreEvidence?: JudgeResult['scoreEvidence']; evidence: string[] }>;
   /** Invocation lineage, retained across tiered/ensemble judgments. No credentials. */
   provenance?: Array<{ policyVersion: string; candidateHash: string; inputHash: string; promptHash: string; responseHash: string; judgeModel: string; configurationHash?: string }>;
   /** New protocol attempt history; transport failures have no fabricated response hash. */

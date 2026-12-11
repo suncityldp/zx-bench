@@ -64,7 +64,7 @@ function selected(sourceId:string,frozenBinding?:FileRef){
 function requiredConfig(config:EvalRunConfig){
  if(config.evaluationMode!=='development'||config.runsPerQuestion!==1||config.judgeEnabled||config.semanticFinalReviewEnabled
   ||config.toolProtocol!=='native'||config.protocolCorrectionRetries!==0||config.reasoningPolicy!=='preserve'
-  ||(config.constraints?.hardTimeLimitMs!==2400000&&config.constraints?.hardTimeLimitMs!==DEFAULT_EVALUATION_TIME_LIMIT_MS)||config.constraints.maxReasoningTokens!==200000
+  ||(config.constraints?.hardTimeLimitMs!==2400000&&config.constraints?.hardTimeLimitMs!==DEFAULT_EVALUATION_TIME_LIMIT_MS)
   ||config.constraints.maxTotalTokens!=null||config.constraints.maxAnswerTokens!=null)throw Error('SELECTED_JSON_FROZEN_CONFIG_REQUIRED');
 }
 export function selectQualifiedJsonPack(config:EvalRunConfig,dimensionIds?:string[]){
@@ -202,16 +202,25 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  const requirement=scenario.grader==='selected_complete_program'?'selectedProgram':scenario.grader==='selected_complete_structured'?'selectedStructured':'selectedJson';
  const frozen=(scenario.requirements as any)[requirement];
  const {binding,messages,bindingRef}=selected(scenario.id,frozen.binding)!;
- runtimeJsonConfig(options.evalConfig);
+ if(!options.savedCandidate)runtimeJsonConfig(options.evalConfig);
  const program=binding.answerFormat==='python',structured=binding.answerFormat==='structured';
  if(frozen.binding.sha256!==bindingRef.sha256||frozen.messagesHash!==snapshotHash(messages)||scenario.scenarioHash!==hashScenarioShort(scenario))throw Error('SELECTED_JSON_FROZEN_SCENARIO_CHANGED');
- if(options.savedCandidate)throw Error('SELECTED_JSON_REPLAY_REQUIRES_SAVED_PHYSICAL_DELIVERY');
  if(binding.independentParts?.length){
   const started=Date.now();
   const parts:ScenarioResult[]=[];
   for(const id of binding.independentParts){
    const child=packForBinding(id).scenarios[0];
-   parts.push(await runQualifiedJson({...options,scenario:child}));
+   let savedCandidate = options.savedCandidate;
+   if (savedCandidate) {
+    const trace = savedCandidate.metadata.executionWorldTrace as unknown as { recordDirectory: string };
+    const receipt = read(path.join(trace.recordDirectory,'parts.json'));
+    const original = receipt.parts.find((part:ScenarioResult)=>part.scenarioId===id) as ScenarioResult|undefined;
+    const contents = JSON.parse(savedCandidate.response.content) as Record<string,string>;
+    if(!original || original.modelOutput!==contents[id])throw Error('SAVED_INDEPENDENT_PART_CHANGED: '+id);
+    savedCandidate={response:{...savedCandidate.response,content:original.modelOutput,
+      finishReason:original.outputMetadata.finishReason??'unknown'},metadata:original.outputMetadata};
+   }
+   parts.push(await runQualifiedJson({...options,scenario:child,savedCandidate}));
   }
   const observed=parts.every(part=>part.axisCoverage===1);
   const score=observed?Math.min(...parts.map(p=>p.totalScore)):0;
@@ -243,7 +252,10 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  save(path.join(out,'frozen-contract.json'),{scenario,modelId:modelConfig.id,modelName:modelConfig.name,qualification:binding.qualification,
   maximumReplies:userTurns.length,maximumModelHTTP:userTurns.length,allowanceMilliseconds:allowance,
   allowanceScope:runLimit!=null?'per_question':binding.dialogueUserTurns?'per_response_as_original_three_turn_contract':'single_response',newReferenceOrJudgeCalls:0});
- try{
+ if(options.savedCandidate){
+  response=options.savedCandidate.response;responses.push(response);
+  save(path.join(out,'replay.json'),{policy:'saved-delivery-v1',candidateSha256:digest(response.content),newModelCalls:0});
+ }else try{
   save(path.join(out,'request-started.json'),{at:new Date().toISOString(),messagesHash:snapshotHash(messages)});
   const history=structuredClone(messages);
   for(let turn=0;turn<userTurns.length;turn++){
@@ -252,8 +264,8 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
    if(binding.dialogueUserTurns)save(path.join(out,'dialogue','turn-'+(turn+1),'history-before.json'),history);
    const remaining=runLimit!=null?allowance-(Date.now()-started):allowance;
    if(remaining<=0)throw Error('SELECTED_JSON_TASK_TIME_LIMIT');
-   const params=selectedCloudModelParams(modelConfig,options.modelParams,remaining);
-   response=await callModel({...options,config:modelConfig,params,constraints:{maxReasoningTokens:200000,hardTimeLimitMs:remaining},
+   const params=selectedCloudModelParams(modelConfig,options.modelParams,remaining,undefined,options.constraints?.maxReasoningTokens??options.evalConfig.constraints?.maxReasoningTokens);
+   response=await callModel({...options,config:modelConfig,params,constraints:{maxReasoningTokens:options.constraints?.maxReasoningTokens??options.evalConfig.constraints?.maxReasoningTokens,hardTimeLimitMs:remaining},
     systemPrompt:undefined,userPrompt:userTurns[turn],messages:history,exactNativeMessages:true,httpTimeoutMs:remaining,stream:true,
     tools:undefined,retryUnsupportedStreamOptions:false,traceDirectory:path.join(out,binding.dialogueUserTurns?'dialogue/turn-'+(turn+1)+'/generation':'generation'),traceContext:options.traceContext});
    responses.push(response);
@@ -329,7 +341,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  const usage=responses.reduce((sum,r)=>({inputTokens:sum.inputTokens+r.usage.inputTokens,outputTokens:sum.outputTokens+r.usage.outputTokens,totalTokens:sum.totalTokens+r.usage.totalTokens}),{inputTokens:0,outputTokens:0,totalTokens:0});
  const trace={version:binding.dialogueUserTurns?'publication31-three-turn-v1':program?'selected-complete-program-v1':structured?'selected-structured-file-v1':'selected-complete-json-v1',events:[],terminationReason:failure?'execution_error':response?.finishReason??'no_response',failure,
   ...(binding.dialogueUserTurns?{requiredUserTurns:3,completedUserTurns:responses.filter(r=>r.finishReason==='stop'&&r.content.trim()&&!r.toolCalls?.length).length}:{}),
-  attemptedModelCalls:attempts,toolsAllowed:0,protectedInput,physicalDeliveryAvailable:!!content.trim(),responseComplete,completeResponseRequired:binding.completeResponseRequired??false,businessScoreObserved:observed,recordDirectory:out};
+  attemptedModelCalls:attempts,replayed:!!options.savedCandidate,toolsAllowed:0,protectedInput,physicalDeliveryAvailable:!!content.trim(),responseComplete,completeResponseRequired:binding.completeResponseRequired??false,businessScoreObserved:observed,recordDirectory:out};
  save(path.join(out,'execution-trace.json'),trace);save(path.join(out,'closed.json'),{at:new Date().toISOString(),...trace,graderInvoked:eligibleDelivery&&!binding.semanticReviewCaseId});
  return {scenarioId:scenario.id,scenarioVersion:scenario.scenarioVersion,scenarioHash:scenario.scenarioHash,dimension:scenario.dimension,
   graderVersion:scenario.grader+'@'+scenario.graderVersion,modelOutput:content,

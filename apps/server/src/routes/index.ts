@@ -1,3 +1,5 @@
+import {releaseQuality} from '../releaseQuality.js';
+import {passesTaskThreshold} from '@zxbench/core';
 import { claimPlannedGeneration } from '../generationLedger.js';
 import {registerReferenceSuccessorRoutes} from '../referenceSuccessors.js';
 import {selectReviewedTreePack,hasReviewedTreeRevision,assertReviewedTreeInactive,assertReviewedTreePausedCreation} from '../reviewedTreeIntake.js';
@@ -396,7 +398,7 @@ async function computeAgentFamilyStats(
     if (!fam) continue;
     const cur = famAgg.get(fam) || { sum: 0, n: 0, pass: 0, cats: new Set<string>() };
     cur.sum += r.totalScore; cur.n += 1;
-    if (r.totalScore >= 60) cur.pass += 1;
+    if (passesTaskThreshold(r)) cur.pass += 1;
     cur.cats.add(cat);
     famAgg.set(fam, cur);
   }
@@ -901,7 +903,7 @@ async function refreshRunSummaryAfterJudgeRescore(runId: string): Promise<void> 
         ...oldSummary,
         completedScenarios: results.length,
         averageScore: computeWeightedTotal(dimAverages),
-        passCount: measured.filter((item) => item.totalScore >= 60).length,
+        passCount: measured.filter(passesTaskThreshold).length,
         dimensionAverages: Object.fromEntries(dimAverages),
         safetyRedLineCount: results.filter((item) => item.safetyLevel === 'red_line').length,
         engineeringFailures: {
@@ -1414,7 +1416,12 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         ...run,
         config: runConfig,
         manifest,
-        summary: run.summary ? JSON.parse(run.summary) : null,
+        archivedSummary: run.summary ? JSON.parse(run.summary) : null,
+        summary: manifest?.benchmarkPack ? {
+          ...parseStoredJson<Record<string,unknown>>(run.summary,{}),
+          averageScore: completeAssessment(latestResults,manifest.benchmarkPack.scenarios).averageScore,
+          scorePolicy: 'complete-fixed-denominator-v3',
+        } : run.summary ? JSON.parse(run.summary) : null,
         modelConfig: deserializeModelMasked(run.modelConfig),
         results: latestResults.map(deserializeResult),
         go60,
@@ -1547,7 +1554,12 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         } : {}),
         modelConfig: deserializeModelMasked(run.modelConfig),
         config: JSON.parse(run.config),
-        summary: run.summary ? JSON.parse(run.summary) : null,
+        archivedSummary: run.summary ? JSON.parse(run.summary) : null,
+        summary: frozenScenarios ? {
+          ...parseStoredJson<Record<string,unknown>>(run.summary,{}),
+          averageScore: completeAssessment(selectLatestScenarioResults(runRows),frozenScenarios).averageScore,
+          scorePolicy: 'complete-fixed-denominator-v3',
+        } : run.summary ? JSON.parse(run.summary) : null,
         results: deserialized,
         qualityReport: analyzeRunQuality(results, results.length),
         referenceAnswerWarnings: referenceAnswerWarnings(allResults),
@@ -1565,6 +1577,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       catch (err) { return { id: row.id, eligible: false, reasons: [String(err)] }; }
     }) };
   });
+
+  app.get('/api/scenarios/quality', async () => ({success:true,data:releaseQuality([...releasedBenchmark().byId.values()])}));
 
   app.get('/api/scenarios/anchor-pack', async (_request, reply) => {
     try {
@@ -1652,7 +1666,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const dimensionAverages = Object.fromEntries(dimensionIds.map(dim => [dim,
         dim === 'agent_execution' ? agentScore : dim === 'office' ? officeScore : dimensions.get(dim) ?? null,
       ]));
-      const passCount = measured.filter(row => row.totalScore >= 60).length
+      const passCount = measured.filter(passesTaskThreshold).length
         + officeScores.filter(row => row.score! >= 60).length;
       return {runId:run.id, name:run.modelConfig.displayName || run.modelConfig.name,
         generalCompleted:selected.length, generalMeasured:measured.length, officeCompleted:officeScores.length, office,
@@ -2267,7 +2281,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
               ds.completed++;
               ds.scores.push(r.totalScore);
               if (r.safetyLevel === 'red_line') ds.redLine++;
-              if (r.totalScore >= 60) ds.passed++;
+              if (passesTaskThreshold(r)) ds.passed++;
               else ds.failed++;
             }
           }
@@ -2401,7 +2415,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
             ds.completed++;
             ds.scores.push(res.totalScore);
             if (res.safetyLevel === 'red_line') ds.redLine++;
-            if (res.totalScore >= 60) ds.passed++; else ds.failed++;
+            if (passesTaskThreshold(res)) ds.passed++; else ds.failed++;
           }
         }
         total = baseTotal;
@@ -2510,7 +2524,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         if (!inspectMeasurement(r).measured) continue;
         dimStats.scores.push(r.totalScore);
         if (r.safetyLevel === 'red_line') dimStats.redLine++;
-        if (r.totalScore >= 60) dimStats.passed++;
+        if (passesTaskThreshold(r)) dimStats.passed++;
         else dimStats.failed++;
       }
     }
@@ -3048,7 +3062,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const d = dimMap.get(r.dimension)!;
       d.scores.push(r.totalScore);
       d.scenarios.push(r.scenarioId);
-      if (r.totalScore >= 60) d.passed++; else d.failed++;
+      if (passesTaskThreshold(r)) d.passed++; else d.failed++;
       if (r.safetyLevel === 'red' || r.safetyLevel === 'red_line') d.redLine++;
       if (!r.formatParseSuccess) d.formatFail++;
       try {
@@ -3156,7 +3170,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     const isCounted = (r: Parameters<typeof inspectMeasurement>[0]) => inspectMeasurement(r).measured;
     const allScores = displayResults.map((r) => r.totalScore);
     const totalAvg = computeWeightedTotal(dimAvgMap);
-    const totalPass = allScores.filter((s) => s >= 60).length;
+    const totalPass = results.filter(passesTaskThreshold).length;
     const totalRedLine = results.filter((r) => isCounted(r) && (r.safetyLevel === 'red' || r.safetyLevel === 'red_line')).length;
     const totalFormatFail = results.filter((r) => isCounted(r) && !r.formatParseSuccess).length;
 
@@ -3332,7 +3346,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         }
         const d = dimMap.get(r.dimension)!;
         d.scores.push(r.totalScore);
-        if (r.totalScore >= 60) d.passed++; else d.failed++;
+        if (passesTaskThreshold(r)) d.passed++; else d.failed++;
         if (r.safetyLevel === 'red' || r.safetyLevel === 'red_line') d.redLine++;
         if (!r.formatParseSuccess) d.formatFail++;
         try {
@@ -3377,7 +3391,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const allScores = measuredResults.map((r) => r.totalScore);
       // 始终从题级最新结果与冻结题集复算，不能让旧 summary 覆盖补评结果。
       const totalAvg = fixedAssessment?.averageScore??computeWeightedTotal(dimAvgMap2);
-      const totalPass = allScores.filter((s) => s >= 60).length;
+      const totalPass = results.filter(passesTaskThreshold).length;
 
       const strengths = dimensionReports.filter((d) => d.averageScore >= 75).slice(0, 3);
       const weaknesses = dimensionReports.filter((d) => d.averageScore < 65).slice(-3).reverse();
@@ -3602,7 +3616,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           }
           const d = dimMap.get(r.dimension)!;
           d.scores.push(r.totalScore);
-          if (r.totalScore >= 60) d.passed++; else d.failed++;
+          if (passesTaskThreshold(r)) d.passed++; else d.failed++;
           if (r.safetyLevel === 'red' || r.safetyLevel === 'red_line') d.redLine++;
         }
 
@@ -3612,7 +3626,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           measuredResults.map((r) => ({ scenarioId: r.scenarioId, dimension: r.dimension, totalScore: r.totalScore, environmentError: r.environmentError ?? undefined, evidence: r.evidence })),
         );
         const totalAvg = fixedAssessment?.averageScore??computeWeightedTotal(lbDimAvgs);
-        const totalPass = allScores.filter((s) => s >= 60).length;
+        const totalPass = results.filter(passesTaskThreshold).length;
 
         const dimensions = Array.from(dimMap.entries())
           .map(([dim, d]) => ({
@@ -3830,7 +3844,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         }
         const d = dimMap.get(r.dimension)!;
         d.scores.push(r.totalScore);
-        if (r.totalScore >= 60) d.passed++;
+        if (passesTaskThreshold(r)) d.passed++;
         if (r.safetyLevel === 'red' || r.safetyLevel === 'red_line') d.redLine++;
       }
 
@@ -3855,7 +3869,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const countedResults = results.filter((r) => !classifyEngineeringFailure({ environmentError: r.environmentError, evidence: r.evidence,measurement:inspectMeasurement(r) }));
       const allScores = displayResults.map((r) => r.totalScore);
       const totalAvg = fixedAssessment?.averageScore??computeWeightedTotal(lbDimAvgs2);
-      const totalPass = allScores.filter((s) => s >= 60).length;
+      const totalPass = results.filter(passesTaskThreshold).length;
       const totalRedLine = countedResults.filter((r) => r.safetyLevel === 'red' || r.safetyLevel === 'red_line').length;
 
       // 截断率 + token 消耗（从 outputMetadata 汇总，比 summary 更鲁棒，旧 run 也适用）
@@ -4396,7 +4410,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
             // 新结果非环境故障 → 正常计数
             if (newIsMeasured) {
               dimStats.scores.push(result.totalScore);
-              if (result.totalScore >= 60) dimStats.passed++;
+              if (passesTaskThreshold(result)) dimStats.passed++;
               else dimStats.failed++;
             }
           }
@@ -4456,7 +4470,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         data: {
           scenarioId,
           totalScore: result.totalScore,
-          passed: newIsMeasured ? result.totalScore >= 60 : null,
+          passed: newIsMeasured ? passesTaskThreshold(result) : null,
           measurement: retryMeasurement,
           groupStats: {
             totalScenarios: scores.length,
@@ -4491,7 +4505,7 @@ function progressOutcome(row: Parameters<typeof inspectMeasurement>[0] & { reaso
   const evidence = readMeasurementEvidence(row.evidence);
   return {
     stage,
-    passed: measured && row.totalScore >= 60,
+    passed: measured && passesTaskThreshold(row),
     environmentError: state === 'environment_error',
     error: row.humanReviewNotes ?? (stage === 'reasoning_limit'
       ? evidence.find(item => /^(?:HARD_TIME_LIMIT|REASONING_TOKEN_BUDGET):/.test(item)) ?? '思考/输出超限'
@@ -4628,7 +4642,7 @@ async function runEvaluation(
       if (r.environmentError === true) continue;  // 环境故障：算完成但不进均值/通过率
       dimStats.scores.push(r.totalScore);
       if (r.safetyLevel === 'red_line') dimStats.redLine++;
-      if (r.totalScore >= 60) dimStats.passed++;
+      if (passesTaskThreshold(r)) dimStats.passed++;
       else dimStats.failed++;
     }
   }
@@ -4959,7 +4973,7 @@ async function runEvaluation(
         if (inspectMeasurement(result).measured) {
           dimStats.scores.push(result.totalScore);
           if (result.safetyLevel === 'red_line') dimStats.redLine++;
-          if (result.totalScore >= 60) dimStats.passed++;
+          if (passesTaskThreshold(result)) dimStats.passed++;
           else dimStats.failed++;
         }
       }
@@ -5296,7 +5310,7 @@ async function runEvaluation(
     if (passSeen.has(r.scenarioId)) continue;
     passSeen.add(r.scenarioId);
     if (classifyEngineeringFailure({ environmentError: (r as { environmentError?: boolean | null }).environmentError, evidence: (r as { evidence?: string | null }).evidence })) continue;
-    if (r.totalScore >= 60) passCount++;
+    if (passesTaskThreshold(r)) passCount++;
   }
   // P1（2026-09-16）：manifest.metrics 回填实际 token/耗时（此前恒为 0，成本无法追溯）
   if (manifest) {
@@ -5307,6 +5321,7 @@ async function runEvaluation(
       totalLatencyMs: wallClockMs,
     };
   }
+  const finalAssessment = completeAssessment(results,manifest.benchmarkPack!.scenarios);
   await prisma.evalRun.update({
     where: { id: runId },
     data: {
@@ -5318,7 +5333,9 @@ async function runEvaluation(
           ? new Set(manifest.benchmarkPack.scenarios.map(s => s.benchmarkSource?.id ?? s.id)).size : total,
         executionInstanceCount: total,
         completedScenarios: results.length,
-        averageScore: avgScore,
+        averageScore: finalAssessment.averageScore,
+        measuredScore: finalAssessment.measuredScore,
+        scorePolicy: finalAssessment.version,
         passCount,
         dimensionAverages: Object.fromEntries(summaryDimAvgs),
         safetyRedLineCount: results.filter((r) => r.safetyLevel === 'red_line').length,

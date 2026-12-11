@@ -208,17 +208,16 @@ export function detectFormatBlindspot(input: {
 /**
  * 覆盖率感知合并：确定性评分器未测量轴的权重让渡给 AI Judge 补判。
  * detW + judgeW 恒等于 deterministic + judge。
- * I1：judgeW 封顶 JUDGE_WEIGHT_CAP（0.3），超出部分归 detW——
- * 未测量轴不再放大 judge 话语权，而是由已测确定性轴归一代表。
+ * 覆盖率让渡默认不超过 0.3 或当前明确指定的 Judge 权重；调用方可指定更严格的上限。
  */
 export function mixDeterministicJudge(
   deterministic: number,
   judge: number,
   coverage: number,
-  judgeCap = JUDGE_WEIGHT_CAP,
+  judgeCap = Math.max(JUDGE_WEIGHT_CAP, judge),
 ): { detW: number; judgeW: number } {
   const rawJudgeW = judge + deterministic * (1 - coverage);
-  // Callers explicitly opt semantic dimensions into their own cap; code policies stay unchanged.
+  // A configured semantic weight is respected; missing coverage cannot silently increase it.
   const judgeW = Math.min(rawJudgeW, judgeCap);
   const detW = deterministic + judge - judgeW;
   return { detW, judgeW };
@@ -266,7 +265,7 @@ export function computeConsistencyScore(scores: number[]): number {
  * "include truncated attempts" 设计一致）。运行级 HARD_TIME_LIMIT / REASONING_TOKEN_BUDGET
  * 也不属于工程失败：模型未在统一约束内提交答案是能力失败，必须以该题 0 分计入总分。
  */
-export type EngineeringFailureKind = 'environment_error' | 'no_evaluator' | 'empty_output' | 'scoring_unmeasured';
+export type EngineeringFailureKind = 'environment_error' | 'no_evaluator' | 'empty_output' | 'scoring_unmeasured' | 'incomplete_source';
 
 export interface EngineeringFailureInput {
   /** New views opt into the canonical policy; unannotated historical aggregation stays reproducible. */

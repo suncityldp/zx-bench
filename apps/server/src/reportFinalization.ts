@@ -46,7 +46,9 @@ export async function loadFinalReport(prisma:PrismaClient,id:string) {
   return current;
 }
 export function completeAssessment(rows:any[],scenarios:any[]) {
-  const byId=new Map(rows.map(r=>[r.scenarioId,r]));
+  const ids = new Set(scenarios.map(s=>s.id));
+  const scopedRows = rows.filter(row=>ids.has(row.scenarioId));
+  const byId=new Map(scopedRows.map(r=>[r.scenarioId,r]));
   // Fixed denominator: no omitted failures and no score-selected retries.
   const sourceKey=(s:any)=>s.benchmarkSource?`${s.benchmarkSource.releaseId}/${s.benchmarkSource.id}`:s.id;
   const incompleteSources=new Set(scenarios.filter(s=>{
@@ -58,10 +60,13 @@ export function completeAssessment(rows:any[],scenarios:any[]) {
   const scores=scenarios.map(s=>({scenarioId:s.id,dimension:s.dimension,totalScore:incompleteSources.has(sourceKey(s))?0:byId.get(s.id)?.totalScore??0}));
   const averages=computeSourceQuestionDimAvgs(scores,scenarios);
   const expectedSources=new Set(scenarios.map(sourceKey)).size;
-  return {version:'complete-fixed-denominator-v2',averageScore:computeWeightedTotal(averages),
-    dimensionScores:Object.fromEntries(averages),measurement:summarizeMeasurements(rows,scenarios.length),
+  const measured = computeSourceQuestionDimAvgs(scopedRows.map(row=>({...row,measurement:inspectMeasurement(row)})),scenarios);
+  return {version:'complete-fixed-denominator-v3',averageScore:computeWeightedTotal(averages),
+    measuredScore:measured.size?computeWeightedTotal(measured):null,
+    dimensionScores:Object.fromEntries(averages),measurement:summarizeMeasurements(scopedRows,scenarios.length),
+    outOfScopeResults:rows.length-scopedRows.length,
     sourceMeasurement:{expected:expectedSources,measured:expectedSources-incompleteSources.size,unmeasured:incompleteSources.size},
-    policy:'全量固定分母v2；任一子任务未测量的来源题按0分记账并披露为未测量，不代表已测能力为0；原始题级得分和历史答卷不改写。只有显式白名单的一次补测可覆盖原记录，不择高分。'};
+    policy:'全量固定分母v3；来源权重与完整性以本次冻结选集为准；任一子任务未测量的来源题按0分记账并披露为未测量，不代表已测能力为0；原始题级得分和历史答卷不改写。只有显式白名单的一次补测可覆盖原记录，不择高分。'};
 }
 /** Display every frozen question, including missing results as disclosed zeroes. */
 export function completeReportRows(rows:any[],scenarios:any[]|undefined):any[] {

@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Scenario } from '@zxbench/types';
 import { computeSourceQuestionDimAvgs } from './sourceQuestionScoring.js';
@@ -28,5 +29,33 @@ describe('released source-question scoring', () => {
   it('preserves historical task scoring when the frozen source marker is absent', () => {
     const historical = bank.map(({ benchmarkSource,...s }) => s as Scenario);
     expect(computeSourceQuestionDimAvgs(results,historical).get('agent_workflow')).toBeCloseTo(100/6);
+  });
+});
+
+
+describe('frozen selection completeness', () => {
+  it('scores a selected half of a paired source', () => {
+    expect(computeSourceQuestionDimAvgs(results.slice(0,2),bank.slice(0,2)).get('agent_workflow')).toBe(50);
+  });
+  it('reports incomplete sources instead of silently excluding them', () => {
+    const stats = createDimAvgExclusionStats();
+    computeSourceQuestionDimAvgs(results.slice(0,2),bank,stats);
+    expect(stats.excludedByKind.get('incomplete_source')).toBe(2);
+  });
+  it('counts every released source, including provenance-only metadata', () => {
+    const released = JSON.parse(fs.readFileSync(new URL('../../../data/scenarios/benchmark.json',import.meta.url),'utf8')) as Scenario[];
+    const rows = released.map(s=>({scenarioId:s.id,dimension:s.dimension,totalScore:100}));
+    const keys = new Map<string,string[]>();
+    for (const s of released) {
+      const key=s.benchmarkSource?`${s.benchmarkSource.releaseId}/${s.benchmarkSource.id}`:s.id;
+      keys.set(key,[...(keys.get(key)??[]),s.id]);
+    }
+    const full=computeSourceQuestionDimAvgs(rows,released);
+    for(const ids of keys.values()) {
+      const selected = new Set(ids);
+      const changed=computeSourceQuestionDimAvgs(rows.map(row=>selected.has(row.scenarioId)?{...row,totalScore:0}:row),released);
+      const dimension=released.find(s=>s.id===ids[0])!.dimension;
+      expect(changed.get(dimension),ids.join(',')).toBeLessThan(full.get(dimension)!);
+    }
   });
 });

@@ -259,3 +259,5 @@ export type { ModelPanelPolicy } from './calibrationPilot.js';
 export { appendBoundary, validateBoundaries, replayBoundaries } from './execution/boundaryReplay.js';
 export { qualifyExecutionEnvironment } from './execution/environmentQualification.js';
 export * from './reliability/index.js';
+
+export {passesTaskThreshold} from './report/measurement.js';

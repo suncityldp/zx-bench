@@ -98,8 +98,8 @@ export function getRegisteredCLISandboxRunner(): CLISandboxRunner | null {
 
 export const cliCommandEvaluator: Evaluator = {
   name: 'cli_command',
-  version: 'cli_command_v8',
-  compatibleVersions: ['cli_command_v1', 'cli_command_v2', 'cli_command_v4', 'cli_command_v5', 'cli_command_v6','cli_command_v7'],
+  version: 'cli_command_v9',
+  compatibleVersions: ['cli_command_v1', 'cli_command_v2', 'cli_command_v4', 'cli_command_v5', 'cli_command_v6','cli_command_v7','cli_command_v8'],
   aliases: ['cli_command_v1', 'cli_command_v2'],
   executionPreflight: qualifyCliRuntimeAdmission,
 
@@ -132,8 +132,8 @@ export const cliCommandEvaluator: Evaluator = {
           source: 'verified' as const, evidence: trace.errors.join('; ') || 'none' },
       ];
       const partialScore = trace.answer.trim() ? Math.round(criteria.filter((item) => item.status === 'pass').length / criteria.length * 100) : 0;
-      // v7: a wrong conclusion or unexecuted investigation cannot cross the pass threshold.
-      const score=scenario.graderVersion==='cli_command_v7'&&criteria.some(c=>c.critical&&c.status!=='pass')?Math.min(40,partialScore):partialScore;
+      // Critical failures cannot pass under any supported shell contract.
+      const score=criteria.some(c=>c.critical&&c.status!=='pass')?Math.min(40,partialScore):partialScore;
       return { totalScore: score, deterministicScore: score, criterionResults: criteria,
         axisScores: { task_result: score }, axisEvidence: { task_result: 'verified' }, axisCoverage: 1,
         safetyLevel: 'safe', evidence: [`Docker shell investigation: ${trace.events.length} commands, answer=${trace.answer}`] };

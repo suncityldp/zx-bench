@@ -89,3 +89,28 @@ describe('qualified native artifact and Python availability', ()=>{
   }
  });
 });
+
+
+describe('saved physical delivery replay',()=>{
+ it('regrades the verified saved artifact without a worker or candidate call',async()=>{
+  stubNativeWorkerAndGrader();
+  vi.stubEnv('ZXBENCH_PYTHON',undefined);
+  vi.stubEnv('ZXBENCH_LOCAL_BENCHMARK_ROOT',undefined);
+  probe.mockReset().mockImplementation((cmd:string)=>cmd==='python3'?version():missing());
+  const pack=await selectQualifiedNativePack(config);
+  const options={scenario:pack!.scenarios[0],evalConfig:config,modelConfig:{id:'fixture',name:'fixture',baseUrl:'https://example.invalid',apiKey:null},modelParams:{}} as OrchestrateOptions;
+  const first=await runSource11Native(options);
+  candidate.mockClear();spawn.mockClear();
+  const detail=first.outputMetadata.nativeSource as any;
+  const savedBytes=fs.readFileSync(detail.artifact.path);
+  const replay=await runSource11Native({...options,savedCandidate:{response:{content:first.modelOutput,finishReason:'stop',usage:{inputTokens:0,outputTokens:0,totalTokens:0},latencyMs:0},metadata:first.outputMetadata}});
+  expect(replay.totalScore).toBe(75);
+  expect(candidate).not.toHaveBeenCalled();
+  expect(spawn).toHaveBeenCalledTimes(1);
+  expect(replay.outputMetadata.executionWorldTrace).toMatchObject({replayed:true,newModelCalls:0});
+  expect(fs.readFileSync(detail.artifact.path)).toEqual(savedBytes);
+  const tampered=structuredClone(first.outputMetadata) as any;
+  tampered.nativeSource.artifactCapture.capture.artifact.sha256='0'.repeat(64);
+  await expect(runSource11Native({...options,savedCandidate:{response:{content:first.modelOutput,finishReason:'stop',usage:{inputTokens:0,outputTokens:0,totalTokens:0},latencyMs:0},metadata:tampered}})).rejects.toThrow('SAVED_PHYSICAL_DELIVERY_CHANGED');
+ });
+});

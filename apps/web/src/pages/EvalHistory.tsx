@@ -3,7 +3,7 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import { Input, Select, Table, Tag, Button, Space, message, Badge, Modal } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { EyeOutlined, MonitorOutlined, PlayCircleOutlined, FileSearchOutlined, DeleteOutlined } from '@ant-design/icons';
-import ScoreFormulaTooltip from '../components/ScoreFormulaTooltip';
+import { Tooltip } from 'antd';
 import { useLanguage, dimLabel } from '../i18n';
 
 interface RunItem {
@@ -221,8 +221,8 @@ export default function EvalHistory() {
         {
           title: (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              {lang === 'en' ? 'Composite Score' : '综合分'}
-              <ScoreFormulaTooltip placement="bottom" />
+              {lang === 'en' ? 'Archived summary' : '存档摘要'}
+              <Tooltip title={lang==='en'?'Saved summary from the original run. Open its report for the current fixed-denominator assessment and coverage.':'原运行保存的摘要。打开报告可查看按当前固定分母计算的分数和测量覆盖率。'}><span>ⓘ</span></Tooltip>
             </span>
           ),
           key: 'score', width: 70,
@@ -305,8 +305,8 @@ export default function EvalHistory() {
             {
               title: (
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  {lang === 'en' ? 'Composite Score' : '综合分'}
-                  <ScoreFormulaTooltip placement="bottom" />
+                  {lang === 'en' ? 'Archived summary' : '存档摘要'}
+                  <Tooltip title={lang==='en'?'Saved summary from the original run. Open its report for the current fixed-denominator assessment and coverage.':'原运行保存的摘要。打开报告可查看按当前固定分母计算的分数和测量覆盖率。'}><span>ⓘ</span></Tooltip>
                 </span>
               ),
               key: 'score', width: 80,
