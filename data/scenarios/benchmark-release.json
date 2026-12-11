@@ -963,11 +963,16 @@
   "programEngineeringReplacements": 60,
   "executionScope": {
     "path": "released-execution-ids.json",
-    "sha256": "7b1635814b426eb5e47e2403ac9947f93ca0fabc9a1ab6233148c494b2684526"
+    "sha256": "2e9240b8ad338728b91662140c0c211aaa455fb5d45e3aad73819e58898fe592"
   },
   "publicRuntime": {
     "bundledQuestions": 973,
     "localMaterialQuestions": 0,
     "restrictedQuestions": 0
+  },
+  "receiptScoringRevision": {
+    "version": "json-types-v2",
+    "executionCount": 48,
+    "historicalScorerRetained": true
   }
 }

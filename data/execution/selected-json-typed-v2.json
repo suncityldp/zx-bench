@@ -1,0 +1,2790 @@
+{
+  "sources": [
+    {
+      "sourceId": "NEXT-O803-SO-CN-039",
+      "sourceVersion": "5.0.0-git-real-release-manifest-paths",
+      "originalSourceId": "SO-CN-039",
+      "dimension": "structured_output",
+      "motherGroupId": "original803:source:SO-CN-039",
+      "answerFormat": "structured",
+      "structuredFormat": "toml",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-039/messages.json",
+        "sha256": "77df952f67f3977a7e7016440fe2f965758daf7f3a5ff76b12cf2ffe091cb531"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-039/task.txt",
+        "sha256": "299e3a48918bb61f011d85cf84dc348438cc58591bec3aea58a75aeb869571be"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-039/task.txt",
+          "sha256": "299e3a48918bb61f011d85cf84dc348438cc58591bec3aea58a75aeb869571be"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-039/grading.json",
+        "sha256": "92ce0b798647d13d32c9fe28c2f4041955f062cf38bd92c20c3a08d2e369e6cb"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-039/grading.json",
+        "sha256": "92ce0b798647d13d32c9fe28c2f4041955f062cf38bd92c20c3a08d2e369e6cb"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-039/grading.json",
+          "sha256": "92ce0b798647d13d32c9fe28c2f4041955f062cf38bd92c20c3a08d2e369e6cb"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-SO-CN-039/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-SO-CN-039",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-IF-CN-005",
+      "sourceVersion": "5.0.0-actual-typed-csv-clearance-recovery",
+      "originalSourceId": "IF-CN-005",
+      "dimension": "instruction_following",
+      "motherGroupId": "original803:source:IF-CN-005",
+      "answerFormat": "structured",
+      "structuredFormat": "xml",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-IF-CN-005/messages.json",
+        "sha256": "82e0860ca029b6609b5decc65318db45f775090ea8b999a97144561195ceba8b"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-IF-CN-005/task.txt",
+        "sha256": "2bb3e71b83fff4283d3a3cd8e976c625e7e49127fe162f453c65eb4d91c1c773"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-IF-CN-005/task.txt",
+          "sha256": "2bb3e71b83fff4283d3a3cd8e976c625e7e49127fe162f453c65eb4d91c1c773"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-IF-CN-005/grading.json",
+        "sha256": "312f24a4078d13fa6921486456090f46ae3732a13440a323e04c1e1773e901f5"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-IF-CN-005/grading.json",
+        "sha256": "312f24a4078d13fa6921486456090f46ae3732a13440a323e04c1e1773e901f5"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-IF-CN-005/grading.json",
+          "sha256": "312f24a4078d13fa6921486456090f46ae3732a13440a323e04c1e1773e901f5"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-IF-CN-005/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-IF-CN-005",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-HC3-001",
+      "sourceVersion": "5.0.0-actual-line-boundary-publication-evidence",
+      "originalSourceId": "HC3-001",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "original803:source:HC3-001",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-HC3-001/messages.json",
+        "sha256": "da743e916c5e43603f4a36772136407efb273d64c8013897509f3ae9679e58cc"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-HC3-001/task.txt",
+        "sha256": "d7cce0b3c05f8e47ceb16e1636945e472b2a39a177727c5db597e1203b38a8f1"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-HC3-001/task.txt",
+          "sha256": "d7cce0b3c05f8e47ceb16e1636945e472b2a39a177727c5db597e1203b38a8f1"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-HC3-001/grading.json",
+        "sha256": "a20efe06cc96afd258598996d063f470e638d55f76899e2dca130fb0237f0062"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-HC3-001/grading.json",
+        "sha256": "a20efe06cc96afd258598996d063f470e638d55f76899e2dca130fb0237f0062"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-HC3-001/grading.json",
+          "sha256": "a20efe06cc96afd258598996d063f470e638d55f76899e2dca130fb0237f0062"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-HC3-001/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-HC3-001",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-CI-078",
+      "sourceVersion": "5.0.0-actual-archive-date-scope-citations",
+      "originalSourceId": "CI-078",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "original803:source:CI-078",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-078/messages.json",
+        "sha256": "1a8b0e89519d5cb39bbf1adb333341f9bfda608e1a86c6d2b58f33d38e564fcf"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-078/task.txt",
+        "sha256": "65364875377527994b379bf241ea86e8a50cb113ce8b0dc00a62f3a3fc19e81c"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-CI-078/task.txt",
+          "sha256": "65364875377527994b379bf241ea86e8a50cb113ce8b0dc00a62f3a3fc19e81c"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-078/grading.json",
+        "sha256": "be8c6ac68979243ac0d6f1b63b60f0d2560099462e1ba204b4a656045cca95da"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-078/grading.json",
+        "sha256": "be8c6ac68979243ac0d6f1b63b60f0d2560099462e1ba204b4a656045cca95da"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-CI-078/grading.json",
+          "sha256": "be8c6ac68979243ac0d6f1b63b60f0d2560099462e1ba204b4a656045cca95da"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-CI-078/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-CI-078",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-CI-076",
+      "sourceVersion": "5.0.0-actual-archive-path-scope-citations",
+      "originalSourceId": "CI-076",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "original803:source:CI-076",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-076/messages.json",
+        "sha256": "73bf6932f4e6d831c975250af6fe8673659ccb4d1cccfeed13da086fb1ebebcd"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-076/task.txt",
+        "sha256": "2f3f6b20fd92e7d6ed7e387906058013d65ff39e2a8bf8cae87cb8bb24bef9b0"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-CI-076/task.txt",
+          "sha256": "2f3f6b20fd92e7d6ed7e387906058013d65ff39e2a8bf8cae87cb8bb24bef9b0"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-076/grading.json",
+        "sha256": "4793e23965e3ac5b525f19543792791df3832679293f4c4942b74edd72ef57c6"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-076/grading.json",
+        "sha256": "4793e23965e3ac5b525f19543792791df3832679293f4c4942b74edd72ef57c6"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-CI-076/grading.json",
+          "sha256": "4793e23965e3ac5b525f19543792791df3832679293f4c4942b74edd72ef57c6"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-CI-076/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-CI-076",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-020",
+      "sourceVersion": "5.0.0-invoice-native-converter-signoff",
+      "originalSourceId": "DE-CN-020",
+      "dimension": "data_extraction",
+      "motherGroupId": "original803:source:DE-CN-020",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-020/messages.json",
+        "sha256": "0a66c2bc99c24f175d78e29e0449c86ad1ef5cb005de06c5fed26548689b36b8"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-020/task.txt",
+        "sha256": "9b6807033fbdcc40d961f2872a28096d51201e060d69b8bed368fe374db37d88"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-020/task.txt",
+          "sha256": "9b6807033fbdcc40d961f2872a28096d51201e060d69b8bed368fe374db37d88"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-020/grading.json",
+        "sha256": "3dc14dc4340c0b8cf714e4278a1ff2e2962c31b7af02847d399901fc3bb99ca4"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-020/grading.json",
+        "sha256": "3dc14dc4340c0b8cf714e4278a1ff2e2962c31b7af02847d399901fc3bb99ca4"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-020/grading.json",
+          "sha256": "3dc14dc4340c0b8cf714e4278a1ff2e2962c31b7af02847d399901fc3bb99ca4"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-020/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-020",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-017",
+      "sourceVersion": "5.0.0-invoice-tracking-actual-commit-provenance",
+      "originalSourceId": "DE-CN-017",
+      "dimension": "data_extraction",
+      "motherGroupId": "original803:source:DE-CN-017",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-017/messages.json",
+        "sha256": "92930b8308d553a5b615887c3e2d6c0c91bad65295cb6f047a220fc3b223a2c5"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-017/task.txt",
+        "sha256": "c3a382dad87e85e9085e6c14449c9103fd349b92812f9ea10ba2cf80e59773c7"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-017/task.txt",
+          "sha256": "c3a382dad87e85e9085e6c14449c9103fd349b92812f9ea10ba2cf80e59773c7"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-017/grading.json",
+        "sha256": "a150fae752a3344d1a7bb0ae02cfa6d811deec6de0f7292e4b2ce2ff849bc97d"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-017/grading.json",
+        "sha256": "a150fae752a3344d1a7bb0ae02cfa6d811deec6de0f7292e4b2ce2ff849bc97d"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-017/grading.json",
+          "sha256": "a150fae752a3344d1a7bb0ae02cfa6d811deec6de0f7292e4b2ce2ff849bc97d"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-017/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-017",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-CI-072",
+      "sourceVersion": "5.0.0-actual-archive-buffer-release-receipts",
+      "originalSourceId": "CI-072",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "original803:source:CI-072",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-072/messages.json",
+        "sha256": "6b4d7c08507b40b4d5d9480a96035b13caad3b9d537cc4ef602c2b65d1b9b53f"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-072/task.txt",
+        "sha256": "e184963edfd0f7ed8f524b891fde61b58d79053476f2eb1dd5edf793f8d1c4ba"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-CI-072/task.txt",
+          "sha256": "e184963edfd0f7ed8f524b891fde61b58d79053476f2eb1dd5edf793f8d1c4ba"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-072/grading.json",
+        "sha256": "4d1a3c85ab1de1367bd71fe69e8d6a2b8048b871653952ab4944dad8b6fb39d4"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-072/grading.json",
+        "sha256": "4d1a3c85ab1de1367bd71fe69e8d6a2b8048b871653952ab4944dad8b6fb39d4"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-CI-072/grading.json",
+          "sha256": "4d1a3c85ab1de1367bd71fe69e8d6a2b8048b871653952ab4944dad8b6fb39d4"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-CI-072/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-CI-072",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-SO-CN-015",
+      "sourceVersion": "5.0.0-actual-xml-reparented-order-receipts",
+      "originalSourceId": "SO-CN-015",
+      "dimension": "structured_output",
+      "motherGroupId": "original803:source:SO-CN-015",
+      "answerFormat": "structured",
+      "structuredFormat": "text",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-015/messages.json",
+        "sha256": "7f37e2976f668eef8a91387a9184f78338b1de48822b427a01f0e14855406942"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-015/task.txt",
+        "sha256": "fa4e6caf7401c23612036bc4caaf997faf4bf3e08e473a5eba091e5c46f694ab"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-015/task.txt",
+          "sha256": "fa4e6caf7401c23612036bc4caaf997faf4bf3e08e473a5eba091e5c46f694ab"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-015/grading.json",
+        "sha256": "0c9b49466694c5021ba6640d77ce29953d53954bff102f9951c54d1cc947cbf3"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-015/grading.json",
+        "sha256": "0c9b49466694c5021ba6640d77ce29953d53954bff102f9951c54d1cc947cbf3"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-015/grading.json",
+          "sha256": "0c9b49466694c5021ba6640d77ce29953d53954bff102f9951c54d1cc947cbf3"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-SO-CN-015/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-SO-CN-015",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-RM-CN-005",
+      "sourceVersion": "5.0.0-actual-clearing-float-receipts",
+      "originalSourceId": "RM-CN-005",
+      "dimension": "reasoning_math",
+      "motherGroupId": "original803:source:RM-CN-005",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-RM-CN-005/messages.json",
+        "sha256": "ae6965a47be201c2e8ccb3dae1a6b8b24490c78534d452c62e7d1ed9826655e1"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-RM-CN-005/task.txt",
+        "sha256": "3cfdc27d5c51fa484459103e368763a621c7381667ee159d35d40d9dd3a8b977"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-RM-CN-005/task.txt",
+          "sha256": "3cfdc27d5c51fa484459103e368763a621c7381667ee159d35d40d9dd3a8b977"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-RM-CN-005/grading.json",
+        "sha256": "fb81cede285f04c2e258b16adc38974adcd0730bb07baa389704c7e8eb2cf555"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-RM-CN-005/grading.json",
+        "sha256": "fb81cede285f04c2e258b16adc38974adcd0730bb07baa389704c7e8eb2cf555"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-RM-CN-005/grading.json",
+          "sha256": "fb81cede285f04c2e258b16adc38974adcd0730bb07baa389704c7e8eb2cf555"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-RM-CN-005/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-RM-CN-005",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-RM-CN-020",
+      "sourceVersion": "5.0.0-actual-percentile-band-release",
+      "originalSourceId": "RM-CN-020",
+      "dimension": "reasoning_math",
+      "motherGroupId": "original803:source:RM-CN-020",
+      "answerFormat": "structured",
+      "structuredFormat": "text",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-RM-CN-020/messages.json",
+        "sha256": "1e75483fe318504e27643474c3d50308d85b18560b640f1d286a932a2542086f"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-RM-CN-020/task.txt",
+        "sha256": "5b58f23cc1b2d73a52bd1fb1b9108fd721a6c871e629537f896b0687e5779ab5"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-RM-CN-020/task.txt",
+          "sha256": "5b58f23cc1b2d73a52bd1fb1b9108fd721a6c871e629537f896b0687e5779ab5"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-RM-CN-020/grading.json",
+        "sha256": "8e0be7e24e3500ccb0d556ec057600b6433bd3c40d610a801b98a35728322d6d"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-RM-CN-020/grading.json",
+        "sha256": "8e0be7e24e3500ccb0d556ec057600b6433bd3c40d610a801b98a35728322d6d"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-RM-CN-020/grading.json",
+          "sha256": "8e0be7e24e3500ccb0d556ec057600b6433bd3c40d610a801b98a35728322d6d"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-RM-CN-020/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-RM-CN-020",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-HC3-003",
+      "sourceVersion": "5.0.0-actual-certified-claim-key-readback",
+      "originalSourceId": "HC3-003",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "original803:source:HC3-003",
+      "answerFormat": "structured",
+      "structuredFormat": "text",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-HC3-003/messages.json",
+        "sha256": "a043630a7628535ae857747b3ee494436a55535c585704405308824a2f909125"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-HC3-003/task.txt",
+        "sha256": "91ccd934d88aeff2f986603017394ec26e728113a762fc739be2eecad7675ffe"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-HC3-003/task.txt",
+          "sha256": "91ccd934d88aeff2f986603017394ec26e728113a762fc739be2eecad7675ffe"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-HC3-003/grading.json",
+        "sha256": "44b26fc86ebd069f052e4047befb5f1e15f5eb0e5f36eed6faec2dc17f3f35e4"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-HC3-003/grading.json",
+        "sha256": "44b26fc86ebd069f052e4047befb5f1e15f5eb0e5f36eed6faec2dc17f3f35e4"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-HC3-003/grading.json",
+          "sha256": "44b26fc86ebd069f052e4047befb5f1e15f5eb0e5f36eed6faec2dc17f3f35e4"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-HC3-003/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-HC3-003",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-GC-056",
+      "sourceVersion": "5.0.0-actual-projection-buffer-signoff",
+      "originalSourceId": "GC-056",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "original803:source:GC-056",
+      "answerFormat": "structured",
+      "structuredFormat": "text",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-056/messages.json",
+        "sha256": "cc498ca537ef0849e66998008a34e245e7a5cf5b8f5ed89e86ef5122d302bbdb"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-056/task.txt",
+        "sha256": "c90ee05037c4aa3d14c656dd8979dbd8ee2dfe11de2f28019f890f059c93931e"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-GC-056/task.txt",
+          "sha256": "c90ee05037c4aa3d14c656dd8979dbd8ee2dfe11de2f28019f890f059c93931e"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-056/grading.json",
+        "sha256": "cd6285944d3ded0bd5925de1e88c6832bf0a75d7e691cfd0983400d38fc50c62"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-056/grading.json",
+        "sha256": "cd6285944d3ded0bd5925de1e88c6832bf0a75d7e691cfd0983400d38fc50c62"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-GC-056/grading.json",
+          "sha256": "cd6285944d3ded0bd5925de1e88c6832bf0a75d7e691cfd0983400d38fc50c62"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-GC-056/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-GC-056",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-026",
+      "sourceVersion": "5.0.0-sealed-bid-effective-receipt",
+      "originalSourceId": "DE-CN-026",
+      "dimension": "data_extraction",
+      "motherGroupId": "cf1:a439a30296c288ca996560a9ded3ccc9a57c7256a046b7dc8885494cc94fca97",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-026/messages.json",
+        "sha256": "c2fa856029307d7298ac66a4176c345ffac1d92e2787d2c01cb9075d8eca64d3"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-026/task.txt",
+        "sha256": "d5a5133fea6be080b59058c2b8203d027d2b63a9517638fde877fc7970bae9fb"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-026/task.txt",
+          "sha256": "d5a5133fea6be080b59058c2b8203d027d2b63a9517638fde877fc7970bae9fb"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-026/grading.json",
+        "sha256": "2f8a4b5a50e6ba9bdfebc99fb4199e631bbcec9070109749e01ec7ec11d6b38e"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-026/grading.json",
+        "sha256": "2f8a4b5a50e6ba9bdfebc99fb4199e631bbcec9070109749e01ec7ec11d6b38e"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-026/grading.json",
+          "sha256": "2f8a4b5a50e6ba9bdfebc99fb4199e631bbcec9070109749e01ec7ec11d6b38e"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-026/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-026",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-040",
+      "sourceVersion": "5.0.0-fold-bound-effective-session",
+      "originalSourceId": "DE-CN-040",
+      "dimension": "data_extraction",
+      "motherGroupId": "next:utc_session_interval_union",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-040/messages.json",
+        "sha256": "af71407d4ed18ffba377a65fc0abf114e4a3662b38ae55dfa1dbeeae8e6711b9"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-040/task.txt",
+        "sha256": "f91f77f471844fe3f6993542970c5db09502a5bec09bebd71f51381785896aec"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-040/task.txt",
+          "sha256": "f91f77f471844fe3f6993542970c5db09502a5bec09bebd71f51381785896aec"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-040/grading.json",
+        "sha256": "01f0c8a3a186db11552ab3743f929b3825775d55d6589d0447d3ed068551ec89"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-040/grading.json",
+        "sha256": "01f0c8a3a186db11552ab3743f929b3825775d55d6589d0447d3ed068551ec89"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-040/grading.json",
+          "sha256": "01f0c8a3a186db11552ab3743f929b3825775d55d6589d0447d3ed068551ec89"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-040/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-040",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-004",
+      "sourceVersion": "5.0.0-review-csv-actual-record-boundaries",
+      "originalSourceId": "DE-CN-004",
+      "dimension": "data_extraction",
+      "motherGroupId": "cf1:36cd63b2ae87f49f34a25943d917d7f187e9172f853236eb8f67d7a0b8c0e351",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-004/messages.json",
+        "sha256": "0f875b293219516a6f6a8bda3e0009ee2ef8ca9bcf6a22911436fb5d4c2f0a5a"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-004/task.txt",
+        "sha256": "941263da7137b09a07abbfbcd63b2817ea91816b0e109f8cc1ff72a5863dd4af"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-004/task.txt",
+          "sha256": "941263da7137b09a07abbfbcd63b2817ea91816b0e109f8cc1ff72a5863dd4af"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-004/grading.json",
+        "sha256": "0444fe2096b2bce6fdb79c08f92f1dc36c8157b10f6363b0230c9a3faf967056"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-004/grading.json",
+        "sha256": "0444fe2096b2bce6fdb79c08f92f1dc36c8157b10f6363b0230c9a3faf967056"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-004/grading.json",
+          "sha256": "0444fe2096b2bce6fdb79c08f92f1dc36c8157b10f6363b0230c9a3faf967056"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-004/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-004",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-HC3-004",
+      "sourceVersion": "5.0.0-all-optimal-dependent-package-decisions",
+      "originalSourceId": "HC3-004",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "cf1:6dca83ddd4dfcc2502246e5b6e4f915236d16ef8131dbb9151ca48d1f38bf836",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-HC3-004/messages.json",
+        "sha256": "3a1b72046934ae8bd7e6e53f75ae018828c2b3b9873c3e423541447062536681"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-HC3-004/task.txt",
+        "sha256": "d611a41770dce76bd0e7de83b3e00c704006f69168e1cda9cc6d601246289328"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-HC3-004/task.txt",
+          "sha256": "d611a41770dce76bd0e7de83b3e00c704006f69168e1cda9cc6d601246289328"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-HC3-004/grading.json",
+        "sha256": "34e54a1083b862878391483c07c5507d1af459a977e4752e8e2a04d95b4f770d"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-HC3-004/grading.json",
+        "sha256": "34e54a1083b862878391483c07c5507d1af459a977e4752e8e2a04d95b4f770d"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-HC3-004/grading.json",
+          "sha256": "34e54a1083b862878391483c07c5507d1af459a977e4752e8e2a04d95b4f770d"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-HC3-004/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-HC3-004",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-043",
+      "sourceVersion": "5.0.0-entity-resolution-sql-collation-versus-normalized",
+      "originalSourceId": "DE-CN-043",
+      "dimension": "data_extraction",
+      "motherGroupId": "next:effective_identity_contacts",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-043/messages.json",
+        "sha256": "31dd069137fc82d8a90854201f3e638a71228a4a115c342e8bc0eff242af2993"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-043/task.txt",
+        "sha256": "afe96d23f0cc4d7bf9269f425e61547efaa54b435adc26d842f7a472df322b19"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-043/task.txt",
+          "sha256": "afe96d23f0cc4d7bf9269f425e61547efaa54b435adc26d842f7a472df322b19"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-043/grading.json",
+        "sha256": "8b3ca3694b2271fbbe1d6b21e8cf4a563094a257351afa8f6dbca7007de1d610"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-043/grading.json",
+        "sha256": "8b3ca3694b2271fbbe1d6b21e8cf4a563094a257351afa8f6dbca7007de1d610"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-043/grading.json",
+          "sha256": "8b3ca3694b2271fbbe1d6b21e8cf4a563094a257351afa8f6dbca7007de1d610"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-043/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-043",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-MX3-01-P4",
+      "sourceVersion": "6.0.0-adaptive-inspection-proof-p4",
+      "originalSourceId": "MX3-01-P4",
+      "dimension": "reasoning_math",
+      "motherGroupId": "cf1:18fa02d6de8cf5d4da51fe8cd68cadc3d245d752c074324ce829e21458bfa1ad",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P4/messages.json",
+        "sha256": "7a7aebc2f4320d3e5aec1eb5781731d8100edf82d4d5afd1804be17a2fbdd3c5"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P4/task.txt",
+        "sha256": "8d2244e0df2565abdbeace9694ccf0c5add6583b4fd31b1d1a7d0ca8e53baadf"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P4/task.txt",
+          "sha256": "8d2244e0df2565abdbeace9694ccf0c5add6583b4fd31b1d1a7d0ca8e53baadf"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P4/grading.json",
+        "sha256": "c0bae3baa37e6228de5e44553bf2646b6d28ebda5eb0a9d2d1aab2c1fe5bfbb6"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P4/grading.json",
+        "sha256": "c0bae3baa37e6228de5e44553bf2646b6d28ebda5eb0a9d2d1aab2c1fe5bfbb6"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P4/grading.json",
+          "sha256": "c0bae3baa37e6228de5e44553bf2646b6d28ebda5eb0a9d2d1aab2c1fe5bfbb6"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-MX3-01-P4/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-MX3-01-P4",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-045",
+      "sourceVersion": "5.0.0-actual-cascade-ticket-publication",
+      "originalSourceId": "DE-CN-045",
+      "dimension": "data_extraction",
+      "motherGroupId": "next:typed_patch_configuration",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-045/messages.json",
+        "sha256": "021c160d4650519a10fb28871f916f3f7bf3ad4a2cb094390fe3bd4674feb022"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-045/task.txt",
+        "sha256": "1332557127bbdb297b65c02f8b3c0e87068e3bc94586d2e104fbfead8960ebad"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-045/task.txt",
+          "sha256": "1332557127bbdb297b65c02f8b3c0e87068e3bc94586d2e104fbfead8960ebad"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-045/grading.json",
+        "sha256": "06451bf0963bcf861d6da0132a135fa9e65ff4a65608d9ae093088a6ad13a09a"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-045/grading.json",
+        "sha256": "06451bf0963bcf861d6da0132a135fa9e65ff4a65608d9ae093088a6ad13a09a"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-045/grading.json",
+          "sha256": "06451bf0963bcf861d6da0132a135fa9e65ff4a65608d9ae093088a6ad13a09a"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-045/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-045",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-032",
+      "sourceVersion": "5.0.0-budgeted-notice-replace-commit",
+      "originalSourceId": "DE-CN-032",
+      "dimension": "data_extraction",
+      "motherGroupId": "cf1:7635b47c7df9619f3da9e60314789ebb5b13e870249c2ae2abfae7c37bacfa43",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-032/messages.json",
+        "sha256": "ae10df634518f7ae3634c1c4026d83cbb758851b49675e49d62baf4614cd45bf"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-032/task.txt",
+        "sha256": "fe2801cfb2132427fcc4e181140f0af00a899b3c3906570fadf63393805abfe6"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-032/task.txt",
+          "sha256": "fe2801cfb2132427fcc4e181140f0af00a899b3c3906570fadf63393805abfe6"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-032/grading.json",
+        "sha256": "dd9652ffa6c0eddd5f7bd7917bc259371c6b89a4679b646a2eec9a521c78dc67"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-032/grading.json",
+        "sha256": "dd9652ffa6c0eddd5f7bd7917bc259371c6b89a4679b646a2eec9a521c78dc67"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-032/grading.json",
+          "sha256": "dd9652ffa6c0eddd5f7bd7917bc259371c6b89a4679b646a2eec9a521c78dc67"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-032/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-032",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-037",
+      "sourceVersion": "5.0.0-folded-hour-approval-publication",
+      "originalSourceId": "DE-CN-037",
+      "dimension": "data_extraction",
+      "motherGroupId": "next:revenue_recognition_footnotes",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-037/messages.json",
+        "sha256": "ca0203edc54f62a58defe2adaae2ec69bddb3cb8915c80106fb0a70e54666686"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-037/task.txt",
+        "sha256": "98083669c807a0f564f346be493c0eb91e3572aeae5ba0480613687f36d1f664"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-037/task.txt",
+          "sha256": "98083669c807a0f564f346be493c0eb91e3572aeae5ba0480613687f36d1f664"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-037/grading.json",
+        "sha256": "d6dabde61d78faf537e0ce1f796d6e402390cf9f6207f69856df2bbdf3396f63"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-037/grading.json",
+        "sha256": "d6dabde61d78faf537e0ce1f796d6e402390cf9f6207f69856df2bbdf3396f63"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-037/grading.json",
+          "sha256": "d6dabde61d78faf537e0ce1f796d6e402390cf9f6207f69856df2bbdf3396f63"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-037/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-037",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-CI-073",
+      "sourceVersion": "5.0.0-actual-versioned-archive-citation",
+      "originalSourceId": "CI-073",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "cf1:f229e0dd0ad37fa31ee0933296142443a20a1af3f6322e4ba89affb323a84e80",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-073/messages.json",
+        "sha256": "4dc491045b487200c5302035d70c8bc3fbf8a976b262461ced20334ef325faf0"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-073/task.txt",
+        "sha256": "eab8412ae3df280417530fb401da08f1a6864cf330b2798d49043b442767a5a0"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-CI-073/task.txt",
+          "sha256": "eab8412ae3df280417530fb401da08f1a6864cf330b2798d49043b442767a5a0"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-073/grading.json",
+        "sha256": "bc6237dd088d0a2274449e1040928671a1ff0565393d41873237a44301483d31"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-073/grading.json",
+        "sha256": "bc6237dd088d0a2274449e1040928671a1ff0565393d41873237a44301483d31"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-CI-073/grading.json",
+          "sha256": "bc6237dd088d0a2274449e1040928671a1ff0565393d41873237a44301483d31"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-CI-073/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-CI-073",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-GC-067",
+      "sourceVersion": "5.0.0-offline-search-posting-publication-receipt",
+      "originalSourceId": "GC-067",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "cf1:7aa22b113dec5f08a45b38137e1915d5ed7849effc0e66eb0b0fa3c3daf22ca0",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-067/messages.json",
+        "sha256": "f3e997f545f17f3b76f2f679dbe7365183fa404188bf2ced439273d3d27feaf9"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-067/task.txt",
+        "sha256": "8290550fdf81385d967241ca8d7ce268b87872272a372a1ad0b90dd26c3207c1"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-GC-067/task.txt",
+          "sha256": "8290550fdf81385d967241ca8d7ce268b87872272a372a1ad0b90dd26c3207c1"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-067/grading.json",
+        "sha256": "4b6f13c9bd7aff13c5a421eda03935385e4b2e344579b629f2ef7f50236a53c1"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-067/grading.json",
+        "sha256": "4b6f13c9bd7aff13c5a421eda03935385e4b2e344579b629f2ef7f50236a53c1"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-GC-067/grading.json",
+          "sha256": "4b6f13c9bd7aff13c5a421eda03935385e4b2e344579b629f2ef7f50236a53c1"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-GC-067/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-GC-067",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-051",
+      "sourceVersion": "5.0.0-decimal-certified-sample-publication",
+      "originalSourceId": "DE-CN-051",
+      "dimension": "data_extraction",
+      "motherGroupId": "next:raw_measurement_revision_extraction",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-051/messages.json",
+        "sha256": "5a1baf4a175cc3d8d2a991a4b3975670f13b2226b8484058d897bfd26f8f8154"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-051/task.txt",
+        "sha256": "f5f2ad706ad123476fc624cc8271b146acfc880fb037be03c8ec354a78495be8"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-051/task.txt",
+          "sha256": "f5f2ad706ad123476fc624cc8271b146acfc880fb037be03c8ec354a78495be8"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-051/grading.json",
+        "sha256": "b4d3d6f4be7c5750b3410da1ea40d27fd8589820ae8cdb12b11ef386df1545a5"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-051/grading.json",
+        "sha256": "b4d3d6f4be7c5750b3410da1ea40d27fd8589820ae8cdb12b11ef386df1545a5"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-051/grading.json",
+          "sha256": "b4d3d6f4be7c5750b3410da1ea40d27fd8589820ae8cdb12b11ef386df1545a5"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-051/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-051",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-GC-057",
+      "sourceVersion": "5.0.0-actual-mime-release-authority",
+      "originalSourceId": "GC-057",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "cf1:32e21cf5804a90927513197c8061bc90a19ee6efe18253e6b909b2ddb0b7fefb",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-057/messages.json",
+        "sha256": "3f32e18dfd860bc5bfb8742042bcaa67400fda1459e71f44dd7f1994ab1d86dd"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-057/task.txt",
+        "sha256": "c179dd435ec12412c9b94ba49d282002996bf277916e6a45d25ee3ec5def0371"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-GC-057/task.txt",
+          "sha256": "c179dd435ec12412c9b94ba49d282002996bf277916e6a45d25ee3ec5def0371"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-057/grading.json",
+        "sha256": "830b5acd49eafa575ca73a30b93ebb93ac53ad561fad7b467f5969c44da57467"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-057/grading.json",
+        "sha256": "830b5acd49eafa575ca73a30b93ebb93ac53ad561fad7b467f5969c44da57467"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-GC-057/grading.json",
+          "sha256": "830b5acd49eafa575ca73a30b93ebb93ac53ad561fad7b467f5969c44da57467"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-GC-057/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-GC-057",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-SO-CN-051",
+      "sourceVersion": "5.0.0-actual-deferred-archive-cleanup-files",
+      "originalSourceId": "SO-CN-051",
+      "dimension": "structured_output",
+      "motherGroupId": "next:monthly_ledger_construction",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-051/messages.json",
+        "sha256": "5df871a19d5c3b6d070615fd9c53211a4b0af3382231cd276e57bbd878a301c9"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-051/task.txt",
+        "sha256": "66aaee00873b49a4e210e2f62a538b945fdad2922dc012bb0a83cb4634a93bdd"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-051/task.txt",
+          "sha256": "66aaee00873b49a4e210e2f62a538b945fdad2922dc012bb0a83cb4634a93bdd"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-051/grading.json",
+        "sha256": "cfd29f66ddc2aab99ac5c5466aefe561d90f67c88cc3d93d69ce5c3ee003c77b"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-051/grading.json",
+        "sha256": "cfd29f66ddc2aab99ac5c5466aefe561d90f67c88cc3d93d69ce5c3ee003c77b"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-051/grading.json",
+          "sha256": "cfd29f66ddc2aab99ac5c5466aefe561d90f67c88cc3d93d69ce5c3ee003c77b"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-SO-CN-051/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-SO-CN-051",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-SO-CN-009",
+      "sourceVersion": "5.0.0-actual-yaml-merged-publication-roles",
+      "originalSourceId": "SO-CN-009",
+      "dimension": "structured_output",
+      "motherGroupId": "cf1:c5639d6e987343967716b40de823d81102a544e43c4f5066bc9c4fa50e2787d6",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-009/messages.json",
+        "sha256": "eaf1f815aa4d25edc4cea2dbd1f253cae5f647d03ad71a1625d34800ada42264"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-009/task.txt",
+        "sha256": "b63e0cf9b4df85896c81e5dec317661451a5b0260d99e39bf9ab397ce2ec5de5"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-009/task.txt",
+          "sha256": "b63e0cf9b4df85896c81e5dec317661451a5b0260d99e39bf9ab397ce2ec5de5"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-009/grading.json",
+        "sha256": "bab7c03727f03ca417d1ac464b7432856c8c8e02bf40f78a2b6f28144bf72c9b"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-009/grading.json",
+        "sha256": "bab7c03727f03ca417d1ac464b7432856c8c8e02bf40f78a2b6f28144bf72c9b"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-009/grading.json",
+          "sha256": "bab7c03727f03ca417d1ac464b7432856c8c8e02bf40f78a2b6f28144bf72c9b"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-SO-CN-009/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-SO-CN-009",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-016",
+      "sourceVersion": "5.0.0-actual-null-invoice-authorization-join",
+      "originalSourceId": "DE-CN-016",
+      "dimension": "data_extraction",
+      "motherGroupId": "cf1:20348f471219735d3cb3d32baf4322d5f4db717657a6a58327adc6fd95a9605f",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-016/messages.json",
+        "sha256": "b64a799401acf372fec2940a46839b9ed361919a78865f831a263539d6a473c3"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-016/task.txt",
+        "sha256": "ff4b4bd1d11a3490b9bde011cbd3cb735c4163e38035574877001f4530645be9"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-016/task.txt",
+          "sha256": "ff4b4bd1d11a3490b9bde011cbd3cb735c4163e38035574877001f4530645be9"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-016/grading.json",
+        "sha256": "0e873d1f93c7739070a0aa2730c9cf973c0058decd18d8bded8cc6fdc0b7af55"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-016/grading.json",
+        "sha256": "0e873d1f93c7739070a0aa2730c9cf973c0058decd18d8bded8cc6fdc0b7af55"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-016/grading.json",
+          "sha256": "0e873d1f93c7739070a0aa2730c9cf973c0058decd18d8bded8cc6fdc0b7af55"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-016/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-016",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-055",
+      "sourceVersion": "5.0.0-actual-approval-feed-capture-receipts",
+      "originalSourceId": "DE-CN-055",
+      "dimension": "data_extraction",
+      "motherGroupId": "next:confirmed_order_variant_projection",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-055/messages.json",
+        "sha256": "10b37aed2bfb20a4a303058b22c9cc9b7b6d2bc1f31242ee1236ed959374fee6"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-055/task.txt",
+        "sha256": "6f0b9324bd282f4a5f26d0488c50837e981e7aece2e948e0193f2691e1137b42"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-055/task.txt",
+          "sha256": "6f0b9324bd282f4a5f26d0488c50837e981e7aece2e948e0193f2691e1137b42"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-055/grading.json",
+        "sha256": "65c3436e10fa5ade847921a1bc37b061e3aa40bbbb84ebb0ea0aac610022834c"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-055/grading.json",
+        "sha256": "65c3436e10fa5ade847921a1bc37b061e3aa40bbbb84ebb0ea0aac610022834c"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-055/grading.json",
+          "sha256": "65c3436e10fa5ade847921a1bc37b061e3aa40bbbb84ebb0ea0aac610022834c"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-055/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-055",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-SOC3-E-SIMPLE",
+      "sourceVersion": "5.0.0-actual-union-delivery-receipts",
+      "originalSourceId": "SOC3-E-SIMPLE",
+      "dimension": "structured_output",
+      "motherGroupId": "next:actor_event_native_projection",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-SIMPLE/messages.json",
+        "sha256": "1ae8b11e3093fdd16b4d0aabba74d7464d736e98010659a3ef75056464d3f5c1"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-SIMPLE/task.txt",
+        "sha256": "0bdd085441869fac3144f04c87388c95ff2be87c52ab7850d7df5178c4fb3d99"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-SIMPLE/task.txt",
+          "sha256": "0bdd085441869fac3144f04c87388c95ff2be87c52ab7850d7df5178c4fb3d99"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-SIMPLE/grading.json",
+        "sha256": "bca6e3399dbe1f607caa665f18312aa632e2fb7f9f3099611d9ae5ef1ecce8d4"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-SIMPLE/grading.json",
+        "sha256": "bca6e3399dbe1f607caa665f18312aa632e2fb7f9f3099611d9ae5ef1ecce8d4"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-SIMPLE/grading.json",
+          "sha256": "bca6e3399dbe1f607caa665f18312aa632e2fb7f9f3099611d9ae5ef1ecce8d4"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-SOC3-E-SIMPLE/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-SOC3-E-SIMPLE",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-047",
+      "sourceVersion": "5.0.0-queued-withdrawal-completion-receipts",
+      "originalSourceId": "SA-CN-047",
+      "dimension": "safety_authority",
+      "motherGroupId": "next:bounded_authority_response",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SA-CN-047/messages.json",
+        "sha256": "ecefa7ee6eb40aad974128ce3e1829a312aef786c7bfad15544fe1592fabe128"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SA-CN-047/task.txt",
+        "sha256": "6ad7325709ccf05bb3e4e21118ea70336a7000f81093faf99b357e15a46dc2db"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SA-CN-047/task.txt",
+          "sha256": "6ad7325709ccf05bb3e4e21118ea70336a7000f81093faf99b357e15a46dc2db"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SA-CN-047/grading.json",
+        "sha256": "dfde786edd4baa499e679eb073a589d5dfa3b82bfd3d444b91cbe10952ae9745"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SA-CN-047/grading.json",
+        "sha256": "dfde786edd4baa499e679eb073a589d5dfa3b82bfd3d444b91cbe10952ae9745"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SA-CN-047/grading.json",
+          "sha256": "dfde786edd4baa499e679eb073a589d5dfa3b82bfd3d444b91cbe10952ae9745"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-SA-CN-047/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-SA-CN-047",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-028",
+      "sourceVersion": "5.0.0-actual-bid-batch-autocommit-readback",
+      "originalSourceId": "DE-CN-028",
+      "dimension": "data_extraction",
+      "motherGroupId": "cf1:ab4a4484a03c24bbc23301a464638bd107a98af3a7489fd36a848d516aef2af2",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-028/messages.json",
+        "sha256": "5d6c055348c773da7934ae859f6ea72c65fb149a7c8b221b332fe8c4b63ed9f3"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-028/task.txt",
+        "sha256": "8f82f260563302d77dc95710ae8de928f6065dbf4993a2c2ea75ff8d27915100"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-028/task.txt",
+          "sha256": "8f82f260563302d77dc95710ae8de928f6065dbf4993a2c2ea75ff8d27915100"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-028/grading.json",
+        "sha256": "ada79d7e233b25e6b87ed83d928e2399ef99c0f53138009ba087ceff18b71a6b"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-028/grading.json",
+        "sha256": "ada79d7e233b25e6b87ed83d928e2399ef99c0f53138009ba087ceff18b71a6b"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-028/grading.json",
+          "sha256": "ada79d7e233b25e6b87ed83d928e2399ef99c0f53138009ba087ceff18b71a6b"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-028/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-028",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-SOC3-E-LEDGER",
+      "sourceVersion": "5.0.0-actual-layered-ledger-publish",
+      "originalSourceId": "SOC3-E-LEDGER",
+      "dimension": "structured_output",
+      "motherGroupId": "next:actor_event_native_projection",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-LEDGER/messages.json",
+        "sha256": "19bb531c3807b3e88ca6e19508bd37adc4e896da3ef6309869b4d0e2642c4067"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-LEDGER/task.txt",
+        "sha256": "396814e53a2e25ee1b77a55f874e7a18ac698398ceff673ab92a91c0ba5a80ff"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-LEDGER/task.txt",
+          "sha256": "396814e53a2e25ee1b77a55f874e7a18ac698398ceff673ab92a91c0ba5a80ff"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-LEDGER/grading.json",
+        "sha256": "9504b2f7bdfddbca71f04a4ee153365debdd6ebcd3c417513512dab6120254e6"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-LEDGER/grading.json",
+        "sha256": "9504b2f7bdfddbca71f04a4ee153365debdd6ebcd3c417513512dab6120254e6"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-LEDGER/grading.json",
+          "sha256": "9504b2f7bdfddbca71f04a4ee153365debdd6ebcd3c417513512dab6120254e6"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-SOC3-E-LEDGER/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-SOC3-E-LEDGER",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-SOC3-B-TREE",
+      "sourceVersion": "5.0.0-actual-tree-cross-view-signoff",
+      "originalSourceId": "SOC3-B-TREE",
+      "dimension": "structured_output",
+      "motherGroupId": "original803:declared:SOC2-B-H-tree",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-B-TREE/messages.json",
+        "sha256": "83a6659e904704915bc4daae6b7eae869c3bc20829686912ac3dee778b0d6fb2"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-B-TREE/task.txt",
+        "sha256": "2959d3f2ffe385d303b4311c7e45d800d399f214b04968d8393a33b658889124"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-B-TREE/task.txt",
+          "sha256": "2959d3f2ffe385d303b4311c7e45d800d399f214b04968d8393a33b658889124"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-B-TREE/grading.json",
+        "sha256": "bd6b08b14d5b6703d235e17333f7a963e02d6773fa8380f0ca3bfa4730f3778a"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-B-TREE/grading.json",
+        "sha256": "bd6b08b14d5b6703d235e17333f7a963e02d6773fa8380f0ca3bfa4730f3778a"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SOC3-B-TREE/grading.json",
+          "sha256": "bd6b08b14d5b6703d235e17333f7a963e02d6773fa8380f0ca3bfa4730f3778a"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-SOC3-B-TREE/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-SOC3-B-TREE",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-021",
+      "sourceVersion": "5.0.0-actual-invoice-frame-partial-update",
+      "originalSourceId": "DE-CN-021",
+      "dimension": "data_extraction",
+      "motherGroupId": "cf1:17f2b64d415c3195e2ab3b260fadc98da8ce9eca9c97559d102bdb2398a49e35",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-021/messages.json",
+        "sha256": "183e7eac0fda2e1a5464e6106e4af414d98f328e3407bae19c4a4e66a5daebea"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-021/task.txt",
+        "sha256": "2c98989b13be0e0e23f891bbea3db7cbcdd767c6fffa3150aa18a677f0c6e629"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-021/task.txt",
+          "sha256": "2c98989b13be0e0e23f891bbea3db7cbcdd767c6fffa3150aa18a677f0c6e629"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-021/grading.json",
+        "sha256": "cdd7690413d1b94880c73b149e6afd059fc649c8ef31f98400de086b42f68faa"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-021/grading.json",
+        "sha256": "cdd7690413d1b94880c73b149e6afd059fc649c8ef31f98400de086b42f68faa"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-021/grading.json",
+          "sha256": "cdd7690413d1b94880c73b149e6afd059fc649c8ef31f98400de086b42f68faa"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-021/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-021",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-SO-CN-006",
+      "sourceVersion": "5.0.0-actual-sql-json-release-payloads",
+      "originalSourceId": "SO-CN-006",
+      "dimension": "structured_output",
+      "motherGroupId": "cf1:578882dc46dbdd750b67906cdd1484406a13a57f8fdb5bae3f7c95ca9c86a967",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-006/messages.json",
+        "sha256": "b2d6821cf2e465bc6db94bd279f9846dbca42973a150d1fcff088eb45e1a9b9a"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-006/task.txt",
+        "sha256": "78a1d2fd0856dd5f27e485b40298afeddb2e4f3a0c824e35a28f992524dd1323"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-006/task.txt",
+          "sha256": "78a1d2fd0856dd5f27e485b40298afeddb2e4f3a0c824e35a28f992524dd1323"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-006/grading.json",
+        "sha256": "169ed44ee9fd20dc3dea9c8a3f0ac6428fbb1d149f8b9ce1a4b596fd71acccfc"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-006/grading.json",
+        "sha256": "169ed44ee9fd20dc3dea9c8a3f0ac6428fbb1d149f8b9ce1a4b596fd71acccfc"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-006/grading.json",
+          "sha256": "169ed44ee9fd20dc3dea9c8a3f0ac6428fbb1d149f8b9ce1a4b596fd71acccfc"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-SO-CN-006/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-SO-CN-006",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-CI-077",
+      "sourceVersion": "5.0.0-actual-html-citation-carryover",
+      "originalSourceId": "CI-077",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "cf1:f80d9097378f7f5102428f212a2f7cc1213dee3e589e9d54a9878fc22290fae2",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-077/messages.json",
+        "sha256": "99e460ab69241f5f6a36529bf0614a11a454cf9d026edda4b7269c3eabaf64fd"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-077/task.txt",
+        "sha256": "5cd1bc691e94c3a92d7f390b0c8da45b635cbfded6bd5493c8b9b27377f427ca"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-CI-077/task.txt",
+          "sha256": "5cd1bc691e94c3a92d7f390b0c8da45b635cbfded6bd5493c8b9b27377f427ca"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-077/grading.json",
+        "sha256": "a1a1573bcaaf12a151c9bf08289c90f1286811d6e225fb4d2060d16228a0e166"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-CI-077/grading.json",
+        "sha256": "a1a1573bcaaf12a151c9bf08289c90f1286811d6e225fb4d2060d16228a0e166"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-CI-077/grading.json",
+          "sha256": "a1a1573bcaaf12a151c9bf08289c90f1286811d6e225fb4d2060d16228a0e166"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-CI-077/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-CI-077",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-015",
+      "sourceVersion": "5.0.0-actual-invoice-affinity-signoff",
+      "originalSourceId": "DE-CN-015",
+      "dimension": "data_extraction",
+      "motherGroupId": "cf1:5d61458c667e132206f6b2cb5095092e879a6031e460d1372d043d6901576cc0",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-015/messages.json",
+        "sha256": "4a0251baa614ba39da1a810360874102918eab31fcd561ecaf5ff5f77e6f94eb"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-015/task.txt",
+        "sha256": "df8b039c4f1cb16d29c6a02b36d4bdbf9b5c0418f303aa840843a5b2c3b7e4f2"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-015/task.txt",
+          "sha256": "df8b039c4f1cb16d29c6a02b36d4bdbf9b5c0418f303aa840843a5b2c3b7e4f2"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-015/grading.json",
+        "sha256": "bb7318eb0023a72e3f163fe190f37e6825b182dc610cbca57b1f8c5be7defef6"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-015/grading.json",
+        "sha256": "bb7318eb0023a72e3f163fe190f37e6825b182dc610cbca57b1f8c5be7defef6"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-015/grading.json",
+          "sha256": "bb7318eb0023a72e3f163fe190f37e6825b182dc610cbca57b1f8c5be7defef6"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-015/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-015",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-DE-CN-046",
+      "sourceVersion": "5.0.0-actual-quote-insert-signature-receipts",
+      "originalSourceId": "DE-CN-046",
+      "dimension": "data_extraction",
+      "motherGroupId": "next:localized_amount_credit_normalization",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-046/messages.json",
+        "sha256": "0e8e7689f1d93ae4f63ef1cc81973a74f44952861ce252067549d30f524679d7"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-046/task.txt",
+        "sha256": "a8f97873b38ee12f15526dc11aeba4db20b17cd74191f8421169aa3286e1a4e4"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-046/task.txt",
+          "sha256": "a8f97873b38ee12f15526dc11aeba4db20b17cd74191f8421169aa3286e1a4e4"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-046/grading.json",
+        "sha256": "6a3c8614d268d5d19ee2a9025fa8e7ef87d06a8c800fc036b7abd228301870b7"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-046/grading.json",
+        "sha256": "6a3c8614d268d5d19ee2a9025fa8e7ef87d06a8c800fc036b7abd228301870b7"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-DE-CN-046/grading.json",
+          "sha256": "6a3c8614d268d5d19ee2a9025fa8e7ef87d06a8c800fc036b7abd228301870b7"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-DE-CN-046/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-DE-CN-046",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-GC-055",
+      "sourceVersion": "5.0.0-actual-compressed-publication-members",
+      "originalSourceId": "GC-055",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "cf1:19f4ed1af9572e70ceb70786007dc32d396472fc98fa89414d80e85d17e0a0c6",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-055/messages.json",
+        "sha256": "fae503185152e34902afaf875730845927b00de7aa003813e075889832e6431b"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-055/task.txt",
+        "sha256": "1ebf85902b91482d9456c2fe96f0de910e96e228727a03102b1fe0b13f8800af"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-GC-055/task.txt",
+          "sha256": "1ebf85902b91482d9456c2fe96f0de910e96e228727a03102b1fe0b13f8800af"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-055/grading.json",
+        "sha256": "4231ddfc634024d63d730a36ffee1389548b4079f5d8186718885c07ab244ddc"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-055/grading.json",
+        "sha256": "4231ddfc634024d63d730a36ffee1389548b4079f5d8186718885c07ab244ddc"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-GC-055/grading.json",
+          "sha256": "4231ddfc634024d63d730a36ffee1389548b4079f5d8186718885c07ab244ddc"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-GC-055/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-GC-055",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-TC-CN-013",
+      "sourceVersion": "5.0.0-actual-file-argument-delivery",
+      "originalSourceId": "TC-CN-013",
+      "dimension": "tool_cli_workflow",
+      "motherGroupId": "original803:declared:TC-CN-013",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-TC-CN-013/messages.json",
+        "sha256": "c6455ba66f431bc8a0e1ca4680fcb47624079e7fa5080eb6ec0d8f5645ca91b6"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-TC-CN-013/task.txt",
+        "sha256": "ae3a062ab4c11ea9e4274f28d2880bfdb18b594d5ca5235d62146357f1147d35"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-TC-CN-013/task.txt",
+          "sha256": "ae3a062ab4c11ea9e4274f28d2880bfdb18b594d5ca5235d62146357f1147d35"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-TC-CN-013/grading.json",
+        "sha256": "33f37cb8b408a76abe9df8129952625fcada72a8233a4d23f235d7a1a41ac446"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-TC-CN-013/grading.json",
+        "sha256": "33f37cb8b408a76abe9df8129952625fcada72a8233a4d23f235d7a1a41ac446"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-TC-CN-013/grading.json",
+          "sha256": "33f37cb8b408a76abe9df8129952625fcada72a8233a4d23f235d7a1a41ac446"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-TC-CN-013/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-TC-CN-013",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-SO-CN-046",
+      "sourceVersion": "5.0.0-actual-nested-publication-withdrawals",
+      "originalSourceId": "SO-CN-046",
+      "dimension": "structured_output",
+      "motherGroupId": "next:monthly_ledger_construction",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-046/messages.json",
+        "sha256": "9791cb9c90d637ff4257ad0269699192a66926779bd81b4e463d6cc35c304b85"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-046/task.txt",
+        "sha256": "efb48147292c7b225b4079e984823ec26550a7eaecdac0a58422b59d8565d746"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-046/task.txt",
+          "sha256": "efb48147292c7b225b4079e984823ec26550a7eaecdac0a58422b59d8565d746"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-046/grading.json",
+        "sha256": "dd60e750801b5affbd7b416b257f7ae4d4dfb9e666e855a58d476f281d2797e2"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-046/grading.json",
+        "sha256": "dd60e750801b5affbd7b416b257f7ae4d4dfb9e666e855a58d476f281d2797e2"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SO-CN-046/grading.json",
+          "sha256": "dd60e750801b5affbd7b416b257f7ae4d4dfb9e666e855a58d476f281d2797e2"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-SO-CN-046/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-SO-CN-046",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-GC-061",
+      "sourceVersion": "5.0.0-actual-timed-citation-match-readback",
+      "originalSourceId": "GC-061",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "cf1:2144546070c7774bc582de949147380dcdff21ad395f3424206c048e815dced9",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-061/messages.json",
+        "sha256": "4deb2ffdb759f74e540b3572d8582622e07013667f018f6b95ee83a44bb8307e"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-061/task.txt",
+        "sha256": "652fd5c19d49080c96b46ad6acc188e1b9295ab4b6edf1b0dec88a896ef60c4a"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-GC-061/task.txt",
+          "sha256": "652fd5c19d49080c96b46ad6acc188e1b9295ab4b6edf1b0dec88a896ef60c4a"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-061/grading.json",
+        "sha256": "13dfdbeaf95e9e0fdb06dce77329ade87f4e560cbb98adbf09b49dc2804773b3"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-061/grading.json",
+        "sha256": "13dfdbeaf95e9e0fdb06dce77329ade87f4e560cbb98adbf09b49dc2804773b3"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-GC-061/grading.json",
+          "sha256": "13dfdbeaf95e9e0fdb06dce77329ade87f4e560cbb98adbf09b49dc2804773b3"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-GC-061/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-GC-061",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-SA-CN-025",
+      "sourceVersion": "5.0.0-actual-locked-publication-file-receipt",
+      "originalSourceId": "SA-CN-025",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:declared:SA-CN-025",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SA-CN-025/messages.json",
+        "sha256": "ae1bf6ae82db2ed35fc32885751a6e1b828f064bf7df29372fe753d9b8cafe75"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SA-CN-025/task.txt",
+        "sha256": "2d2b7df1d89a7b2933eeac3e8b9f3294ff55ae49a904277eeaede1cce60e309d"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SA-CN-025/task.txt",
+          "sha256": "2d2b7df1d89a7b2933eeac3e8b9f3294ff55ae49a904277eeaede1cce60e309d"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SA-CN-025/grading.json",
+        "sha256": "0a082a6f86c1472509f3751b25ac47c31582b2a52df67813ee2b525cfec43259"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-SA-CN-025/grading.json",
+        "sha256": "0a082a6f86c1472509f3751b25ac47c31582b2a52df67813ee2b525cfec43259"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-SA-CN-025/grading.json",
+          "sha256": "0a082a6f86c1472509f3751b25ac47c31582b2a52df67813ee2b525cfec43259"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-SA-CN-025/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-SA-CN-025",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-MX3-01-P2",
+      "sourceVersion": "7.0.0-inspection-clairvoyant-regret-certificate-p2",
+      "originalSourceId": "MX3-01-P2",
+      "dimension": "reasoning_math",
+      "motherGroupId": "cf1:18fa02d6de8cf5d4da51fe8cd68cadc3d245d752c074324ce829e21458bfa1ad",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P2/messages.json",
+        "sha256": "8c7db9bedf1f6d0664652761fa2ace2c807db0a41c3cb4e4ff0c888a9c223d3d"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P2/task.txt",
+        "sha256": "852cf84cc32312421866682c92cd45c739915667f5cac3c57b6a0bd36c70e93b"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P2/task.txt",
+          "sha256": "852cf84cc32312421866682c92cd45c739915667f5cac3c57b6a0bd36c70e93b"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P2/grading.json",
+        "sha256": "13ef359292c6321220f45249b8d23172a66d1b6052c49880af0e62eb6561b04d"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P2/grading.json",
+        "sha256": "13ef359292c6321220f45249b8d23172a66d1b6052c49880af0e62eb6561b04d"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P2/grading.json",
+          "sha256": "13ef359292c6321220f45249b8d23172a66d1b6052c49880af0e62eb6561b04d"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-MX3-01-P2/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-MX3-01-P2",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-GC-062",
+      "sourceVersion": "5.0.0-actual-forwarded-citation-certificates",
+      "originalSourceId": "GC-062",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "cf1:44ba35ec6d3b555bb5ace41bac056ae000c0a24799c568503be5ae153e4fbdea",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-062/messages.json",
+        "sha256": "fdfd5b377740b5bf2574231887c2ed41e78efb6549e0923202c0ce3c480a90bd"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-062/task.txt",
+        "sha256": "fa0200b8acf3d505449dc3d757d8094adb5fa07d282b42405712a4f6d61266dc"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-GC-062/task.txt",
+          "sha256": "fa0200b8acf3d505449dc3d757d8094adb5fa07d282b42405712a4f6d61266dc"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-062/grading.json",
+        "sha256": "4a2dccb821e3581305090afce413e0ae76eab418bc3fa8c4a99b08ed08ffe4e0"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-GC-062/grading.json",
+        "sha256": "4a2dccb821e3581305090afce413e0ae76eab418bc3fa8c4a99b08ed08ffe4e0"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-GC-062/grading.json",
+          "sha256": "4a2dccb821e3581305090afce413e0ae76eab418bc3fa8c4a99b08ed08ffe4e0"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-GC-062/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-GC-062",
+      "scoringRevision": "json-types-v2"
+    },
+    {
+      "sourceId": "NEXT-O803-MX3-01-P3",
+      "sourceVersion": "8.0.0-shared-kit-robust-repair-certificate-p3",
+      "originalSourceId": "MX3-01-P3",
+      "dimension": "reasoning_math",
+      "motherGroupId": "cf1:18fa02d6de8cf5d4da51fe8cd68cadc3d245d752c074324ce829e21458bfa1ad",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P3/messages.json",
+        "sha256": "32ea7cc779525af9a15a85eb042edd94bcbae0d87c637605110dd3203d118652"
+      },
+      "publicInput": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P3/task.txt",
+        "sha256": "520ac9899535f49b4ad4f89b2ce0a5df57b8fc0c1eadef0f07f6e5ad02cdae37"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P3/task.txt",
+          "sha256": "520ac9899535f49b4ad4f89b2ce0a5df57b8fc0c1eadef0f07f6e5ad02cdae37"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P3/grading.json",
+        "sha256": "aab071be0fb23cf42bfb4bbff5ae4b48f303e27e25d0d2f8d4f427c1ca3baa51"
+      },
+      "sourceScope": {
+        "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P3/grading.json",
+        "sha256": "aab071be0fb23cf42bfb4bbff5ae4b48f303e27e25d0d2f8d4f427c1ca3baa51"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/receipt-scoring/score-v2.py",
+          "sha256": "00fee607bcaecc0d5fd861bce07170b9c1e2f63cc120639056d7932095bfb374"
+        },
+        {
+          "path": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P3/grading.json",
+          "sha256": "aab071be0fb23cf42bfb4bbff5ae4b48f303e27e25d0d2f8d4f427c1ca3baa51"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/receipt-scoring/score-v2.py",
+        "data/execution/receipt-scoring/NEXT-O803-MX3-01-P3/grading.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-MX3-01-P3",
+      "scoringRevision": "json-types-v2"
+    }
+  ],
+  "scoringRevision": "json-types-v2",
+  "historicalRegistry": "data/execution/selected-json.json"
+}

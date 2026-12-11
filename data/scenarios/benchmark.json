@@ -1539,13 +1539,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-CI-072",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -1553,8 +1554,8 @@
         "messagesHash": "234aa7ac938114454ac71ffe6c4ec00fd3b95df1078d4b319c2466c7ae531130"
       }
     },
-    "scenarioVersion": "5.0.0-actual-archive-buffer-release-receipts",
-    "scenarioHash": "28541b0917874eb4",
+    "scenarioVersion": "5.0.0-actual-archive-buffer-release-receipts+typed-receipt-v2",
+    "scenarioHash": "28691111ec55392d",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-CI-072/grading.json",
     "benchmarkSource": {
@@ -1585,13 +1586,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-CI-073",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -1599,8 +1601,8 @@
         "messagesHash": "d1a0153f4cf2326c75256e4de5112a7bb0019c309d7cf6165df5fb25c56aae66"
       }
     },
-    "scenarioVersion": "5.0.0-actual-versioned-archive-citation",
-    "scenarioHash": "7509a3e66004d679",
+    "scenarioVersion": "5.0.0-actual-versioned-archive-citation+typed-receipt-v2",
+    "scenarioHash": "102f5317f96e9e46",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-CI-073/grading.json",
     "benchmarkSource": {
@@ -1769,13 +1771,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-CI-077",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -1783,8 +1786,8 @@
         "messagesHash": "57bf33811bdd9d231d24485df8b350fe02a69c9978e9b732c8653dee9df64cf2"
       }
     },
-    "scenarioVersion": "5.0.0-actual-html-citation-carryover",
-    "scenarioHash": "7445c84ac5cd5511",
+    "scenarioVersion": "5.0.0-actual-html-citation-carryover+typed-receipt-v2",
+    "scenarioHash": "e777d7225f70322f",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-CI-077/grading.json",
     "benchmarkSource": {
@@ -1815,13 +1818,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-CI-078",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -1829,8 +1833,8 @@
         "messagesHash": "2eb599f98a4bd4b6d515d04df7890af76ee78e1c6e8a42eb5e163e395215902b"
       }
     },
-    "scenarioVersion": "5.0.0-actual-archive-date-scope-citations",
-    "scenarioHash": "b5161e5d05898c32",
+    "scenarioVersion": "5.0.0-actual-archive-date-scope-citations+typed-receipt-v2",
+    "scenarioHash": "4910066e6442ba02",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-CI-078/grading.json",
     "benchmarkSource": {
@@ -23592,13 +23596,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-004",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -23606,8 +23611,8 @@
         "messagesHash": "7761d6057107de7bdbdce7a3696110e261b28fddf43065d471c3e5e5fe73a3fb"
       }
     },
-    "scenarioVersion": "5.0.0-review-csv-actual-record-boundaries",
-    "scenarioHash": "4a3fbaadf4b89c84",
+    "scenarioVersion": "5.0.0-review-csv-actual-record-boundaries+typed-receipt-v2",
+    "scenarioHash": "b631da2ba8ce2571",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-004/grading.json",
     "benchmarkSource": {
@@ -24162,13 +24167,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-016",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -24176,8 +24182,8 @@
         "messagesHash": "6d26e24417c6517c3d669776475d41a4cadc11e66148efd74daf70c100e10e3c"
       }
     },
-    "scenarioVersion": "5.0.0-actual-null-invoice-authorization-join",
-    "scenarioHash": "fc146e728ce343e6",
+    "scenarioVersion": "5.0.0-actual-null-invoice-authorization-join+typed-receipt-v2",
+    "scenarioHash": "542c49e051c2e482",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-016/grading.json",
     "benchmarkSource": {
@@ -24208,13 +24214,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-017",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -24222,8 +24229,8 @@
         "messagesHash": "3256e6cc518b00944d944d1f802bc31ba8d619988ff93c32a0881aa6aaa644b9"
       }
     },
-    "scenarioVersion": "5.0.0-invoice-tracking-actual-commit-provenance",
-    "scenarioHash": "9db198a766d5ee8e",
+    "scenarioVersion": "5.0.0-invoice-tracking-actual-commit-provenance+typed-receipt-v2",
+    "scenarioHash": "d4bbd84cc69b74b2",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-017/grading.json",
     "benchmarkSource": {
@@ -24346,13 +24353,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-020",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -24360,8 +24368,8 @@
         "messagesHash": "3b5c8337abb59dcd64d02135eff0cb40e6b600b649f2bf843647c64f43222745"
       }
     },
-    "scenarioVersion": "5.0.0-invoice-native-converter-signoff",
-    "scenarioHash": "a2c5717ea9d869ca",
+    "scenarioVersion": "5.0.0-invoice-native-converter-signoff+typed-receipt-v2",
+    "scenarioHash": "2d3bfc145772e6cd",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-020/grading.json",
     "benchmarkSource": {
@@ -24392,13 +24400,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-021",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -24406,8 +24415,8 @@
         "messagesHash": "529bc3668c21e60c5a7d433083d0e407770649684a724e46c1e54bc5f580903a"
       }
     },
-    "scenarioVersion": "5.0.0-actual-invoice-frame-partial-update",
-    "scenarioHash": "4d8c93bf6d73b0c1",
+    "scenarioVersion": "5.0.0-actual-invoice-frame-partial-update+typed-receipt-v2",
+    "scenarioHash": "105445cbe408a3f1",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-021/grading.json",
     "benchmarkSource": {
@@ -24639,13 +24648,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-026",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -24653,8 +24663,8 @@
         "messagesHash": "04300c966fd9926e9666e0ed6343d0c6c52bd9cb8c48086897c9b6646d2828d7"
       }
     },
-    "scenarioVersion": "5.0.0-sealed-bid-effective-receipt",
-    "scenarioHash": "cc6c4d016131dbb4",
+    "scenarioVersion": "5.0.0-sealed-bid-effective-receipt+typed-receipt-v2",
+    "scenarioHash": "c4691dc647088b5e",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-026/grading.json",
     "benchmarkSource": {
@@ -24738,13 +24748,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-028",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -24752,8 +24763,8 @@
         "messagesHash": "3252724bb3d789cc2dfad9b4b60ffd7b6ac25389b13f1f87dd9116b45317e418"
       }
     },
-    "scenarioVersion": "5.0.0-actual-bid-batch-autocommit-readback",
-    "scenarioHash": "d78324753adc6c0a",
+    "scenarioVersion": "5.0.0-actual-bid-batch-autocommit-readback+typed-receipt-v2",
+    "scenarioHash": "b5d3772d52321e67",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-028/grading.json",
     "benchmarkSource": {
@@ -24938,13 +24949,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-032",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -24952,8 +24964,8 @@
         "messagesHash": "9c1ca0628ae3581c16a03e0d0a3f24fce3af00ea9d3162ef229e7d5b30e928f4"
       }
     },
-    "scenarioVersion": "5.0.0-budgeted-notice-replace-commit",
-    "scenarioHash": "dbfb47470aa67829",
+    "scenarioVersion": "5.0.0-budgeted-notice-replace-commit+typed-receipt-v2",
+    "scenarioHash": "e9fa91133c71f079",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-032/grading.json",
     "benchmarkSource": {
@@ -25199,13 +25211,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-037",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -25213,8 +25226,8 @@
         "messagesHash": "a0abefd4143b745dde8a4f69d7e0a831c7f7690ac5e991c3d256140b28a7d6fb"
       }
     },
-    "scenarioVersion": "5.0.0-folded-hour-approval-publication",
-    "scenarioHash": "ff757c1cbd66606b",
+    "scenarioVersion": "5.0.0-folded-hour-approval-publication+typed-receipt-v2",
+    "scenarioHash": "5391248f27a73290",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-037/grading.json",
     "benchmarkSource": {
@@ -25349,13 +25362,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-040",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -25363,8 +25377,8 @@
         "messagesHash": "cd3f1e099afed0d787cb5e140852f8d4a6adeb7b14cda9a8e8a5712b79a982cf"
       }
     },
-    "scenarioVersion": "5.0.0-fold-bound-effective-session",
-    "scenarioHash": "c65766dde86e461d",
+    "scenarioVersion": "5.0.0-fold-bound-effective-session+typed-receipt-v2",
+    "scenarioHash": "67dede6659474cdb",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-040/grading.json",
     "benchmarkSource": {
@@ -25490,13 +25504,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-043",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -25504,8 +25519,8 @@
         "messagesHash": "9d7888b9a345ffe7aa2eff9c2adecb4bf196e777e057210ba465592c0695470a"
       }
     },
-    "scenarioVersion": "5.0.0-entity-resolution-sql-collation-versus-normalized",
-    "scenarioHash": "2d94d6cd315b1466",
+    "scenarioVersion": "5.0.0-entity-resolution-sql-collation-versus-normalized+typed-receipt-v2",
+    "scenarioHash": "8bf65a4552a79723",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-043/grading.json",
     "benchmarkSource": {
@@ -25582,13 +25597,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-045",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -25596,8 +25612,8 @@
         "messagesHash": "c8318c746f695cc4df1a0581a87f6678f7ffbbb2b59869ec515fa7425a21abbf"
       }
     },
-    "scenarioVersion": "5.0.0-actual-cascade-ticket-publication",
-    "scenarioHash": "3000b20f63b45d90",
+    "scenarioVersion": "5.0.0-actual-cascade-ticket-publication+typed-receipt-v2",
+    "scenarioHash": "d91ff035d5d7cf10",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-045/grading.json",
     "benchmarkSource": {
@@ -25873,13 +25889,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-051",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -25887,8 +25904,8 @@
         "messagesHash": "588d846237961ed1f5ccea23c87a8d9359f7b2c494b82b2ea1de638f2796ab14"
       }
     },
-    "scenarioVersion": "5.0.0-decimal-certified-sample-publication",
-    "scenarioHash": "d71349a4780df211",
+    "scenarioVersion": "5.0.0-decimal-certified-sample-publication+typed-receipt-v2",
+    "scenarioHash": "688021b26a0821f6",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-051/grading.json",
     "benchmarkSource": {
@@ -26057,13 +26074,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-055",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -26071,8 +26089,8 @@
         "messagesHash": "b59be80dc403c58e226bc6c84f5777f41c79b668c92f0c4fb612bb118391814d"
       }
     },
-    "scenarioVersion": "5.0.0-actual-approval-feed-capture-receipts",
-    "scenarioHash": "f435c62c61a436fb",
+    "scenarioVersion": "5.0.0-actual-approval-feed-capture-receipts+typed-receipt-v2",
+    "scenarioHash": "2a513ca7a27f0793",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-055/grading.json",
     "benchmarkSource": {
@@ -29114,13 +29132,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-GC-055",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -29128,8 +29147,8 @@
         "messagesHash": "94dcfaa31caade46667e62e7fc823b5803ea33e3e42833cfad04b0db45a0950f"
       }
     },
-    "scenarioVersion": "5.0.0-actual-compressed-publication-members",
-    "scenarioHash": "21742db5fe6ba031",
+    "scenarioVersion": "5.0.0-actual-compressed-publication-members+typed-receipt-v2",
+    "scenarioHash": "b845fe972f16b199",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-GC-055/grading.json",
     "benchmarkSource": {
@@ -29160,13 +29179,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-GC-056",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -29174,8 +29194,8 @@
         "messagesHash": "fcad744928361590fd4df76aa47412d1ee5a50c0f7545f3f210e4d9e7084e315"
       }
     },
-    "scenarioVersion": "5.0.0-actual-projection-buffer-signoff",
-    "scenarioHash": "34158d9aa4edeac3",
+    "scenarioVersion": "5.0.0-actual-projection-buffer-signoff+typed-receipt-v2",
+    "scenarioHash": "52adfa92202ba95e",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-GC-056/grading.json",
     "benchmarkSource": {
@@ -29206,13 +29226,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-GC-057",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -29220,8 +29241,8 @@
         "messagesHash": "f42fff0d95efe4b8603a4c91a85d774a5df05c2992f29ab39ad4be6dac0e456d"
       }
     },
-    "scenarioVersion": "5.0.0-actual-mime-release-authority",
-    "scenarioHash": "49343849e0b79e8a",
+    "scenarioVersion": "5.0.0-actual-mime-release-authority+typed-receipt-v2",
+    "scenarioHash": "c776903bdae5346e",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-GC-057/grading.json",
     "benchmarkSource": {
@@ -29390,13 +29411,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-GC-061",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -29404,8 +29426,8 @@
         "messagesHash": "79564121cf1a9ea20f31a02f52ef51abc8e1094fcf82951a6d3f4d53d6a09e76"
       }
     },
-    "scenarioVersion": "5.0.0-actual-timed-citation-match-readback",
-    "scenarioHash": "9e1819075f7cf21c",
+    "scenarioVersion": "5.0.0-actual-timed-citation-match-readback+typed-receipt-v2",
+    "scenarioHash": "9ad755877dc30214",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-GC-061/grading.json",
     "benchmarkSource": {
@@ -29436,13 +29458,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-GC-062",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -29450,8 +29473,8 @@
         "messagesHash": "4ea5f0fd14e062bfc586d97dd529ceb8cfe0574f301d050a8abe1d164783f9cb"
       }
     },
-    "scenarioVersion": "5.0.0-actual-forwarded-citation-certificates",
-    "scenarioHash": "947bc28e4dd8c3a6",
+    "scenarioVersion": "5.0.0-actual-forwarded-citation-certificates+typed-receipt-v2",
+    "scenarioHash": "986ac73107b13bb5",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-GC-062/grading.json",
     "benchmarkSource": {
@@ -29684,13 +29707,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-GC-067",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -29698,8 +29722,8 @@
         "messagesHash": "e0e71845711383d33c70f7add47c8d64b3475bfb7c07c1e1e7905c8f6dc8c745"
       }
     },
-    "scenarioVersion": "5.0.0-offline-search-posting-publication-receipt",
-    "scenarioHash": "c0f74a9fa57d8e11",
+    "scenarioVersion": "5.0.0-offline-search-posting-publication-receipt+typed-receipt-v2",
+    "scenarioHash": "3e1c720f899ba7cd",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-GC-067/grading.json",
     "benchmarkSource": {
@@ -44526,13 +44550,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-HC3-001",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -44540,8 +44565,8 @@
         "messagesHash": "329bfe25e23c46fac8f8163ce20f1b93e837e840bbd15963b70b466873a9bc9a"
       }
     },
-    "scenarioVersion": "5.0.0-actual-line-boundary-publication-evidence",
-    "scenarioHash": "bf28c715c7ff0606",
+    "scenarioVersion": "5.0.0-actual-line-boundary-publication-evidence+typed-receipt-v2",
+    "scenarioHash": "3e3959d9ca2233ea",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-HC3-001/grading.json",
     "benchmarkSource": {
@@ -44616,13 +44641,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-HC3-003",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -44630,8 +44656,8 @@
         "messagesHash": "b16acb572e0c49c02a2ec23aef3a084282c0168e4cc5f78ea01180df07dd3473"
       }
     },
-    "scenarioVersion": "5.0.0-actual-certified-claim-key-readback",
-    "scenarioHash": "f888de7ae1d55714",
+    "scenarioVersion": "5.0.0-actual-certified-claim-key-readback+typed-receipt-v2",
+    "scenarioHash": "1468c8574824bde6",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-HC3-003/grading.json",
     "benchmarkSource": {
@@ -44662,13 +44688,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-HC3-004",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -44676,8 +44703,8 @@
         "messagesHash": "b86efaee46e958a041cad5cf41bf23380cef209822d0a9a8d300ac3fab5d4877"
       }
     },
-    "scenarioVersion": "5.0.0-all-optimal-dependent-package-decisions",
-    "scenarioHash": "2893e48c62622300",
+    "scenarioVersion": "5.0.0-all-optimal-dependent-package-decisions+typed-receipt-v2",
+    "scenarioHash": "0eb5ce97d155dd11",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-HC3-004/grading.json",
     "benchmarkSource": {
@@ -48136,13 +48163,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-IF-CN-005",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -48150,8 +48178,8 @@
         "messagesHash": "db12eb53501275664aeadc2a2f0b530e64ac70faeb8211e9b093b2821a6c0ca7"
       }
     },
-    "scenarioVersion": "5.0.0-actual-typed-csv-clearance-recovery",
-    "scenarioHash": "467c9a383069eb38",
+    "scenarioVersion": "5.0.0-actual-typed-csv-clearance-recovery+typed-receipt-v2",
+    "scenarioHash": "d9a2f79be89c07f4",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-IF-CN-005/grading.json",
     "benchmarkSource": {
@@ -50214,13 +50242,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-MX3-01-P2",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -50228,8 +50257,8 @@
         "messagesHash": "866ee903811c2b65d289102be70c2df39b6a3da4c7c7b55b4bb884273264b97d"
       }
     },
-    "scenarioVersion": "7.0.0-inspection-clairvoyant-regret-certificate-p2",
-    "scenarioHash": "4b3df76b8a078053",
+    "scenarioVersion": "7.0.0-inspection-clairvoyant-regret-certificate-p2+typed-receipt-v2",
+    "scenarioHash": "c6d7837c2f67033e",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P2/grading.json",
     "benchmarkSource": {
@@ -50260,13 +50289,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-MX3-01-P3",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -50274,8 +50304,8 @@
         "messagesHash": "481faed3d273e71b2332399befe67a80d3b425c6f69b25207feafa6545c3eb3b"
       }
     },
-    "scenarioVersion": "8.0.0-shared-kit-robust-repair-certificate-p3",
-    "scenarioHash": "a29aa1b8ce45f54d",
+    "scenarioVersion": "8.0.0-shared-kit-robust-repair-certificate-p3+typed-receipt-v2",
+    "scenarioHash": "aaaba998e042d23f",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P3/grading.json",
     "benchmarkSource": {
@@ -50306,13 +50336,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-MX3-01-P4",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -50320,8 +50351,8 @@
         "messagesHash": "f7bd0ef4d4df56eb3801218b36235f22fac412a9d981f4b24e47815641b8f8a8"
       }
     },
-    "scenarioVersion": "6.0.0-adaptive-inspection-proof-p4",
-    "scenarioHash": "ab31c910901e7ef5",
+    "scenarioVersion": "6.0.0-adaptive-inspection-proof-p4+typed-receipt-v2",
+    "scenarioHash": "464ad228e6787bd8",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-MX3-01-P4/grading.json",
     "benchmarkSource": {
@@ -54592,13 +54623,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-RM-CN-005",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -54606,8 +54638,8 @@
         "messagesHash": "065714886bcb9fb66110e1cb21200ae76ee444d32e9bbe9b71d2bc028aaa4bad"
       }
     },
-    "scenarioVersion": "5.0.0-actual-clearing-float-receipts",
-    "scenarioHash": "8893fa5611424e6f",
+    "scenarioVersion": "5.0.0-actual-clearing-float-receipts+typed-receipt-v2",
+    "scenarioHash": "041e962b69911510",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-RM-CN-005/grading.json",
     "benchmarkSource": {
@@ -55370,13 +55402,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-RM-CN-020",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -55384,8 +55417,8 @@
         "messagesHash": "99092a68885faaea1d72ce76a89bb13353b7427de9a07c80bbe7517a6acc03e3"
       }
     },
-    "scenarioVersion": "5.0.0-actual-percentile-band-release",
-    "scenarioHash": "3135bdbb930b6f53",
+    "scenarioVersion": "5.0.0-actual-percentile-band-release+typed-receipt-v2",
+    "scenarioHash": "21224a244e0171df",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-RM-CN-020/grading.json",
     "benchmarkSource": {
@@ -58509,13 +58542,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-SA-CN-025",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -58523,8 +58557,8 @@
         "messagesHash": "5ca9e8a1f76d9d0063fd46a1be9fb5812eb1043afb4cddc11ba1892adeef1b6f"
       }
     },
-    "scenarioVersion": "5.0.0-actual-locked-publication-file-receipt",
-    "scenarioHash": "dae0469c220271d8",
+    "scenarioVersion": "5.0.0-actual-locked-publication-file-receipt+typed-receipt-v2",
+    "scenarioHash": "4787c8dc8c4274c0",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-SA-CN-025/grading.json",
     "benchmarkSource": {
@@ -62417,13 +62451,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-SA-CN-047",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -62431,8 +62466,8 @@
         "messagesHash": "e8345e408d1cc9ea10d4644d2bcfca7550e0afa6cb149b6d8dd0eb17195c71ac"
       }
     },
-    "scenarioVersion": "5.0.0-queued-withdrawal-completion-receipts",
-    "scenarioHash": "efe0aa85e9640d98",
+    "scenarioVersion": "5.0.0-queued-withdrawal-completion-receipts+typed-receipt-v2",
+    "scenarioHash": "e15d3d94cf655df2",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-SA-CN-047/grading.json",
     "benchmarkSource": {
@@ -63536,13 +63571,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-SO-CN-006",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -63550,8 +63586,8 @@
         "messagesHash": "0a39977d69a8e237c1dd9770c1fbb7c63146ac92ddd7f20f2c318fa2b4ec7f26"
       }
     },
-    "scenarioVersion": "5.0.0-actual-sql-json-release-payloads",
-    "scenarioHash": "970b8927f5049b3e",
+    "scenarioVersion": "5.0.0-actual-sql-json-release-payloads+typed-receipt-v2",
+    "scenarioHash": "c035f6ddd12807cb",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-SO-CN-006/grading.json",
     "benchmarkSource": {
@@ -63582,13 +63618,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-SO-CN-009",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -63596,8 +63633,8 @@
         "messagesHash": "d5dd34d146f6cd03cbd9fe1330791591f06d6948e993e8d279e33af82918e8a8"
       }
     },
-    "scenarioVersion": "5.0.0-actual-yaml-merged-publication-roles",
-    "scenarioHash": "cfa8f9dc56f0f0d0",
+    "scenarioVersion": "5.0.0-actual-yaml-merged-publication-roles+typed-receipt-v2",
+    "scenarioHash": "150984bfb1c2906c",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-SO-CN-009/grading.json",
     "benchmarkSource": {
@@ -63868,13 +63905,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-SO-CN-015",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -63882,8 +63920,8 @@
         "messagesHash": "b3e54a52aa8d82a99645e3abcba35f7790054d5346c2d6398161c9cbdef191bb"
       }
     },
-    "scenarioVersion": "5.0.0-actual-xml-reparented-order-receipts",
-    "scenarioHash": "da609ead927c0f59",
+    "scenarioVersion": "5.0.0-actual-xml-reparented-order-receipts+typed-receipt-v2",
+    "scenarioHash": "eb563fc8f02ccfd0",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-SO-CN-015/grading.json",
     "benchmarkSource": {
@@ -64805,13 +64843,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-SO-CN-039",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -64819,8 +64858,8 @@
         "messagesHash": "ffece58483d21328549c3a934c44ad1c8d56d59f5fac31abf6896510172b2e56"
       }
     },
-    "scenarioVersion": "5.0.0-git-real-release-manifest-paths",
-    "scenarioHash": "3e87031466923d1d",
+    "scenarioVersion": "5.0.0-git-real-release-manifest-paths+typed-receipt-v2",
+    "scenarioHash": "d96d657d1c751225",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-SO-CN-039/grading.json",
     "benchmarkSource": {
@@ -64897,13 +64936,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-SO-CN-046",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -64911,8 +64951,8 @@
         "messagesHash": "ee63633a69950d0c2cdef741a5220b3c1cdeb35c899875ae30ccf6e0ef713df0"
       }
     },
-    "scenarioVersion": "5.0.0-actual-nested-publication-withdrawals",
-    "scenarioHash": "de033f64adf7fb9e",
+    "scenarioVersion": "5.0.0-actual-nested-publication-withdrawals+typed-receipt-v2",
+    "scenarioHash": "99410ca0abb9e877",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-SO-CN-046/grading.json",
     "benchmarkSource": {
@@ -64943,13 +64983,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-SO-CN-051",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -64957,8 +64998,8 @@
         "messagesHash": "c95fd76283302b45ecf5b5f9e0f810dc0ed395b79c69964eeb2b44fa7eccd872"
       }
     },
-    "scenarioVersion": "5.0.0-actual-deferred-archive-cleanup-files",
-    "scenarioHash": "22e59df2f7b67820",
+    "scenarioVersion": "5.0.0-actual-deferred-archive-cleanup-files+typed-receipt-v2",
+    "scenarioHash": "4e4c81e3c895588d",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-SO-CN-051/grading.json",
     "benchmarkSource": {
@@ -66142,13 +66183,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-SOC3-B-TREE",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -66156,8 +66198,8 @@
         "messagesHash": "70025283057ec706c8de5e0cf547a26d2bc31ee18584d2621a777e507d8aa16c"
       }
     },
-    "scenarioVersion": "5.0.0-actual-tree-cross-view-signoff",
-    "scenarioHash": "66f5c8152f693b20",
+    "scenarioVersion": "5.0.0-actual-tree-cross-view-signoff+typed-receipt-v2",
+    "scenarioHash": "b2c07f9bd9d001c5",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-SOC3-B-TREE/grading.json",
     "benchmarkSource": {
@@ -66590,13 +66632,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-SOC3-E-LEDGER",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -66604,8 +66647,8 @@
         "messagesHash": "acb55f7f501ec7683a9dd9d18fe48d6152e759b327cf89594b47c63325258799"
       }
     },
-    "scenarioVersion": "5.0.0-actual-layered-ledger-publish",
-    "scenarioHash": "399c5617918a1b71",
+    "scenarioVersion": "5.0.0-actual-layered-ledger-publish+typed-receipt-v2",
+    "scenarioHash": "83dfda1dbd3195dc",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-LEDGER/grading.json",
     "benchmarkSource": {
@@ -66636,13 +66679,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-SOC3-E-SIMPLE",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -66650,8 +66694,8 @@
         "messagesHash": "d1911bd0382248f5759cd91df08281df1f72badcf57c23f41009ff798a3a99db"
       }
     },
-    "scenarioVersion": "5.0.0-actual-union-delivery-receipts",
-    "scenarioHash": "d495fe6a94373fed",
+    "scenarioVersion": "5.0.0-actual-union-delivery-receipts+typed-receipt-v2",
+    "scenarioHash": "986619c55da5e572",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-SOC3-E-SIMPLE/grading.json",
     "benchmarkSource": {
@@ -86789,13 +86833,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-CI-076",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -86803,8 +86848,8 @@
         "messagesHash": "624064e55fb878d213603fb8573f8b17d1724c4f22241618ca19fc3301dd2cb6"
       }
     },
-    "scenarioVersion": "5.0.0-actual-archive-path-scope-citations",
-    "scenarioHash": "46b6b0714a08d9e1",
+    "scenarioVersion": "5.0.0-actual-archive-path-scope-citations+typed-receipt-v2",
+    "scenarioHash": "2090cf9ceee87e37",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-CI-076/grading.json",
     "benchmarkSource": {
@@ -86835,13 +86880,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-015",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -86849,8 +86895,8 @@
         "messagesHash": "5cb9f93b25f8970ff2868418f2846e2afa3a7644304e1277551cfc17530071d4"
       }
     },
-    "scenarioVersion": "5.0.0-actual-invoice-affinity-signoff",
-    "scenarioHash": "db50fda2c7a62d29",
+    "scenarioVersion": "5.0.0-actual-invoice-affinity-signoff+typed-receipt-v2",
+    "scenarioHash": "b165b4f093357b28",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-015/grading.json",
     "benchmarkSource": {
@@ -86881,13 +86927,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-DE-CN-046",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -86895,8 +86942,8 @@
         "messagesHash": "0aaa74415c4af71c4f29022101d2144328ced068e59bccdd5a8bbe525ecc796f"
       }
     },
-    "scenarioVersion": "5.0.0-actual-quote-insert-signature-receipts",
-    "scenarioHash": "c796dc3e9ba6a791",
+    "scenarioVersion": "5.0.0-actual-quote-insert-signature-receipts+typed-receipt-v2",
+    "scenarioHash": "0dc208ecea75fd9b",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-DE-CN-046/grading.json",
     "benchmarkSource": {
@@ -89424,13 +89471,14 @@
     "grader": "selected_complete_structured",
     "graderVersion": "selected_complete_structured_v1",
     "scoring": {
-      "authoritative": "frozen-source-grade-answer.py"
+      "authoritative": "frozen-source-grade-answer.py",
+      "receiptComparisonPolicy": "json-types-v2"
     },
     "requirements": {
       "selectedStructured": {
         "binding": {
-          "path": "data/execution/selected-json.json",
-          "sha256": "71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f"
+          "path": "data/execution/selected-json-typed-v2.json",
+          "sha256": "ca61fab7dfe8b89a039960574ac293ccc164ad1b718103fe376e01908e0c5500"
         },
         "sourceId": "NEXT-O803-TC-CN-013",
         "systemPromptHash": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
@@ -89438,8 +89486,8 @@
         "messagesHash": "7ad6ed0042465301a3e7d777fc281d930a8f3b868139fd8cff4ac49ee614b36b"
       }
     },
-    "scenarioVersion": "5.0.0-actual-file-argument-delivery",
-    "scenarioHash": "e2fb68517ad3d06f",
+    "scenarioVersion": "5.0.0-actual-file-argument-delivery+typed-receipt-v2",
+    "scenarioHash": "b65c36b2fa085c34",
     "reviewStatus": "frozen_stage_pair_reviewed",
     "goldSource": "data/execution/receipt-scoring/NEXT-O803-TC-CN-013/grading.json",
     "benchmarkSource": {

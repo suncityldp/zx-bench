@@ -6,6 +6,8 @@ data/scenarios/released-execution-ids.json text eol=lf
 data/execution/qualified-release-cli/** text eol=lf
 data/execution/native-artifacts.json -text
 data/execution/selected-json.json -text
+data/execution/selected-json-typed-v2.json -text
+data/scenarios/archive/pre-typed-receipt-v2/** -text whitespace=cr-at-eol
 data/execution/source11-native.json -text
 data/execution/native-worlds/** -text
 data/execution/offline-scoring/** -text
