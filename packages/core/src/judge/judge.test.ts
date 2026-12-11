@@ -10,6 +10,33 @@ const valid = { verdict: 'correct', bug_detection: 1, root_cause: 1, patch_corre
 function response(content: string, finishReason = 'stop') { vi.mocked(callModel).mockResolvedValue({ content, finishReason, usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } } as ModelResponse); }
 beforeEach(() => vi.clearAllMocks());
 describe('Judge integrity', () => {
+  it('requires criterion evidence for deductions on new-protocol reviewed rubrics', async () => {
+    const rubricInput = { ...input, dimension: 'hallucination_resistance', rawModelOutput: '不能确认该说法',
+      requirements: { reviewedRubric: { criteria: [{ id: 'boundary', weight: 1, description: '说明边界' }], criticalErrors: [] } } } as unknown as JudgeInput;
+    const judgment = { verdict: 'partial', factuality: 0.9, confidence: 0.95,
+      needs_escalation: false, evidence: [], notes: [], rubric_scores: { boundary: 0.9 }, critical_error: false };
+    response(JSON.stringify(judgment));
+    await expect(runTieredJudge(rubricInput, { ...options, outputProtocol: 'judge_json_unbounded_v1' })).rejects.toThrow('JUDGE_EVIDENCE_INVALID');
+    response(JSON.stringify({ ...judgment, score_evidence: { boundary: { kind: 'omission', explanation: '缺少题目明确要求的依据' } } }));
+    const result = await runTieredJudge(rubricInput, { ...options, outputProtocol: 'judge_json_unbounded_v1' });
+    expect(result.finalJudge.scoreEvidence?.boundary.kind).toBe('omission');
+    expect(vi.mocked(callModel).mock.calls.at(-1)?.[0].systemPrompt).toContain('For EVERY score below 1');
+    response(JSON.stringify({ ...judgment, verdict: 'correct', factuality: 1, rubric_scores: { boundary: 1 }, score_evidence: {} }));
+    expect((await runTieredJudge(rubricInput, { ...options, outputProtocol: 'judge_json_unbounded_v1' })).finalJudge.factuality).toBe(1);
+  });
+  it('aligns new-protocol schema examples with bare JSON and accepted array limits', () => {
+    for (const dimension of ['program', 'reasoning_math', 'hallucination_resistance', 'data_extraction', 'structured_output', 'cli_deep_tasks']) {
+      for (const compactRetry of [false, true]) {
+        const prompt = getJudgeSystemPrompt(dimension, { outputProtocol: 'judge_json_unbounded_v1', compactRetry });
+        expect(prompt).not.toContain('```');
+        expect(prompt).not.toMatch(/evidence[^\n]*max 3 items/);
+        expect(prompt).not.toMatch(/notes[^\n]*max 2 items/);
+        expect(prompt).toContain('at most 2 short items');
+        if (dimension === 'hallucination_resistance') expect(prompt).toContain('do not deduct for omitting a last-known batch');
+      }
+    }
+    expect(getJudgeSystemPrompt('hallucination_resistance')).toContain('max 3 items');
+  });
   it('requires one compact JSON object without Markdown wrappers', () => {
     expect(getJudgeSystemPrompt('program')).toContain('Return exactly one valid JSON object');
     expect(getJudgeSystemPrompt('program')).toContain('Do not use a Markdown fence');

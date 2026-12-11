@@ -364,6 +364,10 @@ export async function runTieredJudge(
   input: JudgeInput,
   options: JudgeOptions,
 ): Promise<{ localJudge: JudgeResult; frontierJudge?: JudgeResult; finalJudge: JudgeResult; escalated: boolean }> {
+  if (resolveJudgeOutputProtocol(options.outputProtocol) === 'judge_json_unbounded_v1'
+    && (input.requirements as unknown as { reviewedRubric?: unknown })?.reviewedRubric) {
+    input = { ...input, judgeEvidenceContract: 'criterion_evidence_v1' };
+  }
   // 第一层：本地模型初判
   const localJudge = await callJudgeModelWithCompactRetry(options.localModel, input, options);
 
