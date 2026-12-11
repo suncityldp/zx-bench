@@ -4,7 +4,7 @@
 
 ZxBench 是一套自行部署的大模型评测平台，包含公开题库、评测引擎和 Web 界面。它把本地推理服务和云端模型 API 接到同一套题上，既能比较不同模型，也能检验同一模型换量化版本、推理框架或思考预算后，哪些能力变了、花了多少时间和 Token。
 
-[v0.3.2 下载](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.2) · [English](README.en.md) · [部署](#部署)
+[下载最新版](https://github.com/suncityldp/zx-bench/releases/latest) · [English](README.en.md) · [部署](#部署)
 
 ## 评测是怎么做的
 

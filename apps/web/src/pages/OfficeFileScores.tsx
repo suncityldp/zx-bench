@@ -1,6 +1,8 @@
 import {useEffect, useState} from 'react';
-import {Alert, Card, Select, Spin, Table, Typography} from 'antd';
-import {useSearchParams} from 'react-router-dom';
+import {Alert, Button, Grid, Select, Skeleton, Table, Tabs, Typography} from 'antd';
+import { DownloadOutlined } from '@ant-design/icons';
+import {Link, useSearchParams} from 'react-router-dom';
+import type { ColumnsType } from 'antd/es/table';
 
 type OfficeFileReport = {suite:'v1'|'v2'|'formal'|'formal-1.1'|'formal-1.1.1'|'formal-1.2';release?:{version:string;separateCases:{id:string;title:string;reason:string}[]};cases:{id:string;title:string;difficulty?:string;split?:string;
     calibration?:Record<string,number>;frequency?:{taskId:number;occupation:string;statement:string;date:string;n:number;moreThanWeeklyOrHigherPct:number}}[];
@@ -15,11 +17,13 @@ const modelName=(name:string)=>({'qwen3_8-flash':'Qwen3.8 Flash','deepseek-v4_1-
 
 export default function OfficeFileScores(){
   const [params] = useSearchParams();
+  const compact = Grid.useBreakpoint().sm === false;
   const anchorOnly = params.get('anchor') === '66';
   const [officeIds, setOfficeIds] = useState<string[]>([]);
   const [suite,setSuite]=useState<Suite>('formal-1.2');
   const [fileReport,setReport]=useState<OfficeFileReport>();
   const [error,setError]=useState('');
+  const [revision, setRevision] = useState(0);
   useEffect(()=>{
     const controller=new AbortController();
     setReport(undefined);
@@ -38,42 +42,66 @@ export default function OfficeFileScores(){
     }
     load().catch(e=>{if(!controller.signal.aborted)setError(e.message);});
     return ()=>controller.abort();
-  },[suite,anchorOnly]);
+  },[suite,anchorOnly,revision]);
   const visibleCases = fileReport?.cases.filter(task => !anchorOnly || officeIds.includes(task.id)) ?? [];
-  return <Card title="办公文件交付 · 独立百分制" extra={anchorOnly ? <a href="/office">查看完整办公题集</a> : <Select<Suite> aria-label="办公题集" value={suite} onChange={setSuite}
-    options={[{value:'formal-1.2',label:'办公文件 1.2'},{value:'formal-1.1.1',label:'历史成绩 1.1.1'},{value:'formal-1.1',label:'1.1 勘误前记录'},{value:'formal',label:'正式办公成绩 1.0'},{value:'v2',label:'扩展题库校准成绩'},{value:'v1',label:'六题历史成绩'}]}/>}>
-    {error&&<Alert type="info" message={error}/>}
-    {!error&&!fileReport&&<Spin/>}
-    {fileReport&&<>
-      {anchorOnly ? (
-        <Typography.Paragraph>新版 66 题抽检的 {visibleCases.length} 道办公文件交付题</Typography.Paragraph>
-      ) : <Typography.Paragraph>{fileReport.release?.version??(fileReport.suite==='v1'?'六题历史集':'扩展校准集')}，共 {fileReport.cases.length} 题。办公分单列，原总分沿用既有权重。</Typography.Paragraph>}
-      {!anchorOnly && <Table rowKey={row=>JSON.stringify([row.product,row.imageId,row.cohort])} size="small" pagination={false} dataSource={fileReport.modelScores}
-        locale={{emptyText:'尚无候选模型的文件执行成绩'}} columns={[
-        {title:'模型',dataIndex:'product',render:modelName},...(fileReport.release?[{title:'作答批次',dataIndex:'cohort',render:(v:string)=>({pairedBaseline:'同版基线（含沿用答卷）',calibration:'校准参考',formal:'正式模型调用',submitted:'外部提交'}[v])}]:[]),{title:'运行次数',dataIndex:'attempts'},
-        {title:'已测题目',render:(_,row)=>row.measuredCases+'/'+row.requiredCases},
-        {title:'文件交付率',render:(_,row)=>row.deliveryRate==null?'待定':`${(row.deliveryRate*100).toFixed(1)}% (${row.deliveredCases??0}/${row.measuredCases}${row.timeoutCases?`，超时${row.timeoutCases}`:''})`},
-        {title:'已交付质量分',render:(_,row)=>row.deliveredQualityScore?.toFixed(2)??'待定'},
-        {title:'已测均分',render:(_,row)=>row.measuredSubsetScore?.toFixed(2)??'待定'},
-        {title:'办公分',render:(_,row)=>row.officeScore===null?'待定':row.officeScore.toFixed(2)},
-      ]}/>}
-      {fileReport.suite!=='v1'&&<>
-        {fileReport.release&&<Table rowKey="id" size="small" pagination={{pageSize:8}} dataSource={visibleCases} columns={[
+  const downloadSuite = anchorOnly ? 'formal-1.2' : suite;
+  type ModelScore = OfficeFileReport['modelScores'][number];
+  const scoreColumns: ColumnsType<ModelScore> = [
+    { key: 'model', title: '模型', dataIndex: 'product', width: 170, render: modelName },
+    ...(fileReport?.release ? [{
+      key: 'cohort', title: '作答批次', dataIndex: 'cohort',
+      render: (value: string) => ({ pairedBaseline: '同版基线（含沿用答卷）', calibration: '校准参考', formal: '正式模型调用', submitted: '外部提交' }[value] ?? value),
+    }] : []),
+    { key: 'attempts', title: '运行次数', dataIndex: 'attempts' },
+    { key: 'coverage', title: '已测题目', width: 80, render: (_, row) => row.measuredCases + '/' + row.requiredCases },
+    { key: 'delivery', title: '文件交付率', width: 148, render: (_, row) => row.deliveryRate == null ? '待定'
+      : `${(row.deliveryRate * 100).toFixed(1)}% (${row.deliveredCases ?? 0}/${row.measuredCases}${row.timeoutCases ? `，超时${row.timeoutCases}` : ''})` },
+    { key: 'quality', title: '已交付质量分', render: (_, row) => row.deliveredQualityScore?.toFixed(2) ?? '待定' },
+    { key: 'subset', title: '已测均分', render: (_, row) => row.measuredSubsetScore?.toFixed(2) ?? '待定' },
+    { key: 'office', title: '办公分', render: (_, row) => row.officeScore?.toFixed(2) ?? '待定' },
+  ];
+  const compactOrder = ['model', 'coverage', 'delivery', 'quality', 'subset', 'office', 'cohort', 'attempts'];
+  const compactScores = compactOrder.flatMap(key => {
+    const column = scoreColumns.find(value => value.key === key);
+    return column ? [{ ...column, width: key === 'model' ? 133 : key === 'coverage' ? 76 : column.width }] : [];
+  });
+  return <section className="section-surface office-score-summary" aria-label="办公文件交付成绩">
+    <div className="section-head office-score-head">
+      <div><h2>办公文件交付</h2>
+        <p className="data-caption">{anchorOnly ? '66 题抽检中的办公任务' : '独立百分制 · 文件交付率与交付质量分别列出'}</p></div>
+      <div className="office-score-actions">
+        {anchorOnly ? <Link to="/office" className="workspace-action">查看完整题集</Link> :
+          <Select<Suite> aria-label="办公题集" value={suite} onChange={setSuite}
+          options={[{value:'formal-1.2',label:'办公文件 1.2'},{value:'formal-1.1.1',label:'历史成绩 1.1.1'},{value:'formal-1.1',label:'1.1 勘误前记录'},{value:'formal',label:'正式办公成绩 1.0'},{value:'v2',label:'扩展题库校准成绩'},{value:'v1',label:'六题历史成绩'}]} />}
+        {fileReport && <Button href={'/api/office/file-results?suite=' + downloadSuite} icon={<DownloadOutlined />} download>
+          下载成绩与记录 JSON
+        </Button>}
+      </div>
+    </div>
+    {error && <Alert showIcon type="error" message="无法读取文件交付成绩" description={error}
+      action={<Button size="small" onClick={() => setRevision(value => value + 1)}>重试</Button>} />}
+    {!error && !fileReport && <Skeleton active paragraph={{ rows: 4 }} />}
+    {fileReport && <>
+      <div className="office-facts">
+        <span>题集 <strong>{fileReport.release?.version ?? (fileReport.suite === 'v1' ? '六题历史集' : '扩展校准集')}</strong></span>
+        <span>题目 <strong>{visibleCases.length}</strong></span>
+        {!anchorOnly && <span>模型记录 <strong>{fileReport.modelScores.length}</strong></span>}
+      </div>
+      <Tabs defaultActiveKey={anchorOnly ? 'tasks' : 'models'} items={[
+        ...(!anchorOnly ? [{ key: 'models', label: '模型汇总', children: <>
+          {compact && <p className="data-caption office-table-hint">左右滑动查看全部指标。</p>}
+          <Table rowKey={row=>JSON.stringify([row.product,row.imageId,row.cohort])} size="middle" scroll={{ x: 900 }} pagination={false} dataSource={fileReport.modelScores}
+        locale={{emptyText:'尚无候选模型的文件执行成绩'}} columns={compact ? compactScores : scoreColumns} />
+          </>
+        }] : []),
+        ...(fileReport.suite !== 'v1' ? [{ key: 'tasks', label: '逐题与执行记录', children: <div className="content-stack">
+          {fileReport.release&&<Table rowKey="id" size="small" scroll={{ x: 650 }} pagination={{pageSize:8}} dataSource={visibleCases} columns={[
           {title:'正式任务',dataIndex:'title'},...(fileReport.suite.startsWith('formal-')?[{title:'样本',dataIndex:'split',render:(v:string)=>({historical:'沿用',development:'新增',holdout:'留出'}[v])}]:[]),
           {title:'Qwen3.8 Flash',render:(_,c)=>c.calibration?.['qwen3_8-flash']?.toFixed(2)??'待定'},
           {title:'DeepSeek V4.1 Flash',render:(_,c)=>c.calibration?.['deepseek-v4_1-flash']?.toFixed(2)??'待定'},
         ]}/>}
-        <details>
-          <summary>题库与岗位任务频率依据</summary>
-          <Typography.Paragraph>数据为美国 O*NET 31.0 调查中，选择“多于每周一次”或更高频率的受访者占比。同一岗位活动可对应多道题。</Typography.Paragraph>
-          <Table rowKey="id" size="small" pagination={{pageSize:6}} dataSource={visibleCases} columns={[
-            {title:'业务任务',dataIndex:'title'},{title:'难度',dataIndex:'difficulty',render:(v:string)=>({easy:'基础',medium:'中等',hard:'困难'}[v]??v)},{title:'调查职业与活动',render:(_,c)=>c.frequency&&
-              <span title={c.frequency.statement}>{c.frequency.occupation} · {c.frequency.taskId}</span>},
-            {title:'调查时间',render:(_,c)=>c.frequency?.date},{title:'样本量',render:(_,c)=>c.frequency?.n},
-            {title:'频率占比',render:(_,c)=>c.frequency?.moreThanWeeklyOrHigherPct.toFixed(2)+'%'},
-          ]}/>
-        </details>
-        <Table rowKey="id" size="small" pagination={{pageSize:8}}
+          <h3>执行记录</h3>
+          <Table rowKey="id" size="small" scroll={{ x: 570 }} pagination={{pageSize:8}}
           dataSource={fileReport.runs.filter(r=>r.provenance==='candidate'&&(!anchorOnly||officeIds.includes(r.caseId??'')))} columns={[
             {title:'任务',render:(_,r)=>fileReport.cases.find(c=>c.id===r.caseId)?.title??r.caseId},
             {title:'模型',dataIndex:'product',render:modelName},
@@ -83,11 +111,22 @@ export default function OfficeFileScores(){
         {fileReport.heldCases.length>0&&<Typography.Paragraph type="secondary">
           评分材料待补：{fileReport.heldCases.map(c=>c.title).join('、')}。
         </Typography.Paragraph>}
-      </>}
-      {fileReport.release&&<details><summary>单列观察与材料待补的任务</summary>
+        </div> }, { key: 'basis', label: '题库依据', children: <>
+          <details className="inline-disclosure">
+          <summary>题库与岗位任务频率依据</summary>
+          <Typography.Paragraph>数据为美国 O*NET 31.0 调查中，选择“多于每周一次”或更高频率的受访者占比。同一岗位活动可对应多道题。</Typography.Paragraph>
+          <Table rowKey="id" size="small" scroll={{ x: 730 }} pagination={{pageSize:6}} dataSource={visibleCases} columns={[
+            {title:'业务任务',dataIndex:'title'},{title:'难度',dataIndex:'difficulty',render:(v:string)=>({easy:'基础',medium:'中等',hard:'困难'}[v]??v)},{title:'调查职业与活动',render:(_,c)=>c.frequency&&
+              <span title={c.frequency.statement}>{c.frequency.occupation} · {c.frequency.taskId}</span>},
+            {title:'调查时间',render:(_,c)=>c.frequency?.date},{title:'样本量',render:(_,c)=>c.frequency?.n},
+            {title:'频率占比',render:(_,c)=>c.frequency?.moreThanWeeklyOrHigherPct.toFixed(2)+'%'},
+          ]}/>
+        </details>
+          {fileReport.release&&<details className="inline-disclosure"><summary>单列观察与材料待补的任务</summary>
         <ul>{fileReport.release.separateCases.map(c=><li key={c.id}>{c.id} {c.title} · {c.reason}</li>)}</ul>
       </details>}
-      <a href={'/api/office/file-results?suite='+suite}>完整成绩与执行记录 JSON</a>
+        </> }] : []),
+      ]} />
     </>}
-  </Card>;
+  </section>;
 }

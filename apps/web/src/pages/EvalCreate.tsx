@@ -1,8 +1,10 @@
+import PageIntro from '../components/PageIntro';
 import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
 import { useEffect, useState } from 'react';
-import { Form, Input, Select, Button, Switch, InputNumber, Slider, Radio, message, Alert, Divider, Typography, Row, Col } from 'antd';
+import { Form, Input, Select, Button, Switch, InputNumber, Slider, Radio, message, Alert, Divider, Typography, Row, Col, Modal } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../i18n';
+import ModelConfig, { type ModelItem } from './ModelConfig';
 
 const { Text } = Typography;
 
@@ -21,6 +23,17 @@ const DIMENSION_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'structured_output', label: '结构化输出' },
 ];
 
+const PACK_OPTIONS = [
+  { value: 'default', label: 'v0.3 综合评测 · 973 道题' },
+  { value: 'anchor-66-office', label: '66 题抽检（含办公）' },
+  { value: 'anchor-66', label: '跨家族锚点抽检 · 66 题（11 维 × 6 题分层代表集）' },
+  { value: 'migration-189', label: '发行版迁移专项：125 道来源题、190 个执行实例' },
+  { value: 'reviewed-tree-public', label: '已审核开发题：两道树编辑题（仅保存暂停快照）' },
+  { value: 'go-freeboard', label: '围棋自由选点 · 反击与续着' },
+  { value: 'go-six', label: '围棋通用能力 · 六维评测' },
+  { value: 'go-iter17', label: '围棋推理专项 · 22 题' },
+];
+
 interface ModelOption {
   id: string;
   name: string;
@@ -34,16 +47,23 @@ interface ModelOption {
 export default function EvalCreate() {
   const [form] = Form.useForm();
   const [models, setModels] = useState<ModelOption[]>([]);
+  const [modelsState, setModelsState] = useState<'loading' | 'loaded' | 'error'>('loading');
   const [loading, setLoading] = useState(false);
   const [judgeEnabled, setJudgeEnabled] = useState(false);
   const [selectedModelReasoning, setSelectedModelReasoning] = useState(false);
   const [selectedBatchModelIds, setSelectedBatchModelIds] = useState<string[]>([]);
   const [mode, setMode] = useState<'single' | 'batch'>('single');
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const zh = lang === 'zh';
+  const [addingModel, setAddingModel] = useState(false);
   const answerFirstEnabled = Form.useWatch('answerFirst', form);
   const structuredPack = Form.useWatch('structuredPack', form);
   const selectedId = Form.useWatch('modelConfigId', form);
+  const parallelism = Form.useWatch('parallelism', form);
+  const packLabel = PACK_OPTIONS.find(option => option.value === structuredPack)?.label;
+  const chosenModels = mode === 'batch' ? selectedBatchModelIds : [selectedId];
+  const chosenNames = models.filter(model => chosenModels.includes(model.id)).map(model => model.name);
   const unboundedThinking = mode === 'single' && models.find(model => model.id === selectedId)?.defaultParams?.extra?.reasoning_budget === -1;
   const reviewedTreePack=structuredPack==='reviewed-tree-public';
   const sixPack = structuredPack === 'go-six';
@@ -54,9 +74,10 @@ export default function EvalCreate() {
     fetch('/api/models')
       .then((r) => r.json())
       .then((res) => {
-        if (!res.success) return;
+        if (!res.success) throw new Error('Could not load model configurations');
         const loadedModels = res.data as ModelOption[];
-        setModels(loadedModels);
+        setModels(current => [...loadedModels, ...current.filter(model => !loadedModels.some(loaded => loaded.id === model.id))]);
+        setModelsState('loaded');
 
         // 当前推荐 Judge：腾讯 MaaS 的 DeepSeek V4 Pro。用户仍可在下拉框覆盖。
         // 显式带上 ID，避免后端 findFirst() 误选历史遗留 Judge 配置。
@@ -67,11 +88,27 @@ export default function EvalCreate() {
         );
         if (preferredJudge) form.setFieldValue('judgeModelConfigId', preferredJudge.id);
       })
-      .catch(console.error);
+      .catch(() => setModelsState('error'));
   }, []);
 
   const testedModels = models.filter((m) => m.modelType !== 'judge');
   const judgeModels = models.filter((m) => m.modelType === 'judge');
+
+  const onModelAdded = (model: ModelItem) => {
+    setModels(current => [...current, model]);
+    setAddingModel(false);
+    if (model.modelType === 'judge') {
+      form.setFieldValue('judgeModelConfigId', model.id);
+    } else if (mode === 'single') {
+      form.setFieldValue('modelConfigId', model.id);
+      setSelectedModelReasoning(model.reasoningModel === true);
+    } else if (selectedBatchModelIds.length < 8) {
+      const ids = [...selectedBatchModelIds, model.id];
+      form.setFieldValue('modelConfigIds', ids);
+      setSelectedBatchModelIds(ids);
+      setSelectedModelReasoning(selectedModelReasoning || model.reasoningModel === true);
+    }
+  };
 
   const onFinish = async (values: Record<string, unknown>) => {
     setLoading(true);
@@ -179,12 +216,12 @@ export default function EvalCreate() {
 
   return (
     <div>
-      <h2 className="swiss-page-title">创建评测</h2>
-      <div className="swiss-card">
-        <Form form={form} layout="vertical" onFinish={onFinish}>
+      <PageIntro title={t('menu.create')}
+        description={zh ? '先选模型与题组，再检查本次配置。' : 'Choose models and a task suite, then review the run configuration.'} />
+      <div className="eval-config-grid">
+        <Form className="eval-create-form section-surface" form={form} layout="vertical" onFinish={onFinish}>
           {/* ===== 测试模式：单模型 / 多模型并行 ===== */}
-          <div style={{ marginBottom: 20 }}>
-            <div style={{ fontSize: 13, color: 'var(--text-helper)', marginBottom: 8 }}>{t('eval.testMode')}</div>
+          <div className="eval-mode"><h2>{t('eval.testMode')}</h2>
             <Radio.Group
               value={mode}
               onChange={(e) => {
@@ -221,7 +258,7 @@ export default function EvalCreate() {
             <Col span={12}>
               {mode === 'batch' ? (
                 <Form.Item
-                  label={t('eval.model')}
+                  label={<span className="eval-model-label">{t('eval.model')} <Button size="small" type="link" onClick={() => setAddingModel(true)}>+ {t('model.add')}</Button></span>}
                   name="modelConfigIds"
                   rules={[
                     { required: true, message: '请至少选择一个被测模型' },
@@ -232,6 +269,7 @@ export default function EvalCreate() {
                   <Select
                     mode="multiple"
                     placeholder="选择要并发评测的模型（最多 8 个）"
+                    loading={modelsState === 'loading'}
                     maxTagCount="responsive"
                     allowClear
                     onChange={(ids: string[]) => {
@@ -248,8 +286,8 @@ export default function EvalCreate() {
                   </Select>
                 </Form.Item>
               ) : (
-                <Form.Item label={t('eval.model')} name="modelConfigId" rules={[{ required: true }]}>
-                  <Select placeholder="选择要评测的模型"
+                <Form.Item label={<span className="eval-model-label">{t('eval.model')} <Button size="small" type="link" onClick={() => setAddingModel(true)}>+ {t('model.add')}</Button></span>} name="modelConfigId" rules={[{ required: true }]}>
+                  <Select placeholder="选择要评测的模型" loading={modelsState === 'loading'}
                     onChange={(id) => {
                       const model = testedModels.find(m => m.id === id);
                       const isReasoning = model?.reasoningModel === true;
@@ -266,27 +304,20 @@ export default function EvalCreate() {
             </Col>
           </Row>
 
-          {testedModels.length === 0 && (
-            <Alert message="尚未配置被测模型，请先在「系统设置」中添加" type="warning" showIcon style={{ marginBottom: 16 }} />
+          {modelsState === 'error' && <Alert type="error" showIcon style={{ marginBottom: 16 }}
+            message={zh ? '模型列表读取失败' : 'Could not load models'} />}
+          {modelsState === 'loaded' && testedModels.length === 0 && (
+            <Alert message={zh ? '请添加被测模型后继续。' : 'Add a model to continue.'} type="warning" showIcon style={{ marginBottom: 16 }} />
           )}
 
-          {/* ===== 评测维度选择 ===== */}
+          <h2 className="eval-form-heading">{zh ? '题组与评测范围' : 'Task suite and scope'}</h2>
           <Form.Item label="专项题组" name="structuredPack" initialValue="default">
             <Select onChange={(value)=>{if(value==='reviewed-tree-public'){
               setMode('single');setJudgeEnabled(false);form.setFieldsValue({evaluationMode:'development',dimensionIds:['structured_output'],runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false});
             }else if(value==='go-iter17'||value==='go-six'||value==='go-freeboard'){
               setJudgeEnabled(false);
               form.setFieldsValue({evaluationMode:'development',runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false});
-            }else{form.setFieldValue('evaluationMode','official');}}} options={[
-              { value: 'default', label: 'v0.3 综合评测 · 973 道题' },
-              { value: 'anchor-66-office', label: '66 题抽检（含办公）' },
-              { value: 'anchor-66', label: '跨家族锚点抽检 · 66 题（11 维 × 6 题分层代表集）' },
-              { value: 'migration-189', label: '发行版迁移专项：125 道来源题、190 个执行实例' },
-              { value: 'reviewed-tree-public', label: '已审核开发题：两道树编辑题（仅保存暂停快照）' },
-              { value: 'go-freeboard', label: '围棋自由选点 · 反击与续着' },
-              { value: 'go-six', label: '围棋通用能力 · 六维评测' },
-              { value: 'go-iter17', label: '围棋推理专项 · 22 题' },
-            ]} />
+            }else{form.setFieldValue('evaluationMode','official');}}} options={PACK_OPTIONS} />
           </Form.Item>
           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: -16, marginBottom: 16 }}>
             办公文件交付专项（Office Files 1.2 · 60 题）独立运行，请前往 <a href="/office">办公文件工作台</a> 查看成绩与执行入口。
@@ -353,10 +384,8 @@ export default function EvalCreate() {
             </Col>
           </Row>
 
-          <Divider orientation="left" plain style={{ fontSize: 13, color: 'var(--text-helper)' }}>
-            {t('eval.advanced')}
-          </Divider>
-
+          <details className="inline-disclosure eval-advanced">
+            <summary>{zh ? '评分、工具与并发' : 'Scoring, tools and parallelism'}</summary>
           {/* ===== 开关选项：横向网格排列 ===== */}
           <Row gutter={[24, 16]}>
             <Col span={6}>
@@ -477,9 +506,9 @@ export default function EvalCreate() {
             全局并发池：worker 交替处理不同维度题目，GPU 利用率最高。维度独立并行：每个维度独占 worker，确保所有维度同时推进。
           </Text>
 
-          <Divider orientation="left" plain style={{ fontSize: 13, color: 'var(--text-helper)' }}>
-            {t('eval.constraints')}
-          </Divider>
+          </details>
+          <details className="inline-disclosure eval-advanced">
+            <summary>{t('eval.constraints')}</summary>
           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 12 }}>
             用于应对推理模型（QwQ/DeepSeek-R1 等）无限思考导致超时/上下文过长的问题。开启后约束以指令注入 prompt（软约束），
             并由引擎硬校验：token 或时间超限立即中断该题并按策略判分，不再无限升级 token 预算。
@@ -543,13 +572,29 @@ export default function EvalCreate() {
             </Col>
           </Row>
 
-          <Form.Item>
+          </details>
+          <Form.Item className="eval-form-actions">
+            <span className="eval-submit-summary">{mode === 'batch'
+              ? (zh ? `已选 ${selectedBatchModelIds.length} 个模型` : `${selectedBatchModelIds.length} models selected`)
+              : models.find(model => model.id === selectedId)?.name}</span>
             <Button type="primary" htmlType="submit" loading={loading} size="large">
               {reviewedTreePack?'保存暂停开发快照':mode === 'batch' ? t('eval.startBatch') : t('eval.start')}
             </Button>
           </Form.Item>
         </Form>
+        <aside className="section-surface eval-summary" aria-label={zh ? '本次配置' : 'Run configuration'}>
+          <h2>{zh ? '本次配置' : 'Run configuration'}</h2>
+          <dl className="run-config-list">
+            <div><dt>{zh ? '被测模型' : 'Models'}</dt><dd>{chosenNames.join(' · ') || (zh ? '待选择' : 'Choose a model')}</dd></div>
+            <div><dt>{zh ? '题组' : 'Task suite'}</dt><dd>{packLabel ?? '—'}</dd></div>
+            <div><dt>{zh ? '并发' : 'Parallel workers'}</dt><dd>{parallelism ?? 4}</dd></div>
+            <div><dt>AI Judge</dt><dd>{judgeEnabled ? (zh ? '启用' : 'On') : (zh ? '关闭' : 'Off')}</dd></div>
+          </dl>
+        </aside>
       </div>
+      <Modal title={t('model.add')} open={addingModel} onCancel={() => setAddingModel(false)} footer={null} destroyOnClose>
+        <ModelConfig onAdded={onModelAdded} />
+      </Modal>
     </div>
   );
 }

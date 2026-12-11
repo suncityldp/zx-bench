@@ -1,3 +1,4 @@
+import PageIntro from '../components/PageIntro';
 import { useEffect,useState,useRef } from 'react';
 import { Alert,Button,Card,Col,Collapse,Descriptions,Input,InputNumber,Modal,Row,Select,Slider,Space,Spin,Switch,Table,Tag,Tabs,Typography,message } from 'antd';
 import { PlayCircleOutlined,DownloadOutlined,ReloadOutlined,CopyOutlined } from '@ant-design/icons';
@@ -71,14 +72,25 @@ export default function GoExperiments(){
     if(!run)return;const base=`/api/go/runs/${run.id}/tasks/${encodeURIComponent(value.id)}`,loaded=await Promise.allSettled([api<{frames:Frame[]}>(base+'/replay'),api<ValueDiagnostics>(base+'/diagnostics')]);
     if(sequence!==inspectSequence.current)return;const replay=loaded[0];if(replay.status==='fulfilled'){setFrames(replay.value.frames);setFrameIndex(replay.value.frames.length-1);}if(loaded[1].status==='fulfilled')setDiagnostics(loaded[1].value);};
   const action=async(type:'cancel'|'resume')=>{if(!run)return;try{setRun(await api<GoAppRun>(`/api/go/runs/${run.id}/${type}`,post()));}catch(e){message.error((e as Error).message);}};
-  if(!catalog)return <Space direction="vertical" size="large" style={{width:'100%'}}><GoCounterfactual/><GoTacticalCalibration/><GoAcceptanceProgress/><GoCapabilityProfile/><GoImprovementProgress/><GoQwenComparison/><GoMediumComparison/><GoAcceptanceReports/><GoIter17Report/><GoArenaReports Board={Board}/><GoStrengthReports/><GoRenewalReports/><GoInstrumentedReports/><GoFrozenCalibrationReports/>
-    {loadError?<Alert type="error" showIcon message="实验题包暂时无法加载" description={loadError} action={<Button onClick={loadCatalog}>重试</Button>}/>:<Spin tip="正在后台核验围棋实验题包与评分证据，已保存报告可先查看…"><div style={{height:120}}/></Spin>}</Space>;
+  const heading = <PageIntro title="围棋实验工作台" description="使用 9×9 棋盘查看选点、短交互与推理诊断。各实验协议分别记录。" />;
+  const savedReports = <details className="inline-disclosure">
+    <summary>已保存的实验与校准报告</summary>
+    <div className="content-stack">
+      <GoCounterfactual/><GoTacticalCalibration/><GoAcceptanceProgress/><GoCapabilityProfile/><GoImprovementProgress/>
+      <GoQwenComparison/><GoMediumComparison/><GoAcceptanceReports/><GoIter17Report/><GoArenaReports Board={Board}/>
+      <GoStrengthReports/><GoRenewalReports/><GoInstrumentedReports/><GoFrozenCalibrationReports/>
+    </div>
+  </details>;
+  if (!catalog) return <div className="content-stack">{heading}
+    {loadError ? <Alert type="error" showIcon message="实验题包暂时无法加载" description={loadError}
+      action={<Button onClick={loadCatalog}>重试</Button>} /> : <Spin tip="正在核验围棋实验题包"><div style={{ height: 80 }} /></Spin>}
+    {savedReports}
+  </div>;
   const selectBudget=(condition:string)=>{const next=catalog.tasks.filter(t=>t.eligible&&t.condition===condition);setTaskIds(next.map(t=>t.id));setBudgetProfile(condition);setVariants(false);if(next[0])showTask(next[0]);};
   const rows=catalog.tasks.filter(t=>variants||t.condition===budgetProfile),board=frames.length?frames[frameIndex]?.board:result?.board??task?.board??Array(9).fill('.........');
   const activeResult=run?.results.find(r=>r.id===run.currentTaskId),currentTask=catalog.tasks.find(t=>t.id===run?.currentTaskId);
   return <Space direction="vertical" size="large" style={{width:'100%'}}>
-    <div><Title level={3} style={{marginBottom:4}}>动态战略推理 · 围棋实验</Title><Text type="secondary">9×9 棋盘 · GoBench 完整对局与推理诊断 · 不同协议分别保存</Text></div>
-    <GoIter17Report/><GoArenaReports Board={Board}/>
+    {heading}
     <Alert type="info" showIcon message="开发实验，不进入综合榜单" description="规则题按精确状态评分，有限目标只评价声明的1–3手目标数量，其他选点与交互按引擎估计评分。短交互不等于已验证的长程规划；劣势恢复不等于模型自我纠错。"/>
     <Row gutter={[16,16]}><Col xs={24} lg={16}><Card title="创建推理诊断实验" extra={<Tag color="blue">本地运行与答案导入</Tag>}>
       <Space wrap size="middle" style={{marginBottom:16}}><Select aria-label="实验对照或模型" style={{width:245}} value={mode} onChange={setMode} options={Object.entries(modes).map(([value,label])=>({value,label}))}/>
@@ -145,17 +157,7 @@ export default function GoExperiments(){
           {title:'来源',render:(_,r)=>r.modelName??modes[r.mode]},{title:'状态',render:(_,r)=>statuses[r.status]},{title:'有效 / 计划',render:(_,r)=>`${r.summary.measured} / ${r.summary.planned}`} ]}/></>}]}/>
     </Card>
     <GoChallengeReports Board={Board}/>
-    <GoInstrumentedReports/>
-    <GoFrozenCalibrationReports/>
-    <GoStrengthReports/>
-    <GoRenewalReports/>
-    <GoAcceptanceProgress/>
-    <GoCapabilityProfile/>
-    <GoImprovementProgress/>
-    <GoQwenComparison/>
-    <GoMediumComparison/>
-    <GoCounterfactual/><GoTacticalCalibration/>
-    <GoAcceptanceReports/>
+    {savedReports}
     <Modal open={!!prompt} title="模型可见的公开提示" width={800} onCancel={()=>setPrompt(undefined)} footer={<Button onClick={async()=>{await navigator.clipboard.writeText(prompt??'');message.success('提示已复制');}}>复制提示</Button>}><pre style={{whiteSpace:'pre-wrap',maxHeight:520,overflow:'auto'}}>{prompt}</pre></Modal>
     <Modal open={evidence!==undefined} title="已冻结证据 · 已离线重判" width={900} onCancel={()=>setEvidence(undefined)} footer={null}><pre style={{whiteSpace:'pre-wrap',maxHeight:570,overflow:'auto',fontSize:12}}>{JSON.stringify(evidence,null,2)}</pre></Modal>
     <Modal open={!!comparison} title="共同有效母场景对照 · 开发诊断" width={950} onCancel={()=>setComparison(undefined)} footer={null}>

@@ -1,13 +1,14 @@
+import PageIntro from '../components/PageIntro';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Alert, Card, Table, Button, Checkbox, message, Spin, Tag, Empty, Tooltip, Popconfirm, Segmented } from 'antd';
-import { RobotOutlined, ArrowLeftOutlined, TrophyOutlined, DownloadOutlined, FileTextOutlined, FilePdfOutlined, DeleteOutlined, ClearOutlined, HistoryOutlined } from '@ant-design/icons';
+import { RobotOutlined, DownloadOutlined, FileTextOutlined, FilePdfOutlined, DeleteOutlined, ClearOutlined, HistoryOutlined } from '@ant-design/icons';
 import MarkdownRenderer from '../components/MarkdownRenderer';
 import FamilyAuditPanel from '../components/FamilyAuditPanel';
 import FrozenPanelBoundsPanel from '../components/FrozenPanelBoundsPanel';
 import CloudDiscriminationPanel from '../components/CloudDiscriminationPanel';
 import RegisteredCasesPanel from '../components/RegisteredCasesPanel';
-import { useLanguage } from '../i18n';
+import { dimLabel, useLanguage } from '../i18n';
 
 interface ModelEntry {
   modelId: string;
@@ -54,25 +55,95 @@ function saveHistory(list: ReportRecord[]) {
 }
 
 export default function CompareModels() {
-  const navigate = useNavigate();
   const { lang } = useLanguage();
-  const [view, setView] = useState<'saved' | 'runs'>('saved');
+  const [view, setView] = useState<'saved' | 'runs'>('runs');
+  const [openedEvidence, setOpenedEvidence] = useState(false);
   return <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-    <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24, gap: 16 }}>
-      <Button icon={<ArrowLeftOutlined />} onClick={() => navigate(-1)}>{lang === 'en' ? 'Back' : '返回'}</Button>
-      <h2 className="swiss-page-title" style={{ margin: 0, flex: 1 }}>
-        <TrophyOutlined style={{ marginRight: 8 }} />
-        {lang === 'en' ? 'Model Comparison Analysis' : '模型对比分析'}
-      </h2>
-    </div>
-    <Segmented style={{ marginBottom: 16 }} value={view} onChange={value => setView(value as 'saved' | 'runs')} options={[
+    <PageIntro title={lang === 'en' ? 'Model comparison' : '模型对比'}
+      description={lang === 'en' ? 'Select completed runs and check which ones share the same evaluation conditions.' : '选择已完成的运行，查看比较条件与逐维成绩。'} />
+    <Segmented<'saved' | 'runs'> style={{ marginBottom: 16 }} value={view} onChange={value => { setView(value); if (value === 'saved') setOpenedEvidence(true); }} options={[
       { value: 'saved', label: lang === 'en' ? 'Saved answer evidence' : '已保存答卷证据' },
       { value: 'runs', label: lang === 'en' ? 'Evaluation run records' : '评测运行记录' },
     ]} />
     {/* Keep imported evidence mounted across tabs. Backend polling starts only in the run view. */}
-    <div hidden={view !== 'saved'}><CloudDiscriminationPanel /><RegisteredCasesPanel /><FamilyAuditPanel /><FrozenPanelBoundsPanel /></div>
+    {openedEvidence && <div hidden={view !== 'saved'} className="comparison-evidence">
+      <details><summary>{lang === 'en' ? 'Cloud results and score bands' : '原题云端结果与得分层次'}</summary><CloudDiscriminationPanel /></details>
+      <details><summary>{lang === 'en' ? 'Registered questions and answers' : '登记题目与答卷'}</summary><RegisteredCasesPanel /></details>
+      <details><summary>{lang === 'en' ? 'Question family audit' : '题目家族审核'}</summary><FamilyAuditPanel /></details>
+      <details><summary>{lang === 'en' ? 'Frozen panel bounds' : '冻结题组上下界'}</summary><FrozenPanelBoundsPanel /></details>
+    </div>}
     {view === 'runs' && <RunComparison />}
   </div>;
+}
+
+interface DimensionObservation {
+  dimension: string;
+  averageScore: number;
+  count: number;
+}
+
+function DimensionComparison({ left, right }: { left: ModelEntry; right: ModelEntry }) {
+  const { lang } = useLanguage();
+  const zh = lang === 'zh';
+  const [data, setData] = useState<[DimensionObservation[], DimensionObservation[]]>();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+
+  async function readDimensions(model: ModelEntry): Promise<DimensionObservation[]> {
+    const response = await fetch('/api/runs/' + encodeURIComponent(model.latestRunId) + '/report');
+    const payload = await response.json();
+    if (!response.ok || !payload.success) throw new Error('Report unavailable');
+    return payload.data.dimensions;
+  }
+
+  async function load() {
+    setLoading(true);
+    setError(false);
+    try {
+      setData(await Promise.all([readDimensions(left), readDimensions(right)]));
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const rightDimensions = new Map(data?.[1].map(row => [row.dimension, row]));
+  const leftDimensions = new Map(data?.[0].map(row => [row.dimension, row]));
+  const dimensions = new Set([...leftDimensions.keys(), ...rightDimensions.keys()]);
+  const score = (row: DimensionObservation | undefined) => row?.count ? row.averageScore : undefined;
+
+  return <Card className="swiss-card" style={{ marginBottom: 24 }}>
+    <div className="swiss-card-title">{zh ? '逐维成绩' : 'Dimension results'}</div>
+    <p>{zh ? '同一冻结条件组内的报告维度均分。两侧分别显示实际样本数。' : 'Dimension averages within the same frozen cohort, with counts for each report.'}</p>
+    <div className="dimension-pair">
+      <Link to={'/report/' + encodeURIComponent(left.latestRunId)}>{left.modelName}</Link>
+      <Link to={'/report/' + encodeURIComponent(right.latestRunId)}>{right.modelName}</Link>
+    </div>
+    {!data && <Button onClick={load} loading={loading}>{zh ? '读取逐维成绩' : 'Load dimension results'}</Button>}
+    {error && <Alert type="error" showIcon message={zh ? '无法读取选中报告' : 'Could not read one of the selected reports'} />}
+    {data && <div className="dimension-comparison">
+      <div className="dimension-comparison-head"><span>{zh ? '维度' : 'Dimension'}</span><span>{zh ? '分数 · 样本' : 'Score · samples'}</span><span>A − B</span></div>
+      {[...dimensions].map(dimension => {
+        const a = leftDimensions.get(dimension), b = rightDimensions.get(dimension);
+        const first = score(a), second = score(b);
+        const delta = first == null || second == null ? null : first - second;
+        const rowName = dimLabel(dimension, lang);
+        return <div className="dimension-comparison-row" key={dimension}>
+          <strong>{rowName}</strong>
+          <div>
+            <div className="dimension-points" aria-hidden="true">
+              {first != null && <i style={{ left: first + '%' }} />}
+              {second != null && <i className="second" style={{ left: second + '%' }} />}
+            </div>
+            <small>A {first?.toFixed(2) ?? '—'} · {a?.count ?? '—'} &nbsp; B {second?.toFixed(2) ?? '—'} · {b?.count ?? '—'}</small>
+          </div>
+          <b>{delta == null ? (zh ? '缺测' : 'Missing') : new Intl.NumberFormat(lang, { signDisplay: 'exceptZero', maximumFractionDigits: 2 }).format(delta)}</b>
+        </div>;
+      })}
+      {dimensions.size === 0 && <p>{zh ? '所选报告暂无维度成绩。' : 'The selected reports have no dimension results.'}</p>}
+    </div>}
+  </Card>;
 }
 
 function RunComparison() {
@@ -287,7 +358,7 @@ function RunComparison() {
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
       <Card className="swiss-card" style={{ marginBottom: 24 }}>
-        <div className="swiss-card-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="swiss-card-title comparison-toolbar">
           <span>{lang === 'en' ? `Select models to compare (${selectedIds.length}/${models.length} selected)` : `选择参与对比的模型（已选 ${selectedIds.length}/${models.length} 个）`}</span>
           <Button
             type="primary"
@@ -320,6 +391,7 @@ function RunComparison() {
           description={lang === 'en' ? 'Enable reference analysis to compare observed scores with the differences disclosed. A formal ranking requires the same frozen cohort.' : '启用参考分析后可对照已有成绩并披露差异；正式排名要求同一冻结条件组。'} />}
         {models.length > 0 ? (
           <Table
+            scroll={{ x: 1000 }}
             dataSource={models}
             columns={columns}
             rowKey="modelId"
@@ -331,6 +403,9 @@ function RunComparison() {
           <Empty description={lang === 'en' ? 'No models with completed evaluations yet' : '暂无已完成评测的模型'} style={{ padding: 40 }} />
         )}
       </Card>
+
+      {scope === 'latest' && sameFrozenCohort && selectedModels.length === 2 &&
+        <DimensionComparison key={selectedModels.map(model => model.latestRunId).join('/')} left={selectedModels[0]} right={selectedModels[1]} />}
 
       {/* ===== 已生成的对比报告（持久化保留，最新在前） ===== */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
@@ -352,7 +427,7 @@ function RunComparison() {
       ) : (
         reportHistory.map((record) => (
           <Card key={record.id} className="swiss-card" style={{ marginBottom: 16 }}>
-            <div className="swiss-card-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="swiss-card-title comparison-toolbar">
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <RobotOutlined style={{ color: '#722ed1' }} />
                 <span>{record.modelNames.join('  vs  ')}</span>

@@ -1,5 +1,6 @@
+import PageIntro from '../components/PageIntro';
 import { useEffect, useState, useMemo, useCallback } from 'react';
-import { Table, Tag, Button, Space, message, Badge, Modal } from 'antd';
+import { Input, Select, Table, Tag, Button, Space, message, Badge, Modal } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { EyeOutlined, MonitorOutlined, PlayCircleOutlined, FileSearchOutlined, DeleteOutlined } from '@ant-design/icons';
 import ScoreFormulaTooltip from '../components/ScoreFormulaTooltip';
@@ -52,6 +53,8 @@ function formatTimeShort(t: string | null): string {
 
 export default function EvalHistory() {
   const [runs, setRuns] = useState<RunItem[]>([]);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>();
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
   const navigate = useNavigate();
@@ -242,12 +245,26 @@ export default function EvalHistory() {
     />
   );
 
+  const needle = search.trim().toLocaleLowerCase();
+  const visible = groupedRuns.filter(group => (!statusFilter || group.status === statusFilter)
+    && (!needle || `${group.mainRun.name} ${group.modelName}`.toLocaleLowerCase().includes(needle)));
+
   return (
     <div>
-      <h2 className="swiss-page-title">{lang === 'en' ? 'Eval History' : '评测历史'}</h2>
-      <div className="swiss-card">
+      <PageIntro title={lang === 'en' ? 'Evaluation history' : '评测历史'}
+        description={lang === 'en' ? 'Find past evaluations, check progress or open a completed report.' : '按模型、评测名称或状态找回运行，查看详情和报告。'} />
+      <section className="section-surface">
+        <div className="data-toolbar">
+          <Input allowClear value={search} onChange={event => setSearch(event.target.value)}
+            aria-label={lang === 'en' ? 'Search runs' : '搜索评测'} placeholder={lang === 'en' ? 'Evaluation name or model' : '搜索评测名或模型'} style={{ width: 258 }} />
+          <Select allowClear value={statusFilter} onChange={setStatusFilter} style={{ width: 145 }}
+            aria-label={lang === 'en' ? 'Run status' : '评测状态'} placeholder={lang === 'en' ? 'All statuses' : '全部状态'}
+            options={[...new Set(groupedRuns.map(group => group.status))].map(value => ({ value, label: statusLabel(value, lang) }))} />
+          <span className="data-caption">{lang === 'en' ? `${visible.length} entries` : `${visible.length} 条记录`}</span>
+        </div>
         <Table
-          dataSource={groupedRuns}
+          dataSource={visible}
+          scroll={{ x: 1110 }}
           rowKey="groupKey"
           loading={loading}
           expandable={{
@@ -261,7 +278,7 @@ export default function EvalHistory() {
                 <div>
                   <span style={{ fontWeight: 500 }}>{g.mainRun.name}</span>
                   {g.allRuns.length > 1 && (
-                    <Badge count={g.allRuns.length} size="small" style={{ marginLeft: 8, backgroundColor: '#1890ff' }} />
+                    <Badge count={g.allRuns.length} size="small" style={{ marginLeft: 8, backgroundColor: 'var(--accent)' }} />
                   )}
                 </div>
               ),
@@ -281,7 +298,7 @@ export default function EvalHistory() {
               key: 'score', width: 80,
               render: (_: unknown, g: GroupedRun) => {
                 const s = g.avgScore;
-                return <span style={{ fontWeight: 600, color: s >= 80 ? '#52c41a' : s >= 60 ? '#1890ff' : '#f5222d' }}>{s || '-'}</span>;
+                return <span style={{ fontWeight: 600, color: s >= 80 ? 'var(--success-ink)' : s >= 60 ? 'var(--accent)' : 'var(--error-ink)' }}>{s || '-'}</span>;
               },
             },
             {
@@ -342,7 +359,7 @@ export default function EvalHistory() {
             },
           ]}
         />
-      </div>
+      </section>
     </div>
   );
 }

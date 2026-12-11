@@ -1,6 +1,7 @@
+import PageIntro from '../components/PageIntro';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Table, Tag, Spin, Empty, Card, Tooltip } from 'antd';
+import { Link } from 'react-router-dom';
+import { Table, Tag, Spin, Empty, Card, Tooltip, Alert } from 'antd';
 import { FileTextOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 
@@ -19,10 +20,10 @@ interface ReportEntry {
 }
 
 function scoreColor(score: number): string {
-  if (score >= 80) return '#52c41a';
-  if (score >= 60) return '#1890ff';
-  if (score >= 40) return '#faad14';
-  return '#f5222d';
+  if (score >= 80) return 'var(--success-ink)';
+  if (score >= 60) return 'var(--accent)';
+  if (score >= 40) return 'var(--warning-ink)';
+  return 'var(--error-ink)';
 }
 
 function observedNumber(value: unknown): number | null {
@@ -30,9 +31,12 @@ function observedNumber(value: unknown): number | null {
 }
 
 export default function ReportList() {
-  const navigate = useNavigate();
   const [data, setData] = useState<ReportEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [listError, setListError] = useState(false);
+  const [page, setPage] = useState(1);
+  const pageSize = 12;
+  const [summaries, setSummaries] = useState<Record<string, ReportEntry>>({});
 
   useEffect(() => {
     fetch('/api/runs/overview')
@@ -63,44 +67,41 @@ export default function ReportList() {
           setData(entries);
         }
       })
-      .catch(console.error)
+      .catch(() => setListError(true))
       .finally(() => setLoading(false));
   }, []);
 
-  // 加载每条运行的报告摘要
   useEffect(() => {
-    if (data.length === 0) return;
-    let cancelled = false;
-    (async () => {
-      const updated = await Promise.all(
-        data.map(async (entry) => {
-          try {
-            const res = await fetch(`/api/runs/${entry.runId}/report`);
-            const json = await res.json();
-            if (json.success && json.data) {
-              return {
-                ...entry,
-                averageScore: observedNumber(json.data.completeAssessment?.averageScore ?? json.data.averageScore),
-                passRate: observedNumber(json.data.passRate),
-                passCount: observedNumber(json.data.passCount),
-                totalScenarios: json.data.totalScenarios ?? entry.totalScenarios,
-                redLineCount: observedNumber(json.data.redLineCount),
-              };
-            }
-            return entry;
-          } catch {
-            return entry;
-          }
-        })
-      );
-      if (!cancelled) setData(updated);
-    })();
-    return () => { cancelled = true; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data.length > 0]);
-
-  // 按成绩降序排列
-  data.sort((a, b) => (b.averageScore ?? -Infinity) - (a.averageScore ?? -Infinity));
+    const controller = new AbortController();
+    const pageRows = data.slice((page - 1) * pageSize, page * pageSize);
+    const outstanding = pageRows.filter(row => !summaries[row.runId]);
+    async function load(entry: ReportEntry) {
+      try {
+        const res = await fetch('/api/runs/' + encodeURIComponent(entry.runId) + '/report', { signal: controller.signal });
+        const json = await res.json();
+        if (res.ok && json.success) {
+          const report = json.data;
+          return {
+            ...entry,
+            averageScore: observedNumber(report.completeAssessment?.averageScore ?? report.averageScore),
+            passRate: observedNumber(report.passRate),
+            passCount: observedNumber(report.passCount),
+            totalScenarios: report.totalScenarios ?? entry.totalScenarios,
+            redLineCount: observedNumber(report.redLineCount),
+          };
+        }
+      } catch {
+        // A failed summary leaves the row and its report link available.
+      }
+      return entry;
+    }
+    if (outstanding.length) void Promise.all(outstanding.map(load)).then(rows => {
+      if (!controller.signal.aborted) setSummaries(current => ({
+        ...current, ...Object.fromEntries(rows.map(row => [row.runId, row])),
+      }));
+    });
+    return () => controller.abort();
+  }, [data, page, summaries]);
 
   const columns: ColumnsType<ReportEntry> = [
     {
@@ -133,8 +134,6 @@ export default function ReportList() {
       dataIndex: 'averageScore',
       key: 'averageScore',
       width: 90,
-      sorter: (a, b) => (a.averageScore ?? -Infinity) - (b.averageScore ?? -Infinity),
-      defaultSortOrder: 'descend',
       render: (score: number | null) => score === null ? (
         <Tooltip title="报告摘要尚未获取"><span>—</span></Tooltip>
       ) : (
@@ -186,14 +185,29 @@ export default function ReportList() {
       width: 100,
       fixed: 'right',
       render: (_: unknown, record: ReportEntry) => (
-        <a onClick={() => navigate(`/report/${record.runId}`)}>查看报告</a>
+        <Link to={`/report/${encodeURIComponent(record.runId)}`}>查看报告</Link>
       ),
     },
   ];
 
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-      <h2 className="swiss-page-title" style={{ marginBottom: 24 }}>评测报告</h2>
+      <PageIntro title="评测报告" description="从最近完成的评测进入报告，查看计分口径和答卷证据。" />
+      {listError && <Alert type="error" showIcon message="报告列表读取失败" style={{ marginBottom: 12 }} />}
+      <Card className="swiss-card" title="最近完成的评测" extra={<span className="data-caption">{data.length} 份报告</span>}>
+        {loading ? <div style={{ padding: 80, textAlign: 'center' }}><Spin size="large" /></div>
+          : data.length === 0 ? <Empty description="暂无已完成的评测报告" style={{ padding: 80 }} />
+          : <Table
+          columns={columns}
+          dataSource={data.map(entry => summaries[entry.runId] ?? entry)}
+          rowKey="runId"
+          scroll={{ x: 1000 }}
+          pagination={{ current: page, pageSize, showSizeChanger: false, onChange: setPage }}
+          size="middle"
+        />}
+      </Card>
+      <details className="inline-disclosure report-archive">
+        <summary>历史交付与专项复核</summary>
       <p><a href="/api/iteration-delivery/20261028-v3/report/export">下载本轮交付汇总（JSON）</a>：20题固定成果对照、54份首轮答卷，以及已有误判记录、覆盖与成本信息；未知项保留未知。</p>
       <Card className="swiss-card" title="受审软件成果" style={{ marginBottom: 24 }}>
         <p>5道题、35份既有软件成果：完整完成12份，未完整完成23份。保留原分数与受审判定，不计入模型排名。</p>
@@ -201,18 +215,7 @@ export default function ReportList() {
           下载受审软件成果报告（JSON）
         </a>
       </Card>
-      <Card className="swiss-card">
-        {loading ? <div style={{ padding: 80, textAlign: 'center' }}><Spin size="large" /></div>
-          : data.length === 0 ? <Empty description="暂无已完成的评测报告" style={{ padding: 80 }} />
-          : <Table
-          columns={columns}
-          dataSource={data}
-          rowKey="runId"
-          scroll={{ x: 1000 }}
-          pagination={false}
-          size="middle"
-        />}
-      </Card>
+      </details>
     </div>
   );
 }

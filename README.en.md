@@ -4,7 +4,7 @@
 
 ZxBench is a self-hosted LLM evaluation platform with a public benchmark, an evaluation engine, and a web interface. Run the same tasks against local inference servers and hosted model APIs. Compare different models, or see how a new quantization, inference backend, or reasoning budget changes the performance, latency, and token usage of one model.
 
-[Download v0.3.2](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.2) · [简体中文](README.md) · [Deploy](#deploy)
+[Download latest release](https://github.com/suncityldp/zx-bench/releases/latest) · [简体中文](README.md) · [Deploy](#deploy)
 
 ## How evaluation works
 

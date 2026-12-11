@@ -1,8 +1,9 @@
+import PageIntro from '../components/PageIntro';
 import { useEffect, useState } from 'react';
 import { Form, Input, Select, Button, Table, message, Popconfirm, Space, Tag, Switch, Alert, Modal } from 'antd';
 import { useLanguage } from '../i18n';
 
-interface ModelItem {
+export interface ModelItem {
   id: string;
   name: string;              // 模型 ID（API model 参数）
   displayName?: string | null; // 模型名称（显示名）
@@ -10,6 +11,7 @@ interface ModelItem {
   baseUrl: string;
   modelType: string;
   reasoningModel?: boolean;
+  defaultParams?: { extra?: { reasoning_budget?: number } };
 }
 
 const MODEL_TYPE_LABELS: Record<string, { label: string; color: string }> = {
@@ -18,7 +20,7 @@ const MODEL_TYPE_LABELS: Record<string, { label: string; color: string }> = {
 };
 const REASONING_MODEL_TOOLTIP = '推理模型标记不能确认已加载上下文、独立思考预算或实际总输出上限；具体参数请核对本次运行策略和实测记录。';
 
-export default function ModelConfigPage() {
+export default function ModelConfigPage({ onAdded }: { onAdded?: (model: ModelItem) => void }) {
   const { t } = useLanguage();
   const [models, setModels] = useState<ModelItem[]>([]);
   const [readOnly,setReadOnly]=useState(false);
@@ -57,7 +59,8 @@ export default function ModelConfigPage() {
         message.success(values.modelType === 'judge' ? '连通性测试通过，AI Judge 已添加' : '模型已添加');
         message.destroy('judge-add');
         form.resetFields();
-        fetchModels();
+        if (onAdded) onAdded(data.data);
+        else fetchModels();
       } else {
         message.destroy('judge-add');
         message.error(data.error || '添加失败', 8);
@@ -160,12 +163,13 @@ export default function ModelConfigPage() {
 
   return (
     <div>
-      <h2 className="swiss-page-title">{t('model.title')}</h2>
+      {!onAdded && <PageIntro title={t('model.title')} description="管理被测模型和评分复核模型的服务地址与连接配置。" />}
       {readOnly&&<Alert style={{marginBottom:24}} type="info" showIcon message="围棋实验预览 · 已连接项目现有模型配置" description="此预览可查看全部被测模型和 AI Judge。修改配置请使用正常启动的 zxbench 系统设置。"/>}
 
-      {!readOnly&&<div className="swiss-card" style={{ marginBottom: 24, maxWidth: 580 }}>
-        <div className="swiss-card-title">{t('model.add')}</div>
-        <Form form={form} layout="vertical" onFinish={onFinish} style={{ maxWidth: 500 }}>
+      <div className={onAdded ? undefined : "model-config-grid"}>
+      {!readOnly&&<div className="swiss-card model-config-form">
+        {!onAdded && <div className="swiss-card-title">{t('model.add')}</div>}
+        <Form form={form} layout="vertical" onFinish={onFinish}>
           <Form.Item label={t('model.id')} name="name" rules={[{ required: true }]} tooltip="模型的真实 API 模型 ID（用于直接调用端点），如 hermes3.6-35b、qwen3.8-max。注意：这是调用参数，不是显示名称">
             <Input placeholder="例如：hermes3.6-35b" />
           </Form.Item>
@@ -213,6 +217,7 @@ export default function ModelConfigPage() {
         </Form>
       </div>}
 
+      {!onAdded && <div className="model-config-lists">
       <div className="swiss-card" style={{ marginBottom: 24 }}>
         <div className="swiss-card-title">{t('model.testedList')}</div>
         <Table
@@ -282,6 +287,8 @@ export default function ModelConfigPage() {
           </Form.Item>
         </Form>
       </Modal>
+      </div>}
+      </div>
     </div>
   );
 }

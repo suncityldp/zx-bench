@@ -1,8 +1,9 @@
 import { Routes, Route, Navigate, Link } from 'react-router-dom';
 import { lazy,Suspense,useEffect,useState } from 'react';
-import { Alert, Skeleton, Tooltip } from 'antd';
+import { Alert, Drawer, Skeleton, Tooltip } from 'antd';
 import {
   DashboardOutlined,
+  MenuOutlined,
   PlayCircleOutlined,
   HistoryOutlined,
   FileTextOutlined,
@@ -19,6 +20,7 @@ import { useLocation } from 'react-router-dom';
 import { useTheme } from './theme';
 import { useLanguage } from './i18n';
 import MonitorHome from './pages/MonitorHome';
+import PageIntro from './components/PageIntro';
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const EvalCreate = lazy(() => import('./pages/EvalCreate'));
 const EvalHistory = lazy(() => import('./pages/EvalHistory'));
@@ -38,20 +40,32 @@ const GoExperiments=lazy(()=>import('./pages/GoExperiments'));
 const GoSix60=lazy(()=>import('./pages/GoSix60'));
 const Office=lazy(()=>import('./pages/Office'));
 
-const menuItems = [
-  { key: '/', icon: <DashboardOutlined />, label: 'menu.dashboard' },
-  { key: '/eval/create', icon: <PlayCircleOutlined />, label: 'menu.create' },
-  { key: '/eval/live', icon: <MonitorOutlined />, label: 'menu.live' },
-  { key: '/eval/history', icon: <HistoryOutlined />, label: 'menu.history' },
-  { key: '/reports', icon: <FileSearchOutlined />, label: 'menu.reports' },
-  { key: '/leaderboard', icon: <TrophyOutlined />, label: 'menu.leaderboard' },
-  { key: '/scenarios', icon: <FileTextOutlined />, label: 'menu.scenarios' },
-  { key: '/calibration', icon: <FileSearchOutlined />, label: 'menu.calibration' },
-  { key: '/office', icon: <FileTextOutlined />, label: 'menu.office' },
-  { key: '/go', icon: <PlayCircleOutlined />, label: 'menu.go' },
-  { key: '/compare', icon: <BarChartOutlined />, label: 'menu.compare' },
-  { key: '/value', icon: <DollarOutlined />, label: 'menu.value' },
-  { key: '/settings', icon: <SettingOutlined />, label: 'menu.settings' },
+const navigation = [
+  { title: ['工作台', 'Workspace'], items: [
+    { key: '/', icon: <DashboardOutlined />, label: 'menu.dashboard' },
+  ] },
+  { title: ['评测运行', 'Runs'], items: [
+    { key: '/eval/create', icon: <PlayCircleOutlined />, label: 'menu.create' },
+    { key: '/eval/live', icon: <MonitorOutlined />, label: 'menu.live' },
+    { key: '/eval/history', icon: <HistoryOutlined />, label: 'menu.history' },
+  ] },
+  { title: ['结果分析', 'Analysis'], items: [
+    { key: '/reports', icon: <FileSearchOutlined />, label: 'menu.reports' },
+    { key: '/compare', icon: <BarChartOutlined />, label: 'menu.compare' },
+    { key: '/leaderboard', icon: <TrophyOutlined />, label: 'menu.leaderboard' },
+    { key: '/value', icon: <DollarOutlined />, label: 'menu.value' },
+  ] },
+  { title: ['题库与复核', 'Question bank & review'], items: [
+    { key: '/scenarios', icon: <FileTextOutlined />, label: 'menu.scenarios' },
+    { key: '/calibration', icon: <FileSearchOutlined />, label: 'menu.calibration' },
+  ] },
+  { title: ['专项评测', 'Specialized suites'], items: [
+    { key: '/office', icon: <FileTextOutlined />, label: 'menu.office' },
+    { key: '/go', icon: <PlayCircleOutlined />, label: 'menu.go' },
+  ] },
+  { title: ['设置', 'Settings'], items: [
+    { key: '/settings', icon: <SettingOutlined />, label: 'menu.settings' },
+  ] },
 ];
 
 const pageTitles: Record<string, string> = {
@@ -72,6 +86,8 @@ const pageTitles: Record<string, string> = {
 
 export default function App() {
   const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
   const { mode, toggle } = useTheme();
   const { t, lang, setLang } = useLanguage();
   const [features,setFeatures]=useState<{office:boolean;go:boolean}|null>(null);
@@ -88,6 +104,7 @@ export default function App() {
   const getSelectedKey = () => {
     if (location.pathname.startsWith('/eval/live')) return '/eval/live';
     if (location.pathname.startsWith('/eval/batch')) return '/eval/live';
+    if (location.pathname.startsWith('/go/')) return '/go';
     if (location.pathname.startsWith('/report/')) return '/reports';
     if (location.pathname.startsWith('/eval/') && location.pathname !== '/eval/create' && location.pathname !== '/eval/history' && location.pathname !== '/eval/live') return '/eval/history';
     return location.pathname;
@@ -96,37 +113,35 @@ export default function App() {
   const selectedKey = getSelectedKey();
   const currentTitle = t(pageTitles[selectedKey] || 'common.appName');
 
+  const isMonitor = selectedKey === '/eval/live';
+  const brand = <Link className="workspace-brand" to="/" onClick={() => setMenuOpen(false)}>
+    <span className="workspace-mark" aria-hidden="true"><i /><i /><i /></span>ZXBench
+  </Link>;
+  const menu = <nav className="workspace-navigation" aria-label={lang === 'zh' ? '主导航' : 'Main navigation'}>
+    {navigation.map(group => <div className="navigation-group" key={group.title[1]}>
+      <p>{group.title[lang === 'zh' ? 0 : 1]}</p>
+      {group.items.map(item => <Link key={item.key} to={item.key}
+        className="workspace-link" aria-current={selectedKey === item.key ? 'page' : undefined}
+        onClick={() => setMenuOpen(false)}>
+        <span className="workspace-nav-icon" aria-hidden="true">{item.icon}</span><span>{t(item.label)}</span>
+      </Link>)}
+    </div>)}
+  </nav>;
+
   return (
-    <div className="swiss-layout">
-
-      {/* ===== Swiss Sidebar ===== */}
-      <aside className="swiss-sider">
-        <div className="swiss-sider-logo">
-          <div className="logo-mark">ZX</div>
-          <div className="logo-text">
-            智秀大模型评测
-          </div>
-        </div>
-        <nav className="swiss-sider-menu">
-          {menuItems.map((item) => (
-            <Link
-              key={item.key}
-              to={item.key}
-              className={`swiss-menu-item ${selectedKey === item.key ? 'active' : ''}`}
-              aria-current={selectedKey === item.key ? 'page' : undefined}
-            >
-              {item.icon}
-              <span>{t(item.label)}</span>
-            </Link>
-          ))}
-        </nav>
-      </aside>
-
-      {/* ===== Main Area ===== */}
+    <div className="swiss-layout zx-workspace">
+      <a className="workspace-skip" href="#workspace-content">{lang === 'zh' ? '跳至主要内容' : 'Skip to main content'}</a>
+      <aside className="swiss-sider">{brand}{menu}</aside>
+      <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} placement="left"
+        title={brand} width={285} styles={{ body: { padding: 0 } }}>
+        {menu}
+      </Drawer>
       <div className="swiss-main">
         <header className="swiss-header">
           <div className="swiss-header-title">
-            <span className="header-accent"></span>
+            <button className="workspace-menu-button" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+              <MenuOutlined /> {lang === 'zh' ? '菜单' : 'Menu'}
+            </button>
             {currentTitle}
           </div>
           <div className="swiss-header-actions">
@@ -136,15 +151,16 @@ export default function App() {
               </button>
             </Tooltip>
             <Tooltip title={mode === 'dark' ? '切换到亮色' : '切换到暗色'}>
-              <button className="theme-toggle" onClick={toggle}>
+              <button className="theme-toggle" aria-pressed={mode === 'dark'} aria-label={lang === 'zh' ? '深色主题' : 'Dark theme'} onClick={toggle}>
                 {mode === 'dark' ? <BulbFilled /> : <BulbOutlined />}
               </button>
             </Tooltip>
           </div>
         </header>
 
-        <main className="swiss-content">
+        <main id="workspace-content" tabIndex={-1} className={`swiss-content${isMonitor ? ' workspace-monitor' : ''}`}>
           <Suspense fallback={<Skeleton active paragraph={{ rows: 5 }} />}>
+          <div className="route-scene" key={location.pathname}>
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/eval/create" element={<EvalCreate />} />
@@ -160,13 +176,17 @@ export default function App() {
             <Route path="/scenarios" element={<Scenarios />} />
             <Route path="/calibration" element={<Calibration />} />
             <Route path="/office" element={features?.office?<Suspense fallback={<div>正在加载办公评测…</div>}><Office /></Suspense>:features?missing(lang==='zh'?'办公评测':'Office assessment'):null} />
-            <Route path="/go" element={<Suspense fallback={<div>加载围棋评测…</div>}><GoSix60 /></Suspense>} />
-            <Route path="/go/experiments" element={features?.go?<Suspense fallback={<div>正在加载围棋实验…</div>}><GoExperiments /></Suspense>:features?missing(lang==='zh'?'围棋实验':'Go experiment'):null} />
+            <Route path="/go" element={<Suspense fallback={<div>加载围棋评测…</div>}><GoSix60 experimentsAvailable={features?.go} /></Suspense>} />
+            <Route path="/go/experiments" element={features?.go
+              ? <Suspense fallback={<Skeleton active />}><GoExperiments /></Suspense>
+              : features && <><PageIntro title={lang === 'zh' ? '围棋实验工作台' : 'Go experiment workspace'} actions={<Link className="workspace-action" to="/go">{lang === 'zh' ? '返回围棋六维评测' : 'Back to six-axis assessment'}</Link>} />
+                {missing(lang === 'zh' ? '围棋实验' : 'Go experiment')}</>} />
             <Route path="/compare" element={<ModelCompare />} />
             <Route path="/value" element={<ModelValue />} />
             <Route path="/settings" element={<ModelConfig />} />
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
+          </div>
           </Suspense>
         </main>
       </div>

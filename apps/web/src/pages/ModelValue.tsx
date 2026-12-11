@@ -1,3 +1,4 @@
+import PageIntro from '../components/PageIntro';
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Table, Tag, Card, Spin, Empty, Tooltip } from 'antd';
@@ -90,7 +91,7 @@ export default function ModelValue() {
   const scatterOption = {
     tooltip: {
       trigger: 'item' as const,
-      backgroundColor: isDark ? '#232838' : '#fff',
+      backgroundColor: isDark ? '#1d3030' : '#faf9f4',
       borderColor: gridColor,
       textStyle: { color: axisLabelColor },
       formatter: (p: { dataIndex: number }) => {
@@ -106,7 +107,7 @@ export default function ModelValue() {
         );
       },
     },
-    grid: { left: 100, right: 30, top: 30, bottom: 70 },
+    grid: { left: 62, right: 24, top: 30, bottom: 64, containLabel: true },
     xAxis: {
       type: 'value' as const,
       name: lang === 'en' ? 'Composite Score' : '综合分',
@@ -132,7 +133,7 @@ export default function ModelValue() {
       data: data.map((d) => ({
         value: [d.averageScore, d.totalOutputTokens > 0 ? d.totalOutputTokens : 1],
         name: d.modelName,
-        itemStyle: { color: tokenReliable(d) ? (d.reasoningModel ? '#722ed1' : '#1890ff') : '#bfbfbf', borderColor: '#fff', borderWidth: 1 },
+        itemStyle: { color: tokenReliable(d) ? (d.reasoningModel ? (isDark ? '#e2bd87' : '#8b5b2c') : (isDark ? '#9bd9c4' : '#00675f')) : (isDark ? '#879b92' : '#828f87'), borderColor: isDark ? '#1d3030' : '#faf9f4', borderWidth: 1 },
       })),
       symbolSize: 16,
       label: {
@@ -185,7 +186,7 @@ export default function ModelValue() {
       sorter: (a: ValueEntry, b: ValueEntry) => (tokenReliable(a) ? valueIndex(a) : -1) - (tokenReliable(b) ? valueIndex(b) : -1),
       defaultSortOrder: 'descend' as const,
       render: (_: unknown, r: ValueEntry) => tokenReliable(r)
-        ? <span style={{ fontSize: 15, fontWeight: 700, color: '#722ed1' }}>{valueIndex(r).toFixed(1)}</span>
+        ? <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--accent)' }}>{valueIndex(r).toFixed(1)}</span>
         : <Tag color="orange" style={{ margin: 0 }}>{lang === 'en' ? '⚠ unverified' : '⚠ 待核实'}</Tag>,
     },
     {
@@ -196,20 +197,14 @@ export default function ModelValue() {
 
   return (
     <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-      <h2 className="swiss-page-title" style={{ marginBottom: 4, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-        <DollarOutlined style={{ color: '#722ed1' }} />
-        {lang === 'en' ? 'Model Cost-effectiveness' : '模型性价比'}
-      </h2>
-      <div style={{ fontSize: 13, color: 'var(--text-helper)', marginBottom: 16 }}>
-        {lang === 'en' ? 'Y-axis: output tokens (total output per eval run, lower is cheaper); X-axis: composite score (higher is better). Bottom-right = high score + low consumption = great value.' : '纵轴：输出 token（跑一次评测的总输出，越低越省）；横轴：综合分（越高越好）。右下角 = 高分 + 低消耗 = 性价比高。'}
-      </div>
-
+      <PageIntro title={lang === 'en' ? 'Model cost-effectiveness' : '模型性价比'}
+        description={lang === 'en' ? 'Compare composite scores against total output tokens per evaluation.' : '对照综合分与单次评测的总输出 token，点击散点查看实际报告。'} />
       <Card className="swiss-card" style={{ marginBottom: 16 }}>
         <div className="swiss-card-title">{lang === 'en' ? 'Composite Score vs Output Tokens (scatter, click points)' : '综合分 vs 输出 token（散点图，点可点击）'}</div>
         {data.length > 0 ? (
           <ReactECharts
             option={scatterOption}
-            style={{ height: 440 }}
+            style={{ height: 'clamp(265px, 46vw, 430px)' }}
             onEvents={{ click: (p: { dataIndex: number }) => { const d = data[p.dataIndex]; if (d) navigate('/report/' + d.latestRunId); } }}
           />
         ) : (
@@ -223,7 +218,8 @@ export default function ModelValue() {
           columns={columns}
           dataSource={sorted}
           rowKey="modelId"
-          pagination={false}
+          pagination={{ pageSize: 12 }}
+          scroll={{ x: 950 }}
           size="middle"
           loading={loading}
           locale={{ emptyText: lang === 'en' ? 'No data' : '暂无数据' }}

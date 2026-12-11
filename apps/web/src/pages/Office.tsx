@@ -5,6 +5,7 @@ import type { OfficeDecision, OfficeEvidence, OfficeReport, OfficeReportSummary,
 import './Office.css';
 import OfficeWorkflow from './OfficeWorkflow';
 import OfficeFileScores from './OfficeFileScores';
+import PageIntro from '../components/PageIntro';
 
 const labels: Record<OfficeDecision, string> = { pass:'通过', fail:'发现问题', review_required:'待复核', unmeasured:'未测', invalid_measurement:'无效测量' };
 const cases: Record<string,string> = { 'OFF-DEV-01':'采购入库对账', 'OFF-DEV-02':'客服工作周报', 'OFF-DEV-03':'渠道季度比较', 'OFF-DEV-05':'员工手册修订' };
@@ -31,13 +32,14 @@ function Evidence({ files }: { files:OfficeEvidence[] }) {
 }
 
 export default function Office() {
-  const [workflowOpen,setWorkflowOpen] = useState(false);
+  const [view, setView] = useState('scores');
   const screens = Grid.useBreakpoint();
   const [reports,setReports] = useState<OfficeReportSummary[]>([]), [selected,setSelected] = useState<string>();
   const [report,setReport] = useState<OfficeReport>(), [run,setRun] = useState<OfficeRun>();
   const [error,setError] = useState(''), [busy,setBusy] = useState(true), [reload,setReload] = useState(0);
   const [product,setProduct] = useState<string>(), [caseId,setCaseId] = useState<string>(), [outcome,setOutcome] = useState<string>();
   useEffect(() => {
+    if (view !== 'archive') return;
     const controller = new AbortController(); setError(''); setBusy(true); setReport(undefined); setRun(undefined);
     const load = async () => {
       const rows = await api<OfficeReportSummary[]>('/api/office/reports',controller.signal);
@@ -51,21 +53,26 @@ export default function Office() {
     };
     load().catch(e=>{if(!controller.signal.aborted){setError(String(e.message));setBusy(false);}});
     return () => controller.abort();
-  },[selected,reload]);
+  },[selected,reload,view]);
   const rows = report?.runs.filter(r=>(!product||r.product===product)&&(!caseId||r.caseId===caseId)&&(!outcome||r.acceptance===outcome)) ?? [];
-  return <div className="office-page">
-    <div className="office-heading"><div><Typography.Title level={2}>办公评测</Typography.Title>
-      <Typography.Paragraph type="secondary">查看模型交付文件的成绩和桌面客户端的执行记录</Typography.Paragraph></div>
-      <Space wrap><Button onClick={()=>setWorkflowOpen(v=>!v)}>{workflowOpen?'收起运行工作台':'运行工作台'}</Button>
-      <Button aria-label="重新核验证据" icon={<ReloadOutlined />} onClick={()=>setReload(n=>n+1)} loading={busy}>重新核验证据</Button></Space></div>
-    <OfficeFileScores />
-    <Alert type="info" showIcon message="桌面客户端开发记录"
-      description="查看首次交付与独立复核，或打开运行工作台准备新任务并接收交付。内容、排版和环境分别验收，未测项保留；客户端由操作者执行。" />
-    {workflowOpen&&<OfficeWorkflow />}
-    {error && <Alert style={{marginTop:16}} type="error" showIcon message={error.includes('EVIDENCE_INVALID') ? '证据完整性校验未通过' : '办公评测记录暂不可用'}
-      description="未展示缓存结果。请检查已登记的报告及证据文件，再重新核验；原件和首次判定不会在此修改。" />}
-    <Space wrap className="office-toolbar"><span>验证记录</span><Select aria-label="验证记录" value={reports.find(r=>r.id===selected)?.id??reports[0]?.id} onChange={setSelected} style={{minWidth:280,maxWidth:'100%'}}
-      options={reports.map(r=>({value:r.id,label:r.title}))} /></Space>
+  const archiveView = <section className="section-surface content-stack" aria-labelledby="desktop-archive-title">
+    <div className="section-head">
+      <div>
+        <h2 id="desktop-archive-title">桌面客户端开发记录</h2>
+        <p className="data-caption">按记录查看首次交付、独立复核和验收证据。内容、排版与环境分别验收。</p>
+      </div>
+      <Button icon={<ReloadOutlined />} onClick={() => setReload(value => value + 1)} loading={busy}>重新核验</Button>
+    </div>
+    {error && <div className="office-archive-status" role="status">
+      <strong>{error.includes('EVIDENCE_INVALID') ? '证据完整性校验未通过' : '办公评测记录暂不可用'}</strong>
+      <span>核对已登记的报告与证据文件后，可重新核验。</span>
+      <details><summary>查看错误代码</summary><code>{error}</code></details>
+    </div>}
+    {!error && reports.length > 0 && <div className="data-toolbar">
+      <label htmlFor="office-verification-entry">验证记录</label>
+      <Select id="office-verification-entry" value={reports.find(row => row.id === selected)?.id ?? reports[0]?.id}
+        onChange={setSelected} style={{ width: 300 }} options={reports.map(row => ({ value: row.id, label: row.title }))} />
+    </div>}
     {busy ? <div className="office-loading"><Spin tip="正在核验报告与证据文件"><div style={{height:80}} /></Spin></div> : report ? <>
       {report.evidenceIntegrity==='review-evidence-changed'&&<Alert style={{marginTop:16}} type="warning" showIcon
         message="部分旧复核材料已变化" description="原件与首次判定保留。变化文件在逐项验收中单列；只有直接引用它们的结论才转为待复核，已有机器失败仍保留。"/>}
@@ -113,6 +120,15 @@ export default function Office() {
         </>},
       ]} />
     </> : !error && <Empty description="尚无已登记的办公评测记录" />}
+  </section>;
+  return <div className="office-page">
+    <PageIntro title="办公智能体评测" description="查看文件交付成绩，核验桌面客户端的交付记录，或准备新的办公任务。"
+      actions={<Button type="primary" onClick={() => setView('workflow')}>打开运行工作台</Button>} />
+    <Tabs activeKey={view} onChange={setView} items={[
+      { key: 'scores', label: '文件交付成绩', children: <OfficeFileScores /> },
+      { key: 'archive', label: '客户端执行记录', children: archiveView },
+      { key: 'workflow', label: '运行工作台', children: <OfficeWorkflow /> },
+    ]} />
     <Drawer title={run?`${cases[run.caseId]??run.caseId} · ${products[run.product]??run.product}`:'逐项验收'} open={!!run} onClose={()=>setRun(undefined)} width={960} className="office-drawer">
       {run && <>
         <Descriptions bordered size="small" column={1} layout={screens.md?'horizontal':'vertical'}>
