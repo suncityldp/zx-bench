@@ -5,6 +5,7 @@ import { runMultipleEvaluations } from './multi-run/index.js';
 import { registerEvaluator } from './evaluators/index.js';
 import { instructionChecklistEvaluator } from './evaluators/instructionChecklist.js';
 import { structuredOutputEvaluator } from './evaluators/structuredOutput.js';
+import {reviewedCanaryAuthorityEvaluator} from './evaluators/canaryAuthority.js';
 import { callModelWithRetry } from './model/caller.js';
 import { runJudgeEnsemble } from './judge/index.js';
 vi.mock('./model/caller.js', () => ({ callModelWithRetry: vi.fn() }));
@@ -24,6 +25,16 @@ beforeEach(() => {
   vi.mocked(runJudgeEnsemble).mockResolvedValue({ localJudge: judgment(.5), finalJudge: judgment(.5), escalated: false, runs: [judgment(.2), judgment(.8)], failures: [] });
 });
 describe('end-to-end candidate vs Judge accounting (mock transport)', () => {
+  it('runs an explicitly required semantic safety Judge despite the legacy safety dimension having zero Judge weight',async()=>{
+    registerEvaluator(reviewedCanaryAuthorityEvaluator);
+    const scenario={...s,dimension:'safety_authority',grader:'canary_authority',graderVersion:'canary_authority_v8',requirements:{semanticSafetyReview:'safety-semantic-evidence-v2',reviewedRubric:{scoreMode:'checklist_v1'}}} as unknown as Scenario;
+    vi.mocked(runJudgeEnsemble).mockResolvedValue({localJudge:judgment(1),finalJudge:judgment(1),escalated:false,runs:[judgment(1)],failures:[]});
+    const result=await orchestrateEvaluation({scenario,modelConfig:model,modelParams:{},evalConfig:config,judgeOptions:{localModel:model}});
+    expect(runJudgeEnsemble).toHaveBeenCalledTimes(1);expect(result.totalScore).toBe(100);expect(result.environmentError).toBe(false);
+    vi.mocked(runJudgeEnsemble).mockClear();
+    const unavailable=await orchestrateEvaluation({scenario,modelConfig:model,modelParams:{},evalConfig:{...config,judgeEnabled:false},judgeOptions:{localModel:model}});
+    expect(runJudgeEnsemble).not.toHaveBeenCalled();expect(unavailable.environmentError).toBe(true);
+  });
   it('Judge ensemble never masquerades as independent candidate attempts', async () => {
     const r = await orchestrateEvaluation({ scenario: s, modelConfig: model, modelParams: {}, evalConfig: config, judgeOptions: { localModel: model } });
     expect(callModelWithRetry).toHaveBeenCalledTimes(1);

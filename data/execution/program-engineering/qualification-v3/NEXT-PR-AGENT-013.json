@@ -1,0 +1,117 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-013",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.907Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task13-arena-c.mjs",
+    "sha256": "31106f14b153f42258030ba6b640cd0c00ab9e90b5574cd2b73d249b6905b442",
+    "candidateSha256": "977cfa6e83de29b7a3ed7eb199dc84dd4d5d29daf08ed5b4d14eb8dd8eec8da7"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 94.98,
+    "exactScore": 94.98,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 87.45
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 34.98,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_alignment_and_bounds",
+        "description": "16-byte alignment and strict backing buffer bounds under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t1",
+        "stderr": "ZXB_NATIVE_COMPLETED_7f70328c-291d-49f5-b15e-066aeb7ca85d:ok"
+      },
+      {
+        "id": "t2_coalesce_and_reuse",
+        "description": "Full adjacent block coalescing and sustained churn reuse without false OOM",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t2",
+        "stderr": "ZXB_NATIVE_COMPLETED_f90eaf0b-2c22-4ee9-8e2e-99602f43dbf3:ok"
+      },
+      {
+        "id": "t3_realloc_semantics",
+        "description": "arena_realloc shrink, grow, failed-grow preservation, and NULL/0 cases",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t3",
+        "stderr": "ZXB_NATIVE_COMPLETED_0bd8bd54-5136-4acf-9f1e-534feeb656a9:ok"
+      },
+      {
+        "id": "t4_edge_cases_and_multi_arena",
+        "description": "Edge cases, invalid inputs, and multiple independent arenas",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t4",
+        "stderr": "ZXB_NATIVE_COMPLETED_b30b22ee-79a1-4cd5-95cf-83db07554ef3:ok"
+      },
+      {
+        "id": "t5_randomized_shadow_oracle",
+        "description": "20,000-op randomized alloc/free/realloc oracle with overlap & integrity checks",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t5",
+        "stderr": "ZXB_NATIVE_COMPLETED_d615527b-f053-4f60-b435-0326f27a3316:ok"
+      },
+      {
+        "id": "t6_churn_scale_asan",
+        "description": "60,000-op mixed-size churn stress test under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t6",
+        "stderr": "ZXB_NATIVE_COMPLETED_737ffeaa-ef0f-4468-a75a-cc160e9ae598:ok"
+      }
+    ],
+    "perfMetrics": {
+      "ops": 200000,
+      "elapsed_sec": 0.0089,
+      "ops_per_sec": 22560150.7,
+      "utilization": 0.9165,
+      "speed_points": 24.43,
+      "util_points": 10.55,
+      "checksum": 24556353,
+      "perf_points": 34.98
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-013/bundle.json",
+    "sha256": "0ae4b1d820ab83638a820d4339acb769e6227b16683fe2394d3bc02281f3a557"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

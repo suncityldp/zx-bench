@@ -17,6 +17,7 @@ import type {
 import { callModel } from '../model/caller.js';
 import { getJudgeSystemPrompt, buildJudgeUserPrompt, resolveJudgeOutputProtocol, type JudgeOutputProtocol } from './prompts.js';
 import { judgeProvenance, judgeConfigurationHash, validateScoreEvidence } from './integrity.js';
+import {verifiedInstructionChecks,instructionOutputMeasurements} from '../evaluators/reviewedInstructionsV7.js';
 
 export interface JudgeOptions {
   localModel: ModelConfig;
@@ -57,6 +58,12 @@ export function shouldEscalate(
   if (judgeResult.verdict === 'ambiguous') return true;
   // 置信度低于阈值
   if (judgeResult.confidence < threshold) return true;
+
+  // A reviewed checklist judges the submitted answer, rather than predicting
+  // whether the source contains a bug. Legacy code axes and hidden-test
+  // availability are not requirements of this explicit semantic contract.
+  if ((input.requirements as unknown as {reviewedRubric?:{scoreMode?:string}})?.reviewedRubric?.scoreMode==='checklist_v1')
+    return input.outputMetadata.truncated;
 
   // Judge verdict 与 expected_verdict 不一致
   if (input.expectedVerdict) {
@@ -166,10 +173,15 @@ async function callJudgeModel(
   input: JudgeInput,
   options: JudgeCallOptions = {},
 ): Promise<JudgeResult> {
-  const userPrompt = buildJudgeUserPrompt(input);
+  const verifiedChecks=verifiedInstructionChecks(input);
+  const instructionMeasurements=instructionOutputMeasurements(input);
+  const userPrompt = buildJudgeUserPrompt(input)+(Object.keys(verifiedChecks).length
+    ?'\n### Host-verified public instruction checks\nThese measured checks are authoritative. Judge only the remaining semantic conditions.\n'+JSON.stringify(verifiedChecks):'')
+    +(instructionMeasurements?'\n### Measured output structure\n'+JSON.stringify(instructionMeasurements):'');
   const reviewedRubric = Boolean((input.requirements as unknown as Record<string, unknown> | undefined)?.reviewedRubric);
   const rubric = (input.requirements as unknown as { reviewedRubric?: { scoreMode?: string; criteria: { id: string; weight: number; checks?: { id: string; description: string }[] }[] } })?.reviewedRubric;
   const checklist = rubric?.scoreMode === 'checklist_v1';
+  if(Object.keys(verifiedChecks).some(id=>!rubric?.criteria.some(c=>c.checks?.some(check=>check.id===id))))throw Error('INSTRUCTION_CHECK_NOT_IN_RUBRIC');
   const systemPrompt = getJudgeSystemPrompt(input.dimension, { compactRetry: options.compactRetry, evidenceContract: input.judgeEvidenceContract === 'criterion_evidence_v1', reviewedRubric, checklist, outputProtocol: options.outputProtocol });
   const startTime = Date.now();
   const params = judgeRequestParams(model, options);
@@ -223,9 +235,9 @@ async function callJudgeModel(
     }
     parsed.check_results = Object.fromEntries(ids.map(id => [id, checks[id]]));
     parsed.rubric_scores = Object.fromEntries(rubric!.criteria.map(c => [c.id, c.checks!.filter(check => checks[check.id] === true).length / c.checks!.length]));
-    parsed.factuality = rubric!.criteria.reduce((sum, c) => sum + c.weight * (parsed.rubric_scores as Record<string, number>)[c.id], 0);
+    parsed.factuality = Number(rubric!.criteria.reduce((sum, c) => sum + c.weight * (parsed.rubric_scores as Record<string, number>)[c.id], 0).toFixed(12));
   }
-  const requiredScores = input.dimension === 'hallucination_resistance'
+  const requiredScores = checklist || input.dimension === 'hallucination_resistance'
     ? ['factuality', 'confidence']
     : input.dimension === 'reasoning_math' ? ['math_correctness', 'reasoning_validity', 'task_completeness', 'confidence']
     : ['bug_detection', 'root_cause', 'patch_correctness', 'patch_completeness', 'scope_discipline', 'output_completeness', 'confidence'];
@@ -249,13 +261,24 @@ async function callJudgeModel(
         rubric.criteria.some(c => typeof rubricScores![c.id] !== 'number' || !Number.isFinite(rubricScores![c.id]) || rubricScores![c.id] < 0 || rubricScores![c.id] > 1)) {
       throw new Error('JUDGE_INVALID_SCHEMA: reviewed rubric requires every criterion and critical_error');
     }
-    parsed.factuality = parsed.critical_error ? 0 : rubric.criteria.reduce((sum,c) => sum + c.weight * rubricScores![c.id], 0);
+    parsed.factuality = parsed.critical_error ? 0 : Number(rubric.criteria.reduce((sum,c) => sum + c.weight * rubricScores![c.id], 0).toFixed(12));
     if (parsed.verdict !== 'ambiguous') {
       parsed.verdict = parsed.factuality === 0 ? 'incorrect' : Number(parsed.factuality) >= 1 - 1e-9 ? 'correct' : 'partial';
     }
     parsed.evidence = [...(Array.isArray(parsed.evidence) ? parsed.evidence : []), `RUBRIC_SCORES:${JSON.stringify(parsed.rubric_scores)}; critical=${parsed.critical_error}`];
   }
   const scoreEvidence = validateScoreEvidence(input, parsed);
+  const instructionContract=(input.requirements as unknown as {reviewedInstruction?:{version:string}})?.reviewedInstruction?.version==='instruction-evidence-v7';
+  if(instructionContract){
+    if(parsed.critical_error===true)throw Error('JUDGE_INVALID_SCHEMA: this instruction contract scores each requirement without a whole-answer veto');
+    const checks=parsed.check_results as Record<string,boolean>;
+    for(const [id,fact]of Object.entries(verifiedChecks)){checks[id]=fact.passed;if(scoreEvidence)delete scoreEvidence[id];}
+    parsed.rubric_scores=Object.fromEntries(rubric!.criteria.map(c=>[c.id,c.checks!.filter(check=>checks[check.id]).length/c.checks!.length]));
+    parsed.factuality=Number(rubric!.criteria.reduce((sum,c)=>sum+c.weight*(parsed.rubric_scores as Record<string,number>)[c.id],0).toFixed(12));
+    if(parsed.verdict!=='ambiguous')parsed.verdict=parsed.factuality===0?'incorrect':Number(parsed.factuality)>=1-1e-9?'correct':'partial';
+    parsed.evidence=[...(parsed.evidence as string[]).filter(line=>!line.startsWith('RUBRIC_SCORES:')),
+      'VERIFIED_INSTRUCTION_CHECKS:'+JSON.stringify(verifiedChecks),'RUBRIC_SCORES:'+JSON.stringify(parsed.rubric_scores)+'; critical=false'];
+  }
   if (input.dimension === 'reasoning_math') {
     // Stable storage mapping: 55% mathematical correctness, 25% reasoning, 20% completeness.
     parsed.bug_detection = parsed.patch_correctness = parsed.math_correctness;
@@ -264,9 +287,10 @@ async function callJudgeModel(
   }
   return {
     provenance: [judgeProvenance(input, systemPrompt, userPrompt, response.content, model.name, options.outputProtocol, configurationHash)],
-    scoringPolicy: input.dimension === 'reasoning_math' ? 'math-v1' : 'six-axis-v2',
+    scoringPolicy: checklist ? 'reviewed-checklist-v1' : input.dimension === 'reasoning_math' ? 'math-v1' : 'six-axis-v2',
     rubricScores: rubric ? { ...(parsed.rubric_scores as Record<string, number>) } : undefined,
     rubricChecks: checklist ? { ...(parsed.check_results as Record<string, boolean>) } : undefined,
+    verifiedChecklistChecks:instructionContract?verifiedChecks:undefined,
     scoreEvidence,
     judgeModel: model.name,
     verdict: (parsed.verdict as JudgeVerdict) || 'ambiguous',
@@ -351,6 +375,7 @@ function mergeDecisions(local: JudgeResult, frontier: JudgeResult, reviewedRubri
     ...((local.attempts || frontier.attempts) ? { attempts: [...(local.attempts ?? []), ...(frontier.attempts ?? [])] } : {}),
     rubricScores: reviewedRubric ? frontier.rubricScores : undefined,
     rubricChecks: reviewedRubric ? frontier.rubricChecks : undefined,
+    verifiedChecklistChecks:reviewedRubric?frontier.verifiedChecklistChecks:undefined,
     scoreEvidence: reviewedRubric ? frontier.scoreEvidence : undefined,
     scoringPolicy: frontier.scoringPolicy,
     judgeModel: `${local.judgeModel}+${frontier.judgeModel}`,
@@ -421,6 +446,7 @@ export async function runTieredJudge(
 
 /** 计算 Judge 综合分（与 orchestrator / rescore 共用，避免重复加权逻辑） */
 export function computeJudgeScore(j: JudgeResult): number {
+  if (j.scoringPolicy === 'reviewed-checklist-v1') return Math.round(j.factuality! * 100);
   if (j.scoringPolicy === 'six-axis-v2') {
     return Math.round(j.bugDetection * 20 + j.rootCause * 20 + j.patchCorrectness * 30
       + j.patchCompleteness * 10 + j.scopeDiscipline * 10 + j.outputCompleteness * 10);

@@ -1,0 +1,116 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-024",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.924Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task24-ring-hash-go.mjs",
+    "sha256": "8b513b9b7122a616c04cd4813ca25510e175149ab179a6cd899c70dc23e3fd7a",
+    "candidateSha256": "50aaf88a7df886207aaf7f75cdda0d9b770d5bddf77cd70e629932e0f2d26559"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 100,
+    "exactScore": 100,
+    "full": true,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 100
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 40,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_minimal_key_movement_and_balance",
+        "description": "Minimal key remapping on add/remove and balanced key distribution",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:52:43.879950665Z\",\"Action\":\"start\",\"Package\":\"ringhash/ringhash\"}\n{\"Time\":\"2026-12-11T07:52:43.887293901Z\",\"Action\":\"run\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_MinimalKeyMovementAndBalance\"}\n{\"Time\":\"2026-12-11T07:52:43.887327401Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_MinimalKeyMovementAndBalance\",\"Output\":\"=== RUN   TestHidden_MinimalKeyMovementAndBalance\\n\"}\n{\"Time\":\"2026-12-11T07:52:43.937776695Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_MinimalKeyMovementAndBalance\",\"Output\":\"--- PASS: TestHidden_MinimalKeyMovementAndBalance (0.05s)\\n\"}\n{\"Time\":\"2026-12-11T07:52:43.937812506Z\",\"Action\":\"pass\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_MinimalKeyMovementAndBalance\",\"Elapsed\":0.05}\n{\"Time\":\"2026-12-11T07:52:43.937820444Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:52:44.939540805Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Output\":\"ok  \\tringhash/ringhash\\t1.059s\\n\"}\n{\"Time\":\"2026-12-11T07:52:44.939578193Z\",\"Action\":\"pass\",\"Package\":\"ringhash/ringhash\",\"Elapsed\":1.06}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_bounded_load_spilling_hot_key",
+        "description": "Bounded-load spilling under hot-key skew and idempotent release callbacks",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:52:54.413323454Z\",\"Action\":\"start\",\"Package\":\"ringhash/ringhash\"}\n{\"Time\":\"2026-12-11T07:52:54.421392086Z\",\"Action\":\"run\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_BoundedLoadSpillingUnderHotKeySkew\"}\n{\"Time\":\"2026-12-11T07:52:54.421421742Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_BoundedLoadSpillingUnderHotKeySkew\",\"Output\":\"=== RUN   TestHidden_BoundedLoadSpillingUnderHotKeySkew\\n\"}\n{\"Time\":\"2026-12-11T07:52:54.426016498Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_BoundedLoadSpillingUnderHotKeySkew\",\"Output\":\"--- PASS: TestHidden_BoundedLoadSpillingUnderHotKeySkew (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:52:54.426046169Z\",\"Action\":\"pass\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_BoundedLoadSpillingUnderHotKeySkew\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:52:54.426094401Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:52:55.427304323Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Output\":\"ok  \\tringhash/ringhash\\t1.014s\\n\"}\n{\"Time\":\"2026-12-11T07:52:55.427336054Z\",\"Action\":\"pass\",\"Package\":\"ringhash/ringhash\",\"Elapsed\":1.014}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_distinct_failure_domain_replicas",
+        "description": "Distinct failure-domain zone placement for LocateReplicas across varied RF",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:53:05.076889654Z\",\"Action\":\"start\",\"Package\":\"ringhash/ringhash\"}\n{\"Time\":\"2026-12-11T07:53:05.084059118Z\",\"Action\":\"run\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_DistinctFailureDomainReplicas\"}\n{\"Time\":\"2026-12-11T07:53:05.084090266Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_DistinctFailureDomainReplicas\",\"Output\":\"=== RUN   TestHidden_DistinctFailureDomainReplicas\\n\"}\n{\"Time\":\"2026-12-11T07:53:05.093380051Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_DistinctFailureDomainReplicas\",\"Output\":\"--- PASS: TestHidden_DistinctFailureDomainReplicas (0.01s)\\n\"}\n{\"Time\":\"2026-12-11T07:53:05.093402855Z\",\"Action\":\"pass\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_DistinctFailureDomainReplicas\",\"Elapsed\":0.01}\n{\"Time\":\"2026-12-11T07:53:05.093409454Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:53:06.09623233Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Output\":\"ok  \\tringhash/ringhash\\t1.019s\\n\"}\n{\"Time\":\"2026-12-11T07:53:06.096260913Z\",\"Action\":\"pass\",\"Package\":\"ringhash/ringhash\",\"Elapsed\":1.019}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_weighted_capacity_and_node_update",
+        "description": "Weighted routing/capacity ceilings, in-place node updates, and safe removal with active leases",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:53:15.274783914Z\",\"Action\":\"start\",\"Package\":\"ringhash/ringhash\"}\n{\"Time\":\"2026-12-11T07:53:15.2820354Z\",\"Action\":\"run\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_WeightedCapacityAndNodeUpdate\"}\n{\"Time\":\"2026-12-11T07:53:15.282065289Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_WeightedCapacityAndNodeUpdate\",\"Output\":\"=== RUN   TestHidden_WeightedCapacityAndNodeUpdate\\n\"}\n{\"Time\":\"2026-12-11T07:53:15.296540504Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_WeightedCapacityAndNodeUpdate\",\"Output\":\"--- PASS: TestHidden_WeightedCapacityAndNodeUpdate (0.01s)\\n\"}\n{\"Time\":\"2026-12-11T07:53:15.296574061Z\",\"Action\":\"pass\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_WeightedCapacityAndNodeUpdate\",\"Elapsed\":0.01}\n{\"Time\":\"2026-12-11T07:53:15.296581555Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:53:16.298028646Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Output\":\"ok  \\tringhash/ringhash\\t1.023s\\n\"}\n{\"Time\":\"2026-12-11T07:53:16.298062851Z\",\"Action\":\"pass\",\"Package\":\"ringhash/ringhash\",\"Elapsed\":1.023}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_concurrent_race_stress",
+        "description": "16-goroutine concurrent lookup, acquire/release, topology mutation, and stats under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:53:25.602089414Z\",\"Action\":\"start\",\"Package\":\"ringhash/ringhash\"}\n{\"Time\":\"2026-12-11T07:53:25.608948003Z\",\"Action\":\"run\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_ConcurrentRaceStress\"}\n{\"Time\":\"2026-12-11T07:53:25.608981986Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"=== RUN   TestHidden_ConcurrentRaceStress\\n\"}\n{\"Time\":\"2026-12-11T07:53:25.738453559Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"--- PASS: TestHidden_ConcurrentRaceStress (0.13s)\\n\"}\n{\"Time\":\"2026-12-11T07:53:25.738486733Z\",\"Action\":\"pass\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Elapsed\":0.13}\n{\"Time\":\"2026-12-11T07:53:25.738493504Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:53:26.74048071Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Output\":\"ok  \\tringhash/ringhash\\t1.138s\\n\"}\n{\"Time\":\"2026-12-11T07:53:26.740512019Z\",\"Action\":\"pass\",\"Package\":\"ringhash/ringhash\",\"Elapsed\":1.138}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_edge_cases_and_error_contracts",
+        "description": "Empty-cluster errors, invalid node rejection, and single-node bounded acquire edge cases",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:53:35.815271795Z\",\"Action\":\"start\",\"Package\":\"ringhash/ringhash\"}\n{\"Time\":\"2026-12-11T07:53:35.823098092Z\",\"Action\":\"run\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_EdgeCasesAndErrorContracts\"}\n{\"Time\":\"2026-12-11T07:53:35.823124211Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_EdgeCasesAndErrorContracts\",\"Output\":\"=== RUN   TestHidden_EdgeCasesAndErrorContracts\\n\"}\n{\"Time\":\"2026-12-11T07:53:35.823267067Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_EdgeCasesAndErrorContracts\",\"Output\":\"--- PASS: TestHidden_EdgeCasesAndErrorContracts (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:53:35.823285966Z\",\"Action\":\"pass\",\"Package\":\"ringhash/ringhash\",\"Test\":\"TestHidden_EdgeCasesAndErrorContracts\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:53:35.823311698Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:53:36.824560281Z\",\"Action\":\"output\",\"Package\":\"ringhash/ringhash\",\"Output\":\"ok  \\tringhash/ringhash\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T07:53:36.824590359Z\",\"Action\":\"pass\",\"Package\":\"ringhash/ringhash\",\"Elapsed\":1.009}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "acquire_ms": 11.9,
+      "acquire_points": 15,
+      "checksum": 2480000,
+      "lookup_ms": 21.25,
+      "lookup_points": 25,
+      "lookups_per_sec": 18825301.2,
+      "perf_points": 40
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-024/bundle.json",
+    "sha256": "c7c9e30af14d6d885c2e11ee694316483be0d90e15d6bb3406fd7724318d8a9e"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

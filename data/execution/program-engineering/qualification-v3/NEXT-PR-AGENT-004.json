@@ -1,0 +1,116 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-004",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.892Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task04-btree-py.mjs",
+    "sha256": "b1207817c994295a31ddad7a726b669c4a9224a4a8704b576dac92ea1821ce18",
+    "candidateSha256": "9dbf32a19458fbca5f0ebf9c1caef432ca281df60ad7a96e2604e3718db181f6"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 92.08,
+    "exactScore": 92.08,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 80.2
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 32.08,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_deep_splits_and_updates",
+        "description": "Multi-level node splits, updates, range scans, and reopen persistence",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_84c92254-9e3e-4487-aa6e-eeec9b092c0f:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t1_deep_splits_and_updates (tests.test_hidden_btree.HiddenBTreeTests.test_t1_deep_splits_and_updates) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.028s\n\nOK"
+      },
+      {
+        "id": "t2_delete_rebalance_and_range_scan",
+        "description": "Heavy deletions, structural rebalancing, root collapse, and re-insertion",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_4ff9eda8-0fec-450c-94dc-16a21227fa38:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t2_delete_rebalance_and_range_scan (tests.test_hidden_btree.HiddenBTreeTests.test_t2_delete_rebalance_and_range_scan) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.023s\n\nOK"
+      },
+      {
+        "id": "t3_buffer_pool_eviction_and_reopen",
+        "description": "Small buffer pool dirty eviction durability and pin accounting",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_6881a231-7657-4507-8fd9-6646f2a025fc:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t3_buffer_pool_eviction_and_reopen (tests.test_hidden_btree.HiddenBTreeTests.test_t3_buffer_pool_eviction_and_reopen) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.024s\n\nOK"
+      },
+      {
+        "id": "t4_wal_crash_recovery",
+        "description": "Log replay and truncated trailing record recovery after crash",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_dbd2dd06-7dad-4e1e-b16d-16c12f48fb6d:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t4_wal_crash_recovery (tests.test_hidden_btree.HiddenBTreeTests.test_t4_wal_crash_recovery) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.010s\n\nOK"
+      },
+      {
+        "id": "t5_range_scan_boundaries_and_edge_cases",
+        "description": "Boundary conditions, negative keys, empty scans, and single-key ranges",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_68d1908e-5d4c-4a01-bc3f-ef35991ceea2:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t5_range_scan_boundaries_and_edge_cases (tests.test_hidden_btree.HiddenBTreeTests.test_t5_range_scan_boundaries_and_edge_cases) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.005s\n\nOK"
+      },
+      {
+        "id": "t6_multi_session_fuzz_consistency",
+        "description": "Multi-session randomized mutations, scans, and reopen consistency",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_e265d525-2eda-4342-908b-e272551c8b81:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t6_multi_session_fuzz_consistency (tests.test_hidden_btree.HiddenBTreeTests.test_t6_multi_session_fuzz_consistency) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.027s\n\nOK"
+      }
+    ],
+    "perfMetrics": {
+      "reads_per_lookup": 0.2647,
+      "page_reads": 794,
+      "cache_hits": 39133,
+      "io_points": 16.04,
+      "mixed_elapsed_ms": 39.37,
+      "speed_points": 16.03,
+      "perf_points": 32.08
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-004/bundle.json",
+    "sha256": "9d5a43cfbc4ad6321b75fed0cd67f103eed6e7120978cc3de19765727da4c1f2"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

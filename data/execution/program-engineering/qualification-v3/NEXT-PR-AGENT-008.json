@@ -1,0 +1,115 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-008",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.899Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task08-search-bm25-js.mjs",
+    "sha256": "adb559f5cdcc4b2965f7e72ee763e1bdc11a37fa113e804bb87937e2acf18123",
+    "candidateSha256": "6c27d339564de4f25f7ae330dd1853c53073eba02af455890ef61ee6915159af"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 95.3,
+    "exactScore": 95.3,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 88.25
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 35.3,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_phrase_exact_and_slop",
+        "description": "Exact phrase ordering, slop bounds, and repeated-term phrases",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_phrase_exact_and_slop\n\nZXB_NATIVE_COMPLETED_18d86d47-b95a-497d-804f-43dbf5e79ff1:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_boolean_precedence_and_nesting",
+        "description": "Boolean NOT > AND > OR precedence, implicit AND, and nested parentheses",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_boolean_precedence_and_nesting\n\nZXB_NATIVE_COMPLETED_1dfa928e-a563-4825-878b-fe3951e7aae8:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_update_and_delete_consistency",
+        "description": "Document update replacement, deletion filtering, and ID re-insertion",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_update_and_delete_consistency\n\nZXB_NATIVE_COMPLETED_24f12ded-74d0-4077-8b81-fff11f74cbdb:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_bm25_score_parity_after_mutations",
+        "description": "Exact BM25 score and ranking parity with fresh index before and after compact()",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_bm25_score_parity_after_mutations\n\nZXB_NATIVE_COMPLETED_e5000645-97ef-4dae-8df6-49385e3bac7b:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_compaction_and_stats_gc",
+        "description": "Tombstone accounting and posting reclamation on compact()",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_compaction_and_stats_gc\n\nZXB_NATIVE_COMPLETED_aeba8233-5c47-40ae-b2a4-274a759d87da:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_edge_cases_and_ranking_properties",
+        "description": "Edge cases, tokenization, length normalization, TF saturation, and deterministic tie-breaking",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_edge_cases_and_ranking_properties\n\nZXB_NATIVE_COMPLETED_320160cb-cfc2-4db9-8a81-8eafb428a413:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "live_docs": 7600,
+      "queries_run": 200,
+      "total_hits": 2000,
+      "query_elapsed_ms": 35.19,
+      "qps": 5683.1,
+      "perf_points": 35.3
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-008/bundle.json",
+    "sha256": "1ce0286717b80e8fa5cd28fd8d9508f432b71c97daae79e6050b409e89395b08"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

@@ -1,0 +1,119 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-057",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.975Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task57-text-buf-c.mjs",
+    "sha256": "b0248c4047c07f528d0e20f401517a2961d4a08e4f3fa30288672a7b324cb64d",
+    "candidateSha256": "7cddaaac400167d11c44794f0c17ce5b10c69c4879004ac96175dbf02cdbe7a6"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 93.1,
+    "exactScore": 93.1,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 82.75
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 33.1,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_line_offset_bijection_and_binary",
+        "description": "Exact line/offset bijection across empty docs, trailing newlines, and embedded NUL bytes",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t1",
+        "stderr": "ZXB_NATIVE_COMPLETED_b3489b06-bc49-42a4-a949-35b8138f4b0f:ok"
+      },
+      {
+        "id": "t2_bounds_overflow_and_null_safety",
+        "description": "NULL safety, overflow-safe bounds checks, and history-preserving zero-length edits",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t2",
+        "stderr": "ZXB_NATIVE_COMPLETED_c1b816c5-6a25-41d1-8952-25e6a1454c10:ok"
+      },
+      {
+        "id": "t3_transactions_undo_redo_nested",
+        "description": "Nested edit transactions, atomic commit/rollback, and redo invalidation semantics",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t3",
+        "stderr": "ZXB_NATIVE_COMPLETED_8535b2d6-cd1b-4110-b382-be97efd5da33:ok"
+      },
+      {
+        "id": "t4_chunk_splits_and_large_mid_edits",
+        "description": "Large mid-file inserts/deletes and bidirectional line/offset consistency on 120 KB doc",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t4",
+        "stderr": "ZXB_NATIVE_COMPLETED_db8c3364-af8a-49da-bd05-e064ab04f745:ok"
+      },
+      {
+        "id": "t5_randomized_differential_oracle",
+        "description": "500-step randomized differential oracle across edits, transactions, undo, redo, and queries",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t5",
+        "stderr": "ZXB_NATIVE_COMPLETED_c613ee1b-7839-4664-bb92-6aa67bda51f8:ok"
+      },
+      {
+        "id": "t6_multi_mb_scale_and_leaks",
+        "description": "1.5 MB document 2,000 mid-file edits + transactional undo/redo under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t6",
+        "stderr": "ZXB_NATIVE_COMPLETED_1199fb2f-3d74-457b-8a6a-4b35ea0b861b:ok"
+      }
+    ],
+    "perfMetrics": {
+      "edit_ops": 150000,
+      "edit_ops_per_sec": 3019669.5,
+      "query_ops": 200000,
+      "query_ops_per_sec": 2368738,
+      "final_bytes": 4463366,
+      "final_lines": 98919,
+      "edit_points": 23.63,
+      "query_points": 9.47,
+      "checksum": 261468102723,
+      "perf_points": 33.1
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-057/bundle.json",
+    "sha256": "93cef57548ee58f611cbb61645fc99dadc1cfadac019e34237e44247e9f0d6e5"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

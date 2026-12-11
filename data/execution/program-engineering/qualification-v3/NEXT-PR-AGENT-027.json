@@ -1,0 +1,115 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-027",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.929Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task27-limiter-go.mjs",
+    "sha256": "657c7f4d79a6bde63873587389006fe150f1ac7c6fe7bbfc14d72688016398fa",
+    "candidateSha256": "6e25fd8870b0e3b1c7070b2aad4c26001a5115ef4a8a6c45048d83a44b624f9d"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 96.43,
+    "exactScore": 96.43,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 91.07
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 36.43,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_adaptive_concurrency_throttling_and_recovery",
+        "description": "RTT-based adaptive concurrency growth, overload throttling, enforcement, and recovery",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:53:54.763430647Z\",\"Action\":\"start\",\"Package\":\"limiter/limiter\"}\n{\"Time\":\"2026-12-11T07:53:54.770442326Z\",\"Action\":\"run\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_AdaptiveConcurrencyThrottlingAndRecovery\"}\n{\"Time\":\"2026-12-11T07:53:54.770464121Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_AdaptiveConcurrencyThrottlingAndRecovery\",\"Output\":\"=== RUN   TestHidden_AdaptiveConcurrencyThrottlingAndRecovery\\n\"}\n{\"Time\":\"2026-12-11T07:53:54.770990678Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_AdaptiveConcurrencyThrottlingAndRecovery\",\"Output\":\"--- PASS: TestHidden_AdaptiveConcurrencyThrottlingAndRecovery (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:53:54.771007331Z\",\"Action\":\"pass\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_AdaptiveConcurrencyThrottlingAndRecovery\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:53:54.771014444Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:53:55.777885999Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Output\":\"ok  \\tlimiter/limiter\\t1.014s\\n\"}\n{\"Time\":\"2026-12-11T07:53:55.777924505Z\",\"Action\":\"pass\",\"Package\":\"limiter/limiter\",\"Elapsed\":1.014}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_sliding_window_expiry_and_tripping",
+        "description": "MinSamples gating, sliding-window expiry of stale errors, and circuit tripping",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:54:05.094664284Z\",\"Action\":\"start\",\"Package\":\"limiter/limiter\"}\n{\"Time\":\"2026-12-11T07:54:05.101400314Z\",\"Action\":\"run\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_SlidingWindowExpiryAndTripping\"}\n{\"Time\":\"2026-12-11T07:54:05.101421372Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_SlidingWindowExpiryAndTripping\",\"Output\":\"=== RUN   TestHidden_SlidingWindowExpiryAndTripping\\n\"}\n{\"Time\":\"2026-12-11T07:54:05.101563496Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_SlidingWindowExpiryAndTripping\",\"Output\":\"--- PASS: TestHidden_SlidingWindowExpiryAndTripping (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:54:05.101588054Z\",\"Action\":\"pass\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_SlidingWindowExpiryAndTripping\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:54:05.101592358Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:54:06.103322074Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Output\":\"ok  \\tlimiter/limiter\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T07:54:06.103356104Z\",\"Action\":\"pass\",\"Package\":\"limiter/limiter\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_half_open_single_probe_gating",
+        "description": "32-goroutine half-open single-probe gating, re-open on failure, and window reset on recovery",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:54:15.368969269Z\",\"Action\":\"start\",\"Package\":\"limiter/limiter\"}\n{\"Time\":\"2026-12-11T07:54:15.375701292Z\",\"Action\":\"run\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_HalfOpenSingleProbeGating\"}\n{\"Time\":\"2026-12-11T07:54:15.375725637Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_HalfOpenSingleProbeGating\",\"Output\":\"=== RUN   TestHidden_HalfOpenSingleProbeGating\\n\"}\n{\"Time\":\"2026-12-11T07:54:15.376016044Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_HalfOpenSingleProbeGating\",\"Output\":\"--- PASS: TestHidden_HalfOpenSingleProbeGating (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:54:15.37607139Z\",\"Action\":\"pass\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_HalfOpenSingleProbeGating\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:54:15.376083914Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:54:16.378288486Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Output\":\"ok  \\tlimiter/limiter\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T07:54:16.378331875Z\",\"Action\":\"pass\",\"Package\":\"limiter/limiter\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_idempotent_release_and_limit_bounds",
+        "description": "Idempotent release callback accounting and strict [MinLimit, MaxLimit] clamping",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:54:25.640195403Z\",\"Action\":\"start\",\"Package\":\"limiter/limiter\"}\n{\"Time\":\"2026-12-11T07:54:25.647728537Z\",\"Action\":\"run\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_IdempotentReleaseAndLimitBounds\"}\n{\"Time\":\"2026-12-11T07:54:25.647757666Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_IdempotentReleaseAndLimitBounds\",\"Output\":\"=== RUN   TestHidden_IdempotentReleaseAndLimitBounds\\n\"}\n{\"Time\":\"2026-12-11T07:54:25.650275097Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_IdempotentReleaseAndLimitBounds\",\"Output\":\"--- PASS: TestHidden_IdempotentReleaseAndLimitBounds (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:54:25.650319664Z\",\"Action\":\"pass\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_IdempotentReleaseAndLimitBounds\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:54:25.650372321Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:54:26.651880685Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Output\":\"ok  \\tlimiter/limiter\\t1.011s\\n\"}\n{\"Time\":\"2026-12-11T07:54:26.651916076Z\",\"Action\":\"pass\",\"Package\":\"limiter/limiter\",\"Elapsed\":1.012}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_concurrent_race_stress",
+        "description": "32-goroutine concurrent Acquire, release, circuit trips, and Stats under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:54:35.974124675Z\",\"Action\":\"start\",\"Package\":\"limiter/limiter\"}\n{\"Time\":\"2026-12-11T07:54:35.981324862Z\",\"Action\":\"run\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_ConcurrentRaceStress\"}\n{\"Time\":\"2026-12-11T07:54:35.98134787Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"=== RUN   TestHidden_ConcurrentRaceStress\\n\"}\n{\"Time\":\"2026-12-11T07:54:36.835772836Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"--- PASS: TestHidden_ConcurrentRaceStress (0.85s)\\n\"}\n{\"Time\":\"2026-12-11T07:54:36.835807934Z\",\"Action\":\"pass\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Elapsed\":0.85}\n{\"Time\":\"2026-12-11T07:54:36.835815055Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:54:37.837640504Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Output\":\"ok  \\tlimiter/limiter\\t1.863s\\n\"}\n{\"Time\":\"2026-12-11T07:54:37.837674896Z\",\"Action\":\"pass\",\"Package\":\"limiter/limiter\",\"Elapsed\":1.8639999999999999}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_config_defaults_and_zero_edge_cases",
+        "description": "Zero-value Config defaults, limit bound clamping, and zero-RTT edge safety",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:54:47.067941027Z\",\"Action\":\"start\",\"Package\":\"limiter/limiter\"}\n{\"Time\":\"2026-12-11T07:54:47.075719395Z\",\"Action\":\"run\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_ConfigDefaultsAndZeroEdgeCases\"}\n{\"Time\":\"2026-12-11T07:54:47.075752782Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_ConfigDefaultsAndZeroEdgeCases\",\"Output\":\"=== RUN   TestHidden_ConfigDefaultsAndZeroEdgeCases\\n\"}\n{\"Time\":\"2026-12-11T07:54:47.0758761Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_ConfigDefaultsAndZeroEdgeCases\",\"Output\":\"--- PASS: TestHidden_ConfigDefaultsAndZeroEdgeCases (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:54:47.075897244Z\",\"Action\":\"pass\",\"Package\":\"limiter/limiter\",\"Test\":\"TestHidden_ConfigDefaultsAndZeroEdgeCases\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:54:47.075904414Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:54:48.077794895Z\",\"Action\":\"output\",\"Package\":\"limiter/limiter\",\"Output\":\"ok  \\tlimiter/limiter\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T07:54:48.077846862Z\",\"Action\":\"pass\",\"Package\":\"limiter/limiter\",\"Elapsed\":1.01}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "acquire_elapsed_ms": 88.09,
+      "mixed_elapsed_ms": 76.04,
+      "mixed_points": 11.71,
+      "ops_per_sec": 2906151.73,
+      "perf_points": 36.43,
+      "throughput_points": 24.73
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-027/bundle.json",
+    "sha256": "028329b044769a7aac279c3614179ab6eaab05209c3dc8d248dd025a8f1d8309"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

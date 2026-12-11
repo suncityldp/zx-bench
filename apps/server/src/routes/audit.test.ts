@@ -216,19 +216,22 @@ describe('audited run API without network or real database', () => {
   it('uses the versioned, explicitly enabled Judge route for released prose without enabling it for executable or rule-scored tasks', async () => {
     const s = JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8')).find((q:any)=>q.id==='HP-039');
     const prose = { ...s, scoring:JSON.stringify(s.scoring), requirements:JSON.stringify(s.requirements), tags:JSON.stringify(s.tags) };
-    db.scenarioDefinition.findMany.mockResolvedValue([row,prose]);
+    const ruleSource=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8')).find((q:any)=>q.id==='SO-CN-010');
+    const rule={...ruleSource,scoring:JSON.stringify(ruleSource.scoring),requirements:JSON.stringify(ruleSource.requirements),tags:JSON.stringify(ruleSource.tags)};
+    db.scenarioDefinition.findMany.mockResolvedValue([row,prose,rule]);
     db.scenarioDefinition.findUnique.mockResolvedValue(prose);
     const judge={...model,id:'judge',modelType:'judge',reasoningModel:false};
     db.modelConfig.findUnique.mockImplementation(async ({where})=>where.id===judge.id?judge:model);
     vi.mocked(callModel).mockResolvedValueOnce({content:'OK'} as Awaited<ReturnType<typeof callModel>>);
     const request = await app.inject({method:'POST',url:'/api/runs',payload:{modelConfigId:'mock',judgeModelConfigId:judge.id,
-      config:{scenarioIds:[row.id,s.id],judgeEnabled:true}}});
+      config:{scenarioIds:[row.id,s.id,rule.id],judgeEnabled:true}}});
     expect(request.statusCode,request.body).toBe(200);
     const id=request.json().data.id;
     await vi.waitFor(()=>expect(saved.get(id)?.status).toBe('completed'));
     const byId=new Map(vi.mocked(runMultipleEvaluations).mock.calls.map(([spec,options])=>[spec.id,[spec.scenarioVersion,options.evalConfig.judgeEnabled]]));
     expect(byId.get(s.id)).toEqual([`${s.scenarioVersion}+reviewed-judge-v1`,true]);
-    expect(byId.get(row.id)?.[1]).toBe(false);
+    expect(byId.get(row.id)?.[1]).toBe(true);
+    expect(byId.get(rule.id)?.[1]).toBe(false);
     const retry=await app.inject({method:'POST',url:`/api/runs/${id}/results/${s.id}/retry`});
     expect(retry.statusCode,retry.body).toBe(200);
     expect(vi.mocked(runMultipleEvaluations).mock.calls.at(-1)?.[1].evalConfig.judgeEnabled).toBe(true);

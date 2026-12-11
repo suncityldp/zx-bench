@@ -1,0 +1,119 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-007",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.897Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task07-dag-build-js.mjs",
+    "sha256": "cd042d43098e075c31f051607a58fc181bb3ca383f31e6bacfc5d8af1ba01a79",
+    "candidateSha256": "1e3e534aa9e22a0568a15e6a62ac9298b5a4918e836bd7c6e3f341ea733af449"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 100,
+    "exactScore": 100,
+    "full": true,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 100
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 40,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_diamond_dedup_and_order",
+        "description": "Diamond dependency deduplication and output propagation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_diamond_dedup_and_order\n\nZXB_NATIVE_COMPLETED_b0fe4f23-6cb0-4ea5-a45d-89b1dda754db:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_transitive_invalidation",
+        "description": "Deep transitive invalidation with isolated unaffected branches",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_transitive_invalidation\n\nZXB_NATIVE_COMPLETED_1d120aa2-972d-4729-82ee-fc01e6bced21:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_early_cutoff_and_content_cache",
+        "description": "Unchanged intermediate output cutoff and revert cache reuse",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_early_cutoff_and_content_cache\n\nZXB_NATIVE_COMPLETED_9d254c4c-c995-4c25-89ca-dc1af518f557:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_cycle_detection_and_missing_targets",
+        "description": "Reachable cycle path detection, unreachable cycle isolation, and missing target validation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_cycle_detection_and_missing_targets\n\nZXB_NATIVE_COMPLETED_04de78fb-1af4-420c-a486-60e8cad89dc2:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_concurrency_limit_and_parallel_isolation",
+        "description": "Concurrency bound enforcement, overlapping build safety, and artifact immutability",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_concurrency_limit_and_parallel_isolation\n\nZXB_NATIVE_COMPLETED_997cd993-0d20-45fc-bdcc-6634685a6a49:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_error_recovery_and_partial_cache",
+        "description": "Failed target non-caching and sibling artifact reuse on retry",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_error_recovery_and_partial_cache\n\nZXB_NATIVE_COMPLETED_170ae0fd-5747-4c8d-ac74-b8a4fcc166ef:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "cold_ms": 72.69,
+      "incremental_ms": 110.69,
+      "total_ms": 183.38,
+      "comment_edit_executions": 20,
+      "comment_edit_cache_hits": 8000,
+      "revert_executions": 0,
+      "max_in_flight": 16,
+      "latency_pts": 25,
+      "efficiency_pts": 15,
+      "perf_points": 40
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-007/bundle.json",
+    "sha256": "c9c617cd3ab7cb018c3f013633697d80596b4e47ed4fd0ff51a4fad0299e7f8e"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

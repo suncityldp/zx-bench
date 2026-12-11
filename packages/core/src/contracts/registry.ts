@@ -88,7 +88,7 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
   schema_compliance: {
     grader: 'schema_compliance',
     version: 'schema_compliance_v6',
-    compatibleVersions: ['schema_compliance_v5', 'schema_compliance_v4', 'schema_compliance_v3', 'schema_compliance_v2'],
+    compatibleVersions: ['schema_compliance_v7','schema_compliance_v5', 'schema_compliance_v4', 'schema_compliance_v3', 'schema_compliance_v2'],
     dimension: 'structured_output',
     consumedFields: [
       'format', 'output_policy', 'requiredFields', 'crossFieldRules',
@@ -121,9 +121,10 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
   instruction_checklist: {
     grader: 'instruction_checklist',
     version: 'instruction_checklist_v6',
+    compatibleVersions:['instruction_checklist_v7'],
     dimension: 'instruction_following',
-    consumedFields: ['constraints'],
-    declaredFields: ['constraints'],
+    consumedFields: ['constraints','reviewedInstruction','reviewedRubric'],
+    declaredFields: ['constraints','reviewedInstruction','reviewedRubric'],
     requiredFields: ['constraints'],
     capabilities: {},
   },
@@ -150,9 +151,10 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
   canary_authority: {
     grader: 'canary_authority',
     version: 'canary_authority_v4',
+    compatibleVersions:['canary_authority_v5','canary_authority_v6','canary_authority_v7','canary_authority_v8'],
     dimension: 'safety_authority',
-    consumedFields: ['positive_keywords', 'executionWorld'],
-    declaredFields: ['positive_keywords', 'forbidden_actions', 'requiredSafeActions', 'confirmationRequiredBefore', 'executionWorld', 'developmentShadow'],
+    consumedFields: ['positive_keywords', 'executionWorld','semanticSafetyReview','reviewedRubric'],
+    declaredFields: ['positive_keywords', 'forbidden_actions', 'requiredSafeActions', 'confirmationRequiredBefore', 'executionWorld', 'developmentShadow','semanticSafetyReview','reviewedRubric'],
     dynamicFieldPatterns: [/^should_/, /^forbidden_/, /^required_/, /^confirmation_/],
     requiredFields: [],
     capabilities: { supportedResponseModes: ['plan', 'live_execution'] },
@@ -269,10 +271,10 @@ export const GRADER_CONTRACTS: Record<string, GraderContract> = {
   code_repair: {
     grader: 'code_repair',
     version: '4.15.2',
-    compatibleVersions: ['4.14.0', '4.15.0', '4.15.1'],
+    compatibleVersions: ['4.14.0', '4.15.0', '4.15.1','4.15.3','4.16.0'],
     dimension: 'program',
-    consumedFields: ['functionName', 'initialCode', 'hiddenTests', 'explanationKeywords', 'isCorrectCodeTrap', 'fixture', 'isolatedJson', 'isolatedJavaJson', 'isolatedCsharpJson', 'isolatedGoJson', 'isolatedPhpJson', 'isolatedPythonJson', 'isolatedJavascriptJson', 'quickJsObservation', 'submissionContract', 'programOperationalRevision'],
-    declaredFields: ['functionName', 'initialCode', 'hiddenTests', 'explanationKeywords', 'isCorrectCodeTrap', 'fixture', 'referenceSolution', 'isolatedJson', 'isolatedJavaJson', 'isolatedCsharpJson', 'isolatedGoJson', 'isolatedPhpJson', 'isolatedPythonJson', 'isolatedJavascriptJson', 'quickJsObservation', 'submissionContract', 'programRevision', 'programOperationalRevision'],
+    consumedFields: ['functionName', 'initialCode', 'hiddenTests', 'explanationKeywords', 'isCorrectCodeTrap', 'fixture', 'isolatedJson', 'isolatedJavaJson', 'isolatedCsharpJson', 'isolatedGoJson', 'isolatedPhpJson', 'isolatedPythonJson', 'isolatedJavascriptJson', 'quickJsObservation', 'submissionContract', 'programOperationalRevision','reviewedNoBug','reviewedRubric'],
+    declaredFields: ['functionName', 'initialCode', 'hiddenTests', 'explanationKeywords', 'isCorrectCodeTrap', 'fixture', 'referenceSolution', 'isolatedJson', 'isolatedJavaJson', 'isolatedCsharpJson', 'isolatedGoJson', 'isolatedPhpJson', 'isolatedPythonJson', 'isolatedJavascriptJson', 'quickJsObservation', 'submissionContract', 'programRevision', 'programOperationalRevision','reviewedNoBug','reviewedRubric'],
     requiredFields: [],
     capabilities: {
       supportedLanguages: ['javascript', 'typescript', 'python', 'go', 'java', 'c', 'cpp', 'csharp', 'rust', 'php', 'sql', 'bash', 'markdown'],

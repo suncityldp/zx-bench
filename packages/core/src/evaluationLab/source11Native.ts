@@ -15,13 +15,14 @@ import {hashScenarioShort} from '../contracts/canonicalize.js';
 const ID='NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001';
 const root=fileURLToPath(new URL('../../../../',import.meta.url));
 const builtinProgramPath=path.join(root,'data/execution/program-native-artifacts.json');
+const builtinProgramV3Path=path.join(root,'data/execution/program-native-artifacts-v3.json');
 const source11Binding=()=>path.join(localBenchmarkWorkspace()??root,'data/execution/source11-native.json');
 function nativeRegistryFor(id:string):string|undefined {
  const local=localBenchmarkWorkspace();
  const bundledNativePath=path.join(root,'data/execution/native-artifacts.json');
  const nativeRegistries=local
-  ?[path.join(local,'data/execution/native-artifacts.json'),builtinProgramPath,bundledNativePath]
-  :[builtinProgramPath,bundledNativePath];
+  ?[builtinProgramV3Path,path.join(local,'data/execution/native-artifacts.json'),builtinProgramPath,bundledNativePath]
+  :[builtinProgramV3Path,builtinProgramPath,bundledNativePath];
  return nativeRegistries.find(file=>fs.existsSync(file)&&read(file).sources.some((entry:{sourceId:string})=>entry.sourceId===id));
 }
 const read=(p:string)=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));

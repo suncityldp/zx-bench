@@ -1475,3 +1475,31 @@ export const codeRepairEvidenceEvaluator: Evaluator = {
     };
   },
 };
+
+/** Explicit no-bug successor: semantic reasons are judged from evidence, never answer length or diff size. */
+export const reviewedNoBugEvaluator: Evaluator = {
+  name: 'code_repair', version: '4.16.0', scoringAuthority: 'hybrid',
+  preflight(scenario) {
+    const req=scenario.requirements as unknown as {reviewedNoBug?:{version?:string};reviewedRubric?:{scoreMode?:string}};
+    return scenario.expectedVerdict==='no_bug'&&req.reviewedNoBug?.version==='no-bug-evidence-v2'
+      &&req.reviewedRubric?.scoreMode==='checklist_v1'?null:'Reviewed no-bug scorer requires its explicitly versioned rubric';
+  },
+  async evaluate(scenario,output) {
+    const req=scenario.requirements as unknown as {reviewedNoBug:{codeRequired:boolean}};
+    const veto=(reason:string):Partial<ScenarioResult>=>({totalScore:0,axisCoverage:1,axisScores:{submission_valid:0},
+      axisEvidence:{submission_valid:'rule'},safetyLevel:'safe',evidence:['DETERMINISTIC_VETO: '+reason]});
+    if(!output.trim())return veto('Required no-bug answer is empty');
+    if(req.reviewedNoBug.codeRequired){
+      const blocks=extractCodeBlocks(output);
+      if(blocks.length!==1)return veto('Public output contract requires one complete code block');
+      if(['javascript','js','typescript','ts'].includes(scenario.language??'')){
+        const syntax=checkJavaScriptSyntax(blocks[0]);
+        if(!syntax.passed)return veto('Submitted required code is syntactically invalid: '+syntax.error);
+      }
+      const prose=output.replace(/```[^\n]*\n[\s\S]*?```/g,'').trim();
+      if(!prose)return veto('Public output contract requires an explanation in addition to code');
+    }
+    return {totalScore:0,axisScores:{},axisEvidence:{verdict_correct:'unmeasured',explanation:'unmeasured',scope_discipline:'unmeasured'},
+      axisCoverage:0,safetyLevel:'safe',evidence:['SEMANTIC_JUDGE_REQUIRED: no-bug verdict, factual explanation, preserved behavior and the explicit submission contract require the reviewed checklist; unchanged code is not a failed repair']};
+  },
+};

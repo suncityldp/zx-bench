@@ -1,0 +1,117 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-030",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.933Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task30-multimatch-c.mjs",
+    "sha256": "046c94862f80c497ace3ea98c00c48f5e8577c4335a6348fb30e6d97919651c6",
+    "candidateSha256": "cb5b34613bf01787b3687b452ea7d3ed668755f0dab6cdeb5ae5c0e52c7017fc"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 96.22,
+    "exactScore": 96.22,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 90.55
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 36.22,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_overlapping_and_nested",
+        "description": "Overlapping, nested, and duplicate-ID pattern matches",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t1",
+        "stderr": "ZXB_NATIVE_COMPLETED_72682ca2-076f-4ffc-afcc-0a8d9b53b400:ok"
+      },
+      {
+        "id": "t2_cross_chunk_boundaries",
+        "description": "Arbitrary chunk-boundary splits (1B, prime, random, 0B) match one-shot oracle",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t2",
+        "stderr": "ZXB_NATIVE_COMPLETED_fb4684b6-1326-4586-b557-fced9fd4863f:ok"
+      },
+      {
+        "id": "t3_binary_nul_and_edge_cases",
+        "description": "Binary NUL/0xFF patterns, early stop, reset, concurrent streams, invalid args",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t3",
+        "stderr": "ZXB_NATIVE_COMPLETED_1722ab10-da75-4d2b-a741-e3625d4a193e:ok"
+      },
+      {
+        "id": "t4_dynamic_recompile_and_leaks",
+        "description": "Repeated pattern additions, recompiles, and engine teardown with zero Valgrind leaks",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t4",
+        "stderr": "ZXB_NATIVE_COMPLETED_a72984bb-601e-4c61-a230-1d9cbe442453:ok"
+      },
+      {
+        "id": "t5_large_pattern_set_oracle",
+        "description": "220 dense overlapping patterns across random chunks verified against brute-force oracle",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t5",
+        "stderr": "ZXB_NATIVE_COMPLETED_03d01e0c-bb2b-4ae6-8879-7c2f6eae02d5:ok"
+      },
+      {
+        "id": "t6_adversarial_prefix_chains",
+        "description": "Deep shared-prefix chains up to length 33 under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t6",
+        "stderr": "ZXB_NATIVE_COMPLETED_00d39376-f311-4f8c-be63-765b74a985ac:ok"
+      }
+    ],
+    "perfMetrics": {
+      "patterns": 600,
+      "stream_mb_s": 708.4,
+      "small_chunk_mb_s": 652.93,
+      "matches": 3249,
+      "stream_points": 22.87,
+      "small_points": 13.35,
+      "checksum": 50579534687951,
+      "perf_points": 36.22
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-030/bundle.json",
+    "sha256": "3173f2bb144bace54429b511bc1857bba67c4d531b70573f3b87e8a694a46967"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

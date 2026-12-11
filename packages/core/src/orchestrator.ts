@@ -968,8 +968,11 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   const adoptedReviewedSemantic = Boolean(scenario.benchmarkSource) && scenario.grader === 'hallucination_resistance'
     && (scenario.scenarioVersion?.endsWith('+reviewed-judge-v1') || scenario.scenarioVersion === '5.0.2');
   const requiresSemanticJudge = result.evidence?.some(e => e.startsWith('SEMANTIC_JUDGE_REQUIRED:'));
+  if(requiresSemanticJudge)weights={deterministic:0,judge:1};
+  if(result.evidence?.some(e=>e.startsWith('DETERMINISTIC_CHECKLIST_COMPLETE:')))weights={deterministic:1,judge:0};
+  const deterministicVeto=result.evidence?.some(e=>e.startsWith('DETERMINISTIC_VETO:'));
   if (evalConfig.judgeEnabled && judgeOptions && weights.judge > 0 && result.environmentError !== true
-      && (!adoptedReviewedSemantic || requiresSemanticJudge)) {
+       && !deterministicVeto && (!adoptedReviewedSemantic || requiresSemanticJudge)) {
     onProgress?.('ai_judge');
     const judgeInput: JudgeInput = {
       questionId: scenario.id,

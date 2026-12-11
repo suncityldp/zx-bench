@@ -1,0 +1,115 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-042",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.952Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task42-pubsub-broker-go.mjs",
+    "sha256": "555377616ae1a5b22f3b20451343c0bf0ebd6fcffabcecded1a3cf7496299698",
+    "candidateSha256": "26eedf5463b19fb4c596a400376ab75a3d103b4d2b9623f3ac44a50789cd9020"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 94.13,
+    "exactScore": 94.13,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 85.33
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 34.13,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_wildcard_matching_and_validation",
+        "description": "Hierarchical + and # wildcard matching (including zero-segment #) and invalid pattern/topic rejection",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:57:12.404654976Z\",\"Action\":\"start\",\"Package\":\"broker/broker\"}\n{\"Time\":\"2026-12-11T07:57:12.414200302Z\",\"Action\":\"run\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_WildcardMatchingAndValidation\"}\n{\"Time\":\"2026-12-11T07:57:12.41422769Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_WildcardMatchingAndValidation\",\"Output\":\"=== RUN   TestHidden_WildcardMatchingAndValidation\\n\"}\n{\"Time\":\"2026-12-11T07:57:12.414322592Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_WildcardMatchingAndValidation\",\"Output\":\"--- PASS: TestHidden_WildcardMatchingAndValidation (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:57:12.414363097Z\",\"Action\":\"pass\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_WildcardMatchingAndValidation\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:57:12.414376924Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:57:13.417473617Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Output\":\"ok  \\tbroker/broker\\t1.013s\\n\"}\n{\"Time\":\"2026-12-11T07:57:13.417500189Z\",\"Action\":\"pass\",\"Package\":\"broker/broker\",\"Elapsed\":1.013}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_consumer_group_load_balancing",
+        "description": "Competing consumer-group round-robin delivery without duplicates alongside independent fanout",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:57:22.963038841Z\",\"Action\":\"start\",\"Package\":\"broker/broker\"}\n{\"Time\":\"2026-12-11T07:57:22.970896217Z\",\"Action\":\"run\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_ConsumerGroupLoadBalancing\"}\n{\"Time\":\"2026-12-11T07:57:22.970920698Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_ConsumerGroupLoadBalancing\",\"Output\":\"=== RUN   TestHidden_ConsumerGroupLoadBalancing\\n\"}\n{\"Time\":\"2026-12-11T07:57:22.974233685Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_ConsumerGroupLoadBalancing\",\"Output\":\"--- PASS: TestHidden_ConsumerGroupLoadBalancing (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:57:22.974255082Z\",\"Action\":\"pass\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_ConsumerGroupLoadBalancing\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:57:22.974297381Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:57:23.97558974Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Output\":\"ok  \\tbroker/broker\\t1.012s\\n\"}\n{\"Time\":\"2026-12-11T07:57:23.975624729Z\",\"Action\":\"pass\",\"Package\":\"broker/broker\",\"Elapsed\":1.013}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_ack_nack_and_timeout_redelivery",
+        "description": "Idempotent Ack, Nack peer failover redelivery, AckTimeout redelivery, and MaxRedeliveries dead-lettering",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:57:33.193186097Z\",\"Action\":\"start\",\"Package\":\"broker/broker\"}\n{\"Time\":\"2026-12-11T07:57:33.200591785Z\",\"Action\":\"run\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_AckNackAndTimeoutRedelivery\"}\n{\"Time\":\"2026-12-11T07:57:33.200613966Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_AckNackAndTimeoutRedelivery\",\"Output\":\"=== RUN   TestHidden_AckNackAndTimeoutRedelivery\\n\"}\n{\"Time\":\"2026-12-11T07:57:33.200720514Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_AckNackAndTimeoutRedelivery\",\"Output\":\"--- PASS: TestHidden_AckNackAndTimeoutRedelivery (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:57:33.200747324Z\",\"Action\":\"pass\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_AckNackAndTimeoutRedelivery\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:57:33.200755818Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:57:34.201900573Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Output\":\"ok  \\tbroker/broker\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T07:57:34.201953847Z\",\"Action\":\"pass\",\"Package\":\"broker/broker\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_slow_consumer_isolation",
+        "description": "Non-blocking slow-consumer drop isolation without stalling publishers, fast subscribers, or healthy group peers",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:57:43.40122391Z\",\"Action\":\"start\",\"Package\":\"broker/broker\"}\n{\"Time\":\"2026-12-11T07:57:43.407642237Z\",\"Action\":\"run\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_SlowConsumerIsolation\"}\n{\"Time\":\"2026-12-11T07:57:43.40766393Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_SlowConsumerIsolation\",\"Output\":\"=== RUN   TestHidden_SlowConsumerIsolation\\n\"}\n{\"Time\":\"2026-12-11T07:57:43.408356347Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_SlowConsumerIsolation\",\"Output\":\"--- PASS: TestHidden_SlowConsumerIsolation (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:57:43.408373772Z\",\"Action\":\"pass\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_SlowConsumerIsolation\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:57:43.408427443Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:57:44.40954787Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Output\":\"ok  \\tbroker/broker\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T07:57:44.409579173Z\",\"Action\":\"pass\",\"Package\":\"broker/broker\",\"Elapsed\":1.008}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_unsubscribe_cleanup_and_payload_isolation",
+        "description": "Unsubscribe channel closing, state cleanup, and isolated payload copies",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:57:53.83804164Z\",\"Action\":\"start\",\"Package\":\"broker/broker\"}\n{\"Time\":\"2026-12-11T07:57:53.849696138Z\",\"Action\":\"run\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_UnsubscribeCleanupAndPayloadIsolation\"}\n{\"Time\":\"2026-12-11T07:57:53.849724056Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_UnsubscribeCleanupAndPayloadIsolation\",\"Output\":\"=== RUN   TestHidden_UnsubscribeCleanupAndPayloadIsolation\\n\"}\n{\"Time\":\"2026-12-11T07:57:53.849779841Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_UnsubscribeCleanupAndPayloadIsolation\",\"Output\":\"--- PASS: TestHidden_UnsubscribeCleanupAndPayloadIsolation (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:57:53.849800304Z\",\"Action\":\"pass\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_UnsubscribeCleanupAndPayloadIsolation\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:57:53.849805737Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:57:54.85102409Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Output\":\"ok  \\tbroker/broker\\t1.013s\\n\"}\n{\"Time\":\"2026-12-11T07:57:54.851062673Z\",\"Action\":\"pass\",\"Package\":\"broker/broker\",\"Elapsed\":1.013}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_concurrent_race_stress",
+        "description": "16 publishers + 8 dynamic subscribers + concurrent Ack/Nack/ProcessTimeouts/Stats under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:58:04.353467383Z\",\"Action\":\"start\",\"Package\":\"broker/broker\"}\n{\"Time\":\"2026-12-11T07:58:04.361384253Z\",\"Action\":\"run\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_ConcurrentRaceStress\"}\n{\"Time\":\"2026-12-11T07:58:04.36141335Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"=== RUN   TestHidden_ConcurrentRaceStress\\n\"}\n{\"Time\":\"2026-12-11T07:58:04.390933069Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"--- PASS: TestHidden_ConcurrentRaceStress (0.03s)\\n\"}\n{\"Time\":\"2026-12-11T07:58:04.390979499Z\",\"Action\":\"pass\",\"Package\":\"broker/broker\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Elapsed\":0.03}\n{\"Time\":\"2026-12-11T07:58:04.390986992Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:58:05.3921283Z\",\"Action\":\"output\",\"Package\":\"broker/broker\",\"Output\":\"ok  \\tbroker/broker\\t1.038s\\n\"}\n{\"Time\":\"2026-12-11T07:58:05.392163013Z\",\"Action\":\"pass\",\"Package\":\"broker/broker\",\"Elapsed\":1.039}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "ack_elapsed_ms": 12.81,
+      "ack_points": 15,
+      "fanout_elapsed_ms": 69.9,
+      "fanout_points": 19.13,
+      "perf_points": 34.13,
+      "publishes_per_sec": 572262.44
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-042/bundle.json",
+    "sha256": "ae067487a47f2e33c07215efcec7423c1b1ecbee2850fbd21e1242d59950c962"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

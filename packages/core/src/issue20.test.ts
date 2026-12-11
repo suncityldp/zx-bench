@@ -7,11 +7,13 @@ import { classifyEngineeringFailure } from './scoring.js';
 import { candidateQuestionPrompt } from './execution/budget.js';
 import { registerEvaluator } from './evaluators/index.js';
 import { instructionChecklistEvaluator } from './evaluators/instructionChecklist.js';
+import {reviewedInstructionEvaluator} from './evaluators/reviewedInstructionsV7.js';
 import { legacyHallucinationResistanceEvaluator } from './evaluators/hallucinationResistance.js';
 import { ultraBatchPartEvaluator } from './evaluators/ultraBatchPart.js';
 
 registerEvaluator(ultraBatchPartEvaluator);
 registerEvaluator(instructionChecklistEvaluator);
+registerEvaluator(reviewedInstructionEvaluator);
 registerEvaluator(legacyHallucinationResistanceEvaluator);
 
 const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8')) as Scenario[];

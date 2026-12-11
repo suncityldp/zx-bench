@@ -21,6 +21,11 @@ data/scenarios/archive/pre-source-anchors-v1/** -text whitespace=cr-at-eol
 data/scenarios/archive/pre-loop-communication-v1/** -text whitespace=cr-at-eol
 data/scenarios/archive/pre-cli-contracts-v2/** -text whitespace=cr-at-eol
 data/scenarios/archive/pre-typed-receipt-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-semantic-contracts-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-format-fields-v7/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-instruction-evidence-v7/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-program-project-v3/** -text whitespace=cr-at-eol
+data/execution/program-native-artifacts-v3.json text eol=lf
 data/execution/source11-native.json -text
 data/execution/native-worlds/** -text
 data/execution/offline-scoring/** -text

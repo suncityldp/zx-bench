@@ -1,0 +1,116 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-023",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.922Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task23-spatial-idx-js.mjs",
+    "sha256": "3cb42198821442a1d8528917f4b6783c20166ae4e25394c1cb2a3a2b208a1aa7",
+    "candidateSha256": "6f9abd083757135b310a9edaf96f04f8cf01981b0e1082162fca76f82aede8c6"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 86.49,
+    "exactScore": 86.49,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 66.22
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 26.49,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_bbox_overlap_and_boundaries",
+        "description": "Inclusive bounding-box overlap, edge/corner touching, zero-area queries, and deterministic ID ordering",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_bbox_overlap_and_boundaries\n\nZXB_NATIVE_COMPLETED_029e0763-6d54-45fb-a428-459eb95e760b:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_exact_knn_points_and_boxes",
+        "description": "Exact Euclidean point-to-box k-NN distances, enclosing boxes, inclusive maxDistance, and filters",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_exact_knn_points_and_boxes\n\nZXB_NATIVE_COMPLETED_569063ad-0179-4fa8-96cc-556d63c51779:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_knn_tie_breaking_determinism",
+        "description": "Insertion-order independent deterministic tie-breaking on equidistant points and boxes",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_knn_tie_breaking_determinism\n\nZXB_NATIVE_COMPLETED_1b05b8d2-ef48-4e3c-bf49-547d8aae6dbb:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_update_and_delete_correctness",
+        "description": "Update replacement without ghost duplicates, clean removal, and live bounds tightening",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_update_and_delete_correctness\n\nZXB_NATIVE_COMPLETED_bc41a74f-4d3a-45b3-a426-72bae7a9e2f6:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_heavy_churn_oracle_parity",
+        "description": "Randomized heavy insert/delete/update churn verified against brute-force oracle for box and k-NN",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_heavy_churn_oracle_parity\n\nZXB_NATIVE_COMPLETED_9d2fc2cb-7dd5-4511-b489-1be6f1f70221:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_input_validation_and_edge_cases",
+        "description": "Coordinate validation errors, single-item index, extreme coordinate magnitudes, and micro-clusters",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_input_validation_and_edge_cases\n\nZXB_NATIVE_COMPLETED_68725928-0e10-42cb-9ef3-09f1b172e73b:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "live_entries": 25000,
+      "queries_run": 10000,
+      "total_box_hits": 144573,
+      "total_knn_hits": 50000,
+      "query_elapsed_ms": 132.61,
+      "qps": 75407.4,
+      "perf_points": 26.49
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-023/bundle.json",
+    "sha256": "cee90d589b06ce38578018a23a2fed8705f216d2c31843f72e247455a02b127c"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

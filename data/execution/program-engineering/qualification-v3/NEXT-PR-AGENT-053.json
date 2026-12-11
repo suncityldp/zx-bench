@@ -1,0 +1,112 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-053",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.969Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task53-policy-engine-js.mjs",
+    "sha256": "dbb979d1eb8d73d3cadd8156c8b031c280d9120bb9b5c367937b3c7d69999b27",
+    "candidateSha256": "5baf7552bdda5eda27750e2d4bfbe88d0a7f6721322a603faadf9af4b7d2b7ee"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 99.94,
+    "exactScore": 99.94,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 99.85
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 39.94,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1",
+        "description": "inheritance_and_deny_override",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_f9b3a5d3-bf3e-4498-be11-6562cd078fce:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2",
+        "description": "nested_group_membership",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_778b93bf-591b-4cdf-b56a-06cd2a256fe1:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3",
+        "description": "tenant_and_half_open_time_bounds",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_5a2caae6-755e-4b54-bb96-c644edb2e830:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4",
+        "description": "segment_globs_and_path_validation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_ead66785-c60e-48ae-aadc-86b7caeef78e:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5",
+        "description": "atomic_updates_cache_invalidation_isolation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_83bb2099-fd2a-4748-90a0-a482dcf2abaa:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6",
+        "description": "deep_role_chain_and_bounded_cache",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_be011f2b-99d7-46db-bfbb-49787e55686b:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "decisions_per_sec": 2965240.3730001957,
+      "approved": 250000,
+      "perf_points": 39.94
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-053/bundle.json",
+    "sha256": "87884e719a8586bca7acf60a6da326df791751eac1c67a8bd9e4fbbb9f77355d"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

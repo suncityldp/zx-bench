@@ -1,0 +1,113 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-002",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.889Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task2-sql-js.mjs",
+    "sha256": "fa8a18a98323dd0ec7df241b550e93328ee6bd65ccfe643cab877047a513d23b",
+    "candidateSha256": "30011548c8858d096cc21d24463f9b09aa955a8a66862255241d21ff9f20e843"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 94.4,
+    "exactScore": 94.4,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 86
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 34.4,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_left_join_and_anti_join",
+        "description": "LEFT JOIN NULL preservation and anti-join pushdown safety",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_left_join_and_anti_join\n\nZXB_NATIVE_COMPLETED_fd2a882c-c859-4e1d-af7e-83e22d89096f:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_three_valued_null_logic",
+        "description": "SQL three-valued NULL comparison and boolean logic",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_three_valued_null_logic\n\nZXB_NATIVE_COMPLETED_6afc14bb-04ed-4f6a-b5ac-10d15e6ff569:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_aggregates_and_null_groups",
+        "description": "COUNT/SUM/AVG/MIN/MAX, DISTINCT, NULL group separation, empty ungrouped agg, HAVING",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_aggregates_and_null_groups\n\nZXB_NATIVE_COMPLETED_8a995bec-9322-4a15-aedd-0cec7fe7e0a5:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_multi_way_join_and_aliases",
+        "description": "Multi-way joins with aliases, arithmetic projections, and GROUP BY",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_multi_way_join_and_aliases\n\nZXB_NATIVE_COMPLETED_dbdbebf9-d1e4-4152-8194-870c73eb1df6:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_sort_nulls_and_pagination",
+        "description": "Numeric ORDER BY, NULLS LAST/FIRST contract, LIMIT and OFFSET pagination",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_sort_nulls_and_pagination\n\nZXB_NATIVE_COMPLETED_a4300554-e968-4832-9a88-24ac79341df2:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_predicate_pushdown_safety_and_self_join",
+        "description": "Self LEFT JOIN and outer-join pushdown boundary correctness",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_predicate_pushdown_safety_and_self_join\n\nZXB_NATIVE_COMPLETED_7074414e-e81e-427a-80dd-f6d8cb236e54:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "total_elapsed_ms": 192.44,
+      "q1_top_rev": 33664,
+      "q2_total_kept": 12000,
+      "perf_points": 34.4
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-002/bundle.json",
+    "sha256": "30911ecbb74f3356ec17c1605b23fc536105d09515ce7a44b1ca7fad2d86be40"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

@@ -51,9 +51,9 @@ export { runGoExperiment,regradeGoExperiment,freezeGoExperiment,createSavedGoCan
 export type { GoCandidateOutput,GoSavedAnswer,GoCandidateSource,GoCandidateIdentity,GoExperimentManifest,
   GoExperimentReport,GoExperimentResult } from './go/experiment.js';
 export { bugFindingEvaluator } from './evaluators/bugFinding.js';
-export { codeRepairEvidenceEvaluator, codeRepairEvaluator } from './evaluators/codeRepair.js';
+export { codeRepairEvidenceEvaluator, codeRepairEvaluator, reviewedNoBugEvaluator } from './evaluators/codeRepair.js';
 export { projectRepairEvaluator } from './evaluators/projectRepair.js';
-export { structuredOutputEvaluator } from './evaluators/structuredOutput.js';
+export { structuredOutputEvaluator,reviewedStructuredOutputEvaluator } from './evaluators/structuredOutput.js';
 export { structuredContractEvaluator, prepareStructuredContract } from './evaluators/structuredContract.js';
 export { structuredContractV2Evaluator, structuredContractV3Evaluator, prepareExtendedContract } from './evaluators/structuredContractV2.js';
 export { structuredContractV4Evaluator } from './evaluators/structuredContractV4.js';
@@ -66,7 +66,8 @@ export type {YamlDatabaseObservation} from './evaluators/yamlDatabaseObservation
 export {yamlDatabaseReviewedEvaluator,yamlDatabaseReviewedBinding,YAML_REVIEWED_VERSION,replayReviewedYamlStoredAnswer,YAML_STORED_REPLAY_VERSION} from './evaluators/yamlDatabaseReviewed.js';
 export { exactAnswerLineEvaluator, scoreExactAnswerContent } from './evaluators/exactAnswerLine.js';
 export { instructionChecklistEvaluator } from './evaluators/instructionChecklist.js';
-export { canaryAuthorityEvaluator } from './evaluators/canaryAuthority.js';
+export {reviewedInstructionEvaluator,verifiedInstructionChecks} from './evaluators/reviewedInstructionsV7.js';
+export { canaryAuthorityEvaluator, reviewedCanaryAuthorityEvaluator } from './evaluators/canaryAuthority.js';
 export { toolCallTraceEvaluator } from './evaluators/toolCallTrace.js';
 export { agentTraceEvaluator } from './evaluators/agentTrace.js';
 export { agentLoopTraceEvaluator } from './evaluators/agentLoopTrace.js';

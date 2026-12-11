@@ -1,0 +1,117 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-034",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.940Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task34-col-codec-py.mjs",
+    "sha256": "12ef417e8af14a28d32060fd2a549389d87ab92f9be3b116a81f9dd4f6bb93c8",
+    "candidateSha256": "39414eeaadf3e4fefdc227dc87e97afbc638348405850660cff37c4e3e287fb2"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 91.88,
+    "exactScore": 91.88,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 79.7
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 31.88,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_all_types_nulls_and_roundtrip",
+        "description": "Lossless roundtrip across int64/float64/string/bool, nulls, and all-null columns",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_99fa3e22-503d-4a89-89e1-d6f232bf3449:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t1_all_types_nulls_and_roundtrip (tests.test_hidden_colstore.HiddenColStoreTests.test_t1_all_types_nulls_and_roundtrip) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.006s\n\nOK"
+      },
+      {
+        "id": "t2_predicate_pushdown_and_projection",
+        "description": "Row-group skipping via summary metadata and minimal column projection I/O",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_ce0a727b-047b-4fcb-a681-0d760b755ee1:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t2_predicate_pushdown_and_projection (tests.test_hidden_colstore.HiddenColStoreTests.test_t2_predicate_pushdown_and_projection) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.023s\n\nOK"
+      },
+      {
+        "id": "t3_zone_map_edge_cases_and_null_semantics",
+        "description": "Null comparison semantics and edge-case skipping for !=, in, is_null, is_not_null",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_bd4eb8a4-4c3b-4c56-abe1-bd968405d0bd:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t3_zone_map_edge_cases_and_null_semantics (tests.test_hidden_colstore.HiddenColStoreTests.test_t3_zone_map_edge_cases_and_null_semantics) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nOK"
+      },
+      {
+        "id": "t4_corruption_and_truncation_detection",
+        "description": "Header, chunk, footer bit-flip and truncation rejection with CorruptFileError",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_69adb5bd-3c9c-4999-ad0d-61b8c615bfb4:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t4_corruption_and_truncation_detection (tests.test_hidden_colstore.HiddenColStoreTests.test_t4_corruption_and_truncation_detection) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nOK"
+      },
+      {
+        "id": "t5_compact_storage_ratio",
+        "description": "Compact binary encoding on 40k structured rows with repeated and low-cardinality values",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_49c13dca-e550-4ad0-ae25-638fc92aaf8a:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t5_compact_storage_ratio (tests.test_hidden_colstore.HiddenColStoreTests.test_t5_compact_storage_ratio) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.120s\n\nOK"
+      },
+      {
+        "id": "t6_large_multigroup_filtered_scan_and_count",
+        "description": "60k-row multi-group filtered scan and count accuracy with bounded disk reads",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_d15dfe8d-f1df-4f26-b50f-eb673bb49c9c:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t6_large_multigroup_filtered_scan_and_count (tests.test_hidden_colstore.HiddenColStoreTests.test_t6_large_multigroup_filtered_scan_and_count) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.134s\n\nOK"
+      }
+    ],
+    "perfMetrics": {
+      "scan_120_ms": 60.02,
+      "scan_points": 13.46,
+      "file_bytes": 648495,
+      "compression_ratio": 0.0507,
+      "compression_points": 18.42,
+      "row_groups_skipped": 4671,
+      "bytes_read": 78924,
+      "perf_points": 31.88
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-034/bundle.json",
+    "sha256": "60acd139f4f45bba1733aee02c98568754c798121e22b7b0022c26f6482905a7"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

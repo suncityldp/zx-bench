@@ -1,0 +1,115 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-054",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.971Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task54-lease-coord-go.mjs",
+    "sha256": "12b3c19a319c74274831cb24b6f690e4859e577617836a5779d1b7d573008cb4",
+    "candidateSha256": "0983c3f36a2375f98c93fc3e7f5669f667c07c345a24c70d3c7ddbd7fa35155a"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 92.5,
+    "exactScore": 92.5,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 81.25
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 32.5,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_fencing_tokens_reject_stale_writes",
+        "description": "Strictly monotonic fencing tokens rejecting stale, expired, released, and forged holder writes",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:59:27.5811574Z\",\"Action\":\"start\",\"Package\":\"leasecoord/leasecoord\"}\n{\"Time\":\"2026-12-11T07:59:27.590597662Z\",\"Action\":\"run\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_FencingTokensRejectStaleWrites\"}\n{\"Time\":\"2026-12-11T07:59:27.590628817Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_FencingTokensRejectStaleWrites\",\"Output\":\"=== RUN   TestHidden_FencingTokensRejectStaleWrites\\n\"}\n{\"Time\":\"2026-12-11T07:59:27.590660466Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_FencingTokensRejectStaleWrites\",\"Output\":\"--- PASS: TestHidden_FencingTokensRejectStaleWrites (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:59:27.590684618Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_FencingTokensRejectStaleWrites\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:59:27.590762004Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:59:28.592108963Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"ok  \\tleasecoord/leasecoord\\t1.011s\\n\"}\n{\"Time\":\"2026-12-11T07:59:28.592147751Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Elapsed\":1.011}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_deterministic_ttl_expiry_and_renewal",
+        "description": "Deterministic TTL expiry boundaries, ownership/token validation on renew/release, and batch expiration",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:59:37.976991401Z\",\"Action\":\"start\",\"Package\":\"leasecoord/leasecoord\"}\n{\"Time\":\"2026-12-11T07:59:37.984145695Z\",\"Action\":\"run\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_DeterministicTTLExpiryAndRenewal\"}\n{\"Time\":\"2026-12-11T07:59:37.984170022Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_DeterministicTTLExpiryAndRenewal\",\"Output\":\"=== RUN   TestHidden_DeterministicTTLExpiryAndRenewal\\n\"}\n{\"Time\":\"2026-12-11T07:59:37.984472521Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_DeterministicTTLExpiryAndRenewal\",\"Output\":\"--- PASS: TestHidden_DeterministicTTLExpiryAndRenewal (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:59:37.984486952Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_DeterministicTTLExpiryAndRenewal\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:59:37.984511832Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:59:38.985649395Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"ok  \\tleasecoord/leasecoord\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T07:59:38.98568149Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_revision_watch_resume_and_compaction",
+        "description": "Prefix watch replay from revision without gaps or duplicates, reconnect resume, and compaction errors",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:59:48.288971213Z\",\"Action\":\"start\",\"Package\":\"leasecoord/leasecoord\"}\n{\"Time\":\"2026-12-11T07:59:48.296405924Z\",\"Action\":\"run\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_RevisionWatchResumeAndCompaction\"}\n{\"Time\":\"2026-12-11T07:59:48.296432603Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_RevisionWatchResumeAndCompaction\",\"Output\":\"=== RUN   TestHidden_RevisionWatchResumeAndCompaction\\n\"}\n{\"Time\":\"2026-12-11T07:59:48.296909191Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_RevisionWatchResumeAndCompaction\",\"Output\":\"--- PASS: TestHidden_RevisionWatchResumeAndCompaction (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:59:48.296939621Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_RevisionWatchResumeAndCompaction\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:59:48.296944725Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:59:49.29842241Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"ok  \\tleasecoord/leasecoord\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T07:59:49.298452465Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_value_isolation_and_watch_lifecycle",
+        "description": "Defensive byte-slice isolation, idempotent watcher cancel, and clean Coordinator.Close semantics",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:59:58.615413402Z\",\"Action\":\"start\",\"Package\":\"leasecoord/leasecoord\"}\n{\"Time\":\"2026-12-11T07:59:58.622463409Z\",\"Action\":\"run\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ValueIsolationAndWatchLifecycle\"}\n{\"Time\":\"2026-12-11T07:59:58.622484113Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ValueIsolationAndWatchLifecycle\",\"Output\":\"=== RUN   TestHidden_ValueIsolationAndWatchLifecycle\\n\"}\n{\"Time\":\"2026-12-11T07:59:58.622948711Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ValueIsolationAndWatchLifecycle\",\"Output\":\"--- PASS: TestHidden_ValueIsolationAndWatchLifecycle (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:59:58.622967069Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ValueIsolationAndWatchLifecycle\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:59:58.622971762Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:59:59.623906119Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"ok  \\tleasecoord/leasecoord\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T07:59:59.623948259Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_concurrent_lease_churn_race_stress",
+        "description": "16-goroutine concurrent lease churn, expiry, stats, and watch streams under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:00:08.926416613Z\",\"Action\":\"start\",\"Package\":\"leasecoord/leasecoord\"}\n{\"Time\":\"2026-12-11T08:00:08.947758195Z\",\"Action\":\"run\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentLeaseChurnRaceStress\"}\n{\"Time\":\"2026-12-11T08:00:08.947787498Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentLeaseChurnRaceStress\",\"Output\":\"=== RUN   TestHidden_ConcurrentLeaseChurnRaceStress\\n\"}\n{\"Time\":\"2026-12-11T08:00:08.966980641Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentLeaseChurnRaceStress\",\"Output\":\"--- PASS: TestHidden_ConcurrentLeaseChurnRaceStress (0.02s)\\n\"}\n{\"Time\":\"2026-12-11T08:00:08.967011271Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentLeaseChurnRaceStress\",\"Elapsed\":0.02}\n{\"Time\":\"2026-12-11T08:00:08.967019443Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:00:09.968801354Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"ok  \\tleasecoord/leasecoord\\t1.042s\\n\"}\n{\"Time\":\"2026-12-11T08:00:09.968833384Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Elapsed\":1.042}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_concurrent_contention_exclusivity",
+        "description": "12-goroutine hot-key acquisition exclusivity and strictly monotonic tokens across 80 rounds",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:00:19.201847903Z\",\"Action\":\"start\",\"Package\":\"leasecoord/leasecoord\"}\n{\"Time\":\"2026-12-11T08:00:19.209560395Z\",\"Action\":\"run\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentContentionExclusivity\"}\n{\"Time\":\"2026-12-11T08:00:19.209585141Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentContentionExclusivity\",\"Output\":\"=== RUN   TestHidden_ConcurrentContentionExclusivity\\n\"}\n{\"Time\":\"2026-12-11T08:00:19.213459243Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentContentionExclusivity\",\"Output\":\"--- PASS: TestHidden_ConcurrentContentionExclusivity (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T08:00:19.2134779Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentContentionExclusivity\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T08:00:19.213482468Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:00:20.214850511Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"ok  \\tleasecoord/leasecoord\\t1.013s\\n\"}\n{\"Time\":\"2026-12-11T08:00:20.214873399Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Elapsed\":1.013}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "churn_elapsed_ms": 121.21,
+      "churn_points": 17.5,
+      "expire_elapsed_ms": 0.121,
+      "expire_points": 15,
+      "ops_per_sec": 1650069.72,
+      "perf_points": 32.5
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-054/bundle.json",
+    "sha256": "b9da63a21bda5bb5a6463ec0a0910e40ef99a09f3950837210fb7d8ed15e3f71"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

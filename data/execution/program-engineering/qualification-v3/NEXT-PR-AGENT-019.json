@@ -1,0 +1,114 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-019",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.916Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task19-diff-merge-py.mjs",
+    "sha256": "a9867cd771b57d0d7385a9c7c31ed2a1104a1687662cc7b758c196c8ea240844",
+    "candidateSha256": "2add94d83b8a55e1d3e3939fdde79bbe18fbb05a3c95640c20acf726d0b52f31"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 91.15,
+    "exactScore": 91.15,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 77.88
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 31.15,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_minimal_diff_optimality_and_roundtrip",
+        "description": "Exact minimal edit distance optimality and lossless patch roundtrip across edge and random cases",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_50217d5d-6234-4046-b2a4-67e90e9ee202:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t1_minimal_diff_optimality_and_roundtrip (tests.test_hidden_textmerge.HiddenTextMergeTests.test_t1_minimal_diff_optimality_and_roundtrip) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nOK"
+      },
+      {
+        "id": "t2_clean_3way_merges_and_convergent_edits",
+        "description": "Non-overlapping merges and deduplicated convergent edits, insertions, and deletions",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_113da89e-59db-4db7-b924-cc9b4b29591b:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t2_clean_3way_merges_and_convergent_edits (tests.test_hidden_textmerge.HiddenTextMergeTests.test_t2_clean_3way_merges_and_convergent_edits) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK"
+      },
+      {
+        "id": "t3_overlapping_conflicts_and_markers",
+        "description": "Overlapping hunks, insert-inside-delete, divergent inserts, and exact merge/diff3 markers",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_6540e219-a03e-4eb5-996b-b2e3d67d6917:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t3_overlapping_conflicts_and_markers (tests.test_hidden_textmerge.HiddenTextMergeTests.test_t3_overlapping_conflicts_and_markers) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK"
+      },
+      {
+        "id": "t4_whitespace_and_newline_edge_cases",
+        "description": "Strict vs whitespace-tolerant 3-way merging with re-indentation and substantive edits",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_c42e9c3a-2680-40b1-91e6-ce2c327ec40a:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t4_whitespace_and_newline_edge_cases (tests.test_hidden_textmerge.HiddenTextMergeTests.test_t4_whitespace_and_newline_edge_cases) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK"
+      },
+      {
+        "id": "t5_block_moves_and_structural_boundaries",
+        "description": "Block-move clean merges, moved-block edit conflict detection, and unified diff formatting",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_abe23796-9044-4569-a008-c3a63b834145:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t5_block_moves_and_structural_boundaries (tests.test_hidden_textmerge.HiddenTextMergeTests.test_t5_block_moves_and_structural_boundaries) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK"
+      },
+      {
+        "id": "t6_large_20k_line_correctness",
+        "description": "20,000-line minimal diff and 3-way merge with disjoint, convergent, and conflicting edits",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_43cddfc3-1133-443e-ad49-4cf9b5f3312b:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t6_large_20k_line_correctness (tests.test_hidden_textmerge.HiddenTextMergeTests.test_t6_large_20k_line_correctness) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.050s\n\nOK"
+      }
+    ],
+    "perfMetrics": {
+      "diff_20k_elapsed_ms": 44.91,
+      "diff_points": 15.88,
+      "merge_20k_elapsed_ms": 105.55,
+      "merge_points": 15.27,
+      "perf_points": 31.15
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-019/bundle.json",
+    "sha256": "0f0f6f5a838f2969bfd65faec30393f1740444a0955a7df0cee3a79685645656"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

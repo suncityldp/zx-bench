@@ -1,0 +1,118 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-015",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.909Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task15-lz77-c.mjs",
+    "sha256": "dadb787529cd67037b592911afca883ceb9e745dd4204c974beb1d1ea0028be9",
+    "candidateSha256": "86a65f368dfef1971662afb615a15230407223c4c0c43e5c562b6b491a1af490"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 100,
+    "exactScore": 100,
+    "full": true,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 100
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 40,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_overlapping_rle_matches",
+        "description": "Overlapping self-referencing matches and repetitive patterns under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t1",
+        "stderr": "ZXB_NATIVE_COMPLETED_0c9f8d2d-949c-4148-a5d5-13153ed309cf:ok"
+      },
+      {
+        "id": "t2_edge_cases_and_incompressible",
+        "description": "Empty, tiny, binary, incompressible inputs and tight buffer overflow handling",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t2",
+        "stderr": "ZXB_NATIVE_COMPLETED_22a63d7e-d70a-40e2-9aeb-651d9b8e14fc:ok"
+      },
+      {
+        "id": "t3_corruption_and_truncation",
+        "description": "Every prefix truncation and every single-bit flip rejected cleanly under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t3",
+        "stderr": "ZXB_NATIVE_COMPLETED_2e8c9f64-cc86-48bd-8d7f-da02e3f0238f:ok"
+      },
+      {
+        "id": "t4_malicious_crafted_frames",
+        "description": "Malicious headers, invalid back-references, and 200 fuzz inputs under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t4",
+        "stderr": "ZXB_NATIVE_COMPLETED_873879b2-a9ba-457c-a1a0-9682cfac1c2d:ok"
+      },
+      {
+        "id": "t5_crc32_and_large_roundtrip",
+        "description": "IEEE CRC-32 vectors and 256 KB multi-pattern streaming round-trip",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t5",
+        "stderr": "ZXB_NATIVE_COMPLETED_2b2a61fb-170d-4109-8843-bca215d2bbae:ok"
+      },
+      {
+        "id": "t6_multi_frame_and_reuse",
+        "description": "Invalid arguments and 50 varied back-to-back round-trip buffers",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t6",
+        "stderr": "ZXB_NATIVE_COMPLETED_320411f1-8619-41de-9824-b731c166da85:ok"
+      }
+    ],
+    "perfMetrics": {
+      "corpus_bytes": 2097152,
+      "compressed_bytes": 289673,
+      "compression_ratio": 7.24,
+      "compress_mb_s": 305.19,
+      "decompress_mb_s": 547.61,
+      "compress_points": 18,
+      "decompress_points": 6,
+      "ratio_points": 16,
+      "perf_points": 40
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-015/bundle.json",
+    "sha256": "730d884dd6dd98013c2d06186a3027e85a31a9f76f03a638e36a41278ad45531"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

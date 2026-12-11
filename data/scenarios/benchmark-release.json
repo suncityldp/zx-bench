@@ -963,7 +963,7 @@
   "programEngineeringReplacements": 60,
   "executionScope": {
     "path": "released-execution-ids.json",
-    "sha256": "a633f2db5e940c680f5b13d72f445103a396bfc25380ca92abc4af344b5ea9d1"
+    "sha256": "59bacdcea63e185efc466b2f428c92c81900b806814927977e1aae971343710f"
   },
   "publicRuntime": {
     "bundledQuestions": 973,
@@ -1025,5 +1025,31 @@
     "version": "public-output-schema-v2",
     "executionCount": 29,
     "answersAndWeightsChanged": false
+  },
+  "semanticContractRevision": {
+    "version": "semantic-contracts-v2",
+    "noBugTasks": 12,
+    "safetyTasks": 3,
+    "clarifiedPublicPercentTasks": 1,
+    "oldScorersAndRowsRetained": true
+  },
+  "formatFieldRevision": {
+    "version": "format-fields-v7",
+    "tasks": 7,
+    "publicInputsChanged": false,
+    "legacyV6Retained": true
+  },
+  "instructionEvidenceRevision": {
+    "version": "instruction-evidence-v7",
+    "tasks": 14,
+    "explicitRequirementsUniformWeights": true,
+    "oldScorersRetained": true
+  },
+  "programProjectRevision": {
+    "version": "program-project-v3",
+    "tasks": 60,
+    "referenceCorrectnessQualified": 60,
+    "legacyBindingsRetained": true,
+    "publicInputsChanged": false
   }
 }

@@ -1,0 +1,115 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-012",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.905Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task12-stream-win-go.mjs",
+    "sha256": "ecf999c0e8e795ae391f225a92ad57f57fdd43ececf1380d59c4d34dacb5c6dc",
+    "candidateSha256": "a9b37bdb64652dd37d5549019905966d522f9852dca6fa7a87a8a095e777d3bc"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 82.4,
+    "exactScore": 82.4,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 56
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 22.4,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_sliding_window_assignment_and_aggregates",
+        "description": "Half-open sliding window assignment, exact aggregates, sorted ActiveWindows",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:51:06.979855978Z\",\"Action\":\"start\",\"Package\":\"streamwin/streamwin\"}\n{\"Time\":\"2026-12-11T07:51:06.987351322Z\",\"Action\":\"run\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_SlidingWindowAssignmentAndAggregates\"}\n{\"Time\":\"2026-12-11T07:51:06.987377262Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_SlidingWindowAssignmentAndAggregates\",\"Output\":\"=== RUN   TestHidden_SlidingWindowAssignmentAndAggregates\\n\"}\n{\"Time\":\"2026-12-11T07:51:06.987502912Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_SlidingWindowAssignmentAndAggregates\",\"Output\":\"--- PASS: TestHidden_SlidingWindowAssignmentAndAggregates (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:51:06.987533097Z\",\"Action\":\"pass\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_SlidingWindowAssignmentAndAggregates\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:51:06.98753889Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:51:07.989035745Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Output\":\"ok  \\tstreamwin/streamwin\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T07:51:07.989073791Z\",\"Action\":\"pass\",\"Package\":\"streamwin/streamwin\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_out_of_order_and_allowed_lateness",
+        "description": "Out-of-order late events within AllowedLatenessMs accepted into open windows and expired ones dropped",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:51:17.047942698Z\",\"Action\":\"start\",\"Package\":\"streamwin/streamwin\"}\n{\"Time\":\"2026-12-11T07:51:17.055586696Z\",\"Action\":\"run\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_OutOfOrderAndAllowedLateness\"}\n{\"Time\":\"2026-12-11T07:51:17.055609616Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_OutOfOrderAndAllowedLateness\",\"Output\":\"=== RUN   TestHidden_OutOfOrderAndAllowedLateness\\n\"}\n{\"Time\":\"2026-12-11T07:51:17.055715536Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_OutOfOrderAndAllowedLateness\",\"Output\":\"--- PASS: TestHidden_OutOfOrderAndAllowedLateness (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:51:17.055734561Z\",\"Action\":\"pass\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_OutOfOrderAndAllowedLateness\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:51:17.055766527Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:51:18.05927566Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Output\":\"ok  \\tstreamwin/streamwin\\t1.011s\\n\"}\n{\"Time\":\"2026-12-11T07:51:18.05930724Z\",\"Action\":\"pass\",\"Package\":\"streamwin/streamwin\",\"Elapsed\":1.011}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_monotonic_watermark_no_regression",
+        "description": "Watermark never regresses on older timestamps or late events",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:51:27.089619053Z\",\"Action\":\"start\",\"Package\":\"streamwin/streamwin\"}\n{\"Time\":\"2026-12-11T07:51:27.096506431Z\",\"Action\":\"run\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_MonotonicWatermarkNoRegression\"}\n{\"Time\":\"2026-12-11T07:51:27.09652901Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_MonotonicWatermarkNoRegression\",\"Output\":\"=== RUN   TestHidden_MonotonicWatermarkNoRegression\\n\"}\n{\"Time\":\"2026-12-11T07:51:27.096648947Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_MonotonicWatermarkNoRegression\",\"Output\":\"--- PASS: TestHidden_MonotonicWatermarkNoRegression (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:51:27.096666609Z\",\"Action\":\"pass\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_MonotonicWatermarkNoRegression\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:51:27.09668817Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:51:28.098370735Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Output\":\"ok  \\tstreamwin/streamwin\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T07:51:28.098401216Z\",\"Action\":\"pass\",\"Package\":\"streamwin/streamwin\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_eviction_and_memory_reclamation",
+        "description": "Watermark advancement evicts expired windows and reclaims empty key state",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:51:37.280168718Z\",\"Action\":\"start\",\"Package\":\"streamwin/streamwin\"}\n{\"Time\":\"2026-12-11T07:51:37.287560785Z\",\"Action\":\"run\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_EvictionAndMemoryReclamation\"}\n{\"Time\":\"2026-12-11T07:51:37.2875895Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_EvictionAndMemoryReclamation\",\"Output\":\"=== RUN   TestHidden_EvictionAndMemoryReclamation\\n\"}\n{\"Time\":\"2026-12-11T07:51:37.289448061Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_EvictionAndMemoryReclamation\",\"Output\":\"--- PASS: TestHidden_EvictionAndMemoryReclamation (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:51:37.289469568Z\",\"Action\":\"pass\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_EvictionAndMemoryReclamation\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:51:37.289474977Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:51:38.291988204Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Output\":\"ok  \\tstreamwin/streamwin\\t1.012s\\n\"}\n{\"Time\":\"2026-12-11T07:51:38.292030349Z\",\"Action\":\"pass\",\"Package\":\"streamwin/streamwin\",\"Elapsed\":1.012}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_concurrent_race_stress",
+        "description": "16-goroutine concurrent Ingest, Query, ActiveWindows, AdvanceWatermark, and Stats under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:51:47.629449078Z\",\"Action\":\"start\",\"Package\":\"streamwin/streamwin\"}\n{\"Time\":\"2026-12-11T07:51:47.637103532Z\",\"Action\":\"run\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_ConcurrentRaceStress\"}\n{\"Time\":\"2026-12-11T07:51:47.637125537Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"=== RUN   TestHidden_ConcurrentRaceStress\\n\"}\n{\"Time\":\"2026-12-11T07:51:56.518706968Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"--- PASS: TestHidden_ConcurrentRaceStress (8.88s)\\n\"}\n{\"Time\":\"2026-12-11T07:51:56.518775036Z\",\"Action\":\"pass\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Elapsed\":8.88}\n{\"Time\":\"2026-12-11T07:51:56.518795635Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:51:57.521040632Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Output\":\"ok  \\tstreamwin/streamwin\\t9.891s\\n\"}\n{\"Time\":\"2026-12-11T07:51:57.521090043Z\",\"Action\":\"pass\",\"Package\":\"streamwin/streamwin\",\"Elapsed\":9.892}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_multi_key_isolation_and_edge_values",
+        "description": "Multi-key isolation, negative-only min/max handling, and unaligned query rejection",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:52:07.127212458Z\",\"Action\":\"start\",\"Package\":\"streamwin/streamwin\"}\n{\"Time\":\"2026-12-11T07:52:07.134860019Z\",\"Action\":\"run\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_MultiKeyIsolationAndEdgeValues\"}\n{\"Time\":\"2026-12-11T07:52:07.134890373Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_MultiKeyIsolationAndEdgeValues\",\"Output\":\"=== RUN   TestHidden_MultiKeyIsolationAndEdgeValues\\n\"}\n{\"Time\":\"2026-12-11T07:52:07.134924504Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_MultiKeyIsolationAndEdgeValues\",\"Output\":\"--- PASS: TestHidden_MultiKeyIsolationAndEdgeValues (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:52:07.13494964Z\",\"Action\":\"pass\",\"Package\":\"streamwin/streamwin\",\"Test\":\"TestHidden_MultiKeyIsolationAndEdgeValues\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:52:07.134979052Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:52:08.136712177Z\",\"Action\":\"output\",\"Package\":\"streamwin/streamwin\",\"Output\":\"ok  \\tstreamwin/streamwin\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T07:52:08.136739505Z\",\"Action\":\"pass\",\"Package\":\"streamwin/streamwin\",\"Elapsed\":1.01}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "concurrent_elapsed_ms": 239.26,
+      "dense_query_ms": 0.134,
+      "events_per_sec": 668720.19,
+      "perf_points": 22.4,
+      "query_points": 10.71,
+      "throughput_points": 11.69
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-012/bundle.json",
+    "sha256": "c0c9247d14bd4bebcdffa73875a5cfc57437ce9435eadd3d336f16b487ee13cd"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

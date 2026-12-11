@@ -1,0 +1,114 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-018",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.915Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task18-fair-sched-py.mjs",
+    "sha256": "a35da6b920f4384f1040b2decaefeecae4914d18367f61798906d0bd4a681b43",
+    "candidateSha256": "a8255711d10e806f7c68db6bfbc9d9bd4957da9449357f27ed12e3579b085f77"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 91.76,
+    "exactScore": 91.76,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 79.4
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 31.76,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_weighted_fairness_and_variable_cost",
+        "description": "Strict weighted fairness ratios across variable per-task costs",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_4a45e4d6-c7cb-4aac-8347-8d5e7fbbc1f7:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t1_weighted_fairness_and_variable_cost (tests.test_hidden_fairsched.HiddenFairSchedTests.test_t1_weighted_fairness_and_variable_cost) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.006s\n\nOK"
+      },
+      {
+        "id": "t2_hierarchical_group_shares",
+        "description": "Multi-level group isolation and dynamic share redistribution on idle siblings",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_cd5fbfb6-edbc-4474-84cf-a89f00814967:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t2_hierarchical_group_shares (tests.test_hidden_fairsched.HiddenFairSchedTests.test_t2_hierarchical_group_shares) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.007s\n\nOK"
+      },
+      {
+        "id": "t3_rate_limit_and_ancestor_cap",
+        "description": "Shared parent rate cap enforcement and exact next_eligible_time wake-up",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_e434215a-77da-4749-9c2d-977db29910f5:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t3_rate_limit_and_ancestor_cap (tests.test_hidden_fairsched.HiddenFairSchedTests.test_t3_rate_limit_and_ancestor_cap) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK"
+      },
+      {
+        "id": "t4_burst_borrowing_and_guaranteed_priority",
+        "description": "Parent capacity borrowing up to ceil_rate and guaranteed-rate precedence",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_62ac53e9-8158-411e-9131-a839229fbc72:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t4_burst_borrowing_and_guaranteed_priority (tests.test_hidden_fairsched.HiddenFairSchedTests.test_t4_burst_borrowing_and_guaranteed_priority) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.003s\n\nOK"
+      },
+      {
+        "id": "t5_starvation_prevention_and_idle_wakeup",
+        "description": "Starvation prevention under deep backlogs and non-monopolizing idle wakeups",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_1f757767-d2da-4f94-aca3-48dd335b03f8:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t5_starvation_prevention_and_idle_wakeup (tests.test_hidden_fairsched.HiddenFairSchedTests.test_t5_starvation_prevention_and_idle_wakeup) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nOK"
+      },
+      {
+        "id": "t6_dynamic_updates_and_1000_tenant_correctness",
+        "description": "1,000-tenant hierarchy with dynamic updates, strict per-tenant FIFO, and conservation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_f72cf352-26c2-488b-a724-a580cadf2182:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t6_dynamic_updates_and_1000_tenant_correctness (tests.test_hidden_fairsched.HiddenFairSchedTests.test_t6_dynamic_updates_and_1000_tenant_correctness) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.044s\n\nOK"
+      }
+    ],
+    "perfMetrics": {
+      "fair_1200_elapsed_ms": 144.87,
+      "fair_points": 14.71,
+      "throttled_1000_elapsed_ms": 33.31,
+      "throttled_points": 17.05,
+      "perf_points": 31.76
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-018/bundle.json",
+    "sha256": "4eae4834cca94228d16f519d3fef4bf4181a7960c9e51008efabcd586ae36153"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

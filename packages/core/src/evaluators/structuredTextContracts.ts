@@ -24,8 +24,23 @@ const isRed = (value: string): boolean => {
   return r >= 120 && r > g * 1.4 && r > b * 1.4;
 };
 
+/** GitLab extends deep-merges mappings; later parents and the child override keys, arrays replace. */
+function resolveGitlabJobs(value:unknown):[string,unknown][]{
+ const root=object(value)??{},resolved=new Map<string,Record<string,unknown>>(),active=new Set<string>();
+ const merge=(left:Record<string,unknown>,right:Record<string,unknown>):Record<string,unknown>=>{
+  const result={...left};for(const [key,v]of Object.entries(right)){const a=object(result[key]),b=object(v);result[key]=a&&b?merge(a,b):v;}return result;
+ };
+ const resolve=(name:string):Record<string,unknown>|null=>{
+  if(resolved.has(name))return resolved.get(name)!;const own=object(root[name]);if(!own||active.has(name))return null;
+  active.add(name);let result:Record<string,unknown>={};const bases=own.extends===undefined?[]:Array.isArray(own.extends)?own.extends:[own.extends];
+  for(const base of bases){if(typeof base!=='string')return null;const parent=resolve(base);if(!parent)return null;result=merge(result,parent);}
+  active.delete(name);result=merge(result,own);resolved.set(name,result);return result;
+ };
+ return Object.keys(root).filter(name=>!name.startsWith('.')).flatMap(name=>{const job=resolve(name);return job?.stage?[[name,job] as [string,unknown]]:[];});
+}
+
 export function evaluateStructuredTextContract(id: string, format: string, source: string,
-  version: 'v1' | 'v2' = 'v2'): TextCheck[] {
+  version: 'v1' | 'v2' = 'v2',reviewedEquivalence=false): TextCheck[] {
   const checks: TextCheck[] = [];
   const add = (label: string, pass: boolean) => checks.push({ label, pass: Boolean(pass) });
   if (format === 'yaml') {
@@ -62,7 +77,7 @@ export function evaluateStructuredTextContract(id: string, format: string, sourc
     } else if (id === 'SO-CN-012') {
       add('CI stages are in the required order', JSON.stringify(path(root,'stages')) === JSON.stringify(['lint','test','build','deploy']));
       add('CI variables contain at least four entries', keyCount(path(root,'variables')) >= 4);
-      const jobs = Object.entries(object(root) ?? {}).filter(([,value]) => object(value)?.stage);
+      const jobs = reviewedEquivalence?resolveGitlabJobs(root):Object.entries(object(root) ?? {}).filter(([,value]) => object(value)?.stage);
       const byStage = (stage: string) => jobs.filter(([,value]) => path(value,'stage') === stage);
       add('lint, test, build and deploy jobs are assigned to stages', ['lint','test','build','deploy'].every(stage => byStage(stage).length > 0));
       add('test jobs run unit and integration work in parallel', byStage('test').some(([,value]) =>
@@ -372,8 +387,12 @@ export function evaluateStructuredTextContract(id: string, format: string, sourc
       add('MySQL engine, charset and comments are declared', has('ENGINE','=','INNODB') &&
         code.includes('UTF8MB4') && tokens.includes('COMMENT'));
     } else if (id === 'SO-CN-017') {
-      add('stored procedure declares input and output parameters', has('CREATE','PROCEDURE') &&
-        tokens.includes('JSON') && tokens.includes('OUT') && /CUSTOMER_ID/.test(code));
+      add(reviewedEquivalence?'stored procedure declares the requested input parameters':'stored procedure declares input and output parameters', has('CREATE','PROCEDURE') &&
+        tokens.includes('JSON') && (reviewedEquivalence||tokens.includes('OUT')) && /CUSTOMER_ID/.test(code));
+      if(reviewedEquivalence){
+        const selects=code.split(';').filter(statement=>/\bSELECT\b/.test(statement)&&!/\bINTO\b/.test(statement));
+        add('procedure exposes multiple result values through OUT parameters or a result-producing SELECT',tokens.includes('OUT')||tokens.includes('INOUT')||selects.some(statement=>statement.includes(',')));
+      }
       add('cursor and exception handler are declared', tokens.includes('CURSOR') && tokens.includes('HANDLER'));
       add('transaction can commit or roll back', has('START','TRANSACTION') && tokens.includes('COMMIT') && tokens.includes('ROLLBACK'));
       add('procedure writes order and item records and updates stock', has('INSERT','INTO','ORDERS') &&

@@ -686,7 +686,7 @@ export interface JudgeInput {
 
 /** Judge 输出（严格 JSON） */
 export interface JudgeResult {
-  scoringPolicy?: 'six-axis-v2' | 'math-v1';
+  scoringPolicy?: 'six-axis-v2' | 'math-v1' | 'reviewed-checklist-v1';
   ensembleDecisions?: Array<{ verdict: JudgeVerdict; rubricScores?: Record<string, number>;
     scoreEvidence?: JudgeResult['scoreEvidence']; evidence: string[] }>;
   /** Invocation lineage, retained across tiered/ensemble judgments. No credentials. */
@@ -697,6 +697,7 @@ export interface JudgeResult {
     stage: 'local' | 'frontier'; attemptIndex: number; ensembleMember?: number }>;
   rubricScores?: Record<string, number>;
   rubricChecks?: Record<string, boolean>;
+  verifiedChecklistChecks?: Record<string,{passed:boolean;detail:string}>;
   scoreEvidence?: Record<string, { kind: 'assertion' | 'omission'; quote?: string; explanation: string }>;
   judgeModel: string;
   verdict: JudgeVerdict;

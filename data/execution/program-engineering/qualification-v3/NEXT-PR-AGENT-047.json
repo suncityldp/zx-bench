@@ -1,0 +1,119 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-047",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.960Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task47-constrained-route-cpp.mjs",
+    "sha256": "3a2ca4a1069109de2fe1dce74d296b0221b7b09a624d6c3e1bd2a2f056977ea4",
+    "candidateSha256": "0725bfe2b6710996c88783d1412657edc39d969539b8c4438c0a7e2b9bb1167a"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 80.93,
+    "exactScore": 80.93,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 52.33
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 20.93,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_dynamic_updates_and_removals",
+        "description": "Dynamic edge additions, weight updates, removals, re-adds, and invalid argument rejection",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t1",
+        "stderr": "ZXB_NATIVE_COMPLETED_13219dbf-157b-4f0d-ad69-f871b1d994ee:ok"
+      },
+      {
+        "id": "t2_forbidden_constraints",
+        "description": "Forbidden-edge and forbidden-node constraints with parallel and zero-weight edges",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t2",
+        "stderr": "ZXB_NATIVE_COMPLETED_80b94e01-b4be-4ae6-9bfc-67ebe8e9e677:ok"
+      },
+      {
+        "id": "t3_lexicographic_tie_breaking",
+        "description": "Deterministic lexicographic (nodes, edges) tie-breaking across equal-cost paths",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t3",
+        "stderr": "ZXB_NATIVE_COMPLETED_d7777820-0114-4451-a336-6b09e1beaa00:ok"
+      },
+      {
+        "id": "t4_k_shortest_loopless_paths",
+        "description": "Cycle-free K-shortest simple paths verified against brute-force DFS oracle",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t4",
+        "stderr": "ZXB_NATIVE_COMPLETED_32a5c6a5-8a06-456f-847e-a53e07eaf4d0:ok"
+      },
+      {
+        "id": "t5_copy_move_and_leaks",
+        "description": "Deep copy, self-assignment, and noexcept move semantics with zero Valgrind leaks",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t5",
+        "stderr": "ZXB_NATIVE_COMPLETED_22c9e554-c6ee-4e08-95b0-6e9a5d142db5:ok"
+      },
+      {
+        "id": "t6_randomized_oracle_and_scale",
+        "description": "120-step randomized differential oracle plus 10,000-node routing scale test under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t6",
+        "stderr": "ZXB_NATIVE_COMPLETED_f483bfb3-3af2-4af0-9811-af0641dc48d4:ok"
+      }
+    ],
+    "perfMetrics": {
+      "nodes": 30000,
+      "edges": 134298,
+      "sp_queries": 600,
+      "sp_qps": 388.9,
+      "ksp_queries": 30,
+      "ksp_qps": 20.2,
+      "sp_points": 14.06,
+      "ksp_points": 6.87,
+      "checksum": 241135,
+      "perf_points": 20.93
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-047/bundle.json",
+    "sha256": "483c03ef8c0b7e8ac6d7651a0ec3581a31ec94eb87870cd622de3cfc4abbd629"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

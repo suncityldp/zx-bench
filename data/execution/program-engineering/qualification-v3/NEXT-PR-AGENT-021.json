@@ -1,0 +1,114 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-021",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.919Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task21-dataloader-plan-js.mjs",
+    "sha256": "bb1f96ccfffd423b029e49714f70b1c64ede892b95cc64785a062add2fc179b5",
+    "candidateSha256": "06823cd99603f79b1af2387acca17c8b1c9ee02a3bad34f1b97e8b8807e8dbdd"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 86.48,
+    "exactScore": 86.48,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 66.2
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 26.48,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_dataloader_batching_dedup_and_max_batch",
+        "description": "Microtask batching, key deduplication, maxBatchSize splitting, prime/clear, and loadMany error preservation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_dataloader_batching_dedup_and_max_batch\n\nZXB_NATIVE_COMPLETED_bcc52445-ec06-4a5f-b805-3604e74d33cd:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_n_plus_1_elimination_and_roundtrips",
+        "description": "O(depth) batched execution across 4 relation levels and request-scoped cache isolation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_n_plus_1_elimination_and_roundtrips\n\nZXB_NATIVE_COMPLETED_ecb05693-1894-4af2-9546-88308bbec4b8:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_fragment_merge_and_dedup",
+        "description": "Overlapping fragment spread expansion, field deduplication, and nested relation merging",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_fragment_merge_and_dedup\n\nZXB_NATIVE_COMPLETED_9aa4c567-d130-43e1-8642-ceb2cfd0ed2b:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_cycle_detection_fragments_and_entities",
+        "description": "Static fragment cycle detection, unknown fragment errors, and runtime recursive entity cycle breaking",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_cycle_detection_fragments_and_entities\n\nZXB_NATIVE_COMPLETED_a83aa4d8-a346-4916-9837-63c2dca3daa4:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_per_key_error_isolation",
+        "description": "Per-key error isolation across root, 1:1, and 1:N relation loaders without aborting siblings",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_per_key_error_isolation\n\nZXB_NATIVE_COMPLETED_ae86a3dc-2aff-44c1-afec-cb74a4ff19cb:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_edge_cases_empty_null_and_priming",
+        "description": "Empty roots, null foreign keys, and cache priming from batchByParent relation loads",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_edge_cases_empty_null_and_priming\n\nZXB_NATIVE_COMPLETED_657b3dd9-c4f5-4e4e-aed2-6d7073e73dae:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "queries_executed": 24,
+      "total_comments_resolved": 28800,
+      "db_roundtrips": 120,
+      "elapsed_ms": 149.41,
+      "perf_points": 26.48
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-021/bundle.json",
+    "sha256": "e3e246482b70b643de771464ce8db58ed5013b9cc70ac436cff603786401f297"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

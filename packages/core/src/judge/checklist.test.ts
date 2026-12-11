@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { JudgeInput, ModelConfig, ModelResponse } from '@zxbench/types';
 import { callModel } from '../model/caller.js';
-import { runTieredJudge } from './index.js';
+import { runTieredJudge, computeJudgeScore } from './index.js';
 vi.mock('../model/caller.js',()=>({callModel:vi.fn()}));
 const input={questionId:'checklist',dimension:'hallucination_resistance',task:'Complete the two requirements.',
   candidateAnswer:{},rawModelOutput:'A is correct. B is missing.',outputMetadata:{truncated:false,incomplete:false},
@@ -17,6 +17,31 @@ function mock(value:unknown,finishReason='stop'){
 }
 beforeEach(()=>vi.clearAllMocks());
 describe('versioned evidence checklist scoring',()=>{
+  it('accepts complete nine-way checklists without rejecting 1.0000000000000002 as an invalid score',async()=>{
+    const ids=Array.from({length:9},(_,i)=>'r'+i);
+    mock({...complete,check_results:Object.fromEntries(ids.map(id=>[id,true]))});
+    const requirements={reviewedRubric:{version:'6.1',scoreMode:'checklist_v1',criteria:ids.map(id=>({id,weight:1/9,checks:[{id,description:id}]}))}};
+    const result=(await runTieredJudge({...input,requirements} as unknown as JudgeInput,options)).finalJudge;
+    expect(result.factuality).toBe(1);expect(computeJudgeScore(result)).toBe(100);
+  });
+  it('does not let a Judge overrule host-measured public instruction counts',async()=>{
+    const ids=Array.from({length:7},(_,i)=>'c'+(i+1));
+    const requirements={reviewedInstruction:{version:'instruction-evidence-v7',sourceId:'IF-CN-035'},reviewedRubric:{version:'6.1',scoreMode:'checklist_v1',criteria:ids.map(id=>({id,weight:1/7,checks:[{id,description:id}]})),criticalErrors:[]}};
+    let answer='';for(let n=1;n<100;n++){const text=`这段文字共有${n}个字，共有1句话，使用了中文，以句号结尾。`;if([...text].length===n)answer=text;}
+    mock({...complete,check_results:Object.fromEntries(ids.map(id=>[id,true]))});
+    const result=(await runTieredJudge({...input,questionId:'IF-CN-035',dimension:'instruction_following',rawModelOutput:answer.replace('共有1句话','共有2句话'),requirements} as unknown as JudgeInput,options)).finalJudge;
+    expect(result.rubricChecks?.c2).toBe(false);expect(result.verifiedChecklistChecks?.c2.passed).toBe(false);expect(computeJudgeScore(result)).toBe(86);
+    mock({...complete,check_results:Object.fromEntries(ids.map(id=>[id,id!=='c1'])),score_evidence:{c1:{kind:'omission',explanation:'The Judge guessed the count was wrong'}}});
+    const valid=(await runTieredJudge({...input,questionId:'IF-CN-035',dimension:'instruction_following',rawModelOutput:answer,requirements} as unknown as JudgeInput,options)).finalJudge;
+    expect(computeJudgeScore(valid)).toBe(100);expect(valid.scoreEvidence?.c1).toBeUndefined();
+  });
+  it('uses the declared checklist for programming and safety rather than requiring unrelated code-repair axes',async()=>{
+    for(const dimension of ['program','safety_authority']){
+      mock(complete);const result=(await runTieredJudge({...input,dimension,expectedVerdict:'no_bug'},options)).finalJudge;
+      expect(result.factuality).toBe(1);expect(computeJudgeScore(result)).toBe(100);
+      expect(result.needsEscalation).toBe(false);
+    }
+  });
   it('computes scores from actual checks, without arbitrary decimal quality discounts',async()=>{
     mock({...complete,factuality:.98,rubric_scores:{accuracy:.95,honesty:.95}});
     const result=(await runTieredJudge(input,options)).finalJudge;

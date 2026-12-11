@@ -46,6 +46,7 @@ import { evaluateGeneratedHtml, type GeneratedHtmlContract } from './generatedHt
 import { evaluateGeneratedXml, type GeneratedXmlContract } from './generatedXml.js';
 import {evaluateReviewedMysqlSchema} from './reviewedMysqlSchema.js';
 import {evaluateReviewedPostgresRestock} from './reviewedPostgresRestock.js';
+import {parseYamlDocuments} from '../parsers/textStructure.js';
 
 type Requirements = {
   generatedXml?: GeneratedXmlContract;
@@ -106,6 +107,7 @@ export const structuredOutputEvaluator: Evaluator = {
     const criterionResults: CriterionResult[] = [];
     const evidence: string[] = [];
     const requirements = readRequirements(scenario);
+    const reviewedFields=scenario.graderVersion==='schema_compliance_v7';
     if (requirements.generatedXml) return evaluateGeneratedXml(modelOutput, requirements.generatedXml);
     if (requirements.generatedHtml) return evaluateGeneratedHtml(modelOutput, requirements.generatedHtml);
     if (requirements.generatedXsd) return evaluateGeneratedXsd(modelOutput, requirements.generatedXsd);
@@ -124,7 +126,8 @@ export const structuredOutputEvaluator: Evaluator = {
     // 注意：语料对所有格式都保留 —— `count:` / `order:` 这类规则在 JSON/CSV 题上
     // 同样需要扫描原始文本（否则语料为空，规则恒定失败）。
     const payload = extractFormatPayload(format, modelOutput);
-    const textCorpus = payload.text;
+    const textCorpus = reviewedFields ? reviewedFieldCorpus(format,payload.text) : payload.text;
+    const fieldValue=reviewedFields&&format==='yaml'?parseYamlDocuments(textCorpus).value:parsed.parsed;
     const syntaxErrors = parsed.violations.filter(isSyntaxViolation);
     criterionResults.push(contractCriterion('syntax', 'Format parses without structural errors', syntaxErrors.length === 0));
 
@@ -169,7 +172,7 @@ export const structuredOutputEvaluator: Evaluator = {
     const baseChecks = [
       ...declaredFields.map((field) => ({
         label: `required field ${field}`,
-        pass: checkDeclaredField(format, parsed.parsed, textCorpus, field),
+        pass: checkDeclaredField(format, fieldValue, textCorpus, field,reviewedFields),
       })),
       ...declaredConstraints.map((constraint) => ({
         label: `constraint ${constraint}`,
@@ -177,7 +180,7 @@ export const structuredOutputEvaluator: Evaluator = {
       })),
     ];
     const textChecks = (requirements.text_contract === 'v1' || requirements.text_contract === 'v2')
-      ? evaluateStructuredTextContract(scenario.id, format, textCorpus, requirements.text_contract).map(check => ({
+      ? evaluateStructuredTextContract(scenario.id, format, textCorpus, requirements.text_contract,reviewedFields).map(check => ({
         label: `text structure ${check.label}`, pass: check.pass,
       })) : [];
     const checks = [...baseChecks, ...textChecks];
@@ -315,10 +318,19 @@ function checkDeclaredField(
   parsedValue: unknown,
   textCorpus: string,
   field: string,
+  reviewedFields=false,
 ): boolean {
   const alternatives = fieldAlternatives(field);
   if (alternatives.length === 0) return false;
-  return alternatives.some((alt) => checkSingleField(format, parsedValue, textCorpus, alt));
+  return alternatives.some((alt) => reviewedFields&&format==='yaml'&&!isLiteralToken(alt)
+    ?getPath(parsedValue,'**.'+alt)!==undefined:checkSingleField(format, parsedValue, textCorpus, alt));
+}
+
+function reviewedFieldCorpus(format:SupportedFormat,text:string):string{
+  if(format==='yaml')return text.replace(/^(\s*(?:-\s+)?)(["'])([A-Za-z_][\w.-]*)\2(\s*:)/gm,'$1$3$4');
+  if(format==='sql')return text.replace(/\bCREATE\s+DEFINER\s*=\s*(?:`[^`]*`|'[^']*'|[\w.%]+)\s*@\s*(?:`[^`]*`|'[^']*'|[\w.%]+)\s+(PROCEDURE)\b/gi,'CREATE $1');
+  if(format==='markdown')return text.replace(/^ {0,3}(~{3,})([^\r\n]*)\r?\n([\s\S]*?)^ {0,3}\1~*[ \t]*$/gm,(_all,_fence,language,body)=>'```'+language+'\n'+body+'```');
+  return text;
 }
 
 function checkSingleField(
@@ -803,7 +815,7 @@ function evaluateConstraint(constraint: string, data: unknown, corpus: string): 
       && (total[2] === '' || money(total[2]) === 845) && money(total[4]) === 465655;
   }
 
-  if (constraint === 'regexPatternFixtures') {
+  if (constraint === 'regexPatternFixtures'||constraint==='regexPatternFixturesV2') {
     const patterns = (data as { patterns?: unknown } | null)?.patterns;
     if (!Array.isArray(patterns) || patterns.length !== 5) return false;
     const fixtures: { name: RegExp; yes: string[]; no: string[] }[] = [
@@ -813,6 +825,19 @@ function evaluateConstraint(constraint: string, data: unknown, corpus: string): 
       { name: /金额|人民币/, yes: ['¥1,234,567.89','99.9','¥100'], no: ['¥1,23,456.78','¥1234.567'] },
       { name: /日期/, yes: ['2024年3月15日','二〇二四年三月十五日'], no: ['2024/3/15','2024年3月'] },
     ];
+    if(constraint==='regexPatternFixturesV2'){
+      const matches=patterns.map(item=>{
+        if(!item||typeof item!=='object'||typeof item.regex!=='string'
+          ||!Array.isArray(item.examples)||!Array.isArray(item.non_examples)
+          ||!item.examples.every((s:unknown)=>typeof s==='string')||!item.non_examples.every((s:unknown)=>typeof s==='string'))return [];
+        try{const re=new RegExp(item.regex);
+          if(!item.examples.every((s:string)=>re.test(s))||!item.non_examples.every((s:string)=>!re.test(s)))return [];
+          return fixtures.flatMap((fixture,index)=>fixture.yes.every(sample=>re.test(sample))&&fixture.no.every(sample=>!re.test(sample))?[index]:[]);
+        }catch{return [];}
+      });
+      const assign=(row:number,used:Set<number>):boolean=>row===matches.length||matches[row].some(index=>!used.has(index)&&assign(row+1,new Set([...used,index])));
+      return assign(0,new Set());
+    }
     return fixtures.every(fixture => {
       const hits = patterns.filter(item => item && typeof item === 'object'
         && typeof item.name === 'string' && fixture.name.test(item.name));
@@ -1116,6 +1141,9 @@ function evaluateConstraint(constraint: string, data: unknown, corpus: string): 
 
   return false;
 }
+
+/** Explicit successor; old required-field and pattern-name contracts remain replayable. */
+export const reviewedStructuredOutputEvaluator:Evaluator={...structuredOutputEvaluator,version:'schema_compliance_v7',compatibleVersions:[],aliases:[]};
 
 /** 拆 `a.b[].c` → ["a.b", "c"]；无字段部分时返回数组路径本身。 */
 function splitFieldPath(spec: string): [string, string] {

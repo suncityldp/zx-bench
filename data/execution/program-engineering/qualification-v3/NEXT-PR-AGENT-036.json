@@ -1,0 +1,117 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-036",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.943Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task36-state-sync-js.mjs",
+    "sha256": "0017b5b71888e47e50a0d53a7ccb8cac1d92b9f773c4cc8b15d4d0fd73e90c5f",
+    "candidateSha256": "d76abcf9f98dde5b6ddedee24379e730d33bf3cfa8574bd64f0953e303b21840"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 86.08,
+    "exactScore": 86.08,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 65.2
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 26.08,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_bidirectional_convergence",
+        "description": "Bidirectional convergence of shared, conflicting, and disjoint keys",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_bidirectional_convergence\n\nZXB_NATIVE_COMPLETED_156ecf58-1b73-48bb-b61b-4a85e6de4d5c:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_conflict_resolution_lww_and_ties",
+        "description": "Version precedence and deterministic equal-version tie-breaking (delete > live, lexicographic value)",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_conflict_resolution_lww_and_ties\n\nZXB_NATIVE_COMPLETED_f67e2f4a-fb31-4e41-acf9-4e18e6427413:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_tombstone_delete_propagation",
+        "description": "Deletion propagation without resurrection and higher-version key re-insertion",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_tombstone_delete_propagation\n\nZXB_NATIVE_COMPLETED_c77828cf-f36d-4b07-b1e0-892ab12d5e8d:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_dynamic_mutation_cycles",
+        "description": "Multi-round interleaved inserts, updates, deletes, and reconciliations against oracle",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_dynamic_mutation_cycles\n\nZXB_NATIVE_COMPLETED_f6b7f0be-1f34-4e9b-81a5-6a15b5716c7c:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_wire_isolation_and_efficiency",
+        "description": "Strict frame-isolated wire reconciliation with low wire bytes and roundtrips on 10k keys",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_wire_isolation_and_efficiency\n\nZXB_NATIVE_COMPLETED_333b8f69-0b6b-45b5-ab0f-d0bdcc226af8:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_edge_cases_and_unicode",
+        "description": "Validation errors, empty peers, Unicode/emoji keys and values, and idempotent repeat sync",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_edge_cases_and_unicode\n\nZXB_NATIVE_COMPLETED_8448af55-24ca-4283-9005-907d3a7fd95b:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "total_keys": 40000,
+      "rounds": 10,
+      "avg_wire_bytes": 32361,
+      "avg_round_trips": 6,
+      "elapsed_ms": 67.58,
+      "wire_pts": 13.24,
+      "time_pts": 12.84,
+      "perf_points": 26.08
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-036/bundle.json",
+    "sha256": "a5a3cc18c36e2e0eda06ffe0ee6dd83a26b05239b6b92e4dd3b46426d7b34edc"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

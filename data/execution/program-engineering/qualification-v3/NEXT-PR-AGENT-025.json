@@ -1,0 +1,116 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-025",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.925Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task25-lockmgr-go.mjs",
+    "sha256": "cbe96e42c9c3a2dbf704f98b01e9d297563158edb3fdf1e634c1d841d50f4f2b",
+    "candidateSha256": "1e30151f3e96998067afe2f8f735b671cd32e82d7f0dc59bf82024c0ef3da937"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 93.7,
+    "exactScore": 93.7,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 84.25
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 33.7,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_compatibility_matrix_is_ix_s_x",
+        "description": "Complete 4x4 IS/IX/S/X multi-granularity compatibility matrix verification",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:04:27.724897356Z\",\"Action\":\"start\",\"Package\":\"lockmgr/lockmgr\"}\n{\"Time\":\"2026-12-11T08:04:27.731963929Z\",\"Action\":\"run\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_CompatibilityMatrixISIXSX\"}\n{\"Time\":\"2026-12-11T08:04:27.731984126Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_CompatibilityMatrixISIXSX\",\"Output\":\"=== RUN   TestHidden_CompatibilityMatrixISIXSX\\n\"}\n{\"Time\":\"2026-12-11T08:04:27.960317617Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_CompatibilityMatrixISIXSX\",\"Output\":\"--- PASS: TestHidden_CompatibilityMatrixISIXSX (0.23s)\\n\"}\n{\"Time\":\"2026-12-11T08:04:27.960352481Z\",\"Action\":\"pass\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_CompatibilityMatrixISIXSX\",\"Elapsed\":0.23}\n{\"Time\":\"2026-12-11T08:04:27.960359259Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:04:28.961787686Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Output\":\"ok  \\tlockmgr/lockmgr\\t1.237s\\n\"}\n{\"Time\":\"2026-12-11T08:04:28.961826673Z\",\"Action\":\"pass\",\"Package\":\"lockmgr/lockmgr\",\"Elapsed\":1.237}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_lock_upgrade_and_no_starvation",
+        "description": "Atomic lock upgrades with priority over incoming readers and reentrant no-ops",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:04:38.083341483Z\",\"Action\":\"start\",\"Package\":\"lockmgr/lockmgr\"}\n{\"Time\":\"2026-12-11T08:04:38.091581984Z\",\"Action\":\"run\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_LockUpgradeAndNoStarvation\"}\n{\"Time\":\"2026-12-11T08:04:38.091619375Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_LockUpgradeAndNoStarvation\",\"Output\":\"=== RUN   TestHidden_LockUpgradeAndNoStarvation\\n\"}\n{\"Time\":\"2026-12-11T08:04:38.096674196Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_LockUpgradeAndNoStarvation\",\"Output\":\"--- PASS: TestHidden_LockUpgradeAndNoStarvation (0.01s)\\n\"}\n{\"Time\":\"2026-12-11T08:04:38.09670815Z\",\"Action\":\"pass\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_LockUpgradeAndNoStarvation\",\"Elapsed\":0.01}\n{\"Time\":\"2026-12-11T08:04:38.09671418Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:04:39.09785144Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Output\":\"ok  \\tlockmgr/lockmgr\\t1.014s\\n\"}\n{\"Time\":\"2026-12-11T08:04:39.097891096Z\",\"Action\":\"pass\",\"Package\":\"lockmgr/lockmgr\",\"Elapsed\":1.015}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_deadlock_two_way_and_upgrade_conflict",
+        "description": "2-way deadlock (both arrival orders) and mutual S->X upgrade deadlock aborting youngest victim",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:04:48.201901323Z\",\"Action\":\"start\",\"Package\":\"lockmgr/lockmgr\"}\n{\"Time\":\"2026-12-11T08:04:48.208616329Z\",\"Action\":\"run\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_DeadlockTwoWayAndUpgradeConflict\"}\n{\"Time\":\"2026-12-11T08:04:48.208639822Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_DeadlockTwoWayAndUpgradeConflict\",\"Output\":\"=== RUN   TestHidden_DeadlockTwoWayAndUpgradeConflict\\n\"}\n{\"Time\":\"2026-12-11T08:04:48.215692751Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_DeadlockTwoWayAndUpgradeConflict\",\"Output\":\"--- PASS: TestHidden_DeadlockTwoWayAndUpgradeConflict (0.01s)\\n\"}\n{\"Time\":\"2026-12-11T08:04:48.215714304Z\",\"Action\":\"pass\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_DeadlockTwoWayAndUpgradeConflict\",\"Elapsed\":0.01}\n{\"Time\":\"2026-12-11T08:04:48.215720984Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:04:49.217142926Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Output\":\"ok  \\tlockmgr/lockmgr\\t1.015s\\n\"}\n{\"Time\":\"2026-12-11T08:04:49.217174814Z\",\"Action\":\"pass\",\"Package\":\"lockmgr/lockmgr\",\"Elapsed\":1.015}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_deadlock_multi_hop_youngest_victim",
+        "description": "4-way cyclic deadlock aborting youngest non-last-arrival victim and unblocking remaining txns",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:04:58.399563076Z\",\"Action\":\"start\",\"Package\":\"lockmgr/lockmgr\"}\n{\"Time\":\"2026-12-11T08:04:58.406946588Z\",\"Action\":\"run\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_DeadlockMultiHopCycleYoungestVictim\"}\n{\"Time\":\"2026-12-11T08:04:58.406970849Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_DeadlockMultiHopCycleYoungestVictim\",\"Output\":\"=== RUN   TestHidden_DeadlockMultiHopCycleYoungestVictim\\n\"}\n{\"Time\":\"2026-12-11T08:04:58.409496738Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_DeadlockMultiHopCycleYoungestVictim\",\"Output\":\"--- PASS: TestHidden_DeadlockMultiHopCycleYoungestVictim (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T08:04:58.409514567Z\",\"Action\":\"pass\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_DeadlockMultiHopCycleYoungestVictim\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T08:04:58.409519355Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:04:59.410776713Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Output\":\"ok  \\tlockmgr/lockmgr\\t1.011s\\n\"}\n{\"Time\":\"2026-12-11T08:04:59.410807344Z\",\"Action\":\"pass\",\"Package\":\"lockmgr/lockmgr\",\"Elapsed\":1.011}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_context_cancellation_and_cleanup",
+        "description": "Invalid request errors and blocked Acquire cancellation cleaning up waiter state and unblocking queue",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:05:08.586106658Z\",\"Action\":\"start\",\"Package\":\"lockmgr/lockmgr\"}\n{\"Time\":\"2026-12-11T08:05:08.593242295Z\",\"Action\":\"run\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_ContextCancellationAndCleanup\"}\n{\"Time\":\"2026-12-11T08:05:08.593271599Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_ContextCancellationAndCleanup\",\"Output\":\"=== RUN   TestHidden_ContextCancellationAndCleanup\\n\"}\n{\"Time\":\"2026-12-11T08:05:08.597897473Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_ContextCancellationAndCleanup\",\"Output\":\"--- PASS: TestHidden_ContextCancellationAndCleanup (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T08:05:08.597921434Z\",\"Action\":\"pass\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_ContextCancellationAndCleanup\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T08:05:08.597926645Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:05:09.599351514Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Output\":\"ok  \\tlockmgr/lockmgr\\t1.013s\\n\"}\n{\"Time\":\"2026-12-11T08:05:09.599383578Z\",\"Action\":\"pass\",\"Package\":\"lockmgr/lockmgr\",\"Elapsed\":1.013}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_concurrent_race_stress",
+        "description": "16-goroutine concurrent transactions with upgrades, deadlocks, and Stats under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:05:18.800849498Z\",\"Action\":\"start\",\"Package\":\"lockmgr/lockmgr\"}\n{\"Time\":\"2026-12-11T08:05:18.808283463Z\",\"Action\":\"run\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_ConcurrentRaceStress\"}\n{\"Time\":\"2026-12-11T08:05:18.808309121Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"=== RUN   TestHidden_ConcurrentRaceStress\\n\"}\n{\"Time\":\"2026-12-11T08:05:18.864777504Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"--- PASS: TestHidden_ConcurrentRaceStress (0.06s)\\n\"}\n{\"Time\":\"2026-12-11T08:05:18.864812856Z\",\"Action\":\"pass\",\"Package\":\"lockmgr/lockmgr\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Elapsed\":0.06}\n{\"Time\":\"2026-12-11T08:05:18.86481938Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:05:19.866498475Z\",\"Action\":\"output\",\"Package\":\"lockmgr/lockmgr\",\"Output\":\"ok  \\tlockmgr/lockmgr\\t1.065s\\n\"}\n{\"Time\":\"2026-12-11T08:05:19.866532249Z\",\"Action\":\"pass\",\"Package\":\"lockmgr/lockmgr\",\"Elapsed\":1.066}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "contend_elapsed_ms": 5.76,
+      "contend_points": 15,
+      "perf_points": 33.7,
+      "tps_elapsed_ms": 113.89,
+      "tps_points": 18.7,
+      "txns_per_sec": 1123861.87
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.1.mjs": "912b51aa767099eeddfb8a36de04b19d7c6f4632f4e6d2c57c94b3114a861004",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31",
+    "reviewed-hidden-v3/NEXT-PR-AGENT-025.json": "0239e932e284fb7809f3a77165ded66f65c89f6711b876d0b8ca5fb72207535c"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-025/bundle.json",
+    "sha256": "c281bf81669b4cd8278170557dfba774c22d2ab4c1b70601a4ed10967576b5bc"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

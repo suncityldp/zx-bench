@@ -1,0 +1,114 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-048",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.961Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task48-txn-ledger-py.mjs",
+    "sha256": "33f4b5c31ace22ee32a9f69d872e97b38687fd9f3637dd0e869ca2765fedeeae",
+    "candidateSha256": "af19f846154a9cd2103568682fb5eeb08184249a2a379b20c2b6815103df9181"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 89.67,
+    "exactScore": 89.67,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 74.17
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 29.67,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_atomic_multileg_and_overdraft",
+        "description": "Atomic multi-leg validation, net-delta overdraft checks, and precision guards",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_1d7b0348-afd7-4c6d-a91f-3e698db07506:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t1_atomic_multileg_and_overdraft (tests.test_hidden_ledger.HiddenLedgerTests.test_t1_atomic_multileg_and_overdraft) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK"
+      },
+      {
+        "id": "t2_idempotency_dedup_and_conflict",
+        "description": "Idempotency deduplication and conflict rejection across transfers, holds, captures, and FX",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_db994b0f-5fa6-4a1e-8dc7-a1fe5b365534:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t2_idempotency_dedup_and_conflict (tests.test_hidden_ledger.HiddenLedgerTests.test_t2_idempotency_dedup_and_conflict) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK"
+      },
+      {
+        "id": "t3_hold_expiry_partial_capture_and_release",
+        "description": "Hold expiry boundaries, partial/final capture semantics, over-capture guards, and release",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_dcafafb5-79e9-426f-bc75-313a2d636297:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t3_hold_expiry_partial_capture_and_release (tests.test_hidden_ledger.HiddenLedgerTests.test_t3_hold_expiry_partial_capture_and_release) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK"
+      },
+      {
+        "id": "t4_fx_settlement_and_zero_rounding_drift",
+        "description": "Multi-currency FX settlement and exact zero-drift proportional allocation across scales",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_1c310381-7dde-4751-8763-3d06f8c93d23:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t4_fx_settlement_and_zero_rounding_drift (tests.test_hidden_ledger.HiddenLedgerTests.test_t4_fx_settlement_and_zero_rounding_drift) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.025s\n\nOK"
+      },
+      {
+        "id": "t5_statements_reconciliation_and_edge_cases",
+        "description": "Custom currencies, zero-share allocations, statements, and validation edge cases",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_c3eb4775-e5ce-453f-9beb-4a3aa118b41a:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t5_statements_reconciliation_and_edge_cases (tests.test_hidden_ledger.HiddenLedgerTests.test_t5_statements_reconciliation_and_edge_cases) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK"
+      },
+      {
+        "id": "t6_high_volume_mixed_ledger_consistency",
+        "description": "12,000-step randomized mixed transfers, holds, captures, expiries, and FX consistency",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_c9ba5cd4-016f-4e43-862c-0fada3727bd8:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t6_high_volume_mixed_ledger_consistency (tests.test_hidden_ledger.HiddenLedgerTests.test_t6_high_volume_mixed_ledger_consistency) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.472s\n\nOK"
+      }
+    ],
+    "perfMetrics": {
+      "transfers_80k_ms": 729.05,
+      "transfer_points": 13.66,
+      "mixed_holds_fx_ms": 296.61,
+      "mixed_points": 16,
+      "perf_points": 29.67
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-048/bundle.json",
+    "sha256": "bce2169f7652712f47ee31ebcdaa694326867f38140624d3e98627f90989ddee"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

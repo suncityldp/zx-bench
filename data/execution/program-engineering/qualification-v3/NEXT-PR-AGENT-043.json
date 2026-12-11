@@ -1,0 +1,115 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-043",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.954Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task43-linear-applier-go.mjs",
+    "sha256": "5c25ac2421af07b62139f04938bff85d902ace0c41ba87e0368ff91ed8949994",
+    "candidateSha256": "97b7b3e69e53f178692f1cf3da3a2d939f131c2306ec7731bc3603b57e5e3808"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 99.75,
+    "exactScore": 99.75,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 99.38
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 39.75,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_strict_in_order_contiguous_application",
+        "description": "Out-of-order log buffering and strict contiguous 1..N in-order application with ApplySync waiting",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:57:16.685094813Z\",\"Action\":\"start\",\"Package\":\"applier/applier\"}\n{\"Time\":\"2026-12-11T07:57:16.692508805Z\",\"Action\":\"run\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_StrictInOrderContiguousApplication\"}\n{\"Time\":\"2026-12-11T07:57:16.692544435Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_StrictInOrderContiguousApplication\",\"Output\":\"=== RUN   TestHidden_StrictInOrderContiguousApplication\\n\"}\n{\"Time\":\"2026-12-11T07:57:16.707995972Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_StrictInOrderContiguousApplication\",\"Output\":\"--- PASS: TestHidden_StrictInOrderContiguousApplication (0.02s)\\n\"}\n{\"Time\":\"2026-12-11T07:57:16.708027604Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_StrictInOrderContiguousApplication\",\"Elapsed\":0.02}\n{\"Time\":\"2026-12-11T07:57:16.708033581Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:57:17.70922934Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"ok  \\tapplier/applier\\t1.024s\\n\"}\n{\"Time\":\"2026-12-11T07:57:17.709256476Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Elapsed\":1.024}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_client_session_deduplication",
+        "description": "Idempotent (ClientID, SeqNum) deduplication across retries, stale sequence rejection, and SeqNum=0 bypass",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:57:27.245628153Z\",\"Action\":\"start\",\"Package\":\"applier/applier\"}\n{\"Time\":\"2026-12-11T07:57:27.256069016Z\",\"Action\":\"run\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ClientSessionDeduplication\"}\n{\"Time\":\"2026-12-11T07:57:27.256101704Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ClientSessionDeduplication\",\"Output\":\"=== RUN   TestHidden_ClientSessionDeduplication\\n\"}\n{\"Time\":\"2026-12-11T07:57:27.256190755Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ClientSessionDeduplication\",\"Output\":\"--- PASS: TestHidden_ClientSessionDeduplication (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:57:27.256213358Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ClientSessionDeduplication\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:57:27.256220214Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:57:28.257396576Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"ok  \\tapplier/applier\\t1.011s\\n\"}\n{\"Time\":\"2026-12-11T07:57:28.257435538Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Elapsed\":1.012}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_read_barrier_linearizability_and_cancel",
+        "description": "Linearizable WaitRead barrier waking only when AppliedIndex>=minIndex plus clean context cancellation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:57:37.587053758Z\",\"Action\":\"start\",\"Package\":\"applier/applier\"}\n{\"Time\":\"2026-12-11T07:57:37.601403593Z\",\"Action\":\"run\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ReadBarrierLinearizabilityAndCancel\"}\n{\"Time\":\"2026-12-11T07:57:37.601436047Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ReadBarrierLinearizabilityAndCancel\",\"Output\":\"=== RUN   TestHidden_ReadBarrierLinearizabilityAndCancel\\n\"}\n{\"Time\":\"2026-12-11T07:57:37.633591705Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ReadBarrierLinearizabilityAndCancel\",\"Output\":\"--- PASS: TestHidden_ReadBarrierLinearizabilityAndCancel (0.03s)\\n\"}\n{\"Time\":\"2026-12-11T07:57:37.633628541Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ReadBarrierLinearizabilityAndCancel\",\"Elapsed\":0.03}\n{\"Time\":\"2026-12-11T07:57:37.633635173Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:57:38.635360172Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"ok  \\tapplier/applier\\t1.048s\\n\"}\n{\"Time\":\"2026-12-11T07:57:38.635389615Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Elapsed\":1.048}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_bounded_session_gc_and_ttl",
+        "description": "MaxSessions bounded least-recently-active eviction and SessionTTL expiration via ExpireSessions",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:57:48.022014911Z\",\"Action\":\"start\",\"Package\":\"applier/applier\"}\n{\"Time\":\"2026-12-11T07:57:48.030453027Z\",\"Action\":\"run\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_BoundedSessionGCAndTTL\"}\n{\"Time\":\"2026-12-11T07:57:48.03048543Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_BoundedSessionGCAndTTL\",\"Output\":\"=== RUN   TestHidden_BoundedSessionGCAndTTL\\n\"}\n{\"Time\":\"2026-12-11T07:57:48.030974533Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_BoundedSessionGCAndTTL\",\"Output\":\"--- PASS: TestHidden_BoundedSessionGCAndTTL (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:57:48.030992311Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_BoundedSessionGCAndTTL\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:57:48.031023479Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:57:49.032310714Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"ok  \\tapplier/applier\\t1.010s\\n\"}\n{\"Time\":\"2026-12-11T07:57:49.032360636Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Elapsed\":1.01}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_all_ops_and_close_unblocks_waiters",
+        "description": "Full OpPut/OpDelete/OpIncr/OpAppend/OpCAS semantics, ErrInvalidIndex, and Close unblocking waiters",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:57:58.489081916Z\",\"Action\":\"start\",\"Package\":\"applier/applier\"}\n{\"Time\":\"2026-12-11T07:57:58.500360574Z\",\"Action\":\"run\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_AllOpsAndCloseUnblocksWaiters\"}\n{\"Time\":\"2026-12-11T07:57:58.500400265Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_AllOpsAndCloseUnblocksWaiters\",\"Output\":\"=== RUN   TestHidden_AllOpsAndCloseUnblocksWaiters\\n\"}\n{\"Time\":\"2026-12-11T07:57:58.515770307Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_AllOpsAndCloseUnblocksWaiters\",\"Output\":\"--- PASS: TestHidden_AllOpsAndCloseUnblocksWaiters (0.02s)\\n\"}\n{\"Time\":\"2026-12-11T07:57:58.515810525Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_AllOpsAndCloseUnblocksWaiters\",\"Elapsed\":0.02}\n{\"Time\":\"2026-12-11T07:57:58.515816338Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:57:59.517132279Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"ok  \\tapplier/applier\\t1.028s\\n\"}\n{\"Time\":\"2026-12-11T07:57:59.517163391Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Elapsed\":1.028}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_concurrent_race_stress",
+        "description": "Concurrent out-of-order Submit, WaitRead, ExpireSessions, and Stats under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:58:08.690133786Z\",\"Action\":\"start\",\"Package\":\"applier/applier\"}\n{\"Time\":\"2026-12-11T07:58:08.69736712Z\",\"Action\":\"run\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ConcurrentRaceStress\"}\n{\"Time\":\"2026-12-11T07:58:08.697400479Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"=== RUN   TestHidden_ConcurrentRaceStress\\n\"}\n{\"Time\":\"2026-12-11T07:58:08.729939876Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"--- PASS: TestHidden_ConcurrentRaceStress (0.03s)\\n\"}\n{\"Time\":\"2026-12-11T07:58:08.730015521Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Elapsed\":0.03}\n{\"Time\":\"2026-12-11T07:58:08.73002294Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:58:09.731739732Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"ok  \\tapplier/applier\\t1.041s\\n\"}\n{\"Time\":\"2026-12-11T07:58:09.73178253Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Elapsed\":1.042}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "ops_per_sec": 6031528.44,
+      "perf_points": 39.75,
+      "tps_elapsed_ms": 36.48,
+      "tps_points": 24.75,
+      "wake_elapsed_ms": 2.1,
+      "wake_points": 15
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-043/bundle.json",
+    "sha256": "ed817f5d106528235380123dfe7ddc3f7835c87f1cdc38459fbd1dc386d921ae"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

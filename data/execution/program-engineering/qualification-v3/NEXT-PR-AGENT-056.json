@@ -1,0 +1,111 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-056",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.974Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task56-resumable-transfer-go.mjs",
+    "sha256": "b4aee160d4640c9420794642c266bc755bf5ae55672ddf25515a0dfb913b6fb9",
+    "candidateSha256": "90ad024782ccd13a2ad95beb914dd3c5ef8546c542dc5abc5593c23590cd01eb"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 89.7,
+    "exactScore": 89.7,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 74.25
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 29.7,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1",
+        "description": "crc_atomic_rejection",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:00:39.416104723Z\",\"Action\":\"start\",\"Package\":\"rangetransfer/transfer\"}\n{\"Time\":\"2026-12-11T08:00:39.423251636Z\",\"Action\":\"run\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestOne\"}\n{\"Time\":\"2026-12-11T08:00:39.423277598Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestOne\",\"Output\":\"=== RUN   TestOne\\n\"}\n{\"Time\":\"2026-12-11T08:00:39.423361003Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestOne\",\"Output\":\"--- PASS: TestOne (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T08:00:39.423400619Z\",\"Action\":\"pass\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestOne\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T08:00:39.423407302Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:00:40.424725195Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Output\":\"ok  \\trangetransfer/transfer\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T08:00:40.424765479Z\",\"Action\":\"pass\",\"Package\":\"rangetransfer/transfer\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t2",
+        "description": "overlap_conflicts_and_coverage",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:00:49.743966433Z\",\"Action\":\"start\",\"Package\":\"rangetransfer/transfer\"}\n{\"Time\":\"2026-12-11T08:00:49.752668666Z\",\"Action\":\"run\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestTwo\"}\n{\"Time\":\"2026-12-11T08:00:49.752698087Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestTwo\",\"Output\":\"=== RUN   TestTwo\\n\"}\n{\"Time\":\"2026-12-11T08:00:49.752767234Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestTwo\",\"Output\":\"--- PASS: TestTwo (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T08:00:49.752778408Z\",\"Action\":\"pass\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestTwo\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T08:00:49.75279584Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:00:50.753706254Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Output\":\"ok  \\trangetransfer/transfer\\t1.010s\\n\"}\n{\"Time\":\"2026-12-11T08:00:50.753737929Z\",\"Action\":\"pass\",\"Package\":\"rangetransfer/transfer\",\"Elapsed\":1.01}",
+        "stderr": ""
+      },
+      {
+        "id": "t3",
+        "description": "holes_limits_and_overflow_bounds",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:00:59.833485278Z\",\"Action\":\"start\",\"Package\":\"rangetransfer/transfer\"}\n{\"Time\":\"2026-12-11T08:00:59.840005293Z\",\"Action\":\"run\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestThree\"}\n{\"Time\":\"2026-12-11T08:00:59.840031204Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestThree\",\"Output\":\"=== RUN   TestThree\\n\"}\n{\"Time\":\"2026-12-11T08:00:59.840111275Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestThree\",\"Output\":\"--- PASS: TestThree (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T08:00:59.840127999Z\",\"Action\":\"pass\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestThree\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T08:00:59.840132703Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:01:00.841226484Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Output\":\"ok  \\trangetransfer/transfer\\t1.007s\\n\"}\n{\"Time\":\"2026-12-11T08:01:00.841260458Z\",\"Action\":\"pass\",\"Package\":\"rangetransfer/transfer\",\"Elapsed\":1.008}",
+        "stderr": ""
+      },
+      {
+        "id": "t4",
+        "description": "atomic_manifest_restore",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:01:10.019328617Z\",\"Action\":\"start\",\"Package\":\"rangetransfer/transfer\"}\n{\"Time\":\"2026-12-11T08:01:10.02763766Z\",\"Action\":\"run\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestFour\"}\n{\"Time\":\"2026-12-11T08:01:10.027671342Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestFour\",\"Output\":\"=== RUN   TestFour\\n\"}\n{\"Time\":\"2026-12-11T08:01:10.027759623Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestFour\",\"Output\":\"--- PASS: TestFour (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T08:01:10.027790952Z\",\"Action\":\"pass\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestFour\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T08:01:10.027795533Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:01:11.029371031Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Output\":\"ok  \\trangetransfer/transfer\\t1.010s\\n\"}\n{\"Time\":\"2026-12-11T08:01:11.029410372Z\",\"Action\":\"pass\",\"Package\":\"rangetransfer/transfer\",\"Elapsed\":1.01}",
+        "stderr": ""
+      },
+      {
+        "id": "t5",
+        "description": "payload_isolation_digest_sealing_reset",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:01:20.322200744Z\",\"Action\":\"start\",\"Package\":\"rangetransfer/transfer\"}\n{\"Time\":\"2026-12-11T08:01:20.328936143Z\",\"Action\":\"run\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestFive\"}\n{\"Time\":\"2026-12-11T08:01:20.328955413Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestFive\",\"Output\":\"=== RUN   TestFive\\n\"}\n{\"Time\":\"2026-12-11T08:01:20.329054555Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestFive\",\"Output\":\"--- PASS: TestFive (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T08:01:20.329073161Z\",\"Action\":\"pass\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestFive\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T08:01:20.329077058Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:01:21.330189378Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Output\":\"ok  \\trangetransfer/transfer\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T08:01:21.330222176Z\",\"Action\":\"pass\",\"Package\":\"rangetransfer/transfer\",\"Elapsed\":1.008}",
+        "stderr": ""
+      },
+      {
+        "id": "t6",
+        "description": "concurrent_fragment_race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:01:30.518547667Z\",\"Action\":\"start\",\"Package\":\"rangetransfer/transfer\"}\n{\"Time\":\"2026-12-11T08:01:30.526576202Z\",\"Action\":\"run\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestSix\"}\n{\"Time\":\"2026-12-11T08:01:30.526608893Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestSix\",\"Output\":\"=== RUN   TestSix\\n\"}\n{\"Time\":\"2026-12-11T08:01:30.535388001Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestSix\",\"Output\":\"--- PASS: TestSix (0.01s)\\n\"}\n{\"Time\":\"2026-12-11T08:01:30.535418578Z\",\"Action\":\"pass\",\"Package\":\"rangetransfer/transfer\",\"Test\":\"TestSix\",\"Elapsed\":0.01}\n{\"Time\":\"2026-12-11T08:01:30.53542378Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:01:31.537288899Z\",\"Action\":\"output\",\"Package\":\"rangetransfer/transfer\",\"Output\":\"ok  \\trangetransfer/transfer\\t1.018s\\n\"}\n{\"Time\":\"2026-12-11T08:01:31.537328488Z\",\"Action\":\"pass\",\"Package\":\"rangetransfer/transfer\",\"Elapsed\":1.019}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "perf_points": 29.7,
+      "verified_megabytes_per_sec": 472.73794156309026
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-056/bundle.json",
+    "sha256": "15d66ef575833eacb8dfc81625810082c2a78080410a5d8b4c1f1c2c09977ae7"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

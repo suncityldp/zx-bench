@@ -3,11 +3,13 @@ import {
   agentTraceEvaluator,
   bugFindingEvaluator,
   canaryAuthorityEvaluator,
+  reviewedCanaryAuthorityEvaluator,
   challengeExtensionEvaluator,
   challengeSupplementEvaluator,
   cliCommandEvaluator,
   codeRepairEvaluator,
   codeRepairEvidenceEvaluator,
+  reviewedNoBugEvaluator,
   dataExtractionEvaluator,
   exactAnswerLineEvaluator,
   extractionEvidenceEvaluator,
@@ -20,6 +22,7 @@ import {
   hallucinationResistanceEvaluator,
   citationAwareHallucinationEvaluator,
   instructionChecklistEvaluator,
+  reviewedInstructionEvaluator,
   instructionRevisionEvaluator,
   legacyHallucinationResistanceEvaluator,
   llmJudgeEvaluator,
@@ -33,6 +36,7 @@ import {
   structuredContractV3Evaluator,
   structuredContractV4Evaluator,
   structuredOutputEvaluator,
+  reviewedStructuredOutputEvaluator,
   toolCallTraceEvaluator,
   ultraBatchPartEvaluator,
   ultraProofPartEvaluator,
@@ -43,8 +47,10 @@ import { reviewedExtractionEvaluator } from './reviewedExtractionEvaluator.js';
 export function registerEvaluators() {
   registerEvaluator(bugFindingEvaluator);
   registerEvaluator(codeRepairEvidenceEvaluator);
+  registerEvaluator(reviewedNoBugEvaluator);
   registerEvaluator(codeRepairEvaluator);
   registerEvaluator(projectRepairEvaluator);
+  registerEvaluator(reviewedStructuredOutputEvaluator);
   registerEvaluator(structuredOutputEvaluator);
   registerEvaluator(structuredContractEvaluator);
   registerEvaluator(structuredContractV2Evaluator);
@@ -55,9 +61,11 @@ export function registerEvaluators() {
   registerEvaluator(reviewedExtractionEvaluator);
   registerEvaluator(instructionRevisionEvaluator);
   registerEvaluator(exactAnswerLineEvaluator);
+  registerEvaluator(reviewedInstructionEvaluator);
   registerEvaluator(instructionChecklistEvaluator);
   // Exact prospective source/version binding; no legacy alias or default dataset adoption.
   registerEvaluator(yamlDatabaseReviewedEvaluator);
+  registerEvaluator(reviewedCanaryAuthorityEvaluator);
   registerEvaluator(canaryAuthorityEvaluator);
   registerEvaluator(toolCallTraceEvaluator);
   registerEvaluator(agentTraceEvaluator);

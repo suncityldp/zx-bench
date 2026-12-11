@@ -17,6 +17,12 @@ const semanticPaths = ['packages/core/src/evaluators/semanticMeaningReview.ts','
 const deploymentPaths = ['packages/core/src/execution/imagePreflight.ts','packages/core/src/execution/sessionRunner.ts','packages/core/src/orchestrator.ts','apps/server/src/index.ts','apps/server/src/registerEvaluators.ts','apps/server/src/applicationVersion.ts','scripts/check-docker-images.mjs','scripts/prepare-docker-images.mjs','scripts/export-docker-images.mjs','scripts/configure-server-env.mjs','scripts/check-deployment.mjs','docker/execution-images/runtime.json'];
 const bugfixPaths = ["apps/server/src/candidateConnection.ts","packages/core/src/evaluators/reviewedHallucination.ts","packages/core/src/evaluators/hallucinationResistance.ts","apps/server/src/modelSecrets.ts","packages/core/src/model/caller.ts","packages/core/src/evaluators/codeRepair.ts","packages/core/src/evaluators/reviewedWorldFacts.ts","scripts/lib/safety-contract-repairs.mjs"];
 const optionalResourcePaths = [
+  'packages/core/src/evaluators/reviewedInstructionsV7.ts','packages/core/src/evaluators/structuredTextContracts.ts',
+  'data/execution/program-native-artifacts-v3.json',
+  'data/execution/program-engineering/runtime-v3.mjs','data/execution/program-engineering/grade-captured-project-v3.mjs',
+  'data/execution/program-engineering/project-evidence-v3.mjs','data/execution/program-engineering/capture-project-v3.py',
+  'data/execution/program-engineering/unittest-witness-v3.py','data/execution/program-engineering/node-witness-v3.mjs',
+  'data/execution/program-engineering/grade-captured-project-v3.1.mjs','data/execution/program-engineering/reviewed-hidden-v3/NEXT-PR-AGENT-025.json',
   'scripts/runtime-resource.mjs',
   'scripts/qualified-native-worker.mjs',
   'packages/core/src/evaluationLab/source11Native.ts',

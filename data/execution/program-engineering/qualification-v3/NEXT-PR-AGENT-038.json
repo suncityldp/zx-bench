@@ -1,0 +1,118 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-038",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.946Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task38-saga-flow-js.mjs",
+    "sha256": "b0554da1ebf71aaf3cf284a49a22cb98cf5d4cd00b2429052f14cb5cee7c752a",
+    "candidateSha256": "d29aabaa6919d052cdc781d447cadd7a6e452334e3283cad0f0838d25a8a83ed"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 83.1,
+    "exactScore": 83.1,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 57.75
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 23.1,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_dag_validation_and_parallel_execution",
+        "description": "Cycle/duplicate/missing dependency rejection and concurrent DAG execution honoring maxConcurrency",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_dag_validation_and_parallel_execution\n\nZXB_NATIVE_COMPLETED_971c594c-e287-4cd3-8220-5d5ad92e69cc:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_reverse_compensation_and_inflight_barrier",
+        "description": "In-flight sibling settle barrier on failure and strict reverse-order compensation with step outputs",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_reverse_compensation_and_inflight_barrier\n\nZXB_NATIVE_COMPLETED_c898f262-81a9-456d-9d93-742ce93572fe:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_crash_resume_no_duplicate_side_effects",
+        "description": "Mid-workflow crash recovery replaying journaled steps without duplicate execution and terminal idempotency",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_crash_resume_no_duplicate_side_effects\n\nZXB_NATIVE_COMPLETED_b411efc0-159c-4633-942c-1483a92afc53:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_crash_during_compensation_resume",
+        "description": "Mid-compensation crash recovery finishing only remaining rollbacks without double compensation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_crash_during_compensation_resume\n\nZXB_NATIVE_COMPLETED_f2ce1b33-05c0-4889-b4e0-5656b6facff6:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_compensation_failure_continues_rollback",
+        "description": "Best-effort rollback continuation when a compensation handler throws",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_compensation_failure_continues_rollback\n\nZXB_NATIVE_COMPLETED_c47b9812-ef8b-49b9-b4f8-b01eb3a8185b:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_retries_and_empty_workflow",
+        "description": "Per-step retry exhaustion/recovery semantics and empty workflow handling",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_retries_and_empty_workflow\n\nZXB_NATIVE_COMPLETED_c4e68f7c-2c43-474b-b6f8-2591aebc8938:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "workflows_run": 31000,
+      "completed": 27000,
+      "compensated": 3000,
+      "resumed_ok": 1000,
+      "side_effects": 147000,
+      "compensations": 9000,
+      "elapsed_ms": 350.34,
+      "workflows_per_sec": 88486.4,
+      "perf_points": 23.1
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-038/bundle.json",
+    "sha256": "bf53998bee2f15e8b33b57b96cd13eed67985c05a13e1c782234feb120e7f892"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}
