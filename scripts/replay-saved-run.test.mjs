@@ -7,9 +7,10 @@ import { spawnSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import { createBenchmarkPack } from '../packages/core/dist/index.js';
 
-test('aggregate shadow uses the selected denominator and leaves SQLite bytes unchanged', () => {
+test('aggregate shadow uses the selected denominator and leaves SQLite bytes unchanged', context => {
   fs.mkdirSync('output', { recursive: true });
   const temp = fs.mkdtempSync(path.resolve('output/replay-cli-'));
+  context.after(() => fs.rmSync(temp, { recursive: true, force: true }));
   const filename = path.join(temp,'fixture.db');
   const db = new DatabaseSync(filename);
   const scenarios = ['a','b'].map(id => ({id,dimension:'program',difficulty:'medium'}));
