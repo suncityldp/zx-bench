@@ -963,7 +963,7 @@
   "programEngineeringReplacements": 60,
   "executionScope": {
     "path": "released-execution-ids.json",
-    "sha256": "ed773726ad85b6e82f4ddaa6460a4bbe45eee6ffa76afa57bb4be71477caf5c9"
+    "sha256": "4295e43d8625c5b88d17e405d662abc0cce0e1d276256c21115241aa281377b1"
   },
   "publicRuntime": {
     "bundledQuestions": 973,
@@ -1092,10 +1092,133 @@
     "historicalScorersRetained": true
   },
   "progressivePublicContractRevision": {
-    "version": "1.3.0-public-v2",
+    "version": "1.4.0-public-v3",
     "changes": 49,
     "goldChanged": 1,
     "originalPaperRetained": true,
-    "cumulativeProductionContextVerified": true
+    "cumulativeProductionContextVerified": true,
+    "numericWitnessValidation": true,
+    "sourceAdjudicatedAlternativeCitations": true
+  },
+  "projectLegacyExecutionReview": {
+    "version": "project-legacy-reference-v3",
+    "ids": [
+      "CP-L4-CC-001",
+      "CP-L4-CS-001",
+      "CP-L4-PY-003",
+      "CP-L4-RS-002",
+      "CP-L4-TS-002",
+      "CP-L4-GO-001",
+      "CP-L4-PY-004",
+      "CP-L4-TS-003",
+      "CP-L4-TS-001"
+    ],
+    "independentHumanGold": false,
+    "logRecoveryReferenceCorrection": true
+  },
+  "serializerPhysicalReplayRevision": {
+    "version": "physical-tree-v2",
+    "oldFunctionalContractRetained": true
+  },
+  "provisionRollbackRevision": {
+    "version": "3.0.0-provision-gnu-rollback",
+    "sourceId": "CP-L3-SH-004",
+    "qualification": {
+      "path": "data/gold/provision-rollback-qualification-v3.json",
+      "sha256": "0fba419bd34c62076ca1b0b4718be3c2727ba88dd2b9545a2e030daaebfea62d"
+    }
+  },
+  "phase6ProjectRevision": {
+    "version": "project-legacy-reference-v4",
+    "ids": [
+      "CP-L4-TS-002",
+      "CP-L4-PY-001",
+      "CP-L4-JS-001",
+      "CP-L4-GO-002",
+      "CP-L4-PY-002"
+    ],
+    "boundedControlValidation": true,
+    "independentHumanGold": false
+  },
+  "progressiveAnnotationRevision": {
+    "id": "HX3-09-P4",
+    "version": "1.4.1-public-v3.1",
+    "publicInputChanged": false
+  },
+  "phase6AdditionalProjects": {
+    "version": "project-legacy-reference-v5",
+    "ids": [
+      "CP-L4-CS-002",
+      "CP-L4-SH-001",
+      "CP-L4-JV-002"
+    ]
+  },
+  "projectExecutionAuthorityV17": {
+    "version": "1.7.0",
+    "ids": [
+      "NEXT-PR-MULTI-GO-001",
+      "NEXT-PR-MULTI-JS-001",
+      "NEXT-PR-MULTI-GO-002",
+      "NEXT-PR-MULTI-PY-001",
+      "NEXT-PR-MULTI-PY-002",
+      "NEXT-PR-MULTI-JS-002",
+      "CP-L4-CC-001",
+      "CP-L4-CS-001",
+      "CP-L4-CS-002",
+      "CP-L4-GO-001",
+      "CP-L4-GO-002",
+      "CP-L4-JS-001",
+      "CP-L4-JS-002",
+      "CP-L4-JV-002",
+      "CP-L4-PY-001",
+      "CP-L4-PY-002",
+      "CP-L4-PY-003",
+      "CP-L4-PY-004",
+      "CP-L4-RS-001",
+      "CP-L4-RS-002",
+      "CP-L4-SH-001",
+      "CP-L4-TS-001",
+      "CP-L4-TS-002",
+      "CP-L4-TS-003"
+    ],
+    "genericJudgeCannotOverrideExecution": true,
+    "preflightCacheRetainedThroughGeneration": true,
+    "unavailableRemainsUnmeasured": true
+  },
+  "projectSemanticExecutionV18": {
+    "version": "1.8.0",
+    "ids": [
+      "CP-L4-JV-001",
+      "CP-L4-SQL-001"
+    ],
+    "executionFactsHostAuthoritative": true,
+    "semanticJudgeRequired": true,
+    "controls": "data/gold/project-legacy-reference-v7.json"
+  },
+  "publicClarificationV7": {
+    "ids": [
+      "ZX-PUBLIC-RM-002",
+      "ZX-PUBLIC-HR-006"
+    ],
+    "originalAnswersPreserved": true
+  },
+  "provisionRawShellV420": {
+    "id": "CP-L3-SH-004",
+    "version": "4.20.0",
+    "publicInputChanged": false,
+    "qualification": {
+      "path": "data/gold/provision-raw-shell-qualification-v420.json",
+      "sha256": "d4001519b159a83d8aa5b6ac3b2772f6f2db11b4cb8030f2bb06eda0f8ac490d"
+    }
+  },
+  "springConfigCorrectionV60": {
+    "id": "CP-L4-JV-001",
+    "qualification": {
+      "path": "data/gold/project-legacy-qualification-v8/CP-L4-JV-001.json",
+      "sha256": "216be441a9edec9d1a15d847083f5de3c0d7ec03744478e56adb83ec937e7bf0"
+    },
+    "oldAnswersPreserved": true,
+    "publicObligationsChanged": false,
+    "publicWeightTextClarified": true
   }
 }

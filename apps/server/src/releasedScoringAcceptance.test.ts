@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EvalRunConfig, Scenario } from '@zxbench/types';
-import { buildPublicEvidenceRevision, buildUltraEvidenceExam, EVIDENCE_PUBLIC_CONTRACT_VERSION, ultraEvidenceReferenceOutput, ultraBatchPartEvaluator, verifyBenchmarkPack } from '@zxbench/core';
+import { buildPublicEvidenceRevision, buildSchemaEvidenceRevision, buildUltraEvidenceExam, EVIDENCE_PUBLIC_CONTRACT_VERSION, EVIDENCE_SCHEMA_CONTRACT_VERSION, ultraEvidenceReferenceOutput, ultraBatchPartEvaluator, verifyBenchmarkPack } from '@zxbench/core';
 import { releasedBenchmark, selectReleasedPack } from './releasedBenchmark.js';
 import { hasReviewedReleasedRubric, releasedJudgeConfig } from './releasedJudgePolicy.js';
 
@@ -41,9 +41,10 @@ describe('release acceptance: scoring routes across all dimensions',()=>{
     expect(active).toHaveLength(92);
     for (const s of active) {
       const original = parts.get(s.id)!;
-      const part = s.scenarioVersion === EVIDENCE_PUBLIC_CONTRACT_VERSION
+      const part = s.scenarioVersion === EVIDENCE_SCHEMA_CONTRACT_VERSION
+        ? buildSchemaEvidenceRevision(original)! : s.scenarioVersion === EVIDENCE_PUBLIC_CONTRACT_VERSION
         ? buildPublicEvidenceRevision(original)! : original;
-      const result = await ultraBatchPartEvaluator.evaluate(s,ultraEvidenceReferenceOutput(part),{} as never);
+      const result = await ultraBatchPartEvaluator.evaluate(s,ultraEvidenceReferenceOutput(part,s.scenarioVersion),{} as never);
       expect(result.environmentError,s.id).not.toBe(true);
       expect(result.totalScore,s.id).toBe(100);
     }

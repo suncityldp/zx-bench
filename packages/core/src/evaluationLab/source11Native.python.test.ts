@@ -60,6 +60,12 @@ function stubNativeWorkerAndGrader() {
 afterEach(()=>vi.unstubAllEnvs());
 
 describe('qualified native artifact and Python availability', ()=>{
+ it('selects qualified physical-tree replay for a fresh serializer project without replacing the old registry',async()=>{
+  vi.stubEnv('ZXBENCH_LOCAL_BENCHMARK_ROOT',undefined);
+  const pack=await selectQualifiedNativePack({...config,scenarioIds:['NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001']});
+  expect((pack!.scenarios[0].requirements as any).nativeSource.binding.path).toBe('data/execution/native-artifacts-v2.json');
+  expect(pack!.scenarios[0].scenarioVersion).toContain('+physical-tree-v2');
+ });
  it('selects the current reviewed program registry for a fresh development selection',async()=>{
   vi.stubEnv('ZXBENCH_LOCAL_BENCHMARK_ROOT',undefined);
   const pack=await selectQualifiedNativePack({...config,scenarioIds:['NEXT-PR-AGENT-031']});

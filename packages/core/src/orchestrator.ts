@@ -373,6 +373,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   let executionUnavailable = evaluator?.preflight?.(scenario)
     ?? (legacyProgramContract ? isolatedCodeRepairUnavailable(scenario) : null);
   let executionPreflight: OutputMetadata['executionPreflight'];
+  try {
   if (!executionUnavailable && !options.savedCandidate && evaluator?.executionPreflight) {
     try {
       executionPreflight = await evaluator.executionPreflight(scenario);
@@ -1227,6 +1228,9 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       (postGenErr as GenerationError).partialResponse = modelResponse;
     }
     throw postGenErr;
+  }
+  } finally {
+    if(executionPreflight)await evaluator?.releaseExecutionPreflight?.(executionPreflight);
   }
 }
 

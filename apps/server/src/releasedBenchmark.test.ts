@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hasReleasedMaterial, releasedBenchmark, releasedDatabaseStatus, selectReleasedPack } from './releasedBenchmark.js';
-import { buildProgressiveHistory, EVIDENCE_PUBLIC_CONTRACT_VERSION, verifyBenchmarkPack } from '@zxbench/core';
+import { buildProgressiveHistory, EVIDENCE_SCHEMA_CONTRACT_VERSION, verifyBenchmarkPack } from '@zxbench/core';
 import type { EvalRunConfig } from '@zxbench/types';
 
 const config = { runsPerQuestion:1 } as EvalRunConfig;
@@ -25,7 +25,7 @@ describe('public default benchmark selection', () => {
     verifyBenchmarkPack(pack);
     const prior = group.find(s => s.id === 'HX3-03-P3')!;
     const revised = pack.scenarios.find(s => s.id === prior.id)!;
-    expect(prior.scenarioVersion).toBe(EVIDENCE_PUBLIC_CONTRACT_VERSION);
+    expect(prior.scenarioVersion).toBe(EVIDENCE_SCHEMA_CONTRACT_VERSION);
     expect(revised).toEqual(prior);
     expect(revised.promptTemplate).toContain('不是问名册当前是否列了戊');
     expect(revised.promptTemplate).toContain('不是对当前名单已列齐的证明');

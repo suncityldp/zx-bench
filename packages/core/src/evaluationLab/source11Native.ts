@@ -18,13 +18,14 @@ const builtinProgramPath=path.join(root,'data/execution/program-native-artifacts
 const builtinProgramV3Path=path.join(root,'data/execution/program-native-artifacts-v3.json');
 const builtinProgramV4Path=path.join(root,'data/execution/program-native-artifacts-v4.json');
 const builtinProgramV5Path=path.join(root,'data/execution/program-native-artifacts-v5.json');
+const builtinNativeV2Path=path.join(root,'data/execution/native-artifacts-v2.json');
 const source11Binding=()=>path.join(localBenchmarkWorkspace()??root,'data/execution/source11-native.json');
 function nativeRegistryFor(id:string):string|undefined {
  const local=localBenchmarkWorkspace();
  const bundledNativePath=path.join(root,'data/execution/native-artifacts.json');
  const nativeRegistries=local
-  ?[builtinProgramV5Path,builtinProgramV4Path,builtinProgramV3Path,path.join(local,'data/execution/native-artifacts.json'),builtinProgramPath,bundledNativePath]
-  :[builtinProgramV5Path,builtinProgramV4Path,builtinProgramV3Path,builtinProgramPath,bundledNativePath];
+  ?[builtinProgramV5Path,builtinProgramV4Path,builtinProgramV3Path,builtinNativeV2Path,path.join(local,'data/execution/native-artifacts.json'),builtinProgramPath,bundledNativePath]
+  :[builtinProgramV5Path,builtinProgramV4Path,builtinProgramV3Path,builtinNativeV2Path,builtinProgramPath,bundledNativePath];
  return nativeRegistries.find(file=>fs.existsSync(file)&&read(file).sources.some((entry:{sourceId:string})=>entry.sourceId===id));
 }
 const read=(p:string)=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));

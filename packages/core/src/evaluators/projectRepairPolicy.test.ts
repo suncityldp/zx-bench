@@ -32,14 +32,42 @@ const NETWORK_REQUIRED_IDS = [
   'CP-L4-TS-003',
 ];
 
+const expectedScenarioVersions: Record<string,string> = {
+  "NEXT-PR-MULTI-GO-001": "2.0.0-project-contract",
+  "NEXT-PR-MULTI-JS-001": "2.0.0-project-contract",
+  "NEXT-PR-MULTI-GO-002": "2.0.0-project-contract",
+  "NEXT-PR-MULTI-PY-001": "2.0.0-project-contract",
+  "NEXT-PR-MULTI-PY-002": "2.0.0-project-contract",
+  "NEXT-PR-MULTI-JS-002": "2.0.0-project-contract",
+  "CP-L4-CC-001": "2.0.0-project-contract",
+  "CP-L4-CS-001": "2.0.0-project-contract",
+  "CP-L4-CS-002": "2.0.0-project-contract",
+  "CP-L4-GO-001": "2.0.0-project-contract",
+  "CP-L4-GO-002": "2.1.0-feed-lifecycle",
+  "CP-L4-JS-001": "2.1.0-jobrunner-http",
+  "CP-L4-JS-002": "2.2.0-thumbnail-cpu-envelope",
+  "CP-L4-JV-001": "2.3.1-spring-config-contract",
+  "CP-L4-JV-002": "2.1.0-batch-observation",
+  "CP-L4-PY-001": "2.1.1-pipeline-batch1000",
+  "CP-L4-PY-002": "2.1.0-gateway-drain",
+  "CP-L4-PY-003": "2.1.0-project-recovery",
+  "CP-L4-PY-004": "2.0.0-project-contract",
+  "CP-L4-RS-001": "2.3.0-tokio-candidate-cache",
+  "CP-L4-RS-002": "2.0.0-project-contract",
+  "CP-L4-SH-001": "2.2.0-health-before-switch",
+  "CP-L4-SQL-001": "2.3.1-sql-weight-wording",
+  "CP-L4-TS-001": "2.0.0-project-contract",
+  "CP-L4-TS-002": "2.1.0-stream-toolchain",
+  "CP-L4-TS-003": "2.0.0-project-contract"
+};
+
 describe('project_repair executionPolicy 题库契约', () => {
   it('26 道工程题版本和 hash 与当前配置一致', () => {
     expect(projectRepair).toHaveLength(26);
     expect(projectRepair.filter(s => s.id.startsWith('NEXT-PR-MULTI-'))).toHaveLength(6);
     for (const scenario of projectRepair) {
-      const multiFile = scenario.id.startsWith('NEXT-PR-MULTI-');
-      expect(scenario.graderVersion).toBe(multiFile ? '1.4.0' : scenario.requirements.programRevision ? '1.3.0' : '1.2.0');
-      expect(scenario.scenarioVersion).toBe(multiFile ? '2.0.0-project-contract' : scenario.requirements.programRevision ? '1.3.0' : scenario.id === 'CP-L4-RS-001' ? '1.2.1' : '1.2.0');
+      expect(scenario.graderVersion).toBe(['CP-L4-JV-001','CP-L4-SQL-001'].includes(scenario.id) ? '1.8.0' : '1.7.0');
+      expect(scenario.scenarioVersion).toBe(expectedScenarioVersions[scenario.id]);
       expect(scenario.scenarioHash).toBe(hashScenarioShort(scenario));
     }
   });

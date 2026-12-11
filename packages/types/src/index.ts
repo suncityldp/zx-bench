@@ -368,6 +368,7 @@ export interface OutputMetadata {
   /** True when this evaluation generated the answer, false for saved-answer replay. */
   candidateGenerated?: boolean;
   executionPreflight?: { available: boolean; status: string; contractHash: string; evidence: string[] };
+  projectExecution?: {version:'project-test-observations-v1';scenarioId:string;tests:{id:string;observed:boolean;passed:boolean}[]};
   /** Original project qualification evidence; absent means not qualified by this contract. */
   environmentQualification?: unknown;
   generationDiagnostics?: GenerationDiagnostics[];
@@ -697,7 +698,8 @@ export interface JudgeResult {
     stage: 'local' | 'frontier'; attemptIndex: number; ensembleMember?: number }>;
   rubricScores?: Record<string, number>;
   rubricChecks?: Record<string, boolean>;
-  verifiedChecklistChecks?: Record<string,{passed:boolean;detail:string}>;
+  verifiedChecklistChecks?: Record<string,{passed:boolean;detail:string;source?:'rule'|'verified'}>;
+  verifiedRubricCriteria?: Record<string,{passed:boolean;detail:string;source:'rule'|'verified'}>;
   scoreEvidence?: Record<string, { kind: 'assertion' | 'omission'; quote?: string; explanation: string }>;
   judgeModel: string;
   verdict: JudgeVerdict;

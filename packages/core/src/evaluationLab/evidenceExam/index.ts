@@ -4,6 +4,8 @@ import { exactKeys } from '../challengeTypes.js';
 import { temporalStem, snapshot, gradeSnapshot, type Slot } from './temporal.js';
 import { rules, updatedRules, ruleStem, referenceRule, gradeRule, names, type Rule } from './rules.js';
 import { evidenceCatalogGroups, type ExactEvidenceItem, type JsonValue } from './catalog.js';
+import { appendPublicEvidenceSchema, EVIDENCE_SCHEMA_CONTRACT_VERSION, EVIDENCE_SCHEMA_ANNOTATION_VERSION, usesSchemaEvidence, normalizeSchemaEvidenceAnswer, schemaReferenceAnswer } from './publicSchemaRevision.js';
+export { EVIDENCE_SCHEMA_CONTRACT_VERSION, EVIDENCE_SCHEMA_ANNOTATION_VERSION, usesSchemaEvidence } from './publicSchemaRevision.js';
 
 type Item={key:string;points:number;kind:'snapshot';slot:Slot}|{key:string;points:number;kind:'rule';rules:Rule[];variable:number}|ExactEvidenceItem;
 type Group={id:string;dimension:'data_extraction'|'hallucination_resistance';title:string;stem:string;parts:{material?:string;task:string;items:Item[]}[]};
@@ -84,7 +86,7 @@ export function buildRevisedEvidencePart(part: EvidenceExam['parts'][number]) {
   const items: ExactEvidenceItem[] = [{ key:'result', points:part.points, kind:'exact', expected }];
   return { ...part, items, question:{ ...question, questionHash:snapshotHash(question) } };
 }
-export function referenceOutput(part:EvidenceExam['parts'][number]){return part.items.map(i=>JSON.stringify({item:i.key,answer:i.kind==='snapshot'?snapshot(i.slot):i.kind==='rule'?referenceRule(i.rules,i.variable):i.expected})).join('\n');}
+export function referenceOutput(part:EvidenceExam['parts'][number],scenarioVersion?:string){return part.items.map(i=>JSON.stringify({item:i.key,answer:i.kind==='snapshot'?snapshot(i.slot):i.kind==='rule'?referenceRule(i.rules,i.variable):usesSchemaEvidence(scenarioVersion)?schemaReferenceAnswer(part.id,i.expected):i.expected})).join('\n');}
 const round=(n:number)=>Math.round(n*1000000)/1000000;
 const leaves=(value:unknown,path='$',out=new Map<string,unknown>())=>{
   if(Array.isArray(value)){if(value.length===0)out.set(path,[]);else value.forEach((v,i)=>leaves(v,`${path}[${i}]`,out));return out;}
@@ -148,6 +150,13 @@ export function buildPublicEvidenceRevision(part: EvidenceExam['parts'][number])
 export function hasUnorderedEvidenceFields(id: string) {
   return Object.hasOwn(reviewedUnorderedPaths, id);
 }
+export function buildSchemaEvidenceRevision(part:EvidenceExam['parts'][number]) {
+  const publicPart=buildPublicEvidenceRevision(part);
+  if(!publicPart)return undefined;
+  const next=appendPublicEvidenceSchema(publicPart);
+  const question={id:next.id,dimension:next.dimension,messages:next.question.messages};
+  return {...next,question:{...question,questionHash:snapshotHash(question)}};
+}
 
 function property(value: unknown, key: string): unknown {
   return value !== null && typeof value === 'object' && Object.hasOwn(value, key)
@@ -175,12 +184,14 @@ function normalizeReviewedArrays(expected: JsonValue, answer: unknown, paths: re
   return normalized;
 }
 export function gradePart(part:EvidenceExam['parts'][number],output:string, scenarioVersion?:string){
-  const unordered = [EVIDENCE_UNORDERED_VERSION, EVIDENCE_PUBLIC_CONTRACT_VERSION].includes(scenarioVersion ?? '') && hasUnorderedEvidenceFields(part.id)
+  const unordered = [EVIDENCE_UNORDERED_VERSION, EVIDENCE_PUBLIC_CONTRACT_VERSION, EVIDENCE_SCHEMA_CONTRACT_VERSION, EVIDENCE_SCHEMA_ANNOTATION_VERSION].includes(scenarioVersion ?? '') && hasUnorderedEvidenceFields(part.id)
     ? reviewedUnorderedPaths[part.id] : [];
+  const paths=usesSchemaEvidence(scenarioVersion)&&part.id==='HX3-12-P3'?[...unordered,'minimal_conflicts']:unordered;
   const parsed=committedItems(output,part.items.map(i=>i.key));
   const items=part.items.map(i=>{
     const submitted=parsed.items.has(i.key),answer=parsed.items.get(i.key);
-    const result=i.kind==='snapshot'?gradeSnapshot(i.slot,answer,i.points):i.kind==='rule'?gradeRule(i.rules,i.variable,answer,i.points):gradeExact(i.expected,normalizeReviewedArrays(i.expected,answer,unordered),i.points);
+    const normalized=i.kind==='exact'&&usesSchemaEvidence(scenarioVersion)?normalizeSchemaEvidenceAnswer(part.id,i.expected,answer,scenarioVersion===EVIDENCE_SCHEMA_ANNOTATION_VERSION):answer;
+    const result=i.kind==='snapshot'?gradeSnapshot(i.slot,answer,i.points):i.kind==='rule'?gradeRule(i.rules,i.variable,answer,i.points):gradeExact(i.expected,normalizeReviewedArrays(i.expected,normalized,paths),i.points);
     return {key:i.key,points:i.points,submitted,...result,earned:round(result.earned)};
   });
   return {items,points:part.points,earned:round(items.reduce((s,x)=>s+x.earned,0)),incompleteTail:parsed.incompleteTail,rejectedRecords:parsed.rejected,overflow:parsed.overflow};

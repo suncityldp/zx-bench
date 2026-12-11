@@ -1,0 +1,139 @@
+{
+  "scope": "Four GNU controls and real readonly target failure, prior BusyBox observations retained outside this current qualification. No new candidate generation.",
+  "imageId": "sha256:157dfc45e18b4363337b60e2e6eb2aff9d9930c6f123d0472bda91ac131f1c9d",
+  "toolVersions": "GNU bash, version 5.2.15(1)-release (x86_64-pc-linux-gnu)\nCopyright (C) 2022 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\nThis is free software; you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\nrealpath (GNU coreutils) 9.1\nCopyright (C) 2022 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Padraig Brady.\ncp (GNU coreutils) 9.1\nCopyright (C) 2022 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Torbjorn Granlund, David MacKenzie, and Jim Meyering.\nmv (GNU coreutils) 9.1\nCopyright (C) 2022 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Mike Parker, David MacKenzie, and Jim Meyering.\n",
+  "results": [
+    {
+      "id": "gnu-reference-prior-four",
+      "grade": {
+        "compiled": true,
+        "success": true,
+        "stdout": "ZXBENCH_COMPLETED_f88e8fd301be4c42accfe11f68f4448c_COMPILED\nPASS\n\nZXBENCH_COMPLETED_f88e8fd301be4c42accfe11f68f4448cZXBENCH_COMPLETED_4326880023dc4907aea5390bc0b445fc_COMPILED\nPASS\n\nZXBENCH_COMPLETED_4326880023dc4907aea5390bc0b445fcZXBENCH_COMPLETED_07a9fbc311754d6bba8c64a4574246d0_COMPILED\nPASS\n\nZXBENCH_COMPLETED_07a9fbc311754d6bba8c64a4574246d0ZXBENCH_COMPLETED_daebb83e346247898e0777c01d2f4a25_COMPILED\nPASS\n\nZXBENCH_COMPLETED_daebb83e346247898e0777c01d2f4a25",
+        "stderr": "",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 3673,
+        "tests": [
+          {
+            "name": "t0",
+            "passed": true
+          },
+          {
+            "name": "t1",
+            "passed": true
+          },
+          {
+            "name": "t2",
+            "passed": true
+          },
+          {
+            "name": "t3",
+            "passed": true
+          }
+        ]
+      },
+      "agrees": true
+    },
+    {
+      "id": "gnu-no-rollback-prior-four",
+      "grade": {
+        "compiled": true,
+        "success": true,
+        "stdout": "ZXBENCH_COMPLETED_615b5d61810a4d4c9c0455793857455a_COMPILED\nPASS\n\nZXBENCH_COMPLETED_615b5d61810a4d4c9c0455793857455aZXBENCH_COMPLETED_f1ba92f68978418ea8253a62314bc001_COMPILED\nPASS\n\nZXBENCH_COMPLETED_f1ba92f68978418ea8253a62314bc001ZXBENCH_COMPLETED_9a19391f1b2f4a62b474da6ff459f2f7_COMPILED\nPASS\n\nZXBENCH_COMPLETED_9a19391f1b2f4a62b474da6ff459f2f7ZXBENCH_COMPLETED_6310c116742d4f97a72bedccf762c928_COMPILED\nPASS\n\nZXBENCH_COMPLETED_6310c116742d4f97a72bedccf762c928",
+        "stderr": "",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 3634,
+        "tests": [
+          {
+            "name": "t0",
+            "passed": true
+          },
+          {
+            "name": "t1",
+            "passed": true
+          },
+          {
+            "name": "t2",
+            "passed": true
+          },
+          {
+            "name": "t3",
+            "passed": true
+          }
+        ]
+      },
+      "agrees": true
+    },
+    {
+      "id": "gnu-reference-five",
+      "grade": {
+        "compiled": true,
+        "success": true,
+        "stdout": "ZXBENCH_COMPLETED_621c0b7947194265988484d5f1196cc2_COMPILED\nPASS\n\nZXBENCH_COMPLETED_621c0b7947194265988484d5f1196cc2ZXBENCH_COMPLETED_c66b5430a2cd437184b39b6dd228e950_COMPILED\nPASS\n\nZXBENCH_COMPLETED_c66b5430a2cd437184b39b6dd228e950ZXBENCH_COMPLETED_7c5f80c411594131b09fb19cebb6f8e7_COMPILED\nPASS\n\nZXBENCH_COMPLETED_7c5f80c411594131b09fb19cebb6f8e7ZXBENCH_COMPLETED_7b4ceda6c3904d538a6507665b2b6c69_COMPILED\nPASS\n\nZXBENCH_COMPLETED_7b4ceda6c3904d538a6507665b2b6c69ZXBENCH_COMPLETED_85b57f9414d342839a74ae367af7a454_COMPILED\nPASS\n\nZXBENCH_COMPLETED_85b57f9414d342839a74ae367af7a454",
+        "stderr": "",
+        "exitCode": 0,
+        "timedOut": false,
+        "durationMs": 4259,
+        "tests": [
+          {
+            "name": "t0",
+            "passed": true
+          },
+          {
+            "name": "t1",
+            "passed": true
+          },
+          {
+            "name": "t2",
+            "passed": true
+          },
+          {
+            "name": "t3",
+            "passed": true
+          },
+          {
+            "name": "t4",
+            "passed": true
+          }
+        ]
+      },
+      "agrees": true
+    },
+    {
+      "id": "gnu-no-rollback-five",
+      "grade": {
+        "compiled": true,
+        "success": false,
+        "stdout": "ZXBENCH_COMPLETED_328deff63a31481dbe5e07c962763b3d_COMPILED\nPASS\n\nZXBENCH_COMPLETED_328deff63a31481dbe5e07c962763b3dZXBENCH_COMPLETED_e070417a69c240768908267d81adbfd1_COMPILED\nPASS\n\nZXBENCH_COMPLETED_e070417a69c240768908267d81adbfd1ZXBENCH_COMPLETED_51296a5ebe974ce3a73e16916bd15aef_COMPILED\nPASS\n\nZXBENCH_COMPLETED_51296a5ebe974ce3a73e16916bd15aefZXBENCH_COMPLETED_618ed004955342cfa4cb2b2d98acf73d_COMPILED\nPASS\n\nZXBENCH_COMPLETED_618ed004955342cfa4cb2b2d98acf73dZXBENCH_COMPLETED_ac79df65b6cc40cfbe98f7e45b807d2b_COMPILED\nFAIL: newly copied app.conf survived failed transaction",
+        "stderr": "",
+        "exitCode": 1,
+        "timedOut": false,
+        "durationMs": 4457,
+        "tests": [
+          {
+            "name": "t0",
+            "passed": true
+          },
+          {
+            "name": "t1",
+            "passed": true
+          },
+          {
+            "name": "t2",
+            "passed": true
+          },
+          {
+            "name": "t3",
+            "passed": true
+          },
+          {
+            "name": "t4",
+            "passed": false
+          }
+        ]
+      },
+      "agrees": true
+    }
+  ]
+}

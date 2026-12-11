@@ -1377,10 +1377,12 @@ export const codeRepairEvaluator: Evaluator = {
     const lang = ({ js: 'javascript', ts: 'typescript', py: 'python' } as Record<string, string>)[scenario.language ?? ''] ?? scenario.language;
     const unavailable = isolatedCodeRepairUnavailable(scenario);
     if (unavailable) return pending(unavailable);
-    const blocks = ['4.17.0','4.18.0'].includes(scenario.graderVersion??'')
+    const blocks = ['4.17.0','4.18.0','4.20.0'].includes(scenario.graderVersion??'')
       ?reviewedRepairBlocks(output).map(block=>block.text):extractCodeBlocks(output);
     const raw=stripRepairAnswerLabel(output);
-    const rawModule=['4.17.0','4.18.0'].includes(scenario.graderVersion??'')
+    const rawModule=scenario.graderVersion==='4.20.0'&&lang==='bash'
+      && /^(?:#[^\n]*\n\s*)*(?:function\s+)?[A-Za-z_]\w*\s*\(\s*\)\s*[({]/.test(raw)
+      ?raw:['4.17.0','4.18.0'].includes(scenario.graderVersion??'')
       &&(lang==='bash'&&/^(?:function\s+)?[A-Za-z_]\w*\s*\(\s*\)\s*\{/.test(raw)
         ||lang==='php'&&/^(?:<\?php\s*)?(?:(?:final|abstract)\s+)?(?:class|function|namespace|use)\b/.test(raw))?raw:null;
     const patch = rankBlocks(blocks, scenario.functionName, lang)[0] ?? rawModule ?? heuristicExtractCode(output, lang!, scenario.functionName);
@@ -1538,6 +1540,8 @@ export const reviewedRepairEvaluator:Evaluator={
         ...(!runtime?['No executable submission was extracted; this is a submission failure, not a completed execution.']:[])]};
   },
 };
+/** Preserve the entire raw shell function, including subshell bodies and helpers. */
+export const reviewedRawShellRepairEvaluator:Evaluator={...reviewedRepairEvaluator,version:'4.20.0'};
 export const reviewedRepairDeliveryEvaluator:Evaluator={
   ...reviewedRepairEvaluator,version:'4.18.0',scoringAuthority:'hybrid',
   async evaluate(scenario,output,metadata,response){

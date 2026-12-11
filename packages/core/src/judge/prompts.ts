@@ -243,7 +243,7 @@ Temporal questions use the task date. Require a historical date only when a hist
 Use measured character counts when relevant. Quoted material explicitly rejected as false is not part of a requested analysis body. Honor the stated approximate-length range; do not estimate a shortfall.
 Return one complete JSON object, bare or in a single JSON code fence, without surrounding prose:
 {"verdict":"correct|incorrect|partial|ambiguous","confidence":0.0,"needs_escalation":false,"check_results":{"every_check_id":true},"critical_error":false,"score_evidence":{},"evidence":[],"notes":[]}
-evidence and notes must be arrays of plain strings, never arrays of objects. Put structured assertion or omission objects only in score_evidence. Keep evidence concise. Assertion quotes and explanations must be nonempty and at most 240 characters. Never fabricate a quote. If the task or supplied gold is inconsistent, set needs_escalation and explain.
+evidence and notes must be arrays of plain strings, never arrays of objects. Keep evidence to at most 2 items and notes to at most 1 item; each string must be under 100 characters. Put structured assertion or omission objects only in score_evidence. Assertion quotes and explanations must be nonempty and at most 240 characters. Never fabricate a quote. If the task or supplied gold is inconsistent, set needs_escalation and explain.
 ${options.compactRetry ? 'The previous response violated the checklist contract. Return all required booleans, one justified evidence object for each false check, critical_error, confidence, needs_escalation, evidence and notes. Do not substitute fractional rubric scores for checks.' : ''}`;
   const outputProtocol = resolveJudgeOutputProtocol(options.outputProtocol);
   let prompt: string;

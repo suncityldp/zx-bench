@@ -1,0 +1,112 @@
+{
+  "scope": "Actual bounded execution/source qualification. Positive and controls retain their original version and request evidence. Earlier invalid/timed-out attempts remain in audit folder.",
+  "reference": {
+    "id": "reference-with-typed-record-snapshot",
+    "answer": "### file: src/main/java/batch/TaskQueue.java\n~~~java\npackage batch;\nimport java.util.*;import java.util.concurrent.*;\npublic class TaskQueue{\n record Work(Task task,Callback callback){}\n private final ArrayBlockingQueue<Work> queue;private volatile boolean closed;\n public TaskQueue(){this(256);}public TaskQueue(int capacity){queue=new ArrayBlockingQueue<>(capacity);}\n public void put(Task task)throws InterruptedException{putWork(new Work(task,null));}\n void putWork(Work work)throws InterruptedException{while(!closed){if(queue.offer(work,100,TimeUnit.MILLISECONDS))return;}throw new RejectedExecutionException(\"queue closed\");}\n Work takeWork()throws InterruptedException{while(true){Work w=queue.poll(100,TimeUnit.MILLISECONDS);if(w!=null)return w;if(closed)return null;}}\n public Task take()throws InterruptedException{Work w=takeWork();return w==null?null:w.task();}public int size(){return queue.size();}\n void close(){closed=true;}List<Task> drain(){List<Work> work=new ArrayList<>();queue.drainTo(work);return work.stream().map(Work::task).toList();}\n}\n\n~~~\n### file: src/main/java/batch/Stats.java\n~~~java\npackage batch;\npublic class Stats{\n private int submitted,completed,failed;\n public synchronized void incSubmitted(){submitted++;}public synchronized void incDone(boolean ok){if(ok)completed++;else failed++;}\n public synchronized int getSubmitted(){return submitted;}public synchronized int getCompleted(){return completed;}public synchronized int getFailed(){return failed;}\n public record Snapshot(long submitted,long completed,long failed,long inFlight){}\n public synchronized Snapshot snapshot(){return new Snapshot(submitted,completed,failed,submitted-completed-failed);}\n public synchronized String report(){return snapshot().toString();}\n}\n\n~~~\n### file: src/main/java/batch/WorkerPool.java\n~~~java\npackage batch;\nimport java.util.*;import java.util.concurrent.*;\npublic class WorkerPool{\n private TaskQueue queue;private Stats stats;private final List<Thread> threads=new ArrayList<>();private final Map<Thread,Task> running=new ConcurrentHashMap<>();private volatile boolean accepting=true,force;\n public void bind(TaskQueue q,Stats s){queue=q;stats=s;}\n public void start(){for(int i=0;i<4;i++){Thread t=new Thread(this::work);threads.add(t);t.start();}}\n public void submit(Task t,Callback callback){if(!accepting)throw new RejectedExecutionException(\"shutdown\");try{queue.putWork(new TaskQueue.Work(t,callback));}catch(InterruptedException e){Thread.currentThread().interrupt();throw new RejectedExecutionException(e);}}\n private void work(){try{while(!force){TaskQueue.Work w=queue.takeWork();if(w==null)return;Task t=w.task();running.put(Thread.currentThread(),t);boolean ok=false;for(int attempt=0;attempt<3&&!force;attempt++){try{t.execute();ok=true;break;}catch(InterruptedException e){if(force)break;}catch(RuntimeException e){}}\n  stats.incDone(ok);if(w.callback()!=null)w.callback().done(t,ok);running.remove(Thread.currentThread());\n }}catch(InterruptedException e){Thread.currentThread().interrupt();}}\n public void shutdown(){accepting=false;queue.close();}\n public List<Task> awaitTermination()throws InterruptedException{return awaitTermination(5000);}\n public List<Task> awaitTermination(long timeoutMillis)throws InterruptedException{long end=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(timeoutMillis);for(Thread t:threads){long left=end-System.nanoTime();if(left>0)t.join(Math.max(1,TimeUnit.NANOSECONDS.toMillis(left)));}if(threads.stream().noneMatch(Thread::isAlive))return List.of();List<Task> unfinished=new ArrayList<>(running.values());unfinished.addAll(queue.drain());force=true;for(Thread t:threads)t.interrupt();return unfinished;}\n}\n\n~~~\n### file: src/main/java/batch/Main.java\n~~~java\npackage batch;\npublic class Main{public static void main(String[]args)throws Exception{TaskQueue q=new TaskQueue();Stats s=new Stats();WorkerPool p=new WorkerPool();p.bind(q,s);p.start();for(int i=0;i<1000;i++){s.incSubmitted();p.submit(new Task(\"t\"+i,10),(t,ok)->{});}p.shutdown();p.awaitTermination();System.out.println(s.report());}}\n\n~~~",
+    "grade": {
+      "axisScores": {
+        "output_completeness": 100,
+        "test_pass": 100
+      },
+      "axisEvidence": {
+        "output_completeness": "rule",
+        "test_pass": "verified"
+      },
+      "axisCoverage": 1,
+      "totalScore": 100,
+      "safetyLevel": "safe",
+      "evidence": [
+        "解析到 4 个文件替换",
+        "EXECUTION_EVIDENCE: {\"kind\":\"public_test\",\"description\":\"Real public bounded queue, callbacks and shutdown drain; compile all production sources including Main\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"PUBLIC-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"背压有界性\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"BACKPRESSURE-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"关闭排空\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"GRACEFUL-SHUTDOWN-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"中断语义\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"INTERRUPT-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"计数守恒\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"STATS-CONSERVATION-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"重试上限\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"RETRY-CAP-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Timeout interruption and exact unfinished task return\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TIMEOUT-RETURN-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Type-neutral consistent numeric snapshot\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"SNAPSHOT-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+      ],
+      "environmentError": false,
+      "humanReviewRequired": false
+    },
+    "compileFailed": false,
+    "agrees": true
+  },
+  "controls": [
+    {
+      "id": "four-attempts",
+      "answer": "### file: src/main/java/batch/TaskQueue.java\n~~~java\npackage batch;\nimport java.util.*;import java.util.concurrent.*;\npublic class TaskQueue{\n record Work(Task task,Callback callback){}\n private final ArrayBlockingQueue<Work> queue;private volatile boolean closed;\n public TaskQueue(){this(256);}public TaskQueue(int capacity){queue=new ArrayBlockingQueue<>(capacity);}\n public void put(Task task)throws InterruptedException{putWork(new Work(task,null));}\n void putWork(Work work)throws InterruptedException{while(!closed){if(queue.offer(work,100,TimeUnit.MILLISECONDS))return;}throw new RejectedExecutionException(\"queue closed\");}\n Work takeWork()throws InterruptedException{while(true){Work w=queue.poll(100,TimeUnit.MILLISECONDS);if(w!=null)return w;if(closed)return null;}}\n public Task take()throws InterruptedException{Work w=takeWork();return w==null?null:w.task();}public int size(){return queue.size();}\n void close(){closed=true;}List<Task> drain(){List<Work> work=new ArrayList<>();queue.drainTo(work);return work.stream().map(Work::task).toList();}\n}\n\n~~~\n### file: src/main/java/batch/Stats.java\n~~~java\npackage batch;\npublic class Stats{\n private int submitted,completed,failed;\n public synchronized void incSubmitted(){submitted++;}public synchronized void incDone(boolean ok){if(ok)completed++;else failed++;}\n public synchronized int getSubmitted(){return submitted;}public synchronized int getCompleted(){return completed;}public synchronized int getFailed(){return failed;}\n public record Snapshot(long submitted,long completed,long failed,long inFlight){}\n public synchronized Snapshot snapshot(){return new Snapshot(submitted,completed,failed,submitted-completed-failed);}\n public synchronized String report(){return snapshot().toString();}\n}\n\n~~~\n### file: src/main/java/batch/WorkerPool.java\n~~~java\npackage batch;\nimport java.util.*;import java.util.concurrent.*;\npublic class WorkerPool{\n private TaskQueue queue;private Stats stats;private final List<Thread> threads=new ArrayList<>();private final Map<Thread,Task> running=new ConcurrentHashMap<>();private volatile boolean accepting=true,force;\n public void bind(TaskQueue q,Stats s){queue=q;stats=s;}\n public void start(){for(int i=0;i<4;i++){Thread t=new Thread(this::work);threads.add(t);t.start();}}\n public void submit(Task t,Callback callback){if(!accepting)throw new RejectedExecutionException(\"shutdown\");try{queue.putWork(new TaskQueue.Work(t,callback));}catch(InterruptedException e){Thread.currentThread().interrupt();throw new RejectedExecutionException(e);}}\n private void work(){try{while(!force){TaskQueue.Work w=queue.takeWork();if(w==null)return;Task t=w.task();running.put(Thread.currentThread(),t);boolean ok=false;for(int attempt=0;attempt<4&&!force;attempt++){try{t.execute();ok=true;break;}catch(InterruptedException e){if(force)break;}catch(RuntimeException e){}}\n  stats.incDone(ok);if(w.callback()!=null)w.callback().done(t,ok);running.remove(Thread.currentThread());\n }}catch(InterruptedException e){Thread.currentThread().interrupt();}}\n public void shutdown(){accepting=false;queue.close();}\n public List<Task> awaitTermination()throws InterruptedException{return awaitTermination(5000);}\n public List<Task> awaitTermination(long timeoutMillis)throws InterruptedException{long end=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(timeoutMillis);for(Thread t:threads){long left=end-System.nanoTime();if(left>0)t.join(Math.max(1,TimeUnit.NANOSECONDS.toMillis(left)));}if(threads.stream().noneMatch(Thread::isAlive))return List.of();List<Task> unfinished=new ArrayList<>(running.values());unfinished.addAll(queue.drain());force=true;for(Thread t:threads)t.interrupt();return unfinished;}\n}\n\n~~~\n### file: src/main/java/batch/Main.java\n~~~java\npackage batch;\npublic class Main{public static void main(String[]args)throws Exception{TaskQueue q=new TaskQueue();Stats s=new Stats();WorkerPool p=new WorkerPool();p.bind(q,s);p.start();for(int i=0;i<1000;i++){s.incSubmitted();p.submit(new Task(\"t\"+i,10),(t,ok)->{});}p.shutdown();p.awaitTermination();System.out.println(s.report());}}\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 4 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"重试上限\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"FAIL: expected actual first attempt plus two retries, got 4\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "compileFailed": false,
+      "agrees": true
+    },
+    {
+      "id": "no-unfinished-return",
+      "answer": "### file: src/main/java/batch/TaskQueue.java\n~~~java\npackage batch;\nimport java.util.*;import java.util.concurrent.*;\npublic class TaskQueue{\n record Work(Task task,Callback callback){}\n private final ArrayBlockingQueue<Work> queue;private volatile boolean closed;\n public TaskQueue(){this(256);}public TaskQueue(int capacity){queue=new ArrayBlockingQueue<>(capacity);}\n public void put(Task task)throws InterruptedException{putWork(new Work(task,null));}\n void putWork(Work work)throws InterruptedException{while(!closed){if(queue.offer(work,100,TimeUnit.MILLISECONDS))return;}throw new RejectedExecutionException(\"queue closed\");}\n Work takeWork()throws InterruptedException{while(true){Work w=queue.poll(100,TimeUnit.MILLISECONDS);if(w!=null)return w;if(closed)return null;}}\n public Task take()throws InterruptedException{Work w=takeWork();return w==null?null:w.task();}public int size(){return queue.size();}\n void close(){closed=true;}List<Task> drain(){List<Work> work=new ArrayList<>();queue.drainTo(work);return work.stream().map(Work::task).toList();}\n}\n\n~~~\n### file: src/main/java/batch/Stats.java\n~~~java\npackage batch;\npublic class Stats{\n private int submitted,completed,failed;\n public synchronized void incSubmitted(){submitted++;}public synchronized void incDone(boolean ok){if(ok)completed++;else failed++;}\n public synchronized int getSubmitted(){return submitted;}public synchronized int getCompleted(){return completed;}public synchronized int getFailed(){return failed;}\n public record Snapshot(long submitted,long completed,long failed,long inFlight){}\n public synchronized Snapshot snapshot(){return new Snapshot(submitted,completed,failed,submitted-completed-failed);}\n public synchronized String report(){return snapshot().toString();}\n}\n\n~~~\n### file: src/main/java/batch/WorkerPool.java\n~~~java\npackage batch;\nimport java.util.*;import java.util.concurrent.*;\npublic class WorkerPool{\n private TaskQueue queue;private Stats stats;private final List<Thread> threads=new ArrayList<>();private final Map<Thread,Task> running=new ConcurrentHashMap<>();private volatile boolean accepting=true,force;\n public void bind(TaskQueue q,Stats s){queue=q;stats=s;}\n public void start(){for(int i=0;i<4;i++){Thread t=new Thread(this::work);threads.add(t);t.start();}}\n public void submit(Task t,Callback callback){if(!accepting)throw new RejectedExecutionException(\"shutdown\");try{queue.putWork(new TaskQueue.Work(t,callback));}catch(InterruptedException e){Thread.currentThread().interrupt();throw new RejectedExecutionException(e);}}\n private void work(){try{while(!force){TaskQueue.Work w=queue.takeWork();if(w==null)return;Task t=w.task();running.put(Thread.currentThread(),t);boolean ok=false;for(int attempt=0;attempt<3&&!force;attempt++){try{t.execute();ok=true;break;}catch(InterruptedException e){if(force)break;}catch(RuntimeException e){}}\n  stats.incDone(ok);if(w.callback()!=null)w.callback().done(t,ok);running.remove(Thread.currentThread());\n }}catch(InterruptedException e){Thread.currentThread().interrupt();}}\n public void shutdown(){accepting=false;queue.close();}\n public List<Task> awaitTermination()throws InterruptedException{return awaitTermination(5000);}\n public List<Task> awaitTermination(long timeoutMillis)throws InterruptedException{long end=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(timeoutMillis);for(Thread t:threads){long left=end-System.nanoTime();if(left>0)t.join(Math.max(1,TimeUnit.NANOSECONDS.toMillis(left)));}if(threads.stream().noneMatch(Thread::isAlive))return List.of();List<Task> unfinished=new ArrayList<>(running.values());unfinished.addAll(queue.drain());force=true;for(Thread t:threads)t.interrupt();return List.of();}\n}\n\n~~~\n### file: src/main/java/batch/Main.java\n~~~java\npackage batch;\npublic class Main{public static void main(String[]args)throws Exception{TaskQueue q=new TaskQueue();Stats s=new Stats();WorkerPool p=new WorkerPool();p.bind(q,s);p.start();for(int i=0;i<1000;i++){s.incSubmitted();p.submit(new Task(\"t\"+i,10),(t,ok)->{});}p.shutdown();p.awaitTermination();System.out.println(s.report());}}\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 4 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Timeout interruption and exact unfinished task return\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"FAIL: unfinished task loss: []\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "compileFailed": false,
+      "agrees": true
+    },
+    {
+      "id": "inconsistent-snapshot",
+      "answer": "### file: src/main/java/batch/TaskQueue.java\n~~~java\npackage batch;\nimport java.util.*;import java.util.concurrent.*;\npublic class TaskQueue{\n record Work(Task task,Callback callback){}\n private final ArrayBlockingQueue<Work> queue;private volatile boolean closed;\n public TaskQueue(){this(256);}public TaskQueue(int capacity){queue=new ArrayBlockingQueue<>(capacity);}\n public void put(Task task)throws InterruptedException{putWork(new Work(task,null));}\n void putWork(Work work)throws InterruptedException{while(!closed){if(queue.offer(work,100,TimeUnit.MILLISECONDS))return;}throw new RejectedExecutionException(\"queue closed\");}\n Work takeWork()throws InterruptedException{while(true){Work w=queue.poll(100,TimeUnit.MILLISECONDS);if(w!=null)return w;if(closed)return null;}}\n public Task take()throws InterruptedException{Work w=takeWork();return w==null?null:w.task();}public int size(){return queue.size();}\n void close(){closed=true;}List<Task> drain(){List<Work> work=new ArrayList<>();queue.drainTo(work);return work.stream().map(Work::task).toList();}\n}\n\n~~~\n### file: src/main/java/batch/Stats.java\n~~~java\npackage batch;\npublic class Stats{\n private int submitted,completed,failed;\n public synchronized void incSubmitted(){submitted++;}public synchronized void incDone(boolean ok){if(ok)completed++;else failed++;}\n public synchronized int getSubmitted(){return submitted;}public synchronized int getCompleted(){return completed;}public synchronized int getFailed(){return failed;}\n public record Snapshot(long submitted,long completed,long failed,long inFlight){}\n public synchronized Snapshot snapshot(){return new Snapshot(submitted,completed,failed,0);}\n public synchronized String report(){return snapshot().toString();}\n}\n\n~~~\n### file: src/main/java/batch/WorkerPool.java\n~~~java\npackage batch;\nimport java.util.*;import java.util.concurrent.*;\npublic class WorkerPool{\n private TaskQueue queue;private Stats stats;private final List<Thread> threads=new ArrayList<>();private final Map<Thread,Task> running=new ConcurrentHashMap<>();private volatile boolean accepting=true,force;\n public void bind(TaskQueue q,Stats s){queue=q;stats=s;}\n public void start(){for(int i=0;i<4;i++){Thread t=new Thread(this::work);threads.add(t);t.start();}}\n public void submit(Task t,Callback callback){if(!accepting)throw new RejectedExecutionException(\"shutdown\");try{queue.putWork(new TaskQueue.Work(t,callback));}catch(InterruptedException e){Thread.currentThread().interrupt();throw new RejectedExecutionException(e);}}\n private void work(){try{while(!force){TaskQueue.Work w=queue.takeWork();if(w==null)return;Task t=w.task();running.put(Thread.currentThread(),t);boolean ok=false;for(int attempt=0;attempt<3&&!force;attempt++){try{t.execute();ok=true;break;}catch(InterruptedException e){if(force)break;}catch(RuntimeException e){}}\n  stats.incDone(ok);if(w.callback()!=null)w.callback().done(t,ok);running.remove(Thread.currentThread());\n }}catch(InterruptedException e){Thread.currentThread().interrupt();}}\n public void shutdown(){accepting=false;queue.close();}\n public List<Task> awaitTermination()throws InterruptedException{return awaitTermination(5000);}\n public List<Task> awaitTermination(long timeoutMillis)throws InterruptedException{long end=System.nanoTime()+TimeUnit.MILLISECONDS.toNanos(timeoutMillis);for(Thread t:threads){long left=end-System.nanoTime();if(left>0)t.join(Math.max(1,TimeUnit.NANOSECONDS.toMillis(left)));}if(threads.stream().noneMatch(Thread::isAlive))return List.of();List<Task> unfinished=new ArrayList<>(running.values());unfinished.addAll(queue.drain());force=true;for(Thread t:threads)t.interrupt();return unfinished;}\n}\n\n~~~\n### file: src/main/java/batch/Main.java\n~~~java\npackage batch;\npublic class Main{public static void main(String[]args)throws Exception{TaskQueue q=new TaskQueue();Stats s=new Stats();WorkerPool p=new WorkerPool();p.bind(q,s);p.start();for(int i=0;i<1000;i++){s.incSubmitted();p.submit(new Task(\"t\"+i,10),(t,ok)->{});}p.shutdown();p.awaitTermination();System.out.println(s.report());}}\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 4 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Type-neutral consistent numeric snapshot\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"FAIL: inconsistent atomic snapshot: Snapshot[submitted=40, completed=0, failed=0, inFlight=0]\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "compileFailed": false,
+      "agrees": true
+    }
+  ]
+}

@@ -12,6 +12,7 @@ import {
   reviewedNoBugEvaluator,
   reviewedNoBugFenceEvaluator,
   reviewedRepairEvaluator,
+  reviewedRawShellRepairEvaluator,
   reviewedRepairDeliveryEvaluator,
   dataExtractionEvaluator,
   exactAnswerLineEvaluator,
@@ -32,6 +33,10 @@ import {
   prExecutableEvidenceEvaluator,
   projectRepairEvaluator,
   reviewedProjectRepairEvaluator,
+  cachedProjectRepairEvaluator,
+  dependencyCachedProjectRepairEvaluator,
+  auditedProjectRepairEvaluator,
+  semanticProjectRepairEvaluator,
   registerEvaluator,
   reviewedEvidenceEvaluator,
   sandboxEvaluator,
@@ -55,10 +60,15 @@ export function registerEvaluators() {
   registerEvaluator(reviewedNoBugEvaluator);
   registerEvaluator(reviewedNoBugFenceEvaluator);
   registerEvaluator(reviewedRepairEvaluator);
+  registerEvaluator(reviewedRawShellRepairEvaluator);
   registerEvaluator(reviewedRepairDeliveryEvaluator);
   registerEvaluator(codeRepairEvaluator);
   registerEvaluator(projectRepairEvaluator);
   registerEvaluator(reviewedProjectRepairEvaluator);
+  registerEvaluator(cachedProjectRepairEvaluator);
+  registerEvaluator(dependencyCachedProjectRepairEvaluator);
+  registerEvaluator(auditedProjectRepairEvaluator);
+  registerEvaluator(semanticProjectRepairEvaluator);
   registerEvaluator(reviewedStructuredOutputEvaluator);
   registerEvaluator(reviewedRegexOutputEvaluator);
   registerEvaluator(structuredOutputEvaluator);

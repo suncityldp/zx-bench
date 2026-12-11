@@ -547,13 +547,13 @@ export function applyReviewedVerdict(result: Partial<ScenarioResult>, judge?: Ju
       if (judge.rubricScores) {
         for (const [axis, score] of Object.entries(judge.rubricScores)) {
           result.axisScores[axis] = Math.round(score * 100);
-          result.axisEvidence[axis] = judge.verifiedChecklistChecks?.[axis]
-            ? result.axisEvidence[axis]==='verified'?'verified':'rule' : 'llm';
+          const fact=judge.verifiedRubricCriteria?.[axis]??judge.verifiedChecklistChecks?.[axis];
+          result.axisEvidence[axis] = fact ? fact.source ?? (result.axisEvidence[axis]==='verified'?'verified':'rule') : 'llm';
         }
       }
       if(judge.verifiedChecklistChecks){
         result.criterionResults=Object.entries(judge.rubricScores!).map(([id,score])=>({id,description:id,critical:false,status:score===1?'pass':'fail',
-          source:judge.verifiedChecklistChecks![id]?'rule':'llm',evidence:judge.verifiedChecklistChecks![id]?.detail??judge.scoreEvidence?.[id]?.explanation??`Reviewed semantic criterion score: ${score}`}));
+          source:judge.verifiedRubricCriteria?.[id]?.source??judge.verifiedChecklistChecks![id]?.source??(judge.verifiedChecklistChecks![id]?'rule':'llm'),evidence:judge.verifiedRubricCriteria?.[id]?.detail??judge.verifiedChecklistChecks![id]?.detail??judge.scoreEvidence?.[id]?.explanation??`Reviewed semantic criterion score: ${score}`}));
       }
       result.axisCoverage = 1;
     }

@@ -1,0 +1,27 @@
+{
+  "scope": "Independent executable algorithms derive their computed answers without consulting frozen expected values during computation. Expected values are compared only afterward. The implementation author had seen the frozen expected answers during source inspection: this was NOT a blinded or human review. This supplement clarifies the original execution protocol wording without rewriting its saved bytes.",
+  "implementationAuthorBlinded": false,
+  "independentHumanGold": false,
+  "originalProtocol": {
+    "path": "J:/AI/zxbench-runtime/audits/v037-full-closure-20261211/three-source-oracles/protocol.json",
+    "sha256": "daa6678fb7d0ac780451bef580a0a59b3761621b2cb6249186fda6a9c4f0d98e"
+  },
+  "script": {
+    "path": "data/gold/independent-source-oracles-v3/verify-three-source-oracles.py",
+    "sha256": "1ee6e011080cb9b544efd23c3a6b8f1e56b27a1fde394242ff1d7427884cb266"
+  },
+  "reports": [
+    {
+      "path": "data/gold/independent-source-oracles-v3/minimax-regret.json",
+      "sha256": "c0bce1e7d8789bef8120f7887f42fffe2d24002d821807494ba2dad39ebf20fd"
+    },
+    {
+      "path": "data/gold/independent-source-oracles-v3/adaptive-ledger.json",
+      "sha256": "ffdd6769b31cfc572aa02a60d16552c5c6042e9bcd5d08fcc3904f25fdf34a37"
+    },
+    {
+      "path": "data/gold/independent-source-oracles-v3/credential-recoverability.json",
+      "sha256": "5fd1ee7d8a7be1b4234b1f1cf401069c1e601887847ddbf19fc6cb41c57711f2"
+    }
+  ]
+}

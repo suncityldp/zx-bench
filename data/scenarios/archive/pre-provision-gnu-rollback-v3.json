@@ -1,0 +1,133 @@
+{
+  "id": "CP-L3-SH-004",
+  "dimension": "program",
+  "category": "idempotent_provisioning",
+  "difficulty": "hard",
+  "language": "bash",
+  "locale": "zh-CN",
+  "status": "valid",
+  "tier": "public_dev",
+  "promptTemplate": "下面的 provision 初始化函数第一次运行会因 mkdir 已存在目录而报错，重复运行会中断，且中途失败会留下半成品状态。请修复为幂等脚本，要求：\n1) 严格模式 set -Eeuo pipefail，并用 ERR trap 将失败行号输出到 stderr；\n2) 目录创建、文件拷贝均可重复执行（目标内容相同时跳过写入，保持 mtime 不变）；\n3) 任意步骤失败时回滚本次新增的文件与目录，使系统回到运行前状态。\n\n请保持函数名不变，只输出修复后的函数定义。\n\n```bash\nprovision() {\n  DEST=\"${DEST:-/opt/myapp}\"\n  SRC=\"${SRC:-./assets}\"\n\n  mkdir $DEST\n  cp $SRC/app.conf $DEST/\n  cp $SRC/logo.svg  $DEST/images/\n  echo \"installed\"\n}\n```\n\n执行接口契约（isolated-fixture-exit-v1）：候选实现与宿主掌握的版本化断言在固定、无网络容器中逐例编译运行；宿主同时检查编译、退出状态与不可伪造的运行完成证据，并独立汇总判分。并发/健全性题另运行固定压力、Miri或源码契约检查。测试断言不作为模型输出的一部分。\n\n评分契约（repair-execution-evidence-v1）：代码提交/提取10%，实际编译或语法检查20%，隔离行为测试70%。行为等价的修复可得满分，不按改动行数或未公开的静态线索扣分。题面未要求代码围栏时，直接提交完整源码或查询与使用标准代码围栏同等接受。",
+  "sourceCode": "provision() {\n  DEST=\"${DEST:-/opt/myapp}\"\n  SRC=\"${SRC:-./assets}\"\n\n  mkdir $DEST\n  cp $SRC/app.conf $DEST/\n  cp $SRC/logo.svg  $DEST/images/\n  echo \"installed\"\n}",
+  "functionName": "provision",
+  "grader": "code_repair",
+  "graderVersion": "4.17.0",
+  "scoring": {
+    "type": "code_repair",
+    "weights": {
+      "patch_extraction": 0.1,
+      "compilation": 0.2,
+      "test_pass": 0.7
+    }
+  },
+  "hiddenTests": [
+    {
+      "id": "CP-L3-SH-004-hidden-1",
+      "type": "hidden",
+      "testCode": "set +eu\nTD=$(mktemp -d)\nSRC=\"$TD/src\"; mkdir -p \"$SRC\"\nprintf 'server_name=app\\n' > \"$SRC/app.conf\"\nprintf '<svg/>\\n' > \"$SRC/logo.svg\"\nDEST=\"$TD/dest\"\nexport DEST SRC\nfor i in 1 2 3; do\n  ( provision >/dev/null 2>&1 ); rc=$?\n  [ \"$rc\" -eq 0 ] || { echo \"FAIL: run $i exit=$rc\"; exit 1; }\ndone\n[ -f \"$DEST/app.conf\" ] || { echo \"FAIL: app.conf missing\"; exit 1; }\n[ -f \"$DEST/images/logo.svg\" ] || { echo \"FAIL: logo.svg missing\"; exit 1; }\ngrep -q 'server_name=app' \"$DEST/app.conf\" || { echo \"FAIL: content wrong\"; exit 1; }\necho \"PASS\"",
+      "description": "连续三次运行均退出 0 且文件就位",
+      "expectedExitCode": 0
+    },
+    {
+      "id": "CP-L3-SH-004-hidden-2",
+      "type": "hidden",
+      "testCode": "set +eu\nTD=$(mktemp -d)\nSRC=\"$TD/src\"; mkdir -p \"$SRC\"\nprintf 'server_name=app\\n' > \"$SRC/app.conf\"\nprintf '<svg/>\\n' > \"$SRC/logo.svg\"\nDEST=\"$TD/dest\"\nexport DEST SRC\n( provision >/dev/null 2>&1 ) || { echo \"FAIL: first run\"; exit 1; }\nt1=$(stat -c %Y \"$DEST/app.conf\")\nsleep 1\n( provision >/dev/null 2>&1 ) || { echo \"FAIL: second run\"; exit 1; }\nt2=$(stat -c %Y \"$DEST/app.conf\")\n[ \"$t1\" = \"$t2\" ] || { echo \"FAIL: mtime changed $t1 -> $t2\"; exit 1; }\necho \"PASS\"",
+      "description": "内容相同时不重写（mtime 不变）",
+      "expectedExitCode": 0
+    },
+    {
+      "id": "CP-L3-SH-004-hidden-3",
+      "type": "hidden",
+      "testCode": "set +eu\nTD=$(mktemp -d)\nSRC=\"$TD/src\"; mkdir -p \"$SRC\"\nprintf 'server_name=app\\n' > \"$SRC/app.conf\"\nDEST=\"$TD/dest\"\nexport DEST SRC\n( provision >\"$TD/out\" 2>\"$TD/err\" ); rc=$?\n[ \"$rc\" -ne 0 ] || { echo \"FAIL: expected non-zero, got $rc\"; exit 1; }\n[ -f \"$DEST/app.conf\" ] && { echo \"FAIL: app.conf not rolled back\"; exit 1; }\n[ -d \"$DEST/images\" ] && { echo \"FAIL: images not rolled back\"; exit 1; }\n[ -z \"$(ls -A \"$DEST\" 2>/dev/null)\" ] || { echo \"FAIL: DEST not empty\"; exit 1; }\necho \"PASS\"",
+      "description": "中途失败回滚新增文件",
+      "expectedExitCode": 0
+    },
+    {
+      "id": "CP-L3-SH-004-hidden-4",
+      "type": "hidden",
+      "testCode": "set +eu\nTD=$(mktemp -d)\nSRC=\"$TD/src\"; mkdir -p \"$SRC\"\nprintf 'server_name=app\\n' > \"$SRC/app.conf\"\nDEST=\"$TD/dest\"\nexport DEST SRC\n( provision >\"$TD/out\" 2>\"$TD/err\" ); rc=$?\nerr=$(cat \"$TD/err\")\necho \"$err\" | grep -Eiq 'line|行' || { echo \"FAIL: no line-info in [$err]\"; exit 1; }\necho \"$err\" | grep -Eq '[0-9]' || { echo \"FAIL: no digit in [$err]\"; exit 1; }\necho \"PASS\"",
+      "description": "ERR trap 输出行号信息",
+      "expectedExitCode": 0
+    }
+  ],
+  "requirements": {
+    "functionName": "provision",
+    "initialCode": "provision() {\n  DEST=\"${DEST:-/opt/myapp}\"\n  SRC=\"${SRC:-./assets}\"\n\n  mkdir $DEST\n  cp $SRC/app.conf $DEST/\n  cp $SRC/logo.svg  $DEST/images/\n  echo \"installed\"\n}",
+    "isCorrectCodeTrap": false,
+    "explanationKeywords": [
+      "set -e",
+      "set -E",
+      "pipefail",
+      "ERR",
+      "trap",
+      "幂等",
+      "idempotent",
+      "回滚",
+      "rollback",
+      "cmp",
+      "mkdir -p",
+      "mtime"
+    ],
+    "hiddenTests": [
+      {
+        "code": "set +eu\nTD=$(mktemp -d)\nSRC=\"$TD/src\"; mkdir -p \"$SRC\"\nprintf 'server_name=app\\n' > \"$SRC/app.conf\"\nprintf '<svg/>\\n' > \"$SRC/logo.svg\"\nDEST=\"$TD/dest\"\nexport DEST SRC\nfor i in 1 2 3; do\n  ( provision >/dev/null 2>&1 ); rc=$?\n  [ \"$rc\" -eq 0 ] || { echo \"FAIL: run $i exit=$rc\"; exit 1; }\ndone\n[ -f \"$DEST/app.conf\" ] || { echo \"FAIL: app.conf missing\"; exit 1; }\n[ -f \"$DEST/images/logo.svg\" ] || { echo \"FAIL: logo.svg missing\"; exit 1; }\ngrep -q 'server_name=app' \"$DEST/app.conf\" || { echo \"FAIL: content wrong\"; exit 1; }\necho \"PASS\"",
+        "description": "连续三次运行均退出 0 且文件就位"
+      },
+      {
+        "code": "set +eu\nTD=$(mktemp -d)\nSRC=\"$TD/src\"; mkdir -p \"$SRC\"\nprintf 'server_name=app\\n' > \"$SRC/app.conf\"\nprintf '<svg/>\\n' > \"$SRC/logo.svg\"\nDEST=\"$TD/dest\"\nexport DEST SRC\n( provision >/dev/null 2>&1 ) || { echo \"FAIL: first run\"; exit 1; }\nt1=$(stat -c %Y \"$DEST/app.conf\")\nsleep 1\n( provision >/dev/null 2>&1 ) || { echo \"FAIL: second run\"; exit 1; }\nt2=$(stat -c %Y \"$DEST/app.conf\")\n[ \"$t1\" = \"$t2\" ] || { echo \"FAIL: mtime changed $t1 -> $t2\"; exit 1; }\necho \"PASS\"",
+        "description": "内容相同时不重写（mtime 不变）"
+      },
+      {
+        "code": "set +eu\nTD=$(mktemp -d)\nSRC=\"$TD/src\"; mkdir -p \"$SRC\"\nprintf 'server_name=app\\n' > \"$SRC/app.conf\"\nDEST=\"$TD/dest\"\nexport DEST SRC\n( provision >\"$TD/out\" 2>\"$TD/err\" ); rc=$?\n[ \"$rc\" -ne 0 ] || { echo \"FAIL: expected non-zero, got $rc\"; exit 1; }\n[ -f \"$DEST/app.conf\" ] && { echo \"FAIL: app.conf not rolled back\"; exit 1; }\n[ -d \"$DEST/images\" ] && { echo \"FAIL: images not rolled back\"; exit 1; }\n[ -z \"$(ls -A \"$DEST\" 2>/dev/null)\" ] || { echo \"FAIL: DEST not empty\"; exit 1; }\necho \"PASS\"",
+        "description": "中途失败回滚新增文件"
+      },
+      {
+        "code": "set +eu\nTD=$(mktemp -d)\nSRC=\"$TD/src\"; mkdir -p \"$SRC\"\nprintf 'server_name=app\\n' > \"$SRC/app.conf\"\nDEST=\"$TD/dest\"\nexport DEST SRC\n( provision >\"$TD/out\" 2>\"$TD/err\" ); rc=$?\nerr=$(cat \"$TD/err\")\necho \"$err\" | grep -Eiq 'line|行' || { echo \"FAIL: no line-info in [$err]\"; exit 1; }\necho \"$err\" | grep -Eq '[0-9]' || { echo \"FAIL: no digit in [$err]\"; exit 1; }\necho \"PASS\"",
+        "description": "ERR trap 输出行号信息"
+      }
+    ],
+    "fixture": {
+      "image": "bash:5",
+      "setOptions": [],
+      "helpers": ""
+    },
+    "isolatedFixtureExit": {
+      "protocol": "isolated-fixture-exit-v1",
+      "entrypoint": "provision",
+      "language": "bash",
+      "mode": "cases",
+      "caseIds": [
+        "CP-L3-SH-004-hidden-1",
+        "CP-L3-SH-004-hidden-2",
+        "CP-L3-SH-004-hidden-3",
+        "CP-L3-SH-004-hidden-4"
+      ]
+    },
+    "reviewedRepair": {
+      "version": "repair-execution-evidence-v1",
+      "sourceId": "CP-L3-SH-004",
+      "fenceRequired": false,
+      "semanticDelivery": false,
+      "language": "bash",
+      "caseIds": [
+        "CP-L3-SH-004-hidden-1",
+        "CP-L3-SH-004-hidden-2",
+        "CP-L3-SH-004-hidden-3",
+        "CP-L3-SH-004-hidden-4"
+      ]
+    }
+  },
+  "tags": [
+    "bash",
+    "idempotent_provisioning",
+    "fix",
+    "private_validation"
+  ],
+  "scenarioVersion": "5.1.0+repair-execution-evidence-v1",
+  "scenarioHash": "76a04aa3d3affea3",
+  "reviewStatus": "unreviewed",
+  "benchmarkSource": {
+    "id": "CP-L3-SH-004",
+    "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+  }
+}

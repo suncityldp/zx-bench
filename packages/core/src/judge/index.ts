@@ -19,6 +19,7 @@ import { getJudgeSystemPrompt, buildJudgeUserPrompt, resolveJudgeOutputProtocol,
 import { judgeProvenance, judgeConfigurationHash, validateScoreEvidence } from './integrity.js';
 import {verifiedInstructionChecks,instructionOutputMeasurements} from '../evaluators/reviewedInstructionsV7.js';
 import {verifiedRepairChecks} from '../evaluators/reviewedRepair.js';
+import {verifiedProjectChecks} from '../evaluators/reviewedProject.js';
 
 export interface JudgeOptions {
   localModel: ModelConfig;
@@ -174,7 +175,7 @@ async function callJudgeModel(
   input: JudgeInput,
   options: JudgeCallOptions = {},
 ): Promise<JudgeResult> {
-  const verifiedChecks={...verifiedInstructionChecks(input),...verifiedRepairChecks(input)};
+  const verifiedChecks={...verifiedInstructionChecks(input),...verifiedRepairChecks(input),...verifiedProjectChecks(input)};
   const instructionMeasurements=instructionOutputMeasurements(input);
   const userPrompt = buildJudgeUserPrompt(input)+(Object.keys(verifiedChecks).length
     ?'\n### Host-verified public checks\nThese measured checks are authoritative. Judge only the remaining semantic conditions.\n'+JSON.stringify(verifiedChecks):'')
@@ -253,8 +254,8 @@ async function callJudgeModel(
   }
 
   if (newProtocol && (typeof parsed.needs_escalation !== 'boolean' ||
-      !Array.isArray(parsed.evidence) || parsed.evidence.length > 2 || parsed.evidence.some(x => typeof x !== 'string' || x.length >= 100) ||
-      !Array.isArray(parsed.notes) || parsed.notes.length > 1 || parsed.notes.some(x => typeof x !== 'string' || x.length >= 100))) {
+      !Array.isArray(parsed.evidence) || parsed.evidence.some(x => typeof x !== 'string') ||
+      !Array.isArray(parsed.notes) || parsed.notes.some(x => typeof x !== 'string'))) {
     throw new Error('JUDGE_INVALID_SCHEMA: new protocol requires needs_escalation and complete evidence/notes arrays');
   }
   if (rubric) {
@@ -276,8 +277,9 @@ async function callJudgeModel(
   const scoreEvidence = validateScoreEvidence(input, parsed, Object.keys(verifiedChecks));
   const instructionContract=(input.requirements as unknown as {reviewedInstruction?:{version:string}})?.reviewedInstruction?.version==='instruction-evidence-v7';
   const repairContract=(input.requirements as unknown as {reviewedRepair?:{version:string}})?.reviewedRepair?.version==='repair-execution-evidence-v1';
-  if(instructionContract||repairContract){
-    if(parsed.critical_error===true&&(instructionContract||input.questionId!=='PR-ELITE-006'))throw Error('JUDGE_INVALID_SCHEMA: this contract scores each requirement without a whole-answer veto');
+  const projectContract=(input.requirements as unknown as {reviewedProject?:{version:string}})?.reviewedProject?.version==='project-execution-semantic-v1';
+  if(instructionContract||repairContract||projectContract){
+    if(parsed.critical_error===true&&(instructionContract||projectContract||input.questionId!=='PR-ELITE-006'))throw Error('JUDGE_INVALID_SCHEMA: this contract scores each requirement without a whole-answer veto');
     const checks=parsed.check_results as Record<string,boolean>;
     for(const [id,fact]of Object.entries(verifiedChecks)){checks[id]=fact.passed;if(scoreEvidence)delete scoreEvidence[id];}
     parsed.rubric_scores=Object.fromEntries(rubric!.criteria.map(c=>[c.id,c.checks!.filter(check=>checks[check.id]).length/c.checks!.length]));
@@ -297,7 +299,12 @@ async function callJudgeModel(
     scoringPolicy: checklist ? 'reviewed-checklist-v1' : input.dimension === 'reasoning_math' ? 'math-v1' : 'six-axis-v2',
     rubricScores: rubric ? { ...(parsed.rubric_scores as Record<string, number>) } : undefined,
     rubricChecks: checklist ? { ...(parsed.check_results as Record<string, boolean>) } : undefined,
-    verifiedChecklistChecks:instructionContract||repairContract?verifiedChecks:undefined,
+    verifiedChecklistChecks:instructionContract||repairContract||projectContract?verifiedChecks:undefined,
+    verifiedRubricCriteria:projectContract?Object.fromEntries(rubric!.criteria.filter(c=>c.checks!.every(check=>verifiedChecks[check.id])).map(c=>[c.id,{
+      passed:c.checks!.every(check=>verifiedChecks[check.id].passed),
+      detail:c.checks!.map(check=>verifiedChecks[check.id].detail).join(' '),
+      source:c.checks!.every(check=>(verifiedChecks[check.id] as {source?:string}).source==='verified')?'verified' as const:'rule' as const,
+    }])):undefined,
     scoreEvidence,
     judgeModel: model.name,
     verdict: (parsed.verdict as JudgeVerdict) || 'ambiguous',
@@ -383,6 +390,7 @@ function mergeDecisions(local: JudgeResult, frontier: JudgeResult, reviewedRubri
     rubricScores: reviewedRubric ? frontier.rubricScores : undefined,
     rubricChecks: reviewedRubric ? frontier.rubricChecks : undefined,
     verifiedChecklistChecks:reviewedRubric?frontier.verifiedChecklistChecks:undefined,
+    verifiedRubricCriteria:reviewedRubric?frontier.verifiedRubricCriteria:undefined,
     scoreEvidence: reviewedRubric ? frontier.scoreEvidence : undefined,
     scoringPolicy: frontier.scoringPolicy,
     judgeModel: `${local.judgeModel}+${frontier.judgeModel}`,

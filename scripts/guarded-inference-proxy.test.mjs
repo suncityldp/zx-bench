@@ -1,22 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import {once} from 'node:events';
+import {once,EventEmitter} from 'node:events';
 import {createGuardedInferenceProxy} from './lib/guarded-inference-proxy.mjs';
 
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 const event=x=>'data: '+JSON.stringify(x)+'\n\n';
+// This Windows host allocates ephemeral ports below 49152. Node fetch blocks
+// the following WHATWG ports even when a local HTTP server successfully binds.
+const blockedHttpPorts=new Set([1719,1720,1723,2049,3659,4045,4190,5060,5061,6000,6566,6665,6666,6667,6668,6669,6679,6697,10080]);
+async function listenHttpFixture(server){
+  for(let attempt=0;attempt<32;attempt++){
+    server.listen(0,'127.0.0.1');await once(server,'listening');
+    const port=server.address().port;
+    if(port>=1024&&!blockedHttpPorts.has(port))return;
+    await new Promise((resolve,reject)=>server.close(error=>error?reject(error):resolve()));
+  }
+  throw Error('Unable to allocate a fetch-compatible local HTTP fixture port');
+}
+test('HTTP fixtures reject an OS-assigned port blocked by fetch',async()=>{
+  const server=new EventEmitter();let attempts=0;
+  server.listen=()=>{attempts++;queueMicrotask(()=>server.emit('listening'));};
+  server.address=()=>({port:attempts===1?6000:16000});server.close=cb=>queueMicrotask(cb);
+  await listenHttpFixture(server);assert.equal(attempts,2);
+});
 async function fixture(t,{backend,prepare,timeout=1000,onFailure,record}={}){
   const sockets=new Set();let calls=0;const failures=[],records=[];
   const upstream=http.createServer((req,res)=>{calls++;backend?.(req,res)??res.end(event({choices:[{delta:{content:'OK'},finish_reason:'stop'}],usage:{completion_tokens:3},timings:{draft_n_accepted:2}})+'data: [DONE]\n\n');});
   upstream.on('connection',s=>{sockets.add(s);s.on('close',()=>sockets.delete(s));});
-  upstream.listen(0,'127.0.0.1');await once(upstream,'listening');
+  await listenHttpFixture(upstream);
   const plan={runId:'isolated-test',benchmarkStarted:true};
   const relay=createGuardedInferenceProxy({readPlan:()=>plan,authorize:r=>r.headers.authorization==='Bearer test-only',
     prepare:prepare??(async({body})=>({body,url:'http://127.0.0.1:'+upstream.address().port,headers:{},responseHeaders:{'x-zxbench-reasoning-budget-tokens':'98000'}})),
     health:async()=>({ok:true}),record:(type,value)=>{record?.(type,value);records.push({type,value});},
     onFailure:async incident=>{failures.push(incident);await onFailure?.(incident);},upstreamTimeoutMs:timeout});
-  relay.server.listen(0,'127.0.0.1');await once(relay.server,'listening');const base='http://127.0.0.1:'+relay.server.address().port;
+  await listenHttpFixture(relay.server);const base='http://127.0.0.1:'+relay.server.address().port;
   const post=()=>fetch(base+'/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer test-only'},body:JSON.stringify({max_tokens:131072,reasoning_budget_tokens:98000})});
   t.after(async()=>{relay.server.closeAllConnections();for(const s of sockets)s.destroy();await Promise.all([new Promise(r=>relay.server.close(r)),new Promise(r=>upstream.close(r))]);});
   return {...relay,base,post,records,failures,sockets,calls:()=>calls};

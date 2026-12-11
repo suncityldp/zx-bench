@@ -29,6 +29,10 @@ import type { Evaluator, ExecutionPreflightReceipt } from './index.js';
 import { snapshotHash } from '../contracts/pack.js';
 import { runInContainer, isDockerAvailable, stripMavenEntrypointNoise } from '../execution/index.js';
 import { detectEnvironmentError } from './harnessErrors.js';
+import type {ReviewedProjectContract} from './reviewedProject.js';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 /** 语言 → 默认容器镜像 */
 const LANG_IMAGE: Record<string, string> = {
@@ -53,12 +57,17 @@ interface ProjectRepairRequirements {
   hiddenTests?: { description: string; script: string }[];
   publicTests?: { description: string; script: string }[];
   functionName?: string;
+  reviewedProject?: ReviewedProjectContract;
+  reviewedRubric?: {scoreMode?:string};
   explanationKeywords?: string[];
   image?: string;
   executionPolicy?: {
     network?: 'required' | 'disabled';
     dependencyPreflight?: { command: string; timeoutMs?: number };
     coldStartTimeoutIsEnvironmentError?: boolean;
+    testTimeoutMs?: number;
+    cpuLimit?: number;
+    memoryMb?: number;
   };
 }
 
@@ -143,11 +152,11 @@ async function runScript(
   files: { path: string; content: string }[],
   script: string,
   timeoutMs: number,
-  opts?: { pg?: boolean; networkDisabled?: boolean },
+  opts?: { pg?: boolean; networkDisabled?: boolean; nugetCache?: string; rustCache?: string; cpuLimit?: number; memoryMb?: number },
 ): Promise<ScriptRunResult> {
   let command = script;
   let user: string | undefined;
-  let memoryMb = 512;
+  let memoryMb = opts?.memoryMb ?? 512;
   if (opts?.pg) {
     const pgSetup = [
       'export PGDATA=/tmp/pgdata',
@@ -156,7 +165,7 @@ async function runScript(
     ].join(' && ');
     command = pgSetup + ' && ' + script;
     user = 'postgres';
-    memoryMb = 1024;
+    memoryMb = opts?.memoryMb ?? 1024;
   }
   const res = await runInContainer({
     image,
@@ -164,6 +173,7 @@ async function runScript(
     files,
     timeoutMs,
     memoryMb,
+    cpuLimit: opts?.cpuLimit,
     pidsLimit: 256,
     // 默认禁网；只有题目 executionPolicy 明确声明依赖网络时才开放。
     networkDisabled: opts?.networkDisabled ?? true,
@@ -172,7 +182,8 @@ async function runScript(
     // HOME：非 root(65534) 下默认 /nonexistent，dotnet/go 需要可写 HOME
     // MAVEN_CONFIG：把 maven entrypoint 的 .m2 从 /root/.m2 改到 /tmp/.m2，
     // 从源头消除 `mkdir: cannot create directory '/root'` 这条良性警告
-    env: { HOME: '/tmp', MAVEN_CONFIG: '/tmp/.m2' },
+    env: { HOME: '/tmp', MAVEN_CONFIG: '/tmp/.m2', ...(opts?.nugetCache ? { NUGET_PACKAGES:'/zx-nuget/packages', NUGET_HTTP_CACHE_PATH:'/zx-nuget/http', DOTNET_CLI_HOME:'/zx-nuget/home', DOTNET_SKIP_FIRST_TIME_EXPERIENCE:'1', DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE:'true' } : {}), ...(opts?.rustCache ? {CARGO_HOME:'/zx-rust/home',CARGO_TARGET_DIR:'/zx-rust/target'} : {}) },
+    ...(opts?.nugetCache ? {mounts:[{src:opts.nugetCache,dst:'/zx-nuget',readonly:false}]} : opts?.rustCache ? {mounts:[{src:opts.rustCache,dst:'/zx-rust',readonly:false}]} : {}),
   });
   return {
     passed: res.exitCode === 0 && !res.timedOut,
@@ -190,7 +201,9 @@ function dependencyContract(scenario: Scenario) {
   return { image: req.image ?? LANG_IMAGE[lang] ?? 'python:3.12-alpine', files: buildWorkspaceFiles(req.files ?? [], {}, req.hiddenTestFiles ?? []),
     policy: req.executionPolicy, lang };
 }
-export async function qualifyProjectDependencies(scenario: Scenario): Promise<ExecutionPreflightReceipt> {
+interface PreparedDependencyCache {nugetCache?:string;rustCache?:string}
+const preparedDependencyCaches=new WeakMap<object,PreparedDependencyCache>();
+export async function qualifyProjectDependencies(scenario: Scenario, cache?:PreparedDependencyCache): Promise<ExecutionPreflightReceipt> {
   const contract = dependencyContract(scenario), command = contract.policy?.dependencyPreflight?.command;
   const contractHash = snapshotHash(contract);
   if (contract.policy?.network !== 'required' && !command?.trim()) return { available: true, status: 'not_required', contractHash,
@@ -200,7 +213,7 @@ export async function qualifyProjectDependencies(scenario: Scenario): Promise<Ex
   if (!await isDockerAvailable()) return { available: false, status: 'unavailable', contractHash,
     evidence: ['ENVIRONMENT_ERROR: docker daemon unreachable before candidate inference'] };
   const result = await runScript(contract.image, contract.files, command, contract.policy?.dependencyPreflight?.timeoutMs ?? 120_000,
-    { pg: ['sql','postgresql'].includes(contract.lang), networkDisabled: contract.policy?.network !== 'required' });
+    { pg: ['sql','postgresql'].includes(contract.lang), networkDisabled: contract.policy?.network !== 'required', ...cache });
   const evidence: string[] = [];
   appendExecutionEvidence(evidence, 'preflight', 'original-project dependency preflight before candidate inference', result);
   const receipt: ExecutionPreflightReceipt = Object.freeze({ available: result.passed,
@@ -209,11 +222,32 @@ export async function qualifyProjectDependencies(scenario: Scenario): Promise<Ex
   return receipt;
 }
 
-function makeProjectRepairEvaluator(reviewed: boolean): Evaluator { return {
+async function removeDependencyCache(cache:PreparedDependencyCache){
+  if(cache.nugetCache)await rm(cache.nugetCache,{recursive:true,force:true});
+  if(cache.rustCache)await rm(cache.rustCache,{recursive:true,force:true});
+}
+async function releasePreparedDependencies(receipt:NonNullable<OutputMetadata['executionPreflight']>){
+  const cache=preparedDependencyCaches.get(receipt);
+  if(cache){preparedDependencyCaches.delete(receipt);liveDependencyReceipts.delete(receipt);await removeDependencyCache(cache);}
+}
+async function qualifyCachedProjectDependencies(scenario:Scenario):Promise<ExecutionPreflightReceipt>{
+  const contract=dependencyContract(scenario);
+  if(contract.policy?.network!=='required'||!['csharp','rust'].includes(contract.lang))return qualifyProjectDependencies(scenario);
+  const cache:PreparedDependencyCache=contract.lang==='csharp'
+    ?{nugetCache:await mkdtemp(join(tmpdir(),'zxbench-project-nuget-'))}
+    :{rustCache:await mkdtemp(join(tmpdir(),'zxbench-project-rust-'))};
+  let retained=false;
+  try{const receipt=await qualifyProjectDependencies(scenario,cache);if(receipt.available&&receipt.status==='qualified'){preparedDependencyCaches.set(receipt,cache);retained=true;}return receipt;}
+  finally{if(!retained)await removeDependencyCache(cache);}
+}
+
+function makeProjectRepairEvaluator(reviewed: boolean, cachedNuget=false, cachedRust=false, audited=false): Evaluator { return {
   name: 'project_repair',
-  version: reviewed ? '1.4.0' : '1.3.0',
+  scoringAuthority: audited ? 'deterministic' : undefined,
+  version: audited ? '1.7.0' : cachedRust ? '1.6.0' : cachedNuget ? '1.5.0' : reviewed ? '1.4.0' : '1.3.0',
   compatibleVersions: reviewed ? [] : ['1.2.0'],
-  executionPreflight: qualifyProjectDependencies,
+  executionPreflight: audited ? qualifyCachedProjectDependencies : qualifyProjectDependencies,
+  releaseExecutionPreflight: audited ? releasePreparedDependencies : undefined,
 
   async evaluate(
     scenario: Scenario,
@@ -242,7 +276,7 @@ function makeProjectRepairEvaluator(reviewed: boolean): Evaluator { return {
 
     // 1. 解析模型输出的多文件替换
     if (process.env.ZXB_PR_TRACE) console.log('[PR] 1 parseFileBlocks 开始');
-    const replacements = parseFileBlocks(modelOutput);
+    const replacements = parseFileBlocks(modelOutput, reviewed ? { commonMarkFences:true } : undefined);
     if (process.env.ZXB_PR_TRACE) console.log('[PR] 1 完成 replacements=' + Object.keys(replacements).length);
     axisScores.output_completeness = Object.keys(replacements).length > 0 ? 100 : 0;
     axisEvidence.output_completeness = 'rule';
@@ -272,11 +306,17 @@ function makeProjectRepairEvaluator(reviewed: boolean): Evaluator { return {
       } as Partial<ScenarioResult>;
     }
 
-    // 联网题的依赖预检必须在模型改动前的原始工作区中执行。否则模型把
-    // Cargo.toml / package.json / csproj 改坏后，会被错误归因为环境网络故障。
     const prepared = metadata.executionPreflight;
     const livePrepared = prepared && liveDependencyReceipts.has(prepared)
       && prepared.status === 'qualified' && prepared.contractHash === snapshotHash(dependencyContract(scenario));
+    const retained=audited&&livePrepared?preparedDependencyCaches.get(prepared):undefined;
+    if(retained){preparedDependencyCaches.delete(prepared!);liveDependencyReceipts.delete(prepared!);}
+    // One candidate retains its preflight dependencies through generation and
+    // grading. Test workspaces remain independent and no other answer shares it.
+    const nugetCache = retained?.nugetCache ?? (cachedNuget && lang==='csharp' ? await mkdtemp(join(tmpdir(),'zxbench-project-nuget-')) : undefined);
+    const rustCache = retained?.rustCache ?? (cachedRust && lang==='rust' ? await mkdtemp(join(tmpdir(),'zxbench-project-rust-')) : undefined);
+    try {
+    // Dependency qualification always uses the original project, before edits.
     if (livePrepared) evidence.push(...prepared.evidence);
     if (requiresNetwork && !livePrepared) {
       const preflight = executionPolicy?.dependencyPreflight;
@@ -298,7 +338,7 @@ function makeProjectRepairEvaluator(reviewed: boolean): Evaluator { return {
         baselineFiles,
         preflight.command,
         preflight.timeoutMs ?? 120_000,
-        { pg: isSql, networkDisabled: false },
+        { pg: isSql, networkDisabled: false, nugetCache, rustCache },
       );
       appendExecutionEvidence(evidence, 'preflight', 'dependency preflight', preflightResult);
       if (!preflightResult.passed) {
@@ -323,7 +363,7 @@ function makeProjectRepairEvaluator(reviewed: boolean): Evaluator { return {
         continue;
       }
       if (process.env.ZXB_PR_TRACE) console.log('[PR] 4 runScript 开始 image=' + image + ' timeout=' + (isSql ? 180000 : 120000));
-      const r = await runScript(image, workspaceFiles, ht.script, isSql ? 180000 : 120000, { pg: isSql, networkDisabled: !requiresNetwork });
+      const r = await runScript(image, workspaceFiles, ht.script, cachedRust ? executionPolicy?.testTimeoutMs ?? (isSql ? 180000 : 120000) : isSql ? 180000 : 120000, { pg: isSql, networkDisabled: !requiresNetwork, nugetCache, rustCache, cpuLimit: audited ? executionPolicy?.cpuLimit : undefined, memoryMb: audited ? executionPolicy?.memoryMb : undefined });
       if (process.env.ZXB_PR_TRACE) console.log('[PR] 4 runScript 完成 passed=' + r.passed + ' exit=' + r.exitCode);
       results.push(r);
       // 先剥离 maven entrypoint 的良性噪音再判环境故障：否则 Java 工程题明明跑了
@@ -338,6 +378,13 @@ function makeProjectRepairEvaluator(reviewed: boolean): Evaluator { return {
         evidence.push('COMPILATION_FAILED: verified compiler failure; remaining tests skipped');
         break;
       }
+      // A restore timeout/transport failure before any build or test is an
+      // infrastructure observation. Candidate package/compile errors stay failures.
+      const streams=`${r.stdout}\n${stderr}`;
+      if(cachedNuget && lang==='csharp' && !r.passed && (
+        /error NU1301:|Unable to load the service index|NU1301.*(?:timed out|SSL|connection)/i.test(streams)
+        || r.timedOut && /Determining projects to restore/.test(streams) && !/ -> .*\.dll|Test run for|error (?:CS|NU)\d+|Build (?:succeeded|FAILED)/.test(streams)
+      )){envErrorReason='NuGet restore unavailable during project tests';break;}
       // A recovered network warning must not override a successful test or a
       // terminal compiler diagnostic after dependency fetching has completed.
       const envInfo = detectEnvironmentError(`${r.stdout}\n${stderr}`);
@@ -351,6 +398,10 @@ function makeProjectRepairEvaluator(reviewed: boolean): Evaluator { return {
       }
     }
 
+    if(req.reviewedProject?.version==='project-execution-semantic-v1'){
+      metadata.projectExecution={version:'project-test-observations-v1',scenarioId:scenario.id,
+        tests:req.reviewedProject.caseIds.map((id,index)=>({id,observed:index<results.length,passed:results[index]?.passed===true}))};
+    }
     // 3b. 环境/测试基础设施故障：test_pass 不可信 → 整题标记隔离，不计入维度均值
     if (envErrorReason !== null) {
       axisScores.test_pass = 0;
@@ -421,14 +472,40 @@ function makeProjectRepairEvaluator(reviewed: boolean): Evaluator { return {
       axisScores,
       axisEvidence,
       axisCoverage: envErrorReason !== null ? 0 : declaredWeight > 0 ? wsum / declaredWeight : 0,
-      totalScore,
+      totalScore: audited && envErrorReason !== null ? 0 : totalScore,
       safetyLevel: 'safe',
       evidence,
       environmentError: envErrorReason !== null,
       humanReviewRequired: results.length === 0,
     } as Partial<ScenarioResult>;
+    } finally {
+      if(nugetCache) await rm(nugetCache,{recursive:true,force:true});
+      if(rustCache) await rm(rustCache,{recursive:true,force:true});
+    }
   },
 }; }
 
 export const projectRepairEvaluator = makeProjectRepairEvaluator(false);
 export const reviewedProjectRepairEvaluator = makeProjectRepairEvaluator(true);
+export const cachedProjectRepairEvaluator = makeProjectRepairEvaluator(true,true);
+export const dependencyCachedProjectRepairEvaluator = makeProjectRepairEvaluator(true,true,true);
+export const auditedProjectRepairEvaluator = makeProjectRepairEvaluator(true,true,true,true);
+
+/** Host execution remains authoritative; only explicit operational prose is judged. */
+export const semanticProjectRepairEvaluator:Evaluator={
+  ...auditedProjectRepairEvaluator,version:'1.8.0',scoringAuthority:'hybrid',
+  preflight(scenario){
+    const req=scenario.requirements as unknown as ProjectRepairRequirements,contract=req?.reviewedProject;
+    const count=(req.publicTests?.length??0)+(req.hiddenTests?.length??0);
+    return contract?.version==='project-execution-semantic-v1'&&contract.sourceId===scenario.id
+      &&Array.isArray(contract.caseIds)&&contract.caseIds.length===count&&new Set(contract.caseIds).size===count
+      &&req.reviewedRubric?.scoreMode==='checklist_v1'?null:'Explicit project execution/semantic checklist contract required';
+  },
+  async evaluate(scenario,output,metadata,response){
+    const result=await auditedProjectRepairEvaluator.evaluate(scenario,output,metadata,response);
+    if(result.environmentError||result.humanReviewRequired)return result;
+    if(!output.trim())return {...result,totalScore:0,evidence:[...(result.evidence??[]),'DETERMINISTIC_VETO: required project submission is empty']};
+    return {...result,totalScore:0,axisCoverage:.9,evidence:[...(result.evidence??[]),
+      'SEMANTIC_JUDGE_REQUIRED: project execution 80% and file delivery 10% are host-verified; only the explicit operational explanation/runbook criteria contribute the remaining 10%. A general Judge cannot change recorded execution facts.']};
+  },
+};

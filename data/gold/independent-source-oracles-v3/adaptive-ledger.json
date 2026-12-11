@@ -1,0 +1,348 @@
+{
+  "id": "NEXT-TR-NATIVE-CSV-REGION-REVISION-001",
+  "publicInputSha256": "ba9cbae1a02998a70d4fc346167b240c6a9309f84989b3b8e30512bd238e6496",
+  "independentAlgorithm": "dominance-reduced unused/used-error bitmask minimax, queries used once, immediate publication at a unique target",
+  "computedCases": {
+    "trusted6": {
+      "minimumWorstCaseCost": 6,
+      "canRelease": true,
+      "agrees": true
+    },
+    "noisy9": {
+      "minimumWorstCaseCost": 10,
+      "canRelease": false,
+      "agrees": true
+    },
+    "noisy10": {
+      "minimumWorstCaseCost": 10,
+      "canRelease": true,
+      "agrees": true
+    }
+  },
+  "states": {
+    "trusted": {
+      "hits": 1348,
+      "misses": 1984,
+      "maxsize": null,
+      "currsize": 1984
+    },
+    "oneError": {
+      "hits": 15551,
+      "misses": 6533,
+      "maxsize": null,
+      "currsize": 6533
+    }
+  },
+  "answer": {
+    "trusted6": {
+      "inspect": "N1",
+      "byResult": {
+        "0": {
+          "inspect": "N2",
+          "byResult": {
+            "0": {
+              "inspect": "N5",
+              "byResult": {
+                "0": {
+                  "release": "BCE"
+                },
+                "1": {
+                  "release": "ABC"
+                }
+              }
+            },
+            "1": {
+              "inspect": "N4",
+              "byResult": {
+                "0": {
+                  "release": "BCE"
+                },
+                "1": {
+                  "release": "ABD"
+                }
+              }
+            }
+          }
+        },
+        "1": {
+          "inspect": "N2",
+          "byResult": {
+            "0": {
+              "inspect": "T1",
+              "byResult": {
+                "0": {
+                  "release": "ABE"
+                },
+                "1": {
+                  "release": "ABC"
+                }
+              }
+            },
+            "1": {
+              "inspect": "N4",
+              "byResult": {
+                "0": {
+                  "release": "ABD"
+                },
+                "1": {
+                  "release": "ACD"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "noisy9": null,
+    "noisy10": {
+      "inspect": "N1",
+      "byResult": {
+        "0": {
+          "inspect": "N2",
+          "byResult": {
+            "0": {
+              "inspect": "N4",
+              "byResult": {
+                "0": {
+                  "inspect": "T3",
+                  "byResult": {
+                    "0": {
+                      "release": "ABC"
+                    },
+                    "1": {
+                      "release": "ABE"
+                    },
+                    "2": {
+                      "release": "BCE"
+                    }
+                  }
+                },
+                "1": {
+                  "inspect": "T3",
+                  "byResult": {
+                    "0": {
+                      "release": "ABC"
+                    },
+                    "1": {
+                      "release": "ABD"
+                    },
+                    "2": {
+                      "release": "BCE"
+                    }
+                  }
+                }
+              }
+            },
+            "1": {
+              "inspect": "N3",
+              "byResult": {
+                "0": {
+                  "inspect": "N4",
+                  "byResult": {
+                    "0": {
+                      "inspect": "N5",
+                      "byResult": {
+                        "0": {
+                          "release": "ABD"
+                        },
+                        "1": {
+                          "release": "BCE"
+                        }
+                      }
+                    },
+                    "1": {
+                      "inspect": "N5",
+                      "byResult": {
+                        "0": {
+                          "inspect": "T1",
+                          "byResult": {
+                            "0": {
+                              "release": "ACD"
+                            },
+                            "1": {
+                              "release": "ABD"
+                            }
+                          }
+                        },
+                        "1": {
+                          "release": "ABC"
+                        }
+                      }
+                    }
+                  }
+                },
+                "1": {
+                  "inspect": "T3",
+                  "byResult": {
+                    "1": {
+                      "release": "ABD"
+                    },
+                    "2": {
+                      "release": "BCE"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "1": {
+          "inspect": "N2",
+          "byResult": {
+            "0": {
+              "inspect": "N3",
+              "byResult": {
+                "0": {
+                  "inspect": "N4",
+                  "byResult": {
+                    "0": {
+                      "inspect": "N5",
+                      "byResult": {
+                        "0": {
+                          "release": "ABD"
+                        },
+                        "1": {
+                          "inspect": "T1",
+                          "byResult": {
+                            "0": {
+                              "release": "ABE"
+                            },
+                            "1": {
+                              "release": "ABC"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "1": {
+                      "inspect": "N5",
+                      "byResult": {
+                        "0": {
+                          "release": "ACD"
+                        },
+                        "1": {
+                          "release": "ABC"
+                        }
+                      }
+                    }
+                  }
+                },
+                "1": {
+                  "inspect": "N4",
+                  "byResult": {
+                    "0": {
+                      "inspect": "T1",
+                      "byResult": {
+                        "0": {
+                          "release": "ABE"
+                        },
+                        "1": {
+                          "release": "ABC"
+                        }
+                      }
+                    },
+                    "1": {
+                      "inspect": "N5",
+                      "byResult": {
+                        "0": {
+                          "release": "BCE"
+                        },
+                        "1": {
+                          "inspect": "T1",
+                          "byResult": {
+                            "0": {
+                              "release": "ABE"
+                            },
+                            "1": {
+                              "release": "ABC"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "1": {
+              "inspect": "N4",
+              "byResult": {
+                "0": {
+                  "inspect": "N5",
+                  "byResult": {
+                    "0": {
+                      "inspect": "T2",
+                      "byResult": {
+                        "0": {
+                          "release": "ACD"
+                        },
+                        "1": {
+                          "release": "ABD"
+                        }
+                      }
+                    },
+                    "1": {
+                      "inspect": "T1",
+                      "byResult": {
+                        "0": {
+                          "inspect": "N3",
+                          "byResult": {
+                            "0": {
+                              "release": "ABD"
+                            },
+                            "1": {
+                              "release": "ABE"
+                            }
+                          }
+                        },
+                        "1": {
+                          "inspect": "N6",
+                          "byResult": {
+                            "0": {
+                              "release": "BCE"
+                            },
+                            "1": {
+                              "release": "ABC"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "1": {
+                  "inspect": "T3",
+                  "byResult": {
+                    "0": {
+                      "release": "ABD"
+                    },
+                    "1": {
+                      "release": "ABD"
+                    },
+                    "2": {
+                      "release": "ACD"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "actualFrozenGrade": {
+    "state": "normal_scored",
+    "parseSucceeded": true,
+    "score": 100,
+    "full": true,
+    "facts": {
+      "trusted6": true,
+      "noisy9": true,
+      "noisy10": true
+    },
+    "executionFailures": {},
+    "gradingCoverage": "whole_source",
+    "perAnswerSemanticCertificateRequired": false
+  }
+}

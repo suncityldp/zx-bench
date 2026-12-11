@@ -17,6 +17,13 @@ function mock(value:unknown,finishReason='stop'){
 }
 beforeEach(()=>vi.clearAllMocks());
 describe('versioned evidence checklist scoring',()=>{
+  it('accepts complete unbounded verdicts whose explanatory strings exceed the concise style preference',async()=>{
+    mock({...complete,evidence:['A complete explanation. '.repeat(8)],notes:['A complete explanatory note. '.repeat(8)]});
+    const result=await runTieredJudge(input,{...options,outputProtocol:'judge_json_unbounded_v1'});
+    expect(result.finalJudge.factuality).toBe(1);
+    expect(result.finalJudge.notes[0].length).toBeGreaterThan(100);
+    expect(vi.mocked(callModel)).toHaveBeenCalledTimes(1);
+  });
   it('cannot rescue a failed repair test or deduct a successful compile from Judge guesses',async()=>{
     const ids=['patch_extraction','compilation','behavior_1','delivery_1'];
     const requirements={reviewedRepair:{version:'repair-execution-evidence-v1',sourceId:'CR2-CC-003',semanticDelivery:true,language:'c',caseIds:['t1']},reviewedRubric:{version:'6.1',scoreMode:'checklist_v1',criteria:ids.map((id,i)=>({id,weight:[.1,.2,.6,.1][i],checks:[{id,description:id}]})),criticalErrors:[]}};
