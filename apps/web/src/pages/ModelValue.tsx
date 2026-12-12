@@ -1,7 +1,7 @@
+import { useLeaderboard } from '../utils/useLeaderboard';
 import PageIntro from '../components/PageIntro';
-import { useEffect, useState, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Table, Tag, Card, Spin, Empty, Tooltip } from 'antd';
+import { Link, useNavigate } from 'react-router-dom';
+import { Table, Tag, Card, Alert, Skeleton, Button, Empty, Tooltip } from 'antd';
 import { DollarOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../theme';
@@ -44,58 +44,36 @@ function shortName(name: string): string {
 }
 
 function scoreColor(v: number): string {
-  if (v >= 80) return '#52c41a';
-  if (v >= 60) return '#1890ff';
-  return '#faad14';
+  if (v >= 80) return 'var(--success-ink)';
+  if (v >= 60) return 'var(--accent)';
+  return 'var(--warning-ink)';
 }
 
 export default function ModelValue() {
   const navigate = useNavigate();
   const { mode } = useTheme();
   const { lang } = useLanguage();
-  const [data, setData] = useState<ValueEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const fetchData = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const res = await fetch('/api/leaderboard?scope=latest');
-      const json = await res.json();
-      if (json.success && json.data) setData(json.data as ValueEntry[]);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    setLoading(true);
-    fetchData(false);
-    const t = window.setInterval(() => fetchData(true), 8000);
-    return () => window.clearInterval(t);
-  }, [fetchData]);
+  const { data, loading, error, retry } = useLeaderboard<ValueEntry>('latest');
 
   const isDark = mode === 'dark';
-  const axisLabelColor = isDark ? '#ece7df' : '#1c1c1c';
-  const axisSubColor = isDark ? '#c9c2b8' : '#4a4a4a';
+  const axisLabelColor = isDark ? '#eff0fc' : '#181c30';
+  const axisSubColor = isDark ? '#c0c6df' : '#4e566e';
   const gridColor = isDark ? 'rgba(210,205,198,0.16)' : 'rgba(20,20,20,0.12)';
 
-  // 散点图：X=综合分，Y=输出 token（对数刻度）
-  // X 轴起点取最低综合分再下探 5 分，避免所有点挤在右侧
-  const _scores = data.map((d) => d.averageScore);
-  const minScoreX = _scores.length > 0 ? Math.max(40, Math.floor(Math.min(..._scores)) - 5) : 0;
-  const _outs = data.map((d) => d.totalOutputTokens || 0);
-  const minY = _outs.length > 0 ? Math.max(1000, Math.pow(10, Math.floor(Math.log10(Math.min(..._outs))))) : 1000;
+  // A logarithmic axis cannot represent zero. Keep missing observations in the table.
+  const points = data.filter(row => row.totalOutputTokens > 0);
+  const minScoreX = Math.max(0, Math.floor(Math.min(100, ...points.map(row => row.averageScore))) - 5);
 
   const scatterOption = {
+    animation: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    animationDuration: 440,
     tooltip: {
       trigger: 'item' as const,
-      backgroundColor: isDark ? '#1d3030' : '#faf9f4',
+      backgroundColor: isDark ? '#1a1e2d' : '#ffffff',
       borderColor: gridColor,
       textStyle: { color: axisLabelColor },
       formatter: (p: { dataIndex: number }) => {
-        const d = data[p.dataIndex];
+        const d = points[p.dataIndex];
         if (!d) return '';
         return (
           '<b>' + d.modelName + '</b><br/>' + (lang === 'en' ? 'Score: ' : '综合分: ') + d.averageScore.toFixed(2) +
@@ -107,7 +85,7 @@ export default function ModelValue() {
         );
       },
     },
-    grid: { left: 62, right: 24, top: 30, bottom: 64, containLabel: true },
+    grid: { left: 12, right: 26, top: 44, bottom: 40, containLabel: true },
     xAxis: {
       type: 'value' as const,
       name: lang === 'en' ? 'Composite Score' : '综合分',
@@ -121,21 +99,22 @@ export default function ModelValue() {
     yAxis: {
       type: 'log' as const,
       name: lang === 'en' ? 'Output tokens (log)' : '输出 token（对数）',
-      nameLocation: 'middle' as const,
-      nameGap: 28,
-      min: minY,
-      nameTextStyle: { color: axisSubColor, fontSize: 13 },
+      nameLocation: 'end' as const,
+      nameGap: 18,
+      nameTextStyle: { color: axisSubColor, fontSize: 12, align: 'left' as const },
       axisLabel: { color: axisSubColor, formatter: (v: number) => fmtTokens(v) },
       splitLine: { lineStyle: { color: gridColor } },
     },
     series: [{
       type: 'scatter' as const,
-      data: data.map((d) => ({
-        value: [d.averageScore, d.totalOutputTokens > 0 ? d.totalOutputTokens : 1],
+      data: points.map((d) => ({
+        value: [d.averageScore, d.totalOutputTokens],
         name: d.modelName,
-        itemStyle: { color: tokenReliable(d) ? (d.reasoningModel ? (isDark ? '#e2bd87' : '#8b5b2c') : (isDark ? '#9bd9c4' : '#00675f')) : (isDark ? '#879b92' : '#828f87'), borderColor: isDark ? '#1d3030' : '#faf9f4', borderWidth: 1 },
+        itemStyle: { color: tokenReliable(d) ? (d.reasoningModel ? (isDark ? '#e2bd87' : '#8b5b2c') : (isDark ? '#b3acff' : '#5549d9')) : (isDark ? '#9fa8c5' : '#868ba1'), borderColor: isDark ? '#1a1e2d' : '#ffffff', borderWidth: 1 },
       })),
-      symbolSize: 16,
+      symbolSize: 13,
+      labelLayout: { hideOverlap: true },
+      emphasis: { focus: 'self' as const, scale: 1.4 },
       label: {
         show: true,
         position: 'top' as const,
@@ -163,7 +142,6 @@ export default function ModelValue() {
     {
       title: lang === 'en' ? 'Composite Score' : '综合分', dataIndex: 'averageScore', key: 'score', width: 100,
       sorter: (a: ValueEntry, b: ValueEntry) => a.averageScore - b.averageScore,
-      defaultSortOrder: 'descend' as const,
       render: (v: number) => <span style={{ fontSize: 17, fontWeight: 700, color: scoreColor(v) }}>{v.toFixed(2)}</span>,
     },
     {
@@ -191,7 +169,7 @@ export default function ModelValue() {
     },
     {
       title: lang === 'en' ? 'Action' : '操作', key: 'action', width: 100,
-      render: (_: unknown, r: ValueEntry) => <a onClick={() => navigate('/report/' + r.latestRunId)}>{lang === 'en' ? 'View report' : '查看报告'}</a>,
+      render: (_: unknown, r: ValueEntry) => <Link to={'/report/' + encodeURIComponent(r.latestRunId)}>{lang === 'en' ? 'View report' : '查看报告'}</Link>,
     },
   ];
 
@@ -200,19 +178,23 @@ export default function ModelValue() {
       <PageIntro title={lang === 'en' ? 'Model cost-effectiveness' : '模型性价比'}
         description={lang === 'en' ? 'Compare composite scores against total output tokens per evaluation.' : '对照综合分与单次评测的总输出 token，点击散点查看实际报告。'} />
       <Card className="swiss-card" style={{ marginBottom: 16 }}>
-        <div className="swiss-card-title">{lang === 'en' ? 'Composite Score vs Output Tokens (scatter, click points)' : '综合分 vs 输出 token（散点图，点可点击）'}</div>
-        {data.length > 0 ? (
+        <div className="swiss-card-title">{lang === 'en' ? 'Score vs. output tokens' : '综合分与输出 Token'}</div>
+        {loading ? <div role="status">
+          <p className="data-caption">{lang === 'en' ? 'Loading scores and token counts…' : '正在读取评测分数和 Token 统计…'}</p>
+          <Skeleton active paragraph={{ rows: 5 }} />
+        </div> : error ? <Alert showIcon type="error" message={lang === 'en' ? 'Scores unavailable' : '成绩读取失败'}
+          action={<Button onClick={retry}>{lang === 'en' ? 'Retry' : '重试'}</Button>} /> : points.length > 0 ? (
           <ReactECharts
             option={scatterOption}
             style={{ height: 'clamp(265px, 46vw, 430px)' }}
-            onEvents={{ click: (p: { dataIndex: number }) => { const d = data[p.dataIndex]; if (d) navigate('/report/' + d.latestRunId); } }}
+            onEvents={{ click: (p: { dataIndex: number }) => { const d = points[p.dataIndex]; if (d) navigate('/report/' + d.latestRunId); } }}
           />
         ) : (
-          <Empty description={lang === 'en' ? 'No finished evals yet' : '暂无已完成评测的模型'} style={{ padding: 40 }} />
+          <Empty description={lang === 'en' ? 'No observations with a positive output token count' : '暂无带有效输出 Token 数的评测'} style={{ padding: 40 }} />
         )}
       </Card>
 
-      <Card className="swiss-card">
+      {!loading && !error && <Card className="swiss-card">
         <div className="swiss-card-title">{lang === 'en' ? 'Value Ranking (by value index, descending)' : '性价比排名（按性价比指数降序）'}</div>
         <Table
           columns={columns}
@@ -224,7 +206,7 @@ export default function ModelValue() {
           loading={loading}
           locale={{ emptyText: lang === 'en' ? 'No data' : '暂无数据' }}
         />
-      </Card>
+      </Card>}
     </div>
   );
 }

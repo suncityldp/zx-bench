@@ -56,11 +56,13 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
+import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { spawnSync } from 'node:child_process';
 import { lookup as dnsLookup } from 'node:dns/promises';
 import { URL } from 'node:url';
 import { encryptApiKey,decryptApiKey,maskApiKey } from '../modelSecrets.js';
+import { listRunOverviews } from '../runOverview.js';
 import { selectLatestResultsByKey, selectLatestScenarioResults } from '../resultSelection.js';
 import { ScenarioSelectionError, selectionConfig } from '../scenarioSelection.js';
 import { releasedJudgeConfig } from '../releasedJudgePolicy.js';
@@ -1055,7 +1057,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     id => { runLiveStates.delete(id); clearProgressCache(id); });
   await registerCalibrationRoutes(app, prisma);
   await registerReliabilityRoutes(app, prisma);
-  await registerDifficultyRoutes(app);
+  await registerDifficultyRoutes(app, prisma);
   const officeRelease = () => ['1.2', '1.1.1']
     .map(version => new URL('../../../../data/office/file-release-' + version + '.json', import.meta.url))
     .find(file => fs.existsSync(file));
@@ -1294,27 +1296,43 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   });
 
   // ===== 评测运行 =====
-  app.get('/api/runs', async () => {
-    const runs = await prisma.evalRun.findMany({
-      orderBy: { createdAt: 'desc' },
-      include: { modelConfig: true, results: { select: { id: true, scenarioId: true, startedAt: true, finishedAt: true, outputMetadata: true } } },
+  app.get('/api/runs/overview', async () => ({ success: true, data: await listRunOverviews(prisma) }));
+
+  // Snapshot only the IDs. A single Prisma result or JSON string can exceed V8's string limit.
+  app.get('/api/runs', async (request, reply) => {
+    const { status } = request.query as { status?: string };
+    const ids = await prisma.evalRun.findMany({
+      where: status ? { status } : undefined,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { id: true },
     });
-    return {
-      success: true,
-      data: runs.map((run) => ({
-        ...run,
-        config: JSON.parse(run.config),
-        manifest: run.manifest ? JSON.parse(run.manifest) : null,
-        summary: {
-          ...parseStoredJson<Record<string, unknown>>(run.summary, {}),
-          ...aggregateCandidateMetrics(selectLatestScenarioResults(run.results)),
-          consumedCandidateMetrics: aggregateCandidateMetrics(run.results, { consumed: true }),
-        },
-        results: undefined,
-        modelConfig: deserializeModelMasked(run.modelConfig),
-        _count: undefined,
-      })),
-    };
+    async function* history() {
+      yield '{"success":true,"data":[';
+      let separator = '';
+      for (let i = 0; i < ids.length; i += 8) {
+        const runs = await prisma.evalRun.findMany({
+          where: { id: { in: ids.slice(i, i + 8).map(row => row.id) } },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          include: { modelConfig: true, results: { select: { id: true, scenarioId: true, startedAt: true, finishedAt: true, outputMetadata: true } } },
+        });
+        for (const run of runs) {
+          yield separator + JSON.stringify({
+            ...run,
+            config: JSON.parse(run.config),
+            manifest: run.manifest ? JSON.parse(run.manifest) : null,
+            summary: {
+              ...parseStoredJson<Record<string, unknown>>(run.summary, {}),
+              ...aggregateCandidateMetrics(selectLatestScenarioResults(run.results)),
+              consumedCandidateMetrics: aggregateCandidateMetrics(run.results, { consumed: true }),
+            },
+            results: undefined,
+            modelConfig: deserializeModelMasked(run.modelConfig),
+          });
+          separator = ',\n';
+        }
+      }
+      yield ']}';
+    }
+    return reply.type('application/json; charset=utf-8').send(Readable.from(history()));
   });
 
   app.get('/api/runs/monitor', async () => {

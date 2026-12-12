@@ -67,6 +67,20 @@ describe('audited run API without network or real database', () => {
     expect(data).not.toHaveProperty('releaseId');
     expect(db.scenarioDefinition.findMany).not.toHaveBeenCalled();
   });
+  it('streams multi-batch run lists and applies the status filter to the ID snapshot', async () => {
+    const ids = Array.from({ length: 19 }, (_, i) => ({ id: String(i) }));
+    db.evalRun.findMany.mockResolvedValueOnce(ids);
+    for (let i = 0; i < ids.length; i += 8) {
+      db.evalRun.findMany.mockResolvedValueOnce(ids.slice(i, i + 8).map(row => ({
+        ...row, config: '{}', manifest: '{"frozen":true}', modelConfig: model, results: [],
+      })));
+    }
+    const response = await app.inject({ method: 'GET', url: '/api/runs?status=completed' });
+    expect(db.evalRun.findMany.mock.calls[0][0]).toMatchObject({ where: { status: 'completed' }, select: { id: true } });
+    expect(response.json().data.map((run: { id: string }) => run.id)).toEqual(ids.map(row => row.id));
+    expect(response.json().data[18].manifest).toEqual({ frozen: true });
+    expect(db.evalRun.findMany).toHaveBeenCalledTimes(4);
+  });
   it('recomputes historical list costs from latest rows after retry, without old-summary token fallback', async () => {
     const original = { id: 'old', scenarioId: 'a', startedAt: '2026-09-01', finishedAt: '2026-09-01', outputMetadata: '{"inputTokens":1,"outputTokens":100,"inferenceMs":1000}' };
     const latest = { ...original, id: 'new', finishedAt: '2026-09-02', outputMetadata: '{"inputTokens":1,"outputTokens":200,"inferenceMs":2000}' };

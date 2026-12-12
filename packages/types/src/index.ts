@@ -1229,3 +1229,5 @@ export interface ScenarioEligibility {
 }
 export type {DifficultyDisposition,SourceDifficultyProfile,DifficultyProfileCatalog} from './difficulty.js';
 export type {OfficeDecision,OfficeEvidence,OfficeRequirement,OfficeRun,OfficeIssue,OfficeReportSummary,OfficeReport,OfficeWorkflowCatalog,OfficeWorkflowRun,OfficeWorkflowReview,OfficeWorkflowReviewRequirement} from './office.js';
+
+export type { RunOverview } from './runOverview.js';

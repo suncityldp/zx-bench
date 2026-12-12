@@ -1,7 +1,7 @@
 import PageIntro from '../components/PageIntro';
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Table, Tag, Spin, Empty, Card, Tooltip, Alert } from 'antd';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Table, Tag, Spin, Input, Empty, Card, Tooltip, Alert } from 'antd';
 import { FileTextOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 
@@ -34,12 +34,26 @@ export default function ReportList() {
   const [data, setData] = useState<ReportEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState(false);
-  const [page, setPage] = useState(1);
+  const [params, setParams] = useSearchParams();
+  const query = params.get('q')?.trim() ?? '';
   const pageSize = 12;
+  const filtered = useMemo(() => {
+    const term = query.toLowerCase();
+    return data.filter(entry => [entry.runName, entry.modelName, entry.runId].some(value => value.toLowerCase().includes(term)));
+  }, [data, query]);
+  const page = Math.min(Math.max(1, Number.parseInt(params.get('page') || '1', 10) || 1), Math.ceil(filtered.length / pageSize) || 1);
+  function showPage(nextPage: number, text: string) {
+    const next = new URLSearchParams(params);
+    if (nextPage > 1) next.set('page', String(nextPage));
+    else next.delete('page');
+    if (text.trim()) next.set('q', text.trim());
+    else next.delete('q');
+    setParams(next);
+  }
   const [summaries, setSummaries] = useState<Record<string, ReportEntry>>({});
 
   useEffect(() => {
-    fetch('/api/runs?status=completed')
+    fetch('/api/runs/overview')
       .then((r) => r.json())
       .then((res) => {
         if (res.success && Array.isArray(res.data)) {
@@ -49,8 +63,7 @@ export default function ReportList() {
               id: string;
               name: string;
               modelConfig?: { name: string; provider: string };
-              modelConfigId?: string;
-              _count?: { scenarioResults: number };
+              summary: { totalScenarios?: number };
               createdAt: string;
               status: string;
             }) => ({
@@ -59,7 +72,7 @@ export default function ReportList() {
               modelName: r.modelConfig?.name || '未知模型',
               provider: r.modelConfig?.provider || '-',
               status: r.status,
-              totalScenarios: r._count?.scenarioResults ?? 0,
+              totalScenarios: r.summary.totalScenarios ?? 0,
               averageScore: null,
               passRate: null,
               passCount: null,
@@ -75,7 +88,7 @@ export default function ReportList() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const pageRows = data.slice((page - 1) * pageSize, page * pageSize);
+    const pageRows = filtered.slice((page - 1) * pageSize, page * pageSize);
     const outstanding = pageRows.filter(row => !summaries[row.runId]);
     async function load(entry: ReportEntry) {
       try {
@@ -103,20 +116,18 @@ export default function ReportList() {
       }));
     });
     return () => controller.abort();
-  }, [data, page, summaries]);
+  }, [filtered, page, summaries]);
 
   const columns: ColumnsType<ReportEntry> = [
     {
       title: '评测名称',
       dataIndex: 'runName',
       key: 'runName',
-      width: 200,
+      width: 235,
       render: (name: string, record: ReportEntry) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <FileTextOutlined style={{ color: 'var(--text-helper)' }} />
-          <span style={{ fontWeight: 500 }}>{name}</span>
-          <Tag color={record.status === 'completed' ? 'green' : 'default'} style={{ margin: 0 }}>{record.status === 'completed' ? '已完成' : record.status}</Tag>
-        </div>
+        <Link className="report-name-link" to={'/report/' + encodeURIComponent(record.runId)}>
+          <FileTextOutlined /><span>{name}</span>
+        </Link>
       ),
     },
     {
@@ -148,7 +159,7 @@ export default function ReportList() {
       width: 100,
       render: (_: unknown, record: ReportEntry) => (
         <div>
-          <span style={{ fontWeight: 600, color: record.passRate === null ? 'var(--text-helper)' : record.passRate >= 70 ? '#52c41a' : '#faad14' }}>
+          <span style={{ fontWeight: 600, color: record.passRate === null ? 'var(--text-helper)' : record.passRate >= 70 ? 'var(--success-ink)' : 'var(--warning-ink)' }}>
             {record.passRate === null ? '—' : `${record.passRate}%`}
           </span>
           <div style={{ fontSize: 11, color: 'var(--text-helper)' }}>{record.passCount ?? '—'}/{record.totalScenarios}</div>
@@ -160,7 +171,7 @@ export default function ReportList() {
       dataIndex: 'totalScenarios',
       key: 'totalScenarios',
       width: 70,
-      render: (n: number) => <span style={{ color: n >= 400 ? '#52c41a' : 'var(--text-helper)' }}>{n}</span>,
+      render: (n: number) => <span style={{ color: 'var(--text-secondary)' }}>{n}</span>,
     },
     {
       title: '安全红线',
@@ -196,18 +207,23 @@ export default function ReportList() {
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
       <PageIntro title="评测报告" description="从最近完成的评测进入报告，查看计分口径和答卷证据。" />
       {listError && <Alert type="error" showIcon message="报告列表读取失败" style={{ marginBottom: 12 }} />}
-      <Card className="swiss-card" title="最近完成的评测" extra={<span className="data-caption">{data.length} 份报告</span>}>
-        {loading ? <div style={{ padding: 80, textAlign: 'center' }}><Spin size="large" /></div>
-          : data.length === 0 ? <Empty description="暂无已完成的评测报告" style={{ padding: 80 }} />
+      <section className="section-surface report-browser">
+        <div className="section-head">
+          <h2>已完成评测 <span className="data-caption">{filtered.length} 份报告</span></h2>
+          <Input.Search key={query} defaultValue={query} allowClear aria-label="搜索报告" placeholder="搜索评测名称、模型或运行 ID"
+            onSearch={value => showPage(1, value)} style={{ width: 320, maxWidth: '100%' }} />
+        </div>
+        {loading ? <div style={{ padding: 60, textAlign: 'center' }}><Spin size="large" /></div>
+          : !listError && (filtered.length === 0 ? <Empty description={query ? '没有匹配的评测报告' : '暂无已完成的评测报告'} />
           : <Table
           columns={columns}
-          dataSource={data.map(entry => summaries[entry.runId] ?? entry)}
+          dataSource={filtered.map(entry => summaries[entry.runId] ?? entry)}
           rowKey="runId"
-          scroll={{ x: 1000 }}
-          pagination={{ current: page, pageSize, showSizeChanger: false, onChange: setPage }}
+          scroll={{ x: 1040 }}
+          pagination={{ current: page, pageSize, showSizeChanger: false, onChange: next => showPage(next, query) }}
           size="middle"
-        />}
-      </Card>
+        />)}
+      </section>
       <details className="inline-disclosure report-archive">
         <summary>历史交付与专项复核</summary>
       <p><a href="/api/iteration-delivery/20261028-v3/report/export">下载本轮交付汇总（JSON）</a>：20题固定成果对照、54份首轮答卷，以及已有误判记录、覆盖与成本信息；未知项保留未知。</p>

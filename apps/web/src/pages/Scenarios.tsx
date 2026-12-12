@@ -1,8 +1,16 @@
 import PageIntro from '../components/PageIntro';
-import { useEffect, useState } from 'react';
-import { Table, Tag, Select, Space, Button, Modal, Input, message, Popconfirm } from 'antd';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Alert, Table, Tag, Select, Space, Button, Modal, Input, message, Popconfirm } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, CloudDownloadOutlined } from '@ant-design/icons';
 import ReferenceSuccessorPreview from '../components/ReferenceSuccessorPreview';
+import { dimLabel, useLanguage } from '../i18n';
+import { liveDisplayDimension } from '../utils/liveDimensions';
+
+interface BankStats {
+  questionCount: number;
+  dimensions: Array<{ name: string; count: number; bank: string }>;
+}
 
 interface ScenarioItem {
   id: string;
@@ -70,10 +78,15 @@ const NEW_SCENARIO_TEMPLATE = {
 ];
 
 export default function Scenarios() {
+  const { lang, t } = useLanguage();
+  const zh = lang === 'zh';
+  const [params, setParams] = useSearchParams();
+  const dimensionFilter = params.get('dimension') || '';
   const [scenarios, setScenarios] = useState<ScenarioItem[]>([]);
-  const [dimensions, setDimensions] = useState<string[]>([]);
+  const [bankStats, setBankStats] = useState<BankStats>();
   const [loading, setLoading] = useState(true);
-  const [dimensionFilter, setDimensionFilter] = useState<string>('');
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [revision, setRevision] = useState(0);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorValue, setEditorValue] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -83,23 +96,53 @@ export default function Scenarios() {
   const [importing, setImporting] = useState(false);
   const [referenceOpen, setReferenceOpen] = useState(false);
 
-  const loadScenarios = () => {
-    setLoading(true);
-    const url = dimensionFilter ? `/api/scenarios?dimension=${dimensionFilter}` : '/api/scenarios';
-    fetch(url)
-      .then((r) => r.json())
-      .then((res) => {
-        if (res.success) {
-          setScenarios(res.data);
-          // A filtered response is not the dimension catalogue.
-          if (!dimensionFilter) setDimensions([...new Set<string>(res.data.map((s: ScenarioItem) => s.dimension))]);
-        }
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
+  const dimensions = useMemo(() => {
+    const names = new Set<string>();
+    for (const { dimension } of scenarios) {
+      names.add(liveDisplayDimension(dimension));
+      names.add(dimension);
+    }
+    return [...names];
+  }, [scenarios]);
+  const visibleScenarios = useMemo(() => !dimensionFilter ? scenarios : scenarios.filter(({ dimension }) =>
+    dimension === dimensionFilter || liveDisplayDimension(dimension) === dimensionFilter
+  ), [scenarios, dimensionFilter]);
+  const mainCount = dimensionFilter
+    ? bankStats?.dimensions.find(row => row.bank === 'general' && row.name === dimensionFilter)?.count
+    : bankStats?.questionCount;
+
+  const changeDimension = (value?: string) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set('dimension', value);
+    else next.delete('dimension');
+    setParams(next);
   };
 
-  useEffect(() => { loadScenarios(); }, [dimensionFilter]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/stats', { signal: controller.signal })
+      .then(response => response.json())
+      .then(result => { if (result.success) setBankStats(result.data); })
+      .catch(error => { if (error.name !== 'AbortError') console.error(error); });
+    return () => controller.abort();
+  }, []);
+
+  const loadScenarios = () => setRevision(value => value + 1);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    setLoading(true);
+    setLoadFailed(false);
+    fetch('/api/scenarios', { signal })
+      .then((r) => r.json())
+      .then((res) => {
+        if (!res.success) throw new Error(res.error);
+        if (!signal.aborted) setScenarios(res.data);
+      })
+      .catch(() => { if (!signal.aborted) setLoadFailed(true); })
+      .finally(() => { if (!signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [revision]);
 
   const openNew = () => {
     setEditingId(null);
@@ -175,22 +218,31 @@ export default function Scenarios() {
 
   return (
     <div style={{ minWidth: 0 }}>
-      <PageIntro title="题目管理" description="按维度查看题目、评分器和版本。"
-        actions={<><Button icon={<CloudDownloadOutlined />} onClick={() => setPackOpen(true)}>导入测试包</Button><Button type="primary" icon={<PlusOutlined />} onClick={openNew}>新增题目</Button></>} />
+      <PageIntro title={t('menu.scenarios')} description={zh ? '按维度查看本地题目、评分器和版本。' : 'Browse local questions, graders and versions by dimension.'}
+        actions={<><Button icon={<CloudDownloadOutlined />} onClick={() => setPackOpen(true)}>{zh ? '导入测试包' : 'Import pack'}</Button><Button type="primary" icon={<PlusOutlined />} onClick={openNew}>{zh ? '新增题目' : 'New question'}</Button></>} />
       <section className="section-surface">
       <div className="data-toolbar">
         <Select
-          placeholder="按维度筛选"
-          allowClear
+          aria-label={zh ? '按维度筛选' : 'Filter by dimension'}
+          placeholder={zh ? '全部维度' : 'All dimensions'}
+          loading={loading}
           value={dimensionFilter || undefined}
-          style={{ width: 200 }}
-          onChange={(v) => setDimensionFilter(v || '')}
+          style={{ width: 230 }}
+          onChange={changeDimension}
         >
-          {dimensions.map((d) => <Select.Option key={d} value={d}>{d}</Select.Option>)}
+          {dimensions.map((d) => <Select.Option key={d} value={d}>{dimLabel(d, lang)}</Select.Option>)}
         </Select>
-        <Button onClick={() => setReferenceOpen(true)}>参考修订预览</Button>
-        <span className="data-caption">{loading ? '正在读取' : `${scenarios.length} 道题目`}</span>
+        {dimensionFilter && <Button type="link" onClick={() => changeDimension()}>{zh ? '清除筛选' : 'Clear filter'}</Button>}
+        <span className="data-caption" role="status">
+          {loading ? (zh ? '正在读取' : 'Loading') : !loadFailed && <>
+            {zh ? `本地登记 ${visibleScenarios.length} 题` : `${visibleScenarios.length} local questions`}
+            {mainCount != null && (zh ? ` · 发布主库 ${mainCount} 题` : ` · ${mainCount} in the published bank`)}
+          </>}
+        </span>
+        <Button style={{ marginInlineStart: 'auto' }} onClick={() => setReferenceOpen(true)}>{zh ? '参考修订预览' : 'Preview revisions'}</Button>
       </div>
+      {loadFailed && <Alert type="error" showIcon message={zh ? '读取本地题库失败' : 'Could not load local questions'}
+        action={<Button size="small" onClick={loadScenarios}>{zh ? '重试' : 'Retry'}</Button>} />}
       <details className="inline-disclosure question-evidence"><summary>下载冻结题库与历史证据</summary><Space wrap>
         <Button icon={<CloudDownloadOutlined />}
           href="/api/development-pilot-datasets/next-current-selected120-evidence-current/export?format=zip"
@@ -216,7 +268,8 @@ export default function Scenarios() {
 
       {referenceOpen && <ReferenceSuccessorPreview onClose={() => setReferenceOpen(false)} />}
       <Table
-        dataSource={scenarios}
+        key={dimensionFilter}
+        dataSource={visibleScenarios}
         rowKey="id"
         loading={loading}
         scroll={{ x: 1500 }}

@@ -95,6 +95,7 @@ export default function GoSix60({ experimentsAvailable }: { experimentsAvailable
         {experimentsAvailable === false && <span className="go-lab-status">实验资源未安装</span>}</>} />
     <div className="go-work-grid">
       <section className="go-score-panel" aria-labelledby="go-score-heading">
+        <div className="go-board-art" aria-hidden="true"><i /><i /><i /><i /><i /></div>
         <div className="section-head">
           <h2 id="go-score-heading">{run?.go60 ? '本次运行成绩' : '题集概况'}</h2>
           <span className="go-edition">正式题集</span>

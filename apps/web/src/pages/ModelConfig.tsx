@@ -167,7 +167,7 @@ export default function ModelConfigPage({ onAdded }: { onAdded?: (model: ModelIt
       {readOnly&&<Alert style={{marginBottom:24}} type="info" showIcon message="围棋实验预览 · 已连接项目现有模型配置" description="此预览可查看全部被测模型和 AI Judge。修改配置请使用正常启动的 zxbench 系统设置。"/>}
 
       <div className={onAdded ? undefined : "model-config-grid"}>
-      {!readOnly&&<div className="swiss-card model-config-form">
+      {!readOnly&&<div className={onAdded ? "model-config-form" : "swiss-card model-config-form"}>
         {!onAdded && <div className="swiss-card-title">{t('model.add')}</div>}
         <Form form={form} layout="vertical" onFinish={onFinish}>
           <Form.Item label={t('model.id')} name="name" rules={[{ required: true }]} tooltip="模型的真实 API 模型 ID（用于直接调用端点），如 hermes3.6-35b、qwen3.8-max。注意：这是调用参数，不是显示名称">

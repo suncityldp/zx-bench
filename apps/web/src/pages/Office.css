@@ -32,3 +32,25 @@
 
 .office-table-hint{margin:0 0 8px}
 @media(max-width:575px){.office-score-summary .ant-table-cell{padding-inline:8px}}
+
+.office-score-summary .office-facts {
+  padding:0; margin-bottom:16px; background:transparent;
+  color:var(--text-helper); gap:10px 22px;
+}
+.office-score-summary .office-facts strong { font-weight:600 }
+.office-score-summary .office-delivery {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 8px;
+}
+.office-delivery b { font-weight:650 }
+.office-delivery small { color:var(--text-secondary); font-size:12px }
+.office-delivery progress { width:100%; height:5px; appearance:none; border:0; overflow:hidden; background:var(--grey-2); border-radius:4px }
+.office-delivery progress::-webkit-progress-bar { background:var(--grey-2) }
+.office-delivery progress::-webkit-progress-value { background:var(--accent) }
+.office-delivery progress::-moz-progress-bar { background:var(--accent) }
+.office-score-summary .ant-tabs-top>.ant-tabs-nav .ant-tabs-ink-bar,
+.office-score-summary .ant-tabs-top>.ant-tabs-nav::before { display:none }
+.office-score-summary .ant-tabs-top>.ant-tabs-nav .ant-tabs-tab {
+  font-size:13px; border-radius:8px; padding:7px 12px; margin:0;
+}
+.office-score-summary .ant-tabs-top>.ant-tabs-nav .ant-tabs-tab-active { background:var(--bg-active) }
+.office-score-summary .ant-table-cell { font-variant-numeric:tabular-nums; line-height:1.55 }

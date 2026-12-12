@@ -21,7 +21,7 @@ export default function ModelCompare() {
   const fetchRuns = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
     try {
-      const res = await fetch('/api/runs');
+      const res = await fetch('/api/runs/overview');
       const json = await res.json();
       if (json.success) setRuns(json.data);
     } catch (e) {

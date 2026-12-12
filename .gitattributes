@@ -35,3 +35,5 @@ data/gold/independent-20261205/** -text
 data/evidence/current-selected-results-service-20261111/** -text
 packages/core/released-evaluators/** -text
 data/office/file-release-1.2.json -text
+packages/core/src/evaluators/cliCommand.ts text eol=lf
+packages/core/src/execution/execTrace.py text eol=lf
