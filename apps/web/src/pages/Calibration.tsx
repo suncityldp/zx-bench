@@ -1,6 +1,7 @@
 import PageIntro from '../components/PageIntro';
 import { useEffect, useState } from 'react';
-import { Alert, Button, Checkbox, Descriptions, Drawer, Form, Input, InputNumber, message, Select, Space, Table, Tag, Tabs } from 'antd';
+import { Alert, Button, Checkbox, Descriptions, Drawer, Form, Input, InputNumber, message, Select, Skeleton, Space, Table, Tag, Tabs } from 'antd';
+import { ReloadOutlined } from '@ant-design/icons';
 import type { CalibrationRecord, CalibrationReview, CalibrationSplit } from '@zxbench/types';
 import DifficultyProfiles from './DifficultyProfiles';
 
@@ -9,15 +10,25 @@ interface QueueRow {
   split: CalibrationSplit; snapshotOrigin: string; reviewerCount: number; exportable: boolean; exclusionReasons: string[];
   familyId?:string; splitPolicyVersion?:string;
 }
-async function api(url: string, body?: unknown) {
-  const response = await fetch(url, body === undefined ? undefined : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+async function api(url: string, body?: unknown, signal?: AbortSignal) {
+  const response = await fetch(url, body === undefined ? { signal } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await response.json();
+  if (data.message === 'Next calibration store must stay in the next workspace') {
+    throw new Error('校准库位于当前工作区之外。请核对服务的校准库路径，确认指向本工作区内的审核数据后重试。');
+  }
   if (!response.ok || data.success === false) throw new Error(data.error || `HTTP ${response.status}`);
   return data.data ?? data;
 }
 const splits = ['development', 'calibration', 'blind_holdout'].map(value => ({ value, label: value }));
 
 export default function Calibration() {
+  const [tab, setTab] = useState('difficulty');
+  const [revision, setRevision] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [queueError, setQueueError] = useState('');
+  const [runsError, setRunsError] = useState('');
+  const [qaError, setQaError] = useState('');
+  const [qaBusy, setQaBusy] = useState(false);
   const [rows, setRows] = useState<QueueRow[]>([]);
   const [runs, setRuns] = useState<Array<{ id: string; name: string }>>([]);
   const [runIds, setRunIds] = useState<string[]>([]);
@@ -35,12 +46,37 @@ export default function Calibration() {
   const [busy, setBusy] = useState(false);
   const [qa, setQA] = useState<Record<string, unknown>>();
   const [form] = Form.useForm();
-  const load = async () => {
-    const data = await api(`/api/calibration?limit=30&offset=${(page - 1) * 30}&split=${split}${state ? `&state=${state}` : ''}`);
-    setRows(data.candidates); setTotal(data.total); setStored(data.stored); setScanned(data.scanned);
+  const refresh = () => setRevision(value => value + 1);
+  useEffect(() => {
+    if (tab !== 'queue') return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setLoading(true);
+    setQueueError('');
+    api(`/api/calibration?limit=30&offset=${(page - 1) * 30}&split=${split}${state ? `&state=${state}` : ''}`, undefined, signal)
+      .then(data => {
+        if (signal.aborted) return;
+        setRows(data.candidates); setTotal(data.total); setStored(data.stored); setScanned(data.scanned);
+      })
+      .catch(e => { if (!signal.aborted) setQueueError(e.message); })
+      .finally(() => { if (!signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [tab, page, split, state, revision]);
+  useEffect(() => {
+    if (tab !== 'queue') return;
+    const controller = new AbortController();
+    setRunsError('');
+    api('/api/runs/overview', undefined, controller.signal)
+      .then(data => setRuns(data.filter((r: { status: string }) => ['completed', 'failed', 'cancelled'].includes(r.status))))
+      .catch(e => { if (!controller.signal.aborted) setRunsError(e.message); });
+    return () => controller.abort();
+  }, [tab, revision]);
+  const diagnose = async () => {
+    setQaBusy(true); setQaError(''); setQA(undefined);
+    try {
+      setQA(await api('/api/calibration/rubric-qa'));
+    } catch (e) { setQaError((e as Error).message); } finally { setQaBusy(false); }
   };
-  useEffect(() => { load().catch(e => message.error(String(e))); }, [page, split, state]);
-  useEffect(() => { api('/api/runs/overview').then(data => setRuns(data.filter((r: { status: string }) => ['completed', 'failed', 'cancelled'].includes(r.status)))).catch(e => message.error(String(e))); }, []);
   const open = async (row: QueueRow) => {
     if (reviewer.trim().length < 2) { message.warning('先填写实际审核者姓名/标识，再打开样本'); return; }
     const data = await api(`/api/calibration/${row.id}?reviewer=${encodeURIComponent(reviewer)}&adjudicate=${adjudicate}`);
@@ -51,7 +87,7 @@ export default function Calibration() {
     try {
       const result = await api('/api/calibration/intake', { runIds, count, includeControls: true });
       message.success(`入队 ${result.inserted}，已有 ${result.duplicates}，其中历史题面补配 ${result.currentDefinitionSnapshots}`);
-      await load();
+      refresh();
     } catch (e) { message.error(String(e)); } finally { setBusy(false); }
   };
   const submit = async (values: Omit<CalibrationReview, 'reviewer'>) => {
@@ -61,7 +97,7 @@ export default function Calibration() {
       const data = await api(`/api/calibration/${detail.candidate.id}/reviews`, {
         expectedRevision: detail.summary.revision, kind: adjudicate ? 'adjudicate' : 'review', review: { ...values, reviewer },
       });
-      setDetail(data); await load(); message.success('标注已保存到审计记录');
+      setDetail(data); refresh(); message.success('标注已保存到审计记录');
     } catch (e) { message.error(String(e)); } finally { setBusy(false); }
   };
   const exportSelected = async () => {
@@ -77,27 +113,31 @@ export default function Calibration() {
     <details className="inline-disclosure calibration-guide"><summary>审核与导出口径</summary>
       <p>通过校准需要两名独立审核者一致标注，或第三人仲裁，并核验题目来源。审核者标识由本地用户填写。正式题库的 verified 状态须另行维护。</p>
     </details>
-    <section className="section-surface">
-    <Tabs items={[
+    <section className="section-surface calibration-panel">
+    <Tabs activeKey={tab} onChange={setTab} items={[
       {key:'difficulty',label:'难度档案',children:<DifficultyProfiles/>},
-      { key: 'queue', label: '待审队列', children: <>
-        <Space wrap style={{ marginBottom: 16 }}>
+      { key: 'queue', label: '待审队列', children: queueError ?
+        <Alert type="warning" showIcon message="待审队列暂不可用" description={queueError}
+          action={<Button icon={<ReloadOutlined />} onClick={refresh}>重试</Button>} /> :
+        loading && !stored ? <Skeleton active paragraph={{ rows: 3 }} /> : <>
+        {runsError ? <Alert type="warning" showIcon message="评测历史读取失败，暂时无法抽样" description={runsError}
+          action={<Button onClick={refresh}>重试</Button>} /> : <Space wrap style={{ marginBottom: 16 }}>
           <Select mode="multiple" style={{ width: 380, maxWidth: '100%' }} placeholder="选择已结束的评测运行（最多 20 个）" value={runIds} onChange={setRunIds} options={runs.map(r => ({ value: r.id, label: r.name }))} />
           <InputNumber min={1} max={500} value={count} onChange={n => setCount(n ?? 60)} />
           <Button loading={busy} disabled={!runIds.length} onClick={intake}>分层抽样入队（含正常对照）</Button>
-        </Space>
+        </Space>}
         <Space wrap style={{ marginBottom: 16 }}>
           <Input style={{ width: 220 }} placeholder="实际审核者姓名 / 标识" value={reviewer} onChange={e => { setReviewer(e.target.value); setDetail(undefined); }} />
           <Checkbox checked={adjudicate} onChange={e => { setAdjudicate(e.target.checked); setDetail(undefined); }}>第三人仲裁模式</Checkbox>
           <Select value={split} onChange={v => { setSplit(v); setPage(1); setSelected([]); }} options={splits} style={{ width: 160 }} />
           <Select allowClear placeholder="审核状态" value={state} onChange={v => { setState(v); setPage(1); setSelected([]); }} options={['unreviewed', 'in_review', 'agreed', 'disputed', 'adjudicated', 'excluded', 'needs_context'].map(value => ({ value, label: value }))} style={{ width: 170 }} />
-          <Button onClick={() => load().catch(e => message.error(String(e)))}>刷新</Button>
+          <Button onClick={refresh} loading={loading} icon={<ReloadOutlined />}>刷新</Button>
           <Button disabled={!selected.length || split === 'blind_holdout'} onClick={exportSelected} loading={busy}>冻结并导出已审核样本</Button>
         </Space>
         <div style={{ marginBottom: 12 }}>库内 {stored} 个候选 · 当前筛选 {total} 个。数据集划分按题目固定，同一题的不同模型回答不会跨集合。</div>
         {stored > scanned && <Alert type="warning" message={`当前只扫描最近 ${scanned}/${stored} 个样本；请缩小入队范围或扩展服务端分页。`} />}
         {split === 'blind_holdout' && <Alert style={{ marginBottom: 12 }} type="warning" message="盲测样本不参与 Rubric QA，也不在此页面一键导出；受控导出须显式确认。" />}
-        <Table rowKey="id" dataSource={rows} pagination={{ current: page, pageSize: 30, total, onChange: setPage, showSizeChanger: false }}
+        <Table rowKey="id" dataSource={rows} loading={loading} scroll={{ x: 880 }} pagination={{ current: page, pageSize: 30, total, onChange: setPage, showSizeChanger: false }}
           rowSelection={{ selectedRowKeys: selected, onChange: setSelected, getCheckboxProps: r => ({ disabled: !r.exportable }) }}
           columns={[
             { title: '题目', dataIndex: 'scenarioId' }, { title: '维度', dataIndex: 'dimension' }, { title: '难度', dataIndex: 'difficulty' },
@@ -108,9 +148,11 @@ export default function Calibration() {
             { title: '操作', render: (_: unknown, r: QueueRow) => <Button onClick={() => open(r).catch(e => message.error(String(e)))}>打开审核</Button> },
           ]} />
       </> },
-      { key: 'qa', label: 'Rubric QA', children: <>
-        <Alert showIcon type="info" message="仅分析已完成来源核验的开发/校准样本；不读取盲测标签。恒通过、恒失败及冗余只产生审查建议，不能自动删除安全约束。" />
-        <Button style={{ margin: '16px 0' }} onClick={() => api('/api/calibration/rubric-qa').then(setQA).catch(e => message.error(String(e)))}>计算离线诊断（不调用模型）</Button>
+      { key: 'qa', label: '评分规则诊断', children: <>
+        <div className="section-head"><h2>离线诊断 · Rubric QA</h2></div>
+        <p className="data-caption">仅检查已核验来源的开发与校准样本，跳过盲测标签。始终通过、始终失败和重复的规则仅列为复查建议，安全约束会保留。</p>
+        <Button style={{ margin: '16px 0' }} type="primary" loading={qaBusy} onClick={diagnose}>离线计算（不调用模型）</Button>
+        {qaError && <Alert type="warning" showIcon message="诊断暂不可用" description={qaError} />}
         {qa && <><Descriptions column={3} bordered size="small">
           <Descriptions.Item label="已审核样本">{String(qa.reviewedCandidates)}</Descriptions.Item>
           <Descriptions.Item label="逐条可比标签">{String(qa.comparisons)}</Descriptions.Item>

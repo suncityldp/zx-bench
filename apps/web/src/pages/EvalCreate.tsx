@@ -2,7 +2,7 @@ import PageIntro from '../components/PageIntro';
 import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
 import { useEffect, useState } from 'react';
 import { Form, Input, Select, Button, Switch, InputNumber, Slider, Radio, message, Alert, Divider, Typography, Row, Col, Modal } from 'antd';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../i18n';
 import ModelConfig, { type ModelItem } from './ModelConfig';
 
@@ -56,7 +56,14 @@ export default function EvalCreate() {
   const navigate = useNavigate();
   const { t, lang } = useLanguage();
   const zh = lang === 'zh';
-  const [addingModel, setAddingModel] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const addingModel = params.get('addModel') === '1';
+  function setAddingModel(open: boolean) {
+    const next = new URLSearchParams(params);
+    if (open) next.set('addModel', '1');
+    else next.delete('addModel');
+    setParams(next, { replace: true });
+  }
   const answerFirstEnabled = Form.useWatch('answerFirst', form);
   const structuredPack = Form.useWatch('structuredPack', form);
   const selectedId = Form.useWatch('modelConfigId', form);
@@ -233,14 +240,10 @@ export default function EvalCreate() {
                 setSelectedModelReasoning(selectedIds.some((id) => testedModels.find((model) => model.id === id)?.reasoningModel));
               }}
             >
-              <Radio.Button value="single">单模型（原模式）</Radio.Button>
-              <Radio.Button value="batch" disabled={reviewedTreePack}>多模型并行</Radio.Button>
+              <Radio.Button value="single">{zh ? '单模型' : 'Single model'}</Radio.Button>
+              <Radio.Button value="batch" disabled={reviewedTreePack}>{zh ? '多模型并行' : 'Parallel models'}</Radio.Button>
             </Radio.Group>
-            <div style={{ fontSize: 12, color: 'var(--text-helper)', marginTop: 8 }}>
-              {mode === 'batch'
-                ? '一次请求并发启动多个不同模型的评测，各任务独立运行、错误互不干扰，完成后统一汇总分数与耗时。'
-                : '对单个模型执行评测（原有模式，能力保持不变）。'}
-            </div>
+            {mode === 'batch' && <p className="data-caption">{zh ? '各模型独立运行，完成后汇总分数与耗时。' : 'Models run independently. Scores and timing are summarized together.'}</p>}
           </div>
 
           {/* ===== 第一行：评测名称 + 被测模型 ===== */}
@@ -355,7 +358,7 @@ export default function EvalCreate() {
             />
           </Form.Item>
           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: -16, marginBottom: 16 }}>
-            {goPack?'本次仅评测围棋专项，不计入综合排行榜。':reviewedTreePack?'本快照固定两道结构化输出开发题，不计入排行榜。':'不选任何维度 = 全量评测；选中部分维度时仅跑对应题目，排行榜会按实际覆盖范围统计题量'}
+            {goPack?'本次仅评测围棋专项，不计入综合排行榜。':reviewedTreePack?'本快照固定两道结构化输出开发题，不计入排行榜。':'默认评测全部维度。选定维度后，排行榜按实际覆盖题量统计。'}
           </Text>
 
           {selectedModelReasoning && (
@@ -368,21 +371,17 @@ export default function EvalCreate() {
             />
           )}
 
-          <Row gutter={24}>
-            <Col span={8}>
-              <Form.Item label="Temperature" name="temperature" tooltip="控制生成随机性，0=完全确定，2=高度随机。留空则使用模型默认值">
-                <InputNumber min={0} max={2} step={0.1} style={{ width: '100%' }} placeholder="留空使用默认值" />
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item label="评测发布模式" name="evaluationMode" initialValue="official">
-                <Select disabled={fixedPack} options={[{ value: 'official', label: 'v0.3 综合评测' },...(fixedPack?[{value:'development',label:goPack?'围棋专项':'公开开发快照'}]:[])]} />
-              </Form.Item>
-              <Form.Item label={t('eval.runsPerQuestion')} name="runsPerQuestion" initialValue={1} tooltip="真实重复调用被测模型，按次数增加 token 与耗时；Judge 重复判分另行统计。">
-                <InputNumber min={1} max={10} disabled={fixedPack} style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-          </Row>
+          <div className="eval-parameters">
+            <Form.Item label="Temperature" name="temperature" tooltip="控制生成随机性，0=完全确定，2=高度随机。留空则使用模型默认值">
+              <InputNumber min={0} max={2} step={0.1} style={{ width: '100%' }} placeholder="留空使用默认值" />
+            </Form.Item>
+            <Form.Item label={zh ? '评测发布模式' : 'Release mode'} name="evaluationMode" initialValue="official">
+              <Select disabled={fixedPack} options={[{ value: 'official', label: 'v0.3 综合评测' }, ...(fixedPack ? [{value:'development',label:goPack?'围棋专项':'公开开发快照'}] : [])]} />
+            </Form.Item>
+            <Form.Item label={t('eval.runsPerQuestion')} name="runsPerQuestion" initialValue={1} tooltip="真实重复调用被测模型，按次数增加 token 与耗时；Judge 重复判分另行统计。">
+              <InputNumber min={1} max={10} disabled={fixedPack} style={{ width: '100%' }} />
+            </Form.Item>
+          </div>
 
           <details className="inline-disclosure eval-advanced">
             <summary>{zh ? '评分、工具与并发' : 'Scoring, tools and parallelism'}</summary>
@@ -592,7 +591,7 @@ export default function EvalCreate() {
           </dl>
         </aside>
       </div>
-      <Modal title={t('model.add')} open={addingModel} onCancel={() => setAddingModel(false)} footer={null} destroyOnClose>
+      <Modal className="add-model-dialog" width={600} centered title={t('model.add')} open={addingModel} onCancel={() => setAddingModel(false)} footer={null} destroyOnClose>
         <ModelConfig onAdded={onModelAdded} />
       </Modal>
     </div>

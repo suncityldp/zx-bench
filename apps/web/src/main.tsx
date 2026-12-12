@@ -9,6 +9,7 @@ import { ThemeProvider, useTheme } from './theme';
 import { LanguageProvider, useLanguage } from './i18n';
 import './global.css';
 import './workspace.css';
+import './navigation.css';
 
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -22,13 +23,13 @@ function ThemedApp() {
   const { mode } = useTheme();
   const dark = mode === 'dark';
   const colors = dark ? {
-    paper: '#152122', surface: '#1d3030', quiet: '#233937', line: '#3b524b',
-    ink: '#edf1eb', muted: '#b7cbc1', placeholder: '#9eb5a9', accent: '#a1dcc7',
-    accentHover: '#b9e7d5', onAccent: '#142522', focus: '#a1dcc744',
+    paper: '#10121c', surface: '#1a1e2d', quiet: '#232639', line: '#343951',
+    ink: '#eff0fc', muted: '#b6bed9', placeholder: '#a3acca', accent: '#b3acff',
+    accentHover: '#cbc6ff', onAccent: '#171531', focus: '#b3acff44',
   } : {
-    paper: '#f5f4ef', surface: '#faf9f4', quiet: '#ecf0e8', line: '#d4d9d0',
-    ink: '#172728', muted: '#52645d', placeholder: '#61756c', accent: '#00675f',
-    accentHover: '#004c46', onAccent: '#ffffff', focus: '#00675f28',
+    paper: '#f6f7fb', surface: '#ffffff', quiet: '#f6f7fc', line: '#dce0ec',
+    ink: '#181c30', muted: '#535b74', placeholder: '#707994', accent: '#5549d9',
+    accentHover: '#4438c7', onAccent: '#ffffff', focus: '#5549d928',
   };
   const { lang } = useLanguage();
 
@@ -38,7 +39,7 @@ function ThemedApp() {
       theme={{
         algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
         token: {
-          fontFamily: '"Inter", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif',
+          fontFamily: '"Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif',
           fontSize: 14,
           colorPrimary: colors.accent,
           colorLink: colors.accent,
@@ -56,8 +57,8 @@ function ThemedApp() {
           colorBgElevated: colors.surface,
           colorBorder: colors.line,
           colorBorderSecondary: colors.line,
-          borderRadius: 6,
-          controlHeight: 36,
+          borderRadius: 8,
+          controlHeight: 38,
           controlHeightLG: 44,
           motion: !reduceMotion,
           motionDurationFast: '0.12s',
@@ -66,6 +67,7 @@ function ThemedApp() {
           wireframe: false,
         },
         components: {
+          Tooltip: { colorBgSpotlight: '#292b45', colorTextLightSolid: '#fff' },
           Button: { fontWeight: 650, primaryShadow: 'none', defaultShadow: 'none', paddingInline: 15 },
           Card: { headerHeight: 52, headerFontSize: 15 },
           Tabs: { titleFontSize: 14, horizontalItemGutter: 24, inkBarColor: colors.accent },

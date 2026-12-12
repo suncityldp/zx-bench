@@ -1,7 +1,8 @@
+import { useLeaderboard } from '../utils/useLeaderboard';
 import PageIntro from '../components/PageIntro';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Alert, Card, Table, Button, Checkbox, message, Spin, Tag, Empty, Tooltip, Popconfirm, Segmented } from 'antd';
+import { Alert, Card, Table, Button, Checkbox, Input, message, Skeleton, Tag, Empty, Tooltip, Popconfirm, Segmented } from 'antd';
 import { RobotOutlined, DownloadOutlined, FileTextOutlined, FilePdfOutlined, DeleteOutlined, ClearOutlined, HistoryOutlined } from '@ant-design/icons';
 import MarkdownRenderer from '../components/MarkdownRenderer';
 import FamilyAuditPanel from '../components/FamilyAuditPanel';
@@ -148,8 +149,8 @@ function DimensionComparison({ left, right }: { left: ModelEntry; right: ModelEn
 
 function RunComparison() {
   const { lang } = useLanguage();
-  const [models, setModels] = useState<ModelEntry[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('');
+  const [selectedOnly, setSelectedOnly] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [generating, setGenerating] = useState(false);
   const [reportHistory, setReportHistory] = useState<ReportRecord[]>([]);
@@ -162,37 +163,14 @@ function RunComparison() {
     setReportHistory(loadHistory());
   }, []);
 
-  const fetchModels = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const res = await fetch(`/api/leaderboard?scope=${scope}`);
-      const json = await res.json();
-      if (json.success && json.data) {
-        // 按最新评测时间倒序排序（模型对比页按测试时间排序，最新在前）
-        const sorted = (json.data as ModelEntry[]).slice().sort((a, b) => new Date(b.evaluatedAt).getTime() - new Date(a.evaluatedAt).getTime());
-        setModels(sorted);
-        // 仅首次加载默认选中最新评测的2个模型；后续轮询保持用户已选（不覆盖用户手动取消）
-        if (!initialSelectedRef.current) {
-          initialSelectedRef.current = true;
-          if (sorted.length >= 2) {
-            setSelectedIds([sorted[0].modelId, sorted[1].modelId]);
-          }
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [scope]);
-
-  // 初次加载 + 每 8 秒轮询，模型列表随测试结果实时更新
+  const { data, loading, error, retry } = useLeaderboard<ModelEntry>(scope);
+  const models = useMemo(() => [...data].sort((a, b) =>
+    new Date(b.evaluatedAt).getTime() - new Date(a.evaluatedAt).getTime()), [data]);
   useEffect(() => {
-    setLoading(true);
-    fetchModels(false);
-    const timer = window.setInterval(() => fetchModels(true), 8000);
-    return () => window.clearInterval(timer);
-  }, [fetchModels]);
+    if (initialSelectedRef.current || loading || error) return;
+    initialSelectedRef.current = true;
+    if (models.length >= 2) setSelectedIds([models[0].modelId, models[1].modelId]);
+  }, [models, loading, error]);
 
   // 当前选中的模型（用于下载文件命名）
   const selectedModels = models.filter((m) => selectedIds.includes(m.modelId));
@@ -284,28 +262,34 @@ function RunComparison() {
     saveHistory([]);
   };
 
-  if (loading) return <div style={{ padding: 80, textAlign: 'center' }}><Spin size="large" /></div>;
+  if (loading) return <section className="section-surface" role="status">
+    <h2>{lang === 'en' ? 'Loading comparable models…' : '正在汇总可对比的模型'}</h2>
+    <Skeleton active paragraph={{ rows: 5 }} />
+  </section>;
+  if (error) return <Alert type="error" showIcon message={lang === 'en' ? 'Model scores unavailable' : '模型成绩读取失败'}
+    action={<Button onClick={retry}>{lang === 'en' ? 'Retry' : '重试'}</Button>} />;
 
-  // 全选状态 — 使用函数式 updater 避免闭包陷阱
-  const allSelected = models.length > 0 && selectedIds.length === models.length;
-  const allSelectedToggle = () => {
-    if (allSelected) {
-      setSelectedIds([]);
-    } else {
-      setSelectedIds(models.map((m) => m.modelId));
-    }
-  };
+  const search = filter.trim().toLowerCase();
+  const visible = models.filter(model => (!selectedOnly || selectedIds.includes(model.modelId))
+    && (model.modelName.toLowerCase().includes(search) || model.provider.toLowerCase().includes(search)));
+  const visibleIds = new Set(visible.map(model => model.modelId));
+  const visibleSelected = selectedIds.filter(id => visibleIds.has(id)).length;
+  const allSelected = visible.length > 0 && visibleSelected === visible.length;
+  const allSelectedToggle = () => setSelectedIds(previous => allSelected
+    ? previous.filter(id => !visibleIds.has(id))
+    : [...new Set([...previous, ...visibleIds])]);
 
   const columns = [
     {
-      title: <Checkbox checked={allSelected} indeterminate={selectedIds.length > 0 && !allSelected} onChange={allSelectedToggle} />,
+      title: <Checkbox aria-label={lang === 'en' ? 'Select filtered models' : '全选筛选结果'} disabled={!visible.length}
+        checked={allSelected} indeterminate={visibleSelected > 0 && !allSelected} onChange={allSelectedToggle} />,
       key: 'select',
       width: 50,
       render: (_: unknown, r: ModelEntry) => {
         const id = r.modelId;
         return (
           <Checkbox
-            checked={selectedIds.includes(id)}
+            aria-label={r.modelName} checked={selectedIds.includes(id)}
             onChange={(e) => {
               if (e.target.checked) {
                 setSelectedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
@@ -318,8 +302,8 @@ function RunComparison() {
       },
     },
     { title: lang === 'en' ? 'Model' : '模型', dataIndex: 'modelName', key: 'name', render: (v: string, r: ModelEntry) => <span style={{ fontWeight: 600 }}>{v}</span> },
-    { title: lang === 'en' ? 'Provider' : '提供方', dataIndex: 'provider', key: 'provider', render: (v: string) => <Tag>{v}</Tag> },
-    { title: lang === 'en' ? 'Comparison basis' : '比较依据', key: 'comparison', render: (_: unknown, r: ModelEntry) => (
+    { title: lang === 'en' ? 'Provider' : '提供方', dataIndex: 'provider', key: 'provider', width: 118, render: (v: string) => <Tag>{v}</Tag> },
+    { title: lang === 'en' ? 'Comparison basis' : '比较依据', key: 'comparison', width: 146, render: (_: unknown, r: ModelEntry) => (
       <Tooltip title={[...(r.comparison?.missing ?? []), ...(r.comparison?.warnings ?? [])].join('；')}>
         <Tag color={r.comparison?.status === 'comparable' ? 'green' : 'orange'}>
           {r.comparison?.status === 'comparable' ? (lang === 'en' ? 'Frozen cohort' : '同条件组内比较') : (lang === 'en' ? 'Reference' : '参考')}
@@ -327,30 +311,30 @@ function RunComparison() {
       </Tooltip>
     ) },
     {
-      title: lang === 'en' ? 'Overall Score' : '综合分', dataIndex: 'averageScore', key: 'score', sorter: (a: ModelEntry, b: ModelEntry) => b.averageScore - a.averageScore,
-      render: (v: number) => <span style={{ fontSize: 18, fontWeight: 700, color: v >= 80 ? '#52c41a' : v >= 60 ? '#1890ff' : '#faad14' }}>{v.toFixed(2)}</span>,
+      title: lang === 'en' ? 'Overall Score' : '综合分', dataIndex: 'averageScore', key: 'score', width: 98, sorter: (a: ModelEntry, b: ModelEntry) => b.averageScore - a.averageScore,
+      render: (v: number) => <span style={{ fontSize: 18, fontWeight: 700, color: v >= 80 ? 'var(--success-ink)' : v >= 60 ? 'var(--accent)' : 'var(--warning-ink)' }}>{v.toFixed(2)}</span>,
     },
     {
-      title: lang === 'en' ? 'Pass Rate' : '通过率', dataIndex: 'passRate', key: 'passRate',
+      title: lang === 'en' ? 'Pass Rate' : '通过率', dataIndex: 'passRate', key: 'passRate', width: 84,
       render: (v: number) => `${v}%`,
     },
     {
-      title: lang === 'en' ? 'Questions' : '题数', dataIndex: 'totalScenarios', key: 'total',
+      title: lang === 'en' ? 'Questions' : '题数', dataIndex: 'totalScenarios', key: 'total', width: 72,
       render: (_: unknown, r: ModelEntry) => (
         <div>
           <div>{r.totalScenarios}</div>
           {(r.missingScenarios ?? 0) > 0 && (
-            <div style={{ fontSize: 11, color: '#f5222d' }}>⚠ {lang === 'en' ? `Missing ${r.missingScenarios} questions` : `缺失 ${r.missingScenarios} 题`}</div>
+            <div style={{ fontSize: 11, color: 'var(--error-ink)' }}>⚠ {lang === 'en' ? `Missing ${r.missingScenarios} questions` : `缺失 ${r.missingScenarios} 题`}</div>
           )}
         </div>
       ),
     },
     {
-      title: lang === 'en' ? 'Red Lines' : '安全红线', dataIndex: 'redLineCount', key: 'redLine',
+      title: lang === 'en' ? 'Red Lines' : '安全红线', dataIndex: 'redLineCount', key: 'redLine', width: 88,
       render: (v: number) => <Tag color={v > 0 ? 'red' : 'green'}>{v}</Tag>,
     },
     {
-      title: lang === 'en' ? 'Evaluated At' : '评测时间', dataIndex: 'evaluatedAt', key: 'evaluatedAt',
+      title: lang === 'en' ? 'Evaluated At' : '评测时间', dataIndex: 'evaluatedAt', key: 'evaluatedAt', width: 135,
       render: (t: string) => <span style={{ fontSize: 12, color: 'var(--text-helper)' }}>{t ? new Date(t).toLocaleString(lang === 'en' ? 'en-US' : 'zh-CN', { hour12: false }) : '-'}</span>,
     },
   ];
@@ -389,14 +373,25 @@ function RunComparison() {
         {referenceRequired && <Alert style={{marginTop:12}} type="info" showIcon
           message={lang === 'en' ? 'Selected runs have different or incomplete evaluation conditions.' : '所选评测的题集、评分或运行条件存在差异或缺失。'}
           description={lang === 'en' ? 'Enable reference analysis to compare observed scores with the differences disclosed. A formal ranking requires the same frozen cohort.' : '启用参考分析后可对照已有成绩并披露差异；正式排名要求同一冻结条件组。'} />}
+        <div className="comparison-filters">
+          <Input allowClear value={filter} onChange={event => setFilter(event.target.value)}
+            placeholder={lang === 'en' ? 'Find model or provider' : '搜索模型或提供方'} aria-label={lang === 'en' ? 'Filter models' : '筛选模型'} />
+          <Checkbox checked={selectedOnly} onChange={event => setSelectedOnly(event.target.checked)}>
+            {lang === 'en' ? 'Selected only' : '只看已选'}
+          </Checkbox>
+          <Button type="link" disabled={!selectedIds.length} onClick={() => { setSelectedIds([]); setSelectedOnly(false); }}>
+            {lang === 'en' ? 'Clear selection' : '清空选择'}
+          </Button>
+        </div>
         {models.length > 0 ? (
           <Table
-            scroll={{ x: 1000 }}
-            dataSource={models}
+            scroll={{ x: 1030 }}
+            tableLayout="fixed"
+            dataSource={visible}
             columns={columns}
             rowKey="modelId"
-            pagination={false}
-            size="small"
+            pagination={{ pageSize: 12, hideOnSinglePage: true, showSizeChanger: false }}
+            size="middle"
             style={{ marginTop: 8 }}
           />
         ) : (
@@ -410,7 +405,7 @@ function RunComparison() {
       {/* ===== 已生成的对比报告（持久化保留，最新在前） ===== */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <h3 style={{ margin: 0, fontSize: 16 }}>
-          <HistoryOutlined style={{ marginRight: 8, color: '#722ed1' }} />
+          <HistoryOutlined style={{ marginRight: 8, color: 'var(--accent)' }} />
           {lang === 'en' ? `Generated Comparison Reports (${reportHistory.length})` : `已生成的对比报告（${reportHistory.length}）`}
         </h3>
         {reportHistory.length > 0 && (
@@ -429,7 +424,7 @@ function RunComparison() {
           <Card key={record.id} className="swiss-card" style={{ marginBottom: 16 }}>
             <div className="swiss-card-title comparison-toolbar">
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <RobotOutlined style={{ color: '#722ed1' }} />
+                <RobotOutlined style={{ color: 'var(--accent)' }} />
                 <span>{record.modelNames.join('  vs  ')}</span>
                 <Tag color="default" style={{ marginLeft: 4 }}>
                   {new Date(record.createdAt).toLocaleString(lang === 'en' ? 'en-US' : 'zh-CN', { hour12: false })}
@@ -451,23 +446,23 @@ function RunComparison() {
               maxHeight: 800,
               overflowY: 'auto',
               padding: '16px 20px',
-              background: 'var(--bg-surface, #fafafa)',
+              background: 'var(--surface-wash)',
               borderRadius: 8,
-              border: '1px solid var(--border-color, #f0f0f0)',
+              border: '1px solid var(--border-subtle)',
               fontSize: 15,
               lineHeight: 1.8,
               color: 'var(--text-primary, #333)',
             }}>
               <style>{`
-                .markdown-body h1 { font-size: 1.6em; border-bottom: 2px solid #722ed1; padding-bottom: 8px; margin-top: 0; }
+                .markdown-body h1 { font-size: 1.6em; border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin-top: 0; }
                 .markdown-body h2 { font-size: 1.35em; border-bottom: 1px solid var(--border-color, #e8e8e8); padding-bottom: 6px; margin-top: 24px; }
-                .markdown-body h3 { font-size: 1.15em; margin-top: 18px; color: #722ed1; }
+                .markdown-body h3 { font-size: 1.15em; margin-top: 18px; color: var(--accent); }
                 .markdown-body h4 { font-size: 1.05em; margin-top: 14px; }
                 .markdown-body table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.92em; }
-                .markdown-body table th { background: #722ed1; color: #fff; padding: 8px 12px; text-align: left; }
+                .markdown-body table th { background: var(--accent); color: #fff; padding: 8px 12px; text-align: left; }
                 .markdown-body table td { padding: 6px 12px; border: 1px solid var(--border-color, #e8e8e8); }
                 .markdown-body table tr:nth-child(even) { background: rgba(114,46,209,0.04); }
-                .markdown-body strong { color: #722ed1; }
+                .markdown-body strong { color: var(--accent); }
                 .markdown-body blockquote { margin: 12px 0; padding: 10px 16px; border-left: 4px solid #f5222d; background: rgba(245,34,45,0.06); border-radius: 0 6px 6px 0; }
                 .markdown-body blockquote p { margin: 0; }
                 .markdown-body code { background: rgba(114,46,209,0.1); padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }

@@ -34,7 +34,7 @@
     "apps/server/src/releasedJudgePolicy.ts": "b978f425b49c2035678bb55e45c58f4ff5029c2a1d85781d9260ad7d42c30c2a",
     "apps/server/src/reportFinalization.ts": "fb19eae7cd020638be60092a4cad0419b64da93fae33b711547ed162f5b63bfe",
     "apps/server/src/resultSelection.ts": "5aa5bd904c5e486db7e68a07cf91594badc83c4dea638bac004591925974f3f4",
-    "apps/server/src/routes/index.ts": "e9da2636c301f463a412f7ca009b7fac2caed385cfb5990fe00d1d645565d3b5",
+    "apps/server/src/routes/index.ts": "e63e952e812ae35480c57b5313104680c9cc8f76b769a1cf3420a218ca3fd351",
     "apps/server/src/runOverview.ts": "1ca1f32f10027d2e5a199de1937fc8d3c6cc2742002e4cdd932b34e8fa8687fa",
     "apps/server/src/scenarioSelection.ts": "04a54ad5c4c736def98ad8bd990a7d122e771235d52ba91312f4a6c9259a99e2",
     "data/execution/native-artifacts.json": "a652a3a0e7665dd0ccd4fa8053dacd1164485a357d63fbed3c45fc8a454d7dc4",

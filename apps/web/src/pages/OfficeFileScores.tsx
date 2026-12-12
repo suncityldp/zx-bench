@@ -54,10 +54,14 @@ export default function OfficeFileScores(){
     }] : []),
     { key: 'attempts', title: '运行次数', dataIndex: 'attempts' },
     { key: 'coverage', title: '已测题目', width: 80, render: (_, row) => row.measuredCases + '/' + row.requiredCases },
-    { key: 'delivery', title: '文件交付率', width: 148, render: (_, row) => row.deliveryRate == null ? '待定'
-      : `${(row.deliveryRate * 100).toFixed(1)}% (${row.deliveredCases ?? 0}/${row.measuredCases}${row.timeoutCases ? `，超时${row.timeoutCases}` : ''})` },
+    { key: 'delivery', title: '文件交付率', width: 158, render: (_, row) => row.deliveryRate == null ? '待定'
+      : <div className="office-delivery">
+        <b>{(row.deliveryRate * 100).toFixed(1)}%</b>
+        <small>{row.deliveredCases ?? 0}/{row.measuredCases}{row.timeoutCases ? ` · 超时 ${row.timeoutCases}` : ''}</small>
+        <progress aria-label="文件交付率" value={row.deliveryRate} max={1} />
+      </div> },
     { key: 'quality', title: '已交付质量分', render: (_, row) => row.deliveredQualityScore?.toFixed(2) ?? '待定' },
-    { key: 'subset', title: '已测均分', render: (_, row) => row.measuredSubsetScore?.toFixed(2) ?? '待定' },
+    { key: 'subset', title: '已测均分', render: (_, row) => row.measuredSubsetScore == null ? '待定' : <strong>{row.measuredSubsetScore.toFixed(2)}</strong> },
     { key: 'office', title: '办公分', render: (_, row) => row.officeScore?.toFixed(2) ?? '待定' },
   ];
   const compactOrder = ['model', 'coverage', 'delivery', 'quality', 'subset', 'office', 'cohort', 'attempts'];

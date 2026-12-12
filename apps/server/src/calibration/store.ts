@@ -1,6 +1,6 @@
 import { createRequire } from 'node:module';
 import type { DatabaseSync as SQLiteDatabase } from 'node:sqlite';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { CalibrationCandidate, CalibrationEvent, CalibrationRecord, CalibrationReview, CalibrationPartition } from '@zxbench/types';
@@ -211,6 +211,17 @@ export class CalibrationStore {
   }
 }
 
+// A portable install may keep the two existing SQLite files together across upgrades.
+export function isPairedCalibrationStore(filename: string, url: string | undefined) {
+  if (!url?.startsWith('file:') || !path.isAbsolute(filename)) return false;
+  const primary = url.slice(5).split('?')[0];
+  if (!path.isAbsolute(primary) || !existsSync(primary) || !existsSync(filename)) return false;
+  const db = realpathSync(primary);
+  const store = realpathSync(filename);
+  return path.basename(db) === 'zxbench.db' && path.basename(store) === 'calibration.db'
+    && path.dirname(store) === path.dirname(db);
+}
+
 let shared: CalibrationStore | undefined;
 export function getCalibrationStore(): CalibrationStore {
   const filename=process.env.ZXBENCH_CALIBRATION_DB || fileURLToPath(new URL('../../../data/calibration-next.db', import.meta.url));
@@ -222,6 +233,6 @@ export function getCalibrationStore(): CalibrationStore {
   }
   const root=fileURLToPath(new URL('../../../../',import.meta.url));
   const relative=path.relative(root,path.resolve(filename));
-  if(relative.startsWith('..')||path.isAbsolute(relative))throw Error('Next calibration store must stay in the next workspace');
+  if ((relative.startsWith('..') || path.isAbsolute(relative)) && !isPairedCalibrationStore(filename, process.env.DATABASE_URL)) throw Error('Next calibration store must stay in the next workspace');
   return shared ??= new CalibrationStore(filename);
 }

@@ -1,20 +1,19 @@
 import PageIntro from '../components/PageIntro';
-import { useEffect, useState, useMemo, useCallback } from 'react';
-import { Input, Select, Table, Tag, Button, Space, message, Badge, Modal } from 'antd';
-import { useNavigate } from 'react-router-dom';
-import { EyeOutlined, MonitorOutlined, PlayCircleOutlined, FileSearchOutlined, DeleteOutlined } from '@ant-design/icons';
-import ScoreFormulaTooltip from '../components/ScoreFormulaTooltip';
-import { useLanguage, dimLabel } from '../i18n';
+import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
+import { Alert, Button, Empty, Input, Modal, Pagination, Select, Skeleton, Tag, Tooltip, message } from 'antd';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { DeleteOutlined, DownOutlined, FileSearchOutlined, InfoCircleOutlined, MonitorOutlined, PlayCircleOutlined, SearchOutlined } from '@ant-design/icons';
+import { useLanguage } from '../i18n';
+import './EvalHistory.css';
+
 import type { RunOverview as RunItem } from '@zxbench/types';
 
 interface GroupedRun {
   groupKey: string;
   mainRun: RunItem;
   allRuns: RunItem[];
-  totalResults: number;
-  avgScore: number;
+  avgScore: number | null;
   status: string;
-  modelName: string;
   createdAt: string;
   finishedAt: string | null;
   avgTokensPerSecond: number | null;
@@ -53,32 +52,75 @@ function formatTimeShort(t: string | null): string {
 
 export default function EvalHistory() {
   const [runs, setRuns] = useState<RunItem[]>([]);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>();
+  const [params, setParams] = useSearchParams();
+  const search = params.get('q') ?? '';
+  const statusFilter = params.get('status') || undefined;
+  const order = params.get('sort') || 'recent';
+  const requestedPage = Number(params.get('page'));
+  const size = Number(params.get('size'));
+  const pageSize = [10, 20, 50, 100].includes(size) ? size : 10;
+  const expanded = params.getAll('expanded');
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const activeRequest = useRef<AbortController>();
   const [deleting, setDeleting] = useState(false);
   const navigate = useNavigate();
   const { lang } = useLanguage();
+  const zh = lang === 'zh';
+
+  function changeFilters(changes: Record<string, string | undefined>) {
+    const next = new URLSearchParams(params);
+    next.delete('page');
+    next.delete('expanded');
+    for (const [key, value] of Object.entries(changes)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    setParams(next, { replace: true });
+  }
+
+  function toggleGroup(key: string) {
+    const next = new URLSearchParams(params);
+    if (expanded.includes(key)) next.delete('expanded', key);
+    else next.append('expanded', key);
+    setParams(next, { replace: true });
+  }
 
   const fetchRuns = useCallback(async (silent = false) => {
+    activeRequest.current?.abort();
+    const request = new AbortController();
+    activeRequest.current = request;
     if (!silent) setLoading(true);
     try {
-      const res = await fetch('/api/runs/overview');
+      const res = await fetch('/api/runs/overview', { signal: request.signal });
       const json = await res.json();
-      if (json.success) setRuns(json.data);
-    } catch (e) {
-      console.error(e);
+      if (!res.ok || !json.success) throw new Error('Failed to load evaluation history');
+      if (request.signal.aborted) return;
+      setRuns(json.data);
+      setLoadError(false);
+    } catch {
+      if (!request.signal.aborted) setLoadError(true);
     } finally {
-      if (!silent) setLoading(false);
+      if (!request.signal.aborted) {
+        activeRequest.current = undefined;
+        setLoading(false);
+      }
     }
   }, []);
 
   // 初次加载 + 每 5 秒轮询，使重测/重试后的综合分实时变动
   useEffect(() => {
-    setLoading(true);
-    fetchRuns(false);
-    const timer = window.setInterval(() => fetchRuns(true), 5000);
-    return () => window.clearInterval(timer);
+    void fetchRuns();
+    const refresh = () => {
+      if (!document.hidden && !activeRequest.current) void fetchRuns(true);
+    };
+    const timer = window.setInterval(refresh, 5000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      activeRequest.current?.abort();
+    };
   }, [fetchRuns]);
 
   // 保留已取消记录，让用户能够查看及删除。
@@ -104,7 +146,7 @@ export default function EvalHistory() {
       const latestCompleted = completedRuns.length > 0
         ? completedRuns.reduce((a, b) => (new Date(b.updatedAt).getTime() > new Date(a.updatedAt).getTime() ? b : a))
         : null;
-      const latestScore = (latestCompleted ? latestCompleted.summary.averageScore : main.summary.averageScore) ?? 0;
+      const latestScore = (latestCompleted ?? main).summary?.averageScore ?? null;
 
       // 完成时间：取所有子运行中最大的 updatedAt（仅 completed 运行）
       const completedRunsAll = groupRuns.filter((r) => r.status === 'completed');
@@ -122,10 +164,8 @@ export default function EvalHistory() {
         groupKey: key,
         mainRun: main,
         allRuns: groupRuns.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
-        totalResults: completedRuns.reduce((sum, r) => sum + (r.summary?.completedScenarios ?? 0), 0),
         avgScore: latestScore,
         status: groupStatus,
-        modelName: main.modelConfig?.name || '-',
         createdAt: main.createdAt,
         finishedAt,
         avgTokensPerSecond: bestTps,
@@ -165,12 +205,6 @@ export default function EvalHistory() {
     });
   };
 
-  const deleteButton = (items: RunItem[]) => <Button danger size="small" icon={<DeleteOutlined />}
-    disabled={deleting || items.some(item => ['running', 'pending'].includes(item.status))}
-    onClick={() => confirmDelete(items)}>
-    {items.length > 1 ? (lang === 'en' ? 'Delete group' : '删除整组') : (lang === 'en' ? 'Delete' : '删除')}
-  </Button>;
-
   // 恢复评测
   const handleResume = async (runId: string) => {
     try {
@@ -187,178 +221,136 @@ export default function EvalHistory() {
     }
   };
 
-  // 子运行展开表
-  const expandedRowRender = (group: GroupedRun) => (
-    <Table
-      dataSource={group.allRuns}
-      rowKey="id"
-      size="small"
-      pagination={false}
-      columns={[
-        { title: lang === 'en' ? 'Run ID' : '运行ID', dataIndex: 'id', key: 'id', width: 280, render: (v: string) => <code style={{ fontSize: 11 }}>{v}</code> },
-        {
-          title: lang === 'en' ? 'Status' : '状态', dataIndex: 'status', key: 'status', width: 90,
-          render: (s: string) => <Tag color={statusColors[s]}>{statusLabel(s, lang)}</Tag>,
-        },
-        {
-          title: lang === 'en' ? 'Scenarios' : '题数', key: 'scenarios', width: 80,
-          render: (_: unknown, r: RunItem) => r.summary?.completedScenarios ?? '-',
-        },
-        {
-          title: (
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              {lang === 'en' ? 'Composite Score' : '综合分'}
-              <ScoreFormulaTooltip placement="bottom" />
-            </span>
-          ),
-          key: 'score', width: 70,
-          render: (_: unknown, r: RunItem) => r.summary?.averageScore != null ? r.summary.averageScore.toFixed(2) : '-',
-        },
-        {
-          title: lang === 'en' ? 'Token Speed' : 'Token速度', key: 'tokenSpeed', width: 90,
-          render: (_: unknown, r: RunItem) => {
-            const tps = r.summary?.avgTokensPerSecond;
-            if (tps == null) return '-';
-            return (
-              <Tag color={tps >= 100 ? 'green' : tps >= 30 ? 'blue' : 'orange'} style={{ fontSize: 11 }}>
-                {tps >= 1000 ? `${(tps / 1000).toFixed(1)}K` : tps} t/s
-              </Tag>
-            );
-          },
-        },
-        { title: lang === 'en' ? 'Time' : '时间', dataIndex: 'createdAt', key: 'createdAt', width: 110, render: (v: string) => formatTimeShort(v) },
-        {
-          title: lang === 'en' ? 'Actions' : '操作', key: 'action', width: 150,
-          render: (_: unknown, r: RunItem) => (
-            <Space size={4}>
-              <Button icon={<EyeOutlined />} size="small" onClick={() => navigate(`/eval/${r.id}`)}>{lang === 'en' ? 'Details' : '详情'}</Button>
-              {deleteButton([r])}
-              {(r.status === 'paused' || r.status === 'failed') && (
-                <Button type="primary" icon={<PlayCircleOutlined />} size="small" onClick={() => handleResume(r.id)}>
-                  {r.status === 'paused' ? (lang === 'en' ? 'Continue' : '继续') : (lang === 'en' ? 'Resume' : '恢复')}
-                </Button>
-              )}
-            </Space>
-          ),
-        },
-      ]}
-    />
-  );
-
   const needle = search.trim().toLocaleLowerCase();
   const visible = groupedRuns.filter(group => (!statusFilter || group.status === statusFilter)
-    && (!needle || `${group.mainRun.name} ${group.modelName}`.toLocaleLowerCase().includes(needle)));
+    && (!needle || group.allRuns.some(run =>
+      [run.name, run.modelConfig?.name, run.id].some(value => value?.toLocaleLowerCase().includes(needle)))));
+  if (order === 'fastest' || order === 'slowest') {
+    visible.sort((a, b) => {
+      if (a.avgTokensPerSecond == null) return b.avgTokensPerSecond == null ? 0 : 1;
+      if (b.avgTokensPerSecond == null) return -1;
+      return (a.avgTokensPerSecond - b.avgTokensPerSecond) * (order === 'fastest' ? -1 : 1);
+    });
+  }
+  const lastPage = Math.max(1, Math.ceil(visible.length / pageSize));
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, lastPage) : 1;
+  const pageGroups = visible.slice((page - 1) * pageSize, page * pageSize);
+
+  const scoreLabel = (
+    <Tooltip title={zh
+      ? '最近一次完成的运行所保存的摘要。打开报告查看当前固定分母分数和测量覆盖率。'
+      : 'Saved summary of the latest completed run. Open the report for current fixed-denominator scores and coverage.'}>
+      <span className="history-score-label" tabIndex={0}>{zh ? '存档摘要' : 'Archived score'} <InfoCircleOutlined /></span>
+    </Tooltip>
+  );
+
+  const renderRun = (run: RunItem, group?: GroupedRun) => {
+    const items = group?.allRuns ?? [run];
+    const active = items.find(item => item.status === 'running' || item.status === 'pending');
+    const resumable = items.find(item => item.status === 'paused') ?? items.find(item => item.status === 'failed');
+    const status = group?.status ?? run.status;
+    const score = group ? group.avgScore : run.summary?.averageScore;
+    const speed = group ? group.avgTokensPerSecond : run.summary?.avgTokensPerSecond;
+    const id = encodeURIComponent(run.id);
+    const open = group && expanded.includes(group.groupKey);
+    const deletionLabel = items.length > 1 ? (zh ? '删除整组' : 'Delete group') : (zh ? '删除' : 'Delete');
+
+    return <div className="history-row">
+      <div className="history-name">
+        <Link to={'/eval/' + id}>{run.name}</Link>
+        <span>{run.modelConfig?.name || '—'}</span>
+        {!group && <code>{run.id}</code>}
+        {group && items.length > 1 && (
+          <button type="button" className="history-toggle" aria-expanded={open} onClick={() => toggleGroup(group.groupKey)}>
+            <DownOutlined />{zh ? `${items.length} 次运行` : `${items.length} runs`}
+          </button>
+        )}
+      </div>
+      <div className="history-status"><Tag color={statusColors[status]}>{statusLabel(status, lang)}</Tag></div>
+      <div className="history-data">
+        <span className="history-mobile-label">{scoreLabel}</span>
+        <strong>{score == null ? '—' : score.toFixed(2)}</strong>
+      </div>
+      <div className="history-data">
+        <span className="history-mobile-label">{zh ? '生成速度' : 'Speed'}</span>
+        <span>{speed == null ? '—' : `${speed >= 1000 ? (speed / 1000).toFixed(1) + 'K' : speed} t/s`}</span>
+      </div>
+      <div className="history-dates">
+        <time dateTime={run.createdAt}><span className="history-date-label">{zh ? '开始 ' : 'Start '}</span>{formatTimeShort(run.createdAt)}</time>
+        {group ? <span><span className="history-date-label">{zh ? '完成 ' : 'End '}</span>{formatTimeShort(group.finishedAt)}</span>
+          : <span>{zh ? '题数' : 'Questions'} {run.summary?.completedScenarios ?? '—'}</span>}
+      </div>
+      <div className="history-actions">
+        {active && <Button type="primary" size="small" icon={<MonitorOutlined />}
+          onClick={() => navigate('/eval/live/' + encodeURIComponent(active.id))}>{zh ? '实时监控' : 'Monitor'}</Button>}
+        {!active && resumable && <Button type="primary" size="small" icon={<PlayCircleOutlined />}
+          onClick={() => handleResume(resumable.id)}>{zh ? (resumable.status === 'paused' ? '继续' : '恢复') : 'Resume'}</Button>}
+        <Link to={'/report/' + id}><FileSearchOutlined />{zh ? '报告' : 'Report'}</Link>
+        <Link to={'/eval/' + id}>{zh ? '详情' : 'Details'}</Link>
+        <Tooltip title={deletionLabel}>
+          <Button type="text" danger size="small" icon={<DeleteOutlined />} aria-label={deletionLabel}
+            disabled={deleting || !!active} onClick={() => confirmDelete(items)} />
+        </Tooltip>
+      </div>
+    </div>;
+  };
 
   return (
     <div>
-      <PageIntro title={lang === 'en' ? 'Evaluation history' : '评测历史'}
-        description={lang === 'en' ? 'Find past evaluations, check progress or open a completed report.' : '按模型、评测名称或状态找回运行，查看详情和报告。'} />
-      <section className="section-surface">
-        <div className="data-toolbar">
-          <Input allowClear value={search} onChange={event => setSearch(event.target.value)}
-            aria-label={lang === 'en' ? 'Search runs' : '搜索评测'} placeholder={lang === 'en' ? 'Evaluation name or model' : '搜索评测名或模型'} style={{ width: 258 }} />
-          <Select allowClear value={statusFilter} onChange={setStatusFilter} style={{ width: 145 }}
-            aria-label={lang === 'en' ? 'Run status' : '评测状态'} placeholder={lang === 'en' ? 'All statuses' : '全部状态'}
-            options={[...new Set(groupedRuns.map(group => group.status))].map(value => ({ value, label: statusLabel(value, lang) }))} />
-          <span className="data-caption">{lang === 'en' ? `${visible.length} entries` : `${visible.length} 条记录`}</span>
+      <PageIntro title={zh ? '评测历史' : 'Evaluation history'}
+        description={zh ? '按模型、评测名称或状态找回运行，查看详情和报告。' : 'Find past evaluations, check progress or open a completed report.'} />
+      <section className="section-surface history-results" aria-busy={loading}>
+        <div className="history-filters">
+          <Input allowClear prefix={<SearchOutlined />} value={search} onChange={event => changeFilters({ q: event.target.value })}
+            aria-label={zh ? '搜索评测' : 'Search runs'} placeholder={zh ? '搜索评测名、模型或运行 ID' : 'Evaluation, model or run ID'} />
+          <Select allowClear value={statusFilter} onChange={value => changeFilters({ status: value })}
+            aria-label={zh ? '评测状态' : 'Run status'} placeholder={zh ? '全部状态' : 'All statuses'}
+            options={Object.keys(statusColors).filter(value => value !== 'pending').map(value => ({ value, label: statusLabel(value, lang) }))} />
+          <Select value={order} aria-label={zh ? '排序方式' : 'Sort runs'} onChange={value => changeFilters({ sort: value === 'recent' ? undefined : value })}
+            options={[
+              { value: 'recent', label: zh ? '最新开始' : 'Newest first' },
+              { value: 'fastest', label: zh ? '速度从高到低' : 'Fastest first' },
+              { value: 'slowest', label: zh ? '速度从低到高' : 'Slowest first' },
+            ]} />
+          {!loading && !loadError && <span className="data-caption" aria-live="polite">
+            {zh ? `${visible.length} 条记录` : `${visible.length} entries`}
+          </span>}
         </div>
-        <Table
-          dataSource={visible}
-          scroll={{ x: 1110 }}
-          rowKey="groupKey"
-          loading={loading}
-          expandable={{
-            expandedRowRender,
-            rowExpandable: (g) => g.allRuns.length > 1,
-          }}
-          columns={[
-            {
-              title: lang === 'en' ? 'Eval Name' : '评测名称', key: 'name', width: 300,
-              render: (_: unknown, g: GroupedRun) => (
-                <div>
-                  <span style={{ fontWeight: 500 }}>{g.mainRun.name}</span>
-                  {g.allRuns.length > 1 && (
-                    <Badge count={g.allRuns.length} size="small" style={{ marginLeft: 8, backgroundColor: 'var(--accent)' }} />
-                  )}
-                </div>
-              ),
-            },
-            { title: lang === 'en' ? 'Model' : '模型', key: 'model', width: 220, render: (_: unknown, g: GroupedRun) => g.modelName },
-            {
-              title: lang === 'en' ? 'Status' : '状态', key: 'status', width: 90,
-              render: (_: unknown, g: GroupedRun) => <Tag color={statusColors[g.status]}>{statusLabel(g.status, lang)}</Tag>,
-            },
-            {
-              title: (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  {lang === 'en' ? 'Composite Score' : '综合分'}
-                  <ScoreFormulaTooltip placement="bottom" />
-                </span>
-              ),
-              key: 'score', width: 80,
-              render: (_: unknown, g: GroupedRun) => {
-                const s = g.avgScore;
-                return <span style={{ fontWeight: 600, color: s >= 80 ? 'var(--success-ink)' : s >= 60 ? 'var(--accent)' : 'var(--error-ink)' }}>{s || '-'}</span>;
-              },
-            },
-            {
-              title: lang === 'en' ? 'Token Speed' : 'Token速度', key: 'tokenSpeed', width: 100,
-              render: (_: unknown, g: GroupedRun) => {
-                if (g.avgTokensPerSecond == null) return '-';
-                const tps = g.avgTokensPerSecond;
-                return (
-                  <Tag color={tps >= 100 ? 'green' : tps >= 30 ? 'blue' : 'orange'}>
-                    {tps >= 1000 ? `${(tps / 1000).toFixed(1)}K` : tps} t/s
-                  </Tag>
-                );
-              },
-              sorter: (a: GroupedRun, b: GroupedRun) => (a.avgTokensPerSecond || 0) - (b.avgTokensPerSecond || 0),
-            },
-            {
-              title: lang === 'en' ? 'Start Time' : '开始时间', key: 'createdAt', width: 110,
-              render: (_: unknown, g: GroupedRun) => formatTimeShort(g.createdAt),
-            },
-            {
-              title: lang === 'en' ? 'Finish Time' : '完成时间', key: 'finishedAt', width: 110,
-              render: (_: unknown, g: GroupedRun) => (
-                <span style={{ color: g.finishedAt ? undefined : 'var(--text-helper)' }}>
-                  {formatTimeShort(g.finishedAt)}
-                </span>
-              ),
-            },
-            {
-              title: lang === 'en' ? 'Actions' : '操作', key: 'action', width: 250,
-              render: (_: unknown, g: GroupedRun) => {
-                const mainId = g.mainRun.id;
-                const activeRun = g.allRuns.find((r) => r.status === 'running' || r.status === 'pending');
-                const pausedRun = g.allRuns.find((r) => r.status === 'paused');
-                const failedRun = g.allRuns.find((r) => r.status === 'failed');
-
-                return (
-                  <Space size={4}>
-                    {activeRun && (
-                      <Button type="primary" icon={<MonitorOutlined />} size="small" onClick={() => navigate(`/eval/live/${activeRun.id}`)}>
-                        {lang === 'en' ? 'Live Monitor' : '实时监控'}
-                      </Button>
-                    )}
-                    {(pausedRun || failedRun) && !activeRun && (
-                      <Button type="primary" icon={<PlayCircleOutlined />} size="small" onClick={() => handleResume((pausedRun || failedRun)!.id)}>
-                        {lang === 'en' ? 'Resume' : '恢复'}
-                      </Button>
-                    )}
-                    <Button icon={<EyeOutlined />} size="small" onClick={() => navigate(`/eval/${mainId}`)}>
-                      {lang === 'en' ? 'Details' : '详情'}
-                    </Button>
-                    <Button icon={<FileSearchOutlined />} size="small" onClick={() => navigate(`/report/${mainId}`)}>
-                      {lang === 'en' ? 'Report' : '报告'}
-                    </Button>
-                    {deleteButton(g.allRuns)}
-                  </Space>
-                );
-              },
-            },
-          ]}
-        />
+        {loadError && <Alert showIcon type="error" message={zh ? '评测历史更新失败' : 'Could not refresh evaluation history'}
+          action={<Button size="small" onClick={() => fetchRuns()}>{zh ? '重试' : 'Retry'}</Button>} />}
+        {loading ? <Skeleton active paragraph={{ rows: 6 }} /> : pageGroups.length ? <>
+          <div className="history-heading">
+            <span>{zh ? '评测名称 / 模型' : 'Evaluation / Model'}</span>
+            <span>{zh ? '状态' : 'Status'}</span>
+            {scoreLabel}
+            <span>{zh ? '生成速度' : 'Speed'}</span>
+            <span>{zh ? '开始 / 完成' : 'Start / Finish'}</span>
+            <span>{zh ? '操作' : 'Actions'}</span>
+          </div>
+          <ul className="history-groups">
+            {pageGroups.map(group => <li key={group.groupKey}>
+              {renderRun(group.mainRun, group)}
+              {group.allRuns.length > 1 && expanded.includes(group.groupKey) &&
+                <ul className="history-children">
+                  {group.allRuns.map(run => <li key={run.id}>{renderRun(run)}</li>)}
+                </ul>}
+            </li>)}
+          </ul>
+          <Pagination current={page} total={visible.length} pageSize={pageSize} responsive showSizeChanger showLessItems
+            onChange={(value, nextSize) => {
+              const next = new URLSearchParams(params);
+              if (value === 1 || nextSize !== pageSize) next.delete('page');
+              else next.set('page', String(value));
+              if (nextSize === 10) next.delete('size');
+              else next.set('size', String(nextSize));
+              next.delete('expanded');
+              setParams(next);
+            }} />
+        </> : !loadError && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={zh ? '暂无匹配的评测' : 'No matching evaluations'}>
+          {(search || statusFilter) && <Button onClick={() => changeFilters({ q: undefined, status: undefined })}>
+            {zh ? '清除筛选' : 'Clear filters'}
+          </Button>}
+        </Empty>}
       </section>
     </div>
   );

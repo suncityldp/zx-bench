@@ -1,5 +1,6 @@
+import { useLeaderboard } from '../utils/useLeaderboard';
 import PageIntro from '../components/PageIntro';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Table, Tag, Card, Tooltip, Segmented, Alert, Grid, Button } from 'antd';
 import { TrophyOutlined, InfoCircleOutlined } from '@ant-design/icons';
@@ -63,7 +64,7 @@ function scoreColor(score: number): string {
 }
 
 function rankStyle(rank: number): { color: string; fontSize: number; fontWeight: number } {
-  if (rank === 1) return { color: '#faad14', fontSize: 24, fontWeight: 700 };
+  if (rank === 1) return { color: 'var(--warning-ink)', fontSize: 24, fontWeight: 700 };
   if (rank === 2) return { color: '#bfbfbf', fontSize: 22, fontWeight: 700 };
   if (rank === 3) return { color: '#d48806', fontSize: 20, fontWeight: 700 };
   return { color: 'var(--text-secondary)', fontSize: 16, fontWeight: 400 };
@@ -73,50 +74,10 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
   const navigate = useNavigate();
   const compact = Grid.useBreakpoint().sm === false;
   const { lang } = useLanguage();
-  const [data, setData] = useState<LeaderboardEntry[]>([]);
-  const [excludedRunCount, setExcludedRunCount] = useState(0);
-  const [loading, setLoading] = useState(true);
   const [rankBy, setRankBy] = useState<string>('overall');
   const [scope, setScope] = useState<'latest' | 'best' | 'office-composite-v1'>(officeEnabled?'office-composite-v1':'latest');
 
-  const [error, setError] = useState(false);
-  const [revision, setRevision] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    let pending = false;
-    async function load() {
-      if (pending || document.hidden) return;
-      pending = true;
-      try {
-        const url = scope === 'office-composite-v1' ? '/api/leaderboard?scoring=office-composite-v1' : `/api/leaderboard?scope=${scope}`;
-        const res = await fetch(url, { signal: controller.signal });
-        const json = await res.json();
-        if (!res.ok || !json.success) throw new Error('Leaderboard unavailable');
-        if (!controller.signal.aborted) {
-          setData(json.data);
-          setExcludedRunCount(json.excludedRuns?.length ?? 0);
-          setError(false);
-        }
-      } catch {
-        if (!controller.signal.aborted) setError(true);
-      } finally {
-        pending = false;
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    }
-    setLoading(true);
-    setError(false);
-    setExcludedRunCount(0);
-    setData([]);
-    void load();
-    const timer = window.setInterval(load, 30000);
-    document.addEventListener('visibilitychange', load);
-    return () => {
-      controller.abort();
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', load);
-    };
-  }, [scope, revision]);
+  const { data, excludedRunCount, loading, error, retry } = useLeaderboard<LeaderboardEntry>(scope);
 
   const referenceWarning = excludedRunCount > 0 && scope !== 'office-composite-v1' ? <Alert showIcon type="warning" style={{ marginBottom: 16 }}
     message={lang === 'en' ? `${excludedRunCount} runs excluded after reference-answer review` : `${excludedRunCount} 轮评测因旧版答案或争议题暂不纳入榜单`}
@@ -204,7 +165,7 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
             <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
               {display.label}: {display.configuredValue}
             </div>
-            <div style={{ fontSize: 12, color: display.truncationRate != null && display.truncationRate > 30 ? '#f5222d' : 'var(--text-helper)' }}>
+            <div style={{ fontSize: 12, color: display.truncationRate != null && display.truncationRate > 30 ? 'var(--error-ink)' : 'var(--text-helper)' }}>
               {lang === 'en' ? 'Truncation: ' : '截断率: '}{display.truncationValue}
             </div>
           </div>
@@ -243,12 +204,12 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
         if (pr === null) return '—';
         return (
           <div>
-            <span style={{ fontWeight: 600, color: pr >= 70 ? '#52c41a' : '#faad14' }}>{pr}%</span>
+            <span style={{ fontWeight: 600, color: pr >= 70 ? 'var(--success-ink)' : 'var(--warning-ink)' }}>{pr}%</span>
             {!isDimMode && (
               <>
                 <div style={{ fontSize: 11, color: 'var(--text-helper)' }}>{record.passCount}/{record.totalScenarios} {lang === 'en' ? 'questions' : '题'}</div>
                 {(record.missingScenarios ?? 0) > 0 && (
-                  <div style={{ fontSize: 11, color: '#f5222d' }}>⚠ {lang === 'en' ? `Missing ${record.missingScenarios} questions` : `缺失 ${record.missingScenarios} 题`}</div>
+                  <div style={{ fontSize: 11, color: 'var(--error-ink)' }}>⚠ {lang === 'en' ? `Missing ${record.missingScenarios} questions` : `缺失 ${record.missingScenarios} 题`}</div>
                 )}
               </>
             )}
@@ -277,7 +238,7 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
   // 前三名奖牌卡片
   const rankedCohorts=new Set(ranked.map(e=>e.comparison?.cohort).filter(Boolean));
   const top3 = rankedCohorts.size===1?ranked.filter(e=>e.comparison?.rank!=null).slice(0, 3):[];
-  const medalColors = ['#faad14', '#bfbfbf', '#d48806'];
+  const medalColors = ['var(--warning-ink)', '#bfbfbf', '#d48806'];
   const medalLabels = lang === 'en' ? ['Champion', 'Runner-up', 'Third Place'] : ['冠军', '亚军', '季军'];
 
   const compactColumns = ['modelName', 'averageScore', 'measurement', 'action'].map(key => {
@@ -299,8 +260,8 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
           : <ScoreFormulaTooltip placement="bottom" icon={true} />} />
       <section className="section-surface leaderboard-controls">
       {/* 分数口径：最新 run（默认）或跨 run 最优 */}
-      <div style={{ marginBottom: 12 }}>
-        <span style={{ fontSize: 13, color: 'var(--text-secondary)', marginRight: 8 }}>{lang === 'en' ? 'Score basis: ' : '分数口径：'}</span>
+      <div className="leaderboard-scope">
+        <span>{lang === 'en' ? 'Score basis' : '分数口径'}</span>
         <Segmented
           options={[
             ...(officeEnabled?[{ value: 'office-composite-v1', label: lang === 'en' ? 'New composite' : '新版综合榜' }]:[]),
@@ -314,12 +275,12 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
 
       {/* 排名依据切换：总览（加权综合分）或单一维度均分 */}
       <div className="leaderboard-dimensions">
-        <Segmented
+        {rankOptions.length > 1 && <Segmented
           options={rankOptions}
           value={rankBy}
           onChange={(v) => setRankBy(v as string)}
-          size="large"
-        />
+          size="middle"
+        />}
         <div style={{ fontSize: 12, color: 'var(--text-helper)', marginTop: 8 }}>
           {isDimMode
             ? (lang === 'en'
@@ -334,7 +295,7 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
       </section>
       {referenceWarning}
       {error && <Alert type="error" showIcon message={lang === 'en' ? 'Could not load leaderboard' : '排行榜读取失败'}
-        action={<Button size="small" onClick={() => setRevision(value => value + 1)}>{lang === 'en' ? 'Retry' : '重试'}</Button>} />}
+        action={<Button size="small" onClick={retry}>{lang === 'en' ? 'Retry' : '重试'}</Button>} />}
       {/* Top 3 Cards */}
       {top3.length > 0 && (
         <div style={{ display: 'flex', gap: 16, marginBottom: 24, flexWrap: 'wrap' }}>
@@ -369,7 +330,15 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
       )}
 
       {/* Full Table */}
-      <Card className="swiss-card leaderboard-table">
+      {!loading && !error && !ranked.length && scope === 'office-composite-v1' ?
+        <section className="section-surface leaderboard-empty">
+          <TrophyOutlined />
+          <h2>{lang === 'en' ? 'No qualifying composite scores yet' : '新版综合榜暂无可排名模型'}</h2>
+          <p>{lang === 'en' ? 'Models need a complete benchmark run and a verified Office score.' : '模型需同时具备完整新版评测成绩和办公成绩。'}</p>
+          <Button onClick={() => { setScope('latest'); setRankBy('overall'); }}>
+            {lang === 'en' ? 'View historical scores' : '查看原版计分榜'}
+          </Button>
+        </section> : !error && <Card className="swiss-card leaderboard-table">
         <Table
           loading={loading}
           columns={compact ? compactColumns : columns}
@@ -380,11 +349,9 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
           size="middle"
           locale={{ emptyText: loading ? '' : isDimMode
             ? (lang === 'en' ? `No models have scores in the ${dimLabel(rankBy, lang)} dimension` : `暂无模型在「${dimLabel(rankBy, lang)}」维度有成绩`)
-            : scope === 'office-composite-v1'
-              ? (lang === 'en' ? 'No models have both verified benchmark and Office scores' : '暂没有同时具备完整新版评测与办公成绩的模型')
               : (lang === 'en' ? 'No scores available' : '当前口径暂无成绩') }}
         />
-      </Card>
+      </Card>}
     </div>
   );
 }

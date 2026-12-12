@@ -1,22 +1,22 @@
 import { Routes, Route, Navigate, Link } from 'react-router-dom';
-import { lazy,Suspense,useEffect,useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Alert, Drawer, Skeleton, Tooltip } from 'antd';
 import {
   DashboardOutlined,
   MenuOutlined,
   PlayCircleOutlined,
   HistoryOutlined,
-  FileTextOutlined,
+  AppstoreOutlined, DatabaseOutlined, AuditOutlined, DeploymentUnitOutlined,
   SettingOutlined,
   BarChartOutlined,
   MonitorOutlined,
-  BulbOutlined,
-  BulbFilled,
+  MoonOutlined, SunOutlined, MenuUnfoldOutlined, MenuFoldOutlined, RightOutlined,
   TrophyOutlined,
   FileSearchOutlined,
   DollarOutlined,
 } from '@ant-design/icons';
 import { useLocation } from 'react-router-dom';
+import QuickSearch from './components/QuickSearch';
 import { useTheme } from './theme';
 import { useLanguage } from './i18n';
 import MonitorHome from './pages/MonitorHome';
@@ -56,36 +56,23 @@ const navigation = [
     { key: '/value', icon: <DollarOutlined />, label: 'menu.value' },
   ] },
   { title: ['题库与复核', 'Question bank & review'], items: [
-    { key: '/scenarios', icon: <FileTextOutlined />, label: 'menu.scenarios' },
-    { key: '/calibration', icon: <FileSearchOutlined />, label: 'menu.calibration' },
+    { key: '/scenarios', icon: <DatabaseOutlined />, label: 'menu.scenarios' },
+    { key: '/calibration', icon: <AuditOutlined />, label: 'menu.calibration' },
   ] },
   { title: ['专项评测', 'Specialized suites'], items: [
-    { key: '/office', icon: <FileTextOutlined />, label: 'menu.office' },
-    { key: '/go', icon: <PlayCircleOutlined />, label: 'menu.go' },
+    { key: '/office', icon: <AppstoreOutlined />, label: 'menu.office' },
+    { key: '/go', icon: <DeploymentUnitOutlined />, label: 'menu.go' },
   ] },
   { title: ['设置', 'Settings'], items: [
     { key: '/settings', icon: <SettingOutlined />, label: 'menu.settings' },
   ] },
 ];
 
-const pageTitles: Record<string, string> = {
-  '/': 'menu.dashboard',
-  '/eval/create': 'menu.create',
-  '/eval/live': 'menu.live',
-  '/eval/history': 'menu.history',
-  '/reports': 'menu.reports',
-  '/leaderboard': 'menu.leaderboard',
-  '/scenarios': 'menu.scenarios',
-  '/calibration': 'menu.calibration',
-  '/office': 'menu.office',
-  '/go': 'menu.go',
-  '/compare': 'menu.compare',
-  '/value': 'menu.value',
-  '/settings': 'menu.settings',
-};
+const pages = navigation.flatMap(group => group.items.map(item => ({ ...item, group: group.title })));
 
 export default function App() {
   const location = useLocation();
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('zxbench-compact-nav') === '1');
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
   const { mode, toggle } = useTheme();
@@ -111,16 +98,21 @@ export default function App() {
   };
 
   const selectedKey = getSelectedKey();
-  const currentTitle = t(pageTitles[selectedKey] || 'common.appName');
+  const currentPage = pages.find(page => page.key === selectedKey);
+  const currentTitle = t(currentPage?.label || 'common.appName');
+  const zh = lang === 'zh';
+  const toggleTitle = collapsed ? (zh ? '展开侧栏' : 'Expand sidebar') : (zh ? '收起侧栏' : 'Collapse sidebar');
+  const themeTitle = mode === 'dark' ? (zh ? '切换至浅色' : 'Use light theme') : (zh ? '切换至深色' : 'Use dark theme');
+  useEffect(() => { document.title = currentTitle + ' · ZXBench'; }, [currentTitle]);
 
   const isMonitor = selectedKey === '/eval/live';
-  const brand = <Link className="workspace-brand" to="/" onClick={() => setMenuOpen(false)}>
-    <span className="workspace-mark" aria-hidden="true"><i /><i /><i /></span>ZXBench
+  const brand = <Link aria-label="ZXBench" className="workspace-brand" to="/" onClick={() => setMenuOpen(false)}>
+    <span className="workspace-mark" aria-hidden="true"><i /><i /><i /></span><span className="brand-name">ZXBench</span>
   </Link>;
   const menu = <nav className="workspace-navigation" aria-label={lang === 'zh' ? '主导航' : 'Main navigation'}>
     {navigation.map(group => <div className="navigation-group" key={group.title[1]}>
       <p>{group.title[lang === 'zh' ? 0 : 1]}</p>
-      {group.items.map(item => <Link key={item.key} to={item.key}
+      {group.items.map(item => <Link key={item.key} to={item.key} title={t(item.label)} aria-label={t(item.label)}
         className="workspace-link" aria-current={selectedKey === item.key ? 'page' : undefined}
         onClick={() => setMenuOpen(false)}>
         <span className="workspace-nav-icon" aria-hidden="true">{item.icon}</span><span>{t(item.label)}</span>
@@ -129,11 +121,11 @@ export default function App() {
   </nav>;
 
   return (
-    <div className="swiss-layout zx-workspace">
+    <div className={`swiss-layout zx-workspace${collapsed ? ' nav-compact' : ''}`}>
       <a className="workspace-skip" href="#workspace-content">{lang === 'zh' ? '跳至主要内容' : 'Skip to main content'}</a>
       <aside className="swiss-sider">{brand}{menu}</aside>
       <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} placement="left"
-        title={brand} width={285} styles={{ body: { padding: 0 } }}>
+        rootClassName="workspace-drawer" title={brand} width={285} styles={{ body: { padding: 0 } }}>
         {menu}
       </Drawer>
       <div className="swiss-main">
@@ -142,17 +134,26 @@ export default function App() {
             <button className="workspace-menu-button" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
               <MenuOutlined /> {lang === 'zh' ? '菜单' : 'Menu'}
             </button>
-            {currentTitle}
+            <button type="button" className="sidebar-toggle" aria-label={toggleTitle} title={toggleTitle}
+              aria-expanded={!collapsed} onClick={() => {
+                localStorage.setItem('zxbench-compact-nav', collapsed ? '0' : '1');
+                setCollapsed(!collapsed);
+              }}>
+              {collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            </button>
+            {currentPage && <span className="workspace-crumb">{currentPage.group[zh ? 0 : 1]} <RightOutlined /></span>}
+            <span className="workspace-title">{currentTitle}</span>
           </div>
           <div className="swiss-header-actions">
+            <QuickSearch pages={pages} />
             <Tooltip title={lang === 'zh' ? 'Switch to English' : '切换为中文'}>
-              <button className="theme-toggle" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')} style={{ marginRight: 8 }}>
+              <button className="theme-toggle language-toggle" onClick={() => setLang(lang === 'zh' ? 'en' : 'zh')}>
                 {lang === 'zh' ? 'EN' : '中'}
               </button>
             </Tooltip>
-            <Tooltip title={mode === 'dark' ? '切换到亮色' : '切换到暗色'}>
+            <Tooltip title={themeTitle}>
               <button className="theme-toggle" aria-pressed={mode === 'dark'} aria-label={lang === 'zh' ? '深色主题' : 'Dark theme'} onClick={toggle}>
-                {mode === 'dark' ? <BulbFilled /> : <BulbOutlined />}
+                {mode === 'dark' ? <SunOutlined /> : <MoonOutlined />}
               </button>
             </Tooltip>
           </div>
