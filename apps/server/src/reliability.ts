@@ -20,6 +20,7 @@ function publicTask(scenario: Scenario) {
     ...(scenario.schema !== undefined ? { schema: scenario.schema } : {}), ...(scenario.publicTests !== undefined ? { publicTests: scenario.publicTests } : {}) };
 }
 function eligibleScenario(s: Scenario) {
+  if ((s as Scenario & { holdoutPartition?: string }).holdoutPartition === 'private') return false;
   const req = s.requirements as Record<string, unknown> | undefined;
   return ['reasoning_math', 'structured_output', 'data_extraction'].includes(s.dimension)
     && ['exact_answer_line', 'exact_answer_v3', 'json_atomic_fields', 'schema_compliance', 'structured_output_v2', 'structured_contract'].includes(s.grader)
@@ -41,7 +42,8 @@ export function prepareReliabilityRun(run: SavedRun, reviews: CalibrationRecord[
   const stored = store.listConfidence(run.id);
   for (const row of run.results) {
     const scenario = pack?.scenarios.find(s => s.id === row.scenarioId), answerHash = snapshotHash(row.modelOutput);
-    const task = scenario ? publicTask(scenario) : { prompt: '' };
+    const isPrivate = (scenario as (Scenario & { holdoutPartition?: string }) | undefined)?.holdoutPartition === 'private';
+    const task = scenario && !isPrivate ? publicTask(scenario) : { prompt: '' };
     // Once captured, retain the measurement identity even if the saved connection later changes.
     const captured = stored.find(r => r.identity.resultId === row.id && r.identity.answerHash === answerHash
       && r.identity.taskHash === snapshotHash(task) && r.identity.datasetVersion === pack?.hash

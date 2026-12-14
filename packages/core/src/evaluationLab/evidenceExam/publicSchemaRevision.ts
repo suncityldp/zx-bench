@@ -8,13 +8,21 @@ type Part = EvidenceExam['parts'][number];
 type RecordValue = Record<string, unknown>;
 const object = (value: unknown): value is RecordValue => value !== null && typeof value === 'object' && !Array.isArray(value);
 const scalar = { type: ['string', 'number', 'boolean', 'null'] };
+const legacyStatus = {enum:['determined','insufficient','unknown','conflict']};
+
+// Revisions compose already-rendered prompts. Change only the status declaration
+// and preserve every other byte of the previously published schema.
+export function alignHallucinationStatus(prompt: string) {
+  const declaration = (status: typeof legacyStatus) => '"status":' + JSON.stringify(status);
+  return prompt.replaceAll(declaration(legacyStatus), declaration({enum:['determined','insufficient','conflict']}));
+}
 
 // Publish field types, never answer literals or array cardinality. Both status
 // branches are shown so the schema cannot disclose which fields are unknown.
 function schema(value: JsonValue, key = ''): unknown {
   if (key === 'sources' || key === 'independent_sources') return { type:'array', items:{type:'string'} };
   if (key === 'value') return scalar;
-  if (key === 'status') return {enum:['determined','insufficient','unknown','conflict']};
+  if (key === 'status') return legacyStatus;
   if (key === 'candidates') return {type:'array',items:scalar};
   if (Array.isArray(value)) return {type:'array',items:value.length ? schema(value[0]) : {type:['string','number','boolean','object','array','null']}};
   if (object(value)) {

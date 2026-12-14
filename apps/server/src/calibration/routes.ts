@@ -48,10 +48,12 @@ export async function registerCalibrationRoutes(app: FastifyInstance, prisma: Pr
     const store = storeProvider();
     const limit = Math.min(100, Math.max(1, Number(q.limit) || 30));
     const offset = Math.max(0, Math.floor(Number(q.offset) || 0));
-    const records = await withCurrentSourceStatus(store.list(), prisma,store.listAll());
+    const all = store.queueRecords();
+    const records = all.slice(0, 5000);
     const filtered = records.filter(r => (!q.state || r.summary.state === q.state) && (!q.split || r.candidate.split === q.split) && (!q.dimension || r.candidate.scenario.dimension === q.dimension));
-    return { success: true, data: { total: filtered.length, stored: store.count(), scanned: records.length,
-      candidates: filtered.slice(offset, offset + limit).map(r => ({ id: r.candidate.id, scenarioId: r.candidate.scenario.id,
+    const page = await withCurrentSourceStatus(filtered.slice(offset, offset + limit), prisma, all);
+    return { success: true, data: { total: filtered.length, stored: all.length, scanned: records.length,
+      candidates: page.map(r => ({ id: r.candidate.id, scenarioId: r.candidate.scenario.id,
         dimension: r.candidate.scenario.dimension, difficulty: r.candidate.scenario.difficulty, split: r.candidate.split,
         familyId:r.candidate.familyId,splitPolicyVersion:r.candidate.splitPolicyVersion,partitionHash:r.candidate.partitionHash,exposure:r.candidate.exposure,
         snapshotOrigin: r.candidate.snapshotOrigin, ...r.summary, labels: undefined })) } };

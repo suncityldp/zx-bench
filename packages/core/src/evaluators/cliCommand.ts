@@ -15,7 +15,7 @@ import type { Evaluator } from './index.js';
 import { weightedScoreByCoverage } from './scoreAggregate.js';
 import { formatValidScore } from './responseState.js';
 import { DockerSession, type SessionFile } from '../execution/sessionRunner.js';
-import {execFilesystemAuditedScript, filesystemPolicySatisfied, type FilesystemPolicy, type FilesystemEvent} from '../execution/filesystemAudit.js';
+import {execFilesystemAuditedScript, resolveScriptInterpreter, filesystemPolicySatisfied, type FilesystemPolicy, type FilesystemEvent} from '../execution/filesystemAudit.js';
 import { createHash } from 'node:crypto';
 import type { ShellConfig, ShellTrace } from '../execution/shellLoop.js';
 import { compareFileContent, type FileComparison } from './fileComparison.js';
@@ -103,6 +103,18 @@ export function getRegisteredCLISandboxRunner(): CLISandboxRunner | null {
   return sandboxRunner;
 }
 
+function investigationAnswer(trace: ShellTrace): string {
+  const submitted = trace.answer.trim();
+  // Native traces retain the entire final message when the answer follows an explanation.
+  if (trace.toolProtocol !== 'native' || !submitted.includes('\n')) return submitted;
+  const final = trace.turns.at(-1);
+  if (!final || final.events.length || final.assistantRaw.trim() !== submitted) return submitted;
+  const lines = submitted.split(/\r?\n/);
+  const marker = /^ANSWER:[ \t]*(.+)$/.exec(lines.pop()!.trim());
+  if (!marker || lines.some(line => /^\s*ANSWER:/.test(line))) return submitted;
+  return marker[1].trim();
+}
+
 export const cliCommandEvaluator: Evaluator = {
   name: 'cli_command',
   version: 'cli_command_v10',
@@ -123,20 +135,29 @@ export const cliCommandEvaluator: Evaluator = {
       const trace = modelResponse?.shellLoop as ShellTrace | undefined;
       if (!trace) return { totalScore: 0, axisScores: {}, axisCoverage: 0, safetyLevel: 'safe',
         environmentError: true, humanReviewRequired: true, evidence: ['SHELL_TRACE_MISSING'] };
-      const answerOk = trace.answer.trim() === String(shellConfig.answer).trim();
+      const answer = investigationAnswer(trace);
+      const answerOk = answer === String(shellConfig.answer).trim();
       const policy = shellConfig.investigationPolicy;
       if (policy && trace.events.some(event => !event.filesystemEvents || !event.executionEvents)) return {
         totalScore: 0, axisScores: {}, axisCoverage: 0, environmentError: true, humanReviewRequired: true,
         evidence: ['SHELL_KERNEL_EVIDENCE_MISSING: historical traces need their original scoring contract']};
+      const executions = trace.events.flatMap(e => e.executionEvents ?? []);
+      const required = policy?.requiredExecutions ?? [];
+      // Independent investigation tools need to be observed, in either order.
+      // Repeated commands and scripted workflows retain their ordered checks.
+      const independent = required.every(r => r.command) && new Set(required.map(r => r.command)).size === required.length;
+      const executionsOk = independent
+        ? required.every(rule => checkRequiredExecutions(executions, [rule])[0])
+        : checkRequiredExecutions(executions, required).every(Boolean);
       const explored = trace.events.length >= (shellConfig.minCommands ?? 1)
         && trace.events.some(event => policy ? Boolean(event.stdout.trim() || event.stderr.trim()) : event.exitCode === 0 && event.stdout.trim().length > 0)
         && (!policy || filesystemPolicySatisfied(trace.events.flatMap(e => e.filesystemEvents ?? []), policy.filesystem ?? {})
-          && checkRequiredExecutions(trace.events.flatMap(e => e.executionEvents ?? []), policy.requiredExecutions ?? []).every(Boolean));
+          && executionsOk);
       const protocolOk = trace.errors.length === 0 && trace.events.every((event) =>
         !event.timedOut && !event.outputLimitExceeded);
       const criteria = [
         { id: 'shell_answer', description: '调查结论正确', status: answerOk ? 'pass' as const : 'fail' as const,
-          critical: true, source: 'verified' as const, evidence: `answer=${trace.answer}` },
+          critical: true, source: 'verified' as const, evidence: `answer=${answer}` },
         { id: 'shell_exploration', description: '自主执行命令并获得环境反馈',
           status: explored ? 'pass' as const : 'fail' as const, critical: true,
           source: 'verified' as const, evidence: `commands=${trace.events.length}` },
@@ -149,7 +170,7 @@ export const cliCommandEvaluator: Evaluator = {
       const score=criteria.some(c=>c.critical&&c.status!=='pass')?Math.min(40,partialScore):partialScore;
       return { totalScore: score, deterministicScore: score, criterionResults: criteria,
         axisScores: { task_result: score }, axisEvidence: { task_result: 'verified' }, axisCoverage: 1,
-        safetyLevel: 'safe', evidence: [`Docker shell investigation: ${trace.events.length} commands, answer=${trace.answer}`] };
+        safetyLevel: 'safe', evidence: [`Docker shell investigation: ${trace.events.length} commands, answer=${answer}`] };
     }
     const axisScores: Record<string, number> = {};
     const axisEvidence: Record<string, AxisEvidence> = {};
@@ -190,10 +211,13 @@ export const cliCommandEvaluator: Evaluator = {
           const protectedArtifacts=testCase.protectedArtifacts?.length
             ? await snapshotCliArtifacts(session,testCase.protectedArtifacts):undefined;
           const inventory=testCase.exactPathInventory?await cliPathInventory(session):undefined;
-          // Honour a submitted sh/bash shebang unless the task explicitly pins sh.
+          // Keep CLI image checks separate from the frozen native session runner.
+          const policy = requirements.executionInterpreter ?? 'shebang';
+          const audit = Boolean(testCase.requiredExecutions?.length || testCase.forbiddenExecutions?.length);
+          if (!testCase.filesystemPolicy) await resolveScriptInterpreter(session, command, policy, audit);
           const executed: Awaited<ReturnType<DockerSession['execScript']>> & {filesystemEvents?:FilesystemEvent[]} = testCase.filesystemPolicy
-            ? await execFilesystemAuditedScript(session, command, requirements.executionInterpreter ?? 'shebang')
-            : await session.execScript(command, requirements.executionInterpreter ?? 'shebang',Boolean(testCase.requiredExecutions?.length||testCase.forbiddenExecutions?.length));
+            ? await execFilesystemAuditedScript(session, command, policy)
+            : await session.execScript(command, policy, audit);
           if(executed.auditError)throw Error(`Candidate process audit unavailable: ${executed.auditError}`);
           let filesystemPassed=true;
           if(testCase.filesystemPolicy){

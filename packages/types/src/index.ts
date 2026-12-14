@@ -689,6 +689,7 @@ export interface JudgeInput {
 export interface JudgeResult {
   scoringPolicy?: 'six-axis-v2' | 'math-v1' | 'reviewed-checklist-v1';
   ensembleDecisions?: Array<{ verdict: JudgeVerdict; rubricScores?: Record<string, number>;
+    rubricChecks?: Record<string, boolean>;
     scoreEvidence?: JudgeResult['scoreEvidence']; evidence: string[] }>;
   /** Invocation lineage, retained across tiered/ensemble judgments. No credentials. */
   provenance?: Array<{ policyVersion: string; candidateHash: string; inputHash: string; promptHash: string; responseHash: string; judgeModel: string; configurationHash?: string }>;
@@ -872,6 +873,8 @@ export interface EvalRunConfig {
    *  随 config 一起落库，因此断点续跑/重跑可还原同一子集，保证实验可复现。 */
   scenarioIds?: string[];
   benchmarkSuite?: 'go_iter17' | 'go_six' | 'go_freeboard' | 'go_six_60';
+  holdoutMode?: 'public_only' | 'public_and_private';
+  holdoutFallbackReason?: string;
 }
 
 // ----- 评测摘要 -----
@@ -931,6 +934,10 @@ export interface MultiRunStats {
   redLineRate?: number;
   // A3-8: 多轮一致性分（基于 CV 法），衡量跨 run 稳定性/可复现性，0-100 越高越稳定
   consistencyScore?: number;
+  /** Exact combinatorial pass^k estimates keyed by k (1..runsPerQuestion). */
+  passPowK?: Record<number, number>;
+  /** Exact unbiased pass^k for the run's full runsPerQuestion horizon. */
+  passPowKValue?: number;
   // 兼容旧字段
   scenarioId?: string;
   runs?: number;
@@ -1231,3 +1238,31 @@ export type {DifficultyDisposition,SourceDifficultyProfile,DifficultyProfileCata
 export type {OfficeDecision,OfficeEvidence,OfficeRequirement,OfficeRun,OfficeIssue,OfficeReportSummary,OfficeReport,OfficeWorkflowCatalog,OfficeWorkflowRun,OfficeWorkflowReview,OfficeWorkflowReviewRequirement} from './office.js';
 
 export type { RunOverview } from './runOverview.js';
+
+export interface BootstrapCI {
+  mean: number;
+  lower: number;
+  upper: number;
+  iterations: number;
+  seed: string;
+}
+
+export interface PairedSignificanceResult {
+  diffMean: number;
+  ciLower: number;
+  ciUpper: number;
+  pValue: number;
+  significance: 'Significant' | 'Tie';
+  sampleSize: number;
+  iterations: number;
+  seed: string;
+}
+
+export interface PsychometricsMeta {
+  mean: number;
+  gap: number;
+  discriminationTier: string;
+  nearBoundary: boolean;
+  stabilityFlags: string[];
+  renovationPriority?: string;
+}

@@ -12,6 +12,16 @@ interface BankStats {
   dimensions: Array<{ name: string; count: number; bank: string }>;
 }
 
+interface ScenarioPsychometrics {
+  mean: number;
+  gap: number;
+  discriminationTier: string;
+  discriminationLabel?: string;
+  nearBoundary: boolean;
+  stabilityFlags: string[];
+  renovationPriority?: string;
+}
+
 interface ScenarioItem {
   id: string;
   dimension: string;
@@ -21,6 +31,7 @@ interface ScenarioItem {
   status: string;
   grader: string;
   scenarioVersion: string;
+  psychometrics?: ScenarioPsychometrics | null;
   [key: string]: unknown;
 }
 
@@ -95,6 +106,8 @@ export default function Scenarios() {
   const [packUrl, setPackUrl] = useState('http://127.0.0.1:4545/packs/zxbench-pro-cr.tar.gz');
   const [importing, setImporting] = useState(false);
   const [referenceOpen, setReferenceOpen] = useState(false);
+  const [discriminationFilter, setDiscriminationFilter] = useState<string>('');
+  const [stabilityFilter, setStabilityFilter] = useState<string>('');
 
   const dimensions = useMemo(() => {
     const names = new Set<string>();
@@ -104,9 +117,21 @@ export default function Scenarios() {
     }
     return [...names];
   }, [scenarios]);
-  const visibleScenarios = useMemo(() => !dimensionFilter ? scenarios : scenarios.filter(({ dimension }) =>
-    dimension === dimensionFilter || liveDisplayDimension(dimension) === dimensionFilter
-  ), [scenarios, dimensionFilter]);
+  const visibleScenarios = useMemo(() => scenarios.filter((item) => {
+    if (dimensionFilter && item.dimension !== dimensionFilter && liveDisplayDimension(item.dimension) !== dimensionFilter) {
+      return false;
+    }
+    if (discriminationFilter && item.psychometrics?.discriminationTier !== discriminationFilter) {
+      return false;
+    }
+    if (stabilityFilter === 'unstable' && !(item.psychometrics?.nearBoundary || (item.psychometrics?.stabilityFlags?.length ?? 0) > 0)) {
+      return false;
+    }
+    if (stabilityFilter === 'stable' && (!item.psychometrics || item.psychometrics.nearBoundary || (item.psychometrics.stabilityFlags?.length ?? 0) > 0)) {
+      return false;
+    }
+    return true;
+  }), [scenarios, dimensionFilter, discriminationFilter, stabilityFilter]);
   const mainCount = dimensionFilter
     ? bankStats?.dimensions.find(row => row.bank === 'general' && row.name === dimensionFilter)?.count
     : bankStats?.questionCount;
@@ -133,7 +158,7 @@ export default function Scenarios() {
     const { signal } = controller;
     setLoading(true);
     setLoadFailed(false);
-    fetch('/api/scenarios', { signal })
+    fetch('/api/scenarios?view=list', { signal })
       .then((r) => r.json())
       .then((res) => {
         if (!res.success) throw new Error(res.error);
@@ -150,10 +175,22 @@ export default function Scenarios() {
     setEditorOpen(true);
   };
 
-  const openEdit = (record: ScenarioItem) => {
+  const openEdit = async ({ id }: ScenarioItem) => {
+    let record: ScenarioItem;
+    try {
+      const res = await fetch('/api/scenarios?id=' + encodeURIComponent(id));
+      const body = await res.json();
+      if (!res.ok || !body.success || body.data?.[0]?.id !== id) throw new Error();
+      record = body.data[0];
+    } catch {
+      message.error(zh ? '无法读取完整题目，请刷新后重试' : 'Unable to load the full scenario. Refresh and retry.');
+      return;
+    }
     setEditingId(record.id);
-    // 剔除 DB 元数据字段，只保留题目定义
-    const { createdAt, updatedAt, ...rest } = record;
+    // 剔除 DB 与叠加层元数据字段，只保留题目定义
+    const { createdAt, updatedAt, psychometrics, benchmarkSource, ...rest } = record as ScenarioItem & { benchmarkSource?: unknown };
+    void psychometrics;
+    void benchmarkSource;
     setEditorValue(JSON.stringify(rest, null, 2));
     setEditorOpen(true);
   };
@@ -232,7 +269,35 @@ export default function Scenarios() {
         >
           {dimensions.map((d) => <Select.Option key={d} value={d}>{dimLabel(d, lang)}</Select.Option>)}
         </Select>
-        {dimensionFilter && <Button type="link" onClick={() => changeDimension()}>{zh ? '清除筛选' : 'Clear filter'}</Button>}
+        <Select
+          allowClear
+          aria-label={zh ? '按区分度筛选' : 'Filter by discrimination'}
+          placeholder={zh ? '全部区分度' : 'All discrimination'}
+          value={discriminationFilter || undefined}
+          style={{ width: 170 }}
+          onChange={(v) => setDiscriminationFilter(v || '')}
+        >
+          <Select.Option value="high">{zh ? '高区分 (≥40)' : 'High gap'}</Select.Option>
+          <Select.Option value="medium">{zh ? '中区分 (15-39)' : 'Medium gap'}</Select.Option>
+          <Select.Option value="low">{zh ? '低区分 (<15)' : 'Low gap'}</Select.Option>
+          <Select.Option value="saturated">{zh ? '双满分饱和' : 'Saturated'}</Select.Option>
+        </Select>
+        <Select
+          allowClear
+          aria-label={zh ? '按稳定性筛选' : 'Filter by stability'}
+          placeholder={zh ? '全部稳定性' : 'All stability'}
+          value={stabilityFilter || undefined}
+          style={{ width: 150 }}
+          onChange={(v) => setStabilityFilter(v || '')}
+        >
+          <Select.Option value="stable">{zh ? '稳定题' : 'Stable'}</Select.Option>
+          <Select.Option value="unstable">{zh ? '临界/带标记' : 'Boundary / flagged'}</Select.Option>
+        </Select>
+        {(dimensionFilter || discriminationFilter || stabilityFilter) && (
+          <Button type="link" onClick={() => { changeDimension(); setDiscriminationFilter(''); setStabilityFilter(''); }}>
+            {zh ? '清除筛选' : 'Clear filter'}
+          </Button>
+        )}
         <span className="data-caption" role="status">
           {loading ? (zh ? '正在读取' : 'Loading') : !loadFailed && <>
             {zh ? `本地登记 ${visibleScenarios.length} 题` : `${visibleScenarios.length} local questions`}
@@ -290,7 +355,40 @@ export default function Scenarios() {
             width: 120,
             render: (v: string) => <Tag color={statusColors[v] || 'default'}>{v}</Tag>,
           },
-          { title: '评分器', dataIndex: 'grader', key: 'grader', width: 260 },
+          { title: '评分器', dataIndex: 'grader', key: 'grader', width: 220 },
+          {
+            title: zh ? '难度均值' : 'Mean',
+            key: 'psychMean',
+            width: 100,
+            sorter: (a: ScenarioItem, b: ScenarioItem) => (a.psychometrics?.mean ?? -1) - (b.psychometrics?.mean ?? -1),
+            render: (_: unknown, r: ScenarioItem) => r.psychometrics ? r.psychometrics.mean.toFixed(1) : '—',
+          },
+          {
+            title: zh ? '区分度分差' : 'Discrim Gap',
+            key: 'psychGap',
+            width: 165,
+            sorter: (a: ScenarioItem, b: ScenarioItem) => (a.psychometrics?.gap ?? -1) - (b.psychometrics?.gap ?? -1),
+            render: (_: unknown, r: ScenarioItem) => {
+              const p = r.psychometrics;
+              if (!p) return '—';
+              const color = p.discriminationTier === 'high' ? 'green' : p.discriminationTier === 'medium' ? 'blue' : p.discriminationTier === 'saturated' ? 'red' : 'default';
+              return <Space size={4}><span>{p.gap.toFixed(1)}</span><Tag color={color}>{p.discriminationTier}</Tag></Space>;
+            },
+          },
+          {
+            title: zh ? '稳定性标记' : 'Stability',
+            key: 'psychStability',
+            width: 180,
+            render: (_: unknown, r: ScenarioItem) => {
+              const p = r.psychometrics;
+              if (!p) return '—';
+              return p.stabilityFlags.length > 0
+                ? <Space size={4} wrap>{p.stabilityFlags.map((f) => <Tag key={f} color="orange">{f}</Tag>)}</Space>
+                : p.nearBoundary
+                  ? <Tag color="gold">{zh ? '临界档' : 'Boundary'}</Tag>
+                  : <Tag color="green">{zh ? '稳定' : 'Stable'}</Tag>;
+            },
+          },
           { title: '版本', dataIndex: 'scenarioVersion', key: 'scenarioVersion', width: 120 },
           {
             title: '操作', key: 'actions', width: 120,

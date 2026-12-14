@@ -54,6 +54,7 @@ export const dataExtractionEvaluator: Evaluator = {
     // 控制字段不能被误当成待抽取字段。
     const requirements = (scenario.requirements as unknown as Record<string, unknown>) || {};
     const isV3 = Object.hasOwn(requirements, 'expected');
+    const accepted = requirements.acceptedFieldValues as Record<string, string[]> | undefined;
     const expected = isV3 ? requirements.expected : undefined;
     const expectedFields = isV3
       ? flattenLeaves(expected)
@@ -76,7 +77,8 @@ export const dataExtractionEvaluator: Evaluator = {
 
     for (const [key, expectedValue] of expectedFields) {
       const actualValue = key === ROOT_PATH ? parsed : getNestedValue(parsed, key);
-      if (isV3 ? compareFrozenValue(actualValue, expectedValue) : compareValues(actualValue, expectedValue)) {
+      const correct = isV3 ? compareFrozenValue(actualValue, expectedValue) : compareValues(actualValue, expectedValue);
+      if (correct || (isV3 && typeof actualValue === 'string' && accepted?.[key]?.includes(actualValue))) {
         correctFields++;
       } else {
         mismatches.push(`${key}: expected=${JSON.stringify(expectedValue)}, got=${JSON.stringify(actualValue)}`);

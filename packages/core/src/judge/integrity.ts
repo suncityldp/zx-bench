@@ -14,6 +14,12 @@ export function judgeProvenance(input: JudgeInput, system: string, user: string,
     ...((protocol === 'judge_json_unbounded_v1' || checklist) && configurationHash ? { configurationHash } : {}) };
 }
 
+export class InvalidJudgeQuote extends Error {
+  constructor(readonly checkId: string) {
+    super(`JUDGE_EVIDENCE_INVALID: quote not in candidate: ${checkId}; manual Judge-only review required`);
+  }
+}
+
 /** Verifies citation existence, NOT whether the cited claim is semantically wrong. */
 export function validateScoreEvidence(input: JudgeInput, parsed: Record<string, unknown>, hostVerifiedIds:readonly string[]=[]): JudgeResult['scoreEvidence'] {
   const req = input.requirements as unknown as { reviewedRubric?: { scoreMode?: string; criteria: { id: string; checks?: { id: string }[] }[] } };
@@ -36,7 +42,7 @@ export function validateScoreEvidence(input: JudgeInput, parsed: Record<string, 
     if (scores[id] < 1 && !row) return fail(`missing deduction evidence: ${id}`);
     if (!row) continue;
     if (!['assertion','omission'].includes(row.kind) || typeof row.explanation !== 'string' || !row.explanation.trim() || row.explanation.length > 240) return fail(`invalid evidence: ${id}`);
-    if (row.kind === 'assertion' && (typeof row.quote !== 'string' || !row.quote.trim() || row.quote.length > 240 || !input.rawModelOutput?.includes(row.quote))) return fail(`quote not in candidate: ${id}`);
+    if (row.kind === 'assertion' && (typeof row.quote !== 'string' || !row.quote.trim() || row.quote.length > 240 || !input.rawModelOutput?.includes(row.quote))) throw new InvalidJudgeQuote(id);
     if (row.kind === 'omission' && row.quote !== undefined) return fail(`omissions cannot invent quotes: ${id}`);
   }
   if (parsed.critical_error === true && !ids.some(id => scores[id] < 1 && rows[id]?.kind === 'assertion')) return fail('critical error requires an evidenced failed assertion');

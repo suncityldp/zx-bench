@@ -13,19 +13,24 @@ export interface AsyncExecOptions {
   maxBuffer?: number;
   stdio?: 'pipe' | 'ignore';
   env?: NodeJS.ProcessEnv;
+  input?: string | Buffer;
 }
 
 /** 异步版 spawnSync：不阻塞事件循环，返回与 spawnSync 一致的结果形状。 */
 export function execAsync(command: string, args: string[], options: AsyncExecOptions = {}): Promise<AsyncExecResult> {
   return new Promise((resolve) => {
-    const { cwd, timeout, maxBuffer = 8 * 1024 * 1024, stdio = 'pipe', env } = options;
+    const { cwd, timeout, maxBuffer = 8 * 1024 * 1024, stdio = 'pipe', env, input } = options;
     const child = spawn(command, args, {
       cwd,
       env,
       shell: false,
       windowsHide: true,
-      stdio: stdio === 'ignore' ? 'ignore' : ['ignore', 'pipe', 'pipe'],
+      stdio: stdio === 'ignore' ? 'ignore' : [input !== undefined ? 'pipe' : 'ignore', 'pipe', 'pipe'],
     });
+    if (stdio !== 'ignore' && input !== undefined) {
+      child.stdin?.on('error', () => {});
+      child.stdin?.end(input);
+    }
 
     const stdoutChunks: Buffer[] = [];
     const stderrChunks: Buffer[] = [];

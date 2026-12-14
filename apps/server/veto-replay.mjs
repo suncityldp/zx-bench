@@ -1,7 +1,10 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
 import { reviewedHallucination } from '../packages/core/dist/evaluators/reviewedHallucination.js';
 
-const db = new Database('J:/AI/zxbench-runtime/data/zxbench.db', { readonly: true });
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const db = new Database(process.env.ZXBENCH_DB_PATH || path.resolve(__dirname, '../data/zxbench.db'), { readonly: true });
 const RID = 'zxbench-pro-2026-09-15T02-29-21-240Z-080de7b9';
 const rows = db.prepare(`
   SELECT r.scenarioId, r.modelOutput, r.totalScore, d.promptTemplate, d.requirements, d.answerFirst, d.status

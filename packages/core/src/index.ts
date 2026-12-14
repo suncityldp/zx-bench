@@ -11,8 +11,8 @@ export {selectQualifiedJsonPack} from './evaluationLab/selectedJson.js';
 export type { CallModelOptions } from './model/index.js';
 
 // AI Judge
-export { runTieredJudge, shouldEscalate, runJudgeEnsemble, computeJudgeScore } from './judge/index.js';
-export type { JudgeOptions } from './judge/index.js';
+export { runTieredJudge, shouldEscalate, runJudgeEnsemble, computeJudgeScore, computeUnifiedDiff, extractCandidateCodeForDiff } from './judge/index.js';
+export type { JudgeOptions, UnifiedDiffResult, UnifiedDiffOptions } from './judge/index.js';
 export { JUDGE_SYSTEM_PROMPT, getJudgeSystemPrompt, buildJudgeUserPrompt } from './judge/prompts.js';
 
 // 安全红线
@@ -168,7 +168,7 @@ export type { ObservedDimensionModel, LightweightDiscriminationOptions } from '.
 export { ULTRA_MATH_RUBRIC_VERSION, ULTRA_MATH_RUBRICS, ULTRA_MATH_RELEASE, scoreUltraMathRubric, compareUltraMathScores } from './evaluationLab/ultraMathRubric.js';
 export type { UltraOutcome, UltraAxis, UltraFinding, UltraCriterion, UltraPartRubric, UltraAnswer, UltraCriterionReview, UltraPartReview } from './evaluationLab/ultraMathRubric.js';
 export { buildUltraMathQuestions } from './evaluationLab/ultraMathQuestions.js';
-export { buildEvidenceExam as buildUltraEvidenceExam, buildHx303P3Revision, buildRevisedEvidencePart, buildPublicEvidenceRevision, buildSchemaEvidenceRevision, EVIDENCE_SCHEMA_CONTRACT_VERSION, EVIDENCE_SCHEMA_ANNOTATION_VERSION, usesSchemaEvidence, hasUnorderedEvidenceFields, EVIDENCE_UNORDERED_VERSION, EVIDENCE_PUBLIC_CONTRACT_VERSION, referenceOutput as ultraEvidenceReferenceOutput, gradePart as gradeUltraEvidencePart, scoreExam as scoreUltraEvidenceExam, examMessages as ultraEvidenceExamMessages } from './evaluationLab/evidenceExam/index.js';
+export { buildEvidenceExam as buildUltraEvidenceExam, buildEvidenceClarification, EVIDENCE_CLARIFICATION_VERSION, buildEvidenceSupportRevision, EVIDENCE_SUPPORT_VERSION, buildEvidenceStatusRevision, EVIDENCE_STATUS_VERSION, buildCitationRevision, EVIDENCE_CITATIONS_VERSION, buildEvidenceFieldsRevision, EVIDENCE_FIELDS_VERSION, buildHx303P3Revision, buildRevisedEvidencePart, buildPublicEvidenceRevision, buildSchemaEvidenceRevision, EVIDENCE_SCHEMA_CONTRACT_VERSION, EVIDENCE_SCHEMA_ANNOTATION_VERSION, usesSchemaEvidence, hasUnorderedEvidenceFields, EVIDENCE_UNORDERED_VERSION, EVIDENCE_PUBLIC_CONTRACT_VERSION, referenceOutput as ultraEvidenceReferenceOutput, gradePart as gradeUltraEvidencePart, scoreExam as scoreUltraEvidenceExam, examMessages as ultraEvidenceExamMessages } from './evaluationLab/evidenceExam/index.js';
 export { evidenceCatalogGroups } from './evaluationLab/evidenceExam/catalog.js';
 export { buildExamPaper, loadPaperSource, paperSourceIdentity, paperSourceVersion } from './evaluationLab/examExpansion/index.js';
 export type { EvidenceCatalogGroup, EvidenceCatalogPart, ExactEvidenceItem } from './evaluationLab/evidenceExam/catalog.js';
@@ -237,13 +237,35 @@ export type { ReportUserPromptData, CompareReportUserPromptData } from './report
 // 参数化题目引擎
 export { generateVariables, instantiateScenario, createParameterizedInstance } from './parameterize/index.js';
 // 评分/聚合核心
-export { DIMENSION_WEIGHTS, DIFFICULTY_WEIGHTS, ATTACK_WEIGHTS, LONG_TASK_WEIGHT, JUDGE_WEIGHT_CAP, TARGET_DIFFICULTY_DISTRIBUTION, analyzeDifficultyDistribution, computeWeightedTotal, getJudgeWeights, detectFormatBlindspot, applyReviewedVerdict, applyCliSemanticReview, mixDeterministicJudge, applyCoverageDiscount, computeConsistencyScore, computeDifficultyWeightedDimAvgs, buildDimAvgWeightLookups, computeScorerVersionDrift, normalizeDimension, DIMENSION_ALIASES, classifyEngineeringFailure, createDimAvgExclusionStats } from './scoring.js';
+export { DIMENSION_WEIGHTS, DIFFICULTY_WEIGHTS, ATTACK_WEIGHTS, LONG_TASK_WEIGHT, JUDGE_WEIGHT_CAP, TARGET_DIFFICULTY_DISTRIBUTION, analyzeDifficultyDistribution, computeWeightedTotal, getJudgeWeights, detectFormatBlindspot, applyReviewedVerdict, applyCliSemanticReview, mixDeterministicJudge, applyCoverageDiscount, computeConsistencyScore, computeDifficultyWeightedDimAvgs, buildDimAvgWeightLookups, computeScorerVersionDrift, normalizeDimension, DIMENSION_ALIASES, classifyEngineeringFailure, createDimAvgExclusionStats, EFFECTIVE_COVERAGE_THRESHOLD, classifyCoverageStatus, computeDualCoverageSummary } from './scoring.js';
 export { computeSourceQuestionDimAvgs } from './sourceQuestionScoring.js';
-export type { EngineeringFailureKind, EngineeringFailureInput, DimAvgExclusionStats, DimAvgLookups, ScorerVersionDrift } from './scoring.js';
+export type { EngineeringFailureKind, EngineeringFailureInput, DimAvgExclusionStats, DimAvgLookups, ScorerVersionDrift, CoverageStatus, DualCoverageSummary } from './scoring.js';
 
 // 场景契约（Phase 1）
 export { GRADER_CONTRACTS, getGraderContract, listGraderContracts, validateScenario, canonicalizeScenario, hashScenario, hashScenarioShort, checkScenarioEligibility, partitionByEligibility, DIMENSION_DEFINITIONS, recommendDimension, validateDimensionDisjointness } from './contracts/index.js';
 export type { GraderContract } from './contracts/index.js';
+export {
+  PRIVATE_HOLDOUT_POLICY_VERSION,
+  isPathInsideRepo,
+  resolvePrivateHoldoutRoot,
+  loadPrivateHoldoutCatalog,
+  computeContaminationReport,
+  redactPrivateHoldoutPayload,
+  ISOMORPHIC_TEMPLATES,
+  instantiateIsomorphicTemplate,
+  verifyIsomorphicTemplate,
+  computeVariantOverfitDiagnostics,
+} from './contracts/index.js';
+export type {
+  PrivateHoldoutManifest,
+  PrivateHoldoutStatus,
+  LoadedPrivateHoldout,
+  ContaminationReport,
+  IsomorphicVariantInstance,
+  VariantTemplateSummary,
+  VariantOverfitEntry,
+  VariantOverfitDiagnostics,
+} from './contracts/index.js';
 
 // 容器执行后端（Phase 2）
 export { runInContainer, isDockerAvailable, getImageDigest, CONTAINER_IMAGES, buildGoTestHarness, runGoTestsInContainer, runGoProgramInContainer, buildJavaHarness, runJavaTestsInContainer, buildCHarness, runCTestsInContainer, runCppTestsInContainer, runCppTsanInContainer, buildRustHarness, runRustTestsInContainer, runRustMiriInContainer, buildPhpHarness, runPhpTestsInContainer, buildCsharpHarness, runCsharpTestsInContainer, buildSqlHarness, runSqlInContainer, buildBashHarness, runBashTestsInContainer, runTypeScriptTypeCheck } from './execution/index.js';

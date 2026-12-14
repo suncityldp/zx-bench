@@ -2,6 +2,33 @@ import {describe,it,expect} from 'vitest';import {verifiedInstructionChecks,revi
 import type {JudgeInput,Scenario} from '@zxbench/types';
 const facts=(id:string,answer:string)=>verifiedInstructionChecks({questionId:id,rawModelOutput:answer,requirements:{reviewedInstruction:{version:'instruction-evidence-v7',sourceId:id}}} as unknown as JudgeInput);
 describe('host-verified public instruction requirements',()=>{
+ it('keeps a standalone second list and a list with introductory prose in the second group',()=>{
+  const check=(body:string)=>facts('IF-CN-030','# 通知\n\n我们很高兴。\n\n'+body+'\n\n感谢大家。');
+  for(const body of ['- 甲\n- 乙\n- 丙','- 甲\n\n- 乙\n\n- 丙','更新内容如下。\n\n- 甲\n- 乙\n- 丙','新增功能\n- 甲\n- 乙\n- 丙']){
+   const result=check(body);
+   expect([result.c2,result.c3,result.c4,result.c5].every(c=>c.passed),body).toBe(true);
+  }
+  expect(check('- 甲\n+ 乙\n* 丙').c4.passed).toBe(false);
+  expect(check('第一项\n\n第二项\n\n- 甲\n- 乙\n- 丙').c2.passed).toBe(false);
+  expect(check('1. 甲\n2. 乙\n3. 丙').c4.passed).toBe(false);
+ });
+ it('accepts consistent plain bullet lines and Chinese counts in revised tasks only',()=>{
+  const check=(id:string,answer:string)=>verifiedInstructionChecks({questionId:id,rawModelOutput:answer,
+   requirements:{reviewedInstruction:{version:'instruction-evidence-v7',sourceId:id,notationPolicy:'public-notation-v1'}}} as unknown as JudgeInput);
+  const notice=(s:string)=>'# 新品\n\n我们很高兴。\n\n新功能：\n'+s+'\n\n感谢大家。';
+  const body=notice('· 同步  \n· 提醒  \n· 导出');
+  expect(facts('IF-CN-030',body).c4.passed).toBe(false);
+  expect(check('IF-CN-030',body).c4.passed).toBe(true);
+  for(const bad of ['· 同步\n· 导出','· 同步\n正文\n· 导出\n· 提醒','· 一\n· \n· 三','· 一\n• 二\n● 三','1. 一\n2. 二\n3. 三'])
+   expect(check('IF-CN-030',notice(bad)).c4.passed,bad).toBe(false);
+  const text='这段文字共有三十个字，共有一句话，使用了中文，并以句号结尾。';
+  expect(facts('IF-CN-035',text).c1.passed).toBe(false);
+  for(const count of ['三十','３０','30','三〇'])
+   expect(Object.values(check('IF-CN-035',text.replace('三十',count))).every(v=>v.passed)).toBe(true);
+  expect(check('IF-CN-035',text.replace('三十','二十')).c1.passed).toBe(false);
+  expect(check('IF-CN-035',text.replace('三十','十十')).c1.passed).toBe(false);
+  expect(check('IF-CN-035',text.replace('一句','两句')).c2.passed).toBe(false);
+ });
  it('normalizes Windows line endings, checks exactly three paragraphs and rejects fullwidth digits',()=>{
   const valid=['第'+'学'.repeat(49),'第'+'习'.repeat(79),'第'+'时'.repeat(29)].join('\r\n\r\n');
   expect(Object.values(facts('IF-CN-011',valid)).every(f=>f.passed)).toBe(true);
@@ -14,6 +41,18 @@ describe('host-verified public instruction requirements',()=>{
   expect(Object.values(facts('IF-CN-028',valid)).every(f=>f.passed)).toBe(true);
   expect(facts('IF-CN-028',valid.replace('思考','错考')).c2.passed).toBe(false);
   expect(facts('IF-CN-028',valid.replace('习','')).c3.passed).toBe(false);
+  const questionId='IF-CN-028';
+  const revised=(rawModelOutput:string)=>verifiedInstructionChecks({questionId,rawModelOutput,requirements:{reviewedInstruction:{
+   version:'instruction-evidence-v7',sourceId:questionId,sentencePolicy:'content-before-punctuation-v1',
+  }}} as unknown as JudgeInput);
+  const missingPeriod=valid.slice(0,-1);
+  expect(facts(questionId,missingPeriod).c5.passed).toBe(false);
+  for(const answer of [missingPeriod,missingPeriod+'！',valid.replace('。','？')]){
+   const result=revised(answer);
+   expect(Object.keys(result).filter(id=>!result[id].passed)).toEqual(['c6']);
+  }
+  const extra=revised(valid+'新段');
+  expect(['c1','c2','c3','c5','c6'].every(id=>!extra[id].passed)).toBe(true);
  });
  it('counts missing feature bullets and does not impose hidden line starts or recipe vocabulary',()=>{
   const output='# 更新\n\n## 功能甲\n- 一\n- 二\n- 三\n\n## 功能乙\n没有列表\n\n## 功能丙\n- 一\n- 二\n- 三';

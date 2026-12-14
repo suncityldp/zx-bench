@@ -19,10 +19,14 @@ export function computeSourceQuestionDimAvgs(results: ScoreRow[], scenarios: Sce
     groups.set(key, group);
   }
   for (const row of results) {
-    const source = byId.get(row.scenarioId)?.benchmarkSource;
+    const scenario = byId.get(row.scenarioId);
+    if (!scenario) continue;
+    const source = scenario.benchmarkSource;
     if (!source) { projected.push(row); continue; }
     const key = `${source.releaseId}/${source.id}`;
-    groups.get(key)!.rows.push(row);
+    const group = groups.get(key);
+    if (!group) continue;
+    group.rows.push(row);
   }
   for (const [key,{ scenario,expected,rows }] of groups) {
     const source = scenario.benchmarkSource!;

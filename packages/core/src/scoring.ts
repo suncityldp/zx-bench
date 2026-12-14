@@ -200,8 +200,10 @@ export function detectFormatBlindspot(input: {
     || input.evidence?.some(item => item.includes('CODE_EXTRACTION_HEURISTIC')) === true;
   const verifiedExecution = input.axisEvidence?.compilation === 'verified'
     || input.axisEvidence?.test_pass === 'verified';
+  // A pending semantic verdict has a placeholder score, not a measured low score.
+  const pendingSemantic = input.evidence?.some(item => item.startsWith('SEMANTIC_JUDGE_REQUIRED:'));
   return codeExtractionFailed
-    || (input.deterministicScore < 25 && input.modelOutput.trim().length > 20 && !verifiedExecution)
+    || (input.deterministicScore < 25 && input.modelOutput.trim().length > 20 && !verifiedExecution && !pendingSemantic)
     || (!input.formatParseSuccess && scenario.schema != null);
 }
 
@@ -612,4 +614,52 @@ export function applyCliSemanticReview(
   if (!result.evidence?.some(item => item.startsWith('CLI_SEMANTIC_REVIEW:'))) {
     result.evidence = [...(result.evidence ?? []), `CLI_SEMANTIC_REVIEW: ${reason}; Judge score used with confidence=${judge.confidence}`];
   }
+}
+
+export const EFFECTIVE_COVERAGE_THRESHOLD = 0.95;
+
+export type CoverageStatus = 'complete' | 'incomplete_coverage';
+
+export interface DualCoverageSummary {
+  measuredScore: number | null;
+  penalizedScore: number;
+  effectiveCoverage: number;
+  measuredCount: number;
+  expectedCount: number;
+  coverageStatus: CoverageStatus;
+  coverageThreshold: number;
+}
+
+/** Classify whether a run meets the minimum effective measurement coverage floor. */
+export function classifyCoverageStatus(
+  effectiveCoverage: number,
+  threshold = EFFECTIVE_COVERAGE_THRESHOLD,
+): CoverageStatus {
+  return effectiveCoverage + 1e-12 >= threshold ? 'complete' : 'incomplete_coverage';
+}
+
+/** Summarize dual measured vs full-denominator penalized score and coverage status. */
+export function computeDualCoverageSummary(input: {
+  measuredScore: number | null;
+  penalizedScore: number;
+  measuredCount: number;
+  expectedCount: number;
+  threshold?: number;
+}): DualCoverageSummary {
+  const threshold = input.threshold ?? EFFECTIVE_COVERAGE_THRESHOLD;
+  const expectedCount = Math.max(0, Math.round(input.expectedCount));
+  const measuredCount = Math.max(
+    0,
+    expectedCount > 0 ? Math.min(expectedCount, Math.round(input.measuredCount)) : Math.round(input.measuredCount),
+  );
+  const effectiveCoverage = expectedCount > 0 ? measuredCount / expectedCount : 0;
+  return {
+    measuredScore: input.measuredScore,
+    penalizedScore: Number.isFinite(input.penalizedScore) ? input.penalizedScore : 0,
+    effectiveCoverage,
+    measuredCount,
+    expectedCount,
+    coverageStatus: classifyCoverageStatus(effectiveCoverage, threshold),
+    coverageThreshold: threshold,
+  };
 }

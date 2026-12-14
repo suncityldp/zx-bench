@@ -73,8 +73,8 @@ export function selectQualifiedJsonPack(config:EvalRunConfig,dimensionIds?:strin
  requiredConfig(config);if(ids.length!==1)throw Error('SELECTED_JSON_SINGLE_SOURCE_SELECTION_REQUIRED');
  return packForBinding(ids[0],dimensionIds);
 }
-function packForBinding(id:string,dimensionIds?:string[]){
- const {binding,messages,bindingRef}=selected(id)!;
+function packForBinding(id:string,dimensionIds?:string[],frozenBinding?:FileRef){
+ const {binding,messages,bindingRef}=selected(id,frozenBinding)!;
  const sourceScope=binding.originalOrdinal?'original120:'+binding.originalOrdinal:'original803:'+binding.originalSourceId;
  if(dimensionIds&&(dimensionIds.length!==1||dimensionIds[0]!==binding.dimension))throw Error('SELECTED_JSON_DIMENSION_MISMATCH');
  const program=binding.answerFormat==='python',structured=binding.answerFormat==='structured';
@@ -82,13 +82,16 @@ function packForBinding(id:string,dimensionIds?:string[]){
  const scenario={id:binding.sourceId,dimension:binding.dimension,category:program?'source_qualified_complete_program':structured?'source_qualified_structured_file':'source_qualified_complete_json',difficulty:'adversarial',
   language:program?'python':binding.structuredFormat??'json',locale:'zh-CN',status:'valid',tier:'public_dev',promptTemplate:messages[0].content,
   grader,graderVersion:grader+'_v1',scoring:{authoritative:'frozen-source-grade-answer.py'},
-  requirements:{[requirement]:{binding:bindingRef,sourceId:binding.sourceId,systemPromptHash:snapshotHash(null),toolSchemaHash:snapshotHash([]),messagesHash:snapshotHash(messages)}},
+  requirements:{[requirement]:{binding:frozenBinding??bindingRef,sourceId:binding.sourceId,systemPromptHash:snapshotHash(null),toolSchemaHash:snapshotHash([]),messagesHash:snapshotHash(messages)}},
   scenarioVersion:binding.sourceVersion,scenarioHash:'',reviewStatus:binding.reviewStatus??'codex_independent_fixed_instance_reviewed',goldSource:binding.qualification.path,
   benchmarkSource:{id:binding.originalSourceId,familyId:binding.motherGroupId,releaseId:binding.originalOrdinal?'next-selected-original120-development':'next-original803-development'},
   tags:[sourceScope,program?'source-qualified-complete-program':structured?'source-qualified-structured-file':'source-qualified-complete-json','development-selection-not-formal-adoption',...(binding.gradingCoverage==='component_only'?['component-only-not-joint-original-score']:[])]} as unknown as Scenario;
  scenario.scenarioHash=hashScenarioShort(scenario);
  return {...createBenchmarkPack([scenario],'development'),developmentRevision:{revision:'normal-selected-json-v1',sourceScope,
   executionKind:binding.dialogueUserTurns?'source31_three_turn_revision':program?'single_response_complete_program':structured?'single_response_structured_file':'single_response_complete_json',sourceVersion:binding.sourceVersion,formalAdoption:false}};
+}
+export function selectedPartHashes(ids:string[],binding:FileRef){
+ return ids.map(id=>({id,scenarioHash:packForBinding(id,undefined,binding).scenarios[0].scenarioHash}));
 }
 export function extractJsonObjectCarrier(raw:string):Record<string,unknown>|null{
  const text=raw.replace(/^\uFEFF/,'').trim();
@@ -209,7 +212,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
   const started=Date.now();
   const parts:ScenarioResult[]=[];
   for(const id of binding.independentParts){
-   const child=packForBinding(id).scenarios[0];
+   const child=packForBinding(id,undefined,frozen.binding).scenarios[0];
    let savedCandidate = options.savedCandidate;
    if (savedCandidate) {
     const trace = savedCandidate.metadata.executionWorldTrace as unknown as { recordDirectory: string };
@@ -324,9 +327,13 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  if(program){objectParsed=graded?.parseSucceeded??((graded?.mode==='json'||graded?.mode==='python')?!graded.error:!!graded?.actualModule&&graded?.complete!==false);parseError=graded?.error?.message??null;}
   if(structured){objectParsed=graded?.legacyResult?.formatParseSuccess??graded?.legacyResult?.structuredContractMetrics?.syntaxValid??graded?.parseSucceeded??objectParsed;
   parseError=binding.structuredFormat==='xml'?graded?.error??null:graded?.decodeError?.message??null;}
- const pinnedRuntimeScore=graded?.score===undefined&&graded?.businessObserved===true&&
+  // The pinned grader verifies the entire runtime snapshot against its contract.
+  const runtimeIdentified=binding.originalSourceId==='SOC3-A-POLICY'
+   ?graded?.runtimeOutput?.runtime==='v20.20.2'
+   :typeof graded?.runtimeOutput?.python==='string';
+  const pinnedRuntimeScore=graded?.score===undefined&&graded?.businessObserved===true&&
   graded.sourceId===binding.originalSourceId&&graded.sourceVersion===binding.sourceVersion&&
-  typeof graded.runtimeOutput?.python==='string'&&Number.isFinite(graded.businessScore)&&
+   runtimeIdentified&&Number.isFinite(graded.businessScore)&&
   graded.businessScore>=0&&graded.businessScore<=100&&graded.businessFull===(graded.businessScore===100)
   ?graded.businessScore:undefined;
  const graderScore=graded?.score??pinnedRuntimeScore;

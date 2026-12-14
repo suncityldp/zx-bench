@@ -168,6 +168,13 @@ export class CalibrationStore {
     }
     return { candidate, events, summary };
   }
+  private queue?: { revision: string; records: CalibrationRecord[] };
+  queueRecords() {
+    // data_version covers other connections, total_changes covers this store's own reviews.
+    const revision = JSON.stringify(this.db.prepare('SELECT data_version, total_changes() AS writes FROM pragma_data_version').get());
+    if (this.queue?.revision !== revision) this.queue = { revision, records: this.list(this.count()) };
+    return this.queue.records;
+  }
   list(limit = 5000): CalibrationRecord[] {
     return (this.db.prepare('SELECT id FROM candidates ORDER BY created_at DESC, id LIMIT ?').all(limit) as Array<{ id: string }>).map(r => this.get(r.id)!);
   }

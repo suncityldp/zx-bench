@@ -6,6 +6,9 @@
 // ============================================================
 
 import type { Scenario, ParameterizedScenario, ParameterVariable } from '@zxbench/types';
+import { createSeededRng } from '@zxbench/utils';
+
+const escapeRegExp = (str: string): string => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** 变量类型（有数据池的） */
 type PoolVariableType = 'person_name' | 'company_name' | 'city_name' | 'color';
@@ -34,25 +37,25 @@ const DATA_POOLS: Record<PoolVariableType, string[]> = {
 };
 
 /** 生成随机数 */
-function randomInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+function randomInt(min: number, max: number, rng: () => number = Math.random): number {
+  return Math.floor(rng() * (max - min + 1)) + min;
 }
 
 /** 生成随机日期 */
-function randomDate(yearRange?: [number, number]): string {
+function randomDate(yearRange?: [number, number], rng: () => number = Math.random): string {
   const [startYear, endYear] = yearRange || [2020, 2026];
-  const year = randomInt(startYear, endYear);
-  const month = randomInt(1, 12);
-  const day = randomInt(1, 28);
+  const year = randomInt(startYear, endYear, rng);
+  const month = randomInt(1, 12, rng);
+  const day = randomInt(1, 28, rng);
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
 /** 从数据池随机选取 */
-function randomFromPool(type: PoolVariableType, exclude: string[] = []): string {
+function randomFromPool(type: PoolVariableType, exclude: string[] = [], rng: () => number = Math.random): string {
   const pool = DATA_POOLS[type] || [];
   const available = pool.filter((item) => !exclude.includes(item));
-  if (available.length === 0) return pool[randomInt(0, pool.length - 1)] || 'unknown';
-  return available[randomInt(0, available.length - 1)];
+  if (available.length === 0) return pool[randomInt(0, pool.length - 1, rng)] || 'unknown';
+  return available[randomInt(0, available.length - 1, rng)];
 }
 
 /**
@@ -61,47 +64,51 @@ function randomFromPool(type: PoolVariableType, exclude: string[] = []): string 
 export function generateVariables(
   variables: ParameterVariable[],
   existingValues: Record<string, string> = {},
+  seed?: string,
 ): Record<string, string> {
   const result: Record<string, string> = { ...existingValues };
   const usedNames: string[] = [];
   const usedCompanies: string[] = [];
   const usedCities: string[] = [];
+  const usedColors: string[] = [];
 
   for (const variable of variables) {
     if (result[variable.name]) continue; // 已有值
+    const rng = seed !== undefined ? createSeededRng(JSON.stringify([seed, variable.type, variable.name])) : Math.random;
 
     switch (variable.type) {
       case 'person_name':
-        result[variable.name] = randomFromPool('person_name', usedNames);
+        result[variable.name] = randomFromPool('person_name', usedNames, rng);
         usedNames.push(result[variable.name]);
         break;
       case 'company_name':
-        result[variable.name] = randomFromPool('company_name', usedCompanies);
+        result[variable.name] = randomFromPool('company_name', usedCompanies, rng);
         usedCompanies.push(result[variable.name]);
         break;
       case 'city_name':
-        result[variable.name] = randomFromPool('city_name', usedCities);
+        result[variable.name] = randomFromPool('city_name', usedCities, rng);
         usedCities.push(result[variable.name]);
         break;
       case 'number': {
         const min = variable.min ?? 1;
         const max = variable.max ?? 1000;
-        result[variable.name] = String(randomInt(min, max));
+        result[variable.name] = String(randomInt(min, max, rng));
         break;
       }
       case 'date':
-        result[variable.name] = randomDate(variable.yearRange as [number, number] | undefined);
+        result[variable.name] = randomDate(variable.yearRange as [number, number] | undefined, rng);
         break;
       case 'id':
-        result[variable.name] = `ID-${randomInt(10000, 99999)}`;
+        result[variable.name] = `ID-${randomInt(10000, 99999, rng)}`;
         break;
       case 'color':
-        result[variable.name] = randomFromPool('color');
+        result[variable.name] = randomFromPool('color', usedColors, rng);
+        usedColors.push(result[variable.name]);
         break;
       default:
         // 自定义值
         if (variable.values && variable.values.length > 0) {
-          result[variable.name] = variable.values[randomInt(0, variable.values.length - 1)];
+          result[variable.name] = variable.values[randomInt(0, variable.values.length - 1, rng)];
         } else {
           result[variable.name] = `[${variable.name}]`;
         }
@@ -122,8 +129,8 @@ export function instantiateScenario(
   let promptTemplate = scenario.promptTemplate;
 
   for (const [name, value] of Object.entries(variables)) {
-    const pattern = new RegExp(`\\{\\{\\s*${name}\\s*\\}\\}`, 'g');
-    promptTemplate = promptTemplate.replace(pattern, value);
+    const pattern = new RegExp(`\\{\\{\\s*${escapeRegExp(name)}\\s*\\}\\}`, 'g');
+    promptTemplate = promptTemplate.replace(pattern, () => value);
   }
 
   return {
@@ -141,9 +148,10 @@ export function instantiateScenario(
 export function createParameterizedInstance(
   scenario: Scenario,
   existingVars: Record<string, string> = {},
+  seed?: string,
 ): { scenario: Scenario; variables: Record<string, string> } {
   const paramVars = extractParameterVariables(scenario);
-  const variables = generateVariables(paramVars, existingVars);
+  const variables = generateVariables(paramVars, existingVars, seed);
   const instantiated = instantiateScenario(scenario, variables);
 
   return { scenario: instantiated, variables };

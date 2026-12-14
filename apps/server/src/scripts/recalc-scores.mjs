@@ -1,8 +1,11 @@
 // 重新计算所有 completed/paused 运行的 summary（难度加权 + 维度加权 + passCount）
 // 纯 node 版本（不依赖 tsx/esbuild）。运行: node src/scripts/recalc-scores.mjs
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
-const DB_PATH = (process.env.ZXBENCH_DB_PATH || 'J:/AI/zxbench-webui/apps/data/zxbench.db');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DB_PATH = process.env.ZXBENCH_DB_PATH || path.resolve(__dirname, '../../../data/zxbench.db');
 
 const DIMENSION_WEIGHTS = {
   program: 0.20,

@@ -242,8 +242,9 @@ describe('audited run API without network or real database', () => {
     expect(request.statusCode,request.body).toBe(200);
     const id=request.json().data.id;
     await vi.waitFor(()=>expect(saved.get(id)?.status).toBe('completed'));
+    expect(s.scenarioVersion).toMatch(/\+reviewed-judge-v1$/);
     const byId=new Map(vi.mocked(runMultipleEvaluations).mock.calls.map(([spec,options])=>[spec.id,[spec.scenarioVersion,options.evalConfig.judgeEnabled]]));
-    expect(byId.get(s.id)).toEqual([`${s.scenarioVersion}+reviewed-judge-v1`,true]);
+    expect(byId.get(s.id)).toEqual([s.scenarioVersion,true]);
     expect(byId.get(row.id)?.[1]).toBe(true);
     expect(byId.get(rule.id)?.[1]).toBe(false);
     const retry=await app.inject({method:'POST',url:`/api/runs/${id}/results/${s.id}/retry`});

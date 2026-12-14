@@ -24,8 +24,17 @@ export function instructionOutputMeasurements(input:Pick<JudgeInput,'questionId'
 }
 
 /** These are public, countable requirements. Semantic conditions remain the Judge's responsibility. */
+// Count claims can use decimal digits or conventional Chinese numerals.
+function claimedCount(raw:string):number {
+ const value=raw.normalize('NFKC').replace(/[〇零一二三四五六七八九两]/gu,c=>String('零一二三四五六七八九'.indexOf(c==='两'?'二':c==='〇'?'零':c)));
+ if (/^\d+$/.test(value)) return Number(value);
+ const match=value.match(/^([1-9]?)十([1-9]?)$/);
+ if (match) return Number(match[1]||1)*10+Number(match[2]);
+ return value==='1百' ? 100 : NaN;
+}
+
 export function verifiedInstructionChecks(input:Pick<JudgeInput,'questionId'|'rawModelOutput'|'requirements'>):Record<string,VerifiedInstructionCheck>{
- const contract=(input.requirements as unknown as {reviewedInstruction?:{version:string;sourceId:string}}|undefined)?.reviewedInstruction;
+ const contract=(input.requirements as unknown as {reviewedInstruction?:{version:string;sourceId:string;sentencePolicy?:string;notationPolicy?:string}}|undefined)?.reviewedInstruction;
  if(contract?.version!=='instruction-evidence-v7')return {};
  if(contract.sourceId!==input.questionId)throw Error('INSTRUCTION_SOURCE_BINDING_MISMATCH');
  const text=(input.rawModelOutput??'').replace(/\r\n?/g,'\n'),p=paragraphs(text),result:Record<string,VerifiedInstructionCheck>={};
@@ -71,26 +80,42 @@ export function verifiedInstructionChecks(input:Pick<JudgeInput,'questionId'|'ra
   add('c7',nodes.every(m=>m!==null&&[...m[2]].length<=30),'Descriptions contain at most thirty characters.');add('c8',nodes.every(Boolean),'No undated summary block.');break;
  }
  case 'IF-CN-028':{
-  const parts=text.trim().split('。'),terminated=parts.pop()==='',body=parts.map(s=>s.replace(/[\p{P}\s]/gu,''));
-  add('c1',terminated&&body.length===5,`Period-terminated sentences: ${body.length}`);
+  const separate=contract.sentencePolicy==='content-before-punctuation-v1';
+  const terminated=text.trimEnd().endsWith('。');
+  // Older snapshots counted only the segments preceding a Chinese full stop.
+  const parts=separate ? text.split(/[。！？!?]+/u).filter(s=>s.trim()) : text.trim().split('。').slice(0,-1);
+  const body=parts.map(s=>s.replace(/[\p{P}\s]/gu,''));
+  add('c1',(separate||terminated)&&body.length===5,`Sentence count: ${body.length}`);
   add('c2',body.length>1&&body.slice(1).every((s,i)=>[...body[i]].at(-1)===[...s][0]),'Each previous final character equals the next first character.');
   add('c3',body.length>0&&body.every(s=>[...s].length===10),`Non-punctuation sentence lengths: ${body.map(s=>[...s].length).join(',')}`);
   add('c5',body.at(-1)?.endsWith('成')===true,'Last content character is 成.');add('c6',terminated&&!/[！？!?]/.test(text),'Every sentence ends with 。');break;
  }
  case 'IF-CN-030':{
   const parsed=tokens(),first=parsed[0];add('c1',first?.type==='heading'&&first.depth===1&&!first.text.includes('发布'),'A valid level-one heading without 发布.');
-  const body=text.replace(/^ {0,3}#[ \t]+[^\n]*(?:\n|$)/,'').trim();const blocks=paragraphs(body);const groups:string[][]=[];
-  for(const block of blocks){const lines=block.split('\n');if(groups.length&&lines.every(line=>/^ {0,3}[-+*][ \t]+/.test(line)))groups.at(-1)!.push(...lines);else groups.push(lines);}
-  add('c2',groups.length===3,`Body paragraph groups: ${groups.length}`);add('c3',groups[0]?.[0].startsWith('我们很高兴')===true,'First body paragraph opening.');
-  const lists=lexer(groups[1]?.join('\n')??'').filter((t):t is Tokens.List=>t.type==='list'&&!t.ordered);
-  add('c4',lists.some(t=>t.items.length>=3),'The second paragraph contains one actual Markdown list with at least three items.');add('c5',groups[2]?.[0].startsWith('感谢')===true,'Third body paragraph opening.');
+  const groups:(typeof parsed[number])[][]=[];
+  for(const token of parsed.slice(first?.type==='heading' ? 1 : 0)){
+   if(token.type==='space')continue;
+   // The list can be the entire second paragraph or follow its introductory prose.
+   if(token.type==='list' && groups.length===2 && groups[1][0].type==='paragraph')groups[1].push(token);
+   else groups.push([token]);
+  }
+  add('c2',groups.length===3,`Body paragraph groups: ${groups.length}`);add('c3',groups[0]?.[0].raw.startsWith('我们很高兴')===true,'First body paragraph opening.');
+  const plainBullets=contract.notationPolicy==='public-notation-v1' && groups[1]?.some(t=>
+   t.type==='paragraph' && /(?:^|\n)[ \t]*([·•●])[ \t]*\S[^\n]*(?:\n[ \t]*\1[ \t]*\S[^\n]*){2}/u.test(t.raw));
+  const markdown=groups[1]?.some(t=>t.type==='list'&&!t.ordered&&t.items.length>=3)===true;
+  add('c4',markdown||plainBullets===true,contract.notationPolicy==='public-notation-v1'
+   ? 'Second paragraph contains a Markdown list or consecutive bullet lines with at least three items.'
+   : 'The second paragraph contains one actual Markdown list with at least three items.');
+  add('c5',groups[2]?.[0].raw.startsWith('感谢')===true,'Third body paragraph opening.');
   add('c6',noLatin(text),'No English letters.');length('c7',200,400);add('c8',!text.includes('最'),'No 最 character.');add('c9',(text.match(/创新/g)??[]).length>=2,'At least two 创新 occurrences.');break;
  }
  case 'IF-CN-032':length('c5',80,120);add('c2',(text.match(/月/g)??[]).length>=3,`月 count: ${(text.match(/月/g)??[]).length}`);break;
  case 'IF-CN-035':{
-  const count=text.match(/这段文字共有(\d+)个字/),sent=text.match(/共有(\d+)句话/);
-  add('c1',count!==null&&Number(count[1])===chars(text),`Claimed characters: ${count?.[1]??'absent'}; measured non-whitespace Unicode characters including punctuation/digits: ${chars(text)}`);
-  add('c2',sent!==null&&Number(sent[1])===sentences(text).length,`Claimed sentences: ${sent?.[1]??'absent'}; measured: ${sentences(text).length}`);
+  const revised=contract.notationPolicy==='public-notation-v1';
+  const count=text.match(revised ? /这段文字共有([0-9０-９零〇一二三四五六七八九十百两]+)个字/u : /这段文字共有(\d+)个字/);
+  const sent=text.match(revised ? /共有([0-9０-９零〇一二三四五六七八九十百两]+)句话/u : /共有(\d+)句话/);
+  add('c1',count!==null&&claimedCount(count[1])===chars(text),`Claimed characters: ${count?.[1]??'absent'}; measured non-whitespace Unicode characters including punctuation/digits: ${chars(text)}`);
+  add('c2',sent!==null&&claimedCount(sent[1])===sentences(text).length,`Claimed sentences: ${sent?.[1]??'absent'}; measured: ${sentences(text).length}`);
   add('c3',text.includes('使用了中文'),'Required phrase 使用了中文.');add('c4',text.includes('以句号结尾'),'Required phrase 以句号结尾.');
   add('c5',text.trimEnd().endsWith('。'),'Actual final punctuation is 。');add('c6',noLatin(text),'No English letters.');length('c7',1,100);break;
  }

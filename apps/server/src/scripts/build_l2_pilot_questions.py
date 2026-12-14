@@ -21,7 +21,8 @@ I7 · Level 2 pilot 题库构建（10 题）
 import json
 from pathlib import Path
 
-OUT = Path(r"J:/AI/zxbench-webui/apps/server/src/scripts/l2_pilot_questions.json")
+SCRIPT_DIR = Path(__file__).resolve().parent
+OUT = SCRIPT_DIR / "l2_pilot_questions.json"
 
 BANK_WEIGHTS = {
     "test_pass": 0.35,

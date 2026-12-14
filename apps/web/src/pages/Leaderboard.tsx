@@ -47,6 +47,21 @@ interface LeaderboardEntry {
   completedScenarios?: number;
   missingScenarios?: number;
   averageScore: number;
+  measuredScore?: number | null;
+  penalizedScore?: number;
+  effectiveCoverage?: number;
+  coverageStatus?: string;
+  bootstrapCi95?: { mean: number; lower: number; upper: number; iterations: number; seed: string };
+  passPowK?: { runsPerQuestion: number; scenarioCount: number; byK: Record<number, number>; passPowK: number } | null;
+  reliabilityMetrics?: {
+    totalDurationMs: number;
+    activeDurationMs: number;
+    effectiveTokens: number | null;
+    retryCount: number;
+    envErrorRate: number;
+    judgeErrorRate: number;
+    effectiveDeliveryRate: number;
+  };
   passRate: number;
   passCount: number;
   redLineCount: number;
@@ -84,13 +99,23 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
     description={lang === 'en' ? 'Original results remain in history. Rerun with the revised math dataset before comparing scores.' : '原始结果保留在评测历史中。请更新推理题库后重新评测，再参与分数比较。'} /> : null;
 
 
-  // ===== 按维度排名：过滤出该维度有成绩的模型，并按维度均分排序 =====
+  // ===== 按维度排名：过滤出该维度有成绩的模型，完整有效可比运行优先于 incomplete_coverage / 参考运行 =====
   const isDimMode = rankBy !== 'overall';
+  const compareTier = (e: LeaderboardEntry): number =>
+    e.coverageStatus === 'incomplete_coverage' ? 0 : e.comparison?.rank != null ? 2 : 1;
   const ranked: LeaderboardEntry[] = isDimMode
     ? data
         .filter((e) => e.dimensionScores && (e.dimensionScores[rankBy]?.count ?? 0) > 0)
-        .sort((a, b) => (b.dimensionScores[rankBy]?.avg ?? 0) - (a.dimensionScores[rankBy]?.avg ?? 0))
-    : data;
+        .sort((a, b) => {
+          const tierDiff = compareTier(b) - compareTier(a);
+          if (tierDiff !== 0) return tierDiff;
+          return (b.dimensionScores[rankBy]?.avg ?? 0) - (a.dimensionScores[rankBy]?.avg ?? 0);
+        })
+    : [...data].sort((a, b) => {
+        const tierDiff = compareTier(b) - compareTier(a);
+        if (tierDiff !== 0) return tierDiff;
+        return b.averageScore - a.averageScore;
+      });
 
   /** 当前排名模式下的主分数（维度模式=维度均分，总览模式=加权综合分） */
   const mainScore = (e: LeaderboardEntry): number =>
@@ -108,8 +133,17 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
   ];
 
   const columns: ColumnsType<LeaderboardEntry> = [
-    {title:lang==='en'?'Measurement':'测量状态',key:'measurement',width:170,render:(_:unknown,r:LeaderboardEntry)=>r.measurement
-      ? <span title={JSON.stringify(r.measurement.byState)}>有效 {r.measurement.measured}/{r.measurement.expected} · 无效提交 {r.measurement.byState.invalid_submission??0}</span>
+    {title:lang==='en'?'Measurement':'测量状态',key:'measurement',width:205,render:(_:unknown,r:LeaderboardEntry)=>r.measurement
+      ? <div>
+          <span title={JSON.stringify(r.measurement.byState)}>有效 {r.measurement.measured}/{r.measurement.expected} · 无效提交 {r.measurement.byState.invalid_submission??0}</span>
+          {r.effectiveCoverage != null && (
+            <div style={{ marginTop: 2, fontSize: 11 }}>
+              {r.coverageStatus === 'incomplete_coverage'
+                ? <Tag color="red" style={{ marginRight: 4 }}>incomplete_coverage ({(r.effectiveCoverage * 100).toFixed(1)}%)</Tag>
+                : <span style={{ color: 'var(--text-helper)' }}>{lang === 'en' ? 'Coverage' : '有效覆盖'}: {(r.effectiveCoverage * 100).toFixed(1)}%</span>}
+            </div>
+          )}
+        </div>
       : <span>unknown</span>},
 
     {
@@ -186,9 +220,22 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
       render: (_: unknown, record: LeaderboardEntry) => {
         const score = mainScore(record);
         const dimCount = isDimMode ? (record.dimensionScores[rankBy]?.count ?? 0) : 0;
+        const ci = !isDimMode ? record.bootstrapCi95 : undefined;
         return (
           <div>
             <span style={{ fontSize: 22, fontWeight: 800, color: scoreColor(score) }}>{score.toFixed(2)}</span>
+            {ci && (
+              <div style={{ fontSize: 11, color: 'var(--text-helper)' }}>
+                95% CI [{ci.lower.toFixed(2)}, {ci.upper.toFixed(2)}]
+              </div>
+            )}
+            {record.coverageStatus === 'incomplete_coverage' && record.measuredScore != null && (
+              <div style={{ fontSize: 11, color: 'var(--warning-ink)' }}>
+                {isDimMode
+                  ? (lang === 'en' ? 'Coverage penalty applied' : '缺测惩罚已折算')
+                  : (lang === 'en' ? `Measured only: ${record.measuredScore.toFixed(2)}` : `仅已测均分 ${record.measuredScore.toFixed(2)}`)}
+              </div>
+            )}
             {isDimMode && <div style={{ fontSize: 11, color: 'var(--text-helper)' }}>{dimCount} {lang === 'en' ? 'questions' : '题'}</div>}
           </div>
         );

@@ -58,4 +58,33 @@ describe('frozen selection completeness', () => {
       expect(changed.get(dimension),ids.join(',')).toBeLessThan(full.get(dimension)!);
     }
   });
+  it('scores all 6 single-sided RECOVERY sources in anchor-pack-66 without incomplete_source skips', () => {
+    const released = JSON.parse(fs.readFileSync(new URL('../../../data/scenarios/benchmark.json', import.meta.url), 'utf8')) as Scenario[];
+    const anchor = JSON.parse(fs.readFileSync(new URL('../../../data/scenarios/anchor-pack-66.json', import.meta.url), 'utf8')) as { ids: string[] };
+    const selected = released.filter(s => anchor.ids.includes(s.id));
+    expect(selected.length).toBe(66);
+    const recovery = selected.filter(s => /-RECOVERY-(0|1)$/.test(s.id));
+    expect(recovery.length).toBeGreaterThanOrEqual(6);
+    const rows = [
+      ...selected.map(s => ({ scenarioId: s.id, dimension: s.dimension, totalScore: 100 })),
+      { scenarioId: 'NON_EXISTENT_STRAY_ID', dimension: 'agent_workflow', totalScore: 0 },
+    ];
+    const stats = createDimAvgExclusionStats();
+    const avgs = computeSourceQuestionDimAvgs(rows, selected, stats);
+    expect(stats.excludedByKind.get('incomplete_source')).toBeUndefined();
+    expect(stats.excludedTotal).toBe(0);
+    expect(avgs.size).toBe(11);
+    for (const value of avgs.values()) expect(value).toBeCloseTo(100, 6);
+  });
+  it('still excludes a multi-instance subset source when one selected instance has an engineering failure', () => {
+    const partialBank = bank.filter(s => s.id === 'b0' || s.id === 'b1');
+    const partialRows = [
+      { scenarioId: 'b0', dimension: 'agent_workflow', totalScore: 100 },
+      { scenarioId: 'b1', dimension: 'agent_workflow', totalScore: 0, environmentError: true },
+    ];
+    const stats = createDimAvgExclusionStats();
+    const avgs = computeSourceQuestionDimAvgs(partialRows, partialBank, stats);
+    expect(avgs.get('agent_workflow')).toBeUndefined();
+    expect(stats.excludedTotal).toBe(1);
+  });
 });

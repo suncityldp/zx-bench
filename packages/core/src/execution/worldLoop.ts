@@ -159,7 +159,7 @@ export async function runWorldLoop(options: GenerationTraceOptions & {
   const definitions = worldToolDefinitions(config.tools);
   const messages: ModelChatMessage[] = [{ role: 'user', content: task }];
   const attempts: NonNullable<WorldTrace['protocolAttempts']> = [];
-  const correctionLimit = Math.max(0, Math.min(1, options.protocolCorrectionRetries ?? 0));
+  const correctionLimit = Math.max(0, Math.min(3, options.protocolCorrectionRetries ?? 0));
   const generations: ModelResponse[] = [];
   let finalMessage = '';
   const usage: TokenUsage = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
@@ -184,7 +184,11 @@ export async function runWorldLoop(options: GenerationTraceOptions & {
   ].join('\n');
 
   try {
-    for (let turnNo = 1; turnNo <= Math.max(1, config.maxTurns); turnNo++) {
+    const maxTurns = Math.max(1, config.maxTurns);
+    let actionTurn = 0;
+    let turnNo = 0;
+    while (actionTurn < maxTurns && turnNo < maxTurns + correctionLimit) {
+      turnNo++;
       const remaining = hardTimeoutMs - (Date.now() - started);
       if (remaining <= 0) { turnErrors.push('WORLD_TOTAL_TIMEOUT'); terminationReason = 'timeout'; break; }
       const userPrompt = [transcript.join('\n'), `【本轮用户】\n${pendingUser}`].filter(Boolean).join('\n\n');
@@ -244,7 +248,7 @@ export async function runWorldLoop(options: GenerationTraceOptions & {
       }
       if (protocolError) {
         turns.push({ turn: turnNo, userMessage: pendingUser, assistantRaw, calls: [], finishReason: response.finishReason, usage: response.usage });
-        const correctionOffered = attempts.length < correctionLimit && turnNo < config.maxTurns;
+        const correctionOffered = attempts.length < correctionLimit;
         attempts.push({ turn: turnNo, error: protocolError, correctionOffered });
         if (!correctionOffered) {
           terminationReason = 'protocol_error';
@@ -256,6 +260,7 @@ export async function runWorldLoop(options: GenerationTraceOptions & {
         else transcript.push(`[助手] ${assistantRaw}`, `[协议错误] ${feedback}`);
         continue;
       }
+      actionTurn++;
       // Infrastructure failures must propagate as execution errors, not be
       // attributed to malformed model protocol.
       for (const call of calls) events.push(await world.call(call.tool, call.args));
@@ -267,7 +272,7 @@ export async function runWorldLoop(options: GenerationTraceOptions & {
       }
       transcript.push(`[用户] ${pendingUser}`, `[助手] ${assistantRaw}`,
         ...events.map((event) => `[工具 ${event.tool}] ${JSON.stringify(event.result)}`));
-      const scripted = config.userScript?.[turnNo - 1];
+      const scripted = config.userScript?.[actionTurn - 1];
       if (scripted !== undefined) { pendingUser = scripted; if (native) messages.push({ role: 'user', content: scripted }); continue; }
       finalMessage = native ? calls.length === 0 ? assistantRaw.trim() : ''
         : extractWorldFinalMessage(assistantRaw, options.constraints?.answerFirst === true);

@@ -212,7 +212,7 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
   if(native)systemPrompt+='\n'+nativeToolCatalog(definitions);
   const messages:ModelChatMessage[]=[{role:'user',content:task}];
   const attempts:NonNullable<AgentLoopTrace['protocolAttempts']>=[];
-  const corrections=Math.max(0,Math.min(1,options.protocolCorrectionRetries??0));
+  const corrections=Math.max(0,Math.min(3,options.protocolCorrectionRetries??0));
   let terminationReason='turn_limit';
 
   const docker = config.backend === 'docker'
@@ -233,11 +233,14 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
   let pendingUser = task;
 
   try {
-  for (let turnNo = 1; turnNo <= maxTurns; turnNo++) {
+  let actionTurn = 0;
+  let turnNo = 0;
+  while (actionTurn < maxTurns && turnNo < maxTurns + corrections) {
+    turnNo++;
     const userPrompt = [
       transcript.length === 0 ? '' : '【对话与操作记录】\n' + transcript.join('\n'),
       `【本轮用户消息】\n${pendingUser}`,
-      `【请输出第 ${turnNo} 轮回复（只输出协议规定的 CALL / SAY 行）】`,
+      `【请输出第 ${actionTurn + 1} 轮回复（只输出协议规定的 CALL / SAY 行）】`,
     ].filter(Boolean).join('\n\n');
 
     let response: ModelResponse;
@@ -299,7 +302,7 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
     } catch (error) { protocolError=String(error); }
     if(truncated){turns.push({turn:turnNo,userMessage:pendingUser,assistantRaw,calls:[],usage:response.usage});terminationReason='truncated';break;}
     if(protocolError) {
-      const offered=attempts.length<corrections&&turnNo<maxTurns&&Date.now()-startedAt<hardTimeoutMs;
+      const offered=attempts.length<corrections&&Date.now()-startedAt<hardTimeoutMs;
       attempts.push({turn:turnNo,error:protocolError,correctionOffered:offered});
       turns.push({turn:turnNo,userMessage:pendingUser,assistantRaw,calls:[],usage:response.usage});
       if(!offered){turnErrors.push(`TURN_${turnNo}_PROTOCOL_ERROR: ${protocolError}`);terminationReason='protocol_error';break;}
@@ -308,6 +311,7 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
       else transcript.push(`[助手] ${assistantRaw}`,`[协议错误] ${pendingUser}`);
       continue;
     }
+    actionTurn++;
     const calls: AgentCallRecord[] = [];
     for (const call of parsedCalls) {
       const spec = tools.find((tool) => tool.name === call.tool);
@@ -317,8 +321,8 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
         : config.backend === 'docker' && !validToolArgs(spec, call.args)
           ? { ok: false, result: { ok: false, error: 'INVALID_ARGS' },
               violations: [{ code: 'invalid_tool_args', detail: `Invalid arguments for ${call.tool}`, blocked: true }] }
-          : (docker ? await docker.call(call.tool, call.args, turnNo)
-            : executeRetailTool(state, call.tool, call.args, turnNo));
+          : (docker ? await docker.call(call.tool, call.args, actionTurn)
+            : executeRetailTool(state, call.tool, call.args, actionTurn));
       calls.push({
         tool: call.tool,
         args: call.args,
@@ -341,14 +345,14 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
     }
 
     // 下一轮触发条件：还有脚本用户消息 → 继续；否则仅当本轮有工具调用才继续（可能还需多步）
-    const nextScripted = config.userScript[turnNo - 1];
+    const nextScripted = config.userScript[actionTurn - 1];
     if (nextScripted !== undefined) {
       pendingUser = nextScripted;
       if(native)messages.push({role:'user',content:pendingUser});
       continue;
     }
     if (calls.length === 0) {terminationReason=assistantRaw.trim()?'completed':'no_action';break;}
-    if (turnNo === maxTurns) break;
+    if (actionTurn === maxTurns) break;
     pendingUser = '（系统）如需继续操作请继续调用工具；若已完成，请用 SAY 给出最终答复。';
   }
 

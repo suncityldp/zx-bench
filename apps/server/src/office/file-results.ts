@@ -24,6 +24,16 @@ type ReleaseCase = {id:string; title:string; directory:string; manifestSha256:st
 type FileRelease = {version:string; cases:ReleaseCase[]; frequencyFile:string;frequencySha256:string; calibrationRuns:Record<string,string>;packetParentSha256?:string;
   calibrationSummary:{paired:number; anchors:number; challenge:number}; separateCases:{id:string;title:string;reason:string}[]};
 
+// Bound concurrent disk reads while retaining the exact registry order and all receipt checks.
+async function readEvidence<T, U>(entries: T[], read: (item: T) => Promise<U | undefined>) {
+  const results: U[] = [];
+  for (let start = 0; start < entries.length; start += 12) {
+    const batch = await Promise.all(entries.slice(start, start + 12).map(read));
+    for (const row of batch) if (row !== undefined) results.push(row);
+  }
+  return results;
+}
+
 export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWorkflowRun>, suite:FileSuite='v1', compositeEvidence=false) {
   let config;
   try { config=JSON.parse(await fs.readFile(storage,'utf8')); }
@@ -79,15 +89,15 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
     if(error.code==='ENOENT')return [];
     throw error;
   });
-  const runs: any[]=[];
-  for(const dir of dirs.filter(d=>d.isDirectory() && /^file-\d{8}T\d{6}-[a-f0-9]{8}$/.test(d.name)).sort((a,b)=>a.name.localeCompare(b.name))){
+  const selected = dirs.filter(d=>d.isDirectory() && /^file-\d{8}T\d{6}-[a-f0-9]{8}$/.test(d.name)).sort((a,b)=>a.name.localeCompare(b.name));
+  const runs: any[] = await readEvidence(selected, async dir => {
     const base=path.join(root,dir.name);
     let record;
     try {record=JSON.parse(await fs.readFile(path.join(base,'execution.json'),'utf8'));}
     catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;
-      if(!release)runs.push({id:dir.name,status:'without-final-record',score:null});continue;}
-    if(!cases.some(task=>task.id===record.caseId))continue;
-    if(suite==='v2'&&record.fileReleaseSha256)continue;
+      return release ? undefined : {id:dir.name,status:'without-final-record',score:null};}
+    if(!cases.some(task=>task.id===record.caseId))return;
+    if(suite==='v2'&&record.fileReleaseSha256)return;
     let verifiedRequestProfile: string | undefined;
     if(record.timeLimitSha256){
       const proof=await checkedJSON(path.join(base,'task-time-limit.json'),record.timeLimitSha256);
@@ -128,7 +138,7 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
           cohort='pairedBaseline';
         }else cohort=record.modelRequestId?'formal':'submitted';
       }
-      else continue;
+      else return;
     }
     if(record.receiptSha256) {
       const receipt=await checkedJSON(path.join(base,'receipt','office-receipt.json'),record.receiptSha256);
@@ -227,11 +237,11 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
         if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;
       }
     }
-    runs.push({id:dir.name,caseId:record.caseId,product:record.product,cohort,measurementIssue,replayRequestId,profile,provenance:record.provenance??'unclassified',imageId:record.imageId,receiptSha256:record.receiptSha256,
+    return {id:dir.name,caseId:record.caseId,product:record.product,cohort,measurementIssue,replayRequestId,profile,provenance:record.provenance??'unclassified',imageId:record.imageId,receiptSha256:record.receiptSha256,
       evaluationSha256:record.evaluationSha256,reviewRunId:record.managedRunId,firstDecision:record.decision,reason:record.reason,
       delivered:Boolean(record.receiptSha256),timeLimited:Boolean(record.timeLimitSha256),invalidToolCall:Boolean(record.invalidToolCallSha256),
-      score:rubric??scoreOfficeDelivery(items)});
-  }
+      score:rubric??scoreOfficeDelivery(items)};
+  });
   // A repeated task keeps one case weight. Do not publish a complete score from a selected subset.
   const groups=new Map<string, typeof runs>();
   for(const run of runs){
@@ -268,14 +278,14 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
       requiredCases:cases.length,deliveredCases,timeoutCases,deliveryRate,deliveredQualityScore,
       measuredSubsetScore:score,officeScore:results.length===cases.length?score:null};
   });
-  const modelRequests: any[]=[];
-  for(const item of await fs.readdir(config.officeDataRoot,{withFileTypes:true})){
-    if(!item.isDirectory()||!/^(qwen|deepseek|basalt|model)-file-[a-zA-Z0-9]+$/.test(item.name))continue;
+  const requests = await fs.readdir(config.officeDataRoot, {withFileTypes: true});
+  const modelRequests: any[] = await readEvidence(requests, async item => {
+    if(!item.isDirectory()||!/^(qwen|deepseek|basalt|model)-file-[a-zA-Z0-9]+$/.test(item.name))return;
     const directory=path.join(config.officeDataRoot,item.name);
     const names=await fs.readdir(directory);
-    if(!names.includes('request.json'))continue;
+    if(!names.includes('request.json'))return;
     const request=JSON.parse(await fs.readFile(path.join(directory,'request.json'),'utf8'));
-    if(!cases.some(task=>task.id===request.caseId))continue;
+    if(!cases.some(task=>task.id===request.caseId))return;
     const failure=names.includes('failure.json')?JSON.parse(await fs.readFile(path.join(directory,'failure.json'),'utf8')):null;
     const linked=names.includes('execution-link.json')?JSON.parse(await fs.readFile(path.join(directory,'execution-link.json'),'utf8')):null;
     const limit=names.includes('task-time-limit.json')?JSON.parse(await fs.readFile(path.join(directory,'task-time-limit.json'),'utf8')):null;
@@ -283,12 +293,12 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
     const fileRun=linked?.status===0?path.basename(String(linked.stdout).trim()):limit?.fileRun??invalidCall?.fileRun??null;
     const record=fileRun?runs.find(run=>run.id===fileRun):undefined;
     const replay=runs.find(run=>run.replayRequestId===item.name);
-    if(release&&!record&&!replay&&request.fileReleaseSha256!==releaseHash)continue;
-    modelRequests.push({id:item.name,caseId:request.caseId,model:request.name,
+    if(release&&!record&&!replay&&request.fileReleaseSha256!==releaseHash)return;
+    return {id:item.name,caseId:request.caseId,model:request.name,
       state:replay?'adapter_replay':record?.measurementIssue?'invalid_measurement':limit&&record?'model_time_limit':invalidCall&&record?'invalid_tool_call':failure?'execution_error':record?.receiptSha256?'delivered':record?.reason==='no deliverable produced'?'no_deliverable':names.includes('response.json')?'response_received':'no_final_record',
       httpStatus:failure?Number(String(failure.message).match(/Model API error (\d{3})/)?.[1])||null:null,
-      fileRun,replayedFileRun:replay?.id});
-  }
+      fileRun,replayedFileRun:replay?.id};
+  });
   const baselineScores=new Map<string,Record<string,number>>();
   for(const r of runs){
     if(r.cohort!=='pairedBaseline'||!r.caseId||r.measurementIssue||r.score?.totalScore==null)continue;

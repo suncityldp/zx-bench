@@ -33,6 +33,6 @@ export function releasedJudgeConfig(scenario: Scenario, config: EvalRunConfig): 
 }
 
 export function reviewedReleasedSemanticVersion(scenario: Scenario): string | undefined {
-  if (!scenario.benchmarkSource || scenario.graderVersion !== 'hallucination_v5' || !hasReviewedReleasedRubric(scenario)) return undefined;
+  if (!scenario.benchmarkSource || scenario.graderVersion !== 'hallucination_v5' || !hasReviewedReleasedRubric(scenario) || reviewedSemanticVersion.test(scenario.scenarioVersion ?? '')) return undefined;
   return `${scenario.scenarioVersion}+reviewed-judge-v1`;
 }

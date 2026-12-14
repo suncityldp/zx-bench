@@ -963,7 +963,7 @@
   "programEngineeringReplacements": 60,
   "executionScope": {
     "path": "released-execution-ids.json",
-    "sha256": "4295e43d8625c5b88d17e405d662abc0cce0e1d276256c21115241aa281377b1"
+    "sha256": "9ac9f0b7e627abc7723d8c255392db347dd66e9b16aaf05efae66bae0484dd39"
   },
   "publicRuntime": {
     "bundledQuestions": 973,
@@ -1220,5 +1220,17 @@
     "oldAnswersPreserved": true,
     "publicObligationsChanged": false,
     "publicWeightTextClarified": true
+  },
+  "real27ClosureRevision": {
+    "packHash": "c58994e64afa99aa18671860f538d6aaeea822a6a40650e982b02b75822ffc91",
+    "baseCommit": "d953e68",
+    "mergedAt": "2026-12-13",
+    "revised6FreshRerunApplied": true,
+    "difficultyCounts": {
+      "easy": 647,
+      "medium": 124,
+      "hard": 135,
+      "adversarial": 67
+    }
   }
 }

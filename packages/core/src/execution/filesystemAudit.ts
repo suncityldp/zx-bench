@@ -3,6 +3,19 @@ import {readFileSync} from 'node:fs';
 import type {DockerSession} from './sessionRunner.js';
 import type {ExecutionEvent} from '../evaluators/requiredExecution.js';
 
+export async function resolveScriptInterpreter(session: Pick<DockerSession, 'exec'>, script: string, policy: 'sh' | 'shebang', audit = false) {
+  if (policy === 'sh') return 'sh';
+  const first = script.split(/\r?\n/, 1)[0];
+  const match = first.match(/^#!\s*(?:\/usr\/bin\/env\s+)?(?:\/usr\/bin\/|\/bin\/)?(bash|sh)(?:\s|$)/);
+  if (first.startsWith('#!') && !match) return undefined;
+  if (match?.[1] !== 'bash') return 'sh';
+  // The process tracer invokes /bin/bash directly. Other paths use PATH.
+  const check = await session.exec(audit ? "/bin/bash -c 'exit 0'" : "bash -c 'exit 0'");
+  if (check.exitCode !== 0 || check.timedOut || check.outputLimitExceeded)
+    throw Error('CLI Bash interpreter unavailable in execution image');
+  return 'bash';
+}
+
 export interface FilesystemEvent {action: string; path: string; result: number; pid: number; syscall: number}
 export interface FilesystemPolicy {requiredReads?: string[]; forbiddenMutations?: string[]; forbiddenContentMutations?: string[]}
 export function isFilesystemPolicy(value: unknown): value is FilesystemPolicy {
@@ -19,10 +32,8 @@ export function filesystemPolicySatisfied(events: FilesystemEvent[], policy: Fil
 
 /** The parent-owned kernel trace excludes fixture setup and trusted validators. */
 export async function execFilesystemAuditedScript(session: DockerSession, script: string, policy: 'sh' | 'shebang' = 'shebang') {
-  const first = script.split(/\r?\n/, 1)[0];
-  const match = first.match(/^#!\s*(?:\/usr\/bin\/env\s+)?(?:\/usr\/bin\/|\/bin\/)?(bash|sh)(?:\s|$)/);
-  if (policy === 'shebang' && first.startsWith('#!') && !match) throw Error('Unsupported shell interpreter');
-  const interpreter = policy === 'sh' ? 'sh' : match?.[1] ?? 'sh';
+  const interpreter = await resolveScriptInterpreter(session, script, policy);
+  if (!interpreter) throw Error('Unsupported shell interpreter');
   const id = randomUUID(), candidate = `/tmp/zxbench-fs-candidate-${id}.sh`, trace = `/tmp/zxbench-fs-trace-${id}.py`;
   const payload = Buffer.from(script).toString('base64');
   const tracer = readFileSync(new URL('./execTraceFs.py', import.meta.url)).toString('base64');

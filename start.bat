@@ -13,7 +13,7 @@ setlocal enabledelayedexpansion
 set "PROJECT_DIR=%~dp0"
 set "SERVER_DIR=%PROJECT_DIR%\apps\server"
 set "WEB_DIR=%PROJECT_DIR%\apps\web"
-set "PORT=3001"
+set "PORT=3306"
 set "MANAGED_NODE=node"
 set "SYSTEM_NODE=node"
 

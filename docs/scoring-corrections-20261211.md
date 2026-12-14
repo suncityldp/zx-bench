@@ -18,7 +18,7 @@ Spring、SQL 的 28 个运维语义控制样本，在两个模型上均符合预
 
 验证完成：全仓类型检查与构建通过；完整测试有 2,434 项通过、220 项跳过。最后的数据修订另有 9 项针对性检查通过。
 
-证据总表位于本机 `J:/AI/zxbench-runtime/audits/v037-full-closure-20261211/`：
+证据总表位于本机 `<ZXBENCH_RUNTIME_DIR>/audits/v037-full-closure-20261211/`：
 
 - `claim-evidence-map-v1.json`：1,151 条审查意见与当前源码、题目和依据的映射；其中 68 条是审查材料缺失，不能当作已证实缺陷。
 - `current-authoring-difficulty-evidence.json`：973 个实例的建题证据及后续观测。95 条历史档案尚未绑定不等于未测试；用户已说明每题建题时至少使用两个模型。新增观测覆盖 161 题，历史来源、同输入回放及当前题面分别记录。

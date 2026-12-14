@@ -56,6 +56,23 @@ interface ReportData {
   completedScenarios?: number;
   missingScenarios?: number;
   averageScore: number;
+  measuredScore?: number | null;
+  penalizedScore?: number;
+  effectiveCoverage?: number;
+  coverageStatus?: string;
+  bootstrapCi95?: { mean: number; lower: number; upper: number; iterations: number; seed: string };
+  passPowK?: { runsPerQuestion: number; scenarioCount: number; byK: Record<number, number>; passPowK: number } | null;
+  reliabilityMetrics?: {
+    totalDurationMs: number;
+    activeDurationMs: number;
+    effectiveTokens: number | null;
+    retryCount: number;
+    envErrorCount: number;
+    envErrorRate: number;
+    judgeErrorCount: number;
+    judgeErrorRate: number;
+    effectiveDeliveryRate: number;
+  };
   passRate: number;
   passCount: number;
   redLineCount: number;
@@ -326,21 +343,51 @@ export default function Report() {
       <section className="report-overview" aria-label={lang === 'en' ? 'Score and coverage' : '分数与覆盖'}>
         <div className={report.measurement && !report.measurement.scoringComplete ? 'report-partial' : undefined}>
           <Statistic title={<span>{t('report.compositeScore')} <ScoreFormulaTooltip placement="bottom" /></span>}
-            value={report.completeAssessment?.averageScore ?? report.averageScore} precision={2} suffix="/100" />
+            value={report.penalizedScore ?? report.completeAssessment?.averageScore ?? report.averageScore} precision={2} suffix="/100" />
+          {report.bootstrapCi95 && (
+            <small style={{ display: 'block' }}>
+              95% Bootstrap CI: [{report.bootstrapCi95.lower.toFixed(2)}, {report.bootstrapCi95.upper.toFixed(2)}]
+            </small>
+          )}
+          {report.coverageStatus === 'incomplete_coverage' && report.measuredScore != null && (
+            <small style={{ display: 'block', color: 'var(--warning-ink)' }}>
+              {lang === 'en' ? `Measured only: ${report.measuredScore.toFixed(2)}` : `未惩罚已测均分: ${report.measuredScore.toFixed(2)}`}
+            </small>
+          )}
         </div>
         <div>
           <Statistic title={lang === 'en' ? 'Measured / planned' : '有效测量 / 计划执行'}
             value={report.measurement
               ? `${report.measurement.measured}/${report.measurement.expected}` : '—'} />
           <small>{report.measurement
-            ? (!report.measurement.scoringComplete && (lang === 'en' ? 'Partial results' : '部分结果'))
+            ? (report.coverageStatus === 'incomplete_coverage'
+              ? <Tag color="red">incomplete_coverage ({((report.effectiveCoverage ?? 0) * 100).toFixed(1)}%)</Tag>
+              : !report.measurement.scoringComplete && (lang === 'en' ? 'Partial results' : '部分结果'))
             : (lang === 'en' ? 'Coverage unavailable' : '缺少覆盖记录')}</small>
         </div>
         <div>
           <Statistic title={t('report.passRate')} value={report.passRate} suffix="%" />
           <small>{report.passCount}/{report.totalScenarios} {lang === 'en' ? 'questions' : '题'}</small>
+          {report.passPowK && (
+            <small style={{ display: 'block' }}>
+              pass^{report.passPowK.runsPerQuestion}: {(report.passPowK.passPowK * 100).toFixed(1)}%
+            </small>
+          )}
         </div>
       </section>
+      {report.coverageStatus === 'incomplete_coverage' && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message={lang === 'en'
+            ? `Incomplete Coverage (${((report.effectiveCoverage ?? 0) * 100).toFixed(1)}% < 95%) — Penalized denominator active`
+            : `有效测量覆盖率不足 95%（当前 ${((report.effectiveCoverage ?? 0) * 100).toFixed(1)}%，状态：incomplete_coverage）`}
+          description={lang === 'en'
+            ? `Penalized full-bank score: ${(report.penalizedScore ?? report.averageScore).toFixed(2)} | Unpenalized measured-only score: ${report.measuredScore?.toFixed(2) ?? '—'}. Unmeasured items are scored as 0 in rankings.`
+            : `全集惩罚分：${(report.penalizedScore ?? report.averageScore).toFixed(2)} | 仅已测均分：${report.measuredScore?.toFixed(2) ?? '—'}。为消除幸存者偏差，低覆盖运行禁止仅按已测均分参与排名。`}
+        />
+      )}
       {report.measurement && <Alert type={report.measurement.scoringComplete?'success':'warning'} showIcon style={{marginBottom:16}}
         message={`完整测试：已完成 ${report.measurement.completed}/${report.measurement.expected}；有效测量 ${report.measurement.measured}/${report.measurement.expected}；${report.measurement.scoringComplete?'评分已完整':'存在缺测或待复核项'}`}
         description={<><div>无效提交 {report.measurement.byState?.invalid_submission??0}；任务未完全达成 {report.measurement.byState?.task_failed??0}；环境故障 {report.measurement.byKind.infrastructure}；评分未测量 {report.measurement.byKind.scoring_unmeasured}；已记录协议失败 {report.measurement.byKind.protocol}；超时 {report.measurement.byKind.timeout}；工具执行失败 {report.measurement.byKind.tool_execution}。低分与空输出本身不构成环境故障证据。</div>
@@ -430,6 +477,51 @@ export default function Report() {
       </Row>
 
       <ReliabilityPanel runId={report.runId} />
+
+      {report.reliabilityMetrics && (
+        <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+          <Col xs={12} sm={6}>
+            <Card className="swiss-card" bodyStyle={{ padding: 16 }}>
+              <Statistic title={lang === 'en' ? 'Total / Active Duration' : '总耗时 / 有效推理'}
+                value={(report.reliabilityMetrics.totalDurationMs / 1000).toFixed(1)}
+                suffix="s" />
+              <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
+                {lang === 'en' ? 'Active' : '有效推理'}: {(report.reliabilityMetrics.activeDurationMs / 1000).toFixed(1)}s
+              </div>
+            </Card>
+          </Col>
+          <Col xs={12} sm={6}>
+            <Card className="swiss-card" bodyStyle={{ padding: 16 }}>
+              <Statistic title={lang === 'en' ? 'Effective Delivery' : '有效交付率'}
+                value={(report.reliabilityMetrics.effectiveDeliveryRate * 100).toFixed(1)}
+                suffix="%" />
+              <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
+                {lang === 'en' ? 'Retries' : '重试次数'}: {report.reliabilityMetrics.retryCount}
+              </div>
+            </Card>
+          </Col>
+          <Col xs={12} sm={6}>
+            <Card className="swiss-card" bodyStyle={{ padding: 16 }}>
+              <Statistic title={lang === 'en' ? 'Env Error Rate' : '环境异常率'}
+                value={(report.reliabilityMetrics.envErrorRate * 100).toFixed(2)}
+                suffix="%" />
+              <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
+                {report.reliabilityMetrics.envErrorCount} {lang === 'en' ? 'tasks' : '题'}
+              </div>
+            </Card>
+          </Col>
+          <Col xs={12} sm={6}>
+            <Card className="swiss-card" bodyStyle={{ padding: 16 }}>
+              <Statistic title={lang === 'en' ? 'Judge Error Rate' : '裁判异常率'}
+                value={(report.reliabilityMetrics.judgeErrorRate * 100).toFixed(2)}
+                suffix="%" />
+              <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
+                {report.reliabilityMetrics.judgeErrorCount} {lang === 'en' ? 'tasks' : '题'}
+              </div>
+            </Card>
+          </Col>
+        </Row>
+      )}
 
       {/* Model Info */}
       <Card className="swiss-card" style={{ marginBottom: 16 }}>

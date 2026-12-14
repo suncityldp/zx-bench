@@ -86,4 +86,19 @@ describe('end-to-end candidate vs Judge accounting (mock transport)', () => {
     expect(r.graderVersion).toBe('schema_compliance@schema_compliance_v5');
     expect(r.outputMetadata.evaluationAudit?.graderVersion).toBe('schema_compliance@schema_compliance_v5');
   });
+  it.each([undefined, 'provider-context', 'explicit-cap'] as const)('does not escalate empty length responses for %s requests', async outputLimitPolicy => {
+    vi.mocked(callModelWithRetry).mockResolvedValue({ content: '', finishReason: 'length', latencyMs: 1, usage: { inputTokens: 10, outputTokens: 65536, totalTokens: 65546 } } as ModelResponse);
+    const r = await orchestrateEvaluation({ scenario: s, modelConfig: model, modelParams: { outputLimitPolicy, maxTokens: 8192 }, evalConfig: { ...config, judgeEnabled: false } });
+    expect(callModelWithRetry).toHaveBeenCalledTimes(1);
+    expect(r.outputMetadata).toMatchObject({ truncated: true, incomplete: true, outputTokens: 65536 });
+    expect(r.outputMetadata.retryBudgets).toBeUndefined();
+    expect(r.evidence.join(' ')).not.toContain('retry budgets attempted');
+    expect(r.totalScore).toBe(0);
+  });
+  it('retains the historical escalation chain for legacy fixed-budget requests', async () => {
+    vi.mocked(callModelWithRetry).mockResolvedValue({ content: '', finishReason: 'length', latencyMs: 1, usage: { inputTokens: 1, outputTokens: 5, totalTokens: 6 } } as ModelResponse);
+    const r = await orchestrateEvaluation({ scenario: s, modelConfig: model, modelParams: { outputLimitPolicy: 'legacy-fixed', maxTokens: 8192 }, evalConfig: { ...config, judgeEnabled: false } });
+    expect(r.outputMetadata.retryBudgets).toEqual([16384, 32768, 65536]);
+    expect(callModelWithRetry).toHaveBeenCalledTimes(4);
+  });
 });

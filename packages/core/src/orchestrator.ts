@@ -49,7 +49,7 @@ import { candidateQuestionPrompt } from './execution/budget.js';
 import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
 import { createHash } from 'node:crypto';
 import { buildOutputMetadata } from '@zxbench/utils';
-import { runTieredJudge, runJudgeEnsemble, computeJudgeScore, type JudgeOptions } from './judge/index.js';
+import { runTieredJudge, runJudgeEnsemble, computeJudgeScore, extractCandidateCodeForDiff, type JudgeOptions } from './judge/index.js';
 import { getEvaluator } from './evaluators/index.js';
 import { isolatedCodeRepairUnavailable } from './evaluators/codeRepair.js';
 import { applySemanticFinalReview, reviewSemanticFinalAnswer } from './evaluators/semanticFinalAnswer.js';
@@ -427,10 +427,9 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   const constraintsActive = hasActiveConstraints(effectiveConstraints);
   const onLimit = effectiveConstraints.onLimit ?? 'fail';
 
-  // 多级 token 预算：推理模型可能把全部 tokens 消耗在 reasoning_content 中
-  // 检测到空输出 + finish_reason=length 时自动升级预算重试
-  // 链: default → 16384 → 32768 → 65536（覆盖绝大多数场景）
-  // 注意：约束开启时预算已被硬性封顶，不再无限升级（思考超限直接中断判分）
+  // Only legacy runs allow a larger request budget. Provider-context omits the
+  // field on the wire and an explicit cap must remain fixed.
+  const legacyBudget = modelParams.outputLimitPolicy === 'legacy-fixed';
   const TOKEN_RETRY_BUDGETS = [16384, 32768, 65536];
   const initialMaxTokens = modelParams.maxTokens ?? 8192;
   let effectiveMaxTokens = initialMaxTokens;
@@ -648,7 +647,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     }
   }
 
-  if (!hasExecutionTrace && !options.savedCandidate && !evalConfig.candidatePlan && !constraintsActive && scenario.grader !== 'structured_contract') {
+  if (legacyBudget && !hasExecutionTrace && !options.savedCandidate && !evalConfig.candidatePlan && !constraintsActive && scenario.grader !== 'structured_contract') {
     const generatedAttempts = [modelResponse];
     for (let retryAttempt = 0; retryAttempt < TOKEN_RETRY_BUDGETS.length; retryAttempt++) {
       const hasContent = modelResponse.content && modelResponse.content.trim().length > 0;
@@ -691,7 +690,10 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
 
   // ===== Stage 2b: 空响应检测 — 模型返回空内容视为失败 =====
   if (!hasExecutionTrace && (!modelResponse.content || modelResponse.content.trim().length === 0) && scenario.grader !== 'structured_contract') {
-    const emptyErr = `Model returned empty response after ${attemptedTokenBudgets.length - 1} retries (finish_reason=${modelResponse.finishReason}, maxTokens=${effectiveMaxTokens})`;
+    const emptyErr = `Model returned empty response after ${attemptedTokenBudgets.length - 1} retries. ` +
+      `finish_reason=${modelResponse.finishReason}, ` +
+      (legacyBudget ? `retry budgets attempted: [${attemptedTokenBudgets.join(', ')}], final maxTokens=${effectiveMaxTokens}, ` : '') +
+      `output tokens=${modelResponse.usage.outputTokens}`;
     console.error(`[orchestrator] ${emptyErr} for scenario ${scenario.id}`);
     const executionTrace = modelResponse.agentLoop ?? modelResponse.executionWorld ?? modelResponse.shellLoop;
     return {
@@ -712,16 +714,18 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
         tokenUsageSource: modelResponse.usage.source,
         reasoningTokens: modelResponse.usage.reasoningTokens,
         finishReason: modelResponse.finishReason,
-        truncated: false,
+        truncated: modelResponse.finishReason === 'length',
         containsCodeBlock: false,
         containsFinalConclusion: false,
         outputLength: 0,
         outputTokens: modelResponse.usage.outputTokens,
         inputTokens: modelResponse.usage.inputTokens,
         maxTokens: effectiveMaxTokens,
-        incomplete: false,
-        retryChainExhausted: attemptedTokenBudgets.length > TOKEN_RETRY_BUDGETS.length,
-        retryBudgets: attemptedTokenBudgets.slice(1),
+        incomplete: modelResponse.finishReason === 'length',
+        ...(legacyBudget && {
+          retryChainExhausted: attemptedTokenBudgets.length > TOKEN_RETRY_BUDGETS.length,
+          retryBudgets: attemptedTokenBudgets.slice(1),
+        }),
         inferenceMs: modelResponse.latencyMs,
         candidateGenerated: !options.savedCandidate,
         ...(modelResponse.agentLoop ? { agentLoopTrace: modelResponse.agentLoop } : {}),
@@ -742,13 +746,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       runCount: 0,
       scoreHistory: [0],
       verdictHistory: ['empty_response'],
-      evidence: [
-        `Model returned empty response after ${attemptedTokenBudgets.length - 1} retries. ` +
-        `finish_reason=${modelResponse.finishReason}, ` +
-        `retry budgets attempted: [${attemptedTokenBudgets.join(', ')}], ` +
-        `final maxTokens=${effectiveMaxTokens}, ` +
-        `output tokens=${modelResponse.usage.outputTokens}`
-      ],
+      evidence: [emptyErr],
       humanReviewRequired: false,
       startedAt,
       finishedAt: new Date().toISOString(),
@@ -761,15 +759,22 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   // ===== Stage 3-4: 收集原始响应 + 提取输出和元数据 =====
   onProgress?.('building_metadata');
   const configuredOutputTokens = effectiveMaxTokens ?? modelParams.maxTokens ?? 8192;
-  const hasFixedOutputLimit = modelParams.outputLimitPolicy === 'explicit-cap' || modelParams.outputLimitPolicy === 'legacy-fixed'
-    || effectiveConstraints.maxTotalTokens != null || effectiveConstraints.maxAnswerTokens != null;
+  // Match finalizeRequestBody: authored answer limits and scheduler defaults do not cap provider-context requests.
+  let outputLimit = Infinity;
+  if (modelParams.outputLimitPolicy === 'explicit-cap') {
+    outputLimit = Math.min(configuredOutputTokens, effectiveConstraints.maxTotalTokens ?? Infinity);
+  } else if (modelParams.outputLimitPolicy === 'legacy-fixed') {
+    const { maxTotalTokens, maxAnswerTokens, maxReasoningTokens } = effectiveConstraints;
+    outputLimit = Math.min(configuredOutputTokens, maxTotalTokens ?? (maxAnswerTokens == null
+      ? Infinity : maxAnswerTokens + (maxReasoningTokens ?? 0)));
+  }
   let outputMetadata: OutputMetadata = buildOutputMetadata(
     modelResponse.content,
     modelResponse.finishReason,
-    hasFixedOutputLimit ? configuredOutputTokens : Infinity,
+    outputLimit,
     modelResponse.usage.outputTokens,
   );
-  outputMetadata.maxTokens = configuredOutputTokens;
+  outputMetadata.maxTokens = Number.isFinite(outputLimit) ? outputLimit : configuredOutputTokens;
   // Keep measured generation metadata, but recompute parsing and execution evidence.
   if (options.savedCandidate?.metadata) {
     const saved=structuredClone(options.savedCandidate.metadata);
@@ -987,7 +992,13 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
         verdict: (structuredAnswer as Record<string, unknown>)?.verdict as 'fix' | 'no_bug' | undefined,
         rootCause: (structuredAnswer as Record<string, unknown>)?.root_cause as string | undefined,
         patch: result.extractedPatch
-          ?? ((structuredAnswer as Record<string, unknown>)?.patch as string | null | undefined),
+          ?? ((structuredAnswer as Record<string, unknown>)?.patch as string | null | undefined)
+          ?? (scenario.sourceCode
+            ? extractCandidateCodeForDiff({
+                candidateAnswer: { patch: (structuredAnswer as Record<string, unknown>)?.patch as string | null | undefined },
+                rawModelOutput: modelResponse.content,
+              })
+            : undefined),
       },
       rawModelOutput: modelResponse.content,
       runtimeTests: result.runtimeEvaluation ? {
@@ -1009,7 +1020,12 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       // 集成次数默认为 1。编程题曾隐式默认 3 次，导致慢速 Judge 被串行调用三遍，
       // 单题耗时可达十余分钟；需要方差实验时才由创建评测者显式设为 >1。
       const ensembleRuns = Math.max(1, evalConfig.judgeEnsembleRuns ?? 1);
-      const cancellableJudgeOptions = { ...judgeOptions, signal: options.signal };
+      const isPrivateHoldout = (scenario as unknown as { holdoutPartition?: string }).holdoutPartition === 'private';
+      const cancellableJudgeOptions = {
+        ...judgeOptions,
+        signal: options.signal,
+        traceDirectory: isPrivateHoldout ? false as const : options.traceDirectory,
+      };
       judgeResult = ensembleRuns > 1
         ? await runJudgeEnsemble(judgeInput, cancellableJudgeOptions, ensembleRuns)
         : await runTieredJudge(judgeInput, cancellableJudgeOptions);

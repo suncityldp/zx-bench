@@ -1,7 +1,7 @@
 import { candidateQuestionPrompt } from './execution/budget.js';
 import type { Scenario } from '@zxbench/types';
 import { committedItems } from './evaluationLab/examPaper/index.js';
-import { buildEvidenceExam, buildRevisedEvidencePart, buildPublicEvidenceRevision, buildSchemaEvidenceRevision, usesSchemaEvidence, EVIDENCE_PUBLIC_CONTRACT_VERSION } from './evaluationLab/evidenceExam/index.js';
+import { EVIDENCE_FIELDS_VERSION, buildEvidenceClarification, EVIDENCE_CLARIFICATION_VERSION, buildEvidenceSupportRevision, EVIDENCE_SUPPORT_VERSION, buildEvidenceStatusRevision, EVIDENCE_STATUS_VERSION, buildCitationRevision, EVIDENCE_CITATIONS_VERSION, buildEvidenceFieldsRevision, buildEvidenceExam, buildRevisedEvidencePart, buildPublicEvidenceRevision, buildSchemaEvidenceRevision, usesSchemaEvidence, EVIDENCE_PUBLIC_CONTRACT_VERSION } from './evaluationLab/evidenceExam/index.js';
 import { buildExamPaper, mathPartForSnapshot } from './evaluationLab/examExpansion/index.js';
 import { differsOnlyByHardTimeLimit } from './evaluationLab/questionHashCompatibility.js';
 
@@ -107,7 +107,14 @@ export function buildProgressiveHistory(
       const revisedPublic = scenario.scenarioVersion === EVIDENCE_PUBLIC_CONTRACT_VERSION;
       const revisedSchema = usesSchemaEvidence(scenario.scenarioVersion);
       const original = scenario.dimension === 'reasoning_math' ? mathPartForSnapshot(id, frozen.questionHash) : paperParts.find(item => item.id === id);
-      const part = revisedSchema
+      const revise = scenario.scenarioVersion === EVIDENCE_STATUS_VERSION ? buildEvidenceStatusRevision
+        : scenario.scenarioVersion === EVIDENCE_SUPPORT_VERSION ? buildEvidenceSupportRevision
+        : scenario.scenarioVersion === EVIDENCE_CLARIFICATION_VERSION ? buildEvidenceClarification
+        : scenario.scenarioVersion === EVIDENCE_CITATIONS_VERSION ? buildCitationRevision
+        : scenario.scenarioVersion === EVIDENCE_FIELDS_VERSION ? buildEvidenceFieldsRevision : undefined;
+      const part = revise && original
+        ? revise(buildEvidenceExam().parts.find(item => item.id === id)!)
+        : revisedSchema
         ? buildSchemaEvidenceRevision(buildEvidenceExam().parts.find(item => item.id === id)!)
         : revisedPublic
         ? buildPublicEvidenceRevision(buildEvidenceExam().parts.find(item => item.id === id)!)
@@ -115,7 +122,7 @@ export function buildProgressiveHistory(
         ? buildRevisedEvidencePart(buildEvidenceExam().parts.find(item => item.id === id)!)
         : original;
       if (!part) throw new Error(`Missing frozen prior part or result: ${current.id} needs ${id}`);
-      if ((revisedP3 || revisedPublic || revisedSchema) && (frozen.questionHash !== part.question.questionHash
+      if ((revisedP3 || revisedPublic || revisedSchema || revise) && (frozen.questionHash !== part.question.questionHash
           || scenario.promptTemplate !== part.question.messages[0].content)) {
         throw new Error(`Progressive paper drift: ${id}`);
       }

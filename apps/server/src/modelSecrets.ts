@@ -2,8 +2,12 @@ import { createCipheriv,createDecipheriv,randomBytes,scryptSync } from 'node:cry
 
 // Keep the existing storage format so all saved project model settings remain usable.
 const legacyDefaultKey = 'zxbench-default-key-change-me!';
+let legacy: Buffer | undefined;
+let configured: { secret: string; key: Buffer } | undefined;
 function encryptionKey(secret = process.env.ZXBENCH_ENCRYPTION_KEY || legacyDefaultKey):Buffer {
-  return scryptSync(secret,'zxbench-salt',32);
+  if (secret === legacyDefaultKey) return legacy ??= scryptSync(secret, 'zxbench-salt', 32);
+  if (configured?.secret !== secret) configured = { secret, key: scryptSync(secret, 'zxbench-salt', 32) };
+  return configured.key;
 }
 export function encryptApiKey(plainText:string):string {
   const iv=randomBytes(16),cipher=createCipheriv('aes-256-cbc',encryptionKey(),iv);

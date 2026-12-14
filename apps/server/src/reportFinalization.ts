@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { adoptCompleteResults, verifyBenchmarkPack, snapshotHash, computeSourceQuestionDimAvgs, computeWeightedTotal, summarizeMeasurements, inspectMeasurement, readMeasurementEvidence } from '@zxbench/core';
+import { adoptCompleteResults, verifyBenchmarkPack, snapshotHash, computeSourceQuestionDimAvgs, computeWeightedTotal, summarizeMeasurements, inspectMeasurement, readMeasurementEvidence, computeDualCoverageSummary } from '@zxbench/core';
 import type { AdoptionPolicy } from '@zxbench/core';
 import type { FastifyInstance } from 'fastify';
 import type { PrismaClient } from '@prisma/client';
@@ -45,6 +45,10 @@ export async function loadFinalReport(prisma:PrismaClient,id:string) {
     ||current.baseManifestHash!==receipt.baseManifestHash||current.supplementalManifestHash!==receipt.supplementalManifestHash)throw Error('ADOPTION_RECEIPT_CHANGED');
   return current;
 }
+export function standaloneGo60(scenarios: any[]) {
+  return scenarios.length > 0 && scenarios.every(s =>
+    s.dimension === 'dynamic_strategic_reasoning' && s.category?.startsWith('go60_'));
+}
 export function completeAssessment(rows:any[],scenarios:any[]) {
   const ids = new Set(scenarios.map(s=>s.id));
   const scopedRows = rows.filter(row=>ids.has(row.scenarioId));
@@ -61,9 +65,26 @@ export function completeAssessment(rows:any[],scenarios:any[]) {
   const averages=computeSourceQuestionDimAvgs(scores,scenarios);
   const expectedSources=new Set(scenarios.map(sourceKey)).size;
   const measured = computeSourceQuestionDimAvgs(scopedRows.map(row=>({...row,measurement:inspectMeasurement(row)})),scenarios);
-  return {version:'complete-fixed-denominator-v3',averageScore:computeWeightedTotal(averages),
-    measuredScore:measured.size?computeWeightedTotal(measured):null,
-    dimensionScores:Object.fromEntries(averages),measurement:summarizeMeasurements(scopedRows,scenarios.length),
+  // The standalone Go suite has a single dimension outside the main bank's weights.
+  const total = standaloneGo60(scenarios)
+    ? (values: Map<string, number>) => values.get('dynamic_strategic_reasoning')!
+    : computeWeightedTotal;
+  const penalizedScore = total(averages);
+  const measuredScore = measured.size ? total(measured) : null;
+  const measurement = summarizeMeasurements(scopedRows, scenarios.length);
+  const coverage = computeDualCoverageSummary({
+    measuredScore,
+    penalizedScore,
+    measuredCount: measurement.measured,
+    expectedCount: measurement.expected,
+  });
+  return {version:'complete-fixed-denominator-v3',averageScore:penalizedScore,
+    measuredScore,
+    penalizedScore:coverage.penalizedScore,
+    effectiveCoverage:coverage.effectiveCoverage,
+    coverageStatus:coverage.coverageStatus,
+    coverageThreshold:coverage.coverageThreshold,
+    dimensionScores:Object.fromEntries(averages),measurement,
     outOfScopeResults:rows.length-scopedRows.length,
     sourceMeasurement:{expected:expectedSources,measured:expectedSources-incompleteSources.size,unmeasured:incompleteSources.size},
     policy:'全量固定分母v3；来源权重与完整性以本次冻结选集为准；任一子任务未测量的来源题按0分记账并披露为未测量，不代表已测能力为0；原始题级得分和历史答卷不改写。只有显式白名单的一次补测可覆盖原记录，不择高分。'};

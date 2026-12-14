@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {projectReportGroups} from '@zxbench/core';
+import {projectReportGroups, redactPrivateHoldoutPayload} from '@zxbench/core';
 
 const digest=(value:string)=>createHash('sha256').update(value,'utf8').digest('hex');
 const number=(value:unknown):number|null=>typeof value==='number'&&Number.isFinite(value)?value:null;
@@ -18,9 +18,16 @@ export function createReportExport(report:any) {
   if(!report.displayGroups||dimensions.some((d:any)=>d.averageScore===null))throw Error('EXPORT_PROJECTION_REQUIRED');
   const projection=projectReportGroups(dimensions,historicalTotal);
   const measurement=report.measurement;
-  const assessment=report.completeAssessment?.version==='complete-fixed-denominator-v2'?{
-    version:'complete-fixed-denominator-v2',scoreBasis:'fixed-denominator-accounting',
+  const assessmentVersion=report.completeAssessment?.version;
+  const assessment=(assessmentVersion==='complete-fixed-denominator-v3'||assessmentVersion==='complete-fixed-denominator-v2')?{
+    version:assessmentVersion,scoreBasis:'fixed-denominator-accounting',
     sourceMeasurement:counts(report.completeAssessment.sourceMeasurement,['expected','measured','unmeasured']),
+    ...(assessmentVersion==='complete-fixed-denominator-v3'?{
+      measuredScore:number(report.completeAssessment.measuredScore),
+      penalizedScore:number(report.completeAssessment.penalizedScore),
+      effectiveCoverage:number(report.completeAssessment.effectiveCoverage),
+      coverageStatus:typeof report.completeAssessment.coverageStatus==='string'?report.completeAssessment.coverageStatus:null,
+    }:{}),
   }:null;
   if(assessment&&(report.completeAssessment.averageScore!==historicalTotal||
     Object.values(assessment.sourceMeasurement).some(v=>v===null)||
@@ -44,10 +51,12 @@ export function createReportExport(report:any) {
       runtimeConditionsVerified:false,formalComparisonQualified:false,independentGoldVerified:false,
       rankingEligible:false,officialUploadVerified:false},
     privacy:{profile:'aggregate-allowlist-v1',rawPromptsIncluded:false,rawAnswersIncluded:false,
-      rawConfigurationIncluded:false,privateReferencesIncluded:false},
+      rawConfigurationIncluded:false,privateReferencesIncluded:false,privateHoldoutRedacted:true},
+    ...(report.contaminationReport?{contaminationReport:redactPrivateHoldoutPayload(report.contaminationReport,new Set<string>(),[])}:{}),
   };
+  const safePayload=redactPrivateHoldoutPayload(payload,new Set<string>(),report?.privateCanaryTokens??[]);
   // Hash exact UTF-8 payload bytes, avoiding cross-language JSON number canonicalization differences.
-  const payloadJson=JSON.stringify(payload);
+  const payloadJson=JSON.stringify(safePayload);
   return {schema:'zxbench-offline-envelope-v1',payloadJson,
     integrity:{algorithm:'sha256',payloadSha256:digest(payloadJson),authenticityVerified:false},
     verification:'python scripts/verify-report-export.py <downloaded-file.json>'};

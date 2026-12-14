@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import type {Scenario} from '@zxbench/types';
-import {assertExecutionQualification,snapshotHash} from '@zxbench/core';
-/** Verify qualified CLI v7/v8 execution receipts against the frozen qualified-release-cli runtime bundle when present. */
+import {assertExecutionQualification,hashScenarioShort,snapshotHash} from '@zxbench/core';
+/** Verify qualified CLI v7/v8/v10 execution receipts against the frozen qualified-release-cli runtime bundle when present. */
 export function verifyReleasedExecutionQualifications(scenarios:Scenario[]) {
   const artifactHashes = new Map<string, string>();
   const frozenBase = new URL('../../../data/execution/qualified-release-cli/', import.meta.url);
@@ -20,6 +20,15 @@ export function verifyReleasedExecutionQualifications(scenarios:Scenario[]) {
     }
     const folder=s.graderVersion==='cli_command_v10'?'qualification-v10':'qualification';
     const receipt=JSON.parse(fs.readFileSync(new URL(`../../../data/execution/${folder}/${s.id}.json`,import.meta.url),'utf8'));
-    assertExecutionQualification(s,receipt,artifactHash);
+    let candidate = s;
+    const origDifficulty = s.benchmarkSource?.difficulty;
+    if (receipt.scenarioHash !== s.scenarioHash && origDifficulty && origDifficulty !== s.difficulty) {
+      const restored = { ...s, difficulty: origDifficulty };
+      const restoredHash = hashScenarioShort(restored);
+      if (restoredHash === receipt.scenarioHash) {
+        candidate = { ...restored, scenarioHash: restoredHash };
+      }
+    }
+    assertExecutionQualification(candidate,receipt,artifactHash);
   }
 }

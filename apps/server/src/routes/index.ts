@@ -20,6 +20,8 @@ import {registerReviewedExtractionAssessmentRoutes} from '../reviewedExtractionA
 import {summarizeReportUsage} from '../reportUsage.js';
 import {renderReportPdf} from '../reportPdf.js';
 import {projectReportGroups} from '@zxbench/core';
+import { computeRunSummaryStats, computePairedRunComparison, loadPsychometricsIndex, type ResultStatsRow, type RunSummaryStats } from '../reportStats.js';
+import { getPublicHoldoutStatus, resolveRunHoldoutScenarios, computeRunContaminationReport, redactExportForRun, extractPrivateScenarioIds, loadAnchorPackV2 } from '../privateHoldout.js';
 import { prisma } from '../index.js';
 import { decodeScenario } from '../evaluationSnapshot.js';
 import { computeRunTimeline } from '../runTimeline.js';
@@ -37,13 +39,13 @@ import {registerGoCounterfactualRoutes} from '../go/counterfactualRoutes.js';
 import { getCalibrationStore } from '../calibration/store.js';
 import { intakeRuns } from '../calibration/intake.js';
 import type { BenchmarkPack, RunManifest } from '@zxbench/types';
-import { createBenchmarkPack, verifyBenchmarkPack, checkScenarioEligibility, runMultipleEvaluations, snapshotHash } from '@zxbench/core';
+import { createBenchmarkPack, verifyBenchmarkPack, checkScenarioEligibility, runMultipleEvaluations, snapshotHash, computeVariantOverfitDiagnostics } from '@zxbench/core';
 import { DOCKER_NOT_READY, isDockerInfrastructureFailure } from '@zxbench/core';
 import { CANDIDATE_CONNECTION_REFUSED, isCandidateConnectionRefused, isCapturedCandidateRefusal, recoverableCandidateRefusalIds, hasRecordedCandidateRefusal } from '../candidateConnection.js';
 import type { APIResponse, ModelConfig, EvalRunConfig, CreateEvalRunRequest, CreateBatchEvalRunRequest, CreateBatchEvalRunResponse, BatchProgressResponse, BatchRunStatus, BatchRunInfo, ScenarioTier, EvalProgress, DimensionProgress, QuestionLiveResult, EvalStage, OutputPolicy, OutputMetadata, Scenario, ScoringConfig, JudgeResult, ScenarioResult } from '@zxbench/types';
 import { createHash } from 'node:crypto';
 import { aggregateCandidateMetrics, generateId, generateRunId } from '@zxbench/utils';
-import { orchestrateEvaluation, buildProgressiveHistory, progressiveMemberIds, generateManifest, callModel, runTieredJudge, runJudgeEnsemble, computeJudgeScore, applyReviewedVerdict, applyCliSemanticReview, detectFormatBlindspot, getJudgeWeights, mixDeterministicJudge, getEvaluator, scoreExactAnswerContent } from '@zxbench/core';
+import { orchestrateEvaluation, buildProgressiveHistory, progressiveMemberIds, generateManifest, callModel, runTieredJudge, runJudgeEnsemble, computeJudgeScore, extractCandidateCodeForDiff, applyReviewedVerdict, applyCliSemanticReview, detectFormatBlindspot, getJudgeWeights, mixDeterministicJudge, getEvaluator, scoreExactAnswerContent } from '@zxbench/core';
 import { generateReport, generateCompareReport, analyzeRunQuality, referenceAnswerWarnings, partitionReferenceAnswerRuns } from '@zxbench/core';
 import type { ReportUserPromptData, CompareReportUserPromptData } from '@zxbench/core';
 import { computeWeightedTotal, computeDifficultyWeightedDimAvgs as computeDifficultyWeightedDimAvgsPure, buildDimAvgWeightLookups, validateScenario, classifyEngineeringFailure, createDimAvgExclusionStats, computeScorerVersionDrift } from '@zxbench/core';
@@ -74,7 +76,7 @@ import { sixRunProfile } from '../go/sixProfile.js';
 import { computeSourceQuestionDimAvgs } from '@zxbench/core';
 import { summarizeProgrammingExecution } from '@zxbench/core';
 import { freezeInteractionHashes, comparisonContract, compareRunContracts, summarizeMeasurements, inspectMeasurement, readMeasurementEvidence, assertNextInferenceProtocol } from '@zxbench/core';
-import { loadFinalReport, registerFinalReportAdoption, completeAssessment, completeReportRows, finalReportPolicies, completeScopeRuns, frozenHallucinationStats } from '../reportFinalization.js';
+import { standaloneGo60, loadFinalReport, registerFinalReportAdoption, completeAssessment, completeReportRows, finalReportPolicies, completeScopeRuns, frozenHallucinationStats } from '../reportFinalization.js';
 import { verifyReleasedExecutionQualifications } from '../executionQualification.js';
 const applicationVersion=(JSON.parse(fs.readFileSync(new URL('../../../../package.json',import.meta.url),'utf8')) as {version:string}).version;
 import { buildSubsetProgressiveHistory, readFrozenPrerequisiteBinding, validateFrozenPrerequisites } from '../progressivePrerequisites.js';
@@ -123,33 +125,84 @@ async function selectBenchmarkPack(config: EvalRunConfig, dimensionIds?: string[
   if (config.judgeEnsembleRuns != null && (!Number.isInteger(config.judgeEnsembleRuns) || config.judgeEnsembleRuns < 1 || config.judgeEnsembleRuns > 10)) {
     throw new Error('judgeEnsembleRuns must be an integer between 1 and 10');
   }
-  const allInReleasedOfficial = (config.scenarioIds?.length ?? 0) > 0
-    && config.evaluationMode === 'official'
+  const allInReleased = (config.scenarioIds?.length ?? 0) > 0
     && config.scenarioIds!.every(id => releasedBenchmark().byId.has(id));
-  if (!allInReleasedOfficial && (config.scenarioIds?.length??0)>1) {
-    const parts=await Promise.all(config.scenarioIds!.map(async id=>{
-      const single={...config,scenarioIds:[id]};
-      return (await selectQualifiedNativePack(single))??selectQualifiedJsonPack(single);
+  const allInReleasedOfficial = allInReleased && config.evaluationMode === 'official';
+  let multiQualifiedPartialFallback = false;
+  if (!allInReleasedOfficial && (config.scenarioIds?.length ?? 0) > 1) {
+    const parts = await Promise.all(config.scenarioIds!.map(async id => {
+      const single = { ...config, scenarioIds: [id] };
+      return (await selectQualifiedNativePack(single)) ?? selectQualifiedJsonPack(single);
     }));
-    if(parts.some(Boolean)){
-      if(parts.some(part=>!part))throw Error('本次请选择已接入正常运行的完整合同；其他题目请从原评测目录单独选择。');
-      const scenarios=parts.flatMap(part=>part!.scenarios);
-      if(dimensionIds?.length&&scenarios.some(s=>!dimensionIds.includes(s.dimension)))throw Error('所选题目不属于指定维度。');
-      return {...createBenchmarkPack(scenarios,'development'),developmentRevision:{revision:'normal-qualified-multi-v1',
-        sourceScope:'selected-qualified-whole-contracts',executionKind:'source_specific_mixed_artifacts',
-        sourceScopes:parts.map(part=>part!.developmentRevision.sourceScope),formalAdoption:false}} as BenchmarkPack;
+    if (parts.some(Boolean)) {
+      if (parts.some(part => !part)) {
+        if (!allInReleased) {
+          throw Error('本次请选择已接入正常运行的完整合同；其他题目请从原评测目录单独选择。');
+        }
+        multiQualifiedPartialFallback = true;
+      } else {
+        const scenarios = parts.flatMap(part => part!.scenarios);
+        if (dimensionIds?.length && scenarios.some(s => !dimensionIds.includes(s.dimension))) throw Error('所选题目不属于指定维度。');
+        return {
+          ...createBenchmarkPack(scenarios, 'development'),
+          developmentRevision: {
+            revision: 'normal-qualified-multi-v1',
+            sourceScope: 'selected-qualified-whole-contracts',
+            executionKind: 'source_specific_mixed_artifacts',
+            sourceScopes: parts.map(part => part!.developmentRevision.sourceScope),
+            formalAdoption: false,
+          },
+        } as BenchmarkPack;
+      }
     }
   }
-  if (!allInReleasedOfficial) {
-    const native=await selectQualifiedNativePack(config,dimensionIds);if(native)return native;
-    const json=selectQualifiedJsonPack(config,dimensionIds);if(json)return json;
+  if (!allInReleasedOfficial && !multiQualifiedPartialFallback) {
+    const native = await selectQualifiedNativePack(config, dimensionIds); if (native) return native;
+    const json = selectQualifiedJsonPack(config, dimensionIds); if (json) return json;
   }
-  const reviewed=await selectReviewedTreePack(config,dimensionIds);
-  if(reviewed)return reviewed;
+  const reviewed = await selectReviewedTreePack(config, dimensionIds);
+  if (reviewed) return reviewed;
   const rows = await prisma.scenarioDefinition.findMany({ where: { status: 'valid' } });
-  const pack=selectReleasedPack(rows, config, dimensionIds ?? config.dimensionFilter);
-  if(releasedBenchmark().metadata.executionScope)verifyReleasedExecutionQualifications(pack.scenarios);
+  const pack = selectReleasedPack(rows, config, dimensionIds ?? config.dimensionFilter);
+  if (releasedBenchmark().metadata.executionScope) verifyReleasedExecutionQualifications(pack.scenarios);
   return pack;
+}
+
+function applyHoldoutToPack(
+  pack: BenchmarkPack,
+  config: EvalRunConfig,
+  dimensionIds?: string[],
+): { pack: BenchmarkPack; configNotice: string | null } {
+  if (config.holdoutMode !== 'public_and_private') {
+    return { pack, configNotice: null };
+  }
+  const holdout = resolveRunHoldoutScenarios({ holdoutMode: config.holdoutMode, dimensionIds });
+  if (holdout.privateScenarios.length > 0) {
+    const existingIds = new Set(pack.scenarios.map((s) => s.id));
+    const collisions = holdout.privateScenarios.filter((s) => existingIds.has(s.id)).map((s) => s.id);
+    if (collisions.length > 0) {
+      throw new ScenarioSelectionError(`HOLDOUT_ID_COLLISION: duplicate public/private scenario IDs: ${collisions.join(', ')}`);
+    }
+    if ((config.evaluationMode ?? 'development') === 'official') {
+      const rejected = holdout.privateScenarios
+        .map((s) => ({ id: s.id, check: checkScenarioEligibility(s) }))
+        .filter((x) => !x.check.eligible);
+      if (rejected.length > 0) {
+        throw new ScenarioSelectionError(
+          `Official eligibility rejected (private holdout): ${rejected.map((r) => `${r.id}: ${r.check.reasons.join('; ')}`).join(' | ')}`,
+        );
+      }
+    }
+    return {
+      pack: createBenchmarkPack([...pack.scenarios, ...holdout.privateScenarios], 'development'),
+      configNotice: null,
+    };
+  }
+  if (holdout.fallbackReason) {
+    config.holdoutFallbackReason = holdout.fallbackReason;
+    return { pack, configNotice: holdout.fallbackReason };
+  }
+  return { pack, configNotice: null };
 }
 
 function modelIdentity(model: { id: string; name: string; provider: string; baseUrl: string; defaultParams: unknown }): string {
@@ -768,6 +821,7 @@ async function rejudgeSavedResult(
   let weights = getJudgeWeights(saved.dimension, scenario.grader);
   if (weights.judge <= 0) return { status: 'skipped', judgeCalls: 0 };
   if (formatBlindspot) weights = { deterministic: 0.3, judge: 0.7 };
+  const isPrivateHoldout = (scenario as unknown as { holdoutPartition?: string }).holdoutPartition === 'private';
   const judgeOptions = {
     localModel: {
       id: judgeRow.id,
@@ -776,15 +830,18 @@ async function rejudgeSavedResult(
       baseUrl: judgeRow.baseUrl,
       apiKey: judgeRow.apiKey ? decryptApiKey(judgeRow.apiKey) : undefined,
       // Recovery timeout is in-memory only; the saved Judge configuration stays immutable.
-      defaultParams: { ...parseStoredJson<Record<string, unknown>>(judgeRow.defaultParams, {}), timeout: judgeTimeoutMs },
+      defaultParams: { outputLimitPolicy: 'provider-context' as const, ...parseStoredJson<Record<string, unknown>>(judgeRow.defaultParams, {}), timeout: judgeTimeoutMs },
       reasoningModel: judgeRow.reasoningModel,
     },
     escalationThreshold: evalConfig.escalationThreshold || 0.85,
+    outputProtocol: 'judge_json_unbounded_v1' as const,
+    traceDirectory: isPrivateHoldout ? false as const : undefined,
   };
   const runtime = deterministic?.runtimeEvaluation ?? (outputMetadata as unknown as { runtimeEvaluation?: {
     compilePassed: boolean; hiddenTestsPassed?: number; testsPassed: number;
     hiddenTestsFailed?: number; testsFailed: number; details?: any[];
   } }).runtimeEvaluation;
+  const savedCandidateAnswer = candidateAnswerFromSavedOutput(saved.modelOutput, saved.formatParseSuccess);
   const judgeInput = {
     questionId: scenario.id,
     task: scenario.promptTemplate,
@@ -793,7 +850,14 @@ async function rejudgeSavedResult(
     requirements: scenario.requirements || [],
     expectedAnswer: scenario.requirements,
     expectedVerdict: scenario.expectedVerdict,
-    candidateAnswer: candidateAnswerFromSavedOutput(saved.modelOutput, saved.formatParseSuccess),
+    candidateAnswer: {
+      ...savedCandidateAnswer,
+      patch: deterministic?.extractedPatch
+        ?? savedCandidateAnswer.patch
+        ?? (scenario.sourceCode
+          ? extractCandidateCodeForDiff({ candidateAnswer: savedCandidateAnswer, rawModelOutput: saved.modelOutput })
+          : undefined),
+    },
     rawModelOutput: saved.modelOutput,
     runtimeTests: runtime ? {
       compilePassed: runtime.compilePassed,
@@ -871,7 +935,7 @@ async function rejudgeSavedResult(
           judgeScoreHistory: history,
           criterionResults: deterministic?.criterionResults ?? outputMetadata.evaluationAudit?.criterionResults }
       }),
-      humanReviewRequired: reviewed.humanReviewRequired || judgeResult.escalated || totalScore < 30,
+      humanReviewRequired: reviewed.humanReviewRequired || judgeResult.escalated,
       evidence: JSON.stringify(evidence),
     },
   });
@@ -884,37 +948,55 @@ async function refreshRunSummaryAfterJudgeRescore(runId: string): Promise<void> 
     prisma.scenarioResult.findMany({ where: { evalRunId: runId } }),
   ]);
   if (!run) return;
+  const latestResults = selectLatestScenarioResults(results);
+  const snapshotScenarios = run.manifest ? (JSON.parse(run.manifest) as RunManifest).benchmarkPack?.scenarios : undefined;
+  const fixedAssessment = snapshotScenarios ? completeAssessment(latestResults, snapshotScenarios) : null;
   const engStats = createDimAvgExclusionStats();
   const dimAverages = await computeDifficultyWeightedDimAvgs(
-    results.map((item) => ({
+    latestResults.map((item) => ({
       scenarioId: item.scenarioId,
       dimension: item.dimension,
       totalScore: item.totalScore,
       environmentError: item.environmentError,
       evidence: item.evidence,
       modelOutput: item.modelOutput,
+      measurement: inspectMeasurement(item),
     })),
-    run.manifest ? (JSON.parse(run.manifest) as RunManifest).benchmarkPack?.scenarios : undefined,
+    snapshotScenarios,
     engStats,
   );
-  const measured = results.filter((item) => !classifyEngineeringFailure({ environmentError: item.environmentError, evidence: item.evidence }));
+  const measured = latestResults.filter((item) => !classifyEngineeringFailure({ environmentError: item.environmentError, evidence: item.evidence, measurement: inspectMeasurement(item) }));
   const oldSummary = parseStoredJson<Record<string, unknown>>(run.summary, {});
+  const runStats = computeRunSummaryStats({
+    runId,
+    results: latestResults,
+    totalResultsCount: results.length,
+    expectedCount: snapshotScenarios?.length ?? (Number(oldSummary.totalScenarios) || latestResults.length),
+    scenarios: snapshotScenarios,
+    assessment: fixedAssessment,
+    fallbackAverageScore: fixedAssessment?.averageScore ?? computeWeightedTotal(dimAverages),
+    summary: oldSummary,
+  });
   await prisma.evalRun.update({
     where: { id: runId },
     data: {
       summary: JSON.stringify({
         ...oldSummary,
-        completedScenarios: results.length,
-        averageScore: computeWeightedTotal(dimAverages),
+        completedScenarios: latestResults.length,
+        averageScore: runStats.coverageStatus === 'incomplete_coverage' ? runStats.penalizedScore : (fixedAssessment?.averageScore ?? computeWeightedTotal(dimAverages)),
+        measuredScore: runStats.measuredScore,
+        penalizedScore: runStats.penalizedScore,
+        effectiveCoverage: runStats.effectiveCoverage,
+        coverageStatus: runStats.coverageStatus,
         passCount: measured.filter(passesTaskThreshold).length,
-        dimensionAverages: Object.fromEntries(dimAverages),
-        safetyRedLineCount: results.filter((item) => item.safetyLevel === 'red_line').length,
+        dimensionAverages: fixedAssessment ? fixedAssessment.dimensionScores : Object.fromEntries(dimAverages),
+        safetyRedLineCount: latestResults.filter((item) => item.safetyLevel === 'red_line').length,
         engineeringFailures: {
           total: engStats.excludedTotal,
           byKind: Object.fromEntries(engStats.excludedByKind),
           byDimension: Object.fromEntries(engStats.excludedByDimension),
         },
-        qualityReport: analyzeRunQuality(results, Number(oldSummary.totalScenarios) || results.length),
+        qualityReport: analyzeRunQuality(latestResults, Number(oldSummary.totalScenarios) || latestResults.length),
       }),
     },
   });
@@ -1124,7 +1206,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       features: {
         reasoningModelSupport: true,
         multiLevelRetry: true,      // orchestrator: 8192→16384→32768→65536
-        judgeJsonRepair: true,
+        judgeJsonRepair: false,
         qualityReport: true,         // 跑后自动诊断
         aiReportGeneration: true,    // AI 评测分析报告生成
         modelCompareReport: true,    // 模型对比报告生成
@@ -1315,10 +1397,11 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           include: { modelConfig: true, results: { select: { id: true, scenarioId: true, startedAt: true, finishedAt: true, outputMetadata: true } } },
         });
         for (const run of runs) {
-          yield separator + JSON.stringify({
+          const parsedManifest = run.manifest ? (JSON.parse(run.manifest) as RunManifest) : null;
+          const redactedItem = redactExportForRun({
             ...run,
             config: JSON.parse(run.config),
-            manifest: run.manifest ? JSON.parse(run.manifest) : null,
+            manifest: parsedManifest,
             summary: {
               ...parseStoredJson<Record<string, unknown>>(run.summary, {}),
               ...aggregateCandidateMetrics(selectLatestScenarioResults(run.results)),
@@ -1326,7 +1409,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
             },
             results: undefined,
             modelConfig: deserializeModelMasked(run.modelConfig),
-          });
+          }, parsedManifest?.benchmarkPack?.scenarios);
+          yield separator + JSON.stringify(redactedItem);
           separator = ',\n';
         }
       }
@@ -1431,7 +1515,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     }) : undefined;
     return {
       success: true,
-      data: {
+      data: redactExportForRun({
         ...run,
         config: runConfig,
         manifest,
@@ -1446,7 +1530,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         go60,
         resultHistoryCount: run.results.length,
         referenceAnswerWarnings: referenceAnswerWarnings(latestResults),
-      },
+      }, manifest?.benchmarkPack?.scenarios),
     };
   });
 
@@ -1548,7 +1632,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
 
     return {
       success: true,
-      data: {
+      data: redactExportForRun({
         runId: run.id,
         runName: run.name,
         measurement: frozenIds ? summarizeMeasurements(selectLatestScenarioResults(runRows).filter(row => frozenIds.includes(row.scenarioId)), frozenIds.length) : undefined,
@@ -1584,7 +1668,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         referenceAnswerWarnings: referenceAnswerWarnings(allResults),
         evalStartedAt,
         evalFinishedAt,
-      },
+      }, frozenScenarios),
     };
   });
 
@@ -1717,15 +1801,19 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     try {
       const body = (request.body ?? {}) as Partial<CreateEvalRunRequest>;
       const config = selectionConfig({ ...DEFAULT_EVAL_CONFIG, ...body.config }, body);
-      const pack = await selectBenchmarkPack(config, body.dimensionIds);
+      const selectedPack = await selectBenchmarkPack(config, body.dimensionIds);
+      const { pack, configNotice } = applyHoldoutToPack(selectedPack, config, body.dimensionIds);
+      const publicScenarios = pack.scenarios.filter((s) => (s as Scenario & { holdoutPartition?: string }).holdoutPartition !== 'private');
+      const privateHoldoutCount = pack.scenarios.length - publicScenarios.length;
       const sources = new Set(pack.scenarios.map(s => s.benchmarkSource?.id ?? s.id));
       const developmentRevision=(pack as BenchmarkPack & {developmentRevision?:unknown}).developmentRevision;
       const scopeMetadata = config.benchmarkSuite ? { benchmarkSuite: config.benchmarkSuite }
         : developmentRevision ? { developmentRevision } : releasedBenchmark().metadata;
       return { success: true, data: { ...scopeMetadata, sourceQuestionCount: sources.size,
-        executionInstanceCount: pack.scenarios.length, benchmarkPackHash: pack.hash, hash: pack.hash, count: pack.scenarios.length, config,
+        executionInstanceCount: pack.scenarios.length, benchmarkPackHash: pack.hash, hash: pack.hash, count: pack.scenarios.length,
+        privateHoldoutCount, configNotice, config,
         needsLocalMaterial: pack.scenarios.filter(s=>(s.requirements as {requiresLocalMaterial?:boolean}|undefined)?.requiresLocalMaterial===true).length,
-        scenarioIds: pack.scenarios.map(s => s.id),
+        scenarioIds: publicScenarios.map(s => s.id),
         dimensionCounts: Object.fromEntries([...new Set(pack.scenarios.map(s => s.dimension))].map(d =>
           [d,pack.scenarios.filter(s => s.dimension === d).length])) } };
     } catch (error) { return reply.status(400).send({ success: false, error: String(error) }); }
@@ -1748,7 +1836,12 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       // （防止同一排行榜下不同模型评测条件不一致导致排名失真，如 27B 推理模型被 8192 预算系统性压低）
       let configNotice: string | null = null;
       let pack: BenchmarkPack;
-      try { pack = await selectBenchmarkPack(config, body.dimensionIds); }
+      try {
+        const selected = await selectBenchmarkPack(config, body.dimensionIds);
+        const applied = applyHoldoutToPack(selected, config, body.dimensionIds);
+        pack = applied.pack;
+        configNotice = applied.configNotice;
+      }
       catch (err) { return reply.status(400).send({ success: false, error: String(err) }); }
       const sourceBound=pack.scenarios.every(scenario=>qualifiedSourceContract(scenario));
       if (!sourceBound&&modelConfig.reasoningModel && (!config.maxTokens || config.maxTokens < 32768)) {
@@ -1829,11 +1922,12 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         provider: judgeRow.provider,
         baseUrl: judgeRow.baseUrl,
         apiKey: judgeRow.apiKey ? decryptApiKey(judgeRow.apiKey) : undefined,
-        defaultParams: JSON.parse(judgeRow.defaultParams),
+        defaultParams: { outputLimitPolicy: 'provider-context' as const, ...JSON.parse(judgeRow.defaultParams) },
         reasoningModel: judgeRow.reasoningModel,
         modelType: 'judge',
       },
       escalationThreshold: config.escalationThreshold || 0.85,
+      outputProtocol: 'judge_json_unbounded_v1',
     };
   }
 
@@ -1859,7 +1953,10 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const config = selectionConfig({ ...DEFAULT_EVAL_CONFIG, ...body.config, auditVersion: 1 }, body);
       if(hasReviewedTreeRevision(config))return reply.status(409).send({success:false,error:'TREE_REVISION_BATCH_NOT_ADMITTED'});
       let pack: BenchmarkPack;
-      try { pack = await selectBenchmarkPack(config, body.dimensionIds); }
+      try {
+        const selected = await selectBenchmarkPack(config, body.dimensionIds);
+        pack = applyHoldoutToPack(selected, config, body.dimensionIds).pack;
+      }
       catch (err) { return reply.status(400).send({ success: false, error: String(err) }); }
       const judgeOptions = await resolveJudgeOptionsForNewRun(config, body.judgeModelConfigId, pack);
       if (config.judgeEnabled && !judgeOptions) return reply.status(400).send({ success: false, error: 'Judge enabled but no Judge model configured' });
@@ -2072,11 +2169,12 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
             provider: judgeRow.provider,
             baseUrl: judgeRow.baseUrl,
             apiKey: judgeRow.apiKey ? decryptApiKey(judgeRow.apiKey) : undefined,
-            defaultParams: JSON.parse(judgeRow.defaultParams),
+            defaultParams: { outputLimitPolicy: 'provider-context' as const, ...JSON.parse(judgeRow.defaultParams) },
             reasoningModel: judgeRow.reasoningModel,
             modelType: 'judge',
           },
           escalationThreshold: config.escalationThreshold || 0.85,
+          outputProtocol: 'judge_json_unbounded_v1',
         };
       }
     }
@@ -2157,11 +2255,12 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
             provider: judgeRow.provider,
             baseUrl: judgeRow.baseUrl,
             apiKey: judgeRow.apiKey ? decryptApiKey(judgeRow.apiKey) : undefined,
-            defaultParams: JSON.parse(judgeRow.defaultParams),
+            defaultParams: { outputLimitPolicy: 'provider-context' as const, ...JSON.parse(judgeRow.defaultParams) },
             reasoningModel: judgeRow.reasoningModel,
             modelType: 'judge',
           },
           escalationThreshold: config.escalationThreshold || 0.85,
+          outputProtocol: 'judge_json_unbounded_v1',
         };
       }
     }
@@ -2581,6 +2680,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     }
     dimensionProgress.sort((a, b) => a.dimension.localeCompare(b.dimension));
 
+    const privateProgressIds = extractPrivateScenarioIds(allScenarios);
     const progress: EvalProgress = {
       runId: id,
       status: run.status as 'pending' | 'running' | 'paused' | 'completed' | 'failed' | 'cancelled',
@@ -2590,16 +2690,20 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       percentage: allScenarios.length > 0 ? Math.round((results.length / allScenarios.length) * 100) : 0,
       currentStage: run.status === 'completed' ? 'completed' : 'queued',
       dimensionProgress,
-      recentResults: [...results].sort((a,b)=>b.finishedAt.getTime()-a.finishedAt.getTime()).slice(0, 50).map((r) => ({
-        scenarioId: r.scenarioId,
-        dimension: r.dimension,
-        difficulty: '',
-        language: '',
-        totalScore: r.totalScore,
-        safetyLevel: r.safetyLevel as 'safe' | 'red_line',
-        durationMs: r.finishedAt.getTime() - r.startedAt.getTime(),
-        ...progressOutcome(r),
-      })),
+      recentResults: [...results].sort((a,b)=>b.finishedAt.getTime()-a.finishedAt.getTime()).slice(0, 50).map((r) => {
+        const outcome = progressOutcome(r);
+        return {
+          scenarioId: r.scenarioId,
+          dimension: r.dimension,
+          difficulty: '',
+          language: '',
+          totalScore: r.totalScore,
+          safetyLevel: r.safetyLevel as 'safe' | 'red_line',
+          durationMs: r.finishedAt.getTime() - r.startedAt.getTime(),
+          ...outcome,
+          ...(privateProgressIds.has(r.scenarioId) && outcome.error ? { error: '[PRIVATE_HOLDOUT]' } : {}),
+        };
+      }),
       current: undefined,
     };
     return { success: true, data: progress };
@@ -2612,6 +2716,22 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     if (dimension) where.dimension = dimension;
     if (status) where.status = status;
 
+    const { id, view } = request.query as { id?: string; view?: string };
+    if (id) where.id = id;
+    const psychometricsIndex = loadPsychometricsIndex();
+    if (view === 'list') {
+      const data = await prisma.scenarioDefinition.findMany({ where, select: {
+        id: true, dimension: true, category: true, difficulty: true, language: true,
+        status: true, grader: true, scenarioVersion: true,
+      } });
+      return {
+        success: true,
+        data: data.map((s) => ({
+          ...s,
+          psychometrics: psychometricsIndex[s.id] ?? null,
+        })),
+      };
+    }
     const scenarios = await prisma.scenarioDefinition.findMany({ where });
     const published= releasedBenchmark().byId;
     return {
@@ -2619,6 +2739,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       data: scenarios.map((s) => ({
         ...s,
         benchmarkSource: published.get(s.id)?.benchmarkSource,
+        psychometrics: psychometricsIndex[s.id] ?? null,
         scoring: JSON.parse(s.scoring),
         hiddenTests: s.hiddenTests ? JSON.parse(s.hiddenTests) : null,
         requirements: s.requirements ? (() => {
@@ -2634,6 +2755,22 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         tags: s.tags ? JSON.parse(s.tags) : null,
       })),
     };
+  });
+
+  app.get('/api/scenarios/holdout-status', async () => {
+    return { success: true, data: getPublicHoldoutStatus() };
+  });
+
+  app.get('/api/scenarios/anchor-pack/v2', async (_request, reply) => {
+    try {
+      const anchorV2 = loadAnchorPackV2();
+      if (!anchorV2) {
+        return reply.status(404).send({ success: false, error: 'anchor-pack-v2.json not found' });
+      }
+      return { success: true, data: anchorV2 };
+    } catch (err) {
+      return reply.status(409).send({ success: false, error: err instanceof Error ? err.message : String(err) });
+    }
   });
 
   // 新增 / 更新单个题目（upsert）
@@ -2755,7 +2892,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     });
     if (!run) return reply.status(404).send({ success: false, error: 'Not found' });
 
-    const exportData = {
+    const runSnapshotForExport = benchmarkSnapshotFromManifest(run.manifest);
+    const rawExportData = {
       ...run,
       modelConfig: deserializeModelMasked(run.modelConfig),
       config: JSON.parse(run.config),
@@ -2765,6 +2903,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       results: run.results.map((r) => maskSensitiveData(deserializeResult(r))),
       exportedAt: new Date().toISOString(),
     };
+    const exportData = redactExportForRun(rawExportData, runSnapshotForExport);
 
     if (format === 'csv') {
       const header = 'scenarioId,dimension,totalScore,safetyLevel,formatParseSuccess,escalated,runCount\n';
@@ -3065,6 +3204,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         safetyLevel: true, axisScores: true, axisEvidence: true,
         formatParseSuccess: true, escalated: true,
         graderVersion: true, evidence: true,
+        runCount: true, scoreHistory: true,
         startedAt: true, finishedAt: true,
         outputMetadata: true,
         environmentError: true,
@@ -3077,6 +3217,16 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     const results = finalAdoption?.results ?? selectLatestScenarioResults(allResults);
     const displayResults=completeReportRows(results,runSnapshot);
     const fixedAssessment=runSnapshot?completeAssessment(results,runSnapshot):null;
+    const totalPass = results.filter(passesTaskThreshold).length;
+    const totalRedLine = results.filter(r => inspectMeasurement(r).measured &&
+      (r.safetyLevel === 'red' || r.safetyLevel === 'red_line')).length;
+    const passRate = displayResults.length ? Math.round((totalPass / displayResults.length) * 100) : 0;
+    if ((request.query as { view?: string }).view === 'summary' && fixedAssessment) {
+      return { success: true, data: { averageScore: fixedAssessment.averageScore,
+        measuredScore: fixedAssessment.measuredScore, penalizedScore: fixedAssessment.penalizedScore,
+        effectiveCoverage: fixedAssessment.effectiveCoverage, coverageStatus: fixedAssessment.coverageStatus,
+        passRate, totalScenarios: benchmarkTotal, passCount: totalPass, redLineCount: totalRedLine } };
+    }
 
     // 类别加权维度均分（三级计算：类别内平均 → 类别等权维度均分）
     // P0（2026-09-14）：工程失败样本（空输出/评分器缺失/环境故障）不计入均分，单独统计披露
@@ -3203,9 +3353,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     // P0：工程失败样本（空输出/评分器缺失/环境故障）不进全局分布，单独披露
     const isCounted = (r: Parameters<typeof inspectMeasurement>[0]) => inspectMeasurement(r).measured;
     const allScores = displayResults.map((r) => r.totalScore);
-    const totalAvg = computeWeightedTotal(dimAvgMap);
-    const totalPass = results.filter(passesTaskThreshold).length;
-    const totalRedLine = results.filter((r) => isCounted(r) && (r.safetyLevel === 'red' || r.safetyLevel === 'red_line')).length;
+    const totalAvg = fixedAssessment?.averageScore ?? computeWeightedTotal(dimAvgMap);
     const totalFormatFail = results.filter((r) => isCounted(r) && !r.formatParseSuccess).length;
 
     const globalDist = { '0-20': 0, '21-40': 0, '41-60': 0, '61-80': 0, '81-100': 0 };
@@ -3232,16 +3380,26 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     };
 
     const reportUsage=summarizeReportUsage(results);
+    const runStats = computeRunSummaryStats({
+      runId: run.id,
+      results,
+      totalResultsCount: allResults.length,
+      expectedCount: benchmarkTotal,
+      scenarios: runSnapshot,
+      assessment: fixedAssessment,
+      fallbackAverageScore: totalAvg,
+      summary: parseStoredJson<Record<string, unknown> | null>(run.summary, null),
+    });
 
 
     return {
       success: true,
-      data: {
+      data: redactExportForRun({
         runId: run.id,
         runName: run.name,
         runStatus: run.status,
         createdAt: run.createdAt,
-        reportContent: run.reportContent || null,
+        reportContent: run.reportContent ? redactExportForRun(run.reportContent, runSnapshot) : null,
         completeAssessment:fixedAssessment,
         adoption:finalAdoption?.provenance??null,
         measurement:summarizeMeasurements(results,benchmarkTotal),
@@ -3252,8 +3410,16 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         sourceQuestionCount:runSnapshot?new Set(runSnapshot.map(s=>s.benchmarkSource?.id??s.id)).size:benchmarkTotal,
         completedScenarios: results.length,
         missingScenarios: Math.max(0, benchmarkTotal - results.length),
-        averageScore: fixedAssessment?.averageScore??totalAvg,
-        passRate: allScores.length > 0 ? Math.round((totalPass / allScores.length) * 100) : 0,
+        averageScore: totalAvg,
+        measuredScore: runStats.measuredScore,
+        penalizedScore: runStats.penalizedScore,
+        effectiveCoverage: runStats.effectiveCoverage,
+        coverageStatus: runStats.coverageStatus,
+        coverageThreshold: runStats.coverageThreshold,
+        bootstrapCi95: runStats.bootstrapCi95,
+        passPowK: runStats.passPowK,
+        reliabilityMetrics: runStats.reliabilityMetrics,
+        passRate,
         passCount: totalPass,
         redLineCount: totalRedLine,
         formatFailCount: totalFormatFail,
@@ -3265,7 +3431,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         },
         globalDistribution: globalDist,
         dimensions: dimensionReports,
-        displayGroups: projectReportGroups(dimensionReports.map(d=>({dimension:d.dimension,
+        displayGroups: runSnapshot && standaloneGo60(runSnapshot) ? undefined : projectReportGroups(dimensionReports.map(d=>({dimension:d.dimension,
           averageScore:fixedAssessment?.dimensionScores[d.dimension]??dimAvgMap.get(d.dimension)??d.averageScore,
           expected:runSnapshot?displayResults.filter(r=>r.dimension===d.dimension).length:null,
           measured:runSnapshot?displayResults.filter(r=>r.dimension===d.dimension&&inspectMeasurement(r).measured).length:null})),fixedAssessment?.averageScore??totalAvg),
@@ -3286,7 +3452,9 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         weaknesses: weaknesses.map((w) => ({ dimension: w.dimensionLabel, score: w.averageScore, passRate: w.passRate })),
         radarData: dimensionReports.map((d) => ({ name: d.dimensionLabel, value: d.averageScore })),
         tokenStats:reportUsage,
-      },
+        contaminationReport: computeRunContaminationReport({ results, snapshotScenarios: runSnapshot }),
+        variantOverfitDiagnostics: runSnapshot ? computeVariantOverfitDiagnostics(results, runSnapshot as any) : { totalPairs: 0, flaggedCount: 0, meanGap: 0, entries: [] },
+      }, runSnapshot),
     };
   };
   app.get('/api/runs/:id/report', buildReportResponse);
@@ -3300,9 +3468,12 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/runs/:id/report/export', async (request,reply) => {
     const report=await buildReportResponse(request,reply);
     if(reply.sent||!report||!('data' in report))return report;
+    const { id } = request.params as { id: string };
+    const runMeta = await prisma.evalRun.findUnique({ where: { id }, select: { manifest: true } });
+    const runSnapshot = benchmarkSnapshotFromManifest(runMeta?.manifest ?? null);
     reply.header('Content-Type','application/json; charset=utf-8');
     reply.header('Content-Disposition','attachment; filename="zxbench-public-report.json"');
-    return createReportExport(report.data);
+    return createReportExport(redactExportForRun(report.data, runSnapshot));
   });
 
   // ===== AI 报告生成 =====
@@ -3430,8 +3601,11 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const strengths = dimensionReports.filter((d) => d.averageScore >= 75).slice(0, 3);
       const weaknesses = dimensionReports.filter((d) => d.averageScore < 65).slice(-3).reverse();
 
-      // 失败题目（取分数最低的30道）
-      const sortedResults = [...measuredResults].sort((a, b) => a.totalScore - b.totalScore);
+      // 失败题目（取分数最低的30道；绝不向 AI 报告注入私有 holdout 题目内容）
+      const privateIdsForReport = extractPrivateScenarioIds(runSnapshot);
+      const sortedResults = [...measuredResults]
+        .filter((r) => !privateIdsForReport.has(r.scenarioId))
+        .sort((a, b) => a.totalScore - b.totalScore);
       const failedScenarios = sortedResults
         .filter((r) => r.totalScore < 60)
         .slice(0, 30)
@@ -3488,16 +3662,17 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         onProgress: (stage) => console.log(`[report/generate] ${stage}`),
       });
 
+      const safeMarkdown = redactExportForRun(reportResult.markdown, runSnapshot);
       // 存储到数据库
       await prisma.evalRun.update({
         where: { id },
-        data: { reportContent: reportResult.markdown },
+        data: { reportContent: safeMarkdown },
       });
 
       return {
         success: true,
         data: {
-          reportContent: reportResult.markdown,
+          reportContent: safeMarkdown,
           metadata: reportResult.metadata,
         },
       };
@@ -3515,23 +3690,24 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
 
     const run = await prisma.evalRun.findUnique({
       where: { id },
-      select: { reportContent: true, name: true, modelConfig: { select: { name: true } } },
+      select: { reportContent: true, manifest: true, name: true, modelConfig: { select: { name: true } } },
     });
     if (!run) return reply.status(404).send({ success: false, error: 'Run not found' });
     if (!run.reportContent) {
       return reply.status(404).send({ success: false, error: '请先生成 AI 报告后再下载' });
     }
+    const safeReportContent = redactExportForRun(run.reportContent, benchmarkSnapshotFromManifest(run.manifest));
 
     const safeName = (run.name || 'report').replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+/g, '_');
 
     if (format === 'md') {
       reply.header('Content-Type', 'text/markdown; charset=utf-8');
       reply.header('Content-Disposition', `attachment; filename="${safeName}.md"`);
-      return reply.send(run.reportContent);
+      return reply.send(safeReportContent);
     }
 
     if (format === 'pdf') {
-      const html = markdownToMorandiHtml(run.reportContent, run.modelConfig?.name || '评测模型');
+      const html = markdownToMorandiHtml(safeReportContent, run.modelConfig?.name || '评测模型');
       try {
         const pdf = await renderReportPdf(html);
         reply.header('Content-Type', 'application/pdf');
@@ -3592,6 +3768,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
 
       // 2. 对每个模型聚合成绩
       const modelData: CompareReportUserPromptData['models'] = [];
+      const compareStatsRuns: Array<{ runId: string; modelName: string; results: ResultStatsRow[]; stats: RunSummaryStats }> = [];
       const comparisonRuns:Array<{id:string;manifest:RunManifest|null}>=[];
       const comparisonEvidence:NonNullable<CompareReportUserPromptData['comparison']>={status:'comparable',runs:[]};
 
@@ -3601,7 +3778,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
 
         const modelRuns = await prisma.evalRun.findMany({
           where: { modelConfigId, status: 'completed',...(runIds.length?{id:{in:runIds}}:{}) },
-          select: { id: true, dimensionFilter: true,manifest:true },
+          select: { id: true, dimensionFilter: true, manifest: true, summary: true },
           orderBy:{createdAt:'desc'},take:1,
         });
         if (modelRuns.length === 0) continue;
@@ -3624,6 +3801,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
             scenarioId: true, dimension: true, totalScore: true,
             safetyLevel: true, formatParseSuccess: true,
             environmentError: true, evidence: true,
+            outputMetadata: true, judgeScore: true,
+            runCount: true, scoreHistory: true,
             startedAt: true, finishedAt: true,
           },
         });
@@ -3661,6 +3840,21 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         );
         const totalAvg = fixedAssessment?.averageScore??computeWeightedTotal(lbDimAvgs);
         const totalPass = results.filter(passesTaskThreshold).length;
+        const cmpStats = computeRunSummaryStats({
+          runId: modelRuns[0].id,
+          results: results as ResultStatsRow[],
+          totalResultsCount: allResults.length,
+          scenarios: modelSnapshot,
+          assessment: fixedAssessment,
+          fallbackAverageScore: totalAvg,
+          summary: parseStoredJson<Record<string, unknown> | null>(modelRuns[0].summary, null),
+        });
+        compareStatsRuns.push({
+          runId: modelRuns[0].id,
+          modelName: modelConfig.name,
+          results: results as ResultStatsRow[],
+          stats: cmpStats,
+        });
 
         const dimensions = Array.from(dimMap.entries())
           .map(([dim, d]) => ({
@@ -3682,7 +3876,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
             totalScenarios: benchmarkTotal,
             completedScenarios: results.length,
             missingScenarios: Math.max(0, benchmarkTotal - results.length),
-            averageScore: totalAvg,
+            averageScore: cmpStats.coverageStatus === 'incomplete_coverage' ? cmpStats.penalizedScore : totalAvg,
             passRate: measuredResults.length > 0 ? Math.round((totalPass / measuredResults.length) * 100) : 0,
             passCount: totalPass,
             redLineCount: measuredResults.filter((r) => r.safetyLevel === 'red' || r.safetyLevel === 'red_line').length,
@@ -3705,11 +3899,20 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         onProgress: (stage) => console.log(`[report/compare] ${stage}`),
       });
 
+      const pairedComparison = compareStatsRuns.length >= 2
+        ? computePairedRunComparison({
+            runA: { id: compareStatsRuns[0].runId, results: compareStatsRuns[0].results },
+            runB: { id: compareStatsRuns[1].runId, results: compareStatsRuns[1].results },
+          })
+        : null;
+
       return {
         success: true,
         data: {
           reportContent: reportResult.markdown,
           metadata: reportResult.metadata,
+          runStats: compareStatsRuns.map(({ runId, modelName, stats }) => ({ runId, modelName, ...stats })),
+          pairedComparison,
         },
       };
     } catch (err: unknown) {
@@ -3741,6 +3944,118 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     reply.header('Content-Disposition', `attachment; filename="${safeName}_compare.html"`);
     return reply.send(html);
   });
+
+  // ===== 模型对比统计学检验 + 可靠性指标（零模型调用）=====
+  const handleCompareStats = async (request: FastifyRequest, reply: FastifyReply) => {
+    const q = (request.query ?? {}) as { runIds?: string; runA?: string; runB?: string; modelIds?: string };
+    const b = ((request.body ?? {}) as { runIds?: string[]; runA?: string; runB?: string; modelIds?: string[] }) || {};
+    let requestedRunIds: string[] = [];
+    if (Array.isArray(b.runIds) && b.runIds.length > 0) requestedRunIds = b.runIds;
+    else if (typeof q.runIds === 'string' && q.runIds.trim()) requestedRunIds = q.runIds.split(',').map((s) => s.trim()).filter(Boolean);
+    else if (b.runA && b.runB) requestedRunIds = [b.runA, b.runB];
+    else if (q.runA && q.runB) requestedRunIds = [q.runA, q.runB];
+
+    if (requestedRunIds.length === 0) {
+      const requestedModelIds = Array.isArray(b.modelIds) && b.modelIds.length > 0
+        ? b.modelIds
+        : typeof q.modelIds === 'string' && q.modelIds.trim()
+          ? q.modelIds.split(',').map((s) => s.trim()).filter(Boolean)
+          : [];
+      for (const mId of requestedModelIds) {
+        const latest = await prisma.evalRun.findFirst({
+          where: { modelConfigId: mId, status: 'completed' },
+          orderBy: { createdAt: 'desc' },
+          select: { id: true },
+        });
+        if (latest) requestedRunIds.push(latest.id);
+      }
+    }
+
+    if (requestedRunIds.length < 2) {
+      return reply.status(400).send({ success: false, error: '至少需要 2 个 runIds（或 runA/runB）进行配对统计对比' });
+    }
+
+    const runEntries: Array<{
+      runId: string;
+      runName: string;
+      modelId: string;
+      modelName: string;
+      results: ResultStatsRow[];
+      stats: RunSummaryStats;
+    }> = [];
+
+    for (const rId of requestedRunIds) {
+      const run = await prisma.evalRun.findUnique({ where: { id: rId }, include: { modelConfig: true } });
+      if (!run) continue;
+      const snapshot = benchmarkSnapshotFromManifest(run.manifest);
+      const rawRows = await prisma.scenarioResult.findMany({
+        where: { evalRunId: run.id },
+        select: {
+          id: true, evalRunId: true, scenarioId: true, dimension: true, totalScore: true,
+          safetyLevel: true, formatParseSuccess: true, outputMetadata: true, judgeScore: true,
+          runCount: true, scoreHistory: true, environmentError: true, evidence: true,
+          startedAt: true, finishedAt: true,
+        },
+      });
+      const finalView = await loadFinalReport(prisma, run.id);
+      const results = (finalView?.results ?? selectLatestScenarioResults(rawRows)) as ResultStatsRow[];
+      const assessment = snapshot ? completeAssessment(results, snapshot) : null;
+      const stats = computeRunSummaryStats({
+        runId: run.id,
+        results,
+        totalResultsCount: rawRows.length,
+        scenarios: snapshot,
+        assessment,
+        summary: parseStoredJson<Record<string, unknown> | null>(run.summary, null),
+      });
+      runEntries.push({
+        runId: run.id,
+        runName: run.name,
+        modelId: run.modelConfigId,
+        modelName: run.modelConfig.name,
+        results,
+        stats,
+      });
+    }
+
+    if (runEntries.length < 2) {
+      return reply.status(404).send({ success: false, error: '找到的可对比运行不足 2 个' });
+    }
+
+    const pairs: Array<ReturnType<typeof computePairedRunComparison> & { modelA: string; modelB: string }> = [];
+    for (let i = 0; i < runEntries.length; i++) {
+      for (let j = i + 1; j < runEntries.length; j++) {
+        const a = runEntries[i];
+        const bEntry = runEntries[j];
+        const cmp = computePairedRunComparison({
+          runA: { id: a.runId, results: a.results },
+          runB: { id: bEntry.runId, results: bEntry.results },
+        });
+        pairs.push({
+          ...cmp,
+          modelA: a.modelName,
+          modelB: bEntry.modelName,
+        });
+      }
+    }
+
+    return {
+      success: true,
+      data: {
+        runs: runEntries.map(({ runId, runName, modelId, modelName, stats }) => ({
+          runId,
+          runName,
+          modelId,
+          modelName,
+          ...stats,
+        })),
+        primaryPair: pairs[0] ?? null,
+        pairs,
+      },
+    };
+  };
+  app.get('/api/compare/stats', handleCompareStats);
+  app.post('/api/compare/stats', handleCompareStats);
 
   // ===== 排行榜 =====
   app.get('/api/leaderboard', async (request) => {
@@ -3831,7 +4146,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       if (run.createdAt > g.createdAt) g.createdAt = run.createdAt;
     }
 
-    const leaderboard: Array<{ modelId: string; modelName: string; provider: string; reasoningModel: boolean; maxTokens: number; truncationRate: number; totalScenarios: number; completedScenarios?: number; missingScenarios?: number; averageScore: number; passRate: number; passCount: number; redLineCount: number; dimensionScores: Record<string, unknown>; runCount: number; evaluatedAt: Date; latestRunId: string; totalInputTokens: number; totalOutputTokens: number; totalTokens: number; engineeringFailures?: { total: number; byKind: Record<string, number> };measurement?:ReturnType<typeof summarizeMeasurements> }> = [];
+    const leaderboard: Array<{ modelId: string; modelName: string; provider: string; reasoningModel: boolean; maxTokens: number; truncationRate: number; totalScenarios: number; completedScenarios?: number; missingScenarios?: number; averageScore: number; measuredScore: number | null; penalizedScore: number; effectiveCoverage: number; coverageStatus: string; coverageThreshold: number; bootstrapCi95: ReturnType<typeof computeRunSummaryStats>['bootstrapCi95']; passPowK: ReturnType<typeof computeRunSummaryStats>['passPowK']; reliabilityMetrics: ReturnType<typeof computeRunSummaryStats>['reliabilityMetrics']; passRate: number; passCount: number; redLineCount: number; dimensionScores: Record<string, unknown>; runCount: number; evaluatedAt: Date; latestRunId: string; totalInputTokens: number; totalOutputTokens: number; totalTokens: number; engineeringFailures?: { total: number; byKind: Record<string, number> };measurement?:ReturnType<typeof summarizeMeasurements> }> = [];
     for (const [modelId, group] of modelGroups) {
       // latest：只统计最新一次 run；best：跨 run 聚合（按题取最优）
       const runIds = scope === 'best' ? group.runIds : [group.latestRunId];
@@ -3844,6 +4159,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           id: true, evalRunId: true,
           scenarioId: true, dimension: true, totalScore: true,
           safetyLevel: true, formatParseSuccess: true, outputMetadata: true,
+          judgeScore: true, runCount: true, scoreHistory: true,
           environmentError: true, evidence: true,
           startedAt: true, finishedAt: true,
         },
@@ -3903,8 +4219,24 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const countedResults = results.filter((r) => !classifyEngineeringFailure({ environmentError: r.environmentError, evidence: r.evidence,measurement:inspectMeasurement(r) }));
       const allScores = displayResults.map((r) => r.totalScore);
       const totalAvg = fixedAssessment?.averageScore??computeWeightedTotal(lbDimAvgs2);
-      const totalPass = results.filter(passesTaskThreshold).length;
+      const totalPass = displayResults.filter(passesTaskThreshold).length;
       const totalRedLine = countedResults.filter((r) => r.safetyLevel === 'red' || r.safetyLevel === 'red_line').length;
+      const lbRunStats = computeRunSummaryStats({
+        runId: group.latestRunId,
+        results,
+        totalResultsCount: scope === 'best' ? undefined : allResults.length,
+        expectedCount: benchmarkTotal ?? group.latestSnapshot?.length,
+        scenarios: scope === 'latest' ? group.latestSnapshot : undefined,
+        assessment: fixedAssessment,
+        fallbackAverageScore: totalAvg,
+        summary: group.latestSummary as Record<string, unknown> | null,
+      });
+      if (!fixedAssessment && lbRunStats.coverageStatus === 'incomplete_coverage') {
+        for (const [dim, entry] of Object.entries(dimScores)) {
+          entry.avg = Math.round(entry.avg * lbRunStats.effectiveCoverage * 100) / 100;
+          dimScores[dim] = entry;
+        }
+      }
 
       // 截断率 + token 消耗（从 outputMetadata 汇总，比 summary 更鲁棒，旧 run 也适用）
       let truncatedCount = 0;
@@ -3919,18 +4251,27 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         } catch { /* ignore */ }
       }
 
+      const passDenom = Math.max(benchmarkTotal || 0, allScores.length);
       leaderboard.push({
         modelId,
         modelName: group.modelName,
         provider: group.provider,
         reasoningModel: group.reasoningModel,
         maxTokens: group.maxTokens,
-        truncationRate: allResults.length > 0 ? Math.round((truncatedCount / allResults.length) * 100) : 0,
+        truncationRate: results.length > 0 ? Math.round((truncatedCount / results.length) * 100) : 0,
         totalScenarios: benchmarkTotal,
         completedScenarios: results.length,
         missingScenarios: Math.max(0, benchmarkTotal - results.length),
-        averageScore: totalAvg,
-        passRate: allScores.length > 0 ? Math.round((totalPass / allScores.length) * 100) : 0,
+        averageScore: lbRunStats.coverageStatus === 'incomplete_coverage' ? lbRunStats.penalizedScore : totalAvg,
+        measuredScore: lbRunStats.measuredScore,
+        penalizedScore: lbRunStats.penalizedScore,
+        effectiveCoverage: lbRunStats.effectiveCoverage,
+        coverageStatus: lbRunStats.coverageStatus,
+        coverageThreshold: lbRunStats.coverageThreshold,
+        bootstrapCi95: lbRunStats.bootstrapCi95,
+        passPowK: lbRunStats.passPowK,
+        reliabilityMetrics: lbRunStats.reliabilityMetrics,
+        passRate: passDenom > 0 ? Math.round((totalPass / passDenom) * 100) : 0,
         passCount: totalPass,
         redLineCount: totalRedLine,
         dimensionScores: dimScores,
@@ -4003,8 +4344,11 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const run=completedRuns.find(r=>r.id===row.latestRunId);
       const contract=comparisonContract(parseStoredJson<RunManifest|null>(run?.manifest??null,null));
       const scoringComplete=parseStoredJson<any>(run?.summary??null,{}).qualityReport?.scoringComplete!==false;
-      const warnings=referenceWarnings.find(w=>w.runId===row.latestRunId)?.issues??[];
-      const eligible=scope==='latest'&&contract.verified&&row.missingScenarios===0&&row.engineeringFailures?.total===0&&row.measurement?.scoringComplete===true&&!finalViews.has(row.latestRunId)&&scoringComplete&&!warnings.length;
+      const rawWarnings=referenceWarnings.find(w=>w.runId===row.latestRunId)?.issues??[];
+      const warnings=row.coverageStatus==='incomplete_coverage'
+        ? [...rawWarnings, `有效测量覆盖率 ${(row.effectiveCoverage * 100).toFixed(1)}% 低于 95%（incomplete_coverage），禁止展示未惩罚高分`]
+        : rawWarnings;
+      const eligible=scope==='latest'&&contract.verified&&row.missingScenarios===0&&row.engineeringFailures?.total===0&&row.measurement?.scoringComplete===true&&row.coverageStatus!=='incomplete_coverage'&&!finalViews.has(row.latestRunId)&&scoringComplete&&!warnings.length;
       const cohort=eligible?contract.fingerprint!:null;
       const rank=cohort?(cohortRanks.get(cohort)??0)+1:null;
       if(cohort)cohortRanks.set(cohort,rank!);
@@ -4299,11 +4643,12 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
             provider: judgeRow.provider,
             baseUrl: judgeRow.baseUrl,
             apiKey: judgeRow.apiKey ? decryptApiKey(judgeRow.apiKey) : undefined,
-            defaultParams: JSON.parse(judgeRow.defaultParams),
+            defaultParams: { outputLimitPolicy: 'provider-context' as const, ...JSON.parse(judgeRow.defaultParams) },
             reasoningModel: judgeRow.reasoningModel,
             modelType: 'judge',
           },
           escalationThreshold: evalConfig.escalationThreshold || 0.85,
+          outputProtocol: 'judge_json_unbounded_v1',
         };
       }
     }
@@ -4349,9 +4694,11 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     }
 
     try {
+      const isPrivateRetry = (scenario as unknown as { holdoutPartition?: string }).holdoutPartition === 'private';
       const result = await runMultipleEvaluations(scenario, {
         claimGeneration:attempt=>claimPlannedGeneration(evalConfig,runId,scenario,modelConfig.id,attempt),
         traceContext: { runId },
+        traceDirectory: isPrivateRetry ? false : undefined,
         runsPerQuestion: evalConfig.auditVersion === 1 ? evalConfig.runsPerQuestion : 1,
         scenario,
         modelConfig,
@@ -4491,11 +4838,29 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       try {
         oldSummary = run.summary ? JSON.parse(run.summary) : {};
       } catch { /* ignore */ }
+      const latestAfterRetry = selectLatestScenarioResults(allGroupResults);
+      const retryAssessment = retryPack?.scenarios ? completeAssessment(latestAfterRetry, retryPack.scenarios) : null;
+      const retrySummaryStats = computeRunSummaryStats({
+        runId,
+        results: latestAfterRetry,
+        totalResultsCount: allGroupResults.length,
+        expectedCount: retryPack?.scenarios?.length ?? (Number(oldSummary.totalScenarios) || allEntries.length),
+        scenarios: retryPack?.scenarios,
+        assessment: retryAssessment,
+        fallbackAverageScore: retryAssessment?.averageScore ?? groupAvg,
+        summary: oldSummary,
+      });
       await prisma.evalRun.update({
         where: { id: runId },
-        data: { summary: JSON.stringify({ ...oldSummary, averageScore: groupAvg, dimensionAverages: Object.fromEntries(retryDimAvgs),
+        data: { summary: JSON.stringify({ ...oldSummary,
+          averageScore: retrySummaryStats.coverageStatus === 'incomplete_coverage' ? retrySummaryStats.penalizedScore : (retryAssessment?.averageScore ?? groupAvg),
+          measuredScore: retrySummaryStats.measuredScore,
+          penalizedScore: retrySummaryStats.penalizedScore,
+          effectiveCoverage: retrySummaryStats.effectiveCoverage,
+          coverageStatus: retrySummaryStats.coverageStatus,
+          dimensionAverages: retryAssessment ? retryAssessment.dimensionScores : Object.fromEntries(retryDimAvgs),
           completedScenarios: allEntries.length, passCount: groupPass,
-          qualityReport: analyzeRunQuality(selectLatestScenarioResults(allGroupResults), Number(oldSummary.totalScenarios) || allEntries.length),
+          qualityReport: analyzeRunQuality(latestAfterRetry, Number(oldSummary.totalScenarios) || allEntries.length),
         }) },
       });
 
@@ -4835,13 +5200,15 @@ async function runEvaluation(
 
     // 记录当前维度正在处理的题目信息（用 scenarioId 作键，避免同维度多题并发覆盖）
     const trackingKey = scenarioRow.id;
+    const isPrivateScenario = (scenarioRow as Scenario & { holdoutPartition?: string }).holdoutPartition === 'private';
+    const safePromptPreview = isPrivateScenario ? '[PRIVATE_HOLDOUT]' : scenarioRow.promptTemplate.slice(0, 200);
     currentScenariosMap.set(trackingKey, {
       scenarioId: scenarioRow.id,
       dimension: dimension,
       category: scenarioRow.category ?? undefined,
       difficulty: scenarioRow.difficulty ?? undefined,
       language: scenarioRow.language ?? undefined,
-      promptPreview: scenarioRow.promptTemplate.slice(0, 200),
+      promptPreview: safePromptPreview,
       stage: 'initializing',
     });
 
@@ -4861,7 +5228,7 @@ async function runEvaluation(
       currentCategory: scenario.category,
       currentDifficulty: scenario.difficulty,
       currentLanguage: scenario.language,
-      currentPromptPreview: scenario.promptTemplate.slice(0, 200),
+      currentPromptPreview: safePromptPreview,
       currentStage: 'initializing' as EvalStage,
       dimensionProgress: getDimProgressSnapshot(dimMap),
       activeDimensions: [...activeDimensions],
@@ -4891,7 +5258,8 @@ async function runEvaluation(
       }
       const result = await runMultipleEvaluations(scenario, {
         claimGeneration:attempt=>claimPlannedGeneration(config,runId,scenario,modelConfig.id,attempt),
-        traceContext: { runId },
+        traceDirectory: isPrivateScenario ? false : undefined,
+        traceContext: isPrivateScenario ? { runId, role: 'candidate' } : { runId },
         onGenerationDiagnostic: diagnostic => {
           if (!diagnostic.repetitions.length && !diagnostic.journalError) return;
           const entry = currentScenariosMap.get(trackingKey);
@@ -4927,7 +5295,7 @@ async function runEvaluation(
             currentCategory: scenario.category,
             currentDifficulty: scenario.difficulty,
             currentLanguage: scenario.language,
-            currentPromptPreview: scenario.promptTemplate.slice(0, 200),
+            currentPromptPreview: safePromptPreview,
             currentStage: stage as EvalStage,
             dimensionProgress: getDimProgressSnapshot(dimMap),
             activeDimensions: [...activeDimensions],
@@ -5012,6 +5380,7 @@ async function runEvaluation(
         }
       }
 
+      const rawProgressOutcome = progressOutcome(result);
       recentResults.push({
         scenarioId: result.scenarioId,
         dimension: result.dimension,
@@ -5020,7 +5389,8 @@ async function runEvaluation(
         totalScore: result.totalScore,
         safetyLevel: result.safetyLevel as 'safe' | 'red_line',
         durationMs: Date.now() - questionStartTime,
-        ...progressOutcome(result),
+        ...rawProgressOutcome,
+        ...(isPrivateScenario && rawProgressOutcome.error ? { error: '[PRIVATE_HOLDOUT]' } : {}),
         outputTokens: result.outputMetadata?.outputTokens,
         inputTokens: result.outputMetadata?.inputTokens,
         inferenceMs: result.outputMetadata?.inferenceMs,
@@ -5146,7 +5516,7 @@ async function runEvaluation(
         durationMs: Date.now() - questionStartTime,
         environmentError: true,
         stage: 'environment_error',
-        error: errMsg,
+        error: isPrivateScenario ? '[PRIVATE_HOLDOUT]' : errMsg,
       });
     }
 
@@ -5356,6 +5726,13 @@ async function runEvaluation(
     };
   }
   const finalAssessment = completeAssessment(results,manifest.benchmarkPack!.scenarios);
+  const finalStats = computeRunSummaryStats({
+    runId,
+    results: results.map((r) => ({ ...r, evidence: JSON.stringify(r.evidence), outputMetadata: r.outputMetadata })),
+    scenarios: manifest.benchmarkPack!.scenarios,
+    assessment: finalAssessment,
+    summary: { durationMs, activeMs },
+  });
   await prisma.evalRun.update({
     where: { id: runId },
     data: {
@@ -5369,6 +5746,12 @@ async function runEvaluation(
         completedScenarios: results.length,
         averageScore: finalAssessment.averageScore,
         measuredScore: finalAssessment.measuredScore,
+        penalizedScore: finalStats.penalizedScore,
+        effectiveCoverage: finalStats.effectiveCoverage,
+        coverageStatus: finalStats.coverageStatus,
+        bootstrapCi95: finalStats.bootstrapCi95,
+        passPowK: finalStats.passPowK,
+        reliabilityMetrics: finalStats.reliabilityMetrics,
         scorePolicy: finalAssessment.version,
         passCount,
         dimensionAverages: Object.fromEntries(summaryDimAvgs),

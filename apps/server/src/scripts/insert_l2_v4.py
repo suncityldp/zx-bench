@@ -13,9 +13,11 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-DB = Path(r"J:/AI/zxbench-webui/apps/data/zxbench_experiment.db")
-SRC = Path(r"J:/AI/zxbench-webui/apps/server/src/scripts/l2_pilot_v4_questions.json")
-BACKUP_DIR = Path(r"J:/AI/zxbench-webui/apps/data/backups")
+SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SCRIPT_DIR.parents[3]
+DB = REPO_ROOT / "apps" / "data" / "zxbench_experiment.db"
+SRC = SCRIPT_DIR / "l2_pilot_v4_questions.json"
+BACKUP_DIR = REPO_ROOT / "apps" / "data" / "backups"
 
 ALL_COLS = [
     "id", "dimension", "category", "difficulty", "language", "locale", "status", "tier",

@@ -6,9 +6,12 @@
 //
 // 用法: node apps/server/src/scripts/verify-env-isolation.mjs
 // ============================================================
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 
-const DB_PATH = (process.env.ZXBENCH_DB_PATH || 'J:/AI/zxbench-webui/apps/data/zxbench.db');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DB_PATH = process.env.ZXBENCH_DB_PATH || path.resolve(__dirname, '../../../data/zxbench.db');
 const db = new DatabaseSync(DB_PATH);
 db.exec('PRAGMA busy_timeout = 15000');
 

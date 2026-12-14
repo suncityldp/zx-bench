@@ -25,8 +25,10 @@ import sys
 import uuid
 from pathlib import Path
 
-SRC = Path(r"J:/AI/zxbench-webui/apps/server/src/scripts/l2_pilot_questions.json")
-GOLD = Path(r"J:/AI/zxbench-webui/apps/server/src/scripts/l2_pilot_gold.json")
+SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SCRIPT_DIR.parents[3]
+SRC = SCRIPT_DIR / "l2_pilot_questions.json"
+GOLD = SCRIPT_DIR / "l2_pilot_gold.json"
 
 
 # ---------- 复刻 patchParser.parseFileBlocks ----------
@@ -99,7 +101,7 @@ def parse_file_blocks(output: str):
 # 临时目录必须放在可被 docker 挂载的盘上，并转成 docker 可识别格式。
 # tempfile 默认给 C:\Users\...\Temp，docker -v 无法直接挂载（会静默挂起），
 # 故固定放在工作区 data 下，并把 `J:/x` 转成 `//j/x`。
-TMP_ROOT = Path(r"J:/AI/zxbench-webui/apps/data/tmp_verify")
+TMP_ROOT = REPO_ROOT / "apps" / "data" / "tmp_verify"
 
 
 def to_docker_path(p: str) -> str:

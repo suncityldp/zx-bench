@@ -2,7 +2,7 @@ import {test} from 'node:test';import assert from 'node:assert/strict';import fs
 import {fileURLToPath} from 'node:url';
 import {materializeProjectV3,witnessedSuiteV3} from '../data/execution/program-engineering/project-evidence-v3.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
-const parent=process.env.ZXB_NATIVE_TEST_DIR??'J:/AI/zxbench-runtime/audits/v037-full-closure-20261211/native-v3';fs.mkdirSync(parent,{recursive:true});
+const parent=process.env.ZXB_NATIVE_TEST_DIR??path.join(os.tmpdir(),'zxbench-native-v3');fs.mkdirSync(parent,{recursive:true});
 const snapshot=files=>({captureVersion:3,snapshotComplete:true,protectedOk:true,files:Object.fromEntries(Object.entries(files).map(([name,content])=>[name,{type:'file',base64:Buffer.from(content).toString('base64'),mode:0o644}]))});
 async function cleanup(project){assert(path.resolve(project).startsWith(path.resolve(parent)+path.sep+'native-project-v3-'));await fs.promises.rm(project,{recursive:true,force:true});}
 test('physical snapshots preserve binary bytes and absence without starter-file restoration',async()=>{

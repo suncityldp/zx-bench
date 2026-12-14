@@ -92,13 +92,13 @@ export default function ReportList() {
     const outstanding = pageRows.filter(row => !summaries[row.runId]);
     async function load(entry: ReportEntry) {
       try {
-        const res = await fetch('/api/runs/' + encodeURIComponent(entry.runId) + '/report', { signal: controller.signal });
+        const res = await fetch('/api/runs/' + encodeURIComponent(entry.runId) + '/report?view=summary', { signal: controller.signal });
         const json = await res.json();
         if (res.ok && json.success) {
           const report = json.data;
           return {
             ...entry,
-            averageScore: observedNumber(report.completeAssessment?.averageScore ?? report.averageScore),
+            averageScore: observedNumber(report.penalizedScore ?? report.completeAssessment?.averageScore ?? report.averageScore),
             passRate: observedNumber(report.passRate),
             passCount: observedNumber(report.passCount),
             totalScenarios: report.totalScenarios ?? entry.totalScenarios,
