@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto';
+import crypto, {createHash} from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -6,26 +6,50 @@ import {spawnSync} from 'node:child_process';
 import {callModel, DEFAULT_EVALUATION_TIME_LIMIT_MS} from '../packages/core/dist/index.js';
 import {createRequire} from 'node:module';
 import {decryptApiKey} from '../apps/server/dist/modelSecrets.js';
-import {officeFileProgram} from './office-file-program.mts';
+import {officeFileProgram, parsesAsPython} from './office-file-program.mts';
 import type {ModelChatMessage, ModelParams, ModelToolDefinition} from '@zxbench/types';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const storage=JSON.parse(await fs.readFile(path.join(root,'OFFICE_STORAGE.json'),'utf8'));
 const store=path.resolve(root,storage.officeDataRoot);
 const python=process.env.ZXBENCH_OFFICE_PYTHON ?? (process.platform==='win32'?'python':'python3');
-const modelId=process.argv[3];
-if(!modelId)throw Error('Usage: tsx scripts/office-anchor-file-run.mts <case ID> <model configuration ID> [suite]');
-const suite=process.argv[4]??'formal-1.2';
-if(!['development','formal','formal-1.1','formal-1.1.1','formal-1.2'].includes(suite))throw Error('Unknown office file suite');
+
+const rawArgs=process.argv.slice(2);
+const positional=rawArgs.filter(arg=>!arg.startsWith('--'));
+const flagArgs=rawArgs.filter(arg=>arg.startsWith('--'));
+const flagValue=(prefix:string)=>flagArgs.find(arg=>arg.startsWith(prefix+'='))?.slice(prefix.length+1);
+
+const caseId=positional[0];
+const modelId=positional[1];
+if(!modelId)throw Error('Usage: tsx scripts/office-anchor-file-run.mts <case ID> <model configuration ID> [suite] [--batch=<id>] [--max-reasoning-tokens=<n>]');
+const suite=positional[2]??'formal-2.0';
+if(!['development','formal','formal-1.1','formal-1.1.1','formal-1.2','formal-2.0'].includes(suite))throw Error('Unknown office file suite');
+
+const batchIdRaw=flagValue('--batch')??process.env.ZXBENCH_OFFICE_BATCH_ID?.trim();
+const batchId=batchIdRaw && batchIdRaw.trim() ? batchIdRaw.trim() : undefined;
+if(batchId && !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(batchId))throw Error('Invalid --batch identifier');
+
+const maxReasoningRaw=flagValue('--max-reasoning-tokens')??process.env.ZXBENCH_OFFICE_MAX_REASONING_TOKENS;
+let explicitMaxReasoning:number|undefined;
+if(maxReasoningRaw!=null && maxReasoningRaw!==''){
+  const parsed=Number(maxReasoningRaw);
+  if(!Number.isInteger(parsed)||parsed<=0)throw Error('Invalid --max-reasoning-tokens value');
+  explicitMaxReasoning=parsed;
+}
+
+const deferPanel=flagArgs.includes('--defer-panel');
+// Default to folding prior-turn reasoning tokens to prevent multi-turn KV/context bloat.
+const omitPriorToolReasoning=!flagArgs.includes('--keep-prior-tool-reasoning');
+
 const hash=(data:Buffer|string)=>createHash('sha256').update(data).digest('hex');
 const registryNames=suite.startsWith('formal-')?['file-release-'+suite.slice(7)+'.json']:suite==='formal'?['file-release.json']:['workflow-registry.json','file-cases.json','file-expansion.json','file-formulas.json'];
 const catalogs=await Promise.all(registryNames.map(name=>fs.readFile(path.join(root,'data/office',name))));
 const release=suite!=='development'?JSON.parse(catalogs[0].toString()):undefined;
 const releaseHash=release?hash(catalogs[0]):undefined;
 const catalog={cases:catalogs.flatMap(bytes=>JSON.parse(bytes.toString()).cases)};
-const entry=catalog.cases.find((item:{id:string})=>item.id===process.argv[2]);
+const entry=catalog.cases.find((item:{id:string})=>item.id===caseId);
 if(!entry)throw Error('Provide a registered office case ID');
-if(suite==='formal-1.1'&&process.argv[5]==='--defer-panel'){
+if(suite==='formal-1.1'&&deferPanel){
   const erratum=JSON.parse(await fs.readFile(path.join(root,'data/office/extension-erratum.json'),'utf8'));
   if(erratum.parentReleaseSha256===releaseHash&&erratum.retired===entry.id){
     console.log('Retired from the first-response batch by source erratum: '+entry.id);
@@ -36,13 +60,13 @@ if(!release&&entry.id.startsWith('OFF-V2-')){
   const rubrics=JSON.parse(await fs.readFile(path.join(root,'data/office/file-rubrics.json'),'utf8'));
   if(!rubrics[entry.id])throw Error('Case held: the frozen source verifier lacks required reference evidence');
 }
-const image='zxbench/office-files:1';
+const image=(release?.candidateImage as string|undefined)??(suite==='formal-2.0'?'zxbench/office-files:2':'zxbench/office-files:1');
 const inspection=spawnSync('docker',['image','inspect','--format','{{.Id}}',image],{encoding:'utf8'});
-if(inspection.status!==0)throw Error('Build the office file image before inference');
+if(inspection.status!==0)throw Error('Build the office file image before inference: '+image);
 const imageId=inspection.stdout.trim();
 if(release&&(release.candidateImageId!==imageId||hash(await fs.readFile(path.join(store,entry.rubric.file)))!==entry.rubric.sha256))
   throw Error('Runtime or rubric differs from the frozen office release');
-const omitPriorToolReasoning=process.argv[5]==='--omit-prior-tool-reasoning';
+
 const {PrismaClient}=createRequire(new URL('../apps/server/package.json',import.meta.url))('@prisma/client');
 const db=new PrismaClient();
 const model=await db.modelConfig.findUniqueOrThrow({where:{id:modelId}}).finally(()=>db.$disconnect());
@@ -59,20 +83,22 @@ const bytes=await fs.readFile(path.join(caseDir,'manifest.json'));
 if(hash(bytes)!==entry.manifestSha256)throw Error('Office case manifest changed');
 const manifest=JSON.parse(bytes.toString('utf8'));
 const names=Object.keys(manifest.files);
-for(const name of names){
-  if(path.basename(name)!==name||hash(await fs.readFile(path.join(caseDir,'public',name)))!==manifest.files[name])
-    throw Error('Office input changed: '+name);
+for(const fileName of names){
+  if(path.basename(fileName)!==fileName||hash(await fs.readFile(path.join(caseDir,'public',fileName)))!==manifest.files[fileName])
+    throw Error('Office input changed: '+fileName);
 }
-if(process.argv[5]==='--defer-panel'&&suite.startsWith('formal-')){
+const REQUEST_DIR_RE=/^[a-z0-9][a-z0-9_-]*-file-[A-Za-z0-9]+$/i;
+if(deferPanel&&suite.startsWith('formal-')){
   const claims=path.join(store,'file-expansion-1.1','submission-claims');
   await fs.mkdir(claims,{recursive:true});
-  const claim=path.join(claims,hash(model.id).slice(0,24)+'-'+entry.id+'-'+entry.manifestSha256+'.json');
+  const claim=path.join(claims,hash(model.id).slice(0,24)+(batchId?'-'+batchId:'')+'-'+entry.id+'-'+entry.manifestSha256+'.json');
   for(const previous of await fs.readdir(store,{withFileTypes:true})){
-    if(!previous.isDirectory()||!/^(qwen|deepseek|basalt|model)-file-[A-Za-z0-9]+$/.test(previous.name))continue;
+    if(!previous.isDirectory()||!REQUEST_DIR_RE.test(previous.name))continue;
     let prior;
     try{prior=JSON.parse(await fs.readFile(path.join(store,previous.name,'request.json'),'utf8'));}
     catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')continue;throw error;}
-    if(prior.modelConfigId===model.id&&prior.caseId===entry.id&&prior.manifestSha256===entry.manifestSha256&&prior.fileReleaseSha256===releaseHash){
+    if(prior.modelConfigId===model.id&&prior.caseId===entry.id&&prior.manifestSha256===entry.manifestSha256
+      &&prior.fileReleaseSha256===releaseHash&&(prior.batchId??undefined)===batchId){
       console.log('Existing frozen request: '+previous.name);
       process.exit(0);
     }
@@ -82,28 +108,44 @@ if(process.argv[5]==='--defer-panel'&&suite.startsWith('formal-')){
 }
 const directory=await fs.mkdtemp(path.join(store,'model-file-'));
 const publicInputs=path.join(directory,'input');
+const workspaceDir=path.join(directory,'workspace');
 await fs.mkdir(publicInputs);
+await fs.mkdir(workspaceDir);
 for(const file of names){
   const content=await fs.readFile(path.join(caseDir,'public',file));
   if(hash(content)!==manifest.files[file])throw Error('Public input changed during staging');
   await fs.writeFile(path.join(publicInputs,file),content,{flag:'wx'});
 }
-const info=async(name:string)=>fs.readFile(path.join(publicInputs,name),'utf8');
-const userPrompt=[await info('任务说明.md'),...(names.includes('数据字典.md')?[await info('数据字典.md')]:[]),'公开文件：'+names.join('、'),
-  '请提交一个可直接执行的 Python 程序。运行时可从 /input 读取上述完整原件，请把全部交付文件保存到 /output。',
-  '可先调用 inspect_files 阅读实际文件。可用 Python 标准库、openpyxl、python-docx、python-pptx、pypdf。最终请仅输出程序，或一个 Python 代码块。'].join('\n\n');
+const info=async(fileName:string)=>fs.readFile(path.join(publicInputs,fileName),'utf8');
+const promptParts=[
+  await info('任务说明.md'),
+  ...(names.includes('数据字典.md')?[await info('数据字典.md')]:[]),
+  '公开文件：'+names.join('、'),
+  '请提交一个可直接执行的独立 Python 程序。正式运行时仅挂载只读 /input 与可写 /output，程序须从 /input 读取原件并将全部交付文件写入 /output（切勿依赖 /workspace 中的临时文件，切勿对 /output 根目录本身执行 shutil.rmtree(\'/output\')）。',
+  ...(manifest.verifierArgument==='overlay-root'||manifest.verifierArgument==='overlay-file'
+    ? ['注意：当前 /input 为只读挂载；所有需新建或更新的工作区相对路径（如 input/... 或 environment/...）请按相同相对路径写入 /output 下（如 /output/input/...）。'] : []),
+  '探索阶段可多次调用 inspect_files（内含只读 /input 与跨轮持久可写的 /workspace，可在 /workspace 中增量编写与调试脚本及中间产物）。最终请仅输出完整独立的 Python 程序（或单个 ```python 代码块）。',
+];
+const userPrompt=promptParts.join('\n\n');
 const allowance=DEFAULT_EVALUATION_TIME_LIMIT_MS;
 const params={...storedParams,timeout:allowance,hardTimeoutMs:allowance,retryCount:0,outputLimitPolicy:'provider-context' as const};
-const tools:ModelToolDefinition[]=[{type:'function',function:{name:'inspect_files',description:'Read public /input files using Python; print the relevant observations. Changes in /tmp are discarded.',
+const tools:ModelToolDefinition[]=[{type:'function',function:{name:'inspect_files',description:'Run Python against read-only /input and persistent read-write /workspace (preserved across turns; /tmp is discarded). Print relevant observations.',
   parameters:{type:'object',properties:{code:{type:'string'}},required:['code'],additionalProperties:false}}}];
 const save=(file:string,data:unknown)=>fs.writeFile(path.join(directory,file),JSON.stringify(data,null,2),{flag:'wx'});
 const deadline=Date.now()+allowance;
-await save('request.json',{modelConfigId:model.id,deadlineAt:deadline,caseId:entry.id,manifestSha256:entry.manifestSha256,fileReleaseSha256:releaseHash,name,product,baseUrl,imageId,params:{hardTimeoutMs:allowance},userPrompt,tools,
-  ...(omitPriorToolReasoning?{toolHistoryPolicy:'omit_prior_assistant_reasoning'}:{})});
+await save('request.json',{
+  modelConfigId:model.id,deadlineAt:deadline,caseId:entry.id,manifestSha256:entry.manifestSha256,fileReleaseSha256:releaseHash,
+  name,product,baseUrl,imageId,params:{hardTimeoutMs:allowance},userPrompt,tools,
+  ...(batchId?{batchId}:{}),
+  ...(explicitMaxReasoning!=null?{maxReasoningTokens:explicitMaxReasoning}:{}),
+  ...(omitPriorToolReasoning?{toolHistoryPolicy:'omit_prior_assistant_reasoning'}:{}),
+});
 console.log(directory);
 try {
   const messages:ModelChatMessage[]=[{role:'user',content:userPrompt}];
   let response;
+  let toolTruncationRetried=false;
+  let answerTruncationRetried=false;
   for(let turn=1;;turn++){
     let streamRetried=false;
     let providerRetries=0;
@@ -116,7 +158,8 @@ try {
         response=await callModel({config:{id:model.id,name,baseUrl,provider:'openai',apiKey:key,defaultParams:storedParams},
           params:{...params,timeout:remaining,hardTimeoutMs:remaining},userPrompt,messages,tools,parallelToolCalls:false,
           exactNativeMessages:true,stream:true,retryUnsupportedStreamOptions:false,httpTimeoutMs:remaining,
-          constraints:{maxReasoningTokens:98000,hardTimeLimitMs:remaining},traceDirectory:path.join(directory,traceName)});
+          constraints:{hardTimeLimitMs:remaining,...(explicitMaxReasoning!=null?{maxReasoningTokens:explicitMaxReasoning}:{})},
+          traceDirectory:path.join(directory,traceName)});
         const terminal=response.generationDiagnostics?.at(-1);
         if(suite.startsWith('formal-')&&terminal?.stopSource==='stream_eof'&&!terminal.providerFinishReason){
           if(streamRetried)throw Error('Provider stream ended before the finish marker in turn '+turn);
@@ -143,48 +186,82 @@ try {
         await new Promise(resolve=>setTimeout(resolve,waitMs));
       }
     }
-    if(!response.toolCalls?.length)break;
-    messages.push({role:'assistant',content:response.content,
-      ...(omitPriorToolReasoning?{}:{reasoning_content:response.reasoningContent??''}),tool_calls:response.toolCalls});
-    for(const call of response.toolCalls){
-      if(call.function.name!=='inspect_files')throw Error('Unknown office tool');
-      const {code}=JSON.parse(call.function.arguments);
-      if(typeof code!=='string')throw Error('Expected Python source');
-      const container='office-read-'+crypto.randomUUID();
-      const read=spawnSync('docker',['run','--rm','--pull','never','--name',container,'--network','none','--read-only',
-        '--user','65534:65534','--cap-drop','ALL','--security-opt','no-new-privileges','--memory','1g','--pids-limit','64',
-        '--cpus','2','--tmpfs','/tmp:rw,nosuid,nodev,size=128m','--workdir','/tmp','--mount',
-        'type=bind,src='+publicInputs+',dst=/input,readonly','-i','--entrypoint','python',imageId,'-'],
-        {input:code,encoding:'utf8',timeout:Math.max(1,deadline-Date.now()),maxBuffer:1024*1024,windowsHide:true});
-      if(read.error)spawnSync('docker',['rm','--force',container],{stdio:'ignore'});
-      if((read.error as NodeJS.ErrnoException|undefined)?.code==='ETIMEDOUT'&&Date.now()>=deadline){
-        await save('inspection-timeout.json',{container,turn,toolCallId:call.id,deadline,observedAt:Date.now(),code:'ETIMEDOUT'});
-        throw Error('Office task deadline reached');
+    if(response.toolCalls?.length){
+      messages.push({role:'assistant',content:response.content,
+        ...(omitPriorToolReasoning?{}:{reasoning_content:response.reasoningContent??''}),tool_calls:response.toolCalls});
+      for(const call of response.toolCalls){
+        if(call.function.name!=='inspect_files')throw Error('Unknown office tool');
+        let code:string;
+        try{
+          const parsed=JSON.parse(call.function.arguments);
+          if(typeof parsed?.code!=='string')throw new SyntaxError('Expected JSON object with string code');
+          code=parsed.code;
+        }catch(error){
+          if(error instanceof SyntaxError && suite.startsWith('formal-') && !toolTruncationRetried && deadline-Date.now()>15000){
+            toolTruncationRetried=true;
+            messages.push({role:'tool',tool_call_id:call.id||'truncated',content:JSON.stringify({
+              error:'TOOL_ARGUMENTS_TRUNCATED',
+              detail:'上一轮 inspect_files 参数过长被截断导致 JSON 不完整。请改写简短的增量探测脚本，并将大段草稿脚本拆分写入 /workspace 后再测试。',
+            })});
+            continue;
+          }
+          throw error;
+        }
+        const container='office-read-'+crypto.randomUUID();
+        const read=spawnSync('docker',['run','--rm','--pull','never','--name',container,'--network','none','--read-only',
+          '--user','65534:65534','--cap-drop','ALL','--security-opt','no-new-privileges','--memory','1g','--pids-limit','64',
+          '--cpus','2','--tmpfs','/tmp:rw,nosuid,nodev,size=128m','--workdir','/tmp',
+          '--mount','type=bind,src='+publicInputs+',dst=/input,readonly',
+          '--mount','type=bind,src='+workspaceDir+',dst=/workspace',
+          '-i','--entrypoint','python',imageId,'-'],
+          {input:code,encoding:'utf8',timeout:Math.max(1,deadline-Date.now()),maxBuffer:1024*1024,windowsHide:true});
+        if(read.error)spawnSync('docker',['rm','--force',container],{stdio:'ignore'});
+        if((read.error as NodeJS.ErrnoException|undefined)?.code==='ETIMEDOUT'&&Date.now()>=deadline){
+          await save('inspection-timeout.json',{container,turn,toolCallId:call.id,deadline,observedAt:Date.now(),code:'ETIMEDOUT'});
+          throw Error('Office task deadline reached');
+        }
+        if(read.status===125)throw Error('Office file inspection container unavailable');
+        const observation=(read.stdout??'')+(read.stderr??'')+(read.error?.message??'');
+        const remMs=Math.max(0,deadline-Date.now());
+        const remainingSeconds=Math.floor(remMs/1000);
+        const budget={
+          turn,
+          remainingSeconds,
+          remainingMinutes:Number((remMs/60000).toFixed(1)),
+          ...(remMs<=8*60*1000?{deadlineWarning:'剩余作答时间不足 8 分钟：请立即收敛并输出可直接运行的 Python 交付程序写入 /output，避免超时未交卷。'}:{}),
+        };
+        messages.push({role:'tool',tool_call_id:call.id,content:JSON.stringify({exitCode:read.status,output:observation.slice(0,32000),truncated:observation.length>32000,budget})});
       }
-      if(read.status===125)throw Error('Office file inspection container unavailable');
-      const observation=(read.stdout??'')+(read.stderr??'')+(read.error?.message??'');
-      const remMs=Math.max(0,deadline-Date.now());
-      const remainingSeconds=Math.floor(remMs/1000);
-      const budget={
-        turn,
-        remainingSeconds,
-        remainingMinutes:Number((remMs/60000).toFixed(1)),
-        ...(remMs<=8*60*1000?{deadlineWarning:'剩余作答时间不足 8 分钟：请立即收敛并输出可直接运行的 Python 交付程序写入 /output，避免超时未交卷。'}:{}),
-      };
-      messages.push({role:'tool',tool_call_id:call.id,content:JSON.stringify({exitCode:read.status,output:observation.slice(0,32000),truncated:observation.length>32000,budget})});
+      continue;
     }
+
+    const rawAnswer=response.content.trim();
+    const extracted=officeFileProgram(rawAnswer,python);
+    const validPython=parsesAsPython(extracted,python);
+    if(response.finishReason==='length'&&!validPython){
+      if(!answerTruncationRetried&&deadline-Date.now()>15000){
+        answerTruncationRetried=true;
+        messages.push({role:'assistant',content:response.content});
+        messages.push({role:'user',content:'上一条回复因输出长度限制被截断，代码不完整。请结合你已在 /workspace 中验证过的思路，直接输出一个精简、完整且通过语法检查的独立 Python 代码块（从 /input 读取原件并写入 /output），不要附带冗长说明。'});
+        continue;
+      }
+      await save('response.json',{answer:rawAnswer,finishReason:response.finishReason,usage:response.usage,truncatedUnparseable:true});
+      throw Error('Model output truncated by length before a complete Python program was produced');
+    }
+    break;
   }
   if(Date.now()>=deadline)throw Error('Office task deadline reached');
-  const answer=response.content.trim();
-  await save('response.json',{answer,finishReason:response.finishReason,usage:response.usage});
-  if(!answer && response.generationDiagnostics?.at(-1)?.stopSource==='stream_eof' && response.finishReason==='unknown')
+  const answer=response!.content.trim();
+  await save('response.json',{answer,finishReason:response!.finishReason,usage:response!.usage});
+  if(!answer && response!.generationDiagnostics?.at(-1)?.stopSource==='stream_eof' && response!.finishReason==='unknown')
     throw Error('Stream ended without a final answer or provider finish marker');
   const candidate=path.join(directory,'candidate.py');
   const program=officeFileProgram(answer,python);
   await fs.writeFile(candidate,program,{flag:'wx'});
   const execution=spawnSync(python,['-B','-X','utf8',path.join(root,'scripts/office_file_candidate.py'),
     '--case',entry.id,'--product',product,'--candidate',candidate,'--image',imageId,'--provenance','candidate','--suite',suite,'--model-request',path.basename(directory),
-    ...(process.argv[5]==='--defer-panel'?['--defer-panel']:[])],
+    ...(batchId?['--batch',batchId]:[]),
+    ...(deferPanel?['--defer-panel']:[])],
     {cwd:root,encoding:'utf8',windowsHide:true});
   await save('execution-link.json',{status:execution.status,stdout:execution.stdout,stderr:execution.stderr});
   if(execution.status!==0)throw Error('Office artifact runner failed');
@@ -199,6 +276,9 @@ try {
     else throw Error(sanitized);
   }else if(suite.startsWith('formal-')&&error instanceof SyntaxError){
     const measured=spawnSync(python,['-B','-X','utf8',path.join(root,'scripts/office_file_timeout.py'),directory,'--invalid-tool-call'],{encoding:'utf8',windowsHide:true});
+    if(measured.status===0)console.log(measured.stdout.trim());else throw Error(sanitized);
+  }else if(suite.startsWith('formal-')&&sanitized==='Model output truncated by length before a complete Python program was produced'){
+    const measured=spawnSync(python,['-B','-X','utf8',path.join(root,'scripts/office_file_timeout.py'),directory,'--truncated-answer'],{encoding:'utf8',windowsHide:true});
     if(measured.status===0)console.log(measured.stdout.trim());else throw Error(sanitized);
   }else throw Error(sanitized);
 }

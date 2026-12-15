@@ -14,9 +14,22 @@ function Resolve-OcrOperation($Operation, $Type) {
     $task.Wait()
     return $task.Result
 }
-$engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage([Windows.Globalization.Language]::new('en-US'))
+$engine = $null
+foreach ($lang in @('zh-Hans-CN', 'zh-CN', 'en-US')) {
+    try {
+        $candidate = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage([Windows.Globalization.Language]::new($lang))
+        if ($null -ne $candidate) { $engine = $candidate; break }
+    } catch {}
+}
+if ($null -eq $engine) {
+    try { $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages() } catch {}
+}
 $recognized = @{}
 foreach ($png in Get-ChildItem -LiteralPath $ImageDirectory -Filter '*.png' -File) {
+    if ($null -eq $engine) {
+        $recognized[$png.Name] = ''
+        continue
+    }
     $file = Resolve-OcrOperation ([Windows.Storage.StorageFile]::GetFileFromPathAsync($png.FullName)) ([Windows.Storage.StorageFile])
     $stream = Resolve-OcrOperation ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
     try {

@@ -1,5 +1,9 @@
-export async function officeCloudProfile(provider: 'qwen' | 'deepseek') {
-  const prefix = 'ZXBENCH_OFFICE_' + provider.toUpperCase();
+export async function officeCloudProfile(provider: string) {
+  if (!/^[a-z0-9][a-z0-9_-]*$/i.test(provider)) {
+    throw Error('Invalid office reviewer provider identifier: ' + provider);
+  }
+  const normalized = provider.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+  const prefix = 'ZXBENCH_OFFICE_' + normalized;
   const name = process.env[prefix + '_MODEL'];
   const baseUrl = process.env[prefix + '_BASE_URL'];
   const key = process.env[prefix + '_API_KEY'];

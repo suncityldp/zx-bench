@@ -4,11 +4,11 @@ import { DownloadOutlined } from '@ant-design/icons';
 import {Link, useSearchParams} from 'react-router-dom';
 import type { ColumnsType } from 'antd/es/table';
 
-type OfficeFileReport = {suite:'v1'|'v2'|'formal'|'formal-1.1'|'formal-1.1.1'|'formal-1.2';release?:{version:string;separateCases:{id:string;title:string;reason:string}[]};cases:{id:string;title:string;difficulty?:string;split?:string;
+type OfficeFileReport = {suite:'v1'|'v2'|'formal'|'formal-1.1'|'formal-1.1.1'|'formal-1.2'|'formal-2.0';release?:{version:string;separateCases:{id:string;title:string;reason:string}[]};cases:{id:string;title:string;difficulty?:string;split?:string;
     calibration?:Record<string,number>;frequency?:{taskId:number;occupation:string;statement:string;date:string;n:number;moreThanWeeklyOrHigherPct:number}}[];
     heldCases:{id:string;title:string}[];runs:{id:string;caseId?:string;product?:string;provenance?:string;measurementIssue?:string;delivered?:boolean;timeLimited?:boolean;
     score:{totalScore:number|null;earned?:number;possible?:number}|null}[];modelScores:{
-    product:string;imageId:string;cohort?:string;attempts:number;measuredCases:number;requiredCases:number;
+    product:string;imageId:string;cohort?:string;batchId?:string|null;repeatedCases?:number;attempts:number;measuredCases:number;requiredCases:number;
     deliveredCases?:number;timeoutCases?:number;deliveryRate?:number|null;deliveredQualityScore?:number|null;
     measuredSubsetScore:number|null;officeScore:number|null;
   }[]};
@@ -20,7 +20,8 @@ export default function OfficeFileScores(){
   const compact = Grid.useBreakpoint().sm === false;
   const anchorOnly = params.get('anchor') === '66';
   const [officeIds, setOfficeIds] = useState<string[]>([]);
-  const [suite,setSuite]=useState<Suite>('formal-1.2');
+  const [suite,setSuite]=useState<Suite>('formal-2.0');
+  const [anchorSuite,setAnchorSuite]=useState<Suite>('formal-2.0');
   const [fileReport,setReport]=useState<OfficeFileReport>();
   const [error,setError]=useState('');
   const [revision, setRevision] = useState(0);
@@ -29,13 +30,16 @@ export default function OfficeFileScores(){
     setReport(undefined);
     setError('');
     async function load(){
+      let targetSuite: Suite = suite;
       if (anchorOnly) {
         const anchor = await fetch('/api/scenarios/anchor-pack/office', {signal:controller.signal});
         const pack = await anchor.json();
         if (!anchor.ok || !pack.success) throw Error(pack.error ?? '抽检办公题集暂不可用');
         setOfficeIds(pack.data.officeIds);
+        targetSuite = (pack.data.officeSuite ?? 'formal-2.0') as Suite;
+        setAnchorSuite(targetSuite);
       }
-      const response=await fetch('/api/office/file-results?suite='+(anchorOnly?'formal-1.2':suite),{signal:controller.signal});
+      const response=await fetch('/api/office/file-results?suite='+targetSuite,{signal:controller.signal});
       const body=await response.json();
       if(!response.ok||!body.success)throw Error(body.error??'文件成绩暂不可用');
       if(!controller.signal.aborted)setReport(body.data);
@@ -44,13 +48,13 @@ export default function OfficeFileScores(){
     return ()=>controller.abort();
   },[suite,anchorOnly,revision]);
   const visibleCases = fileReport?.cases.filter(task => !anchorOnly || officeIds.includes(task.id)) ?? [];
-  const downloadSuite = anchorOnly ? 'formal-1.2' : suite;
+  const downloadSuite = anchorOnly ? anchorSuite : suite;
   type ModelScore = OfficeFileReport['modelScores'][number];
   const scoreColumns: ColumnsType<ModelScore> = [
     { key: 'model', title: '模型', dataIndex: 'product', width: 170, render: modelName },
     ...(fileReport?.release ? [{
       key: 'cohort', title: '作答批次', dataIndex: 'cohort',
-      render: (value: string) => ({ pairedBaseline: '同版基线（含沿用答卷）', calibration: '校准参考', formal: '正式模型调用', submitted: '外部提交' }[value] ?? value),
+      render: (value: string, row: ModelScore) => ({ pairedBaseline: '同版基线（含沿用答卷）', calibration: '校准参考', formal: '正式模型调用', submitted: '外部提交' }[value] ?? value) + (row.batchId ? ' · ' + row.batchId : ''),
     }] : []),
     { key: 'attempts', title: '运行次数', dataIndex: 'attempts' },
     { key: 'coverage', title: '已测题目', width: 80, render: (_, row) => row.measuredCases + '/' + row.requiredCases },
@@ -76,7 +80,7 @@ export default function OfficeFileScores(){
       <div className="office-score-actions">
         {anchorOnly ? <Link to="/office" className="workspace-action">查看完整题集</Link> :
           <Select<Suite> aria-label="办公题集" value={suite} onChange={setSuite}
-          options={[{value:'formal-1.2',label:'办公文件 1.2'},{value:'formal-1.1.1',label:'历史成绩 1.1.1'},{value:'formal-1.1',label:'1.1 勘误前记录'},{value:'formal',label:'正式办公成绩 1.0'},{value:'v2',label:'扩展题库校准成绩'},{value:'v1',label:'六题历史成绩'}]} />}
+          options={[{value:'formal-2.0',label:'办公文件 2.0'},{value:'formal-1.2',label:'历史成绩 1.2'},{value:'formal-1.1.1',label:'历史成绩 1.1.1'},{value:'formal-1.1',label:'1.1 勘误前记录'},{value:'formal',label:'正式办公成绩 1.0'},{value:'v2',label:'扩展题库校准成绩'},{value:'v1',label:'六题历史成绩'}]} />}
         {fileReport && <Button href={'/api/office/file-results?suite=' + downloadSuite} icon={<DownloadOutlined />} download>
           下载成绩与记录 JSON
         </Button>}
@@ -94,7 +98,7 @@ export default function OfficeFileScores(){
       <Tabs defaultActiveKey={anchorOnly ? 'tasks' : 'models'} items={[
         ...(!anchorOnly ? [{ key: 'models', label: '模型汇总', children: <>
           {compact && <p className="data-caption office-table-hint">左右滑动查看全部指标。</p>}
-          <Table rowKey={row=>JSON.stringify([row.product,row.imageId,row.cohort])} size="middle" scroll={{ x: 900 }} pagination={false} dataSource={fileReport.modelScores}
+          <Table rowKey={row=>JSON.stringify([row.product,row.imageId,row.cohort,row.batchId??null])} size="middle" scroll={{ x: 900 }} pagination={false} dataSource={fileReport.modelScores}
         locale={{emptyText:'尚无候选模型的文件执行成绩'}} columns={compact ? compactScores : scoreColumns} />
           </>
         }] : []),
@@ -120,7 +124,7 @@ export default function OfficeFileScores(){
           <summary>题库与岗位任务频率依据</summary>
           <Typography.Paragraph>数据为美国 O*NET 31.0 调查中，选择“多于每周一次”或更高频率的受访者占比。同一岗位活动可对应多道题。</Typography.Paragraph>
           <Table rowKey="id" size="small" scroll={{ x: 730 }} pagination={{pageSize:6}} dataSource={visibleCases} columns={[
-            {title:'业务任务',dataIndex:'title'},{title:'难度',dataIndex:'difficulty',render:(v:string)=>({easy:'基础',medium:'中等',hard:'困难'}[v]??v)},{title:'调查职业与活动',render:(_,c)=>c.frequency&&
+            {title:'业务任务',dataIndex:'title'},{title:'难度',dataIndex:'difficulty',render:(v:string)=>({easy:'基础',medium:'中等',hard:'困难',adversarial:'对抗'}[v]??v)},{title:'调查职业与活动',render:(_,c)=>c.frequency&&
               <span title={c.frequency.statement}>{c.frequency.occupation} · {c.frequency.taskId}</span>},
             {title:'调查时间',render:(_,c)=>c.frequency?.date},{title:'样本量',render:(_,c)=>c.frequency?.n},
             {title:'频率占比',render:(_,c)=>c.frequency?.moreThanWeeklyOrHigherPct.toFixed(2)+'%'},

@@ -7,7 +7,7 @@ import {officeCloudProfile} from './office-cloud-profile.mjs';
 import type {ModelChatMessage,ModelToolDefinition} from '@zxbench/types';
 
 const [provider,caseDir,run,attempt]=process.argv.slice(2);
-if(provider!=='qwen'&&provider!=='deepseek')throw Error('Unknown office reviewer');
+if(!provider||!/^[a-z0-9][a-z0-9_-]*$/i.test(provider))throw Error('Unknown office reviewer: '+provider);
 const {name,baseUrl,key}=await officeCloudProfile(provider);
 const policy=await fs.readFile(path.join(caseDir,'private','panel.txt'),'utf8');
 const criteria=JSON.parse(await fs.readFile(path.join(caseDir,'private','criteria.json'),'utf8')) as {id:string;score:number;criterion:string}[];
@@ -18,8 +18,13 @@ const manifest=JSON.parse(await fs.readFile(path.join(caseDir,'manifest.json'),'
 const dir=path.join(run,'panel-'+provider+'-'+attempt);
 await fs.mkdir(dir);
 const allowance=3600000;
+const providerExtra=provider==='qwen'
+  ? {enable_thinking:true,thinking_budget:200000,preserve_thinking:true}
+  : provider==='deepseek'
+    ? {thinking:{type:'enabled'},reasoning_effort:'max'}
+    : undefined;
 const params={timeout:allowance,hardTimeoutMs:allowance,retryCount:0,outputLimitPolicy:'provider-context' as const,
-  reasoningBudgetManagedByProvider:true,extra:provider==='qwen'?{enable_thinking:true,thinking_budget:200000,preserve_thinking:true}:{thinking:{type:'enabled'},reasoning_effort:'max'}};
+  ...(providerExtra?{reasoningBudgetManagedByProvider:true,extra:providerExtra}:{})};
 const tools:ModelToolDefinition[]=[{type:'function',function:{name:'inspect_delivery',description:'Read actual sealed files with Python. /submitted contains the delivery, /materials contains original sources, /values contains LibreOffice recalculated copies when available. Use openpyxl, python-docx, python-pptx, pypdf or standard library. Print relevant evidence.',
   parameters:{type:'object',properties:{code:{type:'string'}},required:['code'],additionalProperties:false}}}];
 const userPrompt=JSON.stringify({workplaceRequest:prompt,sourceFiles:files,numberOfSubmittedFiles:listing.fileCount,

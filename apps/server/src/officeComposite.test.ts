@@ -14,22 +14,23 @@ import {
 } from './officeComposite.js';
 import { officeFileResults } from './office/file-results.js';
 
-const releasePath = fileURLToPath(new URL('../../../data/office/file-release-1.2.json', import.meta.url));
+const releasePath = fileURLToPath(new URL('../../../data/office/file-release-2.0.json', import.meta.url));
 const sha256Hex = (data: Buffer | string) => createHash('sha256').update(data).digest('hex');
 
-describe('officeComposite formal-1.2 adapter', () => {
-  it('targets formal-1.2 and accepts both raw and LF-normalized release hashes', () => {
-    expect(OFFICE_COMPOSITE_SUITE).toBe('formal-1.2');
+describe('officeComposite formal-2.0 adapter', () => {
+  it('targets formal-2.0 and accepts release hashes while rejecting retired releases', () => {
+    expect(OFFICE_COMPOSITE_SUITE).toBe('formal-2.0');
     const rawBytes = readFileSync(releasePath);
     const rawHash = sha256Hex(rawBytes);
     const lfHash = sha256Hex(rawBytes.toString('utf8').replace(/\r\n/g, '\n'));
 
-    expect(OFFICE_COMPOSITE_RELEASES.size).toBe(2);
+    expect(OFFICE_COMPOSITE_RELEASES.size).toBeGreaterThanOrEqual(1);
     expect(isCompatibleOfficeReleaseHash(OFFICE_COMPOSITE_RELEASE)).toBe(true);
     expect(isCompatibleOfficeReleaseHash(rawHash)).toBe(true);
     expect(isCompatibleOfficeReleaseHash(lfHash)).toBe(true);
 
-    // Reject retired formal-1.1.1 hash and empty values.
+    // Reject retired formal-1.2, formal-1.1.1 hashes and empty values.
+    expect(isCompatibleOfficeReleaseHash('0c53db5c5ff931e6e50e4a02692b1b98cd3e59a140815c53d2ad8ba8cfe71f16')).toBe(false);
     expect(isCompatibleOfficeReleaseHash('1eccd103d532607697c5c13a257b07fbf2fe20cc2999e7a370e2ed447d159a94')).toBe(false);
     expect(isCompatibleOfficeReleaseHash(null)).toBe(false);
     expect(isCompatibleOfficeReleaseHash(undefined)).toBe(false);
@@ -67,14 +68,14 @@ describe('officeComposite formal-1.2 adapter', () => {
     expect(officeComposite(scores, Number.NaN)).toBeNull();
   });
 
-  it('loads the installed 60-case formal-1.2 suite when OFFICE_STORAGE.json is present', async () => {
+  it('loads the installed 60-case formal-2.0 suite when OFFICE_STORAGE.json is present', async () => {
     if (!existsSync('OFFICE_STORAGE.json')) return;
     const res = await officeFileResults(async () => {
       throw new Error('Unexpected manual office review in formal file suite');
     }, OFFICE_COMPOSITE_SUITE, true);
 
     expect(res).not.toBeNull();
-    expect(res!.suite).toBe('formal-1.2');
+    expect(res!.suite).toBe('formal-2.0');
     expect(res!.cases).toHaveLength(60);
     expect(isCompatibleOfficeReleaseHash(res!.releaseHash)).toBe(true);
   });

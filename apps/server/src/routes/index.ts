@@ -31,7 +31,7 @@ import { registerReliabilityRoutes } from '../reliability.js';
 import {registerDifficultyRoutes} from '../difficultyProfiles.js';
 import { registerGoRoutes } from '../go/routes.js';
 import { registerOfficeRoutes } from '../office/routes.js';
-import { officeFileResults } from '../office/file-results.js';
+import { officeFileResults, type FileSuite } from '../office/file-results.js';
 import { OfficeWorkflow } from '../office/workflow.js';
 import { OFFICE_COMPOSITE_VERSION, OFFICE_COMPOSITE_SUITE, OFFICE_COMPOSITE_RELEASE, isCompatibleOfficeReleaseHash, officeComposite, officeProfile, combineAgentExecution, projectAnchorScenarios } from '../officeComposite.js';
 import { registerOfficeWorkflowRoutes } from '../office/workflow-routes.js';
@@ -1140,7 +1140,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   await registerCalibrationRoutes(app, prisma);
   await registerReliabilityRoutes(app, prisma);
   await registerDifficultyRoutes(app, prisma);
-  const officeRelease = () => ['1.2', '1.1.1']
+  const officeRelease = () => ['2.0', '1.2', '1.1.1']
     .map(version => new URL('../../../../data/office/file-release-' + version + '.json', import.meta.url))
     .find(file => fs.existsSync(file));
   const resources = () => ({
@@ -1696,7 +1696,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   function officeAnchorPack(frozenScenarios?: Scenario[]) {
     const file = new URL('../../../../data/scenarios/anchor-pack-66-office.json', import.meta.url);
     const pack = JSON.parse(fs.readFileSync(file, 'utf8')) as {
-      packId: string; officeSuite: 'formal-1.2'; officeReleaseSha256: string;
+      packId: string; officeSuite: FileSuite; officeReleaseSha256: string;
       sourcePackSha256?: string; originPackId?: string;
       totalTasks: number; generalIds: string[]; officeIds: string[];
       entries: Array<{id: string; dimension: string; displayDimension: string; difficulty: string;
@@ -1748,7 +1748,12 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           evidence: true, modelOutput: true, outputMetadata: true, startedAt: true, finishedAt: true },
       }),
     ]);
-    const officeRows = archive?.releaseHash === pack.officeReleaseSha256 ? archive.runs : [];
+    const officeCompatible = Boolean(archive) && (
+      archive!.releaseHash === pack.officeReleaseSha256
+      || Boolean(archive!.releaseHashes?.includes(pack.officeReleaseSha256))
+      || (pack.officeSuite === OFFICE_COMPOSITE_SUITE && isCompatibleOfficeReleaseHash(archive!.releaseHash))
+    );
+    const officeRows = officeCompatible ? archive!.runs : [];
     const generalIds = new Set(pack.generalIds);
     const models = await Promise.all(compatible.map(async ({run, scenarios}) => {
       const recent = selectLatestScenarioResults(results.filter(result => result.evalRunId === run.id));
@@ -1767,7 +1772,11 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const office = pack.officeIds.map(id => {
         const attempts = officeRows.filter(row => row.caseId === id && row.profile === profile
           && row.provenance === 'candidate' && !row.measurementIssue && row.score.totalScore != null);
-        const score = attempts.length ? attempts.reduce((sum,row) => sum + row.score.totalScore!,0)/attempts.length : null;
+        const score = !attempts.length
+          ? null
+          : pack.officeSuite === 'formal-2.0'
+            ? attempts[0].score.totalScore!
+            : attempts.reduce((sum,row) => sum + row.score.totalScore!,0)/attempts.length;
         return {id, score};
       });
       const officeScores = office.filter(row => row.score != null);
@@ -4308,7 +4317,11 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const data=eligibleRows.flatMap(row=>{
         const run=matchingRuns.find(item=>item.id===row.latestRunId)!;
         const profile=officeProfile(run.modelConfig.name,run.modelConfig.baseUrl);
-        const candidates=office&&isCompatibleOfficeReleaseHash(office.releaseHash)?office.modelScores.filter(score=>
+        const compatibleOffice = Boolean(office) && (
+          isCompatibleOfficeReleaseHash(office!.releaseHash)
+          || Boolean(office!.releaseHashes?.some(hash => isCompatibleOfficeReleaseHash(hash)))
+        );
+        const candidates=compatibleOffice?office!.modelScores.filter(score=>
           score.verifiedProfile===profile && score.requiredCases===60 && score.measuredCases===60 && score.officeScore!=null):[];
         const officeScore=candidates.length===1?candidates[0]:null;
         const dims=row.dimensionScores as Record<string,{avg:number;count:number;passRate:number;redLine:number}>;
@@ -4326,7 +4339,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
             passRate:(workflow.passRate*workflow.count+loop.passRate*loop.count)/count,
             redLine:workflow.redLine+loop.redLine},office:{avg:officeScore.officeScore,count:60,passRate:null,redLine:0}},
           componentScores:{agent_workflow:workflow,agent_loop:loop},
-          officeEvidence:{suite:OFFICE_COMPOSITE_SUITE,cohort:officeScore.cohort,imageId:officeScore.imageId},
+          officeEvidence:{suite:OFFICE_COMPOSITE_SUITE,cohort:officeScore.cohort,imageId:officeScore.imageId,
+            ...(officeScore.batchId?{batchId:officeScore.batchId}:{})},
           comparison:{cohort:snapshotHash([comparisonContract(manifest).fingerprint,OFFICE_COMPOSITE_VERSION,
             office?.releaseHash??OFFICE_COMPOSITE_RELEASE,officeScore.imageId,officeScore.cohort]),rank:0,status:'comparable',missing:[]}}];
       }).sort((a,b)=>b.averageScore-a.averageScore);

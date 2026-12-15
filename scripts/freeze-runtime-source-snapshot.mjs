@@ -95,7 +95,7 @@ const optionalResourcePaths = [
   'scripts/go-freeboard.py',
   'scripts/prepare-go-engine.py',
   'scripts/prepare-program-images.mjs','scripts/prepare-scoring-images.mjs',
-  'data/execution/selected-json.json','data/execution/source11-native.json','packages/core/src/evaluationLab/selectedJson.ts','data/office/file-release-1.2.json',
+  'data/execution/selected-json.json','data/execution/source11-native.json','packages/core/src/evaluationLab/selectedJson.ts','data/office/file-release-1.2.json','data/office/file-release-2.0.json',
   'data/execution/selected-json-typed-v2.json', 'data/execution/receipt-scoring/score-v2.py',
   'data/execution/selected-json-independent-v2.json', 'data/gold/independent-20261205/grade-independent-v2.py',
   'data/execution/selected-json-reviewed-v3.json','data/execution/json-value-comparison-v3.py',
