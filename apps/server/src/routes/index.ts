@@ -33,7 +33,7 @@ import { registerGoRoutes } from '../go/routes.js';
 import { registerOfficeRoutes } from '../office/routes.js';
 import { officeFileResults } from '../office/file-results.js';
 import { OfficeWorkflow } from '../office/workflow.js';
-import { OFFICE_COMPOSITE_VERSION, OFFICE_COMPOSITE_SUITE, OFFICE_COMPOSITE_RELEASE, officeComposite, officeProfile, combineAgentExecution, projectAnchorScenarios } from '../officeComposite.js';
+import { OFFICE_COMPOSITE_VERSION, OFFICE_COMPOSITE_SUITE, OFFICE_COMPOSITE_RELEASE, isCompatibleOfficeReleaseHash, officeComposite, officeProfile, combineAgentExecution, projectAnchorScenarios } from '../officeComposite.js';
 import { registerOfficeWorkflowRoutes } from '../office/workflow-routes.js';
 import {registerGoCounterfactualRoutes} from '../go/counterfactualRoutes.js';
 import { getCalibrationStore } from '../calibration/store.js';
@@ -4308,7 +4308,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const data=eligibleRows.flatMap(row=>{
         const run=matchingRuns.find(item=>item.id===row.latestRunId)!;
         const profile=officeProfile(run.modelConfig.name,run.modelConfig.baseUrl);
-        const candidates=office?.releaseHash===OFFICE_COMPOSITE_RELEASE?office.modelScores.filter(score=>
+        const candidates=office&&isCompatibleOfficeReleaseHash(office.releaseHash)?office.modelScores.filter(score=>
           score.verifiedProfile===profile && score.requiredCases===60 && score.measuredCases===60 && score.officeScore!=null):[];
         const officeScore=candidates.length===1?candidates[0]:null;
         const dims=row.dimensionScores as Record<string,{avg:number;count:number;passRate:number;redLine:number}>;
@@ -4328,7 +4328,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           componentScores:{agent_workflow:workflow,agent_loop:loop},
           officeEvidence:{suite:OFFICE_COMPOSITE_SUITE,cohort:officeScore.cohort,imageId:officeScore.imageId},
           comparison:{cohort:snapshotHash([comparisonContract(manifest).fingerprint,OFFICE_COMPOSITE_VERSION,
-            OFFICE_COMPOSITE_RELEASE,officeScore.imageId,officeScore.cohort]),rank:0,status:'comparable',missing:[]}}];
+            office?.releaseHash??OFFICE_COMPOSITE_RELEASE,officeScore.imageId,officeScore.cohort]),rank:0,status:'comparable',missing:[]}}];
       }).sort((a,b)=>b.averageScore-a.averageScore);
       const ranks=new Map<string,number>();
       for(const row of data){

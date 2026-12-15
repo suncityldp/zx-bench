@@ -2,8 +2,18 @@ import { DIMENSION_WEIGHTS, snapshotHash } from '@zxbench/core';
 import type { Scenario } from '@zxbench/types';
 
 export const OFFICE_COMPOSITE_VERSION = 'office-composite-v1';
-export const OFFICE_COMPOSITE_SUITE = 'formal-1.1.1';
-export const OFFICE_COMPOSITE_RELEASE = '1eccd103d532607697c5c13a257b07fbf2fe20cc2999e7a370e2ed447d159a94';
+export const OFFICE_COMPOSITE_SUITE = 'formal-1.2';
+export const OFFICE_COMPOSITE_RELEASE = '0c53db5c5ff931e6e50e4a02692b1b98cd3e59a140815c53d2ad8ba8cfe71f16';
+export const OFFICE_COMPOSITE_RELEASES = new Set([
+  OFFICE_COMPOSITE_RELEASE,
+  // LF-normalized SHA-256 recorded in data/scenarios/runtime-source-snapshot.json
+  '6a89248013e5d8018204607c7a4ac9e023157e5680c2760d6c1f65c35150a961',
+]);
+
+/** Checks whether a loaded office release hash matches the active formal-1.2 suite. */
+export function isCompatibleOfficeReleaseHash(hash?: string | null): boolean {
+  return typeof hash === 'string' && OFFICE_COMPOSITE_RELEASES.has(hash);
+}
 
 export function officeProfile(name: string, baseUrl: string) {
   return snapshotHash({ name, baseUrl: baseUrl.replace(/\/+$/, '') });
