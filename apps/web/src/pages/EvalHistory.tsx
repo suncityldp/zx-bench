@@ -4,6 +4,7 @@ import { Alert, Button, Empty, Input, Modal, Pagination, Select, Skeleton, Tag, 
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { DeleteOutlined, DownOutlined, FileSearchOutlined, InfoCircleOutlined, MonitorOutlined, PlayCircleOutlined, SearchOutlined } from '@ant-design/icons';
 import { useLanguage } from '../i18n';
+import { formatScore } from '../utils/formatScore';
 import './EvalHistory.css';
 
 import type { RunOverview as RunItem } from '@zxbench/types';
@@ -273,7 +274,7 @@ export default function EvalHistory() {
       </div>
       <div className="history-data">
         <span className="history-mobile-label">{zh ? '生成速度' : 'Speed'}</span>
-        <span>{speed == null ? '—' : `${speed >= 1000 ? (speed / 1000).toFixed(1) + 'K' : speed} t/s`}</span>
+        <span>{speed == null ? '—' : `${speed >= 1000 ? (speed / 1000).toFixed(1) + 'K' : formatScore(speed)} t/s`}</span>
       </div>
       <div className="history-dates">
         <time dateTime={run.createdAt}><span className="history-date-label">{zh ? '开始 ' : 'Start '}</span>{formatTimeShort(run.createdAt)}</time>

@@ -65,6 +65,18 @@ export function selectedCloudModelParams(model:Pick<ModelConfig,'name'|'baseUrl'
  return {...params,extra,maxTokens:undefined,outputLimitPolicy:'provider-context',retryCount:0,
   reasoningBudgetManagedByProvider:reasoningBudget==null,timeout:remaining,hardTimeoutMs:remaining};
 }
+export function boundNativeToolContent(result: unknown, maxChars = 256_000): string {
+ const raw = JSON.stringify(result);
+ if (raw.length <= maxChars) return raw;
+ return JSON.stringify({
+  truncated: true,
+  reason: 'TOOL_OUTPUT_TRUNCATED_TO_PROTECT_CONTEXT_WINDOW',
+  originalChars: raw.length,
+  maxChars,
+  head: raw.slice(0, Math.floor(maxChars * 0.6)),
+  tail: raw.slice(-Math.floor(maxChars * 0.15)),
+ });
+}
 export function isSource11InfraFailure(termination:string,failure:string|null):boolean{
  return termination==='execution_error'&&typeof failure==='string'
   &&!/^(?:SOURCE11_TOOL_NOT_ALLOWED|QUALIFIED_NATIVE_TRAJECTORY_TIME_LIMIT)/.test(failure)
@@ -260,7 +272,7 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
     const remainingTool=allowance-(Date.now()-trajectoryStarted);if(remainingTool<=0)throw Error('QUALIFIED_NATIVE_TRAJECTORY_TIME_LIMIT');
     const result=await world.request({action:'call',name:call.function.name,args:JSON.parse(call.function.arguments),remainingMs:remainingTool,deadlineAt:trajectoryStarted+allowance,remainingReplies:replyLimit-turn});
     toolEvents.push({sequence:toolEvents.length+1,tool:call.function.name,ok:result.ok??null,errorClass:result.errorClass??null});
-    messages.push({role:'tool',tool_call_id:call.id,content:JSON.stringify(result)});
+    messages.push({role:'tool',tool_call_id:call.id,content:boundNativeToolContent(result)});
     if(call.function.name===binding.historyViewTool&&result.memorySaved===true){
      save(path.join(out,'turn-'+turn,'history-before-source-view.json'),messages);
      const rendered=await world.request({action:'historyView',messages});

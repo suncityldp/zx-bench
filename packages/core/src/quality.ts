@@ -117,12 +117,16 @@ export function analyzeRunQuality(results: QualityRow[], totalScenarios: number)
     } catch { return false; }
   });
   const scoreIntegrityFailures = valid.filter(r => {
-    if (!Number.isInteger(r.totalScore) || r.totalScore < 0 || r.totalScore > 100
+    if (!Number.isFinite(r.totalScore) || r.totalScore < 0 || r.totalScore > 100
       || r.judgeScore != null && !r.finalJudge) return true;
     if (r.runCount !== 1 || !r.scoreHistory) return false;
     try {
       const history = JSON.parse(r.scoreHistory);
-      return !Array.isArray(history) || history.length !== 1 || history[0] !== r.totalScore;
+      if (!Array.isArray(history)) return true;
+      const measured = inspectMeasurement({ ...r, scenarioId: r.scenarioId ?? 'unknown' }).measured;
+      if (!measured && history.length === 0) return false;
+      return history.length !== 1 || typeof history[0] !== 'number'
+        || !Number.isFinite(history[0]) || Math.abs(history[0] - r.totalScore) > 1e-6;
     } catch { return true; }
   });
   const executionJudgeConflicts = valid.filter(r => {

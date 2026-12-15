@@ -8,6 +8,7 @@ import type { ColumnsType } from 'antd/es/table';
 import ScoreFormulaTooltip from '../components/ScoreFormulaTooltip';
 import { useLanguage, dimLabel } from '../i18n';
 import { generationConfigDisplay } from '../utils/generationConfigDisplay';
+import { formatScore } from '../utils/formatScore';
 
 /** 维度 key 的规范展示顺序（展示标签统一走 i18n 的 dimLabel） */
 const DIMENSION_LABELS: Record<string, string> = {
@@ -251,7 +252,7 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
         if (pr === null) return '—';
         return (
           <div>
-            <span style={{ fontWeight: 600, color: pr >= 70 ? 'var(--success-ink)' : 'var(--warning-ink)' }}>{pr}%</span>
+            <span style={{ fontWeight: 600, color: pr >= 70 ? 'var(--success-ink)' : 'var(--warning-ink)' }}>{formatScore(pr)}%</span>
             {!isDimMode && (
               <>
                 <div style={{ fontSize: 11, color: 'var(--text-helper)' }}>{record.passCount}/{record.totalScenarios} {lang === 'en' ? 'questions' : '题'}</div>

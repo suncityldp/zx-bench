@@ -4813,7 +4813,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const allGroupResults = await prisma.scenarioResult.findMany({
         where: { evalRunId: runId },
       });
-      const allEntries = selectLatestScenarioResults(allGroupResults).map((r) => ({
+      const latestAfterRetry = selectLatestScenarioResults(allGroupResults);
+      const allEntries = latestAfterRetry.map((r) => ({
         scenarioId: r.scenarioId,
         score: r.totalScore,
         dimension: r.dimension || 'unknown',
@@ -4828,7 +4829,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         retryPack?.scenarios,
       );
       const groupAvg = computeWeightedTotal(retryDimAvgs);
-      const groupPass = scores.filter((s) => s >= 60).length;
+      const groupPass = latestAfterRetry.filter((r) => passesTaskThreshold(r)).length;
       const groupPassRate = scores.length > 0 ? Math.round((groupPass / scores.length) * 100) : 0;
 
       // 持久化：将重算后的加权均分写回 EvalRun.summary，确保刷新页面后显示正确
@@ -4838,13 +4839,13 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       try {
         oldSummary = run.summary ? JSON.parse(run.summary) : {};
       } catch { /* ignore */ }
-      const latestAfterRetry = selectLatestScenarioResults(allGroupResults);
+      const retryExpectedCount = retryPack?.scenarios?.length ?? (Number(oldSummary.totalScenarios) || allEntries.length);
       const retryAssessment = retryPack?.scenarios ? completeAssessment(latestAfterRetry, retryPack.scenarios) : null;
       const retrySummaryStats = computeRunSummaryStats({
         runId,
         results: latestAfterRetry,
         totalResultsCount: allGroupResults.length,
-        expectedCount: retryPack?.scenarios?.length ?? (Number(oldSummary.totalScenarios) || allEntries.length),
+        expectedCount: retryExpectedCount,
         scenarios: retryPack?.scenarios,
         assessment: retryAssessment,
         fallbackAverageScore: retryAssessment?.averageScore ?? groupAvg,
@@ -4858,9 +4859,14 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           penalizedScore: retrySummaryStats.penalizedScore,
           effectiveCoverage: retrySummaryStats.effectiveCoverage,
           coverageStatus: retrySummaryStats.coverageStatus,
+          bootstrapCi95: retrySummaryStats.bootstrapCi95,
+          passPowK: retrySummaryStats.passPowK,
+          reliabilityMetrics: retrySummaryStats.reliabilityMetrics,
           dimensionAverages: retryAssessment ? retryAssessment.dimensionScores : Object.fromEntries(retryDimAvgs),
           completedScenarios: allEntries.length, passCount: groupPass,
-          qualityReport: analyzeRunQuality(latestAfterRetry, Number(oldSummary.totalScenarios) || allEntries.length),
+          safetyRedLineCount: latestAfterRetry.filter((r) => r.safetyLevel === 'red_line').length,
+          qualityReport: analyzeRunQuality(latestAfterRetry, retryExpectedCount),
+          measurement: summarizeMeasurements(latestAfterRetry, retryExpectedCount),
         }) },
       });
 

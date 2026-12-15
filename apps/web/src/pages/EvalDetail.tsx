@@ -4,7 +4,7 @@ import { Table, Tag, Descriptions, Collapse, Progress, Button, Space, Tooltip, m
 import { DownloadOutlined, FileSearchOutlined, ReloadOutlined, SearchOutlined, RobotOutlined } from '@ant-design/icons';
 import type { ScenarioResult } from '@zxbench/types';
 import { useLanguage, dimLabel } from '../i18n';
-import { formatScore } from '../utils/formatScore';
+import { formatScore, roundScore } from '../utils/formatScore';
 import { retryMeasurementView } from '../utils/retryMeasurement';
 import { groupRecordedChecks, readRecordedPartPoints } from '../utils/recordedChecks';
 
@@ -503,7 +503,7 @@ export default function EvalDetail() {
               title: lang === 'en' ? 'Score' : '分数', dataIndex: 'totalScore', key: 'totalScore', width: 100,
               render: (v: number,r:ScenarioResult) => r.measurement?.measured===false?<Tag title={r.measurement.reason}>{lang==='en'?'Unmeasured / unknown':'未测 / 未知'}</Tag>:(
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <Progress percent={v} size="small" status={v >= 80 ? 'success' : v >= 60 ? 'normal' : 'exception'} style={{ flex: 1 }} />
+                  <Progress percent={roundScore(v)} size="small" showInfo={false} status={v >= 80 ? 'success' : v >= 60 ? 'normal' : 'exception'} style={{ flex: 1 }} />
                   <span style={{ fontWeight: 600, minWidth: 24 }}>{formatScore(v)}</span>
                 </div>
               ),
@@ -596,7 +596,7 @@ export default function EvalDetail() {
                 return <Collapse size="small" items={[{key:'semantic',label:lang==='en'?'Source result axes':'查看分项结果',children:<>
                   {detail.gradingCoverage==='component_only'&&<p><Tag>{lang==='en'?`Component of original ${detail.originalOrdinal}`:`原第${detail.originalOrdinal}题的组件得分`}</Tag></p>}
                   {(detail.knownScoreLower!=null||detail.possibleScoreUpper!=null)&&<p>{lang==='en'?'Known score range: ':'已知得分范围：'}{detail.knownScoreLower == null ? '—' : formatScore(detail.knownScoreLower)}–{detail.possibleScoreUpper == null ? '—' : formatScore(detail.possibleScoreUpper)}</p>}
-                  {(detail.native||detail.expert)&&<p>{lang==='en'?'Original obligations / extension: ':'原义务 / 扩展部分：'}{detail.native?.score??'—'} / {detail.expert?.score??'—'}</p>}
+                  {(detail.native||detail.expert)&&<p>{lang==='en'?'Original obligations / extension: ':'原义务 / 扩展部分：'}{detail.native?.score!=null?formatScore(detail.native.score):'—'} / {detail.expert?.score!=null?formatScore(detail.expert.score):'—'}</p>}
                   {detail.numericOutputFull!==undefined&&<>
                     <p>{lang==='en'?'Numerical outputs: ':'数值结果：'}{detail.numericOutputFull===true?(lang==='en'?'all correct':'全部正确'):detail.numericOutputFull===false?(lang==='en'?'incorrect outputs':'存在错误'):(lang==='en'?'unknown':'仍有未知')}</p>
                     <p>{lang==='en'?'Complete proof support: ':'完整论证：'}{detail.proofSupportedCompleteTaskFull===true?(lang==='en'?'supported':'已支持'):detail.proofSupportedCompleteTaskFull===false?(lang==='en'?'not supported':'未支持'):(lang==='en'?'unknown':'仍有未知')}</p>

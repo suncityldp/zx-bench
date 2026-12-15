@@ -10,6 +10,7 @@ import FrozenPanelBoundsPanel from '../components/FrozenPanelBoundsPanel';
 import CloudDiscriminationPanel from '../components/CloudDiscriminationPanel';
 import RegisteredCasesPanel from '../components/RegisteredCasesPanel';
 import { dimLabel, useLanguage } from '../i18n';
+import { formatScore } from '../utils/formatScore';
 
 interface ModelEntry {
   modelId: string;
@@ -447,7 +448,7 @@ function RunComparison() {
     },
     {
       title: lang === 'en' ? 'Pass Rate' : '通过率', dataIndex: 'passRate', key: 'passRate', width: 84,
-      render: (v: number) => `${v}%`,
+      render: (v: number) => `${formatScore(v)}%`,
     },
     {
       title: lang === 'en' ? 'Questions' : '题数', dataIndex: 'totalScenarios', key: 'total', width: 72,

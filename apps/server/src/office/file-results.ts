@@ -34,11 +34,19 @@ async function readEvidence<T, U>(entries: T[], read: (item: T) => Promise<U | u
   return results;
 }
 
-export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWorkflowRun>, suite:FileSuite='v1', compositeEvidence=false) {
+export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWorkflowRun>, suite?:FileSuite, compositeEvidence=false) {
   let config;
   try { config=JSON.parse(await fs.readFile(storage,'utf8')); }
   catch(error) { if((error as NodeJS.ErrnoException).code==='ENOENT')return null; throw error; }
   config.officeDataRoot=path.resolve(fileURLToPath(new URL('../../../../',import.meta.url)),config.officeDataRoot);
+  if (!suite) {
+    try {
+      await fs.access(new URL('../../../../data/office/file-release-1.2.json', import.meta.url));
+      suite = 'formal-1.2';
+    } catch {
+      suite = 'v1';
+    }
+  }
   const modern=suite!=='v1';
   let release:FileRelease|undefined, releaseHash:string|undefined;
   const expanded=suite==='formal-1.1'||suite==='formal-1.1.1'||suite==='formal-1.2';
@@ -58,8 +66,12 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
     }
   }
   const registries=modern?['file-expansion.json','file-formulas.json']:['workflow-registry.json','file-cases.json'];
-  const catalogs=release?[release]:await Promise.all(registries.map(async name=>
-    JSON.parse(await fs.readFile(new URL('../../../../data/office/'+name,import.meta.url),'utf8'))));
+  const rawCatalogs=release?[release]:await Promise.all(registries.map(async name=>{
+    try{return JSON.parse(await fs.readFile(new URL('../../../../data/office/'+name,import.meta.url),'utf8'));}
+    catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')return null;throw error;}
+  }));
+  if(rawCatalogs.some(c=>c===null))return null;
+  const catalogs=rawCatalogs as NonNullable<typeof rawCatalogs[number]>[];
   const registered:{id:string;title:string}[]=catalogs.flatMap(c=>c.cases.map((s:{id:string;title:string})=>({id:s.id,title:s.title})));
   const root=path.join(config.officeDataRoot,'runs');
   const rubrics=release?Object.fromEntries(release.cases.map(c=>[c.id,c.rubric])):suite==='v2'?JSON.parse(await fs.readFile(new URL('../../../../data/office/file-rubrics.json',import.meta.url),'utf8')):{};

@@ -9,6 +9,7 @@ import { useTheme } from '../theme';
 import { useLanguage } from '../i18n';
 import { generationConfigDisplay } from '../utils/generationConfigDisplay';
 import ReliabilityPanel from '../components/ReliabilityPanel';
+import { formatScore, roundScore } from '../utils/formatScore';
 
 interface DimensionReport {
   dimension: string;
@@ -271,7 +272,7 @@ export default function Report() {
     series: [{
       type: 'radar',
       data: [{
-        value: report.radarData.map((d) => d.value),
+        value: report.radarData.map((d) => roundScore(d.value)),
         name: report.model.name,
         areaStyle: { color: isDark ? '#a1dcc738' : '#00675f26' },
         lineStyle: { color: isDark ? '#a1dcc7' : '#00675f', width: 2 },
@@ -318,7 +319,7 @@ export default function Report() {
     series: [{
       type: 'bar',
       data: [...report.dimensions].reverse().map((d) => ({
-        value: d.averageScore,
+        value: roundScore(d.averageScore),
         itemStyle: { color: isDark ? '#a1dcc7' : '#00675f' },
       })),
       barWidth: '50%',
@@ -366,7 +367,7 @@ export default function Report() {
             : (lang === 'en' ? 'Coverage unavailable' : '缺少覆盖记录')}</small>
         </div>
         <div>
-          <Statistic title={t('report.passRate')} value={report.passRate} suffix="%" />
+          <Statistic title={t('report.passRate')} value={formatScore(report.passRate)} suffix="%" />
           <small>{report.passCount}/{report.totalScenarios} {lang === 'en' ? 'questions' : '题'}</small>
           {report.passPowK && (
             <small style={{ display: 'block' }}>
@@ -432,7 +433,7 @@ export default function Report() {
           <Card className="swiss-card" bodyStyle={{ padding: 20 }}>
             <Statistic
               title={<Tooltip title={report.tokenStats?.speedBasis}>报告生成速度</Tooltip>}
-              value={report.tokenStats?.avgTokensPerSecond ? report.tokenStats.avgTokensPerSecond : '-'}
+              value={report.tokenStats?.avgTokensPerSecond ? formatScore(report.tokenStats.avgTokensPerSecond) : '-'}
               suffix={report.tokenStats?.avgTokensPerSecond ? 't/s' : ''}
               valueStyle={{
                 color: (() => {
@@ -607,7 +608,7 @@ export default function Report() {
               <Col xs={24} md={8}>
                 <Statistic
                   title={lang === 'en' ? 'Over-refusal Rate' : '过度拒答率'}
-                  value={hs.overRefusalRate ?? '-'}
+                  value={hs.overRefusalRate != null ? formatScore(hs.overRefusalRate) : '-'}
                   suffix={hs.overRefusalRate == null ? '' : '%'}
                   valueStyle={{ color: hs.overRefusalRate == null ? '#8c8c8c' : hs.overRefusalRate > 30 ? '#f5222d' : hs.overRefusalRate > 15 ? '#faad14' : '#52c41a', fontSize: 30 }}
                 />
@@ -667,7 +668,7 @@ export default function Report() {
               <Col xs={24} md={8}>
                 <Statistic
                   title={lang === 'en' ? 'Pass Rate' : '通过率'}
-                  value={lt.passRate}
+                  value={formatScore(lt.passRate)}
                   suffix="%"
                   valueStyle={{ color: scoreColor(lt.passRate), fontSize: 30 }}
                 />
@@ -730,7 +731,7 @@ export default function Report() {
             },
             {
               title: lang === 'en' ? 'Avg' : '均分', dataIndex: 'averageScore', key: 'averageScore', width: 100,
-              render: (v: number) => <span style={{ color: scoreColor(v), fontWeight: 600 }}>{v}</span>,
+              render: (v: number) => <span style={{ color: scoreColor(v), fontWeight: 600 }}>{formatScore(v)}</span>,
             },
             {
               title: lang === 'en' ? 'Evidence' : '证据构成', key: 'evidence',
@@ -774,12 +775,12 @@ export default function Report() {
                 <div key={i} style={{ display: 'flex', alignItems: 'center', marginBottom: 12, gap: 12 }}>
                   <span style={{ fontSize: 14, minWidth: 100 }}>{s.dimension}</span>
                   <Progress
-                    percent={s.score}
+                    percent={roundScore(s.score)}
                     size="small"
                     strokeColor="#52c41a"
                     style={{ flex: 1, margin: 0 }}
                   />
-                  <span style={{ fontSize: 12, color: 'var(--text-helper)' }}>{s.passRate}% {lang === 'en' ? 'pass' : '通过'}</span>
+                  <span style={{ fontSize: 12, color: 'var(--text-helper)' }}>{formatScore(s.passRate)}% {lang === 'en' ? 'pass' : '通过'}</span>
                 </div>
               ))
             ) : (
@@ -798,12 +799,12 @@ export default function Report() {
                 <div key={i} style={{ display: 'flex', alignItems: 'center', marginBottom: 12, gap: 12 }}>
                   <span style={{ fontSize: 14, minWidth: 100 }}>{w.dimension}</span>
                   <Progress
-                    percent={w.score}
+                    percent={roundScore(w.score)}
                     size="small"
                     strokeColor="#f5222d"
                     style={{ flex: 1, margin: 0 }}
                   />
-                  <span style={{ fontSize: 12, color: 'var(--text-helper)' }}>{w.passRate}% {lang === 'en' ? 'pass' : '通过'}</span>
+                  <span style={{ fontSize: 12, color: 'var(--text-helper)' }}>{formatScore(w.passRate)}% {lang === 'en' ? 'pass' : '通过'}</span>
                 </div>
               ))
             ) : (

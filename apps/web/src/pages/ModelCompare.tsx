@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { Table, Tag, Select, Empty } from 'antd';
 import ReactECharts from 'echarts-for-react';
 import { useTheme } from '../theme';
+import { roundScore } from '../utils/formatScore';
 
 interface RunSummary {
   id: string;
@@ -74,7 +75,7 @@ export default function ModelCompare() {
       {
         name: '综合分',
         type: 'bar',
-        data: selectedRuns.map((r) => r.summary?.averageScore ?? 0),
+        data: selectedRuns.map((r) => roundScore(r.summary?.averageScore ?? 0)),
         itemStyle: { color: accentColor },
         barWidth: '40%',
       },
@@ -110,7 +111,7 @@ export default function ModelCompare() {
     series: [{
       name: '综合分趋势',
       type: 'line',
-      data: selectedRuns.map((r) => r.summary?.averageScore ?? 0),
+      data: selectedRuns.map((r) => roundScore(r.summary?.averageScore ?? 0)),
       smooth: true,
       lineStyle: { color: accentColor, width: 2 },
       itemStyle: { color: accentColor },
