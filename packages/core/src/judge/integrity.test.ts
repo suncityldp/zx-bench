@@ -38,7 +38,8 @@ describe('lineage and opt-in traceable deduction evidence',()=>{
   });
   it('retains every invocation in an ensemble, not the first provenance only',async()=>{
     mock(valid);const r=await runJudgeEnsemble(input,options,3);
-    expect(r.finalJudge.provenance).toHaveLength(3);expect(r.finalJudge.scoreEvidence).toBeUndefined();
+    expect(r.finalJudge.provenance).toHaveLength(3);expect(r.finalJudge.scoreEvidence).toEqual(valid.score_evidence);
+    expect(r.finalJudge.ensembleDecisions?.map(run=>run.scoreEvidence)).toEqual(Array(3).fill(valid.score_evidence));
   });
   it('shadow policy does not silently repair malformed JSON',async()=>{
     vi.mocked(callModel).mockResolvedValue({content:JSON.stringify(valid).slice(0,-1),finishReason:'stop',usage:{inputTokens:1,outputTokens:1,totalTokens:2}} as ModelResponse);

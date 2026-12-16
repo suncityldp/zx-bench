@@ -18,6 +18,8 @@ export interface Evaluator {
   preflight?: (scenario: Scenario) => string | null;
   /** Original-project dependency checks, completed before spending candidate inference. */
   executionPreflight?: (scenario: Scenario) => Promise<ExecutionPreflightReceipt>;
+  /** Release owned preflight resources even if generation never reaches grading. */
+  releaseExecutionPreflight?: (receipt: NonNullable<OutputMetadata['executionPreflight']>) => Promise<void>;
 
   /** 评分 */
   evaluate(

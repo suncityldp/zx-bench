@@ -30,7 +30,10 @@ function readScores(scope: Scope) {
 
 export function useLeaderboard<T>(scope: Scope) {
   const [revision, setRevision] = useState(0);
-  const [state, setState] = useState<{ scope: Scope; snapshot?: Snapshot; error?: boolean }>({ scope });
+  const [state, setState] = useState<{ scope: Scope; snapshot?: Snapshot; error?: boolean }>(() => {
+    const saved = snapshots.get(scope);
+    return { scope, snapshot: saved && Date.now() - saved.received < refreshMs ? saved : undefined };
+  });
 
   useEffect(() => {
     let disposed = false;
@@ -44,11 +47,11 @@ export function useLeaderboard<T>(scope: Scope) {
       try {
         const snapshot = previous && Date.now() - previous.received < refreshMs ? previous : await readScores(scope);
         if (disposed) return;
-        setState({ scope, snapshot });
+        setState(old => old.snapshot === snapshot ? old : { scope, snapshot });
         timer = window.setTimeout(refresh, Math.max(1, refreshMs - (Date.now() - snapshot.received)));
       } catch {
         if (disposed) return;
-        setState({ scope, error: true });
+        setState(old => old.scope === scope && old.snapshot ? old : { scope, error: true });
         timer = window.setTimeout(refresh, refreshMs);
       } finally {
         waiting = false;

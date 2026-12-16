@@ -26,7 +26,7 @@ apps/data/
 # ===== 评测产物 =====
 data/evaluations/
 /data/evidence/
-/data/generation-traces/
+**/data/generation-traces/
 /data/office-workspace/
 /OFFICE_STORAGE.json
 /node-compile-cache/
@@ -68,3 +68,18 @@ Thumbs.db
 .idea/
 .vscode/
 coverage/
+
+# ===== Private Holdout Isolation (Never Commit) =====
+private-holdout/
+*.holdout.json
+.zxb-private/
+holdout-secrets/
+
+# ===== Unreleased v0.4.0 Private Renovation Pack & Builders (Never Commit) =====
+data/scenarios/v040-renovation-*.json
+scripts/v040-builders/
+scripts/v040-renovation-fixtures.mjs
+scripts/build-v040-renovation-pack.mjs
+scripts/promote-v040-renovation.mjs
+packages/core/src/v040Renovation.test.ts
+*.bak-*

@@ -368,6 +368,7 @@ export interface OutputMetadata {
   /** True when this evaluation generated the answer, false for saved-answer replay. */
   candidateGenerated?: boolean;
   executionPreflight?: { available: boolean; status: string; contractHash: string; evidence: string[] };
+  projectExecution?: {version:'project-test-observations-v1';scenarioId:string;tests:{id:string;observed:boolean;passed:boolean}[]};
   /** Original project qualification evidence; absent means not qualified by this contract. */
   environmentQualification?: unknown;
   generationDiagnostics?: GenerationDiagnostics[];
@@ -516,6 +517,7 @@ export interface ResultLineage {
 export interface EvaluationAudit {
   lineage?:ResultLineage;
   version: 1;
+    scoringPolicyVersion?: string;
   scenarioHash: string;
   axisCoverage?: number;
   runtimeEvaluation?: RuntimeEvaluation;
@@ -685,6 +687,10 @@ export interface JudgeInput {
 
 /** Judge 输出（严格 JSON） */
 export interface JudgeResult {
+  scoringPolicy?: 'six-axis-v2' | 'math-v1' | 'reviewed-checklist-v1';
+  ensembleDecisions?: Array<{ verdict: JudgeVerdict; rubricScores?: Record<string, number>;
+    rubricChecks?: Record<string, boolean>;
+    scoreEvidence?: JudgeResult['scoreEvidence']; evidence: string[] }>;
   /** Invocation lineage, retained across tiered/ensemble judgments. No credentials. */
   provenance?: Array<{ policyVersion: string; candidateHash: string; inputHash: string; promptHash: string; responseHash: string; judgeModel: string; configurationHash?: string }>;
   /** New protocol attempt history; transport failures have no fabricated response hash. */
@@ -692,6 +698,9 @@ export interface JudgeResult {
     responseHash?: string; outcome: 'accepted' | 'rejected'; phase: 'response' | 'transport'; errorCode?: string;
     stage: 'local' | 'frontier'; attemptIndex: number; ensembleMember?: number }>;
   rubricScores?: Record<string, number>;
+  rubricChecks?: Record<string, boolean>;
+  verifiedChecklistChecks?: Record<string,{passed:boolean;detail:string;source?:'rule'|'verified'}>;
+  verifiedRubricCriteria?: Record<string,{passed:boolean;detail:string;source:'rule'|'verified'}>;
   scoreEvidence?: Record<string, { kind: 'assertion' | 'omission'; quote?: string; explanation: string }>;
   judgeModel: string;
   verdict: JudgeVerdict;
@@ -821,8 +830,6 @@ export interface EvalRun {
 }
 
 export interface EvalRunConfig {
-  /** New runs only send explicitly configured reasoning budgets on qualified-source routes. */
-  candidateBudgetPolicy?: 'configured';
   difficultyFilter?: Difficulty[];
   dimensionFilter?: string[];
   specialPack?: 'default' | 'mixed' | 'all' | 'migration-189';
@@ -866,6 +873,8 @@ export interface EvalRunConfig {
    *  随 config 一起落库，因此断点续跑/重跑可还原同一子集，保证实验可复现。 */
   scenarioIds?: string[];
   benchmarkSuite?: 'go_iter17' | 'go_six' | 'go_freeboard' | 'go_six_60';
+  holdoutMode?: 'public_only' | 'public_and_private';
+  holdoutFallbackReason?: string;
 }
 
 // ----- 评测摘要 -----
@@ -925,6 +934,10 @@ export interface MultiRunStats {
   redLineRate?: number;
   // A3-8: 多轮一致性分（基于 CV 法），衡量跨 run 稳定性/可复现性，0-100 越高越稳定
   consistencyScore?: number;
+  /** Exact combinatorial pass^k estimates keyed by k (1..runsPerQuestion). */
+  passPowK?: Record<number, number>;
+  /** Exact unbiased pass^k for the run's full runsPerQuestion horizon. */
+  passPowKValue?: number;
   // 兼容旧字段
   scenarioId?: string;
   runs?: number;
@@ -1223,4 +1236,33 @@ export interface ScenarioEligibility {
 }
 export type {DifficultyDisposition,SourceDifficultyProfile,DifficultyProfileCatalog} from './difficulty.js';
 export type {OfficeDecision,OfficeEvidence,OfficeRequirement,OfficeRun,OfficeIssue,OfficeReportSummary,OfficeReport,OfficeWorkflowCatalog,OfficeWorkflowRun,OfficeWorkflowReview,OfficeWorkflowReviewRequirement} from './office.js';
+
 export type { RunOverview } from './runOverview.js';
+
+export interface BootstrapCI {
+  mean: number;
+  lower: number;
+  upper: number;
+  iterations: number;
+  seed: string;
+}
+
+export interface PairedSignificanceResult {
+  diffMean: number;
+  ciLower: number;
+  ciUpper: number;
+  pValue: number;
+  significance: 'Significant' | 'Tie';
+  sampleSize: number;
+  iterations: number;
+  seed: string;
+}
+
+export interface PsychometricsMeta {
+  mean: number;
+  gap: number;
+  discriminationTier: string;
+  nearBoundary: boolean;
+  stabilityFlags: string[];
+  renovationPriority?: string;
+}

@@ -1,0 +1,54 @@
+{
+  "id": "NEXT-PR-AGENT-050",
+  "hiddenFiles": [
+    {
+      "path": "tests/hidden.py",
+      "content": "import random,sys\nfrom temporal.engine import TemporalJoin\ndef fails(fn):\n    try: fn()\n    except (ValueError,KeyError,TypeError): return\n    raise AssertionError('expected failure')\ndef t1():\n    j=TemporalJoin(10); j.upsert('k',20,{'v':2}); j.upsert('k',0,{'v':0}); j.upsert('k',10,{'v':1})\n    for ts,want in [(-1,None),(0,0),(9,0),(10,1),(19,1),(20,2),(30,2)]:\n        r=j.left(str(ts),'k',ts,{'at':ts}); assert r['right']==(None if want is None else {'v':want})\n    assert j.upsert('k',10,{'v':1})==[]\n    changes=j.upsert('k',10,{'v':5}); assert [c['id'] for c in changes]==['10','19']\n    assert changes[0]['before']['right']=={'v':1} and changes[0]['after']['right']=={'v':5}\ndef t2():\n    j=TemporalJoin(); j.upsert('x',0,'old'); j.upsert('x',10,'mid'); j.upsert('x',20,'new')\n    for i in range(30): j.left(str(i),'x',i,i)\n    out=j.delete_version('x',10); assert len(out)==10 and all(x['after']['right']=='old' for x in out)\n    assert j.get('20')['right']=='new'; assert j.delete_version('x',10)==[]\n    assert len(j.delete_version('x',0))==20 and j.get('0')['right'] is None\ndef t3():\n    boundary=TemporalJoin(); boundary.upsert('k',0,'old'); boundary.upsert('k',10,'new'); boundary.advance(10)\n    assert boundary.left('before','k',10,None)['right']=='new'\n    changed=boundary.delete_version('k',10)\n    assert len(changed)==1 and changed[0]['before']['right']=='new' and changed[0]['after']['right']=='old'\n    assert boundary.left('after','k',10,None)['right']=='old'\n\n    j=TemporalJoin(5)\n    for t in [0,4,8,12,16]: j.upsert('k',t,t)\n    for t in range(20): j.left(str(t),'k',t,t)\n    assert j.advance(15)==[str(i) for i in sorted(range(10),key=lambda x:str(x))]\n    assert j.get('10')['right']==8\n    fails(lambda:j.left('late','k',9,0)); fails(lambda:j.upsert('k',9,1)); fails(lambda:j.advance(14))\n    assert j.left('boundary','k',10,1)['right']==8\n    assert j.advance(15)==[]; j.advance(30); assert j.left('future','k',25,0)['right']==16\ndef t4():\n    j=TemporalJoin(); v={'nested':[1]}; p={'left':[2]}; j.upsert('k',0,v); r=j.left('i','k',1,p)\n    v['nested'][0]=9; p['left'][0]=9; r['right']['nested'][0]=9\n    assert j.get('i')=={'id':'i','left':{'left':[2]},'right':{'nested':[1]}}\n    out=j.upsert('k',0,{'nested':[3]}); out[0]['after']['right']['nested'][0]=7\n    assert j.get('i')['right']=={'nested':[3]}\n    assert j.left('i','k',1,{'left':[2]})==j.get('i'); fails(lambda:j.left('i','k',2,{}))\ndef t5():\n    j=TemporalJoin(); j.upsert('k',0,'start'); j.left('i','k',5,0)\n    fails(lambda:j.batch([('upsert','k',1,'changed'),('left','i','k',9,0)]))\n    assert j.get('i')['right']=='start'\n    fails(lambda:j.batch([('advance',10),('unknown',)])); assert j.watermark==float('-inf')\n    j.batch([('upsert','k',1,'changed'),('left','new','k',6,1)]); assert j.get('new')['right']=='changed'\ndef t6():\n    j=TemporalJoin(); versions={}; rows={}; rng=random.Random(5021)\n    def value(k,t):\n        candidates=[s for kk,s in versions if kk==k and s<=t]\n        return None if not candidates else versions[(k,max(candidates))]\n    for step in range(2500):\n        k=rng.randrange(12); t=rng.randrange(60); op=rng.randrange(3)\n        if op==0:\n            ident=str(step); rows[ident]=(k,t,step)\n            assert j.left(ident,k,t,step)['right']==value(k,t)\n        else:\n            before={i:value(kk,ts) for i,(kk,ts,_) in rows.items()}\n            if op==1:\n                versions[(k,t)]=step; changes=j.upsert(k,t,step)\n            else:\n                versions.pop((k,t),None); changes=j.delete_version(k,t)\n            expected={i for i,(kk,ts,_) in rows.items() if value(kk,ts)!=before[i]}\n            assert {c['id'] for c in changes}==expected\n            for c in changes: assert c['before']['right']==before[c['id']] and c['after']==j.get(c['id'])\n    for i,(k,t,_) in rows.items(): assert j.get(i)['right']==value(k,t)\nglobals()[sys.argv[1]]()\n"
+    },
+    {
+      "path": "tests/bench.py",
+      "content": "import json,math,time\nfrom temporal.engine import TemporalJoin\nj=TemporalJoin()\nfor k in range(100):\n    for t in range(200): j.upsert(k,t*10,t)\nstart=time.perf_counter(); checksum=0\nfor i in range(100000): checksum+=j.left(str(i),i%100,(i//100)%2000,i)['right']\nelapsed=time.perf_counter()-start; rate=100000/elapsed\nassert checksum>100000\nprint(json.dumps({'left_rows_per_sec':round(rate,2),'checksum':checksum,'retained_rows':len(j.lefts.rows),'perf_points':round(40*max(0,min(1,math.log(rate/500)/math.log(800000/500))),2)}))\n"
+    }
+  ],
+  "correctnessTests": [
+    {
+      "id": "t1",
+      "description": "asof_boundaries_and_out_of_order_versions",
+      "script": "PYTHONPATH=. python3 tests/hidden.py t1"
+    },
+    {
+      "id": "t2",
+      "description": "version_deletion_retractions",
+      "script": "PYTHONPATH=. python3 tests/hidden.py t2"
+    },
+    {
+      "id": "t3",
+      "description": "watermark_retention_boundary",
+      "script": "PYTHONPATH=. python3 tests/hidden.py t3"
+    },
+    {
+      "id": "t4",
+      "description": "mutation_isolation_and_idempotency",
+      "script": "PYTHONPATH=. python3 tests/hidden.py t4"
+    },
+    {
+      "id": "t5",
+      "description": "batch_rollback",
+      "script": "PYTHONPATH=. python3 tests/hidden.py t5"
+    },
+    {
+      "id": "t6",
+      "description": "seeded_temporal_join_oracle",
+      "script": "PYTHONPATH=. python3 tests/hidden.py t6"
+    }
+  ],
+  "performanceBenchmark": {
+    "script": "PYTHONPATH=. python3 tests/bench.py",
+    "timeoutMs": 90000
+  },
+  "reviewedRevision": {
+    "version": "program-boundary-contract-v7",
+    "baseHiddenSha256": "1a9878b8bc277786a3a2ae5e89dbf6aef1b0fe325fe09dc1be07951498cf1e54",
+    "scope": "Repairs a source-reference retention error as well as the missing regression."
+  }
+}

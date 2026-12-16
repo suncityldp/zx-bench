@@ -1,0 +1,117 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-006",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.895Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task06-sat-pkg-py.mjs",
+    "sha256": "fedfa5b13250e35eb35a063f00dcd197503ec3de3fb8f300ffecfb561e9a6a73",
+    "candidateSha256": "94758966552aefc6b23b3ce8ee86af04c1f44e4a573540ca26a61981154a5efa"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 85.32,
+    "exactScore": 85.32,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 63.3
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 25.32,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_semver_and_range_boundaries",
+        "description": "SemVer 2.0.0 prerelease precedence, build metadata, caret 0.x/0.0.x, tilde, and OR ranges",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_c084f293-dfbb-4318-b12d-bad944d4e991:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t1_semver_and_range_boundaries (tests.test_hidden_pkgsolve.HiddenPkgSolveTests.test_t1_semver_and_range_boundaries) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK"
+      },
+      {
+        "id": "t2_diamond_conflict_backtracking",
+        "description": "Multi-level diamond conflict resolution preferring newest compatible versions",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_ed1cb2a7-69f6-4294-9764-ae6bd681fe86:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t2_diamond_conflict_backtracking (tests.test_hidden_pkgsolve.HiddenPkgSolveTests.test_t2_diamond_conflict_backtracking) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK"
+      },
+      {
+        "id": "t3_cyclic_dependencies_and_lockfile",
+        "description": "Cyclic dependency resolution with backtracking and cycle-safe lockfile serialization/verification",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_5a435d36-278d-42d1-94ef-54030cf42617:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t3_cyclic_dependencies_and_lockfile (tests.test_hidden_pkgsolve.HiddenPkgSolveTests.test_t3_cyclic_dependencies_and_lockfile) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK"
+      },
+      {
+        "id": "t4_unsatisfiable_detection",
+        "description": "Clean ResolutionError on missing packages, indirect contradictions, and cyclic contradictions",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_6cc8803b-6f0c-4eef-95b4-ba2914580dd9:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t4_unsatisfiable_detection (tests.test_hidden_pkgsolve.HiddenPkgSolveTests.test_t4_unsatisfiable_detection) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK"
+      },
+      {
+        "id": "t5_unreachable_pruning_and_conditional_deps",
+        "description": "Conditional dependency rollback and pruning of unreachable packages",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_f9dca231-365b-4b55-815c-2dd7331818e6:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t5_unreachable_pruning_and_conditional_deps (tests.test_hidden_pkgsolve.HiddenPkgSolveTests.test_t5_unreachable_pruning_and_conditional_deps) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.000s\n\nOK"
+      },
+      {
+        "id": "t6_deep_conflict_graph_correctness",
+        "description": "120-package conflict graph with independent branches, chain conflict, and cycle tail",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_1b115465-5c0c-463a-ab15-08d778c59e19:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t6_deep_conflict_graph_correctness (tests.test_hidden_pkgsolve.HiddenPkgSolveTests.test_t6_deep_conflict_graph_correctness) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.008s\n\nOK"
+      }
+    ],
+    "perfMetrics": {
+      "timings_ms": {
+        "trap_sat_200": 35.5,
+        "buried_unsat_180": 26.83,
+        "layered_mesh_240": 8.32,
+        "cascading_conflict_220": 23.23
+      },
+      "total_ms": 93.88,
+      "perf_points": 25.32
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-006/bundle.json",
+    "sha256": "1932b95e6f8fd1627043a0716125c55b47312e2d5688ad45308cb6e06c4ee78a"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

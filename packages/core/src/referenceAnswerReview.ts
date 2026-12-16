@@ -20,9 +20,10 @@ export function referenceAnswerWarnings(rows: ReferenceAnswerRow[]): string[] {
     }
     if (/^(?:FR|UB|TD|HP|GC|CI)-\d{3}$/.test(row.scenarioId)) {
       const grader = (row.graderVersion ?? '').replace(/^hallucination_resistance@/, '');
-      const reviewed = ['5.0.0','5.0.0+reviewed-judge-v1'].includes(row.scenarioVersion ?? '')
+      const reviewed = ['5.0.0','5.0.0+reviewed-judge-v1','5.0.0+evidence-checklist-v1','5.0.0+evidence-checklist-v1+reviewed-judge-v1',
+        '5.0.0+evidence-checklist-v1+source-anchors-v1','5.0.0+evidence-checklist-v1+source-anchors-v1+reviewed-judge-v1'].includes(row.scenarioVersion ?? '')
         && ['hallucination_v5','hallucination_v6'].includes(grader);
-      const citation = row.scenarioId === 'GC-064' && ['5.0.1','5.0.2'].includes(row.scenarioVersion ?? '')
+      const citation = row.scenarioId === 'GC-064' && ['5.0.1','5.0.2','5.0.2+evidence-checklist-v1','5.0.2+evidence-checklist-v1+source-anchors-v1'].includes(row.scenarioVersion ?? '')
         && grader === 'hallucination_v8_citation_context';
       if (!reviewed && !citation) warnings.add(row.scenarioId + ': needs an approved reviewed hallucination contract');
       continue;

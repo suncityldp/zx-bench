@@ -1,0 +1,63 @@
+{
+  "scope": "Actual host capture, old/new physical replay, seven bounded functional observations and three tree unit tests. No new model calls or universal package certification.",
+  "results": [
+    {
+      "id": "reference",
+      "version": "old",
+      "score": 100,
+      "state": "normal_observed_functional_results",
+      "full": true,
+      "agrees": true
+    },
+    {
+      "id": "reference",
+      "version": "new",
+      "score": 100,
+      "state": "normal_observed_functional_results",
+      "full": true,
+      "agrees": true
+    },
+    {
+      "id": "file-to-directory",
+      "version": "old",
+      "score": null,
+      "state": "normal_process_unknown",
+      "full": null,
+      "agrees": true
+    },
+    {
+      "id": "file-to-directory",
+      "version": "new",
+      "score": 100,
+      "state": "normal_observed_functional_results",
+      "full": true,
+      "agrees": true
+    },
+    {
+      "id": "reversed-envelope",
+      "version": "new",
+      "score": 100,
+      "state": "normal_observed_functional_results",
+      "full": true,
+      "agrees": true
+    },
+    {
+      "id": "unmodified",
+      "version": "new",
+      "score": 20,
+      "state": "normal_observed_functional_results",
+      "full": false,
+      "agrees": true
+    },
+    {
+      "id": "schema-bypass",
+      "version": "new",
+      "score": 65.83333333333333,
+      "state": "normal_observed_functional_results",
+      "full": false,
+      "agrees": true
+    }
+  ],
+  "protocolSha256": "07b67f077ee3327690982e693294569589e9ef1c83c9f095812a87ef0b3270a2",
+  "authorReferenceSha256": "27a87b50ef13c5767f177ad966f560fefd3b0a897a335b841b61bb1e4ae8acbf"
+}

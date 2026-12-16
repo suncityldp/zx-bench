@@ -10,8 +10,9 @@ export interface OfflineAnswer {
   units?: Record<string, number>;
 }
 export interface ReviewedRubric {
-  version: '5.0';
-  criteria: Array<{ id: string; description: string; weight: number }>;
+  version: '5.0' | '6.0' | '6.1';
+  scoreMode?: 'checklist_v1';
+  criteria: Array<{ id: string; description: string; weight: number; checks?: Array<{ id: string; description: string }> }>;
   criticalErrors: string[];
   reference: string;
 }

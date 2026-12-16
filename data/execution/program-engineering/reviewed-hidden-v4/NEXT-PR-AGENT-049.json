@@ -1,0 +1,54 @@
+{
+  "id": "NEXT-PR-AGENT-049",
+  "hiddenFiles": [
+    {
+      "path": "tests/hidden.py",
+      "content": "import random, sys\nfrom vfs.fs import FileSystem\n\ndef fails(fn):\n    try: fn()\n    except (KeyError, ValueError, OSError, TypeError): return\n    raise AssertionError('operation should fail')\n\ndef missing(fn):\n    try: fn()\n    except KeyError: return\n    raise AssertionError(\"Missing absolute names must raise KeyError\")\n\ndef t1():\n    f=FileSystem()\n    for operation in [lambda:f.read('/absent'),lambda:f.stat('/absent'),lambda:f.listdir('/absent'),lambda:f.unlink('/absent'),lambda:f.link('/absent','/dest'),lambda:f.rename('/absent','/dest'),lambda:f.write('/absent/new',b'x')]:\n        missing(operation)\n    f.mkdir('/a'); f.mkdir('/a/b'); f.write('/a/x', b'abc'); f.symlink('../x','/a/b/s')\n    assert f.read('/a/b/s')==b'abc'\n    f.symlink('/a/b','/alias'); assert f.read('/alias/../x')==b'abc'\n    assert f.listdir('/alias/../')==['b','x']\n    f.symlink('loop','/loop'); fails(lambda:f.read('/loop'))\n    f.symlink('/missing','/dangling'); assert f.stat('/dangling',False)['kind']=='symlink'\n    fails(lambda:f.read('/dangling')); fails(lambda:f.read('relative')); fails(lambda:f.mkdir('/a/..'))\ndef t2():\n    f=FileSystem(); data=bytearray(b'a\\x00b'); f.write('/x',data); f.link('/x','/y'); data[0]=90\n    assert f.read('/y')==b'a\\x00b' and f.stat('/x')['nlink']==2\n    f.write('/y',b'new'); assert f.read('/x')==b'new'\n    assert f.stat('/x')['ino']==f.stat('/y')['ino']\n    f.rename('/x','/y'); assert f.listdir('/')==['x','y']\n    f.unlink('/x'); assert f.stat('/y')['nlink']==1\n    f.mkdir('/d'); fails(lambda:f.link('/d','/z')); fails(lambda:f.link('/y','/y'))\ndef t3():\n    f=FileSystem(); f.mkdir('/a'); f.mkdir('/a/b'); f.write('/a/b/x',b'x'); f.mkdir('/z'); f.write('/z/keep',b'keep')\n    fails(lambda:f.rename('/a','/a/b/n')); assert f.read('/a/b/x')==b'x'\n    fails(lambda:f.rename('/a','/z')); assert f.read('/z/keep')==b'keep'\n    fails(lambda:f.rename('/a/b/x','/z')); assert f.read('/a/b/x')==b'x'\n    f.write('/q',b'old'); f.rename('/a/b/x','/q'); assert f.read('/q')==b'x'\n    f.mkdir('/e'); f.rename('/a/b','/e'); assert f.listdir('/e')==[]\n    fails(lambda:f.unlink('/z')); f.unlink('/z/keep'); f.unlink('/z')\ndef t4():\n    f=FileSystem(); f.mkdir('/d'); f.write('/d/x',b'first'); f.link('/d/x','/same'); s=f.snapshot()\n    f.write('/same',b'later'); f.unlink('/d/x'); f.restore(s)\n    assert f.read('/d/x')==b'first' and f.stat('/same')['nlink']==2\n    f.write('/same',b'again'); assert f.read('/d/x')==b'again'\n    f.restore(s); assert f.read('/same')==b'first'\n    f.write('/new',b'n'); ino=f.stat('/new')['ino']; f.restore(s); f.write('/new',b'n'); assert f.stat('/new')['ino']==ino\ndef t5():\n    f=FileSystem(); oracle={}; r=random.Random(4901)\n    for i in range(2500):\n        k='/k'+str(r.randrange(70)); op=r.randrange(4)\n        if op==0:\n            v=r.randbytes(r.randrange(30)); f.write(k,v); oracle[k]=v\n        elif op==1 and k in oracle:\n            f.unlink(k); del oracle[k]\n        elif op==2 and k in oracle:\n            dst='/k'+str(r.randrange(70)); f.rename(k,dst)\n            if dst!=k: oracle[dst]=oracle.pop(k)\n        else:\n            assert f.listdir('/')==sorted(k[1:] for k in oracle)\n            for key in oracle: assert f.read(key)==oracle[key]\ndef t6():\n    f=FileSystem(); f.mkdir('/base'); f.write('/base/x',b'v')\n    for i in range(35): f.symlink('/base' if i==0 else '/s'+str(i-1),'/s'+str(i))\n    assert f.read('/s34/x')==b'v'\n    for i in range(500): f.link('/base/x','/base/h'+str(i))\n    assert f.stat('/base/x')['nlink']==501\n    f.symlink('x','/base/relative'); f.mkdir('/dest'); f.rename('/base','/dest/moved')\n    assert f.read('/dest/moved/relative')==b'v'\n    f.unlink('/s0'); fails(lambda:f.read('/s1/x'))\n\nglobals()[sys.argv[1]]()\n"
+    },
+    {
+      "path": "tests/bench.py",
+      "content": "import json, math, time\nfrom vfs.fs import FileSystem\nf=FileSystem()\nfor d in range(100):\n    f.mkdir('/d'+str(d))\n    for i in range(30): f.write('/d%d/f%d'%(d,i),b'initial')\nstart=time.perf_counter(); checksum=0\nfor i in range(160000):\n    path='/d%d/f%d'%(i%100,(i//100)%30)\n    if i%5==0: f.write(path,bytes([i%251]))\n    else: checksum+=len(f.read(path))\nelapsed=time.perf_counter()-start; rate=160000/elapsed\npoints=40*max(0,min(1,math.log(rate/1000)/math.log(1500000/1000)))\nassert checksum>0\nprint(json.dumps({'ops_per_sec':round(rate,2),'checksum':checksum,'perf_points':round(points,2)}))\n"
+    }
+  ],
+  "correctnessTests": [
+    {
+      "id": "t1",
+      "description": "path_and_symlink_order",
+      "script": "PYTHONPATH=. python3 tests/hidden.py t1"
+    },
+    {
+      "id": "t2",
+      "description": "hard_link_inode_identity",
+      "script": "PYTHONPATH=. python3 tests/hidden.py t2"
+    },
+    {
+      "id": "t3",
+      "description": "atomic_rename_and_directory_bounds",
+      "script": "PYTHONPATH=. python3 tests/hidden.py t3"
+    },
+    {
+      "id": "t4",
+      "description": "reusable_snapshots",
+      "script": "PYTHONPATH=. python3 tests/hidden.py t4"
+    },
+    {
+      "id": "t5",
+      "description": "seeded_namespace_oracle",
+      "script": "PYTHONPATH=. python3 tests/hidden.py t5"
+    },
+    {
+      "id": "t6",
+      "description": "deep_links_and_moved_trees",
+      "script": "PYTHONPATH=. python3 tests/hidden.py t6"
+    }
+  ],
+  "performanceBenchmark": {
+    "script": "PYTHONPATH=. python3 tests/bench.py",
+    "timeoutMs": 90000
+  },
+  "reviewedRevision": {
+    "version": "program-public-contract-v4",
+    "baseHiddenSha256": "2f400de99cd14461381c5c987b2c9a5bd13440880341054a36050bf77591e21b",
+    "scope": "Adds an independently observable public obligation; author reference retained, wrong-behavior control stored outside the release."
+  }
+}

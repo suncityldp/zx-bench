@@ -3,7 +3,7 @@ chcp 65001 >nul 2>&1
 title 智秀大模型评测 - Stop Server
 setlocal enabledelayedexpansion
 
-set "PORT=3001"
+set "PORT=3306"
 set "LOGDIR=%~dp0logs"
 set "PIDFILE=%LOGDIR%\server.pid"
 set "NODEPIDFILE=%LOGDIR%\node.pid"

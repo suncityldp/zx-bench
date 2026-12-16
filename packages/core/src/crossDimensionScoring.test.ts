@@ -20,7 +20,9 @@ const metadata = {} as OutputMetadata;
 const evaluate = (scenario:Scenario, output:string) => ultraBatchPartEvaluator.evaluate(scenario,output,metadata);
 describe('released exact evidence versioning', () => {
   it.each(cases)('%s accepts reordered %s, retaining original scorer and rejecting wrong multiplicities', async (id,path) => {
-    const scenario=bank.get(id)!;
+    const current=bank.get(id)!,original=parts.get(id)!;
+    const scenario={...current,scenarioVersion:'1.0.0',promptTemplate:original.question.messages[0].content,
+      requirements:{...current.requirements,questionHash:original.question.questionHash}};
     const revised={ ...scenario, scenarioVersion:EVIDENCE_UNORDERED_VERSION };
     const ref=referenceOutput(parts.get(id)!);
     const response=JSON.parse(ref);
@@ -54,10 +56,12 @@ describe('released exact evidence versioning', () => {
       expect(c+d).toBe(40);
       expect(30-c+20-d).toBe(10);
     }
-    expect((await evaluate(scenario,referenceOutput(original))).totalScore).toBe(100);
+    const legacy = { ...scenario, scenarioVersion:'1.1.0', promptTemplate:original.question.messages[0].content,
+      requirements:{...scenario.requirements,questionHash:original.question.questionHash} };
+    expect((await evaluate(legacy,referenceOutput(original))).totalScore).toBe(100);
     expect((await evaluate(revised,referenceOutput(p))).totalScore).toBe(100);
     expect((await evaluate(revised,referenceOutput(original))).totalScore).toBeLessThan(100);
-    expect(await evaluate({...revised,requirements:scenario.requirements},referenceOutput(p)))
+    expect(await evaluate({...revised,requirements:legacy.requirements},referenceOutput(p)))
       .toMatchObject({environmentError:true});
   });
 });

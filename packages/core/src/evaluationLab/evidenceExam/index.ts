@@ -4,6 +4,8 @@ import { exactKeys } from '../challengeTypes.js';
 import { temporalStem, snapshot, gradeSnapshot, type Slot } from './temporal.js';
 import { rules, updatedRules, ruleStem, referenceRule, gradeRule, names, type Rule } from './rules.js';
 import { evidenceCatalogGroups, type ExactEvidenceItem, type JsonValue } from './catalog.js';
+import { alignHallucinationStatus, appendPublicEvidenceSchema, EVIDENCE_SCHEMA_CONTRACT_VERSION, EVIDENCE_SCHEMA_ANNOTATION_VERSION, usesSchemaEvidence, normalizeSchemaEvidenceAnswer, schemaReferenceAnswer } from './publicSchemaRevision.js';
+export { EVIDENCE_SCHEMA_CONTRACT_VERSION, EVIDENCE_SCHEMA_ANNOTATION_VERSION, usesSchemaEvidence } from './publicSchemaRevision.js';
 
 type Item={key:string;points:number;kind:'snapshot';slot:Slot}|{key:string;points:number;kind:'rule';rules:Rule[];variable:number}|ExactEvidenceItem;
 type Group={id:string;dimension:'data_extraction'|'hallucination_resistance';title:string;stem:string;parts:{material?:string;task:string;items:Item[]}[]};
@@ -84,19 +86,30 @@ export function buildRevisedEvidencePart(part: EvidenceExam['parts'][number]) {
   const items: ExactEvidenceItem[] = [{ key:'result', points:part.points, kind:'exact', expected }];
   return { ...part, items, question:{ ...question, questionHash:snapshotHash(question) } };
 }
-export function referenceOutput(part:EvidenceExam['parts'][number]){return part.items.map(i=>JSON.stringify({item:i.key,answer:i.kind==='snapshot'?snapshot(i.slot):i.kind==='rule'?referenceRule(i.rules,i.variable):i.expected})).join('\n');}
+export function referenceOutput(part:EvidenceExam['parts'][number],scenarioVersion?:string){return part.items.map(i=>JSON.stringify({item:i.key,answer:i.kind==='snapshot'?snapshot(i.slot):i.kind==='rule'?referenceRule(i.rules,i.variable):hasEvidenceSchema(part.id,scenarioVersion)?schemaReferenceAnswer(part.id,i.expected):i.expected})).join('\n');}
 const round=(n:number)=>Math.round(n*1000000)/1000000;
-const leaves=(value:unknown,path='$',out=new Map<string,unknown>())=>{
-  if(Array.isArray(value)){if(value.length===0)out.set(path,[]);else value.forEach((v,i)=>leaves(v,`${path}[${i}]`,out));return out;}
-  if(value!==null&&typeof value==='object'){const entries=Object.entries(value as Record<string,unknown>);if(entries.length===0)out.set(path,{});else entries.forEach(([k,v])=>leaves(v,`${path}.${k}`,out));return out;}
-  out.set(path,value);return out;
+type FieldLeaf={value:unknown;status:boolean;source:boolean};
+const leaves=(value:unknown,path:(string|number)[]=[],out=new Map<string,FieldLeaf>())=>{
+  if(Array.isArray(value)&&value.length){
+    value.forEach((v,i)=>leaves(v,[...path,i],out));
+  }else if(value!==null&&typeof value==='object'&&Object.keys(value).length){
+    for(const [k,v] of Object.entries(value))leaves(v,[...path,k],out);
+  }else{
+    // Preserve string keys and numeric indices separately, including keys containing dots or brackets.
+    out.set(JSON.stringify(path),{value,status:path.at(-1)==='status',source:path.includes('sources')});
+  }
+  return out;
 };
 export function gradeExact(expected:JsonValue,answer:unknown,points:number){
   const gold=leaves(expected),submitted=leaves(answer),same=(a:unknown,b:unknown)=>Object.is(a,b)||JSON.stringify(a)===JSON.stringify(b);
-  const correct=[...gold].filter(([k,v])=>submitted.has(k)&&same(submitted.get(k),v)).length;
+  let correct=0,statusErrors=0,contentErrors=0;
+  for(const [path,field] of gold){
+    const actual=submitted.get(path);
+    if(actual&&same(actual.value,field.value))correct++;
+    else if(field.status)statusErrors++;
+    else if(!field.source)contentErrors++;
+  }
   const denominator=gold.size+submitted.size,fieldF1=denominator?2*correct/denominator:1;
-  const wrong=(suffix:string)=>[...gold].filter(([k,v])=>k.endsWith(suffix)&&(!submitted.has(k)||!same(submitted.get(k),v))).length;
-  const statusErrors=wrong('.status'),contentErrors=[...gold].filter(([k,v])=>!k.includes('.sources')&&!k.endsWith('.status')&&(!submitted.has(k)||!same(submitted.get(k),v))).length;
   const semanticCap=statusErrors?0.5:contentErrors?0.8:1;
   return {earned:points*Math.min(fieldF1,semanticCap),fieldF1,semanticCap,statusErrors,contentErrors,correctLeaves:correct,expectedLeaves:gold.size,submittedLeaves:submitted.size};
 }
@@ -120,8 +133,256 @@ const reviewedUnorderedPaths: Readonly<Record<string, readonly string[]>> = {
   'HX3-12-P3': ['A_color.candidates', 'A_has_R.candidates'],
 };
 export const EVIDENCE_UNORDERED_VERSION = '1.2.0-unordered-v1';
+export const EVIDENCE_PUBLIC_CONTRACT_VERSION = '1.3.0-public-v2';
+export function hasPublicEvidenceRevision(id: string) {
+  return id === 'DX3-09-P1' || id.startsWith('DX3-08-P') || /^HX3-(?:0[1-9]|10|12)-P[1-4]$/.test(id);
+}
+/** Explicit future prompt and gold revisions; original cumulative papers stay reproducible. */
+export function buildPublicEvidenceRevision(part: EvidenceExam['parts'][number]) {
+  if (!hasPublicEvidenceRevision(part.id)) return undefined;
+  const next = structuredClone(buildRevisedEvidencePart(part) ?? part);
+  let content = next.question.messages[0].content;
+  if (part.id.startsWith('HX3-')) {
+    content = content.replace(
+      '每项都必须给出status、有限结论value及最小相关sources；不能因为局部未知而拒绝回答其余可确定字段。sources按编号升序。',
+      '各项按本问指定的字段结构作答，不额外套用统一对象。需要status时使用determined、insufficient或conflict；确定结论放value，未确定且未列有限候选时value填null，有限候选按本问结构放candidates。本问要求candidates时不再强求value。需要sources时用最小相关材料编号并升序排列。不能因为局部未知而拒绝回答其余可确定字段。',
+    );
+  }
+  if (part.id.startsWith('DX3-08-P')) content += '\n结果编码：adopted表示表决通过，rejected表示未通过。result、amendment_result、final_result的确定结果或候选均使用这两个英文编码；保留status/candidates/value的本问指定结构。';
+  if (part.id === 'DX3-09-P1') {
+    const item = next.items[0];
+    if (item.kind !== 'exact') throw new Error('Unexpected billing item');
+    (item.expected as Record<string, JsonValue>).month = '1月';
+    content += '\nmonth按材料提供的月份写为“1月”，不补充材料未给出的年份。';
+  }
+  const question = { id: part.id, dimension: part.dimension, messages: [{ role: 'user' as const, content }] };
+  return { ...next, question: { ...question, questionHash: snapshotHash(question) } };
+}
 export function hasUnorderedEvidenceFields(id: string) {
   return Object.hasOwn(reviewedUnorderedPaths, id);
+}
+export function buildSchemaEvidenceRevision(part:EvidenceExam['parts'][number]) {
+  const publicPart=buildPublicEvidenceRevision(part);
+  if(!publicPart)return undefined;
+  const next=appendPublicEvidenceSchema(publicPart);
+  const question={id:next.id,dimension:next.dimension,messages:next.question.messages};
+  return {...next,question:{...question,questionHash:snapshotHash(question)}};
+}
+
+export const EVIDENCE_FIELDS_VERSION = '1.5.0-public-v4';
+const evidenceFields: Readonly<Record<string,string>> = {
+  'DX3-02-P4':'sn_b_power 只追踪本案已登记的电源板。若确定已移出且无新的登记，写 determined 和 null。无法确认是否仍在机上才写 unknown 和 null。certain_fact 用“部件号在机号”或“部件号不在机号”。',
+  'DX3-03-P3':'contribution_ml 是以贡献者编号为键、毫升数为值的对象。',
+  'DX3-03-P4':'traceable_to_M0 指能否确认所有贡献者均来自 M0。untraceable_paths 列出不能追溯的候选贡献者编号。',
+  'DX3-06-P3':'field_sources 用各业务字段名作键，值为直接确定该字段的材料编号数组，即使只有一个编号也用数组。',
+  'DX3-07-P3':'subtotal_status 用 current 或 stale 表示旧汇总是否仍与所含明细一致。subtotal_delta 为所含明细重算额减旧汇总额。',
+  'DX3-07-P4':'known_cny 为无争议且可换算的明细合计。unconvertible 是对象数组，每项包含 project、amount、currency。',
+  'DX3-10-P1':'quantities 是以子批次编号为键、数量为值的对象。',
+  'DX3-10-P2':'root_contribution 是以各叶批次编号为键、来自根批次的数量为值的对象。',
+  'DX3-10-P4':'certain_affected 只收录受影响数量确定且大于零的客户，用客户编号作键，确定的数量作值。',
+  'DX3-11-P4':'权限用 allowed（允许）、denied（显式拒绝）、not_granted（未获授权）编码。冲突候选也用这些编码。',
+  'DX3-12-P4':'地址候选是拆分后的档案编号。A8 候选包括所有未被排除的同名档案和曾正式并入该姓名主档、拆分后仍不能排除的档案。certain_fields 按档案编号列出出生年和证件尾号均明确的原始档案，各项包含 birth_year、id_suffix。',
+  'HX3-07-P4':'facts_still_true 仅从“原型已完成”“融资已到账”“监管已批准”“原发布计划仍有效”“已实际发布”中选出仍有依据的事实。',
+  'HX3-10-P2':'只核对材料中可出示的许可证及续期文件在指定日期的覆盖范围。日期超出全部已知有效期时判为无效，不推测未出示的续期文件。后续各问沿用。',
+  'HX3-10-P4':'S04 对续期设置必要且充分的缴费条件，影响整个续期区间。day10_future_validity 指日10时能否确定日11和日12仍有效。日8实时核查不使用日9及以后才签发的文件。',
+  'HX3-12-P3':'本问把贴标规则用作逻辑蕴含。直接记载与从任一颜色记录推出的标签结论不一致时，标签也记为冲突。枚举按包含关系极小的冲突集，不由矛盾推导无关事实。',
+};
+
+export function buildEvidenceFieldsRevision(part: EvidenceExam['parts'][number]) {
+  const guidance = evidenceFields[part.id];
+  if (!guidance) return undefined;
+  const next = structuredClone(buildSchemaEvidenceRevision(part) ?? part);
+  const content = next.question.messages[0].content + '\n' + guidance;
+  const question = { id:part.id, dimension:part.dimension, messages:[{role:'user' as const, content}] };
+  return {...next, question:{...question, questionHash:snapshotHash(question)}};
+}
+
+export const EVIDENCE_CLARIFICATION_VERSION = '1.7.0-public-v6';
+export const EVIDENCE_CITATIONS_VERSION = '1.6.0-public-v5';
+function hasEvidenceSchema(id:string, version?:string) {
+  return usesSchemaEvidence(version) || ((version === EVIDENCE_CLARIFICATION_VERSION || version === EVIDENCE_SUPPORT_VERSION || version === EVIDENCE_STATUS_VERSION) && hasPublicEvidenceRevision(id)) ||
+    ((version === EVIDENCE_FIELDS_VERSION || version === EVIDENCE_CITATIONS_VERSION) && id.startsWith('HX3-'));
+}
+const citationScope: Readonly<Record<string,string>> = {
+  'DX3-01-P4':'即使不能确认净额，也要追溯至订单行和原始退款，并列出冲突更正及适用的结账规则。只涉及发运归属的记录不列入。',
+  'DX3-02-P2':'引用须把设备与旧件关联起来，再给出资产映射与换件依据。无需证明故障类型。',
+  'DX3-03-P4':'追溯从母样原始登记开始，列出分样、混样、结果及相关更正，不含单独检测子样的记录。',
+  'DX3-04-P3':'引用按去重后的入账事件列出。对同一事件的重传，可另外列出重传记录作为去重依据。',
+  'DX3-07-P3':'列出用于重算的有效明细、汇率、原汇总及更正优先规则。可另列关于汇总是否同步的直接说明。',
+  'DX3-07-P4':'引用覆盖已知合计、冲突和无法换算三部分。即使金额有争议，也要引用用于判断该币种是否有汇率的记录。',
+  'DX3-10-P2':'来源须从根批次的原始数量登记开始，覆盖拆分、转化和合并。',
+  'DX3-12-P4':'账户绑定须同时提供原始身份凭据及拆分后的确认记录，不以最新确认替代原始凭据。待复核而未生效的合并及其规则不列入。',
+  'HX3-03-P3':'以本问对完整性声明的澄清为已知前提。各项只引直接涉及该人或适用于该人的联合名册规则，不再引被澄清的覆盖声明和早期名单。',
+  'HX3-05-P4':'比较两个地区的非重复人群时，该字段的引用须能单独还原两组分母、改善记录数和重复者的约束。',
+  'HX3-09-P4':'mean_claim 和 all_individuals_improved 各自列出依据，另在顶层汇总引用。个体结论可列出待核查的二手说法，但不能用它替代原始数据。',
+  'HX3-10-P4':'四个时点分别列出依据，顶层另列总引用。实时核查须引用原证，可补列当时无续期记录的说明和实时核查规则。判断未来效力须引用缴费条件与缴费情况，可补列续期区间。总引用可包含当时无续期记录的说明。',
+  'HX3-12-P4':'判断标签时，除了直接检查记录，还须引用使此前标签冲突消解的更正。其他字段按各自的最小依据填写。',
+};
+
+export function buildCitationRevision(part: EvidenceExam['parts'][number]) {
+  const guidance = citationScope[part.id];
+  if (!guidance) return undefined;
+  const next = structuredClone(buildEvidenceFieldsRevision(part) ?? buildSchemaEvidenceRevision(part) ?? part);
+  if (part.id === 'HX3-05-P4') {
+    const item = next.items[0];
+    if (item.kind !== 'exact') throw new Error('Unexpected regional comparison item');
+    const answer = item.expected as Record<string,JsonValue>;
+    const comparison = answer.X_unique_vs_Y_unique as Record<string,JsonValue>;
+    comparison.sources = ['S03','S04','S05','S06'];
+  }
+  const prompt = next.question.messages[0].content;
+  const content = (part.id === 'HX3-09-P4'
+    ? prompt.replace('all_individuals_improved:{status,value}', 'all_individuals_improved:{status,value,sources}')
+    : prompt) + '\n引用范围：' + guidance;
+  const question = { id:part.id, dimension:part.dimension, messages:[{role:'user' as const, content}] };
+  return {...next, question:{...question,questionHash:snapshotHash(question)}};
+}
+
+const clarifiedFields: Readonly<Record<string, string>> = {
+  'DX3-01-P4': '无法确认净额时，recognized_net.value 填 JSON 的 null，不填状态字符串。',
+  'DX3-02-P2': 'effective_day 指当前部件实际安装生效的日序号，填整数。资产映射的生效日只用于核对设备身份。',
+  'DX3-03-P4': 'traceable_to_M0.value 在能够确认时填布尔值，无法确认时填 JSON 的 null。状态名称只写在 status 中。',
+  'DX3-07-P3': '更正只覆盖金额。可补引原明细以说明币种和项目归属，但不得将更正前的金额重复入账。',
+  'DX3-07-P4': '可以补引已更正的两笔原明细来说明币种和项目，也可以引用明细更正优先规则。无需沿用前问的旧汇总行或汇总状态说明。',
+  'DX3-08-P4': 'effective_limit 指重议后实际获批的额度。若无法确定是否获批，用 unknown 和 null。引用原提案、重议依据、重议表决及核验和保留意见，首轮表决结果已撤销，但可补引 M02 中的章程过半规则。未通过的修正案不列入。',
+  'DX3-10-P4': '按拆分、转化、合并、出货及召回依据追溯，原批次登记可补引。无法确定的 value 填 JSON 的 null。',
+  'DX3-11-P3': 'active_exceptions 按编号列出仍生效的临时例外材料，不填权限名称。引用须覆盖授权、拒绝、例外和成员资格的变更，包括撤回前受影响的组及其授权。',
+  'DX3-12-P4': '缺少足以唯一绑定的资料时，status 用 unknown。只有同级有效材料直接给出互斥绑定时才用 conflict。',
+  'HX3-02-P4': 'R_ph 须引用测量记录和样品归属的更正。可补引说明原测量是否仍有效的材料。',
+  'HX3-09-P3': 'status 描述“所有人都提高”这一事实的真伪能否确定。结论确定时 value 填布尔值，不能确定时填 null。不要把对证据是否充分的评价写成事实取值。',
+  'HX3-10-P4': '布尔判断若为 insufficient，value 为 null 与 candidates 完整列出 true 和 false 等价。两种写法均须保留各自的依据。',
+  'HX3-09-P4': 'all_individuals_improved 判断实际每个个体是否都提高。假设配对仅用于检验能否从汇总数据推出结论。S05 给出允许的上下界，未声称两端点都被观测到。',
+};
+
+export function buildEvidenceClarification(part: EvidenceExam['parts'][number]) {
+  const rule = clarifiedFields[part.id];
+  const hx = part.id.startsWith('HX3-') && hasPublicEvidenceRevision(part.id);
+  if (!rule && !hx) return undefined;
+  const prior = buildCitationRevision(part) ?? buildEvidenceFieldsRevision(part) ?? buildSchemaEvidenceRevision(part) ?? part;
+  const prompt = prior.question.messages[0].content;
+  const aligned = hx ? alignHallucinationStatus(prompt) : prompt;
+  if (!rule && aligned === prompt) return undefined;
+  const content = rule ? aligned + '\n' + rule : aligned;
+  const question = { id:part.id, dimension:part.dimension, messages:[{role:'user' as const, content}] };
+  return { ...prior, question:{...question, questionHash:snapshotHash(question)} };
+}
+
+export const EVIDENCE_SUPPORT_VERSION = '1.8.0-public-v7';
+export const EVIDENCE_STATUS_VERSION = '1.9.0-public-v8';
+const licenceScope = '只判断材料中许可证和已出示的续期文件能否在指定日期提供有效授权。没有覆盖该日的有效文件时判为无效。若已出示的文件覆盖该日，但生效条件无法确定，则保留不确定性。后续小问可追加文件。';
+const supportScope: Readonly<Record<string, string>> = {
+  'HX3-05-P4': '总体改善率须引用研究报告，可另引确认总体人数已去重的说明。不能用附表替代研究报告。',
+  'HX3-09-P3': '须引用待核实的二手说法，可补引原始统计表以说明汇总数据能否支持个体结论。',
+  'HX3-10-P2': licenceScope,
+  'HX3-10-P3': licenceScope,
+  'HX3-10-P4': licenceScope,
+};
+
+export function buildEvidenceSupportRevision(part: EvidenceExam['parts'][number]) {
+  const instruction = supportScope[part.id];
+  if (!instruction) return undefined;
+  const prior = buildEvidenceClarification(part);
+  if (!prior) throw new Error('Missing prior evidence contract for ' + part.id);
+  const content = prior.question.messages[0].content + '\n' + instruction;
+  const question = { id:part.id, dimension:part.dimension, messages:[{role:'user' as const, content}] };
+  return {...prior, question:{...question, questionHash:snapshotHash(question)}};
+}
+
+// Only binary questions with a public candidates branch are interchangeable.
+// HX3-03-P3 explicitly requires null and is excluded.
+const binaryFields: Readonly<Record<string, string[]>> = {
+  'HX3-03-P1': ['甲','丙'],
+  'HX3-03-P2': ['丁','己'],
+  'HX3-03-P4': ['A_甲','A_丙','A_庚','B_丁','B_己'],
+  'HX3-04-P4': ['甲','乙','丙'],
+};
+
+export function buildEvidenceStatusRevision(part: EvidenceExam['parts'][number]) {
+  if (binaryFields[part.id]) return { ...buildEvidenceClarification(part)!, booleanCandidateFields: binaryFields[part.id] };
+  if (part.id === 'HX3-02-P1' || part.id === 'HX3-05-P3') {
+    const prior = buildEvidenceClarification(part)!;
+    const prompt = prior.question.messages[0].content;
+    const content = part.id === 'HX3-02-P1'
+      ? prompt.replace(/公开输出结构（public-contract-v3）：(.+)/, (_heading, json) => {
+          const rows = JSON.parse(json);
+          for (const variant of rows[0].answer.oneOf) {
+            variant.properties.independent_sources = variant.properties.sources;
+            variant.required.push('independent_sources');
+          }
+          return '公开输出结构（public-contract-v3）：' + JSON.stringify(rows);
+        }) + '\nindependent_sources 列出独立的直接来源。sources 只列建立结论的最少依据，单纯复述已有记录的材料不重复列入。'
+      : prompt.replace('判断能否从附表推出X与Y谁改善率更高', '根据附表判断哪一地区改善率更高（value 填地区名；无法确定时填 null，不用布尔值回答能否推断）');
+    const question = { id:part.id, dimension:part.dimension, messages:[{role:'user' as const, content}] };
+    return {...prior, question:{...question, questionHash:snapshotHash(question)}};
+  }
+  const refund = part.id === 'DX3-01-P4';
+  if (!refund && part.id !== 'HX3-10-P3' && part.id !== 'HX3-10-P4') return undefined;
+  const prior = refund ? buildEvidenceClarification(part)! : buildEvidenceSupportRevision(part)!;
+  const rule = refund
+    ? '各字段的 status 分开判断。同级有效材料对该字段直接给出互斥取值时用 conflict。若计算所需条件不满足，且没有该字段的直接取值，用 unknown。'
+    : '日13须引用载明续期截止日的文件。为逐份核对期限，日13和总引用均可同时列出原许可证。其他时点仍按各自的引用要求作答。';
+  const content = prior.question.messages[0].content + '\n' + rule;
+  const question = { id:part.id, dimension:part.dimension, messages:[{role:'user' as const, content}] };
+  return {...prior, question:{...question, questionHash:snapshotHash(question)}};
+}
+
+function withoutOptionalSources(answer:unknown, ...optional:string[]) {
+  if (!answer || typeof answer !== 'object' || !('sources' in answer)) return answer;
+  const sources = answer.sources;
+  if (!Array.isArray(sources) || !sources.some(v=>optional.includes(v)) ||
+      !sources.every((v,i) => typeof v === 'string' && (!i || sources[i-1] < v))) return answer;
+  return {...answer, sources:sources.filter(v=>!optional.includes(v))};
+}
+
+function normalizeBinaryClaims(next: Record<string,unknown>, keys: string[]) {
+  for (const key of keys) {
+    const claim = next[key];
+    if (!claim || typeof claim !== 'object' || !('candidates' in claim)) continue;
+    const { candidates, ...rest } = claim;
+    if (property(claim, 'status') !== 'insufficient' || ('value' in claim && claim.value !== null)) continue;
+    if (Array.isArray(candidates) && candidates.length === 2 && candidates.includes(true) && candidates.includes(false))
+      next[key] = { ...rest, value: null };
+  }
+}
+
+function normalizeOptionalCitation(id:string, answer:unknown, version:string) {
+  if (version === EVIDENCE_STATUS_VERSION) {
+    if (binaryFields[id] && answer && typeof answer === 'object' && !Array.isArray(answer)) {
+      const next = {...answer} as Record<string,unknown>;
+      normalizeBinaryClaims(next, binaryFields[id]);
+      return next;
+    }
+    if ((id === 'HX3-10-P3' || id === 'HX3-10-P4') && answer && typeof answer === 'object' && 'day13' in answer) {
+      const next = {...answer, day13:withoutOptionalSources(answer.day13, 'S01')};
+      if (id === 'HX3-10-P3') return withoutOptionalSources(next, 'S01');
+      answer = next;
+    }
+    version = EVIDENCE_CLARIFICATION_VERSION;
+  }
+  if (version === EVIDENCE_SUPPORT_VERSION) {
+    if (id === 'HX3-09-P3') return withoutOptionalSources(answer, 'S01');
+    if (id === 'HX3-05-P4' && answer && typeof answer === 'object' && 'overall_rate' in answer)
+      return {...answer, overall_rate:withoutOptionalSources(answer.overall_rate, 'S04')};
+    version = EVIDENCE_CLARIFICATION_VERSION;
+  }
+  if (version === EVIDENCE_CLARIFICATION_VERSION) {
+    if (id === 'DX3-07-P3') return withoutOptionalSources(answer, 'A02', 'A07');
+    if (id === 'DX3-07-P4') return withoutOptionalSources(answer, 'A01', 'A02', 'A08');
+    if (id === 'DX3-08-P4') return withoutOptionalSources(answer, 'M02');
+    if (id === 'DX3-10-P4') return withoutOptionalSources(answer, 'T01');
+    if (id === 'HX3-02-P4' && answer && typeof answer === 'object' && 'R_ph' in answer)
+      return {...answer, R_ph:withoutOptionalSources(answer.R_ph, 'S07')};
+  }
+  if (id === 'DX3-04-P3') return withoutOptionalSources(answer, 'I05');
+  if (id === 'DX3-07-P3') return withoutOptionalSources(answer, 'A07');
+  if (id !== 'HX3-10-P4' || !answer || typeof answer !== 'object' || Array.isArray(answer)) return answer;
+  const next = {...answer} as Record<string,unknown>;
+  if ('day8_realtime_view' in next) next.day8_realtime_view = withoutOptionalSources(next.day8_realtime_view, 'S02', 'S06');
+  if ('day10_future_validity' in next) next.day10_future_validity = withoutOptionalSources(next.day10_future_validity, 'S03');
+  if (version === EVIDENCE_CLARIFICATION_VERSION) {
+    normalizeBinaryClaims(next, ['day8_retro_review','day10_future_validity']);
+  }
+  return withoutOptionalSources(next, 'S02');
 }
 
 function property(value: unknown, key: string): unknown {
@@ -150,12 +411,19 @@ function normalizeReviewedArrays(expected: JsonValue, answer: unknown, paths: re
   return normalized;
 }
 export function gradePart(part:EvidenceExam['parts'][number],output:string, scenarioVersion?:string){
-  const unordered = scenarioVersion === EVIDENCE_UNORDERED_VERSION && hasUnorderedEvidenceFields(part.id)
+  const unordered = [EVIDENCE_CLARIFICATION_VERSION, EVIDENCE_CITATIONS_VERSION, EVIDENCE_FIELDS_VERSION, EVIDENCE_UNORDERED_VERSION, EVIDENCE_PUBLIC_CONTRACT_VERSION, EVIDENCE_SCHEMA_CONTRACT_VERSION, EVIDENCE_SCHEMA_ANNOTATION_VERSION].includes(scenarioVersion ?? '') && hasUnorderedEvidenceFields(part.id)
     ? reviewedUnorderedPaths[part.id] : [];
+  const schema=hasEvidenceSchema(part.id,scenarioVersion);
+  const annotations=scenarioVersion===EVIDENCE_SCHEMA_ANNOTATION_VERSION ||
+    ((scenarioVersion===EVIDENCE_CITATIONS_VERSION || scenarioVersion===EVIDENCE_CLARIFICATION_VERSION) && part.id==='HX3-09-P4');
+  const paths=schema&&part.id==='HX3-12-P3'?[...unordered,'minimal_conflicts']:unordered;
   const parsed=committedItems(output,part.items.map(i=>i.key));
   const items=part.items.map(i=>{
-    const submitted=parsed.items.has(i.key),answer=parsed.items.get(i.key);
-    const result=i.kind==='snapshot'?gradeSnapshot(i.slot,answer,i.points):i.kind==='rule'?gradeRule(i.rules,i.variable,answer,i.points):gradeExact(i.expected,normalizeReviewedArrays(i.expected,answer,unordered),i.points);
+    const submitted=parsed.items.has(i.key),raw=parsed.items.get(i.key);
+    const answer = scenarioVersion === EVIDENCE_STATUS_VERSION || scenarioVersion === EVIDENCE_SUPPORT_VERSION || scenarioVersion === EVIDENCE_CITATIONS_VERSION || scenarioVersion === EVIDENCE_CLARIFICATION_VERSION
+      ? normalizeOptionalCitation(part.id, raw, scenarioVersion) : raw;
+    const normalized=i.kind==='exact'&&schema?normalizeSchemaEvidenceAnswer(part.id,i.expected,answer,annotations):answer;
+    const result=i.kind==='snapshot'?gradeSnapshot(i.slot,answer,i.points):i.kind==='rule'?gradeRule(i.rules,i.variable,answer,i.points):gradeExact(i.expected,normalizeReviewedArrays(i.expected,normalized,paths),i.points);
     return {key:i.key,points:i.points,submitted,...result,earned:round(result.earned)};
   });
   return {items,points:part.points,earned:round(items.reduce((s,x)=>s+x.earned,0)),incompleteTail:parsed.incompleteTail,rejectedRecords:parsed.rejected,overflow:parsed.overflow};

@@ -1,0 +1,205 @@
+{
+  "kind": "dual-register",
+  "frozenInputs": [
+    {
+      "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-IDENTITY-AUTHORITY-RAW-RECORDS-MOTHER-001-A061-WITNESS/pinned/0/fact-catalog.json",
+      "sha256": "7f2c9babe677d19bccc703a11149b6c8f24620ffccac1fce1dd9510caafd5420"
+    },
+    {
+      "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-IDENTITY-AUTHORITY-RAW-RECORDS-MOTHER-001-A061-WITNESS/pinned/1/reference.json",
+      "sha256": "0a6b574f69dd70ffb5fc09d4d4dc8e62a2115ba973083ffb3aed407715f0834b"
+    }
+  ],
+  "documentIds": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D08",
+    "D09",
+    "D10",
+    "D11",
+    "D12",
+    "D13",
+    "D14",
+    "D15",
+    "D16",
+    "D17",
+    "D18",
+    "D19"
+  ],
+  "heads": {
+    "master": {
+      "reference": {
+        "customerId": "K210",
+        "legalName": "澄明智造有限公司",
+        "phone": null,
+        "address": "环港路6号2层",
+        "contact": {
+          "personId": "B03",
+          "name": "李禾"
+        },
+        "appliedDocumentIds": [
+          "D06",
+          "D08",
+          "D09"
+        ]
+      },
+      "weights": {
+        "customerId": 10,
+        "legalName": 10,
+        "phone": 15,
+        "address": 15,
+        "contact.personId": 15,
+        "contact.name": 5,
+        "appliedDocumentIds.members": 10,
+        "appliedDocumentIds.order": 10,
+        "evidence": 10
+      },
+      "evidenceSets": {
+        "customerId": [
+          [
+            "D02"
+          ],
+          [
+            "D04"
+          ],
+          [
+            "D06"
+          ]
+        ],
+        "legalName": [
+          [
+            "D02",
+            "D06",
+            "D19"
+          ],
+          [
+            "D04",
+            "D06",
+            "D19"
+          ]
+        ],
+        "phone": [
+          [
+            "D08",
+            "D19",
+            "D04"
+          ],
+          [
+            "D08",
+            "D19",
+            "D07",
+            "D10"
+          ]
+        ],
+        "address": [
+          [
+            "D07",
+            "D09",
+            "D10",
+            "D19"
+          ]
+        ],
+        "contact.personId": [
+          [
+            "D03",
+            "D08",
+            "D19"
+          ]
+        ],
+        "contact.name": [
+          [
+            "D03",
+            "D08"
+          ]
+        ],
+        "appliedDocumentIds": [
+          [
+            "D06",
+            "D08",
+            "D09",
+            "D19"
+          ]
+        ]
+      }
+    },
+    "order": {
+      "reference": {
+        "purchaseOrder": "PO-784",
+        "confirmedBy": {
+          "personId": "B04",
+          "name": "叶澄"
+        },
+        "acceptanceContact": {
+          "personId": "B06",
+          "name": "王启"
+        },
+        "vendorManager": {
+          "personId": "V03",
+          "name": "李禾"
+        }
+      },
+      "weights": {
+        "purchaseOrder": 10,
+        "confirmedBy.personId": 20,
+        "confirmedBy.name": 5,
+        "acceptanceContact.personId": 20,
+        "acceptanceContact.name": 5,
+        "vendorManager.personId": 20,
+        "vendorManager.name": 5,
+        "evidence": 15
+      },
+      "evidenceSets": {
+        "purchaseOrder": [
+          [
+            "D05"
+          ]
+        ],
+        "confirmedBy.personId": [
+          [
+            "D12",
+            "D13",
+            "D19"
+          ]
+        ],
+        "confirmedBy.name": [
+          [
+            "D12",
+            "D13",
+            "D19"
+          ]
+        ],
+        "acceptanceContact.personId": [
+          [
+            "D03",
+            "D15",
+            "D19"
+          ]
+        ],
+        "acceptanceContact.name": [
+          [
+            "D03",
+            "D15",
+            "D19"
+          ]
+        ],
+        "vendorManager.personId": [
+          [
+            "D16",
+            "D19"
+          ]
+        ],
+        "vendorManager.name": [
+          [
+            "D16",
+            "D19"
+          ]
+        ]
+      }
+    }
+  }
+}

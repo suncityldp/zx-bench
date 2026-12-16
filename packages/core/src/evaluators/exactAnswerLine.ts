@@ -119,6 +119,22 @@ export const exactAnswerLineEvaluator: Evaluator = {
       const review=reviewAnswerFields(String(extractedAnswer),reviewedFields,(a,b)=>compareStrictAnswer(a,b,scoring.answerUnit));
       axisScores.content_accuracy=review.accuracy;axisEvidence.content_accuracy='rule';
       if(review.completeFields&&!review.validShape)axisScores.format_valid=0;
+      // Earlier working may contain an answer. Only adjacent competing deliveries
+      // violate the single-answer format. Keep content credit on the final line.
+      if (strict && !scenario.answerFirst && review.completeFields) {
+        const lines = modelOutput.trimEnd().split(/\r?\n/).filter(line => line.trim());
+        for (let i = lines.length - 2; i >= 0; i--) {
+          const prior = extractAnswerLine(lines[i]);
+          if (!prior) break;
+          const other = reviewAnswerFields(prior, reviewedFields, (a, b) => compareStrictAnswer(a, b, scoring.answerUnit));
+          if (!other.completeFields) break;
+          if (other.fields.some((field, j) => field.correct !== review.fields[j].correct)) {
+            axisScores.format_valid = 0;
+            evidence.push('MATH_CONFLICTING_ANSWERS: consecutive final answers disagree on a reviewed field');
+            break;
+          }
+        }
+      }
       evidence.push('MATH_FIELD_REVIEW: '+JSON.stringify(review.fields));
     }
     evidence.push(`Extracted answer: ${JSON.stringify(extractedAnswer)}`);

@@ -25,8 +25,9 @@ v3 rubric：每题 5~7 个测试点，按四级能力分层：
 import json
 from pathlib import Path
 
-SRC = Path(r"J:/AI/zxbench-webui/apps/server/src/scripts/l2_pilot_v2_questions.json")
-OUT = Path(r"J:/AI/zxbench-webui/apps/server/src/scripts/l2_pilot_v3_questions.json")
+SCRIPT_DIR = Path(__file__).resolve().parent
+SRC = SCRIPT_DIR / "l2_pilot_v2_questions.json"
+OUT = SCRIPT_DIR / "l2_pilot_v3_questions.json"
 
 TEST_FILE_TMPL = """import sys
 sys.path.insert(0, '.')

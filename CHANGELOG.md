@@ -1,6 +1,26 @@
 # Changelog
 
+## [0.3.9] — 2026-12-16
+
+Restore progressive context during confidence collection, compare matched question families, correct Office 2.1.3 slide counts, and trace attempts from requests to receipts. Add interpreter checks and restore six frozen task bundles. [Release notes](docs/release-v0.3.9.md)
+
+## [0.3.8] — 2026-12-12
+
+Refresh the evaluation workspace, preserve filters and paging, stream large run histories and reconnect existing calibration databases. [Release notes](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.8)
+
+## [0.3.7] — 2026-12-11
+
+Fix source-question aggregation for incomplete provenance and subset selections, default independent thinking budgets, CLI critical-result passing, complete Judge JSON acceptance, six-axis weights and ensemble verdicts. Add saved-delivery shadow replay and public-release quality evidence. Keep historical records while reporting current fixed-denominator v3 assessments.
+
+
 All notable changes to ZxBench are documented here.
+
+## [0.3.6] — 2026-12-11
+
+- Redesign the WebUI workspace, model setup, monitoring, reports, comparisons, leaderboard and specialized evaluation pages.
+- Add grouped desktop and mobile navigation, consistent light and dark themes, and motion with reduced-motion support.
+
+[完整发布说明](docs/release-v0.3.6.md)
 
 ## [0.3.2] — 2026-12-07
 

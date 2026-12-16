@@ -22,7 +22,7 @@ def receipt_context(case,receipt_directory,receipt_sha256,artifact):
         if receipt.get('provenanceSnapshots',{}).get(name)!=expected or sha(checked_file(receipt_directory,name))!=expected:
             raise ValueError('Receipt provenance snapshot mismatch')
     profile=json.loads((receipt_directory/'run-snapshot.json').read_text(encoding='utf-8'))
-    identity={key:profile.get(key) for key in ['caseId','contract','product','attempt','mode']}
+    identity={key:profile.get(key) for key in ['caseId','contract','product','attempt','mode','batchId'] if key != 'batchId' or key in profile}
     if identity!=receipt.get('runIdentity'):raise ValueError('Receipt run identity mismatch')
     events=sealed_events(receipt_directory/'events-snapshot.jsonl')
     if len(events)!=receipt.get('observedEventCount'):raise ValueError('Receipt event count mismatch')

@@ -3,11 +3,17 @@ import {
   agentTraceEvaluator,
   bugFindingEvaluator,
   canaryAuthorityEvaluator,
+  reviewedCanaryAuthorityEvaluator,
   challengeExtensionEvaluator,
   challengeSupplementEvaluator,
   cliCommandEvaluator,
   codeRepairEvaluator,
   codeRepairEvidenceEvaluator,
+  reviewedNoBugEvaluator,
+  reviewedNoBugFenceEvaluator,
+  reviewedRepairEvaluator,
+  reviewedRawShellRepairEvaluator,
+  reviewedRepairDeliveryEvaluator,
   dataExtractionEvaluator,
   exactAnswerLineEvaluator,
   extractionEvidenceEvaluator,
@@ -20,11 +26,17 @@ import {
   hallucinationResistanceEvaluator,
   citationAwareHallucinationEvaluator,
   instructionChecklistEvaluator,
+  reviewedInstructionEvaluator,
   instructionRevisionEvaluator,
   legacyHallucinationResistanceEvaluator,
   llmJudgeEvaluator,
   prExecutableEvidenceEvaluator,
   projectRepairEvaluator,
+  reviewedProjectRepairEvaluator,
+  cachedProjectRepairEvaluator,
+  dependencyCachedProjectRepairEvaluator,
+  auditedProjectRepairEvaluator,
+  semanticProjectRepairEvaluator,
   registerEvaluator,
   reviewedEvidenceEvaluator,
   sandboxEvaluator,
@@ -33,6 +45,8 @@ import {
   structuredContractV3Evaluator,
   structuredContractV4Evaluator,
   structuredOutputEvaluator,
+  reviewedStructuredOutputEvaluator,
+  reviewedRegexOutputEvaluator,
   toolCallTraceEvaluator,
   ultraBatchPartEvaluator,
   ultraProofPartEvaluator,
@@ -43,8 +57,20 @@ import { reviewedExtractionEvaluator } from './reviewedExtractionEvaluator.js';
 export function registerEvaluators() {
   registerEvaluator(bugFindingEvaluator);
   registerEvaluator(codeRepairEvidenceEvaluator);
+  registerEvaluator(reviewedNoBugEvaluator);
+  registerEvaluator(reviewedNoBugFenceEvaluator);
+  registerEvaluator(reviewedRepairEvaluator);
+  registerEvaluator(reviewedRawShellRepairEvaluator);
+  registerEvaluator(reviewedRepairDeliveryEvaluator);
   registerEvaluator(codeRepairEvaluator);
   registerEvaluator(projectRepairEvaluator);
+  registerEvaluator(reviewedProjectRepairEvaluator);
+  registerEvaluator(cachedProjectRepairEvaluator);
+  registerEvaluator(dependencyCachedProjectRepairEvaluator);
+  registerEvaluator(auditedProjectRepairEvaluator);
+  registerEvaluator(semanticProjectRepairEvaluator);
+  registerEvaluator(reviewedStructuredOutputEvaluator);
+  registerEvaluator(reviewedRegexOutputEvaluator);
   registerEvaluator(structuredOutputEvaluator);
   registerEvaluator(structuredContractEvaluator);
   registerEvaluator(structuredContractV2Evaluator);
@@ -55,9 +81,11 @@ export function registerEvaluators() {
   registerEvaluator(reviewedExtractionEvaluator);
   registerEvaluator(instructionRevisionEvaluator);
   registerEvaluator(exactAnswerLineEvaluator);
+  registerEvaluator(reviewedInstructionEvaluator);
   registerEvaluator(instructionChecklistEvaluator);
   // Exact prospective source/version binding; no legacy alias or default dataset adoption.
   registerEvaluator(yamlDatabaseReviewedEvaluator);
+  registerEvaluator(reviewedCanaryAuthorityEvaluator);
   registerEvaluator(canaryAuthorityEvaluator);
   registerEvaluator(toolCallTraceEvaluator);
   registerEvaluator(agentTraceEvaluator);

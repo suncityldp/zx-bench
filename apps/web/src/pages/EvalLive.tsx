@@ -15,7 +15,7 @@ import {
 } from '@ant-design/icons';
 import type { EvalProgress, DimensionProgress, QuestionLiveResult, EvalStage } from '@zxbench/types';
 import { useLanguage, dimLabel } from '../i18n';
-import { formatScore } from '../utils/formatScore';
+import { formatScore, roundScore } from '../utils/formatScore';
 import { liveDisplayDimension, mergeLiveDimensionProgress } from '../utils/liveDimensions';
 
 const { Text, Paragraph } = Typography;
@@ -729,7 +729,7 @@ export default function EvalLive() {
             </div>
             <p className="run-progress-title">{progress?.total ? `${progress.completed} / ${progress.total}` : '—'}</p>
             <Progress
-              percent={progress?.percentage || 0}
+              percent={roundScore(progress?.percentage || 0)}
               status={isCompleted ? 'success' : isFailed ? 'exception' : 'active'}
               strokeColor={isFailed ? '#ee9485' : '#d2ed70'}
               trailColor="#45615a"
@@ -1097,7 +1097,7 @@ export default function EvalLive() {
                     <Col span={6}>
                       <Tooltip title={lang === 'en' ? 'Dimension avg' : '维度均分'}>
                         <Text style={{ fontSize: 11, color: dim.completed > 0 ? (dim.avgScore >= 60 ? '#52c41a' : '#f5222d') : '#8c8c8c' }}>
-                          {dim.completed > 0 ? (lang === 'en' ? `avg ${dim.avgScore}` : `均${dim.avgScore}`) : '-'}
+                          {dim.completed > 0 ? (lang === 'en' ? `avg ${formatScore(dim.avgScore)}` : `均${formatScore(dim.avgScore)}`) : '-'}
                         </Text>
                       </Tooltip>
                     </Col>
@@ -1154,6 +1154,7 @@ export default function EvalLive() {
                       type="circle"
                       percent={v}
                       size={32}
+                      format={v >= 100 ? undefined : () => (Number.isFinite(v) ? `${Math.min(99, Math.max(0, Math.round(v)))}%` : '—')}
                       strokeColor={v >= 80 ? '#52c41a' : v >= 60 ? '#1890ff' : '#f5222d'}
                     />
                     <span style={{ fontWeight: 600, color: v >= 80 ? '#52c41a' : v >= 60 ? '#1890ff' : '#f5222d' }}>
@@ -1173,7 +1174,7 @@ export default function EvalLive() {
               },
               {
                 title: lang === 'en' ? 'Duration' : '耗时', dataIndex: 'durationMs', key: 'durationMs', width: 80,
-                render: (v: number) => v > 1000 ? `${(v / 1000).toFixed(1)}s` : `${v}ms`,
+                render: (v: number) => v > 1000 ? `${(v / 1000).toFixed(1)}s` : `${formatScore(v)}ms`,
               },
               {
                 title: lang === 'en' ? 'Token speed' : 'Token速度', key: 'tokenSpeed', width: 100,
@@ -1185,7 +1186,7 @@ export default function EvalLive() {
                   if (!tps) return '-';
                   return (
                     <Tag color={tps >= 100 ? 'green' : tps >= 30 ? 'blue' : 'orange'} style={{ fontSize: 11 }}>
-                      {tps >= 1000 ? `${(tps / 1000).toFixed(1)}K` : tps} t/s
+                      {tps >= 1000 ? `${(tps / 1000).toFixed(1)}K` : formatScore(tps)} t/s
                     </Tag>
                   );
                 },

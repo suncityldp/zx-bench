@@ -56,7 +56,8 @@ export function extractPathFromHeading(heading: string): string | null {
  *  按标题行（^#{1,6} ...）切块，每块取自身 body 内首个代码块作为该文件内容。
  *  围栏感知：代码块（``` ... ```）内的 `#` 行不当作标题（避免把 shell 注释
  *  `# host per line...` 误判为文件块）。避免跨标题误赋值。 */
-export function parseFileBlocks(output: string): Record<string, string> {
+export function parseFileBlocks(output: string, options?: { commonMarkFences?: boolean }): Record<string, string> {
+  if (options?.commonMarkFences) return parseReviewedFileBlocks(output);
   const result: Record<string, string> = {};
   if (!output) return result;
   const lines = output.split('\n');
@@ -123,5 +124,52 @@ export function parseFileBlocks(output: string): Record<string, string> {
     result[fpath] = body.replace(/\n$/, '');
   }
 
+  return result;
+}
+
+/** The reviewed contract accepts matching tilde/backtick fences of any length.
+ * Shorter fences inside a file are literal content, including Markdown files. */
+function parseReviewedFileBlocks(output: string): Record<string, string> {
+  const result: Record<string,string>={},blocks:string[][]=[];
+  const sections:{heading:string;lines:string[]}[]=[];
+  let current:{heading:string;lines:string[]}|undefined,fence:string|undefined,block:string[]=[];
+  for(const line of output.split('\n')){
+    const token=/^\s*(`{3,}|~{3,})(.*)$/.exec(line);
+    if(fence){
+      current?.lines.push(line);
+      if(token&&token[1][0]===fence[0]&&token[1].length>=fence.length&&!token[2].trim()){
+        blocks.push(block);block=[];fence=undefined;
+      }else block.push(line);
+      continue;
+    }
+    if(token){fence=token[1];block=[];current?.lines.push(line);continue;}
+    const heading=/^#{1,6}\s+(.+)$/.exec(line);
+    if(heading&&extractPathFromHeading(heading[1])){
+      current={heading:heading[1],lines:[]};sections.push(current);
+    }else current?.lines.push(line);
+  }
+  if(fence)blocks.push(block);
+  for(const section of sections){
+    const name=extractPathFromHeading(section.heading)!;
+    if(Object.hasOwn(result,name))continue;
+    const start=section.lines.findIndex(line=>/^\s*(`{3,}|~{3,})/.test(line));
+    if(start<0){
+      if(/^(?:file|文件)\s*:/i.test(section.heading))result[name]=section.lines.join('\n').replace(/^\r?\n/,'').trimEnd();
+      continue;
+    }
+    const opening=/^\s*(`{3,}|~{3,})/.exec(section.lines[start])![1];
+    const content:string[]=[];
+    for(const line of section.lines.slice(start+1)){
+      const closing=/^\s*(`{3,}|~{3,})\s*$/.exec(line);
+      if(closing&&closing[1][0]===opening[0]&&closing[1].length>=opening.length)break;
+      content.push(line);
+    }
+    result[name]=content.join('\n').replace(/\n$/,'');
+  }
+  for(const lines of blocks){
+    const first=lines.findIndex(line=>line.trim());if(first<0)continue;
+    const name=/^\s*#\s+([\w./\-]+\.\w{1,12})\s*$/.exec(lines[first])?.[1];
+    if(name&&!Object.hasOwn(result,name))result[name]=lines.slice(first+1).join('\n').replace(/^\n+|\n$/g,'');
+  }
   return result;
 }

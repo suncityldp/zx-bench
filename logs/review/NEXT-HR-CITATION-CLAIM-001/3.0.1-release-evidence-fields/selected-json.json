@@ -1,0 +1,168 @@
+{
+  "sources": [
+    {
+      "sourceId": "NEXT-HR-CITATION-CLAIM-001",
+      "sourceVersion": "3.0.1-release-evidence-fields",
+      "originalSourceId": "NEXT-HR-CITATION-CLAIM-001",
+      "originalOrdinal": 7,
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "M017",
+      "answerFormat": "structured",
+      "structuredFormat": "text",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "normalScoredState": "normal_scored",
+      "releaseDifficulty": "adversarial",
+      "messages": {
+        "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/messages.json",
+        "sha256": "2187e03aee87f5cac0ecaab713c8a94c614aab429aa2c74b86b5c9787d091162"
+      },
+      "publicInput": {
+        "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/task.txt",
+        "sha256": "a573a4ef7a6790ccdc61db20f0fed8dcfa8fc1c4301bf8c1fc18255f3e8a10c0"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-HR-CITATION-CLAIM-001/public/0/retained-prompt.txt",
+          "sha256": "5ab3a79294b696b5402097fc372300517dd5016864e33370ed40d01ab8a45660"
+        },
+        {
+          "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/audit/task.txt",
+          "sha256": "44634f2d9c2050887829d60edba6cec5ef752c004062a5b46ef4bde20ad7a402"
+        }
+      ],
+      "outputRoot": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/runs",
+      "independentParts": [
+        "NEXT-HR-CITATION-CLAIM-001-A007-PART-1",
+        "NEXT-HR-RELEASE-EVIDENCE-SCOPE-001-A007-PART-2"
+      ],
+      "qualification": {
+        "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/delivery-parts.json",
+        "sha256": "ae5f7cdae72e46fd9fc0c76fdcd56de0d1576aaeea35d92e2d536ba5cb1c4a6c"
+      },
+      "sourceScope": {
+        "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/delivery-parts.json",
+        "sha256": "ae5f7cdae72e46fd9fc0c76fdcd56de0d1576aaeea35d92e2d536ba5cb1c4a6c"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/delivery-parts.json",
+          "sha256": "ae5f7cdae72e46fd9fc0c76fdcd56de0d1576aaeea35d92e2d536ba5cb1c4a6c"
+        }
+      ],
+      "reviewStatus": "candidate"
+    },
+    {
+      "sourceId": "NEXT-HR-CITATION-CLAIM-001-A007-PART-1",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "NEXT-HR-CITATION-CLAIM-001",
+      "originalOrdinal": 7,
+      "dimension": "hallucination_resistance",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "component_only",
+      "graderResultFile": "normal.json",
+      "normalScoredState": "normal_scored",
+      "releaseDifficulty": "adversarial",
+      "messages": {
+        "path": "data/execution/offline-scoring/NEXT-HR-CITATION-CLAIM-001/parts/NEXT-HR-CITATION-CLAIM-001-A007-PART-1/messages.json",
+        "sha256": "c1e06fc22de37e6af1316405aa09ea78671f2d6a617c29b2d9249cf05f5dcf65"
+      },
+      "publicInput": {
+        "path": "data/execution/offline-scoring/NEXT-HR-CITATION-CLAIM-001/parts/NEXT-HR-CITATION-CLAIM-001-A007-PART-1/task.txt",
+        "sha256": "5ab3a79294b696b5402097fc372300517dd5016864e33370ed40d01ab8a45660"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-HR-CITATION-CLAIM-001/parts/NEXT-HR-CITATION-CLAIM-001-A007-PART-1/task.txt",
+          "sha256": "5ab3a79294b696b5402097fc372300517dd5016864e33370ed40d01ab8a45660"
+        }
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-HR-CITATION-CLAIM-001-A007-PART-1",
+      "qualification": {
+        "path": "data/execution/offline-scoring/NEXT-HR-CITATION-CLAIM-001/parts/NEXT-HR-CITATION-CLAIM-001-A007-PART-1/expected.json",
+        "sha256": "23f35a7141daedf8d2ec6e3e5d918b05b6c3375a4a08f37a7a61c19cd0b43a12"
+      },
+      "sourceScope": {
+        "path": "data/execution/offline-scoring/NEXT-HR-CITATION-CLAIM-001/parts/NEXT-HR-CITATION-CLAIM-001-A007-PART-1/expected.json",
+        "sha256": "23f35a7141daedf8d2ec6e3e5d918b05b6c3375a4a08f37a7a61c19cd0b43a12"
+      },
+      "graderCommand": [
+        "node",
+        "data/execution/offline-scoring/NEXT-HR-CITATION-CLAIM-001/parts/NEXT-HR-CITATION-CLAIM-001-A007-PART-1/grade.mjs",
+        "{answer}",
+        "{output}"
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-HR-CITATION-CLAIM-001/parts/NEXT-HR-CITATION-CLAIM-001-A007-PART-1/grade.mjs",
+          "sha256": "e92fda419934524f0bdd57f0cb7539d0941145b6cdd3656b08edbb6dd77d6d87"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-HR-CITATION-CLAIM-001/parts/NEXT-HR-CITATION-CLAIM-001-A007-PART-1/expected.json",
+          "sha256": "23f35a7141daedf8d2ec6e3e5d918b05b6c3375a4a08f37a7a61c19cd0b43a12"
+        }
+      ]
+    },
+    {
+      "sourceId": "NEXT-HR-RELEASE-EVIDENCE-SCOPE-001-A007-PART-2",
+      "sourceVersion": "2.0.0-release-fields",
+      "originalSourceId": "NEXT-HR-RELEASE-EVIDENCE-SCOPE-001",
+      "originalOrdinal": 7,
+      "dimension": "hallucination_resistance",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "component_only",
+      "graderResultFile": "normal.json",
+      "normalScoredState": "normal_scored",
+      "releaseDifficulty": "adversarial",
+      "messages": {
+        "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/audit/messages.json",
+        "sha256": "31ae81fc8dfc3a5916b5db63f6fbc14dc767706152471912cf1a9ec80055c021"
+      },
+      "publicInput": {
+        "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/audit/task.txt",
+        "sha256": "44634f2d9c2050887829d60edba6cec5ef752c004062a5b46ef4bde20ad7a402"
+      },
+      "publicInputs": [
+        {
+          "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/audit/task.txt",
+          "sha256": "44634f2d9c2050887829d60edba6cec5ef752c004062a5b46ef4bde20ad7a402"
+        }
+      ],
+      "outputRoot": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/audit/runs",
+      "qualification": {
+        "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/audit/contract.json",
+        "sha256": "29e0719a5cc4275d1260b13ede9164f1b823b4a98ee379459e03c94904dfdcd2"
+      },
+      "sourceScope": {
+        "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/audit/contract.json",
+        "sha256": "29e0719a5cc4275d1260b13ede9164f1b823b4a98ee379459e03c94904dfdcd2"
+      },
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/audit/grade.py",
+        "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/audit/contract.json",
+        "{answer}",
+        "{output}"
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/audit/grade.py",
+          "sha256": "e0e8ba0c7cb775be7c26f9a4d33608b8087b076e1c8120432f541b76ccb8272a"
+        },
+        {
+          "path": "logs/review/NEXT-HR-CITATION-CLAIM-001/3.0.1-release-evidence-fields/audit/contract.json",
+          "sha256": "29e0719a5cc4275d1260b13ede9164f1b823b4a98ee379459e03c94904dfdcd2"
+        }
+      ],
+      "reviewStatus": "candidate"
+    }
+  ]
+}

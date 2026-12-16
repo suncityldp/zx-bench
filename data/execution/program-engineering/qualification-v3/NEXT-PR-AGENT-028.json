@@ -1,0 +1,117 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-028",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.930Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task28-btree-c.mjs",
+    "sha256": "4327c7e416fa09507cbb37f318f970e72bf2770e33a0aff63cc18399466153ab",
+    "candidateSha256": "1fafa6151ad1ef027cd9a067a3ea7a4fda2532aa4600bdac28a8ff488d97643d"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 94.11,
+    "exactScore": 94.11,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 85.28
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 34.11,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_insert_update_delete_lifecycle",
+        "description": "Insert, update, delete, extreme 64-bit keys, min/max under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t1",
+        "stderr": "ZXB_NATIVE_COMPLETED_d3cbf744-3f58-4821-81ea-9cfe8b577b9e:ok"
+      },
+      {
+        "id": "t2_delete_rebalance_50k_ops",
+        "description": "50,000 mixed insert/update/delete rebalancing stress test with zero leaks",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t2",
+        "stderr": "ZXB_NATIVE_COMPLETED_b35a5f2b-f2bb-479d-b962-4c402a85b700:ok"
+      },
+      {
+        "id": "t3_range_scan_and_iterator",
+        "description": "Inclusive range scans, limits, NULL outputs, and streaming iterators",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t3",
+        "stderr": "ZXB_NATIVE_COMPLETED_8d354571-c9aa-442c-ab70-a2581519f846:ok"
+      },
+      {
+        "id": "t4_clear_reuse_and_edge_cases",
+        "description": "NULL safety, empty index, and repeated clear/refill leak checks",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t4",
+        "stderr": "ZXB_NATIVE_COMPLETED_b7a35775-e4ae-422b-93d7-c9017657f714:ok"
+      },
+      {
+        "id": "t5_adversarial_sequential_and_reverse",
+        "description": "Adversarial ascending/descending insert and delete waves keeping height balanced",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t5",
+        "stderr": "ZXB_NATIVE_COMPLETED_59fb41b3-82f0-4cea-ba9f-c33e2cefe426:ok"
+      },
+      {
+        "id": "t6_randomized_differential_oracle",
+        "description": "30,000-op randomized differential oracle for point and range queries",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t6",
+        "stderr": "ZXB_NATIVE_COMPLETED_ac23075f-cdb2-4f3c-ad69-30b5dfce330e:ok"
+      }
+    ],
+    "perfMetrics": {
+      "mixed_ops": 250000,
+      "mixed_ops_s": 10368471.9,
+      "scan_keys": 3840000,
+      "scan_keys_s": 713903399.4,
+      "mixed_points": 22.02,
+      "scan_points": 12.1,
+      "checksum": 70778354475,
+      "perf_points": 34.11
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-028/bundle.json",
+    "sha256": "36dd09ef4e2f839191c3d65c9d3300325fcc79cfddd023c88e9acab3b5f8b06b"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

@@ -14,7 +14,7 @@ import type {
 } from '@zxbench/types';
 import { orchestrateEvaluation, type OrchestrateOptions } from '../orchestrator.js';
 import type { JudgeOptions } from '../judge/index.js';
-import { mean, median, stdDev, confidenceInterval95 } from '@zxbench/utils';
+import { mean, median, stdDev, confidenceInterval95, computePassPowK } from '@zxbench/utils';
 import { computeConsistencyScore } from '../scoring.js';
 import { attachEvaluationAudit } from '../audit.js';
 import { snapshotHash } from '../contracts/pack.js';
@@ -227,6 +227,10 @@ export function mergeMultiRunResults(
       passRate,
       failRate,
       redLineRate,
+      passPowK: Object.fromEntries(
+        Array.from({ length: scores.length }, (_, idx) => [idx + 1, computePassPowK(passCount, scores.length, idx + 1)]),
+      ),
+      passPowKValue: scores.length > 0 ? computePassPowK(passCount, scores.length, scores.length) : 0,
     },
     evidence: [
       ...base.evidence,

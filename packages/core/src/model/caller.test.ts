@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildConstraintInstructions, buildOpenAIResponsesPayload, callModel, callModelWithRetry, type CallModelOptions } from './caller.js';
+import { buildConstraintInstructions, callModel, callModelWithRetry, type CallModelOptions } from './caller.js';
 
 const options = { config: { name: 'test', provider: 'openai', baseUrl: 'http://unused/v1' }, params: {}, userPrompt: 'test', stream: true } as CallModelOptions;
 const event = (data: unknown) => `data: ${JSON.stringify(data)}\n\n`;
@@ -7,15 +7,6 @@ function stream(text: string, close = true, cancel = vi.fn()) {
   return new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode(text)); if (close) c.close(); }, cancel }), { headers: { 'content-type': 'text/event-stream' } });
 }
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
-
-it('keeps the native Responses ceiling opt-in and uses its protocol-specific field', () => {
-  const explicit = { ...options, params: { outputLimitPolicy: 'explicit-cap' as const, maxTokens: 120 },
-    constraints: { maxTotalTokens: 90 } };
-  const messages = [{ role: 'user' as const, content: 'Return the answer.' }];
-  expect(buildOpenAIResponsesPayload(explicit, messages)).toMatchObject({ max_output_tokens: 90 });
-  expect(buildOpenAIResponsesPayload({ ...explicit, params: { ...explicit.params, outputLimitPolicy: 'provider-context' } }, messages))
-    .not.toHaveProperty('max_output_tokens');
-});
 
 describe('request cancellation and idle recovery', () => {
   it.each([true,false])('makes no request for an already cancelled signal (stream=%s)', async stream => {
@@ -85,6 +76,19 @@ describe('request cancellation and idle recovery', () => {
 });
 
 describe('OpenAI-compatible usage and reasoning streams', () => {
+  it.each(['', '{"answer":1}'])('rejects a provider error after HTTP 200 even after content %s', async content => {
+    const data = event({ choices: [{ delta: { reasoning_content: 'working', content }, finish_reason: null }] })
+      + event({ error: { code: 'internal_server_error', message: 'Inference engine abort' } });
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValue(stream(data)));
+    await expect(callModel(options)).rejects.toThrow('Model stream error: internal_server_error');
+  });
+
+  it('tolerates an invalid JSON event before a valid completion', async () => {
+    const data = 'data: {bad}\n\n' + event({ choices: [{ delta: { content: 'ok' }, finish_reason: 'stop' }] });
+    vi.stubGlobal('fetch',vi.fn().mockResolvedValue(stream(data)));
+    expect((await callModel(options)).content).toBe('ok');
+  });
+
   it('uses the required Kimi judge temperature while leaving provider-context output uncapped', async () => {
     const fetchMock = vi.fn().mockResolvedValue(stream(event({ choices: [
       { delta: { content: 'valid' }, finish_reason: 'stop' },
@@ -195,6 +199,38 @@ describe('OpenAI-compatible usage and reasoning streams', () => {
     expect(r.finishReason).toBe('length');
     expect(cancel).toHaveBeenCalledOnce();
     expect(JSON.parse(fetchMock.mock.calls[1][1].body).stream_options).toBeUndefined();
+  });
+
+  it.each([true, false])('strips trailing gateway XML tag residue from tool_calls function.name (stream=%s)', async (streaming) => {
+    const toolCall = { id: 'call_1', type: 'function', function: { name: 'zx_submit_release_6dcf6cd4873b</arg_value>', arguments: '{"release":"OK"}' } };
+    const payload = streaming
+      ? stream(event({ choices: [{ delta: { tool_calls: [{ index: 0, ...toolCall }] }, finish_reason: 'tool_calls' }] }) + 'data: [DONE]\n\n')
+      : Response.json({ choices: [{ message: { content: null, tool_calls: [toolCall] }, finish_reason: 'tool_calls' }] });
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(payload));
+    const r = await callModel({ ...options, stream: streaming });
+    expect(r.toolCalls).toHaveLength(1);
+    expect(r.toolCalls![0].function.name).toBe('zx_submit_release_6dcf6cd4873b');
+    expect(r.toolCalls![0].function.arguments).toBe('{"release":"OK"}');
+  });
+
+  it('auto-clamps explicit max_tokens=256000 to provider [1, 131072] ceiling on 400 and caches it', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: 'Range of max_tokens should be [1, 131072]', type: 'invalid_request_error' } }), { status: 400 }))
+      .mockResolvedValueOnce(stream(event({ choices: [{ delta: { content: 'ok1' }, finish_reason: 'stop' }] }) + 'data: [DONE]\n\n'))
+      .mockResolvedValueOnce(stream(event({ choices: [{ delta: { content: 'ok2' }, finish_reason: 'stop' }] }) + 'data: [DONE]\n\n'));
+    vi.stubGlobal('fetch', fetchMock);
+    const req = {
+      ...options,
+      config: { ...options.config, name: 'glm-5.4', baseUrl: 'http://unused-256k-test/v1' },
+      params: { outputLimitPolicy: 'explicit-cap' as const, maxTokens: 256000 },
+    };
+    const r1 = await callModel(req);
+    expect(r1.content).toBe('ok1');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).max_tokens).toBe(256000);
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).max_tokens).toBe(131072);
+    const r2 = await callModel(req);
+    expect(r2.content).toBe('ok2');
+    expect(JSON.parse(fetchMock.mock.calls[2][1].body).max_tokens).toBe(131072);
   });
 });
 

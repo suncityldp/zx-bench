@@ -1,0 +1,116 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-040",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.949Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task40-membership-go.mjs",
+    "sha256": "fba4960b67be0201737f04ef94b262a7c04ab3617a22459eb3f217ce1768cf53",
+    "candidateSha256": "c9eaa13778c55297b41ff6b09095fd3b9224b3c645ff58d7a6a93681e52af82c"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 94.24,
+    "exactScore": 94.24,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 85.6
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 34.24,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_incarnation_refutation_and_ordering",
+        "description": "Incarnation-number precedence, self-refutation on suspect/dead rumors, and stale update rejection",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:56:01.547319459Z\",\"Action\":\"start\",\"Package\":\"membership/membership\"}\n{\"Time\":\"2026-12-11T07:56:01.554116297Z\",\"Action\":\"run\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_IncarnationRefutationAndOrdering\"}\n{\"Time\":\"2026-12-11T07:56:01.554138734Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_IncarnationRefutationAndOrdering\",\"Output\":\"=== RUN   TestHidden_IncarnationRefutationAndOrdering\\n\"}\n{\"Time\":\"2026-12-11T07:56:01.554801157Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_IncarnationRefutationAndOrdering\",\"Output\":\"--- PASS: TestHidden_IncarnationRefutationAndOrdering (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:56:01.554816112Z\",\"Action\":\"pass\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_IncarnationRefutationAndOrdering\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:56:01.554842928Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:56:02.556253453Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Output\":\"ok  \\tmembership/membership\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T07:56:02.556287037Z\",\"Action\":\"pass\",\"Package\":\"membership/membership\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_indirect_probe_prevents_false_positive",
+        "description": "Indirect probe confirmation via helper peers prevents false positives on partial link faults",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:56:11.937490784Z\",\"Action\":\"start\",\"Package\":\"membership/membership\"}\n{\"Time\":\"2026-12-11T07:56:11.945123366Z\",\"Action\":\"run\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_IndirectProbePreventsFalsePositive\"}\n{\"Time\":\"2026-12-11T07:56:11.945151293Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_IndirectProbePreventsFalsePositive\",\"Output\":\"=== RUN   TestHidden_IndirectProbePreventsFalsePositive\\n\"}\n{\"Time\":\"2026-12-11T07:56:11.946744356Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_IndirectProbePreventsFalsePositive\",\"Output\":\"--- PASS: TestHidden_IndirectProbePreventsFalsePositive (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:56:11.946776661Z\",\"Action\":\"pass\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_IndirectProbePreventsFalsePositive\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:56:11.946780668Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:56:12.94828725Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Output\":\"ok  \\tmembership/membership\\t1.010s\\n\"}\n{\"Time\":\"2026-12-11T07:56:12.948320107Z\",\"Action\":\"pass\",\"Package\":\"membership/membership\",\"Elapsed\":1.011}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_bounded_mtu_piggybacking_and_leave",
+        "description": "Strict MaxUpdatesPerMsg MTU enforcement with full cluster convergence across crashes and leaves",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:56:22.172390076Z\",\"Action\":\"start\",\"Package\":\"membership/membership\"}\n{\"Time\":\"2026-12-11T07:56:22.179354219Z\",\"Action\":\"run\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_BoundedMTUPiggybackingAndLeave\"}\n{\"Time\":\"2026-12-11T07:56:22.17937849Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_BoundedMTUPiggybackingAndLeave\",\"Output\":\"=== RUN   TestHidden_BoundedMTUPiggybackingAndLeave\\n\"}\n{\"Time\":\"2026-12-11T07:56:22.183063831Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_BoundedMTUPiggybackingAndLeave\",\"Output\":\"--- PASS: TestHidden_BoundedMTUPiggybackingAndLeave (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:56:22.183085588Z\",\"Action\":\"pass\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_BoundedMTUPiggybackingAndLeave\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:56:22.183097761Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:56:23.186308536Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Output\":\"ok  \\tmembership/membership\\t1.014s\\n\"}\n{\"Time\":\"2026-12-11T07:56:23.186342222Z\",\"Action\":\"pass\",\"Package\":\"membership/membership\",\"Elapsed\":1.014}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_partition_and_heal_convergence",
+        "description": "Split-brain partition failure detection followed by automatic post-heal refutation and reconvergence",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:56:32.359455149Z\",\"Action\":\"start\",\"Package\":\"membership/membership\"}\n{\"Time\":\"2026-12-11T07:56:32.367045219Z\",\"Action\":\"run\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_PartitionAndHealConvergence\"}\n{\"Time\":\"2026-12-11T07:56:32.367074968Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_PartitionAndHealConvergence\",\"Output\":\"=== RUN   TestHidden_PartitionAndHealConvergence\\n\"}\n{\"Time\":\"2026-12-11T07:56:32.376293414Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_PartitionAndHealConvergence\",\"Output\":\"--- PASS: TestHidden_PartitionAndHealConvergence (0.01s)\\n\"}\n{\"Time\":\"2026-12-11T07:56:32.376318776Z\",\"Action\":\"pass\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_PartitionAndHealConvergence\",\"Elapsed\":0.01}\n{\"Time\":\"2026-12-11T07:56:32.376327287Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:56:33.377843384Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Output\":\"ok  \\tmembership/membership\\t1.018s\\n\"}\n{\"Time\":\"2026-12-11T07:56:33.377873396Z\",\"Action\":\"pass\",\"Package\":\"membership/membership\",\"Elapsed\":1.018}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_failure_detection_and_suspect_timeout",
+        "description": "Suspicion grace period (SuspectTimeoutTicks) enforced before transitioning unreachable peers to Dead",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:56:42.487212783Z\",\"Action\":\"start\",\"Package\":\"membership/membership\"}\n{\"Time\":\"2026-12-11T07:56:42.494932599Z\",\"Action\":\"run\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_FailureDetectionAndSuspectTimeout\"}\n{\"Time\":\"2026-12-11T07:56:42.494956958Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_FailureDetectionAndSuspectTimeout\",\"Output\":\"=== RUN   TestHidden_FailureDetectionAndSuspectTimeout\\n\"}\n{\"Time\":\"2026-12-11T07:56:42.497429679Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_FailureDetectionAndSuspectTimeout\",\"Output\":\"--- PASS: TestHidden_FailureDetectionAndSuspectTimeout (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:56:42.497459104Z\",\"Action\":\"pass\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_FailureDetectionAndSuspectTimeout\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:56:42.49746479Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:56:43.498809401Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Output\":\"ok  \\tmembership/membership\\t1.011s\\n\"}\n{\"Time\":\"2026-12-11T07:56:43.498845841Z\",\"Action\":\"pass\",\"Package\":\"membership/membership\",\"Elapsed\":1.012}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_concurrent_race_stress",
+        "description": "16-node concurrent Tick, HandleMessage, Leave, and membership reads under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:56:52.836290692Z\",\"Action\":\"start\",\"Package\":\"membership/membership\"}\n{\"Time\":\"2026-12-11T07:56:52.843221113Z\",\"Action\":\"run\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_ConcurrentRaceStress\"}\n{\"Time\":\"2026-12-11T07:56:52.843244415Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"=== RUN   TestHidden_ConcurrentRaceStress\\n\"}\n{\"Time\":\"2026-12-11T07:56:53.420239217Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"--- PASS: TestHidden_ConcurrentRaceStress (0.58s)\\n\"}\n{\"Time\":\"2026-12-11T07:56:53.420274137Z\",\"Action\":\"pass\",\"Package\":\"membership/membership\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Elapsed\":0.58}\n{\"Time\":\"2026-12-11T07:56:53.420280922Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:56:54.422611973Z\",\"Action\":\"output\",\"Package\":\"membership/membership\",\"Output\":\"ok  \\tmembership/membership\\t1.586s\\n\"}\n{\"Time\":\"2026-12-11T07:56:54.422640855Z\",\"Action\":\"pass\",\"Package\":\"membership/membership\",\"Elapsed\":1.5859999999999999}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "conv_elapsed_ms": 11.16,
+      "conv_points": 20,
+      "msg_elapsed_ms": 95.64,
+      "msg_points": 14.24,
+      "ops_per_sec": 669162.08,
+      "perf_points": 34.24,
+      "total_conv_rounds": 44
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-040/bundle.json",
+    "sha256": "0407b3656b4b67b48f5abbb3ecefdc3cb696f47f02043f3dc9df9118e30146fc"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

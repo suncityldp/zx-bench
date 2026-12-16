@@ -1,0 +1,86 @@
+{
+  "id": "NEXT-O803-MX3-01-P2",
+  "publicInputSha256": "852cf84cc32312421866682c92cd45c739915667f5cac3c57b6a0bd36c70e93b",
+  "worlds": 31,
+  "allPossibleRepairPlans": 512,
+  "baselineByWorld": {
+    "ABCI": 7,
+    "ABEF": 7,
+    "ABEH": 7,
+    "ABFH": 13,
+    "ACDI": 8,
+    "ACEI": 0,
+    "ACFG": 4,
+    "ACFI": 5,
+    "ACGH": 4,
+    "ACHI": 9,
+    "ADEF": 0,
+    "ADEH": 7,
+    "ADFH": 0,
+    "AEFH": 7,
+    "AFGI": 5,
+    "AGHI": 11,
+    "BCEI": 0,
+    "BCFG": 6,
+    "BCGH": 10,
+    "BEFH": 13,
+    "CDEI": 0,
+    "CDFG": 0,
+    "CDGH": 4,
+    "CEFG": 0,
+    "CEFI": 0,
+    "CEGH": 10,
+    "CEHI": 4,
+    "CFGH": 10,
+    "DEFH": 6,
+    "EFGI": 6,
+    "EGHI": 10
+  },
+  "computed": {
+    "probe": "x",
+    "regret": 7,
+    "spend": 5,
+    "policy": {
+      "0": "EHI",
+      "1": "EF",
+      "2": "EGI"
+    },
+    "witness": {
+      "0": "ACDI",
+      "1": "ADFH",
+      "2": "ACGH"
+    },
+    "alternatives": {
+      "u": 12,
+      "v": 14,
+      "w": 14,
+      "x": 7,
+      "y": 13,
+      "z": 10
+    }
+  },
+  "frozenExpected": {
+    "probe": "x",
+    "regret": 7,
+    "spend": 5,
+    "policy": {
+      "0": "EHI",
+      "1": "EF",
+      "2": "EGI"
+    },
+    "witness": {
+      "2": "ACGH",
+      "0": "ACDI",
+      "1": "ADFH"
+    },
+    "alternatives": {
+      "u": 12,
+      "v": 14,
+      "w": 14,
+      "x": 7,
+      "y": 13,
+      "z": 10
+    }
+  },
+  "agrees": true
+}

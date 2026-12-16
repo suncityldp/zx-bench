@@ -1,0 +1,121 @@
+{
+  "version": "program-boundary-and-coverage-v5",
+  "sourceId": "NEXT-PR-AGENT-010",
+  "qualifiedAt": "2026-12-11T10:05:36.799Z",
+  "scope": "Original or explicitly corrected source reference, executable public-obligation controls and complete Docker suites. Agent/source labels, no independent human gold.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-010.json",
+    "sha256": "e66477d1efc6093259386febbe63c930d255e5428b40fa450d1450faa0e1fa5e"
+  },
+  "reference": {
+    "source": "Frozen author reference, no new model calls",
+    "reviewedReference": null,
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task10-mvcc-go.mjs",
+    "sha256": "771148b250fb3a57a2cf726579b417bd06a5672a7654426168bcdc5cd2f6d8e5",
+    "candidateSha256": "42a5b97b7d81dae5adabc608c1a434591fc7164883eb6298a0b8fe9214536d31",
+    "gradingAssets": {
+      "grade-captured-project-v8.mjs": "e19c3cc6d0f6082068820e92f8a14761fb07cbe0b9cfcdc21e9ebccbfb0e053f",
+      "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+      "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+      "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31",
+      "reviewed-hidden-v8/NEXT-PR-AGENT-010.json": "671bc83faef6491f7a62530c0fb01ddac955fe09c2d818b4ff89f50e70a73d54"
+    }
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 96.57,
+    "exactScore": 96.57,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 91.42
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 36.57,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_snapshot_isolation_and_read_own_writes",
+        "description": "Snapshot visibility, no dirty reads, read-your-own-writes, rollback isolation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:59:25.34870287Z\",\"Action\":\"start\",\"Package\":\"mvcc/mvcc\"}\n{\"Time\":\"2026-12-11T09:59:25.356776905Z\",\"Action\":\"run\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_SnapshotIsolationAndReadOwnWrites\"}\n{\"Time\":\"2026-12-11T09:59:25.35681033Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_SnapshotIsolationAndReadOwnWrites\",\"Output\":\"=== RUN   TestHidden_SnapshotIsolationAndReadOwnWrites\\n\"}\n{\"Time\":\"2026-12-11T09:59:25.356887955Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_SnapshotIsolationAndReadOwnWrites\",\"Output\":\"--- PASS: TestHidden_SnapshotIsolationAndReadOwnWrites (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T09:59:25.356920609Z\",\"Action\":\"pass\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_SnapshotIsolationAndReadOwnWrites\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T09:59:25.356927004Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:59:26.358011212Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Output\":\"ok  \\tmvcc/mvcc\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T09:59:26.358049213Z\",\"Action\":\"pass\",\"Package\":\"mvcc/mvcc\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_write_write_conflict",
+        "description": "Concurrent write-write conflict detection across puts and deletes",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:59:35.451847793Z\",\"Action\":\"start\",\"Package\":\"mvcc/mvcc\"}\n{\"Time\":\"2026-12-11T09:59:35.459467849Z\",\"Action\":\"run\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_WriteWriteConflict\"}\n{\"Time\":\"2026-12-11T09:59:35.459493398Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_WriteWriteConflict\",\"Output\":\"=== RUN   TestHidden_WriteWriteConflict\\n\"}\n{\"Time\":\"2026-12-11T09:59:35.459562063Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_WriteWriteConflict\",\"Output\":\"--- PASS: TestHidden_WriteWriteConflict (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T09:59:35.459583174Z\",\"Action\":\"pass\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_WriteWriteConflict\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T09:59:35.459589576Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:59:36.461030378Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Output\":\"ok  \\tmvcc/mvcc\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T09:59:36.46107501Z\",\"Action\":\"pass\",\"Package\":\"mvcc/mvcc\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_serializable_write_skew_and_phantom",
+        "description": "Serializable write-skew and range-scan phantom conflict detection",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:59:45.661279964Z\",\"Action\":\"start\",\"Package\":\"mvcc/mvcc\"}\n{\"Time\":\"2026-12-11T09:59:45.669278392Z\",\"Action\":\"run\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_SerializableWriteSkewAndPhantom\"}\n{\"Time\":\"2026-12-11T09:59:45.669324313Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_SerializableWriteSkewAndPhantom\",\"Output\":\"=== RUN   TestHidden_SerializableWriteSkewAndPhantom\\n\"}\n{\"Time\":\"2026-12-11T09:59:45.669565877Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_SerializableWriteSkewAndPhantom\",\"Output\":\"--- PASS: TestHidden_SerializableWriteSkewAndPhantom (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T09:59:45.669580984Z\",\"Action\":\"pass\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_SerializableWriteSkewAndPhantom\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T09:59:45.669589812Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:59:46.67107774Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Output\":\"ok  \\tmvcc/mvcc\\t1.010s\\n\"}\n{\"Time\":\"2026-12-11T09:59:46.671119891Z\",\"Action\":\"pass\",\"Package\":\"mvcc/mvcc\",\"Elapsed\":1.01}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_mvcc_gc_safety_and_reclamation",
+        "description": "GC preserves active snapshot versions and reclaims obsolete versions and tombstones",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:59:56.127845873Z\",\"Action\":\"start\",\"Package\":\"mvcc/mvcc\"}\n{\"Time\":\"2026-12-11T09:59:56.135947217Z\",\"Action\":\"run\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_MVCCGCSafetyAndReclamation\"}\n{\"Time\":\"2026-12-11T09:59:56.135978818Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_MVCCGCSafetyAndReclamation\",\"Output\":\"=== RUN   TestHidden_MVCCGCSafetyAndReclamation\\n\"}\n{\"Time\":\"2026-12-11T09:59:56.136365084Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_MVCCGCSafetyAndReclamation\",\"Output\":\"--- PASS: TestHidden_MVCCGCSafetyAndReclamation (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T09:59:56.136399006Z\",\"Action\":\"pass\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_MVCCGCSafetyAndReclamation\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T09:59:56.13640606Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:59:57.137490585Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Output\":\"ok  \\tmvcc/mvcc\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T09:59:57.137530491Z\",\"Action\":\"pass\",\"Package\":\"mvcc/mvcc\",\"Elapsed\":1.01}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_concurrent_bank_invariant_race",
+        "description": "16-goroutine concurrent serializable transfers, snapshot audits, and GC under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T10:00:06.446107491Z\",\"Action\":\"start\",\"Package\":\"mvcc/mvcc\"}\n{\"Time\":\"2026-12-11T10:00:06.453371816Z\",\"Action\":\"run\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_ConcurrentBankInvariantRace\"}\n{\"Time\":\"2026-12-11T10:00:06.453398541Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_ConcurrentBankInvariantRace\",\"Output\":\"=== RUN   TestHidden_ConcurrentBankInvariantRace\\n\"}\n{\"Time\":\"2026-12-11T10:00:07.190028235Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_ConcurrentBankInvariantRace\",\"Output\":\"--- PASS: TestHidden_ConcurrentBankInvariantRace (0.74s)\\n\"}\n{\"Time\":\"2026-12-11T10:00:07.190069516Z\",\"Action\":\"pass\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_ConcurrentBankInvariantRace\",\"Elapsed\":0.74}\n{\"Time\":\"2026-12-11T10:00:07.190076964Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T10:00:08.192386731Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Output\":\"ok  \\tmvcc/mvcc\\t1.746s\\n\"}\n{\"Time\":\"2026-12-11T10:00:08.192418479Z\",\"Action\":\"pass\",\"Package\":\"mvcc/mvcc\",\"Elapsed\":1.746}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_scan_semantics_and_delete_overlay",
+        "description": "Inclusive sorted Scan with transaction overlay and delete/re-put snapshots",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T10:00:17.5822961Z\",\"Action\":\"start\",\"Package\":\"mvcc/mvcc\"}\n{\"Time\":\"2026-12-11T10:00:17.589201508Z\",\"Action\":\"run\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_ScanSemanticsAndDeleteOverlay\"}\n{\"Time\":\"2026-12-11T10:00:17.589231106Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_ScanSemanticsAndDeleteOverlay\",\"Output\":\"=== RUN   TestHidden_ScanSemanticsAndDeleteOverlay\\n\"}\n{\"Time\":\"2026-12-11T10:00:17.589314549Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_ScanSemanticsAndDeleteOverlay\",\"Output\":\"--- PASS: TestHidden_ScanSemanticsAndDeleteOverlay (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T10:00:17.589342345Z\",\"Action\":\"pass\",\"Package\":\"mvcc/mvcc\",\"Test\":\"TestHidden_ScanSemanticsAndDeleteOverlay\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T10:00:17.589346299Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T10:00:18.590472865Z\",\"Action\":\"output\",\"Package\":\"mvcc/mvcc\",\"Output\":\"ok  \\tmvcc/mvcc\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T10:00:18.590510465Z\",\"Action\":\"pass\",\"Package\":\"mvcc/mvcc\",\"Elapsed\":1.008}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "elapsed_ms": 24.31,
+      "perf_points": 36.57,
+      "total_txns": 64000,
+      "total_versions": 1024,
+      "tps": 2633094.71
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v8.mjs": "e19c3cc6d0f6082068820e92f8a14761fb07cbe0b9cfcdc21e9ebccbfb0e053f",
+    "reviewed-hidden-v8/NEXT-PR-AGENT-010.json": "671bc83faef6491f7a62530c0fb01ddac955fe09c2d818b4ff89f50e70a73d54",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false
+}

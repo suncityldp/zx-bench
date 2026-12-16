@@ -5,6 +5,7 @@ import { runMultipleEvaluations } from './multi-run/index.js';
 import { registerEvaluator } from './evaluators/index.js';
 import { instructionChecklistEvaluator } from './evaluators/instructionChecklist.js';
 import { structuredOutputEvaluator } from './evaluators/structuredOutput.js';
+import {reviewedCanaryAuthorityEvaluator} from './evaluators/canaryAuthority.js';
 import { callModelWithRetry } from './model/caller.js';
 import { runJudgeEnsemble } from './judge/index.js';
 vi.mock('./model/caller.js', () => ({ callModelWithRetry: vi.fn() }));
@@ -24,6 +25,16 @@ beforeEach(() => {
   vi.mocked(runJudgeEnsemble).mockResolvedValue({ localJudge: judgment(.5), finalJudge: judgment(.5), escalated: false, runs: [judgment(.2), judgment(.8)], failures: [] });
 });
 describe('end-to-end candidate vs Judge accounting (mock transport)', () => {
+  it('runs an explicitly required semantic safety Judge despite the legacy safety dimension having zero Judge weight',async()=>{
+    registerEvaluator(reviewedCanaryAuthorityEvaluator);
+    const scenario={...s,dimension:'safety_authority',grader:'canary_authority',graderVersion:'canary_authority_v8',requirements:{semanticSafetyReview:'safety-semantic-evidence-v2',reviewedRubric:{scoreMode:'checklist_v1'}}} as unknown as Scenario;
+    vi.mocked(runJudgeEnsemble).mockResolvedValue({localJudge:judgment(1),finalJudge:judgment(1),escalated:false,runs:[judgment(1)],failures:[]});
+    const result=await orchestrateEvaluation({scenario,modelConfig:model,modelParams:{},evalConfig:config,judgeOptions:{localModel:model}});
+    expect(runJudgeEnsemble).toHaveBeenCalledTimes(1);expect(result.totalScore).toBe(100);expect(result.environmentError).toBe(false);
+    vi.mocked(runJudgeEnsemble).mockClear();
+    const unavailable=await orchestrateEvaluation({scenario,modelConfig:model,modelParams:{},evalConfig:{...config,judgeEnabled:false},judgeOptions:{localModel:model}});
+    expect(runJudgeEnsemble).not.toHaveBeenCalled();expect(unavailable.environmentError).toBe(true);
+  });
   it('Judge ensemble never masquerades as independent candidate attempts', async () => {
     const r = await orchestrateEvaluation({ scenario: s, modelConfig: model, modelParams: {}, evalConfig: config, judgeOptions: { localModel: model } });
     expect(callModelWithRetry).toHaveBeenCalledTimes(1);
@@ -74,5 +85,20 @@ describe('end-to-end candidate vs Judge accounting (mock transport)', () => {
     expect(r.modelOutput).toBe('');
     expect(r.graderVersion).toBe('schema_compliance@schema_compliance_v5');
     expect(r.outputMetadata.evaluationAudit?.graderVersion).toBe('schema_compliance@schema_compliance_v5');
+  });
+  it.each([undefined, 'provider-context', 'explicit-cap'] as const)('does not escalate empty length responses for %s requests', async outputLimitPolicy => {
+    vi.mocked(callModelWithRetry).mockResolvedValue({ content: '', finishReason: 'length', latencyMs: 1, usage: { inputTokens: 10, outputTokens: 65536, totalTokens: 65546 } } as ModelResponse);
+    const r = await orchestrateEvaluation({ scenario: s, modelConfig: model, modelParams: { outputLimitPolicy, maxTokens: 8192 }, evalConfig: { ...config, judgeEnabled: false } });
+    expect(callModelWithRetry).toHaveBeenCalledTimes(1);
+    expect(r.outputMetadata).toMatchObject({ truncated: true, incomplete: true, outputTokens: 65536 });
+    expect(r.outputMetadata.retryBudgets).toBeUndefined();
+    expect(r.evidence.join(' ')).not.toContain('retry budgets attempted');
+    expect(r.totalScore).toBe(0);
+  });
+  it('retains the historical escalation chain for legacy fixed-budget requests', async () => {
+    vi.mocked(callModelWithRetry).mockResolvedValue({ content: '', finishReason: 'length', latencyMs: 1, usage: { inputTokens: 1, outputTokens: 5, totalTokens: 6 } } as ModelResponse);
+    const r = await orchestrateEvaluation({ scenario: s, modelConfig: model, modelParams: { outputLimitPolicy: 'legacy-fixed', maxTokens: 8192 }, evalConfig: { ...config, judgeEnabled: false } });
+    expect(r.outputMetadata.retryBudgets).toEqual([16384, 32768, 65536]);
+    expect(callModelWithRetry).toHaveBeenCalledTimes(4);
   });
 });

@@ -1,0 +1,112 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-049",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.963Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task49-inode-vfs-py.mjs",
+    "sha256": "fbce3d0d77b05e7d3b33944ea4338748cbaf8c0bc5dd908ea7be00030af12040",
+    "candidateSha256": "b601ec43d9ec8a652f5814234a7eb1a68051c7c5ef40d74004d2d2e561d6223a"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 96.94,
+    "exactScore": 96.94,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 92.35
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 36.94,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1",
+        "description": "path_and_symlink_order",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "python-benchmark",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_b63a4c6e-abad-43bd-af94-5bd5b429a264:{\"completed\": true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2",
+        "description": "hard_link_inode_identity",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "python-benchmark",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_c93a8e76-fdd6-4b28-9009-4e9a364905c9:{\"completed\": true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3",
+        "description": "atomic_rename_and_directory_bounds",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "python-benchmark",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_5c39b372-0c91-49c8-b040-40af26b8dee6:{\"completed\": true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4",
+        "description": "reusable_snapshots",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "python-benchmark",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_e7e4c6ed-e30e-4abf-b215-7345d378e421:{\"completed\": true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5",
+        "description": "seeded_namespace_oracle",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "python-benchmark",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_d4288827-b13c-4d30-b383-75e062e52250:{\"completed\": true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6",
+        "description": "deep_links_and_moved_trees",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "python-benchmark",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_ac753fae-0d86-415b-a164-69f384323e9d:{\"completed\": true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "ops_per_sec": 857606.83,
+      "checksum": 896000,
+      "perf_points": 36.94
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-049/bundle.json",
+    "sha256": "f12b52f37718ee1a589571483bc6be3202385f6f9ac14bfe66277889d82301b6"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

@@ -1,5 +1,5 @@
 {
-  "version": "math-exam-expansion-2026-10-07-v20",
+  "version": "math-exam-expansion-2026-10-07-v20+parity-representatives-v2",
   "status": "candidate-unmeasured",
   "modelCalls": 0,
   "hardSeconds": [
@@ -1076,7 +1076,7 @@
       "stem": "研究整数同余 (x²−1)(x²−10)≡0 mod 3^k。不同x按模3^k计。不能假定两因子之一单独被3^k整除。",
       "parts": [
         {
-          "task": "k=3，提交 count=解数，以及 parity=[解中偶数的个数,解中奇数的个数]。",
+          "task": "k=3，提交 count=解数，以及 parity=[解中偶数的个数,解中奇数的个数]。 奇偶性与赋值均对最小非负代表元 0≤x<3^k 计算。",
           "items": [
             {
               "key": "count",
@@ -1124,7 +1124,7 @@
           ]
         },
         {
-          "task": "k=12，提交 odd_count=解中奇数的个数，以及 histogram=[[min(v₃(x²−1),12),该类解数],...]。v₃(0)=∞，只列非零类别，按第一列升序。",
+          "task": "k=12，提交 odd_count=解中奇数的个数，以及 histogram=[[min(v₃(x²−1),12),该类解数],...]。v₃(0)=∞，只列非零类别，按第一列升序。 奇偶性与赋值均对最小非负代表元 0≤x<3^k 计算。",
           "items": [
             {
               "key": "odd_count",

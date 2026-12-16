@@ -1,0 +1,122 @@
+{
+  "version": "program-boundary-and-coverage-v5",
+  "sourceId": "NEXT-PR-AGENT-054",
+  "qualifiedAt": "2026-12-11T10:05:36.811Z",
+  "scope": "Original or explicitly corrected source reference, executable public-obligation controls and complete Docker suites. Agent/source labels, no independent human gold.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-054.json",
+    "sha256": "4e0b16899a9645748525df99d148ccd1f2b408daa5ee29984ae9349d663f61ec"
+  },
+  "reference": {
+    "source": "Frozen author reference, no new model calls",
+    "reviewedReference": null,
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task54-lease-coord-go.mjs",
+    "sha256": "12b3c19a319c74274831cb24b6f690e4859e577617836a5779d1b7d573008cb4",
+    "candidateSha256": "0983c3f36a2375f98c93fc3e7f5669f667c07c345a24c70d3c7ddbd7fa35155a",
+    "gradingAssets": {
+      "grade-captured-project-v7.mjs": "265c1e51f4934b41c18c3610172d24da989145a8dfc9b3f8572a4c944e942686",
+      "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+      "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+      "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31",
+      "reviewed-hidden-v7/NEXT-PR-AGENT-054.json": "7c70acf1fee2ce3645c10f1c2c9f6e2acc5fc8c8ca8b21d208820ad08584cdb6"
+    }
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 92.02,
+    "exactScore": 92.02,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 80.05
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 32.02,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_fencing_tokens_reject_stale_writes",
+        "description": "Strictly monotonic fencing tokens rejecting stale, expired, released, and forged holder writes",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:50:56.601499396Z\",\"Action\":\"start\",\"Package\":\"leasecoord/leasecoord\"}\n{\"Time\":\"2026-12-11T09:50:56.608617775Z\",\"Action\":\"run\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_FencingTokensRejectStaleWrites\"}\n{\"Time\":\"2026-12-11T09:50:56.608639323Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_FencingTokensRejectStaleWrites\",\"Output\":\"=== RUN   TestHidden_FencingTokensRejectStaleWrites\\n\"}\n{\"Time\":\"2026-12-11T09:50:56.608739435Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_FencingTokensRejectStaleWrites\",\"Output\":\"--- PASS: TestHidden_FencingTokensRejectStaleWrites (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T09:50:56.608773726Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_FencingTokensRejectStaleWrites\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T09:50:56.608784517Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:50:57.610223995Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"ok  \\tleasecoord/leasecoord\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T09:50:57.610256557Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_deterministic_ttl_expiry_and_renewal",
+        "description": "Deterministic TTL expiry boundaries, ownership/token validation on renew/release, and batch expiration",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:51:06.759064899Z\",\"Action\":\"start\",\"Package\":\"leasecoord/leasecoord\"}\n{\"Time\":\"2026-12-11T09:51:06.767512619Z\",\"Action\":\"run\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_DeterministicTTLExpiryAndRenewal\"}\n{\"Time\":\"2026-12-11T09:51:06.767535636Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_DeterministicTTLExpiryAndRenewal\",\"Output\":\"=== RUN   TestHidden_DeterministicTTLExpiryAndRenewal\\n\"}\n{\"Time\":\"2026-12-11T09:51:06.767942022Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_DeterministicTTLExpiryAndRenewal\",\"Output\":\"--- PASS: TestHidden_DeterministicTTLExpiryAndRenewal (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T09:51:06.767956744Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_DeterministicTTLExpiryAndRenewal\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T09:51:06.767987075Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:51:07.769492526Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"ok  \\tleasecoord/leasecoord\\t1.010s\\n\"}\n{\"Time\":\"2026-12-11T09:51:07.769523012Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Elapsed\":1.01}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_revision_watch_resume_and_compaction",
+        "description": "Prefix watch replay from revision without gaps or duplicates, reconnect resume, and compaction errors",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:51:17.010038091Z\",\"Action\":\"start\",\"Package\":\"leasecoord/leasecoord\"}\n{\"Time\":\"2026-12-11T09:51:17.01667969Z\",\"Action\":\"run\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_RevisionWatchResumeAndCompaction\"}\n{\"Time\":\"2026-12-11T09:51:17.016699649Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_RevisionWatchResumeAndCompaction\",\"Output\":\"=== RUN   TestHidden_RevisionWatchResumeAndCompaction\\n\"}\n{\"Time\":\"2026-12-11T09:51:17.017151747Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_RevisionWatchResumeAndCompaction\",\"Output\":\"--- PASS: TestHidden_RevisionWatchResumeAndCompaction (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T09:51:17.01717108Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_RevisionWatchResumeAndCompaction\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T09:51:17.017176947Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:51:18.027891626Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"ok  \\tleasecoord/leasecoord\\t1.018s\\n\"}\n{\"Time\":\"2026-12-11T09:51:18.02792602Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Elapsed\":1.018}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_value_isolation_and_watch_lifecycle",
+        "description": "Defensive byte-slice isolation, idempotent watcher cancel, and clean Coordinator.Close semantics",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:51:27.453134768Z\",\"Action\":\"start\",\"Package\":\"leasecoord/leasecoord\"}\n{\"Time\":\"2026-12-11T09:51:27.460844298Z\",\"Action\":\"run\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ValueIsolationAndWatchLifecycle\"}\n{\"Time\":\"2026-12-11T09:51:27.46086736Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ValueIsolationAndWatchLifecycle\",\"Output\":\"=== RUN   TestHidden_ValueIsolationAndWatchLifecycle\\n\"}\n{\"Time\":\"2026-12-11T09:51:27.461056539Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ValueIsolationAndWatchLifecycle\",\"Output\":\"--- PASS: TestHidden_ValueIsolationAndWatchLifecycle (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T09:51:27.46108028Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ValueIsolationAndWatchLifecycle\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T09:51:27.461085896Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:51:28.462639634Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"ok  \\tleasecoord/leasecoord\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T09:51:28.46270575Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Elapsed\":1.01}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_concurrent_lease_churn_race_stress",
+        "description": "16-goroutine concurrent lease churn, expiry, stats, and watch streams under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:51:37.733049821Z\",\"Action\":\"start\",\"Package\":\"leasecoord/leasecoord\"}\n{\"Time\":\"2026-12-11T09:51:37.744618476Z\",\"Action\":\"run\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentLeaseChurnRaceStress\"}\n{\"Time\":\"2026-12-11T09:51:37.744638164Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentLeaseChurnRaceStress\",\"Output\":\"=== RUN   TestHidden_ConcurrentLeaseChurnRaceStress\\n\"}\n{\"Time\":\"2026-12-11T09:51:37.771241616Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentLeaseChurnRaceStress\",\"Output\":\"--- PASS: TestHidden_ConcurrentLeaseChurnRaceStress (0.03s)\\n\"}\n{\"Time\":\"2026-12-11T09:51:37.771274156Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentLeaseChurnRaceStress\",\"Elapsed\":0.03}\n{\"Time\":\"2026-12-11T09:51:37.771281988Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:51:38.773136181Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"ok  \\tleasecoord/leasecoord\\t1.040s\\n\"}\n{\"Time\":\"2026-12-11T09:51:38.773187112Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Elapsed\":1.04}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_concurrent_contention_exclusivity",
+        "description": "12-goroutine hot-key acquisition exclusivity and strictly monotonic tokens across 80 rounds",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:51:48.124084651Z\",\"Action\":\"start\",\"Package\":\"leasecoord/leasecoord\"}\n{\"Time\":\"2026-12-11T09:51:48.132820397Z\",\"Action\":\"run\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentContentionExclusivity\"}\n{\"Time\":\"2026-12-11T09:51:48.132845587Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentContentionExclusivity\",\"Output\":\"=== RUN   TestHidden_ConcurrentContentionExclusivity\\n\"}\n{\"Time\":\"2026-12-11T09:51:48.137411313Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentContentionExclusivity\",\"Output\":\"--- PASS: TestHidden_ConcurrentContentionExclusivity (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T09:51:48.137438675Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Test\":\"TestHidden_ConcurrentContentionExclusivity\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T09:51:48.137443919Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:51:49.139897489Z\",\"Action\":\"output\",\"Package\":\"leasecoord/leasecoord\",\"Output\":\"ok  \\tleasecoord/leasecoord\\t1.016s\\n\"}\n{\"Time\":\"2026-12-11T09:51:49.139943361Z\",\"Action\":\"pass\",\"Package\":\"leasecoord/leasecoord\",\"Elapsed\":1.016}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "churn_elapsed_ms": 131.3,
+      "churn_points": 17.02,
+      "expire_elapsed_ms": 0.117,
+      "expire_points": 15,
+      "ops_per_sec": 1523217.64,
+      "perf_points": 32.02
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v7.mjs": "265c1e51f4934b41c18c3610172d24da989145a8dfc9b3f8572a4c944e942686",
+    "reviewed-hidden-v7/NEXT-PR-AGENT-054.json": "7c70acf1fee2ce3645c10f1c2c9f6e2acc5fc8c8ca8b21d208820ad08584cdb6",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false
+}

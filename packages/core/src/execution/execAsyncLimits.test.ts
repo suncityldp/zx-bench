@@ -10,3 +10,9 @@ it('bounds combined output by bytes and treats overflow as failure even after pr
   // A partial UTF-8 codepoint may be replaced by up to two extra bytes.
   expect(Buffer.byteLength(r.stdout+r.stderr)).toBeLessThanOrEqual(1002);
 });
+it('delivers payloads larger than Windows command-line limits cleanly over stdin',async()=>{
+  const large='测'.repeat(22_000); // >64KB UTF-8 (>32,767 CreateProcess argv limit)
+  const r=await execAsync(process.execPath,['-e',"let d='';process.stdin.setEncoding('utf8');process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>process.stdout.write(String(Buffer.byteLength(d))));"],{input:large,timeout:5000});
+  expect(r.status).toBe(0);
+  expect(r.stdout).toBe(String(Buffer.byteLength(large)));
+});

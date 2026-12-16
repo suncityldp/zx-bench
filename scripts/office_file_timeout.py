@@ -10,12 +10,15 @@ from pathlib import Path
 from office_storage import STORAGE
 
 
+REQUEST_DIR_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*-file-[A-Za-z0-9]+')
+
+
 def sha(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
 def seal(directory):
-    if directory.resolve().parent != STORAGE.resolve() or not re.fullmatch(r'(qwen|deepseek|basalt|model)-file-[A-Za-z0-9]+',directory.name):
+    if directory.resolve().parent != STORAGE.resolve() or not REQUEST_DIR_RE.fullmatch(directory.name):
         raise ValueError('Unknown office request')
     marker=directory/'task-time-limit.json'
     if marker.exists():
@@ -66,6 +69,8 @@ def seal(directory):
     record={'caseId':req['caseId'],'product':req.get('product',req['name'].replace('.','_')),'imageId':req['imageId'],'manifestSha256':req['manifestSha256'],
             'modelRequestId':directory.name,'fileReleaseSha256':req.get('fileReleaseSha256'),'provenance':'candidate',
             'decision':'fail','reason':'model task deadline reached without a file','formalEligible':bool(req.get('fileReleaseSha256'))}
+    if req.get('batchId'):
+        record['batchId']=req['batchId']
     return persist(target,marker,'task-time-limit.json','timeLimitSha256',proof,record)
 
 
@@ -96,7 +101,7 @@ def persist(target,marker,filename,hash_key,proof,record):
 
 
 def invalid_tool_call(directory):
-    if directory.resolve().parent!=STORAGE.resolve() or not re.fullmatch(r'(qwen|deepseek|basalt|model)-file-[A-Za-z0-9]+',directory.name):
+    if directory.resolve().parent!=STORAGE.resolve() or not REQUEST_DIR_RE.fullmatch(directory.name):
         raise ValueError('Unknown office request')
     if (directory/'response.json').exists() or (directory/'candidate.py').exists():return None
     req=json.loads((directory/'request.json').read_bytes())
@@ -126,11 +131,44 @@ def invalid_tool_call(directory):
     record={'caseId':req['caseId'],'product':req.get('product',req['name'].replace('.','_')),'imageId':req['imageId'],'manifestSha256':req['manifestSha256'],
             'modelRequestId':directory.name,'fileReleaseSha256':req['fileReleaseSha256'],'provenance':'candidate','decision':'fail',
             'reason':'provider truncated tool arguments; no deliverable produced' if finish=='length' else 'invalid model tool arguments; no deliverable produced','formalEligible':True}
+    if req.get('batchId'):
+        record['batchId']=req['batchId']
     return persist(target,directory/'invalid-tool-call.json','invalid-tool-call.json','invalidToolCallSha256',proof,record)
 
 
+def truncated_answer(directory):
+    if directory.resolve().parent!=STORAGE.resolve() or not REQUEST_DIR_RE.fullmatch(directory.name):
+        raise ValueError('Unknown office request')
+    resp_path=directory/'response.json'
+    if not resp_path.exists() or (directory/'candidate.py').exists():return None
+    req=json.loads((directory/'request.json').read_bytes())
+    resp=json.loads(resp_path.read_bytes())
+    if resp.get('finishReason')!='length':return None
+    paths=sorted(directory.glob('turn-*/*.jsonl'),key=lambda p:tuple(int(x) for x in p.parent.name.split('-') if x.isdigit()))
+    if not paths:return None
+    trace=paths[-1]
+    rows=[json.loads(line) for line in trace.read_text(encoding='utf8').splitlines()]
+    last=rows[-1]
+    if last['event']!='terminal':return None
+    diag=last['diagnostic']
+    stamp=datetime.fromtimestamp(diag['startedAtMs']/1000,timezone.utc).strftime('%Y%m%dT%H%M%S')
+    target=STORAGE/'runs'/('file-'+stamp+'-'+hashlib.sha256(directory.name.encode()).hexdigest()[:8])
+    proof={'fileRun':target.name,'requestId':directory.name,'requestSha256':sha(directory/'request.json'),'failureSha256':sha(directory/'failure.json'),
+           'responseSha256':sha(resp_path),'trace':trace.relative_to(directory).as_posix(),'traceSha256':sha(trace),'httpStatus':200,
+           'stopSource':diag.get('stopSource'),'providerFinishReason':'length'}
+    record={'caseId':req['caseId'],'product':req.get('product',req['name'].replace('.','_')),'imageId':req['imageId'],'manifestSha256':req['manifestSha256'],
+            'modelRequestId':directory.name,'fileReleaseSha256':req.get('fileReleaseSha256'),'provenance':'candidate','decision':'fail',
+            'reason':'model output truncated at length; no complete program','formalEligible':bool(req.get('fileReleaseSha256'))}
+    if req.get('batchId'):
+        record['batchId']=req['batchId']
+    return persist(target,directory/'truncated-answer.json','truncated-answer.json','truncatedAnswerSha256',proof,record)
+
+
 if __name__=='__main__':
-    result=invalid_tool_call(Path(sys.argv[1])) if sys.argv[2:]==['--invalid-tool-call'] else seal(Path(sys.argv[1]))
+    flag=sys.argv[2:]
+    if flag==['--invalid-tool-call']:result=invalid_tool_call(Path(sys.argv[1]))
+    elif flag==['--truncated-answer']:result=truncated_answer(Path(sys.argv[1]))
+    else:result=seal(Path(sys.argv[1]))
     if result is None:
         sys.exit(3)
     print(result)

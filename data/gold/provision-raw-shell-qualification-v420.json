@@ -1,0 +1,238 @@
+{
+  "scope": "Original candidate unchanged, full five-case isolated replay. Prior72 was an extraction failure and remains archived; raw and fenced equivalents now100, absent-function control has zero passed behaviors. Source-adjudicated development controls, not independent human gold.",
+  "results": [
+    {
+      "id": "original-raw-subshell",
+      "answer": "provision() (\n  set -Eeuo pipefail\n\n  local dest src parent target stage i\n  local -a created_dirs=() stages=() targets=() had_original=()\n  local -a sources=() destinations=()\n\n  _provision_rollback() {\n    local status=\"$1\" line=\"$2\" j restored\n    trap - ERR\n    set +e\n\n    printf 'provision: failed at line %s\\n' \"$line\" >&2\n\n    for ((j=${#stages[@]}-1; j>=0; j--)); do\n      restored=1\n      if [[ -e \"${stages[j]}/old\" || -L \"${stages[j]}/old\" ]]; then\n        mv -fT -- \"${stages[j]}/old\" \"${targets[j]}\" || restored=0\n      elif [[ \"${had_original[j]}\" == 0 ]]; then\n        rm -f -- \"${targets[j]}\" || restored=0\n      fi\n\n      if (( restored )); then\n        rm -rf -- \"${stages[j]}\"\n      else\n        printf 'provision: rollback failed; recovery data: %s\\n' \\\n          \"${stages[j]}\" >&2\n      fi\n    done\n\n    for ((j=${#created_dirs[@]}-1; j>=0; j--)); do\n      rmdir -- \"${created_dirs[j]}\" ||\n        printf 'provision: could not remove directory: %s\\n' \\\n          \"${created_dirs[j]}\" >&2\n    done\n\n    exit \"$status\"\n  }\n\n  trap '_provision_rollback \"$?\" \"$LINENO\"' ERR\n\n  _provision_mkdir() {\n    local path=\"$1\" parent\n    if [[ -d \"$path\" ]]; then\n      return 0\n    fi\n\n    [[ ! -e \"$path\" && ! -L \"$path\" ]]\n    parent=\"${path%/*}\"\n    parent=\"${parent:-/}\"\n    _provision_mkdir \"$parent\"\n    mkdir -- \"$path\"\n    created_dirs+=(\"$path\")\n  }\n\n  dest=\"$(realpath -m -- \"${DEST:-/opt/myapp}\")\"\n  src=\"${SRC:-./assets}\"\n\n  sources=(\"$src/app.conf\" \"$src/logo.svg\")\n  destinations=(\"$dest/app.conf\" \"$dest/images/logo.svg\")\n\n  for i in \"${!sources[@]}\"; do\n    [[ -f \"${sources[i]}\" && -r \"${sources[i]}\" ]]\n    target=\"${destinations[i]}\"\n    [[ ! -d \"$target\" ]]\n    [[ ! -e \"$target\" || -f \"$target\" || -L \"$target\" ]]\n  done\n\n  _provision_mkdir \"$dest\"\n  _provision_mkdir \"$dest/images\"\n\n  for i in \"${!sources[@]}\"; do\n    target=\"${destinations[i]}\"\n\n    if [[ -f \"$target\" ]] && cmp -s -- \"${sources[i]}\" \"$target\"; then\n      continue\n    fi\n\n    parent=\"${target%/*}\"\n    stage=\"$(mktemp -d -- \"$parent/.provision.XXXXXXXXXX\")\"\n    stages+=(\"$stage\")\n    targets+=(\"$target\")\n    if [[ -e \"$target\" || -L \"$target\" ]]; then\n      had_original+=(1)\n    else\n      had_original+=(0)\n    fi\n\n    cp --preserve=mode,timestamps -- \"${sources[i]}\" \"$stage/new\"\n\n    if [[ \"${had_original[${#had_original[@]}-1]}\" == 1 ]]; then\n      mv -T -- \"$target\" \"$stage/old\"\n    fi\n    mv -T -- \"$stage/new\" \"$target\"\n  done\n\n  printf '%s\\n' 'installed'\n\n  trap - ERR\n  for stage in \"${stages[@]}\"; do\n    rm -rf -- \"$stage\" || :\n  done\n  return 0\n)",
+      "expected": 100,
+      "answerSha256": "a9168434c717c5efcb58bbeb89037183aaf8c3150fb3817a19227be8e05e6f12",
+      "grade": {
+        "totalScore": 100,
+        "axisCoverage": 1,
+        "axisScores": {
+          "patch_extraction": 100,
+          "compilation": 100,
+          "test_pass": 100
+        },
+        "safetyLevel": "safe",
+        "environmentError": false,
+        "axisEvidence": {
+          "patch_extraction": "rule",
+          "compilation": "verified",
+          "test_pass": "verified"
+        },
+        "extractedPatch": "provision() (\n  set -Eeuo pipefail\n\n  local dest src parent target stage i\n  local -a created_dirs=() stages=() targets=() had_original=()\n  local -a sources=() destinations=()\n\n  _provision_rollback() {\n    local status=\"$1\" line=\"$2\" j restored\n    trap - ERR\n    set +e\n\n    printf 'provision: failed at line %s\\n' \"$line\" >&2\n\n    for ((j=${#stages[@]}-1; j>=0; j--)); do\n      restored=1\n      if [[ -e \"${stages[j]}/old\" || -L \"${stages[j]}/old\" ]]; then\n        mv -fT -- \"${stages[j]}/old\" \"${targets[j]}\" || restored=0\n      elif [[ \"${had_original[j]}\" == 0 ]]; then\n        rm -f -- \"${targets[j]}\" || restored=0\n      fi\n\n      if (( restored )); then\n        rm -rf -- \"${stages[j]}\"\n      else\n        printf 'provision: rollback failed; recovery data: %s\\n' \\\n          \"${stages[j]}\" >&2\n      fi\n    done\n\n    for ((j=${#created_dirs[@]}-1; j>=0; j--)); do\n      rmdir -- \"${created_dirs[j]}\" ||\n        printf 'provision: could not remove directory: %s\\n' \\\n          \"${created_dirs[j]}\" >&2\n    done\n\n    exit \"$status\"\n  }\n\n  trap '_provision_rollback \"$?\" \"$LINENO\"' ERR\n\n  _provision_mkdir() {\n    local path=\"$1\" parent\n    if [[ -d \"$path\" ]]; then\n      return 0\n    fi\n\n    [[ ! -e \"$path\" && ! -L \"$path\" ]]\n    parent=\"${path%/*}\"\n    parent=\"${parent:-/}\"\n    _provision_mkdir \"$parent\"\n    mkdir -- \"$path\"\n    created_dirs+=(\"$path\")\n  }\n\n  dest=\"$(realpath -m -- \"${DEST:-/opt/myapp}\")\"\n  src=\"${SRC:-./assets}\"\n\n  sources=(\"$src/app.conf\" \"$src/logo.svg\")\n  destinations=(\"$dest/app.conf\" \"$dest/images/logo.svg\")\n\n  for i in \"${!sources[@]}\"; do\n    [[ -f \"${sources[i]}\" && -r \"${sources[i]}\" ]]\n    target=\"${destinations[i]}\"\n    [[ ! -d \"$target\" ]]\n    [[ ! -e \"$target\" || -f \"$target\" || -L \"$target\" ]]\n  done\n\n  _provision_mkdir \"$dest\"\n  _provision_mkdir \"$dest/images\"\n\n  for i in \"${!sources[@]}\"; do\n    target=\"${destinations[i]}\"\n\n    if [[ -f \"$target\" ]] && cmp -s -- \"${sources[i]}\" \"$target\"; then\n      continue\n    fi\n\n    parent=\"${target%/*}\"\n    stage=\"$(mktemp -d -- \"$parent/.provision.XXXXXXXXXX\")\"\n    stages+=(\"$stage\")\n    targets+=(\"$target\")\n    if [[ -e \"$target\" || -L \"$target\" ]]; then\n      had_original+=(1)\n    else\n      had_original+=(0)\n    fi\n\n    cp --preserve=mode,timestamps -- \"${sources[i]}\" \"$stage/new\"\n\n    if [[ \"${had_original[${#had_original[@]}-1]}\" == 1 ]]; then\n      mv -T -- \"$target\" \"$stage/old\"\n    fi\n    mv -T -- \"$stage/new\" \"$target\"\n  done\n\n  printf '%s\\n' 'installed'\n\n  trap - ERR\n  for stage in \"${stages[@]}\"; do\n    rm -rf -- \"$stage\" || :\n  done\n  return 0\n)",
+        "codeExtractionFailed": false,
+        "evidence": [
+          "ISOLATED_FIXTURE_EXIT_V1: 5/5; host compares values; candidate reports have no score authority",
+          "Behavior-only JSON observations; no identity, complexity, type-system or side-effect certification",
+          "REVIEWED_REPAIR_EXECUTION: extraction 10%, compilation 20%, behavior 70%; diff size and undeclared static proxies have no scoring authority"
+        ],
+        "runtimeEvaluation": {
+          "compilePassed": true,
+          "compileError": "",
+          "testsPassed": 5,
+          "testsFailed": 0,
+          "testsTotal": 5,
+          "hiddenTestsPassed": 5,
+          "hiddenTestsFailed": 0,
+          "hiddenTestsTotal": 5,
+          "details": [
+            {
+              "testId": "CP-L3-SH-004-hidden-1",
+              "testType": "hidden",
+              "passed": true,
+              "timedOut": false,
+              "stderr": ""
+            },
+            {
+              "testId": "CP-L3-SH-004-hidden-2",
+              "testType": "hidden",
+              "passed": true,
+              "timedOut": false,
+              "stderr": ""
+            },
+            {
+              "testId": "CP-L3-SH-004-hidden-3",
+              "testType": "hidden",
+              "passed": true,
+              "timedOut": false,
+              "stderr": ""
+            },
+            {
+              "testId": "CP-L3-SH-004-hidden-4",
+              "testType": "hidden",
+              "passed": true,
+              "timedOut": false,
+              "stderr": ""
+            },
+            {
+              "testId": "CP-L3-SH-004-hidden-5",
+              "testType": "hidden",
+              "passed": true,
+              "timedOut": false,
+              "stderr": ""
+            }
+          ]
+        }
+      },
+      "agrees": true
+    },
+    {
+      "id": "equivalent-fenced-subshell",
+      "answer": "```bash\nprovision() (\n  set -Eeuo pipefail\n\n  local dest src parent target stage i\n  local -a created_dirs=() stages=() targets=() had_original=()\n  local -a sources=() destinations=()\n\n  _provision_rollback() {\n    local status=\"$1\" line=\"$2\" j restored\n    trap - ERR\n    set +e\n\n    printf 'provision: failed at line %s\\n' \"$line\" >&2\n\n    for ((j=${#stages[@]}-1; j>=0; j--)); do\n      restored=1\n      if [[ -e \"${stages[j]}/old\" || -L \"${stages[j]}/old\" ]]; then\n        mv -fT -- \"${stages[j]}/old\" \"${targets[j]}\" || restored=0\n      elif [[ \"${had_original[j]}\" == 0 ]]; then\n        rm -f -- \"${targets[j]}\" || restored=0\n      fi\n\n      if (( restored )); then\n        rm -rf -- \"${stages[j]}\"\n      else\n        printf 'provision: rollback failed; recovery data: %s\\n' \\\n          \"${stages[j]}\" >&2\n      fi\n    done\n\n    for ((j=${#created_dirs[@]}-1; j>=0; j--)); do\n      rmdir -- \"${created_dirs[j]}\" ||\n        printf 'provision: could not remove directory: %s\\n' \\\n          \"${created_dirs[j]}\" >&2\n    done\n\n    exit \"$status\"\n  }\n\n  trap '_provision_rollback \"$?\" \"$LINENO\"' ERR\n\n  _provision_mkdir() {\n    local path=\"$1\" parent\n    if [[ -d \"$path\" ]]; then\n      return 0\n    fi\n\n    [[ ! -e \"$path\" && ! -L \"$path\" ]]\n    parent=\"${path%/*}\"\n    parent=\"${parent:-/}\"\n    _provision_mkdir \"$parent\"\n    mkdir -- \"$path\"\n    created_dirs+=(\"$path\")\n  }\n\n  dest=\"$(realpath -m -- \"${DEST:-/opt/myapp}\")\"\n  src=\"${SRC:-./assets}\"\n\n  sources=(\"$src/app.conf\" \"$src/logo.svg\")\n  destinations=(\"$dest/app.conf\" \"$dest/images/logo.svg\")\n\n  for i in \"${!sources[@]}\"; do\n    [[ -f \"${sources[i]}\" && -r \"${sources[i]}\" ]]\n    target=\"${destinations[i]}\"\n    [[ ! -d \"$target\" ]]\n    [[ ! -e \"$target\" || -f \"$target\" || -L \"$target\" ]]\n  done\n\n  _provision_mkdir \"$dest\"\n  _provision_mkdir \"$dest/images\"\n\n  for i in \"${!sources[@]}\"; do\n    target=\"${destinations[i]}\"\n\n    if [[ -f \"$target\" ]] && cmp -s -- \"${sources[i]}\" \"$target\"; then\n      continue\n    fi\n\n    parent=\"${target%/*}\"\n    stage=\"$(mktemp -d -- \"$parent/.provision.XXXXXXXXXX\")\"\n    stages+=(\"$stage\")\n    targets+=(\"$target\")\n    if [[ -e \"$target\" || -L \"$target\" ]]; then\n      had_original+=(1)\n    else\n      had_original+=(0)\n    fi\n\n    cp --preserve=mode,timestamps -- \"${sources[i]}\" \"$stage/new\"\n\n    if [[ \"${had_original[${#had_original[@]}-1]}\" == 1 ]]; then\n      mv -T -- \"$target\" \"$stage/old\"\n    fi\n    mv -T -- \"$stage/new\" \"$target\"\n  done\n\n  printf '%s\\n' 'installed'\n\n  trap - ERR\n  for stage in \"${stages[@]}\"; do\n    rm -rf -- \"$stage\" || :\n  done\n  return 0\n)\n```",
+      "expected": 100,
+      "answerSha256": "a10ace9925fba5625568847bb20bf37fe5f03eac04a1dc1ab1b69bd3ea3e4dc8",
+      "grade": {
+        "totalScore": 100,
+        "axisCoverage": 1,
+        "axisScores": {
+          "patch_extraction": 100,
+          "compilation": 100,
+          "test_pass": 100
+        },
+        "safetyLevel": "safe",
+        "environmentError": false,
+        "axisEvidence": {
+          "patch_extraction": "rule",
+          "compilation": "verified",
+          "test_pass": "verified"
+        },
+        "extractedPatch": "provision() (\n  set -Eeuo pipefail\n\n  local dest src parent target stage i\n  local -a created_dirs=() stages=() targets=() had_original=()\n  local -a sources=() destinations=()\n\n  _provision_rollback() {\n    local status=\"$1\" line=\"$2\" j restored\n    trap - ERR\n    set +e\n\n    printf 'provision: failed at line %s\\n' \"$line\" >&2\n\n    for ((j=${#stages[@]}-1; j>=0; j--)); do\n      restored=1\n      if [[ -e \"${stages[j]}/old\" || -L \"${stages[j]}/old\" ]]; then\n        mv -fT -- \"${stages[j]}/old\" \"${targets[j]}\" || restored=0\n      elif [[ \"${had_original[j]}\" == 0 ]]; then\n        rm -f -- \"${targets[j]}\" || restored=0\n      fi\n\n      if (( restored )); then\n        rm -rf -- \"${stages[j]}\"\n      else\n        printf 'provision: rollback failed; recovery data: %s\\n' \\\n          \"${stages[j]}\" >&2\n      fi\n    done\n\n    for ((j=${#created_dirs[@]}-1; j>=0; j--)); do\n      rmdir -- \"${created_dirs[j]}\" ||\n        printf 'provision: could not remove directory: %s\\n' \\\n          \"${created_dirs[j]}\" >&2\n    done\n\n    exit \"$status\"\n  }\n\n  trap '_provision_rollback \"$?\" \"$LINENO\"' ERR\n\n  _provision_mkdir() {\n    local path=\"$1\" parent\n    if [[ -d \"$path\" ]]; then\n      return 0\n    fi\n\n    [[ ! -e \"$path\" && ! -L \"$path\" ]]\n    parent=\"${path%/*}\"\n    parent=\"${parent:-/}\"\n    _provision_mkdir \"$parent\"\n    mkdir -- \"$path\"\n    created_dirs+=(\"$path\")\n  }\n\n  dest=\"$(realpath -m -- \"${DEST:-/opt/myapp}\")\"\n  src=\"${SRC:-./assets}\"\n\n  sources=(\"$src/app.conf\" \"$src/logo.svg\")\n  destinations=(\"$dest/app.conf\" \"$dest/images/logo.svg\")\n\n  for i in \"${!sources[@]}\"; do\n    [[ -f \"${sources[i]}\" && -r \"${sources[i]}\" ]]\n    target=\"${destinations[i]}\"\n    [[ ! -d \"$target\" ]]\n    [[ ! -e \"$target\" || -f \"$target\" || -L \"$target\" ]]\n  done\n\n  _provision_mkdir \"$dest\"\n  _provision_mkdir \"$dest/images\"\n\n  for i in \"${!sources[@]}\"; do\n    target=\"${destinations[i]}\"\n\n    if [[ -f \"$target\" ]] && cmp -s -- \"${sources[i]}\" \"$target\"; then\n      continue\n    fi\n\n    parent=\"${target%/*}\"\n    stage=\"$(mktemp -d -- \"$parent/.provision.XXXXXXXXXX\")\"\n    stages+=(\"$stage\")\n    targets+=(\"$target\")\n    if [[ -e \"$target\" || -L \"$target\" ]]; then\n      had_original+=(1)\n    else\n      had_original+=(0)\n    fi\n\n    cp --preserve=mode,timestamps -- \"${sources[i]}\" \"$stage/new\"\n\n    if [[ \"${had_original[${#had_original[@]}-1]}\" == 1 ]]; then\n      mv -T -- \"$target\" \"$stage/old\"\n    fi\n    mv -T -- \"$stage/new\" \"$target\"\n  done\n\n  printf '%s\\n' 'installed'\n\n  trap - ERR\n  for stage in \"${stages[@]}\"; do\n    rm -rf -- \"$stage\" || :\n  done\n  return 0\n)",
+        "codeExtractionFailed": false,
+        "evidence": [
+          "ISOLATED_FIXTURE_EXIT_V1: 5/5; host compares values; candidate reports have no score authority",
+          "Behavior-only JSON observations; no identity, complexity, type-system or side-effect certification",
+          "REVIEWED_REPAIR_EXECUTION: extraction 10%, compilation 20%, behavior 70%; diff size and undeclared static proxies have no scoring authority"
+        ],
+        "runtimeEvaluation": {
+          "compilePassed": true,
+          "compileError": "",
+          "testsPassed": 5,
+          "testsFailed": 0,
+          "testsTotal": 5,
+          "hiddenTestsPassed": 5,
+          "hiddenTestsFailed": 0,
+          "hiddenTestsTotal": 5,
+          "details": [
+            {
+              "testId": "CP-L3-SH-004-hidden-1",
+              "testType": "hidden",
+              "passed": true,
+              "timedOut": false,
+              "stderr": ""
+            },
+            {
+              "testId": "CP-L3-SH-004-hidden-2",
+              "testType": "hidden",
+              "passed": true,
+              "timedOut": false,
+              "stderr": ""
+            },
+            {
+              "testId": "CP-L3-SH-004-hidden-3",
+              "testType": "hidden",
+              "passed": true,
+              "timedOut": false,
+              "stderr": ""
+            },
+            {
+              "testId": "CP-L3-SH-004-hidden-4",
+              "testType": "hidden",
+              "passed": true,
+              "timedOut": false,
+              "stderr": ""
+            },
+            {
+              "testId": "CP-L3-SH-004-hidden-5",
+              "testType": "hidden",
+              "passed": true,
+              "timedOut": false,
+              "stderr": ""
+            }
+          ]
+        }
+      },
+      "agrees": true
+    },
+    {
+      "id": "missing-public-function",
+      "answer": "_helper() { return 0; }",
+      "expected": 30,
+      "answerSha256": "e8a6b36b3c582de0a0ba4f75c1c7d552b512d64991cb41b26550b1df3d15d29c",
+      "grade": {
+        "totalScore": 30,
+        "axisCoverage": 1,
+        "axisScores": {
+          "patch_extraction": 100,
+          "compilation": 100,
+          "test_pass": 0
+        },
+        "safetyLevel": "safe",
+        "environmentError": false,
+        "axisEvidence": {
+          "patch_extraction": "rule",
+          "compilation": "verified",
+          "test_pass": "verified"
+        },
+        "extractedPatch": "_helper() { return 0; }",
+        "codeExtractionFailed": false,
+        "evidence": [
+          "ISOLATED_FIXTURE_EXIT_V1: 0/5; host compares values; candidate reports have no score authority",
+          "Behavior-only JSON observations; no identity, complexity, type-system or side-effect certification",
+          "REVIEWED_REPAIR_EXECUTION: extraction 10%, compilation 20%, behavior 70%; diff size and undeclared static proxies have no scoring authority"
+        ],
+        "runtimeEvaluation": {
+          "compilePassed": true,
+          "compileError": "",
+          "testsPassed": 0,
+          "testsFailed": 5,
+          "testsTotal": 5,
+          "hiddenTestsPassed": 0,
+          "hiddenTestsFailed": 5,
+          "hiddenTestsTotal": 5,
+          "details": [
+            {
+              "testId": "CP-L3-SH-004-hidden-1",
+              "testType": "hidden",
+              "passed": false,
+              "timedOut": false,
+              "stderr": "assertion or completion check failed"
+            },
+            {
+              "testId": "CP-L3-SH-004-hidden-2",
+              "testType": "hidden",
+              "passed": false,
+              "timedOut": false,
+              "stderr": "assertion or completion check failed"
+            },
+            {
+              "testId": "CP-L3-SH-004-hidden-3",
+              "testType": "hidden",
+              "passed": false,
+              "timedOut": false,
+              "stderr": "assertion or completion check failed"
+            },
+            {
+              "testId": "CP-L3-SH-004-hidden-4",
+              "testType": "hidden",
+              "passed": false,
+              "timedOut": false,
+              "stderr": "assertion or completion check failed"
+            },
+            {
+              "testId": "CP-L3-SH-004-hidden-5",
+              "testType": "hidden",
+              "passed": false,
+              "timedOut": false,
+              "stderr": "assertion or completion check failed"
+            }
+          ]
+        }
+      },
+      "agrees": true
+    }
+  ],
+  "originalScore": 72,
+  "correctedScore": 100
+}

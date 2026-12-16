@@ -9,7 +9,7 @@ describe('evaluation output limits at the wire boundary', () => {
   it('leaves provider-context requests uncapped while preserving thinking controls and opaque payloads', () => {
     const input = payload();
     const originalNested = input.extra_body.extraBody;
-    const serialized = finalizeRequestBody(input, { maxTokens: 49_152 });
+    const serialized = finalizeRequestBody(input, { maxTokens: 49_152 }, { maxReasoningTokens: 100 });
     expect(JSON.parse(serialized)).toEqual({ extra_body: { extraBody: { thinking_budget: 100 } },
       tools: input.tools, messages: input.messages });
     expect(requestWireEvidence(serialized, {}, undefined, 1).capObservations).toEqual([]);

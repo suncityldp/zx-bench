@@ -1,0 +1,28 @@
+{
+  "candidate": "b5ec3ac7-00d1-40b7-82d5-07cf6e9d21ed",
+  "answerSha256": "6cf03d3a3ac15e9a7e45afd94331df57c660bc1ed5d940dd8b1687ef9f52d12c",
+  "grade": {
+    "axisScores": {
+      "output_completeness": 100,
+      "test_pass": 100
+    },
+    "axisEvidence": {
+      "output_completeness": "rule",
+      "test_pass": "verified"
+    },
+    "axisCoverage": 1,
+    "totalScore": 100,
+    "safetyLevel": "safe",
+    "evidence": [
+      "解析到 5 个文件替换",
+      "EXECUTION_EVIDENCE: {\"kind\":\"public_test\",\"description\":\"Public parser and close regression with actual thread termination\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"kill -9 崩溃恢复\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"/workspace/tests/hidden/test_crash_recovery.py:31: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpw7htwdah/out.ndjson' mode='r' encoding='UTF-8'>\\n  got = sum(1 for _ in open(out)) if os.path.exists(out) else 0\\nResourceWarning: Enable tracemalloc to get the object allocation traceback\\n.\\n----------------------------------------------------------------------\\nRan 1 test in 0.226s\\n\\nOK\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"坏行进 dead-letter\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"/workspace/tests/hidden/test_dead_letter.py:25: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmplf8k9900/errors.ndjson' mode='r' encoding='UTF-8'>\\n  rows = [json.loads(l) for l in open(dl) if l.strip()]\\nResourceWarning: Enable tracemalloc to get the object allocation traceback\\n/workspace/tests/hidden/test_dead_letter.py:32: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmplf8k9900/out.ndjson' mode='r' encoding='UTF-8'>\\n  good_out = sum(1 for _ in open(out)) if os.path.exists(out) else 0\\nResourceWarning: Enable tracemalloc to get the object allocation traceback\\n.\\n----------------------------------------------------------------------\\nRan 1 test in 0.170s\\n\\nOK\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"大文件内存\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"/workspace/tests/hidden/test_memory_bound.py:23: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpbsn54_r2/out.ndjson' mode='r' encoding='UTF-8'>\\n  return os.path.exists(out) and sum(1 for _ in open(out)) >= n\\nObject allocated at (most recent call last):\\n  File \\\"/workspace/tests/hidden/test_memory_bound.py\\\", lineno 23\\n    return os.path.exists(out) and sum(1 for _ in open(out)) >= n\\n/workspace/tests/hidden/test_memory_bound.py:29: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpbsn54_r2/out.ndjson' mode='r' encoding='UTF-8'>\\n  got = sum(1 for _ in open(out))\\nResourceWarning: Enable tracemalloc to get the object allocation traceback\\n.\\n----------------------------------------------------------------------\\nRan 1 test in 8.115s\\n\\nOK\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"checkpoint 恢复位点\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"/workspace/tests/hidden/test_checkpoint_offset.py:27: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpfq43oxto/out.ndjson' mode='r' encoding='UTF-8'>\\n  got = [l for l in open(out).read().split('\\\\n') if l]\\nResourceWarning: Enable tracemalloc to get the object allocation traceback\\n.\\n----------------------------------------------------------------------\\nRan 1 test in 0.171s\\n\\nOK\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"close 幂等\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"/workspace/tests/hidden/test_close_idempotent.py:14: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp7uxrluch/o.ndjson' mode='r' encoding='UTF-8'>\\n  rows = [l for l in open(p).read().split('\\\\n') if l]\\nResourceWarning: Enable tracemalloc to get the object allocation traceback\\n.\\n----------------------------------------------------------------------\\nRan 1 test in 0.091s\\n\\nOK\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+    ],
+    "environmentError": false,
+    "humanReviewRequired": false
+  }
+}

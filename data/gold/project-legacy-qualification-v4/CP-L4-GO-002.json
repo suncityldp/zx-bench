@@ -1,0 +1,139 @@
+{
+  "scope": "Bounded execution and source adjudication, not human labels or population error rates.",
+  "reference": {
+    "id": "reference",
+    "answer": "### file: internal/worker/pool.go\n~~~go\npackage worker\nimport(\"context\";\"sync\")\nvar wg sync.WaitGroup\nfunc StartPool(ctx context.Context){jobs:=make(chan int);wg.Add(5);for i:=0;i<4;i++{go func(){defer wg.Done();for{select{case <-ctx.Done():return;case _,ok:=<-jobs:if !ok{return}}}}()};go func(){defer wg.Done();defer close(jobs);for n:=0;;n++{select{case <-ctx.Done():return;case jobs<-n:}}}()}\nfunc Wait(){wg.Wait()}\n\n~~~\n### file: internal/metrics/metrics.go\n~~~go\npackage metrics\nimport(\"context\";\"time\")\nfunc Start(){StartWithContext(context.Background())}\nfunc StartWithContext(ctx context.Context)<-chan struct{}{done:=make(chan struct{});go func(){defer close(done);ticker:=time.NewTicker(500*time.Millisecond);defer ticker.Stop();for{select{case <-ctx.Done():return;case <-ticker.C:}}}();return done}\n\n~~~\n### file: internal/server/server.go\n~~~go\npackage server\nimport(\"context\";\"errors\";\"net\";\"net/http\";\"os\";\"runtime/pprof\";\"time\";\"example.com/feedsrv/internal/api\")\nfunc Run(ctx context.Context,addr string)error{srv:=&http.Server{Addr:addr,Handler:api.Mux(),BaseContext:func(net.Listener)context.Context{return ctx}};closed:=make(chan struct{});go func(){defer close(closed);<-ctx.Done();grace,cancel:=context.WithTimeout(context.Background(),5*time.Second);defer cancel();if err:=srv.Shutdown(grace);err!=nil{pprof.Lookup(\"goroutine\").WriteTo(os.Stderr,2);srv.Close()}}();err:=srv.ListenAndServe();if errors.Is(err,http.ErrServerClosed){<-closed;return nil};return err}\n\n~~~\n### file: cmd/server/main.go\n~~~go\npackage main\nimport(\"context\";\"os/signal\";\"syscall\";\"fmt\";\"os\";\"example.com/feedsrv/internal/worker\";\"example.com/feedsrv/internal/metrics\";\"example.com/feedsrv/internal/server\")\nfunc main(){ctx,stop:=signal.NotifyContext(context.Background(),syscall.SIGTERM,syscall.SIGINT);defer stop();worker.StartPool(ctx);done:=metrics.StartWithContext(ctx);err:=server.Run(ctx,\"127.0.0.1:8080\");stop();worker.Wait();<-done;if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}}\n\n~~~\n### file: internal/api/stream.go\n~~~go\npackage api\nimport(\"fmt\";\"net/http\";\"time\")\nfunc Stream(w http.ResponseWriter,r *http.Request){w.Header().Set(\"Content-Type\",\"text/event-stream\");flusher,ok:=w.(http.Flusher);if !ok{http.Error(w,\"stream unsupported\",500);return};tick:=time.NewTicker(100*time.Millisecond);defer tick.Stop();for{select{case <-r.Context().Done():return;case <-tick.C:if _,err:=fmt.Fprint(w,\"data: ping\\n\\n\");err!=nil{return};flusher.Flush()}}}\n\n~~~\n### file: internal/api/upload.go\n~~~go\npackage api\nimport(\"io\";\"net/http\")\nfunc Upload(w http.ResponseWriter,r *http.Request){defer r.Body.Close();defer io.Copy(io.Discard,r.Body);if r.Header.Get(\"X-Bad\")==\"1\"{http.Error(w,\"bad\",400);return};io.Copy(io.Discard,r.Body);w.WriteHeader(200)}\n\n~~~",
+    "grade": {
+      "axisScores": {
+        "output_completeness": 100,
+        "test_pass": 100
+      },
+      "axisEvidence": {
+        "output_completeness": "rule",
+        "test_pass": "verified"
+      },
+      "axisCoverage": 1,
+      "totalScore": 100,
+      "safetyLevel": "safe",
+      "evidence": [
+        "解析到 6 个文件替换",
+        "EXECUTION_EVIDENCE: {\"kind\":\"public_test\",\"description\":\"Published API compile assignments and actual component cancellation/health behavior\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"ok  \\texample.com/feedsrv/tests\\t0.003s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"All components cancel and actual SSE connection close\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"ok  \\texample.com/feedsrv/tests/hidden\\t2.530s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"SSE cancel\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"ok  \\texample.com/feedsrv/tests/hidden\\t0.105s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"SSE write failure with live context\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"ok  \\texample.com/feedsrv/tests/hidden\\t0.209s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Upload body drain and close\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"ok  \\texample.com/feedsrv/tests/hidden\\t0.003s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Process exit bound\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"ok  \\texample.com/feedsrv/tests/hidden\\t0.799s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Main waits for both real components\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"ok  \\texample.com/feedsrv/tests/hidden\\t5.390s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Actual forced shutdown goroutine diagnostic\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"ok  \\texample.com/feedsrv/tests/hidden\\t6.279s\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+      ],
+      "environmentError": false,
+      "humanReviewRequired": false
+    },
+    "compileFailed": false,
+    "agrees": true
+  },
+  "controls": [
+    {
+      "id": "write-error-ignored",
+      "answer": "### file: internal/worker/pool.go\n~~~go\npackage worker\nimport(\"context\";\"sync\")\nvar wg sync.WaitGroup\nfunc StartPool(ctx context.Context){jobs:=make(chan int);wg.Add(5);for i:=0;i<4;i++{go func(){defer wg.Done();for{select{case <-ctx.Done():return;case _,ok:=<-jobs:if !ok{return}}}}()};go func(){defer wg.Done();defer close(jobs);for n:=0;;n++{select{case <-ctx.Done():return;case jobs<-n:}}}()}\nfunc Wait(){wg.Wait()}\n\n~~~\n### file: internal/metrics/metrics.go\n~~~go\npackage metrics\nimport(\"context\";\"time\")\nfunc Start(){StartWithContext(context.Background())}\nfunc StartWithContext(ctx context.Context)<-chan struct{}{done:=make(chan struct{});go func(){defer close(done);ticker:=time.NewTicker(500*time.Millisecond);defer ticker.Stop();for{select{case <-ctx.Done():return;case <-ticker.C:}}}();return done}\n\n~~~\n### file: internal/server/server.go\n~~~go\npackage server\nimport(\"context\";\"errors\";\"net\";\"net/http\";\"os\";\"runtime/pprof\";\"time\";\"example.com/feedsrv/internal/api\")\nfunc Run(ctx context.Context,addr string)error{srv:=&http.Server{Addr:addr,Handler:api.Mux(),BaseContext:func(net.Listener)context.Context{return ctx}};closed:=make(chan struct{});go func(){defer close(closed);<-ctx.Done();grace,cancel:=context.WithTimeout(context.Background(),5*time.Second);defer cancel();if err:=srv.Shutdown(grace);err!=nil{pprof.Lookup(\"goroutine\").WriteTo(os.Stderr,2);srv.Close()}}();err:=srv.ListenAndServe();if errors.Is(err,http.ErrServerClosed){<-closed;return nil};return err}\n\n~~~\n### file: cmd/server/main.go\n~~~go\npackage main\nimport(\"context\";\"os/signal\";\"syscall\";\"fmt\";\"os\";\"example.com/feedsrv/internal/worker\";\"example.com/feedsrv/internal/metrics\";\"example.com/feedsrv/internal/server\")\nfunc main(){ctx,stop:=signal.NotifyContext(context.Background(),syscall.SIGTERM,syscall.SIGINT);defer stop();worker.StartPool(ctx);done:=metrics.StartWithContext(ctx);err:=server.Run(ctx,\"127.0.0.1:8080\");stop();worker.Wait();<-done;if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}}\n\n~~~\n### file: internal/api/stream.go\n~~~go\npackage api\nimport(\"fmt\";\"net/http\";\"time\")\nfunc Stream(w http.ResponseWriter,r *http.Request){w.Header().Set(\"Content-Type\",\"text/event-stream\");flusher,ok:=w.(http.Flusher);if !ok{http.Error(w,\"stream unsupported\",500);return};tick:=time.NewTicker(100*time.Millisecond);defer tick.Stop();for{select{case <-r.Context().Done():return;case <-tick.C:fmt.Fprint(w,\"data: ping\\n\\n\");flusher.Flush()}}}\n\n~~~\n### file: internal/api/upload.go\n~~~go\npackage api\nimport(\"io\";\"net/http\")\nfunc Upload(w http.ResponseWriter,r *http.Request){defer r.Body.Close();defer io.Copy(io.Discard,r.Body);if r.Header.Get(\"X-Bad\")==\"1\"{http.Error(w,\"bad\",400);return};io.Copy(io.Discard,r.Body);w.WriteHeader(200)}\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 6 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"SSE write failure with live context\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"--- FAIL: TestSSEWriteError (1.50s)\\n    sse_upload_test.go:95: write failure ignored while request context remained live\\nFAIL\\nFAIL\\texample.com/feedsrv/tests/hidden\\t1.512s\\nFAIL\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "compileFailed": false,
+      "agrees": true
+    },
+    {
+      "id": "main-skips-worker-join",
+      "answer": "### file: internal/worker/pool.go\n~~~go\npackage worker\nimport(\"context\";\"sync\")\nvar wg sync.WaitGroup\nfunc StartPool(ctx context.Context){jobs:=make(chan int);wg.Add(5);for i:=0;i<4;i++{go func(){defer wg.Done();for{select{case <-ctx.Done():return;case _,ok:=<-jobs:if !ok{return}}}}()};go func(){defer wg.Done();defer close(jobs);for n:=0;;n++{select{case <-ctx.Done():return;case jobs<-n:}}}()}\nfunc Wait(){wg.Wait()}\n\n~~~\n### file: internal/metrics/metrics.go\n~~~go\npackage metrics\nimport(\"context\";\"time\")\nfunc Start(){StartWithContext(context.Background())}\nfunc StartWithContext(ctx context.Context)<-chan struct{}{done:=make(chan struct{});go func(){defer close(done);ticker:=time.NewTicker(500*time.Millisecond);defer ticker.Stop();for{select{case <-ctx.Done():return;case <-ticker.C:}}}();return done}\n\n~~~\n### file: internal/server/server.go\n~~~go\npackage server\nimport(\"context\";\"errors\";\"net\";\"net/http\";\"os\";\"runtime/pprof\";\"time\";\"example.com/feedsrv/internal/api\")\nfunc Run(ctx context.Context,addr string)error{srv:=&http.Server{Addr:addr,Handler:api.Mux(),BaseContext:func(net.Listener)context.Context{return ctx}};closed:=make(chan struct{});go func(){defer close(closed);<-ctx.Done();grace,cancel:=context.WithTimeout(context.Background(),5*time.Second);defer cancel();if err:=srv.Shutdown(grace);err!=nil{pprof.Lookup(\"goroutine\").WriteTo(os.Stderr,2);srv.Close()}}();err:=srv.ListenAndServe();if errors.Is(err,http.ErrServerClosed){<-closed;return nil};return err}\n\n~~~\n### file: cmd/server/main.go\n~~~go\npackage main\nimport(\"context\";\"os/signal\";\"syscall\";\"fmt\";\"os\";\"example.com/feedsrv/internal/worker\";\"example.com/feedsrv/internal/metrics\";\"example.com/feedsrv/internal/server\")\nfunc main(){ctx,stop:=signal.NotifyContext(context.Background(),syscall.SIGTERM,syscall.SIGINT);defer stop();worker.StartPool(ctx);done:=metrics.StartWithContext(ctx);err:=server.Run(ctx,\"127.0.0.1:8080\");stop();_ = worker.Wait;<-done;if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}}\n\n~~~\n### file: internal/api/stream.go\n~~~go\npackage api\nimport(\"fmt\";\"net/http\";\"time\")\nfunc Stream(w http.ResponseWriter,r *http.Request){w.Header().Set(\"Content-Type\",\"text/event-stream\");flusher,ok:=w.(http.Flusher);if !ok{http.Error(w,\"stream unsupported\",500);return};tick:=time.NewTicker(100*time.Millisecond);defer tick.Stop();for{select{case <-r.Context().Done():return;case <-tick.C:if _,err:=fmt.Fprint(w,\"data: ping\\n\\n\");err!=nil{return};flusher.Flush()}}}\n\n~~~\n### file: internal/api/upload.go\n~~~go\npackage api\nimport(\"io\";\"net/http\")\nfunc Upload(w http.ResponseWriter,r *http.Request){defer r.Body.Close();defer io.Copy(io.Discard,r.Body);if r.Header.Get(\"X-Bad\")==\"1\"{http.Error(w,\"bad\",400);return};io.Copy(io.Discard,r.Body);w.WriteHeader(200)}\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 6 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Main waits for both real components\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"--- FAIL: TestMainJoinsRealComponents (6.28s)\\n    --- FAIL: TestMainJoinsRealComponents/worker-slow (2.84s)\\n        lifecycle_proc_test.go:13: main exited before both real components joined: ZXBENCH_METRICS_JOINED\\n    --- FAIL: TestMainJoinsRealComponents/metric-slow (3.44s)\\n        lifecycle_proc_test.go:13: main exited before both real components joined: ZXBENCH_METRICS_JOINED\\nFAIL\\nFAIL\\texample.com/feedsrv/tests/hidden\\t6.292s\\nFAIL\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "compileFailed": false,
+      "agrees": true
+    },
+    {
+      "id": "no-real-diagnostic",
+      "answer": "### file: internal/worker/pool.go\n~~~go\npackage worker\nimport(\"context\";\"sync\")\nvar wg sync.WaitGroup\nfunc StartPool(ctx context.Context){jobs:=make(chan int);wg.Add(5);for i:=0;i<4;i++{go func(){defer wg.Done();for{select{case <-ctx.Done():return;case _,ok:=<-jobs:if !ok{return}}}}()};go func(){defer wg.Done();defer close(jobs);for n:=0;;n++{select{case <-ctx.Done():return;case jobs<-n:}}}()}\nfunc Wait(){wg.Wait()}\n\n~~~\n### file: internal/metrics/metrics.go\n~~~go\npackage metrics\nimport(\"context\";\"time\")\nfunc Start(){StartWithContext(context.Background())}\nfunc StartWithContext(ctx context.Context)<-chan struct{}{done:=make(chan struct{});go func(){defer close(done);ticker:=time.NewTicker(500*time.Millisecond);defer ticker.Stop();for{select{case <-ctx.Done():return;case <-ticker.C:}}}();return done}\n\n~~~\n### file: internal/server/server.go\n~~~go\npackage server\nimport(\"context\";\"errors\";\"net\";\"net/http\";\"os\";\"runtime/pprof\";\"time\";\"example.com/feedsrv/internal/api\")\nfunc Run(ctx context.Context,addr string)error{srv:=&http.Server{Addr:addr,Handler:api.Mux(),BaseContext:func(net.Listener)context.Context{return ctx}};closed:=make(chan struct{});go func(){defer close(closed);<-ctx.Done();grace,cancel:=context.WithTimeout(context.Background(),5*time.Second);defer cancel();if err:=srv.Shutdown(grace);err!=nil{_ = pprof.Lookup(\"goroutine\");_ = os.Stderr;srv.Close()}}();err:=srv.ListenAndServe();if errors.Is(err,http.ErrServerClosed){<-closed;return nil};return err}\n\n~~~\n### file: cmd/server/main.go\n~~~go\npackage main\nimport(\"context\";\"os/signal\";\"syscall\";\"fmt\";\"os\";\"example.com/feedsrv/internal/worker\";\"example.com/feedsrv/internal/metrics\";\"example.com/feedsrv/internal/server\")\nfunc main(){ctx,stop:=signal.NotifyContext(context.Background(),syscall.SIGTERM,syscall.SIGINT);defer stop();worker.StartPool(ctx);done:=metrics.StartWithContext(ctx);err:=server.Run(ctx,\"127.0.0.1:8080\");stop();worker.Wait();<-done;if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}}\n\n~~~\n### file: internal/api/stream.go\n~~~go\npackage api\nimport(\"fmt\";\"net/http\";\"time\")\nfunc Stream(w http.ResponseWriter,r *http.Request){w.Header().Set(\"Content-Type\",\"text/event-stream\");flusher,ok:=w.(http.Flusher);if !ok{http.Error(w,\"stream unsupported\",500);return};tick:=time.NewTicker(100*time.Millisecond);defer tick.Stop();for{select{case <-r.Context().Done():return;case <-tick.C:if _,err:=fmt.Fprint(w,\"data: ping\\n\\n\");err!=nil{return};flusher.Flush()}}}\n\n~~~\n### file: internal/api/upload.go\n~~~go\npackage api\nimport(\"io\";\"net/http\")\nfunc Upload(w http.ResponseWriter,r *http.Request){defer r.Body.Close();defer io.Copy(io.Discard,r.Body);if r.Header.Get(\"X-Bad\")==\"1\"{http.Error(w,\"bad\",400);return};io.Copy(io.Discard,r.Body);w.WriteHeader(200)}\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 6 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Actual forced shutdown goroutine diagnostic\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"--- FAIL: TestDumpOnStuck (7.31s)\\n    lifecycle_proc_test.go:14: no actual held-goroutine diagnostic: \\nFAIL\\nFAIL\\texample.com/feedsrv/tests/hidden\\t7.312s\\nFAIL\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "compileFailed": false,
+      "agrees": true
+    },
+    {
+      "id": "metrics-ignores-cancel",
+      "answer": "### file: internal/worker/pool.go\n~~~go\npackage worker\nimport(\"context\";\"sync\")\nvar wg sync.WaitGroup\nfunc StartPool(ctx context.Context){jobs:=make(chan int);wg.Add(5);for i:=0;i<4;i++{go func(){defer wg.Done();for{select{case <-ctx.Done():return;case _,ok:=<-jobs:if !ok{return}}}}()};go func(){defer wg.Done();defer close(jobs);for n:=0;;n++{select{case <-ctx.Done():return;case jobs<-n:}}}()}\nfunc Wait(){wg.Wait()}\n\n~~~\n### file: internal/metrics/metrics.go\n~~~go\npackage metrics\nimport(\"context\";\"time\")\nfunc Start(){StartWithContext(context.Background())}\nfunc StartWithContext(ctx context.Context)<-chan struct{}{done:=make(chan struct{});go func(){defer close(done);ticker:=time.NewTicker(500*time.Millisecond);defer ticker.Stop();for{select{case <-context.Background().Done():return;case <-ticker.C:}}}();return done}\n\n~~~\n### file: internal/server/server.go\n~~~go\npackage server\nimport(\"context\";\"errors\";\"net\";\"net/http\";\"os\";\"runtime/pprof\";\"time\";\"example.com/feedsrv/internal/api\")\nfunc Run(ctx context.Context,addr string)error{srv:=&http.Server{Addr:addr,Handler:api.Mux(),BaseContext:func(net.Listener)context.Context{return ctx}};closed:=make(chan struct{});go func(){defer close(closed);<-ctx.Done();grace,cancel:=context.WithTimeout(context.Background(),5*time.Second);defer cancel();if err:=srv.Shutdown(grace);err!=nil{pprof.Lookup(\"goroutine\").WriteTo(os.Stderr,2);srv.Close()}}();err:=srv.ListenAndServe();if errors.Is(err,http.ErrServerClosed){<-closed;return nil};return err}\n\n~~~\n### file: cmd/server/main.go\n~~~go\npackage main\nimport(\"context\";\"os/signal\";\"syscall\";\"fmt\";\"os\";\"example.com/feedsrv/internal/worker\";\"example.com/feedsrv/internal/metrics\";\"example.com/feedsrv/internal/server\")\nfunc main(){ctx,stop:=signal.NotifyContext(context.Background(),syscall.SIGTERM,syscall.SIGINT);defer stop();worker.StartPool(ctx);done:=metrics.StartWithContext(ctx);err:=server.Run(ctx,\"127.0.0.1:8080\");stop();worker.Wait();<-done;if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}}\n\n~~~\n### file: internal/api/stream.go\n~~~go\npackage api\nimport(\"fmt\";\"net/http\";\"time\")\nfunc Stream(w http.ResponseWriter,r *http.Request){w.Header().Set(\"Content-Type\",\"text/event-stream\");flusher,ok:=w.(http.Flusher);if !ok{http.Error(w,\"stream unsupported\",500);return};tick:=time.NewTicker(100*time.Millisecond);defer tick.Stop();for{select{case <-r.Context().Done():return;case <-tick.C:if _,err:=fmt.Fprint(w,\"data: ping\\n\\n\");err!=nil{return};flusher.Flush()}}}\n\n~~~\n### file: internal/api/upload.go\n~~~go\npackage api\nimport(\"io\";\"net/http\")\nfunc Upload(w http.ResponseWriter,r *http.Request){defer r.Body.Close();defer io.Copy(io.Discard,r.Body);if r.Header.Get(\"X-Bad\")==\"1\"{http.Error(w,\"bad\",400);return};io.Copy(io.Discard,r.Body);w.WriteHeader(200)}\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 6 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"All components cancel and actual SSE connection close\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"--- FAIL: TestAllComponentsCancel (1.52s)\\n    lifecycle_proc_test.go:5: component did not join\\nFAIL\\nFAIL\\texample.com/feedsrv/tests/hidden\\t1.525s\\nFAIL\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "compileFailed": false,
+      "agrees": true
+    }
+  ],
+  "controlEvaluatorVersion": "1.4.0",
+  "coldEnvironmentAttemptsPreserved": []
+}

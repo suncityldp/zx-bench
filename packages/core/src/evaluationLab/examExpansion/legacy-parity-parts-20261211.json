@@ -1,0 +1,88 @@
+[
+  {
+    "id": "MX3-11-P1",
+    "groupId": "MX3-11",
+    "family": "singular-adic-lifting",
+    "number": 1,
+    "points": 10,
+    "hardSeconds": 300,
+    "items": [
+      {
+        "key": "count",
+        "points": 5,
+        "kind": "exact",
+        "expected": "6"
+      },
+      {
+        "key": "parity",
+        "points": 5,
+        "kind": "exact",
+        "expected": [
+          "3",
+          "3"
+        ]
+      }
+    ],
+    "question": {
+      "id": "MX3-11-P1",
+      "dimension": "reasoning_math",
+      "messages": [
+        {
+          "role": "user",
+          "content": "数学大题「共享因子的奇异提升」，第1/4问，10分，时限300秒。\n共同题干：研究整数同余 (x²−1)(x²−10)≡0 mod 3^k。不同x按模3^k计。不能假定两因子之一单独被3^k整除。\n本问：k=3，提交 count=解数，以及 parity=[解中偶数的个数,解中奇数的个数]。\n评分项：count(5分)、parity(5分)。每项单独提交完整JSON：{\"item\":\"评分项编号\",\"answer\":答案}。可逐项提交和修订；最后一条完整记录为准。超时、截断保留完整提交项的得分，未完成项0分；前问得分不受影响。每项原分值中数学内容占90%、规范提交占10%；规范提交且正确可得该项全分。完整合并JSON对象中可明确识别的正确评分项获得90%的该项分值，错误项0分，不补全截断对象。数值可提交精确整数、分数或仅用整数及+-*/^括号的表达式字符串。不要提交代码，不使用外部工具。"
+        }
+      ],
+      "questionHash": "f4184f9b2e490153601770caf680db3d29e459957f05ccf1daade3ed35e569e0"
+    }
+  },
+  {
+    "id": "MX3-11-P4",
+    "groupId": "MX3-11",
+    "family": "singular-adic-lifting",
+    "number": 4,
+    "points": 40,
+    "hardSeconds": 1200,
+    "items": [
+      {
+        "key": "odd_count",
+        "points": 10,
+        "kind": "exact",
+        "expected": "18"
+      },
+      {
+        "key": "histogram",
+        "points": 30,
+        "kind": "exact",
+        "expected": [
+          [
+            "2",
+            "18"
+          ],
+          [
+            "10",
+            "12"
+          ],
+          [
+            "11",
+            "4"
+          ],
+          [
+            "12",
+            "2"
+          ]
+        ]
+      }
+    ],
+    "question": {
+      "id": "MX3-11-P4",
+      "dimension": "reasoning_math",
+      "messages": [
+        {
+          "role": "user",
+          "content": "数学大题「共享因子的奇异提升」，第4/4问，40分，时限1200秒。\n共同题干：研究整数同余 (x²−1)(x²−10)≡0 mod 3^k。不同x按模3^k计。不能假定两因子之一单独被3^k整除。\n本问：k=12，提交 odd_count=解中奇数的个数，以及 histogram=[[min(v₃(x²−1),12),该类解数],...]。v₃(0)=∞，只列非零类别，按第一列升序。\n评分项：odd_count(10分)、histogram(30分)。每项单独提交完整JSON：{\"item\":\"评分项编号\",\"answer\":答案}。可逐项提交和修订；最后一条完整记录为准。超时、截断保留完整提交项的得分，未完成项0分；前问得分不受影响。每项原分值中数学内容占90%、规范提交占10%；规范提交且正确可得该项全分。完整合并JSON对象中可明确识别的正确评分项获得90%的该项分值，错误项0分，不补全截断对象。数值可提交精确整数、分数或仅用整数及+-*/^括号的表达式字符串。不要提交代码，不使用外部工具。"
+        }
+      ],
+      "questionHash": "970b70be2d1e72bfbc9f0286d24c759c23912c38174da05576c087a5ae5a43fe"
+    }
+  }
+]

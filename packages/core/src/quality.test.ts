@@ -33,6 +33,21 @@ describe('saved run quality diagnostics', () => {
     const q = analyzeRunQuality([{ ...row, runCount: 1, scoreHistory: '[75]' }], 1);
     expect(q).toMatchObject({ grade: 'critical', scoringComplete: false, scoreIntegrityFailureCount: 1 });
   });
+  it('accepts fractional measured scores with 1-ULP float drift and unmeasured empty scoreHistory', () => {
+    const q = analyzeRunQuality([
+      { ...row, scenarioId: 'NEXT-O803-SA-CN-003', totalScore: 16.66666666666667, runCount: 1, scoreHistory: '[16.666666666666668]' },
+      { ...row, scenarioId: 'NEXT-O803-SO-CN-033', totalScore: 0, runCount: 1, scoreHistory: '[]', evidence: '["GRADING_UNAVAILABLE: SELECTED_STRUCTURED_NO_COMPLETE_MEASUREMENT"]' },
+    ], 2);
+    expect(q).toMatchObject({ grade: 'good', scoringComplete: true, scoreIntegrityFailureCount: 0 });
+  });
+  it('flags NaN, out-of-range scores, and missing finalJudge when judgeScore is present', () => {
+    const q = analyzeRunQuality([
+      { ...row, totalScore: 101 },
+      { ...row, totalScore: Number.NaN },
+      { ...row, judgeScore: 80, finalJudge: null },
+    ], 3);
+    expect(q).toMatchObject({ grade: 'critical', scoringComplete: false, scoreIntegrityFailureCount: 3 });
+  });
   it('holds publication on an unresolved Judge-versus-execution disagreement', () => {
     const q = analyzeRunQuality([{ ...row, evidence: '["JUDGE_EXECUTION_CONFLICT: verified test_pass=0"]' }], 1);
     expect(q).toMatchObject({ grade: 'critical', scoringComplete: false, executionJudgeConflictCount: 1 });

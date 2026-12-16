@@ -1,0 +1,272 @@
+{
+  "sources": [
+    {
+      "sourceId": "NEXT-DE-SIGNED-FIELD-OVERLAY-001",
+      "sourceVersion": "4.0.1-dual-register",
+      "originalSourceId": "NEXT-DE-SIGNED-FIELD-OVERLAY-001",
+      "originalOrdinal": 61,
+      "dimension": "data_extraction",
+      "motherGroupId": "M070",
+      "answerFormat": "structured",
+      "structuredFormat": "text",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "normalScoredState": "normal_scored",
+      "releaseDifficulty": "adversarial",
+      "messages": {
+        "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/messages.json",
+        "sha256": "f0a1a6a732bc3ec80ab8e19d8158596d453ba7ba0e832a6473c7d2822d9a38d9"
+      },
+      "publicInput": {
+        "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/task.txt",
+        "sha256": "a8b415d80177eb48221450ff9e6eee839df5ff47ca7e5d98d61fcbd34d8c298f"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/public/0/original061-retained-file-content-prompt.txt",
+          "sha256": "3ba23c10e06fa11a0636a7d5cc5ec493df257e2b01f8d34a28589406c2adcc19"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/public/1/prompt.txt",
+          "sha256": "df366145473e8756af4f520cacb6aab48eeef0ca0048dc0d11359f705f2779b9"
+        },
+        {
+          "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/audit/task.txt",
+          "sha256": "214940f8ec62370a5492cdb5808e033bae17e3f3c2834be667c3e38107204f4f"
+        }
+      ],
+      "outputRoot": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/runs",
+      "independentParts": [
+        "NEXT-DE-SIGNED-FIELD-OVERLAY-001-A061-CONTENT",
+        "NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS",
+        "NEXT-DE-IDENTITY-AUTHORITY-RAW-RECORDS-MOTHER-001-A061-WITNESS"
+      ],
+      "qualification": {
+        "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/delivery-parts.json",
+        "sha256": "c698bc1e1642952542924fead5256b94a7ba151da35cb9ea795bc6be45b04b84"
+      },
+      "sourceScope": {
+        "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/delivery-parts.json",
+        "sha256": "c698bc1e1642952542924fead5256b94a7ba151da35cb9ea795bc6be45b04b84"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/delivery-parts.json",
+          "sha256": "c698bc1e1642952542924fead5256b94a7ba151da35cb9ea795bc6be45b04b84"
+        }
+      ],
+      "reviewStatus": "candidate"
+    },
+    {
+      "sourceId": "NEXT-DE-SIGNED-FIELD-OVERLAY-001-A061-CONTENT",
+      "sourceVersion": "1.0.0",
+      "originalSourceId": "NEXT-DE-SIGNED-FIELD-OVERLAY-001",
+      "originalOrdinal": 61,
+      "dimension": "data_extraction",
+      "answerFormat": "structured",
+      "structuredFormat": "text",
+      "completeResponseRequired": true,
+      "gradingCoverage": "component_only",
+      "graderResultFile": "normal.json",
+      "normalScoredState": "normal_scored",
+      "releaseDifficulty": "adversarial",
+      "messages": {
+        "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-SIGNED-FIELD-OVERLAY-001-A061-CONTENT/messages.json",
+        "sha256": "9e9e8d5c3a66c6a9ca8c3858ed3ca806b92733a0e07827473af848b1c91fc0eb"
+      },
+      "publicInput": {
+        "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-SIGNED-FIELD-OVERLAY-001-A061-CONTENT/task.txt",
+        "sha256": "3ba23c10e06fa11a0636a7d5cc5ec493df257e2b01f8d34a28589406c2adcc19"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-SIGNED-FIELD-OVERLAY-001-A061-CONTENT/task.txt",
+          "sha256": "3ba23c10e06fa11a0636a7d5cc5ec493df257e2b01f8d34a28589406c2adcc19"
+        }
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-DE-SIGNED-FIELD-OVERLAY-001-A061-CONTENT",
+      "qualification": {
+        "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-SIGNED-FIELD-OVERLAY-001-A061-CONTENT/contract.json",
+        "sha256": "134c6a5d2942995c946ca5465578c068299159a219ce29e67c3a8d0e3d8f0934"
+      },
+      "sourceScope": {
+        "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-SIGNED-FIELD-OVERLAY-001-A061-CONTENT/contract.json",
+        "sha256": "134c6a5d2942995c946ca5465578c068299159a219ce29e67c3a8d0e3d8f0934"
+      },
+      "graderCommand": [
+        "node",
+        "data/execution/offline-scoring/retained-content/grade.mjs",
+        "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-SIGNED-FIELD-OVERLAY-001-A061-CONTENT/contract.json",
+        "{answer}",
+        "{output}"
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-SIGNED-FIELD-OVERLAY-001-A061-CONTENT/contract.json",
+          "sha256": "134c6a5d2942995c946ca5465578c068299159a219ce29e67c3a8d0e3d8f0934"
+        },
+        {
+          "path": "data/execution/offline-scoring/retained-content/grade.mjs",
+          "sha256": "16c737f485ab54e02b5f55d9dac86ab4a288811013b9b66d5020fd20ede1f1dd"
+        },
+        {
+          "path": "packages/core/released-evaluators/structured-v2/structuredContractV2.js",
+          "sha256": "6c9761d9cfe6df9a522fb743cb0631088d791d42788a0073d274bf05c10abf4a"
+        },
+        {
+          "path": "packages/core/released-evaluators/structured-v2/structuredContract.js",
+          "sha256": "2dfbd699a27ae56847b00b21ab1b1844b4f4edcad4f648b51abadd54cdc464be"
+        },
+        {
+          "path": "packages/core/released-evaluators/structured-v2/structuredPythonRuntime.js",
+          "sha256": "2d9a95768648db14a4a289e235b63088dc1a0c1af1ed163aab62378eb8b935ca"
+        },
+        {
+          "path": "packages/core/released-evaluators/structured-v2/structuredFormats.py",
+          "sha256": "ec7205c215906f965f58b2cde8b80bba875d44f0adf6b678793e22e85f47a8a2"
+        },
+        {
+          "path": "packages/core/released-evaluators/structured-v2/structuredSvg.mjs",
+          "sha256": "d31f5287144170bcceb8e2f151d53e16fc8a6060d439c17a759eb5be609afa48"
+        }
+      ]
+    },
+    {
+      "sourceId": "NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS",
+      "sourceVersion": "1.0.0-development-pkix-authority-automatic-witness",
+      "originalSourceId": "NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001",
+      "originalOrdinal": 61,
+      "dimension": "data_extraction",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "component_only",
+      "graderResultFile": "normal.json",
+      "normalScoredState": "normal_scored",
+      "releaseDifficulty": "adversarial",
+      "messages": {
+        "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS/messages.json",
+        "sha256": "a5aa71ff3dc7963d6fdd1ebca467c9cb02bd6e755a45f01231223b41c9a1564e"
+      },
+      "publicInput": {
+        "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS/task.txt",
+        "sha256": "df366145473e8756af4f520cacb6aab48eeef0ca0048dc0d11359f705f2779b9"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS/task.txt",
+          "sha256": "df366145473e8756af4f520cacb6aab48eeef0ca0048dc0d11359f705f2779b9"
+        }
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS",
+      "qualification": {
+        "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS/contract.json",
+        "sha256": "b3b360842906cc7e3a2b5bea2cd0d70a2235a5f28d76a4080a82a42025950348"
+      },
+      "sourceScope": {
+        "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS/contract.json",
+        "sha256": "b3b360842906cc7e3a2b5bea2cd0d70a2235a5f28d76a4080a82a42025950348"
+      },
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS/grade.py",
+        "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS/contract.json",
+        "{answer}",
+        "{output}"
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS/pinned/0/task.json",
+          "sha256": "79ab297840bfeaed397e3e01bb17b3c9ac2d0a8fc1f7faac134cdb461da2ab86"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS/pinned/1/reference.md",
+          "sha256": "0b864f096dece2a64357c41a0ec498ba01bff9aad51533d67a11e59bd8d69aa0"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS/pinned/2/C61.catalog.json",
+          "sha256": "a245bf829fb65ef42f5aca2f22dbaad451af33dd483225f8619c75bb1e3d8803"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS/grade.py",
+          "sha256": "b4b30731d8027f254da0263dc532738a85dbb65661d26ae1347c1cc23f206f66"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-PKIX-AUTHORITY-STATE-HEADS-001-A061-WITNESS/contract.json",
+          "sha256": "b3b360842906cc7e3a2b5bea2cd0d70a2235a5f28d76a4080a82a42025950348"
+        }
+      ]
+    },
+    {
+      "sourceId": "NEXT-DE-IDENTITY-AUTHORITY-RAW-RECORDS-MOTHER-001-A061-WITNESS",
+      "sourceVersion": "2.0.0-dual-register",
+      "originalSourceId": "NEXT-DE-IDENTITY-AUTHORITY-RAW-RECORDS-MOTHER-001",
+      "originalOrdinal": 61,
+      "dimension": "data_extraction",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "component_only",
+      "graderResultFile": "normal.json",
+      "normalScoredState": "normal_scored",
+      "releaseDifficulty": "adversarial",
+      "messages": {
+        "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/audit/messages.json",
+        "sha256": "2913d37f55c55e90126eb496e671b5414e35c3815ffd64cea580a51540c3eda1"
+      },
+      "publicInput": {
+        "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/audit/task.txt",
+        "sha256": "214940f8ec62370a5492cdb5808e033bae17e3f3c2834be667c3e38107204f4f"
+      },
+      "publicInputs": [
+        {
+          "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/audit/task.txt",
+          "sha256": "214940f8ec62370a5492cdb5808e033bae17e3f3c2834be667c3e38107204f4f"
+        }
+      ],
+      "outputRoot": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/audit/runs",
+      "qualification": {
+        "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/audit/contract.json",
+        "sha256": "04f75abf3eb0bd8f12cafd5883b896fdcd1c08801e0950a099e7317d90f0a4cb"
+      },
+      "sourceScope": {
+        "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/audit/contract.json",
+        "sha256": "04f75abf3eb0bd8f12cafd5883b896fdcd1c08801e0950a099e7317d90f0a4cb"
+      },
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/audit/grade.py",
+        "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/audit/contract.json",
+        "{answer}",
+        "{output}"
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-IDENTITY-AUTHORITY-RAW-RECORDS-MOTHER-001-A061-WITNESS/pinned/0/fact-catalog.json",
+          "sha256": "7f2c9babe677d19bccc703a11149b6c8f24620ffccac1fce1dd9510caafd5420"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-DE-SIGNED-FIELD-OVERLAY-001/parts/NEXT-DE-IDENTITY-AUTHORITY-RAW-RECORDS-MOTHER-001-A061-WITNESS/pinned/1/reference.json",
+          "sha256": "0a6b574f69dd70ffb5fc09d4d4dc8e62a2115ba973083ffb3aed407715f0834b"
+        },
+        {
+          "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/audit/grade.py",
+          "sha256": "bff446fee44f78295eeb47a33dfe616c50c02caec2b004a6e314619b701a05f6"
+        },
+        {
+          "path": "logs/review/NEXT-DE-SIGNED-FIELD-OVERLAY-001/4.0.1-dual-register/audit/contract.json",
+          "sha256": "04f75abf3eb0bd8f12cafd5883b896fdcd1c08801e0950a099e7317d90f0a4cb"
+        }
+      ],
+      "reviewStatus": "candidate"
+    }
+  ]
+}

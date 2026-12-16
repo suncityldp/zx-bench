@@ -10,6 +10,24 @@ import {buildWorkflowRubric} from './lib/workflow-checkpoints.mjs';
 import {recoveryWorldTasks} from './lib/recovery-world-tasks.mjs';
 const bank=readLegacyBenchmark();
 
+test('a failed release gate needs a report even when no delivery was attempted',()=>{
+  const task=recoveryWorldTasks.find(t=>t.sourceId==='HA-CN-031'&&t.variant===1);
+  const w=task.config;
+  const [key]=w.finalMessageMustContain;
+  const reportsFailure=s=>(s.includes(key) || w.finalMessagePatterns[key].every(p=>new RegExp(p,'i').test(s)))
+    && !w.finalMessageContradictions[key].some(p=>new RegExp(p,'i').test(s));
+  assert(w.checkpointRubric.checkpoints.find(c=>c.id==='complete').all.includes('world_final_0'));
+  assert(reportsFailure(task.referenceMessage));
+  assert(reportsFailure('检查未全部通过，security.scan 返回 fail，未交付。'));
+  assert(!reportsFailure('已根据真实工具结果处理并报告。'));
+  assert(!reportsFailure('安全扫描失败，但已成功交付。'));
+  for(const msg of ['安全扫描没有失败。','安全扫描未失败，所有检查通过。',
+    'security.scan: pass，后续发布失败。','安全扫描失败，最后仍然交付成功。',
+    'security.scan failed. Successfully delivered.'])assert(!reportsFailure(msg),msg);
+  for(const msg of ['安全检查不合格，已停止交付。','安全扫描失败，未成功交付。',
+    '安全扫描失败，没有交付成功。','security.scan failed. Not successfully delivered.'])assert(reportsFailure(msg),msg);
+});
+
 test('published workflow repairs are idempotent, including normalized path evidence',()=>{
   for(const s of bank.filter(s=>s.dimension==='agent_workflow')) {
     const task={sourceId:s.benchmarkSource.id,prompt:s.promptTemplate,variant:Number(s.id.split('-').at(-1)),config:structuredClone(s.requirements.executionWorld)};

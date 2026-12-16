@@ -1,0 +1,116 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-041",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.951Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task41-scan-cache-go.mjs",
+    "sha256": "6027ede9a63fdf16c105cd399924c74056ef04877bd7d4e29bbf9fed07f1416e",
+    "candidateSha256": "fc9a029602f235f963ec84c546bb84cd7891508bc3695e0e73654b0e57eb38c5"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 88.63,
+    "exactScore": 88.63,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 71.58
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 28.63,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_scan_resistance_preserves_hot_set",
+        "description": "Hot working set hit rate preserved (>=85%) under 30x-capacity 1-hit sequential scans",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:56:06.268194807Z\",\"Action\":\"start\",\"Package\":\"scancache/scancache\"}\n{\"Time\":\"2026-12-11T07:56:06.275329229Z\",\"Action\":\"run\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_ScanResistancePreservesHotSet\"}\n{\"Time\":\"2026-12-11T07:56:06.275352522Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_ScanResistancePreservesHotSet\",\"Output\":\"=== RUN   TestHidden_ScanResistancePreservesHotSet\\n\"}\n{\"Time\":\"2026-12-11T07:56:06.338702038Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_ScanResistancePreservesHotSet\",\"Output\":\"--- PASS: TestHidden_ScanResistancePreservesHotSet (0.06s)\\n\"}\n{\"Time\":\"2026-12-11T07:56:06.338733006Z\",\"Action\":\"pass\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_ScanResistancePreservesHotSet\",\"Elapsed\":0.06}\n{\"Time\":\"2026-12-11T07:56:06.338738366Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:56:07.340473678Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Output\":\"ok  \\tscancache/scancache\\t1.072s\\n\"}\n{\"Time\":\"2026-12-11T07:56:07.340511251Z\",\"Action\":\"pass\",\"Package\":\"scancache/scancache\",\"Elapsed\":1.072}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_ttl_expiration_and_purge",
+        "description": "Per-key TTL, DefaultTTL expiration, TTL refresh on overwrite, and PurgeExpired reclamation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:56:16.70985264Z\",\"Action\":\"start\",\"Package\":\"scancache/scancache\"}\n{\"Time\":\"2026-12-11T07:56:16.721928903Z\",\"Action\":\"run\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_TTLExpirationAndPurge\"}\n{\"Time\":\"2026-12-11T07:56:16.721954457Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_TTLExpirationAndPurge\",\"Output\":\"=== RUN   TestHidden_TTLExpirationAndPurge\\n\"}\n{\"Time\":\"2026-12-11T07:56:16.722169878Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_TTLExpirationAndPurge\",\"Output\":\"--- PASS: TestHidden_TTLExpirationAndPurge (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:56:16.722188972Z\",\"Action\":\"pass\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_TTLExpirationAndPurge\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:56:16.722193327Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:56:17.723643862Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Output\":\"ok  \\tscancache/scancache\\t1.013s\\n\"}\n{\"Time\":\"2026-12-11T07:56:17.723698707Z\",\"Action\":\"pass\",\"Package\":\"scancache/scancache\",\"Elapsed\":1.014}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_concurrent_load_coalescing",
+        "description": "32-goroutine GetOrLoad coalescing, error non-caching, and isolated per-caller context cancellation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:56:26.852234821Z\",\"Action\":\"start\",\"Package\":\"scancache/scancache\"}\n{\"Time\":\"2026-12-11T07:56:26.860080381Z\",\"Action\":\"run\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_ConcurrentLoadCoalescing\"}\n{\"Time\":\"2026-12-11T07:56:26.860125414Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_ConcurrentLoadCoalescing\",\"Output\":\"=== RUN   TestHidden_ConcurrentLoadCoalescing\\n\"}\n{\"Time\":\"2026-12-11T07:56:26.901604364Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_ConcurrentLoadCoalescing\",\"Output\":\"--- PASS: TestHidden_ConcurrentLoadCoalescing (0.04s)\\n\"}\n{\"Time\":\"2026-12-11T07:56:26.901636796Z\",\"Action\":\"pass\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_ConcurrentLoadCoalescing\",\"Elapsed\":0.04}\n{\"Time\":\"2026-12-11T07:56:26.901644562Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:56:27.903002096Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Output\":\"ok  \\tscancache/scancache\\t1.051s\\n\"}\n{\"Time\":\"2026-12-11T07:56:27.903045321Z\",\"Action\":\"pass\",\"Package\":\"scancache/scancache\",\"Elapsed\":1.051}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_capacity_bounds_and_value_isolation",
+        "description": "Strict capacity bounds and byte-slice isolation against caller mutation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:56:37.038497617Z\",\"Action\":\"start\",\"Package\":\"scancache/scancache\"}\n{\"Time\":\"2026-12-11T07:56:37.046238468Z\",\"Action\":\"run\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_CapacityBoundsAndValueIsolation\"}\n{\"Time\":\"2026-12-11T07:56:37.046268796Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_CapacityBoundsAndValueIsolation\",\"Output\":\"=== RUN   TestHidden_CapacityBoundsAndValueIsolation\\n\"}\n{\"Time\":\"2026-12-11T07:56:37.04681068Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_CapacityBoundsAndValueIsolation\",\"Output\":\"--- PASS: TestHidden_CapacityBoundsAndValueIsolation (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:56:37.04683534Z\",\"Action\":\"pass\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_CapacityBoundsAndValueIsolation\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:56:37.04687523Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:56:38.048267034Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Output\":\"ok  \\tscancache/scancache\\t1.010s\\n\"}\n{\"Time\":\"2026-12-11T07:56:38.048299583Z\",\"Action\":\"pass\",\"Package\":\"scancache/scancache\",\"Elapsed\":1.01}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_working_set_shift_adaptation",
+        "description": "Eviction policy adapts cleanly when hot working set shifts from set A to set B",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:56:47.411175377Z\",\"Action\":\"start\",\"Package\":\"scancache/scancache\"}\n{\"Time\":\"2026-12-11T07:56:47.418716187Z\",\"Action\":\"run\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_WorkingSetShiftAdaptation\"}\n{\"Time\":\"2026-12-11T07:56:47.41873949Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_WorkingSetShiftAdaptation\",\"Output\":\"=== RUN   TestHidden_WorkingSetShiftAdaptation\\n\"}\n{\"Time\":\"2026-12-11T07:56:47.423767198Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_WorkingSetShiftAdaptation\",\"Output\":\"--- PASS: TestHidden_WorkingSetShiftAdaptation (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:56:47.423794075Z\",\"Action\":\"pass\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_WorkingSetShiftAdaptation\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:56:47.423799232Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:56:48.42573938Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Output\":\"ok  \\tscancache/scancache\\t1.014s\\n\"}\n{\"Time\":\"2026-12-11T07:56:48.425794157Z\",\"Action\":\"pass\",\"Package\":\"scancache/scancache\",\"Elapsed\":1.015}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_concurrent_race_stress",
+        "description": "32-goroutine concurrent Get, Set, Delete, GetOrLoad, PurgeExpired, and Stats under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:56:57.532689002Z\",\"Action\":\"start\",\"Package\":\"scancache/scancache\"}\n{\"Time\":\"2026-12-11T07:56:57.540653667Z\",\"Action\":\"run\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_ConcurrentRaceStress\"}\n{\"Time\":\"2026-12-11T07:56:57.540674199Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"=== RUN   TestHidden_ConcurrentRaceStress\\n\"}\n{\"Time\":\"2026-12-11T07:56:57.576571043Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"--- PASS: TestHidden_ConcurrentRaceStress (0.04s)\\n\"}\n{\"Time\":\"2026-12-11T07:56:57.576617859Z\",\"Action\":\"pass\",\"Package\":\"scancache/scancache\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Elapsed\":0.04}\n{\"Time\":\"2026-12-11T07:56:57.576627282Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:56:58.579044245Z\",\"Action\":\"output\",\"Package\":\"scancache/scancache\",\"Output\":\"ok  \\tscancache/scancache\\t1.046s\\n\"}\n{\"Time\":\"2026-12-11T07:56:58.57907733Z\",\"Action\":\"pass\",\"Package\":\"scancache/scancache\",\"Elapsed\":1.046}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "hit_ratio_points": 10.69,
+      "hot_hit_ratio": 0.9198,
+      "miss_rate": 0.0802,
+      "ops_elapsed_ms": 53.13,
+      "ops_per_sec": 9034103.74,
+      "ops_points": 17.94,
+      "perf_points": 28.63
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-041/bundle.json",
+    "sha256": "f71d961733c1341be4f8748c89c004fd6d10f670a6d38443f788ea6e9df89be6"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

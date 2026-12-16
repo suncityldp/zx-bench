@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Table, Tag, Spin, Input, Empty, Card, Tooltip, Alert } from 'antd';
 import { FileTextOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
+import { formatScore } from '../utils/formatScore';
 
 interface ReportEntry {
   runId: string;
@@ -92,13 +93,13 @@ export default function ReportList() {
     const outstanding = pageRows.filter(row => !summaries[row.runId]);
     async function load(entry: ReportEntry) {
       try {
-        const res = await fetch('/api/runs/' + encodeURIComponent(entry.runId) + '/report', { signal: controller.signal });
+        const res = await fetch('/api/runs/' + encodeURIComponent(entry.runId) + '/report?view=summary', { signal: controller.signal });
         const json = await res.json();
         if (res.ok && json.success) {
           const report = json.data;
           return {
             ...entry,
-            averageScore: observedNumber(report.completeAssessment?.averageScore ?? report.averageScore),
+            averageScore: observedNumber(report.penalizedScore ?? report.completeAssessment?.averageScore ?? report.averageScore),
             passRate: observedNumber(report.passRate),
             passCount: observedNumber(report.passCount),
             totalScenarios: report.totalScenarios ?? entry.totalScenarios,
@@ -160,7 +161,7 @@ export default function ReportList() {
       render: (_: unknown, record: ReportEntry) => (
         <div>
           <span style={{ fontWeight: 600, color: record.passRate === null ? 'var(--text-helper)' : record.passRate >= 70 ? 'var(--success-ink)' : 'var(--warning-ink)' }}>
-            {record.passRate === null ? '—' : `${record.passRate}%`}
+            {record.passRate === null ? '—' : `${formatScore(record.passRate)}%`}
           </span>
           <div style={{ fontSize: 11, color: 'var(--text-helper)' }}>{record.passCount ?? '—'}/{record.totalScenarios}</div>
         </div>

@@ -1,0 +1,117 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-051",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.966Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task51-sql-opt-js.mjs",
+    "sha256": "61f102ce14cfea79483a1dcc6e18c15a00a0ff8f54dd8729f3844a68cd986f5e",
+    "candidateSha256": "a74db8f377a60238a5cedca0aa04a1ee96dd8c5a6e2b257976bdc5ca576d7967"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 95.2,
+    "exactScore": 95.2,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 88
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 35.2,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_three_valued_logic_and_null_joins",
+        "description": "Three-valued NULL logic, NULL non-matching in joins, and ORDER BY NULL ordering",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_three_valued_logic_and_null_joins\n\nZXB_NATIVE_COMPLETED_95481a1b-39f0-454d-b2a6-4da31685549c:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_left_join_filter_semantics",
+        "description": "LEFT JOIN ON/WHERE filter placement preserving outer-join and anti-join semantics",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_left_join_filter_semantics\n\nZXB_NATIVE_COMPLETED_84ef3b7a-259b-4ef4-9987-14dbc81a8ad1:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_multi_join_equi_and_residual_predicates",
+        "description": "Self-joins, composite multi-column join keys, type strictness, and range residuals",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_multi_join_equi_and_residual_predicates\n\nZXB_NATIVE_COMPLETED_89362f6e-62d7-4b9b-b184-ce74e5810bf6:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_join_reordering_and_intermediate_reduction",
+        "description": "Cost-based 5-table join reordering reducing intermediate row explosion",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_join_reordering_and_intermediate_reduction\n\nZXB_NATIVE_COMPLETED_9234543f-994d-4f71-843c-9f9df9d8d2d3:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_mixed_inner_left_reordering_and_outer_simplification",
+        "description": "Mixed INNER/LEFT join chains and null-rejecting outer-join simplification",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_mixed_inner_left_reordering_and_outer_simplification\n\nZXB_NATIVE_COMPLETED_ed64b836-bb24-4dba-9c53-6c110ea28a5f:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_edge_cases_stats_and_determinism",
+        "description": "Empty tables, analyzeTable stats accuracy, limit 0, and input immutability",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_edge_cases_stats_and_determinism\n\nZXB_NATIVE_COMPLETED_c2be1143-95fb-418e-bb47-e2911011ca1f:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "queries_run": 24,
+      "total_output_rows": 215,
+      "total_intermediate_rows": 4204,
+      "checksum": 19738760,
+      "elapsed_ms": 68.73,
+      "latency_pts": 23.2,
+      "row_pts": 12,
+      "perf_points": 35.2
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-051/bundle.json",
+    "sha256": "f08467570c3d7868b0738b496872d947cb2671e4411bae488f295e844cecd346"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

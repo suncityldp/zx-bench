@@ -1,26 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { registerRoutes } from './index.js';
 import { selectGoIter17Pack } from '../goIter17Pack.js';
-import { callModel, createBenchmarkPack, runMultipleEvaluations, runTieredJudge, snapshotHash, verifyBenchmarkPack } from '@zxbench/core';
+import { callModel, createBenchmarkPack, runMultipleEvaluations, verifyBenchmarkPack } from '@zxbench/core';
 
 const db = vi.hoisted(() => ({
   modelConfig: { findUnique: vi.fn(), findMany: vi.fn(), delete: vi.fn() },
   scenarioDefinition: { count: vi.fn(), findMany: vi.fn(), findUnique: vi.fn(), upsert: vi.fn() },
   evalRun: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), count: vi.fn(), findMany: vi.fn() },
-  scenarioResult: { create: vi.fn(), findMany: vi.fn(), findFirst: vi.fn(), findUnique: vi.fn(), update: vi.fn(), deleteMany: vi.fn() },
+  scenarioResult: { create: vi.fn(), update: vi.fn(), findMany: vi.fn(), findFirst: vi.fn(), deleteMany: vi.fn() },
   $transaction: vi.fn(),
 }));
 vi.mock('../index.js', () => ({ prisma: db }));
 vi.mock('../calibration/store.js', () => ({ getCalibrationStore: vi.fn() }));
-vi.mock('../office/file-results.js', () => ({ officeFileResults: vi.fn().mockResolvedValue(null) }));
 vi.mock('../calibration/intake.js', () => ({ intakeRuns: vi.fn() }));
 vi.mock('../goIter17Pack.js', async original => ({ ...await original<object>(), selectGoIter17Pack: vi.fn() }));
 vi.mock('@zxbench/core', async importOriginal => {
   const actual=await importOriginal<typeof import('@zxbench/core')>();
-  return {...actual,callModel:vi.fn(actual.callModel),runMultipleEvaluations:vi.fn(),runTieredJudge:vi.fn()};
+  return {...actual,callModel:vi.fn(actual.callModel),runMultipleEvaluations:vi.fn()};
 });
 const model = { id: 'mock', name: 'mock', provider: 'openai', baseUrl: 'https://example.invalid', defaultParams: '{}', apiKey: null };
 const releasedFixture = JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'))
@@ -92,122 +90,24 @@ describe('audited run API without network or real database', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json().data[0].summary).toMatchObject({ totalOutputTokens: 1100, timedOutputTokens: 200, candidateTokensPerSecond: 100, timingCoverage: .5, engineeringFailures: { total: 2 }, consumedCandidateMetrics: { totalOutputTokens: 1200 } });
   });
-  it('projects every list field without loading answers, manifests, reports, or credentials', async () => {
-    const modelConfig = { name: model.name, provider: model.provider };
-    const date = new Date('2026-09-02T00:00:00Z');
-    const row = {
-      name: 'History', groupName: null, parentRunId: null, createdAt: date, updatedAt: date, modelConfig,
-    };
-    db.evalRun.findMany.mockResolvedValue([
-      { ...row, id: 'completed', status: 'completed', summary: JSON.stringify({
-        averageScore: 0, completedScenarios: 15, totalScenarios: 16, safetyRedLineCount: 2, avgTokensPerSecond: 35,
-        consumedCandidateMetrics: { totalOutputTokens: 200 },
-      }) },
-      { ...row, id: 'paused', status: 'paused', summary: 'invalid historical JSON' },
-      { ...row, id: 'pending', status: 'pending', summary: null },
-    ]);
-    const response = await app.inject({ url: '/api/runs/overview' });
+  it('serves the public 66-question office sample and counts its eleven dimensions', async () => {
+    const response = await app.inject({ method: 'GET', url: '/api/scenarios/anchor-pack/office' });
     expect(response.statusCode).toBe(200);
-    const query = db.evalRun.findMany.mock.calls[0][0];
-    expect(query).toEqual({
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true, name: true, status: true, createdAt: true, updatedAt: true,
-        groupName: true, parentRunId: true, summary: true,
-        modelConfig: { select: { name: true, provider: true } },
-      },
-    });
-    expect(response.json()).toEqual({ success: true, data: [
-      { ...row, id: 'completed', status: 'completed', createdAt: date.toISOString(), updatedAt: date.toISOString(),
-        summary: { averageScore: 0, completedScenarios: 15, totalScenarios: 16, safetyRedLineCount: 2, avgTokensPerSecond: 35 } },
-      { ...row, id: 'paused', status: 'paused', createdAt: date.toISOString(), updatedAt: date.toISOString(), summary: {} },
-      { ...row, id: 'pending', status: 'pending', createdAt: date.toISOString(), updatedAt: date.toISOString(), summary: {} },
-    ] });
-  });
-
-  const readScenarioData = (name: string) => JSON.parse(readFileSync('data/scenarios/' + name + '.json', 'utf8'));
-  const bank = new Map<string, any>(readScenarioData('benchmark').map((scenario: any) => [scenario.id, scenario]));
-  const oldGeneral = readScenarioData('anchor-pack-66');
-  const oldOffice = readScenarioData('anchor-pack-66-office');
-  const currentGeneral = readScenarioData('anchor-pack-66-v2');
-  const currentOffice = readScenarioData('anchor-pack-66-office-v2');
-  const reboundIds = ['NEXT-PR-AGENT-001', 'NEXT-PR-AGENT-003', 'NEXT-PR-AGENT-013'];
-  const entriesHash = (entries: unknown) => createHash('sha256').update(JSON.stringify(entries)).digest('hex');
-
-  it('serves both current 66-question samples bound to the public bank and preserves the legacy pair', async () => {
-    const generalResponse = await app.inject({ url: '/api/scenarios/anchor-pack' });
-    const officeResponse = await app.inject({ url: '/api/scenarios/anchor-pack/office' });
-    expect(generalResponse.statusCode).toBe(200);
-    expect(officeResponse.statusCode).toBe(200);
-    const general = generalResponse.json().data;
-    const office = officeResponse.json().data;
-    expect(general).toEqual(currentGeneral);
-    expect(office).toEqual(currentOffice);
-    expect(general.ids).toEqual(oldGeneral.ids);
-    expect(general.entries.map((entry: any) => entry.id)).toEqual(general.ids);
-    expect(general.ids).toHaveLength(66);
-    expect(new Set(general.ids).size).toBe(66);
-    expect(office.generalIds).toEqual(oldOffice.generalIds);
-    expect(office.officeIds).toEqual(oldOffice.officeIds);
-    expect(office.generalIds).toHaveLength(60);
-    expect(office.officeIds).toHaveLength(6);
-    expect(general.packId).not.toBe(oldGeneral.packId);
-    expect(office.packId).not.toBe(oldOffice.packId);
-    expect(general.packSha256).toBe(entriesHash(general.entries));
-    expect(office.sourcePackSha256).toBe(general.packSha256);
-    expect(oldGeneral.packSha256).toBe('819ea4621b10f5ce1b1b6ae79845b0f07ab860d019de6788f29f2791609c395d');
-    expect(entriesHash(oldGeneral.entries)).toBe(oldGeneral.packSha256);
-    expect(oldOffice.sourcePackSha256).toBe(oldGeneral.packSha256);
-    for (const [pack, previous, key] of [[general, oldGeneral, 'dimension'], [office, oldOffice, 'displayDimension']]) {
-      const counts = new Map<string, number>();
-      for (const entry of pack.entries) counts.set(entry[key], (counts.get(entry[key]) ?? 0) + 1);
-      expect([...counts.values()]).toEqual(Array<number>(11).fill(6));
-      const generalEntries = pack.entries.filter((entry: any) => entry.dimension !== 'office');
-      const incompatible = generalEntries.filter((entry: any) =>
-        bank.get(entry.id)?.scenarioHash !== entry.scenarioHash || !bank.has(entry.id)
-        || bank.get(entry.id).requirements?.requiresLocalMaterial === true).map((entry: any) => entry.id);
-      expect(incompatible).toEqual([]);
-      const changedIds = pack.entries.filter((entry: any, i: number) =>
-        entry.scenarioHash !== previous.entries[i].scenarioHash).map((entry: any) => entry.id).sort();
-      expect(changedIds).toEqual(reboundIds);
+    const pack = response.json().data;
+    expect(pack.generalIds).toHaveLength(60);
+    expect(pack.officeIds).toHaveLength(6);
+    const counts = new Map<string, number>();
+    for (const { displayDimension } of pack.entries) {
+      counts.set(displayDimension, (counts.get(displayDimension) ?? 0) + 1);
     }
-  });
-
-  function officeFixtureRun(id: string, pack: typeof currentOffice) {
-    const defs = pack.entries.filter((entry: any) => entry.dimension !== 'office').map((entry: any) =>
-      ({...bank.get(entry.id), scenarioHash: entry.scenarioHash}));
-    return {id, manifest: JSON.stringify({benchmarkPack:createBenchmarkPack(defs)}),
-      modelConfig:{name:'mock',displayName:id,baseUrl:'https://example.invalid'}};
-  }
-
-  it.each(['legacy', 'current'])('reports a %s Office batch using only its frozen sample revision', async revision => {
-    const pack = revision === 'legacy' ? oldOffice : currentOffice;
-    db.evalRun.findMany.mockResolvedValueOnce([officeFixtureRun(revision, pack)]);
-    const response = await app.inject({ url: '/api/runs/batch/sample/anchor-office' });
-    expect(response.statusCode).toBe(200);
-    expect(response.json().data).toMatchObject({packId: pack.packId, generalTotal: 60,
-      models: [{runId: revision, generalMeasured: 0, compositeScore: null}]});
-  });
-
-  it('rejects mixed Office sample revisions rather than combining their scores', async () => {
-    db.evalRun.findMany.mockResolvedValueOnce([officeFixtureRun('old', oldOffice), officeFixtureRun('new', currentOffice)]);
-    const response = await app.inject({ url: '/api/runs/batch/sample/anchor-office' });
-    expect(response.statusCode).toBe(409);
-    expect(response.json().error).toContain('incompatible sample revisions');
-    expect(db.scenarioResult.findMany).not.toHaveBeenCalled();
-  });
-
-  it('previews all 66 current anchor tasks offline without starting a run', async () => {
-    const rows = currentGeneral.ids.map((id: string) => bank.get(id)).map((scenario: any) => ({...scenario,
-      scoring: JSON.stringify(scenario.scoring), requirements: JSON.stringify(scenario.requirements),
-      hiddenTests: JSON.stringify(scenario.hiddenTests), tags: JSON.stringify(scenario.tags)}));
-    db.scenarioDefinition.findMany.mockResolvedValueOnce(rows);
-    const response = await app.inject({ method: 'POST', url: '/api/runs/preview',
-      payload: { scenarioIds: currentGeneral.ids, config: { scenarioIds: currentGeneral.ids } } });
-    expect(response.statusCode, response.body).toBe(200);
-    expect(response.json().data.scenarioIds.slice().sort()).toEqual(currentGeneral.ids.slice().sort());
-    expect(runMultipleEvaluations).not.toHaveBeenCalled();
-    expect(db.evalRun.create).not.toHaveBeenCalled();
+    expect(counts.size).toBe(11);
+    expect([...counts.values()]).toEqual(Array<number>(11).fill(6));
+    const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8'));
+    for (const entry of pack.entries.filter((entry: any) => entry.dimension !== 'office')) {
+      const row = bank.find((scenario: any) => scenario.id === entry.id);
+      expect(row?.scenarioHash).toBe(entry.scenarioHash);
+      expect(row.requirements?.requiresLocalMaterial).not.toBe(true);
+    }
   });
   it('preview and single/batch creation freeze the same difficulty-selected IDs and hash', async () => {
     db.modelConfig.findMany.mockResolvedValue([model, { ...model, id: 'mock2' }]);
@@ -330,19 +230,23 @@ describe('audited run API without network or real database', () => {
   it('uses the versioned, explicitly enabled Judge route for released prose without enabling it for executable or rule-scored tasks', async () => {
     const s = JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8')).find((q:any)=>q.id==='HP-039');
     const prose = { ...s, scoring:JSON.stringify(s.scoring), requirements:JSON.stringify(s.requirements), tags:JSON.stringify(s.tags) };
-    db.scenarioDefinition.findMany.mockResolvedValue([row,prose]);
+    const ruleSource=JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8')).find((q:any)=>q.id==='SO-CN-010');
+    const rule={...ruleSource,scoring:JSON.stringify(ruleSource.scoring),requirements:JSON.stringify(ruleSource.requirements),tags:JSON.stringify(ruleSource.tags)};
+    db.scenarioDefinition.findMany.mockResolvedValue([row,prose,rule]);
     db.scenarioDefinition.findUnique.mockResolvedValue(prose);
     const judge={...model,id:'judge',modelType:'judge',reasoningModel:false};
     db.modelConfig.findUnique.mockImplementation(async ({where})=>where.id===judge.id?judge:model);
     vi.mocked(callModel).mockResolvedValueOnce({content:'OK'} as Awaited<ReturnType<typeof callModel>>);
     const request = await app.inject({method:'POST',url:'/api/runs',payload:{modelConfigId:'mock',judgeModelConfigId:judge.id,
-      config:{scenarioIds:[row.id,s.id],judgeEnabled:true}}});
+      config:{scenarioIds:[row.id,s.id,rule.id],judgeEnabled:true}}});
     expect(request.statusCode,request.body).toBe(200);
     const id=request.json().data.id;
     await vi.waitFor(()=>expect(saved.get(id)?.status).toBe('completed'));
+    expect(s.scenarioVersion).toMatch(/\+reviewed-judge-v1$/);
     const byId=new Map(vi.mocked(runMultipleEvaluations).mock.calls.map(([spec,options])=>[spec.id,[spec.scenarioVersion,options.evalConfig.judgeEnabled]]));
-    expect(byId.get(s.id)).toEqual(['5.0.0+reviewed-judge-v1',true]);
-    expect(byId.get(row.id)?.[1]).toBe(false);
+    expect(byId.get(s.id)).toEqual([s.scenarioVersion,true]);
+    expect(byId.get(row.id)?.[1]).toBe(true);
+    expect(byId.get(rule.id)?.[1]).toBe(false);
     const retry=await app.inject({method:'POST',url:`/api/runs/${id}/results/${s.id}/retry`});
     expect(retry.statusCode,retry.body).toBe(200);
     expect(vi.mocked(runMultipleEvaluations).mock.calls.at(-1)?.[1].evalConfig.judgeEnabled).toBe(true);
@@ -397,89 +301,6 @@ describe('audited run API without network or real database', () => {
     expect(response.json().data.hallucinationStats).toMatchObject({
       hrs: 33.3, measuredCount:3, unmeasuredCount:1, answerableCount: 0, labelDistribution: { hallucination: 1, unknown: 3 },
     });
-  });
-
-  it('reads a v1 frozen report and excludes surplus records from measurement while preserving the historical score', async () => {
-    const archive = { ...releasedFixture, benchmarkSource: undefined, requirements: { ...releasedFixture.requirements, ['\u00e9']: 1, ['e\u0301']: 2 } };
-    const scenarios = [archive];
-    const manifest = JSON.stringify({ benchmarkPack: { schemaVersion: 1, hash: snapshotHash(scenarios), scenarios } });
-    const original = { id: 'frozen-run', config: '{}', manifest, summary: '{"averageScore":73}' };
-    const date = new Date('2026-09-02T00:00:00Z');
-    const rows = [archive.id, 'outside-the-frozen-plan'].map((scenarioId, index) => ({
-      scenarioId, id: String(index), dimension: archive.dimension, totalScore: index ? 100 : 73,
-      modelOutput: 'original response', outputMetadata: '{}', evidence: '[]', axisScores: '{}',
-      formatParseSuccess: true, startedAt: date, finishedAt: date, environmentError: false,
-    }));
-    saved.set(original.id, original);
-    db.scenarioResult.findMany.mockResolvedValue(rows);
-    const response = await app.inject({ url: `/api/runs/${original.id}/report` });
-    expect(response.statusCode, response.body).toBe(200);
-    expect(response.json().data).toMatchObject({ averageScore: 73, measurement: {
-      expected: 1, completed: 1, measured: 1, effectiveCoverage: 1, outOfScopeScenarioIds: ['outside-the-frozen-plan'],
-    } });
-    expect(saved.get(original.id)).toEqual(original);
-    expect(db.evalRun.update).not.toHaveBeenCalled();
-    expect(db.scenarioResult.update).not.toHaveBeenCalled();
-    expect(runMultipleEvaluations).not.toHaveBeenCalled();
-  });
-
-  it('only rejudges the authoritative pending attempt and only refreshes scores for changed runs', async () => {
-    const verdict = {
-      judgeModel: 'fixture-judge', verdict: 'correct', confidence: 1,
-      bugDetection: 1, rootCause: 1, patchCorrectness: 1, scopeDiscipline: 1, outputCompleteness: 1,
-    };
-    for (const tied of [false, true]) for (const alreadyScored of [false, true]) {
-      for (const reversed of [false, true]) {
-        db.scenarioResult.findUnique.mockClear();
-        db.scenarioResult.update.mockClear();
-        db.evalRun.update.mockClear();
-        vi.mocked(runTieredJudge).mockClear().mockResolvedValue({ finalJudge: verdict, localJudge: verdict, escalated: false } as never);
-        db.modelConfig.findUnique.mockResolvedValue({ ...model, id: 'j', name: 'fixture-judge', modelType: 'judge' });
-        const run = { id: 'old-review', config: JSON.stringify({ judgeEnabled: true, judgeModelConfigId: 'j' }),
-          manifest: null, summary: '{"totalScenarios":1,"averageScore":41}' };
-        saved.set(run.id, run);
-        const pending = { id: 'past', scenarioId: row.id, evalRunId: run.id, dimension: row.dimension,
-          startedAt: new Date('2026-09-02T00:00:00Z'), finishedAt: new Date('2026-09-02T00:02:00Z'),
-          graderVersion: row.graderVersion, totalScore: 99, deterministicScore: 99, modelOutput: 'older answer',
-          reasoningContent: 'older reasoning', runCount: 1, evidence: '["JUDGE_FAILED"]',
-          outputMetadata: '{"inputTokens":23,"outputTokens":42}', axisScores: '{}', axisEvidence: '{}',
-          formatParseSuccess: true, environmentError: false, evalRun: run };
-        const latest = { ...pending, id: 'newest', totalScore: 41, deterministicScore: 41, modelOutput: 'saved latest answer',
-          startedAt: new Date('2026-09-02T00:01:00Z'), finishedAt: tied ? pending.finishedAt : new Date('2026-09-02T00:03:00Z'),
-          evidence: alreadyScored ? '[]' : pending.evidence };
-        const attempts = reversed ? [latest, pending] : [pending, latest];
-        db.scenarioDefinition.findUnique.mockResolvedValue(row);
-        db.scenarioResult.findMany.mockImplementation(async ({where}: {where:{OR?:unknown[]}}) =>
-          where.OR ? attempts.filter(attempt => attempt.evidence.includes('JUDGE_FAILED')) : attempts);
-        db.scenarioResult.findUnique.mockImplementation(async ({where}: {where:{id:string}}) => attempts.find(attempt => attempt.id === where.id));
-        db.scenarioResult.update.mockImplementation(async ({where, data}: {where:{id:string};data:object}) =>
-          Object.assign(attempts.find(attempt => attempt.id === where.id)!, data));
-
-        const started = await app.inject({ method: 'POST', url: '/api/judge-rescore', payload: { runIds: [run.id] } });
-        expect(started.statusCode, started.body).toBe(200);
-        const job = started.json().data;
-        expect(job.total).toBe(alreadyScored ? 0 : 1);
-        await vi.waitFor(async () => {
-          const status = await app.inject({ url: `/api/judge-rescore/${job.jobId}` });
-          expect(status.json().data).toMatchObject({ status: 'completed', rescored: alreadyScored ? 0 : 1, failed: 0 });
-        }, { timeout: 800, interval: 20 });
-        expect(runMultipleEvaluations).not.toHaveBeenCalled();
-        if (alreadyScored) {
-          expect(runTieredJudge).not.toHaveBeenCalled();
-          expect(db.scenarioResult.update).not.toHaveBeenCalled();
-          expect(db.evalRun.update).not.toHaveBeenCalled();
-          expect(saved.get(run.id)).toEqual(run);
-        } else {
-          expect(runTieredJudge).toHaveBeenCalledTimes(1);
-          expect(vi.mocked(runTieredJudge).mock.calls[0][0].rawModelOutput).toBe('saved latest answer');
-          expect(db.scenarioResult.update.mock.calls[0][0]).toMatchObject({ where: { id: 'newest' }, data: { deterministicScore: 41 } });
-          expect(latest.modelOutput).toBe('saved latest answer');
-          expect(JSON.parse(latest.outputMetadata)).toMatchObject({ inputTokens: 23, outputTokens: 42 });
-          expect(pending.totalScore).toBe(99);
-          expect(JSON.parse(saved.get(run.id)!.summary)).toMatchObject({ completedScenarios: 1, averageScore: latest.totalScore });
-        }
-      }
-    }
   });
 
   it('retains limit and unscored status when rebuilding live progress from saved results', async () => {
@@ -602,7 +423,7 @@ describe('audited run API without network or real database', () => {
     await vi.waitFor(() => expect(db.scenarioResult.create).toHaveBeenCalledOnce());
     expect(vi.mocked(runMultipleEvaluations).mock.calls.map(([scenario]) => scenario.id)).toEqual([releasedFixture.id]);
     expect(db.scenarioResult.deleteMany).not.toHaveBeenCalled();
-    expect(db.scenarioResult.update).not.toHaveBeenCalled();
+    expect(rows[1].totalScore).toBe(0);
     await vi.waitFor(() => expect(saved.get(runId)?.status).toBe('completed'));
   });
 

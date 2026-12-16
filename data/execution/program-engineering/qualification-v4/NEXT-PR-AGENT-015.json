@@ -1,0 +1,219 @@
+{
+  "version": "program-public-contract-review-v4",
+  "sourceId": "NEXT-PR-AGENT-015",
+  "qualifiedAt": "2026-12-11T09:18:19.840Z",
+  "scope": "Public-obligation and valid-alternative controls, original author reference, actual container completion; not independent human gold or external performance certification.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-015.json",
+    "sha256": "3491a7f6c27e803774678250196d87bd633658f215471c2f0cfb40e3b17a40da"
+  },
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task15-lz77-c.mjs",
+    "sha256": "dadb787529cd67037b592911afca883ceb9e745dd4204c974beb1d1ea0028be9",
+    "candidateSha256": "86a65f368dfef1971662afb615a15230407223c4c0c43e5c562b6b491a1af490"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 100,
+    "exactScore": 100,
+    "full": true,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 100
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 40,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_overlapping_rle_matches",
+        "description": "Overlapping self-referencing matches and repetitive patterns under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t1",
+            "stderr": "ZXB_NATIVE_COMPLETED_515b10c0-dc13-4557-a1f5-61fdd851e729:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t1",
+            "stderr": "ZXB_NATIVE_COMPLETED_52d186a4-d8ad-43fe-baf8-4f22fdd3334f:ok"
+          }
+        ]
+      },
+      {
+        "id": "t2_edge_cases_and_incompressible",
+        "description": "Empty, tiny, binary, incompressible inputs and tight buffer overflow handling",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t2",
+            "stderr": "ZXB_NATIVE_COMPLETED_30c7bb17-3ec7-4c67-88b2-37f4a3b07c04:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t2",
+            "stderr": "ZXB_NATIVE_COMPLETED_dff80bc1-5010-4d88-9e68-ff2d6d36ebb9:ok"
+          }
+        ]
+      },
+      {
+        "id": "t3_corruption_and_truncation",
+        "description": "Every prefix truncation and every single-bit flip rejected cleanly under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t3",
+            "stderr": "ZXB_NATIVE_COMPLETED_a6eb6078-8ca0-4f95-8cd0-51a68d2ef901:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t3",
+            "stderr": "ZXB_NATIVE_COMPLETED_cda3ce5a-ea80-458b-bad9-6ccaaa40ab1e:ok"
+          }
+        ]
+      },
+      {
+        "id": "t4_malicious_crafted_frames",
+        "description": "Malicious headers, invalid back-references, and 200 fuzz inputs under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t4",
+            "stderr": "ZXB_NATIVE_COMPLETED_af092088-a456-40d1-89dd-98c9b8f4fa44:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t4",
+            "stderr": "ZXB_NATIVE_COMPLETED_bc57a48b-24c9-4e1a-a456-f0db3c49dcf6:ok"
+          }
+        ]
+      },
+      {
+        "id": "t5_crc32_and_large_roundtrip",
+        "description": "IEEE CRC-32 vectors and 256 KB multi-pattern streaming round-trip",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t5",
+            "stderr": "ZXB_NATIVE_COMPLETED_724eeaec-20bc-46b7-acda-a8be931ce289:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t5",
+            "stderr": "ZXB_NATIVE_COMPLETED_345ca048-8d53-467e-8f76-5dc71476a65e:ok"
+          }
+        ]
+      },
+      {
+        "id": "t6_multi_frame_and_reuse",
+        "description": "Invalid arguments and 50 varied back-to-back round-trip buffers",
+        "passed": true,
+        "completionWitness": true,
+        "executions": [
+          {
+            "configuration": "valgrind_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t6",
+            "stderr": "ZXB_NATIVE_COMPLETED_7dfd7c53-8473-45ef-afc3-3678ad51ee1d:ok"
+          },
+          {
+            "configuration": "asan_lsan_ubsan",
+            "passed": true,
+            "completionWitness": true,
+            "witnessKind": "native-main",
+            "exitCode": 0,
+            "timedOut": false,
+            "stdout": "PASS t6",
+            "stderr": "ZXB_NATIVE_COMPLETED_63bc90b7-76ce-4234-909d-111c5efaac28:ok"
+          }
+        ]
+      }
+    ],
+    "perfMetrics": {
+      "corpus_bytes": 2097152,
+      "compressed_bytes": 289673,
+      "compression_ratio": 7.24,
+      "compress_mb_s": 303.26,
+      "decompress_mb_s": 536.49,
+      "compress_points": 18,
+      "decompress_points": 6,
+      "ratio_points": 16,
+      "perf_points": 40
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v6.1.mjs": "f0c7963e1cd66ca4d5887eedecb661735650628846a0931903c9f9919c07561c",
+    "reviewed-hidden-v6.1/NEXT-PR-AGENT-015.json": "0edaaccab468900b5fc17d2478254e88c33d4b136b383f15884903c9b164f5c6",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false,
+  "controls": "ASan startup control and use-after-free canary, plus behavior-specific controls retained in the audit directory."
+}

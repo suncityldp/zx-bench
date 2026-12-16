@@ -13,6 +13,17 @@ export {
   confidenceInterval95,
   bootstrapCI,
   multiRunStats,
+  createSeededRng,
+  computePassPowK,
+  stratifiedBootstrapCI,
+  pairedBootstrapTest,
+  clusterRobustPairedStats,
+} from './stats.js';
+export type {
+  StratifiedBootstrapItem,
+  PairedBootstrapItem,
+  ClusterPairedItem,
+  ClusterRobustStats,
 } from './stats.js';
 export { detectTruncation, buildOutputMetadata } from './truncation.js';
 export { generateParameterVariable, instantiateScenario } from './parameterize.js';

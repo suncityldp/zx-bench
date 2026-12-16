@@ -6,6 +6,26 @@ data/scenarios/released-execution-ids.json text eol=lf
 data/execution/qualified-release-cli/** text eol=lf
 data/execution/native-artifacts.json -text
 data/execution/selected-json.json -text
+data/execution/selected-json-typed-v2.json -text
+data/execution/selected-json-independent-v2.json -text
+data/execution/selected-json-reviewed-v3.json -text
+data/execution/qualification-v10/** -text
+data/execution/json-value-comparison-v3.py -text
+packages/core/src/execution/execTraceFs.py text eol=lf whitespace=-blank-at-eof
+data/scenarios/archive/pre-json-math-filesystem-v3/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-cli-output-inventory-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-workflow-state-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-public-output-schema-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-review-contracts-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-source-anchors-v1/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-loop-communication-v1/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-cli-contracts-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-typed-receipt-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-semantic-contracts-v2/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-format-fields-v7/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-instruction-evidence-v7/** -text whitespace=cr-at-eol
+data/scenarios/archive/pre-program-project-v3/** -text whitespace=cr-at-eol
+data/execution/program-native-artifacts-v3.json text eol=lf
 data/execution/source11-native.json -text
 data/execution/native-worlds/** -text
 data/execution/offline-scoring/** -text
@@ -15,4 +35,16 @@ data/gold/independent-20261205/** -text
 data/evidence/current-selected-results-service-20261111/** -text
 packages/core/released-evaluators/** -text
 data/office/file-release-1.2.json -text
-scripts/office_calc_values.py -text whitespace=cr-at-eol
+data/office/file-release-2.0.json text eol=lf
+packages/core/src/evaluators/cliCommand.ts text eol=lf
+packages/core/src/execution/execTrace.py text eol=lf
+data/office/file-release-2.1.json text eol=lf
+data/office/file-release-2.1.1.json text eol=lf
+data/office/file-release-2.1.2.json text eol=lf
+data/office/file-release-2.1.3.json text eol=lf
+scripts/build_office_release_2_1_2.py text eol=lf
+scripts/build_office_release_2_1_3.py text eol=lf
+scripts/office_calc_values.py text eol=lf
+scripts/office_v2_lib.py text eol=lf
+scripts/office_v2_builders/relations.py text eol=lf
+logs/review/** -text

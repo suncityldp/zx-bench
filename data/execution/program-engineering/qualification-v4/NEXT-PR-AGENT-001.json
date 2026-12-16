@@ -1,0 +1,115 @@
+{
+  "version": "program-public-contract-review-v4",
+  "sourceId": "NEXT-PR-AGENT-001",
+  "qualifiedAt": "2026-12-11T09:18:19.830Z",
+  "scope": "Public-obligation and valid-alternative controls, original author reference, actual container completion; not independent human gold or external performance certification.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-001.json",
+    "sha256": "b123a901d7cf22981299799b5133c606d30c9e870ea9da243d27d514fa47cd1f"
+  },
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task1-lsm-py.mjs",
+    "sha256": "527053f3614e7aac06f0465719205f4f76e6b113b6a1eeeb48239a7ce2594bc4",
+    "candidateSha256": "a8f6c708e7587bbbfb1c50d749af038f43593acef8bbb18ae16376d8d4166f02"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 99.03,
+    "exactScore": 99.03,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 97.58
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 39.03,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_tombstone_resurrection",
+        "description": "Tombstone preservation across L0->L1 with L2 overlap & bottommost GC",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_fb3ef6e6-6252-4837-b16f-902fcf39c76f:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t1_tombstone_resurrection (tests.test_hidden_lsm.HiddenLSMTests.test_t1_tombstone_resurrection) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.017s\n\nOK"
+      },
+      {
+        "id": "t2_l0_overlap_precedence",
+        "description": "Overlapping L0 newest-sequence precedence",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_262f5307-995f-4b5f-839d-642867f52d18:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t2_l0_overlap_precedence (tests.test_hidden_lsm.HiddenLSMTests.test_t2_l0_overlap_precedence) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.011s\n\nOK"
+      },
+      {
+        "id": "t3_range_scan_merging",
+        "description": "Sorted deduplicated range scan across memtable + L0 + L1 + L2",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_6359e764-a1c9-4295-b0b5-55bd52af2a3f:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t3_range_scan_merging (tests.test_hidden_lsm.HiddenLSMTests.test_t3_range_scan_merging) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.012s\n\nOK"
+      },
+      {
+        "id": "t4_crash_recovery_wal_and_orphan",
+        "description": "Truncated WAL recovery, orphan SSTable cleanup, and file_id persistence",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_260085fb-ef55-47fb-aff0-5663aab6437b:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t4_crash_recovery_wal_and_orphan (tests.test_hidden_lsm.HiddenLSMTests.test_t4_crash_recovery_wal_and_orphan) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.010s\n\nOK"
+      },
+      {
+        "id": "t5_bloom_cross_process_persistence",
+        "description": "Deterministic cross-process Bloom filter rejection across PYTHONHASHSEED",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_7e2fc388-4dc1-4ff1-8742-11af78cc687d:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t5_bloom_cross_process_persistence (tests.test_hidden_lsm.HiddenLSMTests.test_t5_bloom_cross_process_persistence) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.261s\n\nOK"
+      },
+      {
+        "id": "t6_multi_generation_consistency",
+        "description": "Multi-generation mutations, compactions, and reopen consistency",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_51413aa2-8623-41a7-8ea6-4071cd84a129:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t6_multi_generation_consistency (tests.test_hidden_lsm.HiddenLSMTests.test_t6_multi_generation_consistency) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.048s\n\nOK"
+      }
+    ],
+    "perfMetrics": {
+      "reads_per_miss": 0.0055,
+      "io_points": 20,
+      "mixed_elapsed_ms": 44.53,
+      "speed_points": 19.03,
+      "cache_hits": 2993,
+      "bloom_rejects": 57714,
+      "perf_points": 39.03
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v4.mjs": "8fb91b3115f8324f045fc9082c7d69678d061d530a6a00a25fd1601c7de8e73b",
+    "reviewed-hidden-v4/NEXT-PR-AGENT-001.json": "6109c931e8eb76f306a6b86c8eed6085f7cc5d7f340608ab3d25f0b0b15f78e4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false,
+  "controls": "Positive author reference, old-rule control and new-rule control retained in the audit directory."
+}

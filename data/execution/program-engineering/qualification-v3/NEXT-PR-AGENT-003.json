@@ -1,0 +1,116 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-003",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.891Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task3-tsdb-go.mjs",
+    "sha256": "62acbc72f350969e6eba1a5f60579cf88d2857eb4e8c6ef6f4237dbc352f7bd0",
+    "candidateSha256": "1f7b06d1fba357cdc3024a5fdc765f6517b245581e89af56aeb577c89a3c634f"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 90.32,
+    "exactScore": 90.32,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 75.8
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 30.32,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_out_of_order_and_dup",
+        "description": "Out-of-order insertion, last-write-wins dedup, inclusive range query",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:49:11.132156288Z\",\"Action\":\"start\",\"Package\":\"tsdb/tsdb\"}\n{\"Time\":\"2026-12-11T07:49:11.140038721Z\",\"Action\":\"run\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_OutOfOrderAndDuplicate\"}\n{\"Time\":\"2026-12-11T07:49:11.14005816Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_OutOfOrderAndDuplicate\",\"Output\":\"=== RUN   TestHidden_OutOfOrderAndDuplicate\\n\"}\n{\"Time\":\"2026-12-11T07:49:11.140152645Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_OutOfOrderAndDuplicate\",\"Output\":\"--- PASS: TestHidden_OutOfOrderAndDuplicate (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:49:11.140168519Z\",\"Action\":\"pass\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_OutOfOrderAndDuplicate\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:49:11.140213139Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:49:12.141817875Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Output\":\"ok  \\ttsdb/tsdb\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T07:49:12.141857109Z\",\"Action\":\"pass\",\"Package\":\"tsdb/tsdb\",\"Elapsed\":1.01}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_matchers_and_negative_labels",
+        "description": "Equal, NotEqual (including missing label key), Regexp, deterministic sort",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:49:21.873740759Z\",\"Action\":\"start\",\"Package\":\"tsdb/tsdb\"}\n{\"Time\":\"2026-12-11T07:49:21.881890345Z\",\"Action\":\"run\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_MatchersAndNegativeLabels\"}\n{\"Time\":\"2026-12-11T07:49:21.881915896Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_MatchersAndNegativeLabels\",\"Output\":\"=== RUN   TestHidden_MatchersAndNegativeLabels\\n\"}\n{\"Time\":\"2026-12-11T07:49:21.882069675Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_MatchersAndNegativeLabels\",\"Output\":\"--- PASS: TestHidden_MatchersAndNegativeLabels (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:49:21.882089164Z\",\"Action\":\"pass\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_MatchersAndNegativeLabels\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:49:21.882120188Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:49:22.883262043Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Output\":\"ok  \\ttsdb/tsdb\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T07:49:22.883297739Z\",\"Action\":\"pass\",\"Package\":\"tsdb/tsdb\",\"Elapsed\":1.01}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_retention_and_ghost_cleanup",
+        "description": "Retention eviction, empty series purge from index, clean re-insert",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:49:32.462961087Z\",\"Action\":\"start\",\"Package\":\"tsdb/tsdb\"}\n{\"Time\":\"2026-12-11T07:49:32.478411669Z\",\"Action\":\"run\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_RetentionAndGhostCleanup\"}\n{\"Time\":\"2026-12-11T07:49:32.47844405Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_RetentionAndGhostCleanup\",\"Output\":\"=== RUN   TestHidden_RetentionAndGhostCleanup\\n\"}\n{\"Time\":\"2026-12-11T07:49:32.478584733Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_RetentionAndGhostCleanup\",\"Output\":\"--- PASS: TestHidden_RetentionAndGhostCleanup (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:49:32.478605846Z\",\"Action\":\"pass\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_RetentionAndGhostCleanup\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:49:32.478612046Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:49:33.479737955Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Output\":\"ok  \\ttsdb/tsdb\\t1.016s\\n\"}\n{\"Time\":\"2026-12-11T07:49:33.479778998Z\",\"Action\":\"pass\",\"Package\":\"tsdb/tsdb\",\"Elapsed\":1.017}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_encoding_roundtrip",
+        "description": "Lossless EncodeSamples/DecodeSamples round-trip",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:49:43.142994527Z\",\"Action\":\"start\",\"Package\":\"tsdb/tsdb\"}\n{\"Time\":\"2026-12-11T07:49:43.150385953Z\",\"Action\":\"run\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_EncodingRoundTrip\"}\n{\"Time\":\"2026-12-11T07:49:43.150419775Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_EncodingRoundTrip\",\"Output\":\"=== RUN   TestHidden_EncodingRoundTrip\\n\"}\n{\"Time\":\"2026-12-11T07:49:43.151873696Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_EncodingRoundTrip\",\"Output\":\"--- PASS: TestHidden_EncodingRoundTrip (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:49:43.151903104Z\",\"Action\":\"pass\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_EncodingRoundTrip\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:49:43.151907469Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:49:44.15316045Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Output\":\"ok  \\ttsdb/tsdb\\t1.010s\\n\"}\n{\"Time\":\"2026-12-11T07:49:44.153195916Z\",\"Action\":\"pass\",\"Package\":\"tsdb/tsdb\",\"Elapsed\":1.01}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_concurrent_race_and_deadlock",
+        "description": "16-goroutine concurrent Append/Query/CompactAndEvict under -race with deadlock detection",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:49:53.694886926Z\",\"Action\":\"start\",\"Package\":\"tsdb/tsdb\"}\n{\"Time\":\"2026-12-11T07:49:53.701898673Z\",\"Action\":\"run\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_ConcurrentRaceAndDeadlock\"}\n{\"Time\":\"2026-12-11T07:49:53.701929131Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_ConcurrentRaceAndDeadlock\",\"Output\":\"=== RUN   TestHidden_ConcurrentRaceAndDeadlock\\n\"}\n{\"Time\":\"2026-12-11T07:49:53.985014885Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_ConcurrentRaceAndDeadlock\",\"Output\":\"--- PASS: TestHidden_ConcurrentRaceAndDeadlock (0.28s)\\n\"}\n{\"Time\":\"2026-12-11T07:49:53.98507116Z\",\"Action\":\"pass\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_ConcurrentRaceAndDeadlock\",\"Elapsed\":0.28}\n{\"Time\":\"2026-12-11T07:49:53.985080394Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:49:54.98706233Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Output\":\"ok  \\ttsdb/tsdb\\t1.292s\\n\"}\n{\"Time\":\"2026-12-11T07:49:54.987100972Z\",\"Action\":\"pass\",\"Package\":\"tsdb/tsdb\",\"Elapsed\":1.292}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_wal_replay_consistency",
+        "description": "WAL persistence and out-of-order replay consistency across reopen",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:50:04.333663462Z\",\"Action\":\"start\",\"Package\":\"tsdb/tsdb\"}\n{\"Time\":\"2026-12-11T07:50:04.340397642Z\",\"Action\":\"run\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_WALReplayConsistency\"}\n{\"Time\":\"2026-12-11T07:50:04.340419199Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_WALReplayConsistency\",\"Output\":\"=== RUN   TestHidden_WALReplayConsistency\\n\"}\n{\"Time\":\"2026-12-11T07:50:04.346694126Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_WALReplayConsistency\",\"Output\":\"--- PASS: TestHidden_WALReplayConsistency (0.01s)\\n\"}\n{\"Time\":\"2026-12-11T07:50:04.346714207Z\",\"Action\":\"pass\",\"Package\":\"tsdb/tsdb\",\"Test\":\"TestHidden_WALReplayConsistency\",\"Elapsed\":0.01}\n{\"Time\":\"2026-12-11T07:50:04.34672043Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:50:05.348053753Z\",\"Action\":\"output\",\"Package\":\"tsdb/tsdb\",\"Output\":\"ok  \\ttsdb/tsdb\\t1.014s\\n\"}\n{\"Time\":\"2026-12-11T07:50:05.348099206Z\",\"Action\":\"pass\",\"Package\":\"tsdb/tsdb\",\"Elapsed\":1.014}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "bytes_per_sample": 0.298,
+      "compression_points": 15,
+      "concurrent_elapsed_ms": 160.42,
+      "encoded_bytes": 23808,
+      "perf_points": 30.32,
+      "speed_points": 15.32,
+      "total_samples": 79872
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-003/bundle.json",
+    "sha256": "0657230e6f59d9eda5fe291ee1a35864b2b812364d29a1a4b2859f4134b1c345"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

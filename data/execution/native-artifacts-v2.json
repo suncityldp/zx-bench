@@ -1,0 +1,106 @@
+{
+  "version": "qualified-native-physical-tree-v2",
+  "sources": [
+    {
+      "sourceId": "NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001",
+      "sourceVersion": "1.0.0-real-package-property-identity-repair+physical-tree-v2",
+      "originalSourceId": "NEXT-NT-LOSSLESS-DUPLICATE-EVENT-PROJECTION-001",
+      "originalOrdinal": 102,
+      "dimension": "structured_output",
+      "motherGroupId": "next:actor_event_native_projection",
+      "public": {
+        "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/public-task.json",
+        "sha256": "ebc130a5800454d0d38700fa3b552099910f4954339757e71fadb5a8cf5dbd1b"
+      },
+      "artifactContract": {
+        "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/artifact-contract.json",
+        "sha256": "40186c89efc5773296b9502454861c7d3a8aae48edd4fca05e9e7849af337b32"
+      },
+      "runtime": {
+        "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/runtime.mjs",
+        "sha256": "4c0f169c10f96e1c9d9345a48f467b16a908a2ed9dc233ddb7eeb26846bf8131"
+      },
+      "qualification": {
+        "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/qualification-v2.json",
+        "sha256": "bee01deec4cbb50568d8609f204ece3e636dad880f128b3f5b42e879dc74ae71"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/TASK.md",
+          "sha256": "5848cfe5a65860c1def4da6f2c385b822297cc8f4798ad39413a498e9b82af42"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/public-repro.cjs",
+          "sha256": "56bd58d9b94bde7165de179762ec52e2c12a2c69e55a6dd81734ca53a7d4d1cd"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/bundle.json",
+          "sha256": "49a385c9d9750387b047d37315c0f4ad631fde868b3feac49718ea6b874ce795"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/public.json",
+          "sha256": "d7d7588da09ed2601c155ebf0228ef2a36df83ac20daebc13b6bd8ba5ea31b90"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/pinned-session.mjs",
+          "sha256": "b60bd343b0e41237206bba82689d91a45a54c12bd52a29313abc04973dcd6545"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/pinned-project-runtime.mjs",
+          "sha256": "95280b02aeb71a15e1f28a3192dcdf2894ed8b1aaf90d4c00cef461a392e009a"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/grade-captured-project-v2.mjs",
+          "sha256": "c4dc283409d6d22db062d8deb320ae859c51da48084930dcfdbab6943fe3cc6e"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/bundle.json",
+          "sha256": "49a385c9d9750387b047d37315c0f4ad631fde868b3feac49718ea6b874ce795"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/host-suite.cjs",
+          "sha256": "e18fe6e9cb49c5fd7cd68cbac2ae633fee8457a56ccebb95431a39a98fcab5dd"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/replay-files-v2.cjs",
+          "sha256": "97e95f083935e9ccc135a827965bcc8c1742420cd02f60a63f1a0f94894a4080"
+        },
+        {
+          "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/qualification-v2.json",
+          "sha256": "bee01deec4cbb50568d8609f204ece3e636dad880f128b3f5b42e879dc74ae71"
+        }
+      ],
+      "maximumReplies": 24,
+      "allowanceMilliseconds": 2400000,
+      "deadlineStartsAfterWorldReady": true,
+      "closedEvidenceRelative": "world-closed.json",
+      "worldArm": "project102",
+      "integrationRevision": "normal-source102-project-native-v1",
+      "gradingCoverage": "whole_source",
+      "graderCommand": [
+        "node",
+        "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/grade-captured-project-v2.mjs",
+        "--artifact",
+        "{answer}",
+        "--artifact-sha256",
+        "{answerSha256}",
+        "--output",
+        "{outputDirectory}"
+      ],
+      "graderResultFile": "grade/normal.json",
+      "normalScoredState": "normal_observed_functional_results",
+      "outputRoot": "logs/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001",
+      "promptOverride": {
+        "path": "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/qualified-prompt.txt",
+        "sha256": "5848cfe5a65860c1def4da6f2c385b822297cc8f4798ad39413a498e9b82af42"
+      },
+      "releaseDifficulty": "adversarial",
+      "parallelToolCallsByModel": {
+        "qwen3.8-flash": null,
+        "deepseek-flash": true
+      }
+    }
+  ]
+}

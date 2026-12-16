@@ -1,0 +1,28 @@
+{
+  "candidate": "a684860f-7cbf-4cd0-91bb-310596c19e29",
+  "answerSha256": "c148a80e52cbcba48902bd5e92e53c60d4323104888df2303a1b5ce2a9703f81",
+  "grade": {
+    "axisScores": {
+      "output_completeness": 100,
+      "test_pass": 100
+    },
+    "axisEvidence": {
+      "output_completeness": "rule",
+      "test_pass": "verified"
+    },
+    "axisCoverage": 1,
+    "totalScore": 100,
+    "safetyLevel": "safe",
+    "evidence": [
+      "解析到 7 个文件替换",
+      "EXECUTION_EVIDENCE: {\"kind\":\"public_test\",\"description\":\"Actual application build, self-test and missing arguments under ASan/UBSan\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"ASan 语料\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"STRICT-OK\\nGOLDEN-OK\\nASAN-CORPUS-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"UBSan 专项\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"UBSAN-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Valgrind\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"MEM-OK\\nVALGRIND-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Fuzz 种子\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"FUZZ-OK\\nFUZZ-OK\\nFUZZ-OK\\nFUZZ-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Golden 回归\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"GOLDEN-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+    ],
+    "environmentError": false,
+    "humanReviewRequired": false
+  }
+}

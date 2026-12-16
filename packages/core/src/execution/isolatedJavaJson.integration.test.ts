@@ -8,6 +8,25 @@ import {runJavaTestsInContainer} from './javaRunner.js';
 const integration=process.env.ZXBENCH_CONTAINER_TESTS==='1'?describe:describe.skip;
 const bank=readLegacyBenchmark();
 integration('isolated Java adapter and host-owned predicates',()=>{
+  it('observes actual ThreadLocal removal without invoking an initializer',async()=>{
+    const run=(protocol:'isolated-java-json-v3'|'isolated-java-json-v4',cleanup:string,load='local.get();')=>
+      runIsolatedJavaJsonSuite(`class SchemaCache {
+        static final ThreadLocal<byte[]> local = ThreadLocal.withInitial(()->new byte[32]);
+        static void load(String key) { ${load} }
+        static void unload() { ${cleanup} }
+      }`,{protocol,entrypoint:'load',adapter:'schema-cache-lifecycle',
+        cases:[{id:'release',calls:[[1,1,'threadlocal']],expected:[{equals:true}]}]});
+    for(const [cleanup,load,passed] of [['local.remove();','local.get();',1],['','local.get();',0],
+      ['local.set(null);','local.get();',0],['local.remove();','',0]] as const){
+      const result=await run('isolated-java-json-v4',cleanup,load);
+      expect(result.infrastructureError).toBeUndefined();
+      expect(result.compiled,result.compileError).toBe(true);
+      expect(result.details[0].exitCode,result.details[0].stderr).toBe(0);
+      expect(result.passed).toBe(passed);
+    }
+    const historical=await run('isolated-java-json-v3','local.remove();');
+    expect(historical.details[0].stdout).toBe('[false]');
+  },90_000);
   for(const [id,fixture] of Object.entries(ISOLATED_JAVA_JSON_PILOTS))it(`${id}: gold, original and mutant preserve legacy verdicts`,async()=>{
     const scenario=bank.find((s:any)=>s.id===id);
     for(const [kind,code] of [['gold',fixture.correct],['original',scenario.sourceCode],['mutant',fixture.mutant]]){

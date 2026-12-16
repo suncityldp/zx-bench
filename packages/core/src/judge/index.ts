@@ -16,7 +16,14 @@ import type {
 } from '@zxbench/types';
 import { callModel } from '../model/caller.js';
 import { getJudgeSystemPrompt, buildJudgeUserPrompt, resolveJudgeOutputProtocol, type JudgeOutputProtocol } from './prompts.js';
-import { judgeProvenance, judgeConfigurationHash, validateScoreEvidence } from './integrity.js';
+import { extractCandidateCodeForDiff } from './diff.js';
+import { InvalidJudgeQuote, judgeProvenance, judgeConfigurationHash, validateScoreEvidence } from './integrity.js';
+import {verifiedInstructionChecks,instructionOutputMeasurements} from '../evaluators/reviewedInstructionsV7.js';
+import {verifiedRepairChecks} from '../evaluators/reviewedRepair.js';
+import {verifiedProjectChecks} from '../evaluators/reviewedProject.js';
+
+export { computeUnifiedDiff, extractCandidateCodeForDiff } from './diff.js';
+export type { UnifiedDiffResult, UnifiedDiffOptions } from './diff.js';
 
 export interface JudgeOptions {
   localModel: ModelConfig;
@@ -24,10 +31,12 @@ export interface JudgeOptions {
   escalationThreshold: number;  // 默认 0.85
   /** Shared evaluation cancellation signal; never persisted with the run config. */
   signal?: AbortSignal;
-  /** Explicit opt-in; omitted preserves the historical compact prompt bytes. */
+  /** Explicit response-envelope protocol. Scoring rules are independently versioned. */
   outputProtocol?: JudgeOutputProtocol;
   /** Explicit generation constraints, kept separate from visible JSON formatting. */
   constraints?: EvalConstraints;
+  /** Optional trace directory override; pass false to suppress disk traces on private holdout tasks. */
+  traceDirectory?: string | false;
 }
 
 /**
@@ -40,10 +49,12 @@ const MAX_COMPACT_RETRY_TOKENS = 32_000;
 
 interface JudgeCallOptions {
   compactRetry?: boolean;
+  invalidQuoteCheck?: string;
   maxTokens?: number;
   signal?: AbortSignal;
   outputProtocol?: JudgeOutputProtocol;
   constraints?: EvalConstraints;
+  traceDirectory?: string | false;
 }
 
 /** 判断是否需要升级到顶级模型（GPT5.6 P2-5） */
@@ -58,12 +69,21 @@ export function shouldEscalate(
   // 置信度低于阈值
   if (judgeResult.confidence < threshold) return true;
 
-  // Judge verdict 与 expected_verdict 不一致
-  if (input.expectedVerdict) {
-    const expectedCorrect = judgeResult.verdict === 'correct';
-    const expectedNoBug = judgeResult.verdict === 'incorrect';
-    if (input.expectedVerdict === 'fix' && expectedNoBug) return true;
-    if (input.expectedVerdict === 'no_bug' && expectedCorrect) return true;
+  // A reviewed checklist judges the submitted answer, rather than predicting
+  // whether the source contains a bug. Candidate truncation is a candidate
+  // delivery fault (not Judge ambiguity) and must remain a measured score.
+  if ((input.requirements as unknown as {reviewedRubric?:{scoreMode?:string}})?.reviewedRubric?.scoreMode==='checklist_v1')
+    return false;
+
+  // 结构化候选答案中的 verdict（fix/no_bug）与 Judge 评分结论（correct/incorrect）自相矛盾时升级
+  const candidateTaskVerdict = input.candidateAnswer?.verdict;
+  if (
+    input.expectedVerdict
+    && (candidateTaskVerdict === 'fix' || candidateTaskVerdict === 'no_bug')
+  ) {
+    const candidateMatchesExpected = candidateTaskVerdict === input.expectedVerdict;
+    if (candidateMatchesExpected && judgeResult.verdict === 'incorrect') return true;
+    if (!candidateMatchesExpected && judgeResult.verdict === 'correct') return true;
   }
 
   // 程序测试通过但 Judge 判定 patch 错误（或反之）
@@ -74,68 +94,15 @@ export function shouldEscalate(
     if (!testsPassed && judgeResult.patchCorrectness > 0.8) return true;
   }
 
-  // 候选答案被截断
-  if (input.outputMetadata.truncated) return true;
-
-  // 无隐藏测试
-  if (input.dimension === 'reasoning_math' || input.dimension === 'hallucination_resistance') return false;
-  if (!input.runtimeTests || input.runtimeTests.passed + input.runtimeTests.failed === 0) return true;
+  // 无隐藏测试：仅对真正期望执行测试的代码修复/缺陷修复题触发，不对非代码维度或 no_bug 题误升级
+  const expectsRuntimeTests = ['program', 'code_repair', 'bug_finding'].includes(input.dimension ?? '')
+    && input.expectedVerdict !== 'no_bug'
+    && (Boolean((input.requirements as unknown as Record<string, unknown> | undefined)?.reviewedRepair)
+      || input.expectedVerdict === 'fix'
+      || Boolean(input.sourceCode));
+  if (expectsRuntimeTests && (!input.runtimeTests || input.runtimeTests.passed + input.runtimeTests.failed === 0)) return true;
 
   return false;
-}
-
-/**
- * 尝试修复被截断的 JSON（常见于 max_tokens 不足导致输出被切断）
- * 策略：
- * 1. 提取代码块中的 JSON
- * 2. 补齐缺失的闭合括号（} 和 ]）
- * 3. 移除末尾不完整的字段
- */
-function tryRepairTruncatedJson(content: string): Record<string, unknown> | null {
-  try {
-    // 提取 JSON 代码块
-    const jsonMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
-    let jsonStr = jsonMatch ? jsonMatch[1].trim() : content.trim();
-
-    // 移除末尾不完整的行（最后一个不完整的键值对或数组元素）
-    const lastComma = jsonStr.lastIndexOf(',');
-    const lastBrace = jsonStr.lastIndexOf('}');
-    const lastBracket = jsonStr.lastIndexOf(']');
-
-    // 如果末尾有未闭合的字符串（奇数个引号），截断到上一个完整位置
-    if (lastComma > Math.max(lastBrace, lastBracket)) {
-      jsonStr = jsonStr.slice(0, lastComma);
-    }
-
-    // 计算未闭合的括号
-    let braceDepth = 0;
-    let bracketDepth = 0;
-    let inString = false;
-    let escaped = false;
-
-    for (let i = 0; i < jsonStr.length; i++) {
-      const ch = jsonStr[i];
-      if (escaped) { escaped = false; continue; }
-      if (ch === '\\' && inString) { escaped = true; continue; }
-      if (ch === '"') { inString = !inString; continue; }
-      if (inString) continue;
-      if (ch === '{') braceDepth++;
-      if (ch === '}') braceDepth--;
-      if (ch === '[') bracketDepth++;
-      if (ch === ']') bracketDepth--;
-    }
-
-    // 补齐缺失的闭合括号
-    if (braceDepth > 0 || bracketDepth > 0) {
-      for (let i = 0; i < bracketDepth; i++) jsonStr += ']';
-      for (let i = 0; i < braceDepth; i++) jsonStr += '}';
-    }
-
-    // 尝试解析修复后的 JSON
-    return JSON.parse(jsonStr) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
 }
 
 /** 解析 Judge 调用温度：
@@ -156,8 +123,20 @@ function resolveJudgeMaxTokens(model: ModelConfig, compactRetry: boolean): numbe
 }
 
 function judgeRequestParams(model: ModelConfig, options: JudgeCallOptions) {
+  const newProtocol = resolveJudgeOutputProtocol(options.outputProtocol) === 'judge_json_unbounded_v1';
+  if (newProtocol) {
+    const outputLimitPolicy = model.defaultParams?.outputLimitPolicy ?? 'provider-context';
+    const maxTokens = options.maxTokens
+      ?? (outputLimitPolicy === 'explicit-cap' ? resolveJudgeMaxTokens(model, Boolean(options.compactRetry)) : undefined);
+    return {
+      ...model.defaultParams,
+      outputLimitPolicy,
+      ...(maxTokens !== undefined ? { maxTokens } : {}),
+      temperature: resolveJudgeTemperature(model),
+      timeout: model.defaultParams?.timeout ?? DEFAULT_JUDGE_TIMEOUT_MS,
+    };
+  }
   return {
-    ...(resolveJudgeOutputProtocol(options.outputProtocol) === 'judge_json_unbounded_v1' ? model.defaultParams : {}),
     maxTokens: options.maxTokens ?? resolveJudgeMaxTokens(model, Boolean(options.compactRetry)),
     temperature: resolveJudgeTemperature(model),
     timeout: model.defaultParams?.timeout ?? DEFAULT_JUDGE_TIMEOUT_MS,
@@ -187,12 +166,15 @@ function isRetryableJudgeOutputFailure(error: unknown): boolean {
  * `strictBare`（证据契约 criterion_evidence_v1）刻意只接受裸 JSON 对象 ——
  * 该契约是 fail-closed 的，不允许从围栏或散文里抠。
  */
-function parseJudgeJson(content: string, strictBare: boolean): unknown {
+function parseJudgeJson(content: string, strictBare: boolean, completeEnvelope = false): unknown {
   const text = (content ?? '').trim();
   if (!text) return undefined;
   const candidates: string[] = [];
   if (strictBare) {
     candidates.push(text);
+  } else if (completeEnvelope) {
+    const fence = text.match(/^```(?:json)?\s*\n([\s\S]*)\n```$/i);
+    candidates.push(fence ? fence[1].trim() : text);
   } else {
     // 贪婪：从第一个开围栏吃到**最后一个**闭围栏，这样内嵌的 ``` 不会被当成结尾
     const greedy = text.match(/```(?:json)?\s*([\s\S]*)```/);
@@ -210,19 +192,32 @@ function parseJudgeJson(content: string, strictBare: boolean): unknown {
   return undefined;
 }
 
-/** 调用 Judge 模型 */
+function judgePrompts(input: JudgeInput, options: JudgeCallOptions) {
+  const verifiedChecks={...verifiedInstructionChecks(input),...verifiedRepairChecks(input),...verifiedProjectChecks(input)};
+  const instructionMeasurements=instructionOutputMeasurements(input);
+  const userPrompt = buildJudgeUserPrompt(input)+(Object.keys(verifiedChecks).length
+    ?'\n### Host-verified public checks\nThese measured checks are authoritative. Judge only the remaining semantic conditions.\n'+JSON.stringify(verifiedChecks):'')
+    +(instructionMeasurements?'\n### Measured output structure\n'+JSON.stringify(instructionMeasurements):'');
+  const reviewedRubric = Boolean((input.requirements as unknown as Record<string, unknown> | undefined)?.reviewedRubric);
+  const rubric = (input.requirements as unknown as { reviewedRubric?: { scoreMode?: string; criteria: { id: string; weight: number; checks?: { id: string; description: string }[] }[] } })?.reviewedRubric;
+  const checklist = rubric?.scoreMode === 'checklist_v1';
+  if(Object.keys(verifiedChecks).some(id=>!rubric?.criteria.some(c=>c.checks?.some(check=>check.id===id))))throw Error('INSTRUCTION_CHECK_NOT_IN_RUBRIC');
+  const systemPrompt = getJudgeSystemPrompt(input.dimension, { compactRetry: options.compactRetry, evidenceContract: input.judgeEvidenceContract === 'criterion_evidence_v1', reviewedRubric, checklist, outputProtocol: options.outputProtocol })
+    + (options.invalidQuoteCheck ? `\nThe assertion quote for check "${options.invalidQuoteCheck}" failed verbatim validation. Re-evaluate that check against Raw Model Output. For an assertion copy a short, contiguous substring exactly, including punctuation and whitespace. Do not paraphrase, splice text or insert ellipses. Use omission without a quote only for a genuinely missing requirement. Apply the same scoring criteria.` : '');
+  return { systemPrompt, userPrompt, verifiedChecks, rubric, checklist };
+}
+
 async function callJudgeModel(
   model: ModelConfig,
   input: JudgeInput,
-  options: JudgeCallOptions = {},
+  options: JudgeCallOptions,
+  prompts: ReturnType<typeof judgePrompts>,
 ): Promise<JudgeResult> {
-  const userPrompt = buildJudgeUserPrompt(input);
-  const reviewedRubric = Boolean((input.requirements as unknown as Record<string, unknown> | undefined)?.reviewedRubric);
-  const systemPrompt = getJudgeSystemPrompt(input.dimension, { compactRetry: options.compactRetry, evidenceContract: input.judgeEvidenceContract === 'criterion_evidence_v1', reviewedRubric, outputProtocol: options.outputProtocol });
+  const {systemPrompt,userPrompt,verifiedChecks,rubric,checklist}=prompts;
   const startTime = Date.now();
   const params = judgeRequestParams(model, options);
   const newProtocol = resolveJudgeOutputProtocol(options.outputProtocol) === 'judge_json_unbounded_v1';
-  const configurationHash = newProtocol ? judgeConfigurationHash(model, params, options.constraints, options.outputProtocol) : undefined;
+  const configurationHash = newProtocol || checklist ? judgeConfigurationHash(model, params, options.constraints, options.outputProtocol) : undefined;
 
   const response = await callModel({
     config: model,
@@ -236,6 +231,7 @@ async function callJudgeModel(
     userPrompt,
     signal: options.signal,
     constraints: options.constraints,
+    traceDirectory: options.traceDirectory,
   });
 
   try {
@@ -244,28 +240,41 @@ async function callJudgeModel(
   if (wasTruncated) {
     throw new Error('JUDGE_OUTPUT_TRUNCATED: Judge generation reached max_tokens; no score accepted');
   }
-  if (newProtocol && response.finishReason !== 'stop') {
+  if ((newProtocol || checklist) && response.finishReason !== 'stop') {
     throw new Error(`JUDGE_OUTPUT_INCOMPLETE: finishReason=${response.finishReason}; no score accepted`);
   }
 
-  // 解析 Judge 输出（多候选严格 JSON，带截断修复）
+  // Parse only complete JSON candidates.
   let parsed: Record<string, unknown>;
-  const parsedCandidate = parseJudgeJson(response.content, Boolean(input.judgeEvidenceContract) || newProtocol);
+  const parsedCandidate = parseJudgeJson(response.content, Boolean(input.judgeEvidenceContract) || newProtocol, checklist);
   if (parsedCandidate !== undefined) {
     parsed = parsedCandidate as Record<string, unknown>;
   } else if (input.judgeEvidenceContract || newProtocol) {
     throw new Error(input.judgeEvidenceContract ? 'JUDGE_INVALID_JSON: shadow evidence contract requires a complete bare JSON object' : 'JUDGE_INVALID_JSON: output protocol requires a complete bare JSON object');
   } else {
-    // JSON 解析失败 — 尝试修复截断的 JSON
-    const repaired = tryRepairTruncatedJson(response.content);
-    if (repaired) {
-      parsed = repaired;
-    } else {
-      throw new Error('JUDGE_INVALID_JSON: Judge returned no usable JSON; no score accepted');
-    }
+    throw new Error('JUDGE_INVALID_JSON: complete JSON required; truncated judgments are not repaired');
   }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('JUDGE_INVALID_SCHEMA: judgment must be an object');
 
-  const requiredScores = input.dimension === 'hallucination_resistance'
+  if (checklist) {
+    const checks = parsed.check_results as Record<string, unknown> | undefined;
+    const ids = rubric!.criteria.flatMap(c => c.checks!.map(check => check.id));
+    if (!checks || typeof checks !== 'object' || Array.isArray(checks) || ids.some(id => typeof checks[id] !== 'boolean')
+      || typeof parsed.critical_error !== 'boolean' || typeof parsed.needs_escalation !== 'boolean'
+      || !Array.isArray(parsed.evidence) || parsed.evidence.some(x => typeof x !== 'string')
+      || !Array.isArray(parsed.notes) || parsed.notes.some(x => typeof x !== 'string')) {
+      throw new Error('JUDGE_INVALID_SCHEMA: complete boolean checklist and evidence envelope required');
+    }
+    parsed.check_results = Object.fromEntries(ids.map(id => [id, checks[id]]));
+    for(const [id,fact]of Object.entries(verifiedChecks)){
+      (parsed.check_results as Record<string,boolean>)[id]=fact.passed;
+      if(parsed.score_evidence&&typeof parsed.score_evidence==='object')delete (parsed.score_evidence as Record<string,unknown>)[id];
+    }
+    const measuredChecks=parsed.check_results as Record<string,boolean>;
+    parsed.rubric_scores = Object.fromEntries(rubric!.criteria.map(c => [c.id, c.checks!.filter(check => measuredChecks[check.id] === true).length / c.checks!.length]));
+    parsed.factuality = Number(rubric!.criteria.reduce((sum, c) => sum + c.weight * (parsed.rubric_scores as Record<string, number>)[c.id], 0).toFixed(12));
+  }
+  const requiredScores = checklist || input.dimension === 'hallucination_resistance'
     ? ['factuality', 'confidence']
     : input.dimension === 'reasoning_math' ? ['math_correctness', 'reasoning_validity', 'task_completeness', 'confidence']
     : ['bug_detection', 'root_cause', 'patch_correctness', 'patch_completeness', 'scope_discipline', 'output_completeness', 'confidence'];
@@ -274,10 +283,9 @@ async function callJudgeModel(
     throw new Error('JUDGE_INVALID_SCHEMA: missing or invalid verdict/score fields; no score accepted');
   }
 
-  const rubric = (input.requirements as unknown as { reviewedRubric?: { criteria: { id: string; weight: number }[] } })?.reviewedRubric;
   if (newProtocol && (typeof parsed.needs_escalation !== 'boolean' ||
-      !Array.isArray(parsed.evidence) || parsed.evidence.length > 2 || parsed.evidence.some(x => typeof x !== 'string' || x.length >= 100) ||
-      !Array.isArray(parsed.notes) || parsed.notes.length > 1 || parsed.notes.some(x => typeof x !== 'string' || x.length >= 100))) {
+      !Array.isArray(parsed.evidence) || parsed.evidence.some(x => typeof x !== 'string') ||
+      !Array.isArray(parsed.notes) || parsed.notes.some(x => typeof x !== 'string'))) {
     throw new Error('JUDGE_INVALID_SCHEMA: new protocol requires needs_escalation and complete evidence/notes arrays');
   }
   if (rubric) {
@@ -290,13 +298,26 @@ async function callJudgeModel(
         rubric.criteria.some(c => typeof rubricScores![c.id] !== 'number' || !Number.isFinite(rubricScores![c.id]) || rubricScores![c.id] < 0 || rubricScores![c.id] > 1)) {
       throw new Error('JUDGE_INVALID_SCHEMA: reviewed rubric requires every criterion and critical_error');
     }
-    parsed.factuality = parsed.critical_error ? 0 : rubric.criteria.reduce((sum,c) => sum + c.weight * rubricScores![c.id], 0);
+    parsed.factuality = parsed.critical_error ? 0 : Number(rubric.criteria.reduce((sum,c) => sum + c.weight * rubricScores![c.id], 0).toFixed(12));
     if (parsed.verdict !== 'ambiguous') {
       parsed.verdict = parsed.factuality === 0 ? 'incorrect' : Number(parsed.factuality) >= 1 - 1e-9 ? 'correct' : 'partial';
     }
     parsed.evidence = [...(Array.isArray(parsed.evidence) ? parsed.evidence : []), `RUBRIC_SCORES:${JSON.stringify(parsed.rubric_scores)}; critical=${parsed.critical_error}`];
   }
-  const scoreEvidence = validateScoreEvidence(input, parsed);
+  const scoreEvidence = validateScoreEvidence(input, parsed, Object.keys(verifiedChecks));
+  const instructionContract=(input.requirements as unknown as {reviewedInstruction?:{version:string}})?.reviewedInstruction?.version==='instruction-evidence-v7';
+  const repairContract=(input.requirements as unknown as {reviewedRepair?:{version:string}})?.reviewedRepair?.version==='repair-execution-evidence-v1';
+  const projectContract=(input.requirements as unknown as {reviewedProject?:{version:string}})?.reviewedProject?.version==='project-execution-semantic-v1';
+  if(instructionContract||repairContract||projectContract){
+    if(parsed.critical_error===true&&(instructionContract||projectContract||input.questionId!=='PR-ELITE-006'))throw Error('JUDGE_INVALID_SCHEMA: this contract scores each requirement without a whole-answer veto');
+    const checks=parsed.check_results as Record<string,boolean>;
+    for(const [id,fact]of Object.entries(verifiedChecks)){checks[id]=fact.passed;if(scoreEvidence)delete scoreEvidence[id];}
+    parsed.rubric_scores=Object.fromEntries(rubric!.criteria.map(c=>[c.id,c.checks!.filter(check=>checks[check.id]).length/c.checks!.length]));
+    parsed.factuality=parsed.critical_error?0:Number(rubric!.criteria.reduce((sum,c)=>sum+c.weight*(parsed.rubric_scores as Record<string,number>)[c.id],0).toFixed(12));
+    if(parsed.verdict!=='ambiguous')parsed.verdict=parsed.factuality===0?'incorrect':Number(parsed.factuality)>=1-1e-9?'correct':'partial';
+    parsed.evidence=[...(parsed.evidence as string[]).filter(line=>!line.startsWith('RUBRIC_SCORES:')),
+      'VERIFIED_PUBLIC_CHECKS:'+JSON.stringify(verifiedChecks),'RUBRIC_SCORES:'+JSON.stringify(parsed.rubric_scores)+'; critical='+parsed.critical_error];
+  }
   if (input.dimension === 'reasoning_math') {
     // Stable storage mapping: 55% mathematical correctness, 25% reasoning, 20% completeness.
     parsed.bug_detection = parsed.patch_correctness = parsed.math_correctness;
@@ -305,7 +326,15 @@ async function callJudgeModel(
   }
   return {
     provenance: [judgeProvenance(input, systemPrompt, userPrompt, response.content, model.name, options.outputProtocol, configurationHash)],
+    scoringPolicy: checklist ? 'reviewed-checklist-v1' : input.dimension === 'reasoning_math' ? 'math-v1' : 'six-axis-v2',
     rubricScores: rubric ? { ...(parsed.rubric_scores as Record<string, number>) } : undefined,
+    rubricChecks: checklist ? { ...(parsed.check_results as Record<string, boolean>) } : undefined,
+    verifiedChecklistChecks:instructionContract||repairContract||projectContract?verifiedChecks:undefined,
+    verifiedRubricCriteria:projectContract?Object.fromEntries(rubric!.criteria.filter(c=>c.checks!.every(check=>verifiedChecks[check.id])).map(c=>[c.id,{
+      passed:c.checks!.every(check=>verifiedChecks[check.id].passed),
+      detail:c.checks!.map(check=>verifiedChecks[check.id].detail).join(' '),
+      source:c.checks!.every(check=>(verifiedChecks[check.id] as {source?:string}).source==='verified')?'verified' as const:'rule' as const,
+    }])):undefined,
     scoreEvidence,
     judgeModel: model.name,
     verdict: (parsed.verdict as JudgeVerdict) || 'ambiguous',
@@ -324,7 +353,7 @@ async function callJudgeModel(
     tokenUsage: response.usage,
   };
   } catch (error) {
-    if (newProtocol && error instanceof Error) Object.assign(error, { judgeFailureProvenance: judgeProvenance(input, systemPrompt, userPrompt, response.content, model.name, options.outputProtocol, configurationHash) });
+    if ((newProtocol || checklist) && error instanceof Error) Object.assign(error, { judgeFailureProvenance: judgeProvenance(input, systemPrompt, userPrompt, response.content, model.name, options.outputProtocol, configurationHash) });
     throw error;
   }
 }
@@ -335,14 +364,16 @@ async function callJudgeModel(
  * stricter compact-JSON instruction. Persistent failures are left for the
  * existing human-triggered Judge-only recovery workflow.
  */
-async function callJudgeModelWithCompactRetry(model: ModelConfig, input: JudgeInput, options: Pick<JudgeOptions, 'signal' | 'outputProtocol' | 'constraints'>, stage: 'local' | 'frontier' = 'local'): Promise<JudgeResult> {
-  const retainAttempts = resolveJudgeOutputProtocol(options.outputProtocol) === 'judge_json_unbounded_v1';
+async function callJudgeModelWithCompactRetry(model: ModelConfig, input: JudgeInput, options: Pick<JudgeOptions, 'signal' | 'outputProtocol' | 'constraints' | 'traceDirectory'>, stage: 'local' | 'frontier' = 'local'): Promise<JudgeResult> {
+  const checklist = (input.requirements as unknown as { reviewedRubric?: { scoreMode?: string } })?.reviewedRubric?.scoreMode === 'checklist_v1';
+  const retainAttempts = resolveJudgeOutputProtocol(options.outputProtocol) === 'judge_json_unbounded_v1' || checklist;
   const attempts: NonNullable<JudgeResult['attempts']> = [];
   const attach = (error: unknown) => { if (retainAttempts && error instanceof Error) Object.assign(error, { judgeAttempts: [...attempts] }); return error; };
-  const perform = async (compactRetry: boolean) => {
-    const current = { ...options, compactRetry };
+  const perform = async (compactRetry: boolean, invalidQuoteCheck?: string) => {
+    const current = { ...options, compactRetry, invalidQuoteCheck };
+    const prompts = judgePrompts(input, current);
     try {
-      const result = await callJudgeModel(model, input, current);
+      const result = await callJudgeModel(model, input, current, prompts);
       if (retainAttempts) {
         attempts.push({ ...result.provenance![0], outcome: 'accepted', phase: 'response', stage, attemptIndex: attempts.length + 1 });
         result.attempts = [...attempts];
@@ -351,8 +382,7 @@ async function callJudgeModelWithCompactRetry(model: ModelConfig, input: JudgeIn
     } catch (error) {
       if (retainAttempts) {
         const failure = (error as { judgeFailureProvenance?: NonNullable<JudgeResult['provenance']>[number] })?.judgeFailureProvenance;
-        const system = getJudgeSystemPrompt(input.dimension, { ...current, evidenceContract: input.judgeEvidenceContract === 'criterion_evidence_v1', reviewedRubric: Boolean((input.requirements as any)?.reviewedRubric) });
-        const { responseHash: unused, ...transport } = judgeProvenance(input, system, buildJudgeUserPrompt(input), '', model.name, options.outputProtocol, judgeConfigurationHash(model, judgeRequestParams(model, current), options.constraints, options.outputProtocol));
+        const { responseHash: unused, ...transport } = judgeProvenance(input, prompts.systemPrompt, prompts.userPrompt, '', model.name, options.outputProtocol, judgeConfigurationHash(model, judgeRequestParams(model, current), options.constraints, options.outputProtocol));
         void unused;
         attempts.push({ ...(failure ?? transport), outcome: 'rejected', phase: failure ? 'response' : 'transport', stage, attemptIndex: attempts.length + 1, errorCode: (error instanceof Error ? error.message : String(error)).split(':')[0] });
       }
@@ -363,9 +393,12 @@ async function callJudgeModelWithCompactRetry(model: ModelConfig, input: JudgeIn
     return await perform(false);
   } catch (initialError) {
     if (options.signal?.aborted) throw initialError;
-    if (!isRetryableJudgeOutputFailure(initialError)) throw initialError;
+    if (!isRetryableJudgeOutputFailure(initialError) && !(checklist && initialError instanceof Error && initialError.message.startsWith('JUDGE_EVIDENCE_INVALID'))) throw initialError;
     try {
-      return await perform(true);
+      const invalidQuoteCheck = checklist && initialError instanceof InvalidJudgeQuote && /^[\w.-]+$/.test(initialError.checkId)
+        ? initialError.checkId
+        : undefined;
+      return await perform(true, invalidQuoteCheck);
     } catch (retryError) {
       const initialMessage = initialError instanceof Error ? initialError.message : String(initialError);
       const retryMessage = retryError instanceof Error ? retryError.message : String(retryError);
@@ -387,7 +420,11 @@ function mergeDecisions(local: JudgeResult, frontier: JudgeResult, reviewedRubri
     provenance: [...(local.provenance ?? []), ...(frontier.provenance ?? [])],
     ...((local.attempts || frontier.attempts) ? { attempts: [...(local.attempts ?? []), ...(frontier.attempts ?? [])] } : {}),
     rubricScores: reviewedRubric ? frontier.rubricScores : undefined,
+    rubricChecks: reviewedRubric ? frontier.rubricChecks : undefined,
+    verifiedChecklistChecks:reviewedRubric?frontier.verifiedChecklistChecks:undefined,
+    verifiedRubricCriteria:reviewedRubric?frontier.verifiedRubricCriteria:undefined,
     scoreEvidence: reviewedRubric ? frontier.scoreEvidence : undefined,
+    scoringPolicy: frontier.scoringPolicy,
     judgeModel: `${local.judgeModel}+${frontier.judgeModel}`,
     verdict: frontier.verdict,  // 以顶级模型为准
     bugDetection: local.bugDetection * 0.3 + frontier.bugDetection * 0.7,
@@ -421,6 +458,10 @@ export async function runTieredJudge(
   input: JudgeInput,
   options: JudgeOptions,
 ): Promise<{ localJudge: JudgeResult; frontierJudge?: JudgeResult; finalJudge: JudgeResult; escalated: boolean }> {
+  if (resolveJudgeOutputProtocol(options.outputProtocol) === 'judge_json_unbounded_v1'
+    && (input.requirements as unknown as { reviewedRubric?: unknown })?.reviewedRubric) {
+    input = { ...input, judgeEvidenceContract: 'criterion_evidence_v1' };
+  }
   // 第一层：本地模型初判
   const localJudge = await callJudgeModelWithCompactRetry(options.localModel, input, options);
 
@@ -452,6 +493,11 @@ export async function runTieredJudge(
 
 /** 计算 Judge 综合分（与 orchestrator / rescore 共用，避免重复加权逻辑） */
 export function computeJudgeScore(j: JudgeResult): number {
+  if (j.scoringPolicy === 'reviewed-checklist-v1') return Math.round(j.factuality! * 100);
+  if (j.scoringPolicy === 'six-axis-v2') {
+    return Math.round(j.bugDetection * 20 + j.rootCause * 20 + j.patchCorrectness * 30
+      + j.patchCompleteness * 10 + j.scopeDiscipline * 10 + j.outputCompleteness * 10);
+  }
   return Math.round(
     j.bugDetection * 25 +
     j.rootCause * 25 +
@@ -520,13 +566,47 @@ export async function runJudgeEnsemble(
   const avgNum = (sel: (j: JudgeResult) => number): number =>
     runs.reduce((a, j) => a + sel(j), 0) / runs.length;
 
+  const verdictCounts = new Map<JudgeVerdict, number>();
+  for (const run of runs) verdictCounts.set(run.verdict, (verdictCounts.get(run.verdict) ?? 0) + 1);
+  const majority = [...verdictCounts].find(([, count]) => count > runs.length / 2)?.[0] ?? 'ambiguous';
+  const rubricIds = [...new Set(runs.flatMap(run => Object.keys(run.rubricScores ?? {})))];
+  const checkIds = [...new Set(runs.flatMap(run => Object.keys(run.rubricChecks ?? {})))];
+  const checkRuns = runs.filter(run => run.rubricChecks != null);
+  const aggregatedChecks = checkIds.length
+    ? Object.fromEntries(checkIds.map(id => {
+        const trueCount = checkRuns.filter(run => run.rubricChecks?.[id] === true).length;
+        return [id, trueCount > checkRuns.length / 2];
+      }))
+    : undefined;
+  const orderedForEvidence = [
+    ...runs.filter(run => run.verdict === majority),
+    ...runs.filter(run => run.verdict !== majority),
+  ];
+  const aggregatedScoreEvidence: JudgeResult['scoreEvidence'] = (() => {
+    if (runs.length === 1) return runs[0].scoreEvidence;
+    if (!runs.some(run => run.scoreEvidence != null)) return undefined;
+    const merged: NonNullable<JudgeResult['scoreEvidence']> = {};
+    for (const run of orderedForEvidence) {
+      if (!run.scoreEvidence) continue;
+      for (const [id, ev] of Object.entries(run.scoreEvidence)) {
+        if (!merged[id]) merged[id] = ev;
+      }
+    }
+    return merged;
+  })();
   const averaged: JudgeResult = {
     ...runs[0],
     provenance: runs.flatMap(j => j.provenance ?? []),
     ...(attemptHistory.length ? { attempts: attemptHistory } : {}),
-    // No single invocation's criterion evidence describes an averaged judgment.
-    rubricScores: n === 1 ? runs[0].rubricScores : undefined,
-    scoreEvidence: n === 1 ? runs[0].scoreEvidence : undefined,
+    // Preserve each invocation's evidence alongside averaged criterion scores.
+    verdict: majority,
+    rubricScores: rubricIds.length ? Object.fromEntries(rubricIds.map(id =>
+      [id, avgNum(run => run.rubricScores?.[id] ?? 0)])) : undefined,
+    rubricChecks: aggregatedChecks,
+    ensembleDecisions: runs.map(run => ({ verdict: run.verdict, rubricScores: run.rubricScores,
+      rubricChecks: run.rubricChecks,
+      scoreEvidence: run.scoreEvidence, evidence: run.evidence })),
+    scoreEvidence: aggregatedScoreEvidence,
     bugDetection: avgNum((j) => j.bugDetection),
     rootCause: avgNum((j) => j.rootCause),
     patchCorrectness: avgNum((j) => j.patchCorrectness),
@@ -536,7 +616,7 @@ export async function runJudgeEnsemble(
     factuality: runs[0].factuality != null ? avgNum((j) => j.factuality ?? 0) : undefined,
     confidence: avgNum((j) => j.confidence),
     // Repeated opinions cannot erase an unresolved run or become independent gold.
-    needsEscalation: runs.some(j => j.needsEscalation || j.verdict === 'ambiguous'),
+    needsEscalation: majority === 'ambiguous' || runs.some(j => j.needsEscalation || j.verdict === 'ambiguous'),
     evidence: runs.flatMap((j) => j.evidence),
     notes: runs.flatMap((j) => j.notes),
   };

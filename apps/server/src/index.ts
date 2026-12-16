@@ -4,6 +4,8 @@
 // ============================================================
 
 import Fastify from 'fastify';
+import { isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { installReadSnapshots } from './readSnapshots.js';
 import cors from '@fastify/cors';
 import fastifyStatic from '@fastify/static';
 import fastifyWebSocket from '@fastify/websocket';
@@ -49,8 +51,8 @@ process.env.ZXB_GENERATION_TRACE_DIR ??= path.resolve(__dirname, '..', '..', '..
 
 // R1：进程级执行日志兜底。必须在任何业务日志之前安装——
 // watchdog 死亡后评测常由非托管进程执行，此时 stdout 无人接管，日志全部丢失。
-installFileLogging(logRoot);
-console.info(`[generation] diagnostics v1 enabled; traces=${process.env.ZXB_GENERATION_TRACE_DIR}; loop detection records evidence and preserves evaluation budgets`);
+if (isMainThread) installFileLogging(logRoot);
+if (isMainThread) console.info(`[generation] diagnostics v1 enabled; traces=${process.env.ZXB_GENERATION_TRACE_DIR}; loop detection records evidence and preserves evaluation budgets`);
 
 export const prisma = new PrismaClient();
 
@@ -98,6 +100,7 @@ async function main() {
 
   registerEvaluators();
 
+  await installReadSnapshots(app, prisma);
   // API 路由
   await registerRoutes(app);
 
@@ -194,6 +197,18 @@ async function main() {
   }
 }
 
+async function snapshot() {
+  const app = Fastify();
+  await registerRoutes(app);
+  const response = await app.inject({ method: 'GET', url: workerData.url as string });
+  await app.close();
+  await prisma.$disconnect();
+  parentPort!.postMessage({ status: response.statusCode, body: response.body });
+}
+
+if (!isMainThread) {
+  snapshot().catch(error => { console.error(error); process.exit(1); });
+} else {
 // 进程级错误处理：防止未捕获的 Promise rejection 或异常导致服务器崩溃
 process.on('unhandledRejection', (reason, promise) => {
   console.error('⚠️  Unhandled Promise Rejection (已捕获，不会退出):', reason);
@@ -203,3 +218,4 @@ process.on('uncaughtException', (err) => {
 });
 
 main();
+}

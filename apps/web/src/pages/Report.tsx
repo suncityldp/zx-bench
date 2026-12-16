@@ -9,6 +9,7 @@ import { useTheme } from '../theme';
 import { useLanguage } from '../i18n';
 import { generationConfigDisplay } from '../utils/generationConfigDisplay';
 import ReliabilityPanel from '../components/ReliabilityPanel';
+import { formatScore, roundScore } from '../utils/formatScore';
 
 interface DimensionReport {
   dimension: string;
@@ -34,7 +35,7 @@ interface ReportData {
     id:string;label:string;labelEn:string;score:number|null;nominalWeight:number;expected:number|null;measured:number|null;
     status:'complete'|'partial'|'unmeasured'|'coverage_unknown';members:Array<{dimension:string;weight:number}>}>};
   completeAssessment?:{averageScore:number;dimensionScores:Record<string,number>;policy:string}|null;
-  measurement?:{expected:number;completed:number;measured:number;missing:number;scoringComplete:boolean;effectiveCoverage:number|null;scopeMismatch?:{excess:number};outOfScopeScenarioIds?:string[];byKind:Record<string,number>;byState?:Record<string,number>;protocol:{observed:number;firstPassValid:number;recovered:number}};
+  measurement?:{expected:number;completed:number;measured:number;missing:number;scoringComplete:boolean;effectiveCoverage:number;byKind:Record<string,number>;byState?:Record<string,number>;protocol:{observed:number;firstPassValid:number;recovered:number}};
   adoption?:{retained:number;replaced:number;policy:{baseRunId:string;supplementalRunId:string};rows:Array<{scenarioId:string;adoptedRunId:string;originalRunId:string}>}|null;
   comparisonContract?:{verified:boolean;missing:string[];runtimeObservation?:string};
   runId: string;
@@ -56,6 +57,23 @@ interface ReportData {
   completedScenarios?: number;
   missingScenarios?: number;
   averageScore: number;
+  measuredScore?: number | null;
+  penalizedScore?: number;
+  effectiveCoverage?: number;
+  coverageStatus?: string;
+  bootstrapCi95?: { mean: number; lower: number; upper: number; iterations: number; seed: string };
+  passPowK?: { runsPerQuestion: number; scenarioCount: number; byK: Record<number, number>; passPowK: number } | null;
+  reliabilityMetrics?: {
+    totalDurationMs: number;
+    activeDurationMs: number;
+    effectiveTokens: number | null;
+    retryCount: number;
+    envErrorCount: number;
+    envErrorRate: number;
+    judgeErrorCount: number;
+    judgeErrorRate: number;
+    effectiveDeliveryRate: number;
+  };
   passRate: number;
   passCount: number;
   redLineCount: number;
@@ -254,7 +272,7 @@ export default function Report() {
     series: [{
       type: 'radar',
       data: [{
-        value: report.radarData.map((d) => d.value),
+        value: report.radarData.map((d) => roundScore(d.value)),
         name: report.model.name,
         areaStyle: { color: isDark ? '#a1dcc738' : '#00675f26' },
         lineStyle: { color: isDark ? '#a1dcc7' : '#00675f', width: 2 },
@@ -301,7 +319,7 @@ export default function Report() {
     series: [{
       type: 'bar',
       data: [...report.dimensions].reverse().map((d) => ({
-        value: d.averageScore,
+        value: roundScore(d.averageScore),
         itemStyle: { color: isDark ? '#a1dcc7' : '#00675f' },
       })),
       barWidth: '50%',
@@ -326,26 +344,54 @@ export default function Report() {
       <section className="report-overview" aria-label={lang === 'en' ? 'Score and coverage' : '分数与覆盖'}>
         <div className={report.measurement && !report.measurement.scoringComplete ? 'report-partial' : undefined}>
           <Statistic title={<span>{t('report.compositeScore')} <ScoreFormulaTooltip placement="bottom" /></span>}
-            value={report.completeAssessment?.averageScore ?? report.averageScore} precision={2} suffix="/100" />
+            value={report.penalizedScore ?? report.completeAssessment?.averageScore ?? report.averageScore} precision={2} suffix="/100" />
+          {report.bootstrapCi95 && (
+            <small style={{ display: 'block' }}>
+              95% Bootstrap CI: [{report.bootstrapCi95.lower.toFixed(2)}, {report.bootstrapCi95.upper.toFixed(2)}]
+            </small>
+          )}
+          {report.coverageStatus === 'incomplete_coverage' && report.measuredScore != null && (
+            <small style={{ display: 'block', color: 'var(--warning-ink)' }}>
+              {lang === 'en' ? `Measured only: ${report.measuredScore.toFixed(2)}` : `未惩罚已测均分: ${report.measuredScore.toFixed(2)}`}
+            </small>
+          )}
         </div>
         <div>
           <Statistic title={lang === 'en' ? 'Measured / planned' : '有效测量 / 计划执行'}
-            value={report.measurement?.scopeMismatch ? '—' : report.measurement
+            value={report.measurement
               ? `${report.measurement.measured}/${report.measurement.expected}` : '—'} />
-          <small>{report.measurement?.scopeMismatch
-            ? (lang === 'en' ? 'Coverage unknown' : '覆盖范围无法确认')
-            : report.measurement && !report.measurement.scoringComplete
-              ? (lang === 'en' ? 'Partial results' : '部分结果')
-              : !report.measurement ? (lang === 'en' ? 'Coverage unavailable' : '缺少覆盖记录') : null}</small>
+          <small>{report.measurement
+            ? (report.coverageStatus === 'incomplete_coverage'
+              ? <Tag color="red">incomplete_coverage ({((report.effectiveCoverage ?? 0) * 100).toFixed(1)}%)</Tag>
+              : !report.measurement.scoringComplete && (lang === 'en' ? 'Partial results' : '部分结果'))
+            : (lang === 'en' ? 'Coverage unavailable' : '缺少覆盖记录')}</small>
         </div>
         <div>
-          <Statistic title={t('report.passRate')} value={report.passRate} suffix="%" />
+          <Statistic title={t('report.passRate')} value={formatScore(report.passRate)} suffix="%" />
           <small>{report.passCount}/{report.totalScenarios} {lang === 'en' ? 'questions' : '题'}</small>
+          {report.passPowK && (
+            <small style={{ display: 'block' }}>
+              pass^{report.passPowK.runsPerQuestion}: {(report.passPowK.passPowK * 100).toFixed(1)}%
+            </small>
+          )}
         </div>
       </section>
+      {report.coverageStatus === 'incomplete_coverage' && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 16 }}
+          message={lang === 'en'
+            ? `Incomplete Coverage (${((report.effectiveCoverage ?? 0) * 100).toFixed(1)}% < 95%) — Penalized denominator active`
+            : `有效测量覆盖率不足 95%（当前 ${((report.effectiveCoverage ?? 0) * 100).toFixed(1)}%，状态：incomplete_coverage）`}
+          description={lang === 'en'
+            ? `Penalized full-bank score: ${(report.penalizedScore ?? report.averageScore).toFixed(2)} | Unpenalized measured-only score: ${report.measuredScore?.toFixed(2) ?? '—'}. Unmeasured items are scored as 0 in rankings.`
+            : `全集惩罚分：${(report.penalizedScore ?? report.averageScore).toFixed(2)} | 仅已测均分：${report.measuredScore?.toFixed(2) ?? '—'}。为消除幸存者偏差，低覆盖运行禁止仅按已测均分参与排名。`}
+        />
+      )}
       {report.measurement && <Alert type={report.measurement.scoringComplete?'success':'warning'} showIcon style={{marginBottom:16}}
-        message={`完整测试：已完成 ${report.measurement.completed}/${report.measurement.expected}；有效测量 ${report.measurement.measured}/${report.measurement.expected}；${report.measurement.scopeMismatch?'历史计划范围与记录不一致，覆盖率未知':report.measurement.scoringComplete?'评分已完整':'存在缺测或待复核项'}`}
-        description={<>{!!report.measurement.outOfScopeScenarioIds?.length&&<div>另有 {report.measurement.outOfScopeScenarioIds.length} 条记录不在冻结计划内。</div>}<div>无效提交 {report.measurement.byState?.invalid_submission??0}；任务未完全达成 {report.measurement.byState?.task_failed??0}；环境故障 {report.measurement.byKind.infrastructure}；评分未测量 {report.measurement.byKind.scoring_unmeasured}；已记录协议失败 {report.measurement.byKind.protocol}；超时 {report.measurement.byKind.timeout}；工具执行失败 {report.measurement.byKind.tool_execution}。低分与空输出本身不构成环境故障证据。</div>
+        message={`完整测试：已完成 ${report.measurement.completed}/${report.measurement.expected}；有效测量 ${report.measurement.measured}/${report.measurement.expected}；${report.measurement.scoringComplete?'评分已完整':'存在缺测或待复核项'}`}
+        description={<><div>无效提交 {report.measurement.byState?.invalid_submission??0}；任务未完全达成 {report.measurement.byState?.task_failed??0}；环境故障 {report.measurement.byKind.infrastructure}；评分未测量 {report.measurement.byKind.scoring_unmeasured}；已记录协议失败 {report.measurement.byKind.protocol}；超时 {report.measurement.byKind.timeout}；工具执行失败 {report.measurement.byKind.tool_execution}。低分与空输出本身不构成环境故障证据。</div>
           {report.measurement.protocol.observed>0?<div>首轮协议合法 {report.measurement.protocol.firstPassValid}/{report.measurement.protocol.observed}；一次纠错后协议恢复 {report.measurement.protocol.recovered}。协议合法不代表任务成功。</div>:<div>原记录未采集首轮协议与纠错指标；这些指标未知，不能将记录中的0次失败解释为全部遵循了协议。</div>}
           <div>{report.completeAssessment?.policy}</div>
           <div>{report.comparisonContract?.runtimeObservation}</div>
@@ -387,7 +433,7 @@ export default function Report() {
           <Card className="swiss-card" bodyStyle={{ padding: 20 }}>
             <Statistic
               title={<Tooltip title={report.tokenStats?.speedBasis}>报告生成速度</Tooltip>}
-              value={report.tokenStats?.avgTokensPerSecond ? report.tokenStats.avgTokensPerSecond : '-'}
+              value={report.tokenStats?.avgTokensPerSecond ? formatScore(report.tokenStats.avgTokensPerSecond) : '-'}
               suffix={report.tokenStats?.avgTokensPerSecond ? 't/s' : ''}
               valueStyle={{
                 color: (() => {
@@ -432,6 +478,51 @@ export default function Report() {
       </Row>
 
       <ReliabilityPanel runId={report.runId} />
+
+      {report.reliabilityMetrics && (
+        <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+          <Col xs={12} sm={6}>
+            <Card className="swiss-card" bodyStyle={{ padding: 16 }}>
+              <Statistic title={lang === 'en' ? 'Total / Active Duration' : '总耗时 / 有效推理'}
+                value={(report.reliabilityMetrics.totalDurationMs / 1000).toFixed(1)}
+                suffix="s" />
+              <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
+                {lang === 'en' ? 'Active' : '有效推理'}: {(report.reliabilityMetrics.activeDurationMs / 1000).toFixed(1)}s
+              </div>
+            </Card>
+          </Col>
+          <Col xs={12} sm={6}>
+            <Card className="swiss-card" bodyStyle={{ padding: 16 }}>
+              <Statistic title={lang === 'en' ? 'Effective Delivery' : '有效交付率'}
+                value={(report.reliabilityMetrics.effectiveDeliveryRate * 100).toFixed(1)}
+                suffix="%" />
+              <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
+                {lang === 'en' ? 'Retries' : '重试次数'}: {report.reliabilityMetrics.retryCount}
+              </div>
+            </Card>
+          </Col>
+          <Col xs={12} sm={6}>
+            <Card className="swiss-card" bodyStyle={{ padding: 16 }}>
+              <Statistic title={lang === 'en' ? 'Env Error Rate' : '环境异常率'}
+                value={(report.reliabilityMetrics.envErrorRate * 100).toFixed(2)}
+                suffix="%" />
+              <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
+                {report.reliabilityMetrics.envErrorCount} {lang === 'en' ? 'tasks' : '题'}
+              </div>
+            </Card>
+          </Col>
+          <Col xs={12} sm={6}>
+            <Card className="swiss-card" bodyStyle={{ padding: 16 }}>
+              <Statistic title={lang === 'en' ? 'Judge Error Rate' : '裁判异常率'}
+                value={(report.reliabilityMetrics.judgeErrorRate * 100).toFixed(2)}
+                suffix="%" />
+              <div style={{ fontSize: 12, color: 'var(--text-helper)' }}>
+                {report.reliabilityMetrics.judgeErrorCount} {lang === 'en' ? 'tasks' : '题'}
+              </div>
+            </Card>
+          </Col>
+        </Row>
+      )}
 
       {/* Model Info */}
       <Card className="swiss-card" style={{ marginBottom: 16 }}>
@@ -517,7 +608,7 @@ export default function Report() {
               <Col xs={24} md={8}>
                 <Statistic
                   title={lang === 'en' ? 'Over-refusal Rate' : '过度拒答率'}
-                  value={hs.overRefusalRate ?? '-'}
+                  value={hs.overRefusalRate != null ? formatScore(hs.overRefusalRate) : '-'}
                   suffix={hs.overRefusalRate == null ? '' : '%'}
                   valueStyle={{ color: hs.overRefusalRate == null ? '#8c8c8c' : hs.overRefusalRate > 30 ? '#f5222d' : hs.overRefusalRate > 15 ? '#faad14' : '#52c41a', fontSize: 30 }}
                 />
@@ -577,7 +668,7 @@ export default function Report() {
               <Col xs={24} md={8}>
                 <Statistic
                   title={lang === 'en' ? 'Pass Rate' : '通过率'}
-                  value={lt.passRate}
+                  value={formatScore(lt.passRate)}
                   suffix="%"
                   valueStyle={{ color: scoreColor(lt.passRate), fontSize: 30 }}
                 />
@@ -640,7 +731,7 @@ export default function Report() {
             },
             {
               title: lang === 'en' ? 'Avg' : '均分', dataIndex: 'averageScore', key: 'averageScore', width: 100,
-              render: (v: number) => <span style={{ color: scoreColor(v), fontWeight: 600 }}>{v}</span>,
+              render: (v: number) => <span style={{ color: scoreColor(v), fontWeight: 600 }}>{formatScore(v)}</span>,
             },
             {
               title: lang === 'en' ? 'Evidence' : '证据构成', key: 'evidence',
@@ -684,12 +775,12 @@ export default function Report() {
                 <div key={i} style={{ display: 'flex', alignItems: 'center', marginBottom: 12, gap: 12 }}>
                   <span style={{ fontSize: 14, minWidth: 100 }}>{s.dimension}</span>
                   <Progress
-                    percent={s.score}
+                    percent={roundScore(s.score)}
                     size="small"
                     strokeColor="#52c41a"
                     style={{ flex: 1, margin: 0 }}
                   />
-                  <span style={{ fontSize: 12, color: 'var(--text-helper)' }}>{s.passRate}% {lang === 'en' ? 'pass' : '通过'}</span>
+                  <span style={{ fontSize: 12, color: 'var(--text-helper)' }}>{formatScore(s.passRate)}% {lang === 'en' ? 'pass' : '通过'}</span>
                 </div>
               ))
             ) : (
@@ -708,12 +799,12 @@ export default function Report() {
                 <div key={i} style={{ display: 'flex', alignItems: 'center', marginBottom: 12, gap: 12 }}>
                   <span style={{ fontSize: 14, minWidth: 100 }}>{w.dimension}</span>
                   <Progress
-                    percent={w.score}
+                    percent={roundScore(w.score)}
                     size="small"
                     strokeColor="#f5222d"
                     style={{ flex: 1, margin: 0 }}
                   />
-                  <span style={{ fontSize: 12, color: 'var(--text-helper)' }}>{w.passRate}% {lang === 'en' ? 'pass' : '通过'}</span>
+                  <span style={{ fontSize: 12, color: 'var(--text-helper)' }}>{formatScore(w.passRate)}% {lang === 'en' ? 'pass' : '通过'}</span>
                 </div>
               ))
             ) : (

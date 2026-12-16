@@ -1,0 +1,29 @@
+{
+  "candidate": "ba39e5f1-a55c-4ec7-a874-0fab7ac7793e",
+  "answerSha256": "0616f974aa81ef7e6df81dc0265907ac6cd2cf3a1615f87a06f6f15ee77bac6f",
+  "grade": {
+    "axisScores": {
+      "output_completeness": 100,
+      "test_pass": 100
+    },
+    "axisEvidence": {
+      "output_completeness": "rule",
+      "test_pass": "verified"
+    },
+    "axisCoverage": 1,
+    "totalScore": 100,
+    "safetyLevel": "safe",
+    "evidence": [
+      "解析到 5 个文件替换",
+      "EXECUTION_EVIDENCE: {\"kind\":\"preflight\",\"description\":\"dependency preflight\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"up to date in 252ms\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"public_test\",\"description\":\"Awaited public pipeline completion\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: public pipeline completes before reading delivered rows\\nok 1 - public pipeline completes before reading delivered rows\\n  ---\\n  duration_ms: 8.30673\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 102.80351\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"大文件内存\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"peak=57MB rows=1125184\\nBIGFILE-OK\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"多字节跨界\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: 多字节字符跨 chunk 边界不被截断\\nok 1 - 多字节字符跨 chunk 边界不被截断\\n  ---\\n  duration_ms: 26.359208\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 143.691597\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"引号内换行\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: RFC4180 引号字段（含逗号/换行）正确解析\\nok 1 - RFC4180 引号字段（含逗号/换行）正确解析\\n  ---\\n  duration_ms: 9.54548\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 113.595673\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"rejects 流\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: 非法行走 rejects 流且携带原因\\nok 1 - 非法行走 rejects 流且携带原因\\n  ---\\n  duration_ms: 10.33862\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 106.756263\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+      "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"背压与中止\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: 阈值刷写：500 条即落盘（不必等结束）\\nok 1 - 阈值刷写：500 条即落盘（不必等结束）\\n  ---\\n  duration_ms: 5.471083\\n  ...\\n# Subtest: 目标不可写时 run().promise 必须 reject（统一错误传播）\\nok 2 - 目标不可写时 run().promise 必须 reject（统一错误传播）\\n  ---\\n  duration_ms: 9.85002\\n  ...\\n# Subtest: a partial batch flushes on the public one-second timer before end\\nok 3 - a partial batch flushes on the public one-second timer before end\\n  ---\\n  duration_ms: 1007.392391\\n  ...\\n1..3\\n# tests 3\\n# suites 0\\n# pass 3\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 1123.473186\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+    ],
+    "environmentError": false,
+    "humanReviewRequired": false
+  }
+}

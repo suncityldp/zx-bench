@@ -6,7 +6,7 @@
  * 维度权重配置（总和 = 1.0），按大模型实际应用中各能力重要性分配，并与题量份额匹配
  */
 import type { ScenarioResult, JudgeResult, Scenario } from '@zxbench/types';
-import { readMeasurementEvidence, recordedCandidateLimit, scoringBlocker } from './report/measurement.js';
+import { readMeasurementEvidence, scoringBlocker } from './report/measurement.js';
 
 export const DIMENSION_WEIGHTS: Record<string, number> = {
   program: 0.17,           // 编程能力：最高频落地场景，保持最高权重（原 0.20，让 0.03 给新增的 agent_loop）
@@ -122,13 +122,13 @@ export function computeWeightedTotal(dimAvgs: Map<string, number>): number {
   let weightedSum = 0;
   let totalWeight = 0;
   for (const [dim, avg] of dimAvgs) {
+    const w = DIMENSION_WEIGHTS[dim];
     if (!Object.hasOwn(DIMENSION_WEIGHTS, dim)) {
       throw new Error(
         `[scoring] unknown dimension "${dim}" has no DIMENSION_WEIGHTS entry; ` +
         `configure it or normalize (e.g. code_repair→program) before aggregation`,
       );
     }
-    const w = DIMENSION_WEIGHTS[dim];
     weightedSum += avg * w;
     totalWeight += w;
   }
@@ -200,25 +200,26 @@ export function detectFormatBlindspot(input: {
     || input.evidence?.some(item => item.includes('CODE_EXTRACTION_HEURISTIC')) === true;
   const verifiedExecution = input.axisEvidence?.compilation === 'verified'
     || input.axisEvidence?.test_pass === 'verified';
+  // A pending semantic verdict has a placeholder score, not a measured low score.
+  const pendingSemantic = input.evidence?.some(item => item.startsWith('SEMANTIC_JUDGE_REQUIRED:'));
   return codeExtractionFailed
-    || (input.deterministicScore < 25 && input.modelOutput.trim().length > 20 && !verifiedExecution)
+    || (input.deterministicScore < 25 && input.modelOutput.trim().length > 20 && !verifiedExecution && !pendingSemantic)
     || (!input.formatParseSuccess && scenario.schema != null);
 }
 
 /**
  * 覆盖率感知合并：确定性评分器未测量轴的权重让渡给 AI Judge 补判。
  * detW + judgeW 恒等于 deterministic + judge。
- * I1：judgeW 封顶 JUDGE_WEIGHT_CAP（0.3），超出部分归 detW——
- * 未测量轴不再放大 judge 话语权，而是由已测确定性轴归一代表。
+ * 覆盖率让渡默认不超过 0.3 或当前明确指定的 Judge 权重；调用方可指定更严格的上限。
  */
 export function mixDeterministicJudge(
   deterministic: number,
   judge: number,
   coverage: number,
-  judgeCap = JUDGE_WEIGHT_CAP,
+  judgeCap = Math.max(JUDGE_WEIGHT_CAP, judge),
 ): { detW: number; judgeW: number } {
   const rawJudgeW = judge + deterministic * (1 - coverage);
-  // Callers explicitly opt semantic dimensions into their own cap; code policies stay unchanged.
+  // A configured semantic weight is respected; missing coverage cannot silently increase it.
   const judgeW = Math.min(rawJudgeW, judgeCap);
   const detW = deterministic + judge - judgeW;
   return { detW, judgeW };
@@ -266,7 +267,7 @@ export function computeConsistencyScore(scores: number[]): number {
  * "include truncated attempts" 设计一致）。运行级 HARD_TIME_LIMIT / REASONING_TOKEN_BUDGET
  * 也不属于工程失败：模型未在统一约束内提交答案是能力失败，必须以该题 0 分计入总分。
  */
-export type EngineeringFailureKind = 'environment_error' | 'no_evaluator' | 'empty_output' | 'scoring_unmeasured';
+export type EngineeringFailureKind = 'environment_error' | 'no_evaluator' | 'empty_output' | 'scoring_unmeasured' | 'incomplete_source';
 
 export interface EngineeringFailureInput {
   /** New views opt into the canonical policy; unannotated historical aggregation stays reproducible. */
@@ -297,6 +298,7 @@ const EVALUATION_FAILED_RE = /^Evaluation failed:/i;
  * 模型能力约束提前终止。该标记用于避免后续的空输出兜底把它误归为工程失败；
  * HARD_TIME_LIMIT / REASONING_TOKEN_BUDGET 对所有模型采用同一约束，故按 0 分计入聚合。
  */
+const LIMIT_EXCEEDED_EVIDENCE_RE = /^(REASONING_TOKEN_BUDGET|HARD_TIME_LIMIT):/i;
 
 
 /** Missing SAY is distinct from an empty model response. */
@@ -337,7 +339,7 @@ export function classifyEngineeringFailure(r: EngineeringFailureInput): Engineer
   if (worldCapabilityFailure(r)) return null;
   if (ev.some(e => e.startsWith('STRUCTURED_EMPTY_ANSWER:'))) return null;
   // 统一能力约束内未作答：按 0 分计入总分，不能再被空输出证据/空 modelOutput 剔除。
-  if (recordedCandidateLimit(ev)) return null;
+  if (ev.some((e) => LIMIT_EXCEEDED_EVIDENCE_RE.test(e))) return null;
   if (ev.some((e) => EMPTY_OUTPUT_EVIDENCE_RE.test(e))) return 'empty_output';
   // 仅当调用方显式提供 modelOutput 且为空白时才据此判定（聚合映射常省略该字段，不可臆断）
   if (r.modelOutput !== undefined && r.modelOutput !== null && !r.modelOutput.trim()) return 'empty_output';
@@ -548,6 +550,17 @@ export function applyReviewedVerdict(result: Partial<ScenarioResult>, judge?: Ju
       result.totalScore = Math.round(judge.factuality * 100);
       result.axisScores = { ...(result.axisScores ?? {}), factuality: result.totalScore };
       result.axisEvidence = { ...(result.axisEvidence ?? {}), factuality: 'llm' };
+      if (judge.rubricScores) {
+        for (const [axis, score] of Object.entries(judge.rubricScores)) {
+          result.axisScores[axis] = Math.round(score * 100);
+          const fact=judge.verifiedRubricCriteria?.[axis]??judge.verifiedChecklistChecks?.[axis];
+          result.axisEvidence[axis] = fact ? fact.source ?? (result.axisEvidence[axis]==='verified'?'verified':'rule') : 'llm';
+        }
+      }
+      if(judge.verifiedChecklistChecks){
+        result.criterionResults=Object.entries(judge.rubricScores!).map(([id,score])=>({id,description:id,critical:false,status:score===1?'pass':'fail',
+          source:judge.verifiedRubricCriteria?.[id]?.source??judge.verifiedChecklistChecks![id]?.source??(judge.verifiedChecklistChecks![id]?'rule':'llm'),evidence:judge.verifiedRubricCriteria?.[id]?.detail??judge.verifiedChecklistChecks![id]?.detail??judge.scoreEvidence?.[id]?.explanation??`Reviewed semantic criterion score: ${score}`}));
+      }
       result.axisCoverage = 1;
     }
   } else if (has('DETERMINISTIC_VETO:') || has('DETERMINISTIC_FACT:')) {
@@ -605,4 +618,52 @@ export function applyCliSemanticReview(
   if (!result.evidence?.some(item => item.startsWith('CLI_SEMANTIC_REVIEW:'))) {
     result.evidence = [...(result.evidence ?? []), `CLI_SEMANTIC_REVIEW: ${reason}; Judge score used with confidence=${judge.confidence}`];
   }
+}
+
+export const EFFECTIVE_COVERAGE_THRESHOLD = 0.95;
+
+export type CoverageStatus = 'complete' | 'incomplete_coverage';
+
+export interface DualCoverageSummary {
+  measuredScore: number | null;
+  penalizedScore: number;
+  effectiveCoverage: number;
+  measuredCount: number;
+  expectedCount: number;
+  coverageStatus: CoverageStatus;
+  coverageThreshold: number;
+}
+
+/** Classify whether a run meets the minimum effective measurement coverage floor. */
+export function classifyCoverageStatus(
+  effectiveCoverage: number,
+  threshold = EFFECTIVE_COVERAGE_THRESHOLD,
+): CoverageStatus {
+  return effectiveCoverage + 1e-12 >= threshold ? 'complete' : 'incomplete_coverage';
+}
+
+/** Summarize dual measured vs full-denominator penalized score and coverage status. */
+export function computeDualCoverageSummary(input: {
+  measuredScore: number | null;
+  penalizedScore: number;
+  measuredCount: number;
+  expectedCount: number;
+  threshold?: number;
+}): DualCoverageSummary {
+  const threshold = input.threshold ?? EFFECTIVE_COVERAGE_THRESHOLD;
+  const expectedCount = Math.max(0, Math.round(input.expectedCount));
+  const measuredCount = Math.max(
+    0,
+    expectedCount > 0 ? Math.min(expectedCount, Math.round(input.measuredCount)) : Math.round(input.measuredCount),
+  );
+  const effectiveCoverage = expectedCount > 0 ? measuredCount / expectedCount : 0;
+  return {
+    measuredScore: input.measuredScore,
+    penalizedScore: Number.isFinite(input.penalizedScore) ? input.penalizedScore : 0,
+    effectiveCoverage,
+    measuredCount,
+    expectedCount,
+    coverageStatus: classifyCoverageStatus(effectiveCoverage, threshold),
+    coverageThreshold: threshold,
+  };
 }

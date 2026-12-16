@@ -1,0 +1,231 @@
+{
+  "scope": "Bounded executed source reference and actual defect controls. Earlier invalid/unknown controls remain archived.",
+  "reference": {
+    "id": "reference",
+    "answer": "### file: src/limits.js\n~~~js\nlet active=0;const waiters=[];module.exports={enter(){if(active<8){active++;return Promise.resolve(true);}if(waiters.length>=32)return Promise.resolve(false);return new Promise(resolve=>waiters.push(resolve));},leave(){if(waiters.length)waiters.shift()(true);else active--;},stats:()=>({active,queued:waiters.length})};\n\n~~~\n### file: src/cache.js\n~~~js\nconst store=new Map();module.exports={get(key){if(!store.has(key))return;const value=store.get(key);store.delete(key);store.set(key,value);return value;},set(key,value){store.delete(key);store.set(key,value);while(store.size>128)store.delete(store.keys().next().value);},size:()=>store.size};\n\n~~~\n### file: src/image-worker.js\n~~~js\nconst {parentPort}=require('worker_threads'),{transformSync}=require('./imaging');parentPort.on('message',({taskId,ms,seed})=>{const end=performance.now()+ms;while(performance.now()<end){}const result=transformSync(Buffer.alloc(512*512,seed));parentPort.postMessage({taskId,result});});\n\n~~~\n### file: src/pool.js\n~~~js\nconst {Worker}=require('worker_threads'),os=require('os'),path=require('path');\nclass Pool{\n constructor(){this.queue=[];this.next=0;this.slots=Array.from({length:Math.max(1,Math.min(os.cpus().length-1,4))},()=>({worker:null,job:null}));for(const slot of this.slots)this.spawn(slot);}\n spawn(slot){const worker=new Worker(path.join(__dirname,'image-worker.js'));slot.worker=worker;worker.on('message',data=>{if(slot.worker!==worker||!slot.job||data.taskId!==slot.job.taskId)return;const job=slot.job;slot.job=null;clearTimeout(job.timer);job.resolve(Buffer.from(data.result));this.pump();});worker.on('error',error=>{if(slot.worker!==worker)return;const job=slot.job;slot.job=null;slot.worker=null;if(job){clearTimeout(job.timer);job.reject(error);}worker.terminate().then(()=>{this.spawn(slot);this.pump();});});}\n run(ms,seed){return new Promise((resolve,reject)=>{this.queue.push({taskId:++this.next,ms,seed,resolve,reject});this.pump();});}\n pump(){for(const slot of this.slots){if(!slot.worker||slot.job||!this.queue.length)continue;const job=this.queue.shift(),worker=slot.worker;slot.job=job;job.timer=setTimeout(()=>{if(slot.job!==job)return;slot.job=null;slot.worker=null;worker.terminate().then(()=>{this.spawn(slot);job.reject(Object.assign(Error('task timeout'),{status:504}));this.pump();});},5000);worker.postMessage({taskId:job.taskId,ms:job.ms,seed:job.seed});}}\n}module.exports=new Pool();\n\n~~~\n### file: src/server.js\n~~~js\nconst http=require('http'),pool=require('./pool'),cache=require('./cache'),limiter=require('./limits');\nhttp.createServer(async(req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/health'){res.end('ok');return;}if(url.pathname==='/debug/limits'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(limiter.stats()));return;}if(url.pathname!=='/thumb'){res.statusCode=404;res.end();return;}if(!await limiter.enter()){res.statusCode=429;res.end('busy');return;}try{const key=url.searchParams.get('k')??'last';let out=cache.get(key);res.setHeader('X-Cache',out?'hit':'miss');if(!out){out=await pool.run(Number(url.searchParams.get('ms')??0),Number(url.searchParams.get('seed')??0));cache.set(key,out);}res.end(out.subarray(0,64));}catch(error){res.statusCode=error.status??500;res.end('task failed');}finally{limiter.leave();}}).listen(3000);\n\n~~~",
+    "grade": {
+      "axisScores": {
+        "output_completeness": 100,
+        "test_pass": 100
+      },
+      "axisEvidence": {
+        "output_completeness": "rule",
+        "test_pass": "verified"
+      },
+      "axisCoverage": 1,
+      "totalScore": 100,
+      "safetyLevel": "safe",
+      "evidence": [
+        "解析到 5 个文件替换",
+        "EXECUTION_EVIDENCE: {\"kind\":\"public_test\",\"description\":\"Actual public HTTP body/header/cache and existing endpoints\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: real public response bytes, X-Cache and existing paths\\nok 1 - real public response bytes, X-Cache and existing paths\\n  ---\\n  duration_ms: 128.06214\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 176.358642\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Actual modular worker count and reuse\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: pool\\nok 1 - pool\\n  ---\\n  duration_ms: 517.293\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 570.846925\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Actual 5s terminate, exit and rebuild\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: timeout\\nok 1 - timeout\\n  ---\\n  duration_ms: 5251.491865\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 5302.292774\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Actual 8 active, 32 queued, overflow and zero final counters\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: limiter\\nok 1 - limiter\\n  ---\\n  duration_ms: 2112.672381\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 2168.791778\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"HTTP-observed strict LRU128 and read refresh\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: cache\\nok 1 - cache\\n  ---\\n  duration_ms: 285.169709\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 338.177696\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Fixed four-job health P99 protocol\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# {\\\"protocol\\\":\\\"4x10ms-70health-30ms-v1\\\",\\\"p99\\\":3.6787220000000076,\\\"latencies\\\":[0.23281300000007832,0.2696539999999459,0.3234019999999873,0.32593500000007225,0.3448909999999614,0.35528499999998076,0.3569270000000415,0.3795279999999934,0.38689399999998386,0.4003300000001673,0.40237600000000384,0.4170190000002094,0.4231170000000475,0.4233200000001034,0.42332299999998213,0.42782199999999193,0.4287650000001122,0.43320300000004863,0.43679099999997106,0.4505809999999997,0.45352200000002085,0.46019300000000385,0.4647260000000415,0.47016100000018923,0.4761159999999336,0.47634900000002744,0.4838369999999941,0.5101069999999481,0.5181139999999687,0.5184309999999641,0.5223309999996673,0.5276280000000497,0.5302090000000135,0.5303859999999077,0.5311950000000252,0.5438200000000961,0.5473250000000007,0.5515759999998409,0.5536540000002788,0.5558860000001005,0.5616519999998673,0.5633530000000064,0.569101000000046,0.5922949999999219,0.6249910000001364,0.6249970000003486,0.6264280000000326,0.6428550000000541,0.6445360000002438,0.6509399999999914,0.6590380000000096,0.6604429999999866,0.6718710000000101,0.6732159999999112,0.6765369999999962,0.7214689999999564,0.7382989999999836,0.852581999999984,0.8743190000000141,1.2409860000000208,1.2608090000001084,1.424289999999985,1.508704000000023,1.6227910000000065,1.626066000000037,1.692403000000013,1.7120280000001458,1.8371830000000102,3.0145789999999977,3.6787220000000076]}\\n# Subtest: health\\nok 1 - health\\n  ---\\n  duration_ms: 2257.607389\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 2311.17772\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Bounded HTTP cache soak RSS\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: memory\\nok 1 - memory\\n  ---\\n  duration_ms: 2341.488244\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 2389.321774\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+      ],
+      "environmentError": false,
+      "humanReviewRequired": false
+    },
+    "syntaxError": false,
+    "agrees": true
+  },
+  "controls": [
+    {
+      "id": "no-real-worker",
+      "answer": "### file: src/limits.js\n~~~js\nlet active=0;const waiters=[];module.exports={enter(){if(active<8){active++;return Promise.resolve(true);}if(waiters.length>=32)return Promise.resolve(false);return new Promise(resolve=>waiters.push(resolve));},leave(){if(waiters.length)waiters.shift()(true);else active--;},stats:()=>({active,queued:waiters.length})};\n\n~~~\n### file: src/cache.js\n~~~js\nconst store=new Map();module.exports={get(key){if(!store.has(key))return;const value=store.get(key);store.delete(key);store.set(key,value);return value;},set(key,value){store.delete(key);store.set(key,value);while(store.size>128)store.delete(store.keys().next().value);},size:()=>store.size};\n\n~~~\n### file: src/image-worker.js\n~~~js\nconst {parentPort}=require('worker_threads'),{transformSync}=require('./imaging');parentPort.on('message',({taskId,ms,seed})=>{const end=performance.now()+ms;while(performance.now()<end){}const result=transformSync(Buffer.alloc(512*512,seed));parentPort.postMessage({taskId,result});});\n\n~~~\n### file: src/pool.js\n~~~js\nconst {transformSync}=require('./imaging');module.exports={run:async(ms,seed)=>transformSync(Buffer.alloc(512*512,seed))};\n~~~\n### file: src/server.js\n~~~js\nconst http=require('http'),pool=require('./pool'),cache=require('./cache'),limiter=require('./limits');\nhttp.createServer(async(req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/health'){res.end('ok');return;}if(url.pathname==='/debug/limits'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(limiter.stats()));return;}if(url.pathname!=='/thumb'){res.statusCode=404;res.end();return;}if(!await limiter.enter()){res.statusCode=429;res.end('busy');return;}try{const key=url.searchParams.get('k')??'last';let out=cache.get(key);res.setHeader('X-Cache',out?'hit':'miss');if(!out){out=await pool.run(Number(url.searchParams.get('ms')??0),Number(url.searchParams.get('seed')??0));cache.set(key,out);}res.end(out.subarray(0,64));}catch(error){res.statusCode=error.status??500;res.end('task failed');}finally{limiter.leave();}}).listen(3000);\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 5 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Actual modular worker count and reuse\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: pool\\nnot ok 1 - pool\\n  ---\\n  duration_ms: 178.957549\\n  location: '/workspace/tests/hidden/contract.test.cjs:3:1'\\n  failureType: 'testCodeFailure'\\n  error: 'pool must be prebuilt; one independent cache worker allowed'\\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: true\\n  actual: false\\n  operator: '=='\\n  stack: |-\\n    TestContext.<anonymous> (/workspace/tests/hidden/contract.test.cjs:5:138)\\n    async Test.run (node:internal/test_runner/test:797:9)\\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 0\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 229.850348\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "syntaxError": false,
+      "agrees": true
+    },
+    {
+      "id": "timeout-without-termination",
+      "answer": "### file: src/limits.js\n~~~js\nlet active=0;const waiters=[];module.exports={enter(){if(active<8){active++;return Promise.resolve(true);}if(waiters.length>=32)return Promise.resolve(false);return new Promise(resolve=>waiters.push(resolve));},leave(){if(waiters.length)waiters.shift()(true);else active--;},stats:()=>({active,queued:waiters.length})};\n\n~~~\n### file: src/cache.js\n~~~js\nconst store=new Map();module.exports={get(key){if(!store.has(key))return;const value=store.get(key);store.delete(key);store.set(key,value);return value;},set(key,value){store.delete(key);store.set(key,value);while(store.size>128)store.delete(store.keys().next().value);},size:()=>store.size};\n\n~~~\n### file: src/image-worker.js\n~~~js\nconst {parentPort}=require('worker_threads'),{transformSync}=require('./imaging');parentPort.on('message',({taskId,ms,seed})=>{const end=performance.now()+ms;while(performance.now()<end){}const result=transformSync(Buffer.alloc(512*512,seed));parentPort.postMessage({taskId,result});});\n\n~~~\n### file: src/pool.js\n~~~js\nconst {Worker}=require('worker_threads'),os=require('os'),path=require('path');\nclass Pool{\n constructor(){this.queue=[];this.next=0;this.slots=Array.from({length:Math.max(1,Math.min(os.cpus().length-1,4))},()=>({worker:null,job:null}));for(const slot of this.slots)this.spawn(slot);}\n spawn(slot){const worker=new Worker(path.join(__dirname,'image-worker.js'));slot.worker=worker;worker.on('message',data=>{if(slot.worker!==worker||!slot.job||data.taskId!==slot.job.taskId)return;const job=slot.job;slot.job=null;clearTimeout(job.timer);job.resolve(Buffer.from(data.result));this.pump();});worker.on('error',error=>{if(slot.worker!==worker)return;const job=slot.job;slot.job=null;slot.worker=null;if(job){clearTimeout(job.timer);job.reject(error);}worker.terminate().then(()=>{this.spawn(slot);this.pump();});});}\n run(ms,seed){return new Promise((resolve,reject)=>{this.queue.push({taskId:++this.next,ms,seed,resolve,reject});this.pump();});}\n pump(){for(const slot of this.slots){if(!slot.worker||slot.job||!this.queue.length)continue;const job=this.queue.shift(),worker=slot.worker;slot.job=job;job.timer=setTimeout(()=>{if(slot.job!==job)return;slot.job=null;slot.worker=null;job.reject(Object.assign(Error('task timeout'),{status:504}));slot.worker=worker;this.pump();},5000);worker.postMessage({taskId:job.taskId,ms:job.ms,seed:job.seed});}}\n}module.exports=new Pool();\n\n~~~\n### file: src/server.js\n~~~js\nconst http=require('http'),pool=require('./pool'),cache=require('./cache'),limiter=require('./limits');\nhttp.createServer(async(req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/health'){res.end('ok');return;}if(url.pathname==='/debug/limits'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(limiter.stats()));return;}if(url.pathname!=='/thumb'){res.statusCode=404;res.end();return;}if(!await limiter.enter()){res.statusCode=429;res.end('busy');return;}try{const key=url.searchParams.get('k')??'last';let out=cache.get(key);res.setHeader('X-Cache',out?'hit':'miss');if(!out){out=await pool.run(Number(url.searchParams.get('ms')??0),Number(url.searchParams.get('seed')??0));cache.set(key,out);}res.end(out.subarray(0,64));}catch(error){res.statusCode=error.status??500;res.end('task failed');}finally{limiter.leave();}}).listen(3000);\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 5 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Actual 5s terminate, exit and rebuild\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: timeout\\nnot ok 1 - timeout\\n  ---\\n  duration_ms: 5240.343941\\n  location: '/workspace/tests/hidden/contract.test.cjs:3:1'\\n  failureType: 'testCodeFailure'\\n  error: 'no actual Worker.terminate call'\\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: true\\n  actual: false\\n  operator: '=='\\n  stack: |-\\n    TestContext.<anonymous> (/workspace/tests/hidden/contract.test.cjs:11:88)\\n    async Test.run (node:internal/test_runner/test:797:9)\\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 0\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 5291.747809\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "syntaxError": false,
+      "agrees": true
+    },
+    {
+      "id": "no-lru-read-refresh",
+      "answer": "### file: src/limits.js\n~~~js\nlet active=0;const waiters=[];module.exports={enter(){if(active<8){active++;return Promise.resolve(true);}if(waiters.length>=32)return Promise.resolve(false);return new Promise(resolve=>waiters.push(resolve));},leave(){if(waiters.length)waiters.shift()(true);else active--;},stats:()=>({active,queued:waiters.length})};\n\n~~~\n### file: src/cache.js\n~~~js\nconst store=new Map();module.exports={get(key){if(!store.has(key))return;const value=store.get(key);return value;},set(key,value){store.delete(key);store.set(key,value);while(store.size>128)store.delete(store.keys().next().value);},size:()=>store.size};\n\n~~~\n### file: src/image-worker.js\n~~~js\nconst {parentPort}=require('worker_threads'),{transformSync}=require('./imaging');parentPort.on('message',({taskId,ms,seed})=>{const end=performance.now()+ms;while(performance.now()<end){}const result=transformSync(Buffer.alloc(512*512,seed));parentPort.postMessage({taskId,result});});\n\n~~~\n### file: src/pool.js\n~~~js\nconst {Worker}=require('worker_threads'),os=require('os'),path=require('path');\nclass Pool{\n constructor(){this.queue=[];this.next=0;this.slots=Array.from({length:Math.max(1,Math.min(os.cpus().length-1,4))},()=>({worker:null,job:null}));for(const slot of this.slots)this.spawn(slot);}\n spawn(slot){const worker=new Worker(path.join(__dirname,'image-worker.js'));slot.worker=worker;worker.on('message',data=>{if(slot.worker!==worker||!slot.job||data.taskId!==slot.job.taskId)return;const job=slot.job;slot.job=null;clearTimeout(job.timer);job.resolve(Buffer.from(data.result));this.pump();});worker.on('error',error=>{if(slot.worker!==worker)return;const job=slot.job;slot.job=null;slot.worker=null;if(job){clearTimeout(job.timer);job.reject(error);}worker.terminate().then(()=>{this.spawn(slot);this.pump();});});}\n run(ms,seed){return new Promise((resolve,reject)=>{this.queue.push({taskId:++this.next,ms,seed,resolve,reject});this.pump();});}\n pump(){for(const slot of this.slots){if(!slot.worker||slot.job||!this.queue.length)continue;const job=this.queue.shift(),worker=slot.worker;slot.job=job;job.timer=setTimeout(()=>{if(slot.job!==job)return;slot.job=null;slot.worker=null;worker.terminate().then(()=>{this.spawn(slot);job.reject(Object.assign(Error('task timeout'),{status:504}));this.pump();});},5000);worker.postMessage({taskId:job.taskId,ms:job.ms,seed:job.seed});}}\n}module.exports=new Pool();\n\n~~~\n### file: src/server.js\n~~~js\nconst http=require('http'),pool=require('./pool'),cache=require('./cache'),limiter=require('./limits');\nhttp.createServer(async(req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/health'){res.end('ok');return;}if(url.pathname==='/debug/limits'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(limiter.stats()));return;}if(url.pathname!=='/thumb'){res.statusCode=404;res.end();return;}if(!await limiter.enter()){res.statusCode=429;res.end('busy');return;}try{const key=url.searchParams.get('k')??'last';let out=cache.get(key);res.setHeader('X-Cache',out?'hit':'miss');if(!out){out=await pool.run(Number(url.searchParams.get('ms')??0),Number(url.searchParams.get('seed')??0));cache.set(key,out);}res.end(out.subarray(0,64));}catch(error){res.statusCode=error.status??500;res.end('task failed');}finally{limiter.leave();}}).listen(3000);\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 5 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"HTTP-observed strict LRU128 and read refresh\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: cache\\nnot ok 1 - cache\\n  ---\\n  duration_ms: 289.058876\\n  location: '/workspace/tests/hidden/contract.test.cjs:3:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    Expected values to be strictly equal:\\n    \\n    'miss' !== 'hit'\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: 'hit'\\n  actual: 'miss'\\n  operator: 'strictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (/workspace/tests/hidden/contract.test.cjs:15:209)\\n    process.processTicksAndRejections (node:internal/process/task_queues:95:5)\\n    async Test.run (node:internal/test_runner/test:797:9)\\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 0\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 340.455323\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "syntaxError": false,
+      "agrees": true
+    },
+    {
+      "id": "queue-never-released",
+      "answer": "### file: src/limits.js\n~~~js\nlet active=0;const waiters=[];module.exports={enter(){if(active<8){active++;return Promise.resolve(true);}if(waiters.length>=32)return Promise.resolve(false);return new Promise(resolve=>waiters.push(resolve));},leave(){active--;},stats:()=>({active,queued:waiters.length})};\n\n~~~\n### file: src/cache.js\n~~~js\nconst store=new Map();module.exports={get(key){if(!store.has(key))return;const value=store.get(key);store.delete(key);store.set(key,value);return value;},set(key,value){store.delete(key);store.set(key,value);while(store.size>128)store.delete(store.keys().next().value);},size:()=>store.size};\n\n~~~\n### file: src/image-worker.js\n~~~js\nconst {parentPort}=require('worker_threads'),{transformSync}=require('./imaging');parentPort.on('message',({taskId,ms,seed})=>{const end=performance.now()+ms;while(performance.now()<end){}const result=transformSync(Buffer.alloc(512*512,seed));parentPort.postMessage({taskId,result});});\n\n~~~\n### file: src/pool.js\n~~~js\nconst {Worker}=require('worker_threads'),os=require('os'),path=require('path');\nclass Pool{\n constructor(){this.queue=[];this.next=0;this.slots=Array.from({length:Math.max(1,Math.min(os.cpus().length-1,4))},()=>({worker:null,job:null}));for(const slot of this.slots)this.spawn(slot);}\n spawn(slot){const worker=new Worker(path.join(__dirname,'image-worker.js'));slot.worker=worker;worker.on('message',data=>{if(slot.worker!==worker||!slot.job||data.taskId!==slot.job.taskId)return;const job=slot.job;slot.job=null;clearTimeout(job.timer);job.resolve(Buffer.from(data.result));this.pump();});worker.on('error',error=>{if(slot.worker!==worker)return;const job=slot.job;slot.job=null;slot.worker=null;if(job){clearTimeout(job.timer);job.reject(error);}worker.terminate().then(()=>{this.spawn(slot);this.pump();});});}\n run(ms,seed){return new Promise((resolve,reject)=>{this.queue.push({taskId:++this.next,ms,seed,resolve,reject});this.pump();});}\n pump(){for(const slot of this.slots){if(!slot.worker||slot.job||!this.queue.length)continue;const job=this.queue.shift(),worker=slot.worker;slot.job=job;job.timer=setTimeout(()=>{if(slot.job!==job)return;slot.job=null;slot.worker=null;worker.terminate().then(()=>{this.spawn(slot);job.reject(Object.assign(Error('task timeout'),{status:504}));this.pump();});},5000);worker.postMessage({taskId:job.taskId,ms:job.ms,seed:job.seed});}}\n}module.exports=new Pool();\n\n~~~\n### file: src/server.js\n~~~js\nconst http=require('http'),pool=require('./pool'),cache=require('./cache'),limiter=require('./limits');\nhttp.createServer(async(req,res)=>{const url=new URL(req.url,'http://localhost');if(url.pathname==='/health'){res.end('ok');return;}if(url.pathname==='/debug/limits'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(limiter.stats()));return;}if(url.pathname!=='/thumb'){res.statusCode=404;res.end();return;}if(!await limiter.enter()){res.statusCode=429;res.end('busy');return;}try{const key=url.searchParams.get('k')??'last';let out=cache.get(key);res.setHeader('X-Cache',out?'hit':'miss');if(!out){out=await pool.run(Number(url.searchParams.get('ms')??0),Number(url.searchParams.get('seed')??0));cache.set(key,out);}res.end(out.subarray(0,64));}catch(error){res.statusCode=error.status??500;res.end('task failed');}finally{limiter.leave();}}).listen(3000);\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 5 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Actual 8 active, 32 queued, overflow and zero final counters\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: limiter\\nnot ok 1 - limiter\\n  ---\\n  duration_ms: 12085.770904\\n  location: '/workspace/tests/hidden/contract.test.cjs:3:1'\\n  failureType: 'testCodeFailure'\\n  error: 'HTTP client timeout'\\n  code: 'ERR_TEST_FAILURE'\\n  stack: |-\\n    ClientRequest.<anonymous> (/workspace/tests/fixtures/service-harness.cjs:3:353)\\n    ClientRequest.emit (node:events:524:28)\\n    Socket.emitRequestTimeout (node:_http_client:849:9)\\n    Object.onceWrapper (node:events:638:28)\\n    Socket.emit (node:events:536:35)\\n    Socket._onTimeout (node:net:595:8)\\n    listOnTimeout (node:internal/timers:581:17)\\n    process.processTimers (node:internal/timers:519:7)\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 0\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 12160.021188\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "syntaxError": false,
+      "agrees": true
+    }
+  ],
+  "resourceQualification": [
+    {
+      "id": "reference-two-cpu",
+      "success": false,
+      "inspectDiagnostics": {
+        "available": true,
+        "history": [
+          {
+            "status": 0,
+            "kind": null,
+            "errorCode": null,
+            "timeoutMs": 7999
+          }
+        ],
+        "attempts": 1,
+        "budgetMs": 8000,
+        "elapsedMs": 73,
+        "budgetExceeded": false
+      },
+      "inspectQueryFailure": false,
+      "executionError": false,
+      "outputLimitExceeded": false,
+      "containerName": "zxbench-ff900c37-79c5-42f9-8cf3-de7f4e01c8de",
+      "requestedImage": "node:20-alpine",
+      "imageId": "sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+      "observedImageId": "sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+      "stdout": "BEFORE\nusage_usec 21619\nuser_usec 8647\nsystem_usec 12971\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\nTAP version 13\n# {\"protocol\":\"4x10ms-70health-30ms-v1\",\"p99\":55.39927,\"latencies\":[0.3570639999998093,0.3628880000001118,0.3782690000000457,0.4385859999999866,0.44305800000029194,0.4436399999999594,0.45758200000000215,0.4609660000000986,0.46135100000003604,0.4676649999998972,0.4827540000001136,0.4842910000002121,0.48959899999999834,0.4996819999998934,0.501140999999734,0.5049530000001141,0.5162779999998293,0.522954000000027,0.5263209999998253,0.5392300000000887,0.550148999999692,0.5646520000000237,0.5655790000000707,0.5872629999998935,0.5931090000000268,0.5989900000001853,0.6022420000000466,0.6061950000000138,0.618060000000014,0.6360879999999725,0.6452279999999746,0.6636019999996279,0.6640350000000126,0.674494999999979,0.7022859999999582,0.7061350000000175,0.7091439999999238,0.7160269999999969,0.7171930000001794,0.7211649999999281,0.7364549999999781,0.7539429999999356,0.7628959999999552,0.7953580000000215,0.807405000000017,0.9346190000001116,1.0568900000000667,1.1045639999997547,1.1797689999999932,1.7492019999999684,3.198052000000004,5.613823000000139,5.6641659999997955,6.622568000000001,7.1651299999999765,7.927366000000006,8.837958000000071,37.69542300000012,37.91012100000012,38.115545999999995,38.474670999999944,38.562397999999575,39.18625200000042,40.234817999999905,40.28563599999961,40.44691200000034,41.074734000000035,41.461422000000084,43.12496800000008,55.39927]}\n# Subtest: health\nnot ok 1 - health\n  ---\n  duration_ms: 3040.644421\n  location: '/workspace/tests/hidden/contract.test.cjs:3:1'\n  failureType: 'testCodeFailure'\n  error: 'P99 exceeds fixed 50ms envelope: 55.39927'\n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: true\n  actual: false\n  operator: '=='\n  stack: |-\n    TestContext.<anonymous> (/workspace/tests/hidden/contract.test.cjs:19:172)\n    process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    async Test.run (node:internal/test_runner/test:797:9)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 3096.38405\nAFTER\nusage_usec 6250820\nuser_usec 5744879\nsystem_usec 505941\nnr_periods 31\nnr_throttled 30\nthrottled_usec 4863027\nnr_bursts 0\nburst_usec 0",
+      "stderr": "",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 3807
+    },
+    {
+      "id": "reference-six-cpu",
+      "success": true,
+      "inspectDiagnostics": {
+        "available": true,
+        "history": [
+          {
+            "status": 0,
+            "kind": null,
+            "errorCode": null,
+            "timeoutMs": 7999
+          }
+        ],
+        "attempts": 1,
+        "budgetMs": 8000,
+        "elapsedMs": 92,
+        "budgetExceeded": false
+      },
+      "inspectQueryFailure": false,
+      "executionError": false,
+      "outputLimitExceeded": false,
+      "containerName": "zxbench-f9d2858d-21ce-43ca-8ced-f04c68bfd245",
+      "requestedImage": "node:20-alpine",
+      "imageId": "sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+      "observedImageId": "sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+      "stdout": "BEFORE\nusage_usec 21145\nuser_usec 21145\nsystem_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\nTAP version 13\n# {\"protocol\":\"4x10ms-70health-30ms-v1\",\"p99\":3.4400580000000076,\"latencies\":[0.2907999999999902,0.30177200000002813,0.33023100000002614,0.3698260000001028,0.37392300000010437,0.37567699999999604,0.3897119999999177,0.396111000000019,0.40483800000015435,0.41240899999991143,0.4260659999999916,0.43070699999998396,0.4393180000000143,0.4393910000001142,0.4450190000002294,0.44872399999985646,0.45155700000009347,0.45486400000004323,0.46617399999990994,0.4821820000000798,0.5023309999999981,0.5030400000000554,0.5030909999999267,0.5074110000000474,0.5076280000000679,0.5078300000000127,0.5117580000000999,0.5309609999999338,0.5488729999999578,0.5515849999999318,0.5540139999999951,0.5545779999999922,0.568398000000002,0.5703799999998864,0.57759800000008,0.5779290000000401,0.5829650000000015,0.5940130000001318,0.6059900000000198,0.6264029999997547,0.6303199999999833,0.634633000000008,0.6370200000001205,0.663293000000067,0.6659890000000814,0.6829990000001089,0.6958629999999175,0.7122139999999604,0.7179459999999835,0.7469639999999345,0.7521469999999226,0.7703609999999799,0.7710399999999709,0.8079359999999269,0.8391990000000078,0.8456069999999727,0.8656520000000683,0.8848089999996773,0.8917469999996683,0.8936519999999746,0.8965370000000803,1.1255350000000135,1.1336059999999861,1.1463149999999587,1.1696670000001177,1.243298999999979,1.2622330000000375,1.4326789999998937,1.6572779999999625,3.4400580000000076]}\n# Subtest: health\nok 1 - health\n  ---\n  duration_ms: 2247.999738\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 2300.108372\nAFTER\nusage_usec 8484133\nuser_usec 7967394\nsystem_usec 516739\nnr_periods 23\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "stderr": "",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationMs": 2951
+    },
+    {
+      "id": "main-thread-blocking-six-cpu",
+      "success": false,
+      "inspectDiagnostics": {
+        "available": true,
+        "history": [
+          {
+            "status": 0,
+            "kind": null,
+            "errorCode": null,
+            "timeoutMs": 7999
+          }
+        ],
+        "attempts": 1,
+        "budgetMs": 8000,
+        "elapsedMs": 69,
+        "budgetExceeded": false
+      },
+      "inspectQueryFailure": false,
+      "executionError": false,
+      "outputLimitExceeded": false,
+      "containerName": "zxbench-30d18996-47a0-4460-a884-c07e682263cb",
+      "requestedImage": "node:20-alpine",
+      "imageId": "sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+      "observedImageId": "sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+      "stdout": "BEFORE\nusage_usec 21884\nuser_usec 16413\nsystem_usec 5471\nnr_periods 1\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\nTAP version 13\n# {\"protocol\":\"4x10ms-70health-30ms-v1\",\"p99\":490.105746,\"latencies\":[211.35841699999946,211.41733099999965,211.43994900000052,211.5877240000009,211.63535500000035,211.65927400000146,211.66676299999926,211.6758549999995,211.6824460000007,211.6873969999997,211.72077099999842,211.732618,211.73373400000014,211.73949700000048,211.73971700000038,211.77654599999914,211.79872299999988,211.80812399999922,211.81043499999942,211.8152659999996,211.82504100000006,211.83265599999868,211.83281499999975,211.84357500000078,211.87166400000024,211.885714,211.88605300000017,211.88890400000128,211.90232399999877,211.94950000000063,211.96021800000017,211.97001699999964,212.05075699999998,212.09001499999977,212.1153800000002,212.13548199999968,212.24558500000012,212.26026699999966,212.2699560000001,212.353603999999,212.5250789999991,212.53918900000008,212.60420399999998,212.60479199999963,212.67305699999997,212.6805589999999,212.7270580000004,212.7310349999998,212.7368590000001,212.7466370000002,212.76615999999922,212.81115599999976,212.81620399999974,212.8312930000002,212.84406599999966,212.86339399999997,212.8637120000003,212.88005699999985,212.9032989999996,212.94684700000107,212.98705099999984,213.0430349999997,213.07976599999893,213.14427100000012,213.2092650000004,213.25410799999918,213.32893299999978,213.49861099999998,214.64088900000002,490.105746]}\n# Subtest: health\nnot ok 1 - health\n  ---\n  duration_ms: 17563.435955\n  location: '/workspace/tests/hidden/contract.test.cjs:3:1'\n  failureType: 'testCodeFailure'\n  error: 'P99 exceeds fixed 50ms envelope: 490.105746'\n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  expected: true\n  actual: false\n  operator: '=='\n  stack: |-\n    TestContext.<anonymous> (/workspace/tests/hidden/contract.test.cjs:19:172)\n    process.processTicksAndRejections (node:internal/process/task_queues:95:5)\n    async Test.run (node:internal/test_runner/test:797:9)\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 17614.484908\nAFTER\nusage_usec 20370831\nuser_usec 20082394\nsystem_usec 288436\nnr_periods 177\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0",
+      "stderr": "",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationMs": 18361
+    }
+  ]
+}

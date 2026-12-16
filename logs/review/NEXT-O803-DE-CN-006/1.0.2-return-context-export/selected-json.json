@@ -1,0 +1,61 @@
+{
+  "sources": [
+    {
+      "sourceId": "NEXT-O803-DE-CN-006",
+      "sourceVersion": "1.0.2-return-context-export",
+      "originalSourceId": "DE-CN-006",
+      "dimension": "data_extraction",
+      "motherGroupId": "original803:source:DE-CN-006",
+      "graderResultFile": "normal.json",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "candidate",
+      "messages": {
+        "path": "data/execution/offline-scoring/NEXT-O803-DE-CN-006/messages.json",
+        "sha256": "c61853d68331b9aaa057e5ffe9e7355af940636f2e5537b1234cc5ee4fc54c19"
+      },
+      "publicInput": {
+        "path": "data/execution/offline-scoring/NEXT-O803-DE-CN-006/task.txt",
+        "sha256": "010a0814954e6c1e3eb88162d16abb7c77a9848de64bff2d56258668183aefc4"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-O803-DE-CN-006/task.txt",
+          "sha256": "010a0814954e6c1e3eb88162d16abb7c77a9848de64bff2d56258668183aefc4"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/offline-scoring/NEXT-O803-DE-CN-006/contract.json",
+        "sha256": "b22e1fa6ffd7e62c57f017a5d2e2e277f664b91f3f9c9a9619fc253f250a1b6e"
+      },
+      "sourceScope": {
+        "path": "data/execution/offline-scoring/NEXT-O803-DE-CN-006/contract.json",
+        "sha256": "b22e1fa6ffd7e62c57f017a5d2e2e277f664b91f3f9c9a9619fc253f250a1b6e"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "logs/review/NEXT-O803-DE-CN-006/1.0.2-return-context-export/contract.json",
+          "sha256": "ed2156d0898a9aa6662c30be28100f8df288960b2a36a80fe84e6d21d1b4e35c"
+        },
+        {
+          "path": "logs/review/NEXT-O803-DE-CN-006/1.0.2-return-context-export/grade.py",
+          "sha256": "395513dd62e3466255c468a1e6cde9cf55d631c2f9865f17f0e3eab2792184e1"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "logs/review/NEXT-O803-DE-CN-006/1.0.2-return-context-export/grade.py",
+        "logs/review/NEXT-O803-DE-CN-006/1.0.2-return-context-export/contract.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/review/NEXT-O803-DE-CN-006/1.0.2-return-context-export/runs"
+    }
+  ]
+}

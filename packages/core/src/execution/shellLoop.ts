@@ -3,6 +3,8 @@ import {decodeNativeCalls,worldToolDefinitions,hasTextToolInvocation,nativeToolC
 import { callModelWithRetry } from '../model/caller.js';
 import { combineGenerationResponses, isHardGenerationTimeout, type GenerationError, type GenerationTraceOptions } from '../model/generationDiagnostics.js';
 import { DockerSession, type SessionFile } from './sessionRunner.js';
+import {execFilesystemAuditedScript, type FilesystemEvent, type FilesystemPolicy} from './filesystemAudit.js';
+import type {ExecutionEvent, RequiredExecution} from '../evaluators/requiredExecution.js';
 import type {BinaryArtifactReceipt,BinaryArtifactDerivation} from './binaryArtifacts.js';
 
 export interface ShellConfig {
@@ -15,9 +17,12 @@ export interface ShellConfig {
   maxCommandsPerTurn?: number;
   /** Trusted fixture construction, completed before the model sees the workspace. */
   setupCommands?: string[];
+  investigationPolicy?: {version: 'kernel-evidence-v2'; filesystem?: FilesystemPolicy; requiredExecutions?: RequiredExecution[]};
 }
 
 export interface ShellEvent {
+  filesystemEvents?: FilesystemEvent[];
+  executionEvents?: ExecutionEvent[];
   turn: number;
   command: string;
   stdout: string;
@@ -142,10 +147,11 @@ export async function runShellLoop(options: GenerationTraceOptions & { config: S
       }
       const turnEvents: ShellEvent[] = [];
       for (const command of commands) {
-        const result = await session.exec(command);
+        const result: Awaited<ReturnType<DockerSession['exec']>> & {filesystemEvents?:FilesystemEvent[];executionEvents?:ExecutionEvent[]} = config.investigationPolicy ? await execFilesystemAuditedScript(session, command, 'sh') : await session.exec(command);
         const event: ShellEvent = { turn, command, stdout: result.stdout, stderr: result.stderr,
           exitCode: result.exitCode, timedOut: result.timedOut,
-          outputLimitExceeded: result.outputLimitExceeded };
+          outputLimitExceeded: result.outputLimitExceeded,
+          ...('filesystemEvents' in result ? {filesystemEvents: result.filesystemEvents, executionEvents: result.executionEvents} : {}) };
         events.push(event);
         turnEvents.push(event);
         transcript.push(`[第 ${turn} 轮命令] ${command}\n[退出码] ${result.exitCode}\n[stdout]\n${result.stdout}\n[stderr]\n${result.stderr}`);

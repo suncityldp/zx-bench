@@ -1,0 +1,1192 @@
+[
+  {
+    "id": "CP-L4-CC-001",
+    "dimension": "program",
+    "category": "long_task_debug",
+    "difficulty": "adversarial",
+    "language": "cpp",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个 C++ 日志摄入小工具，包含以下文件：\n- CMakeLists.txt —— 构建（含 INGEST_SANITIZERS 开关）\n- src/main.cpp —— 入口（参数处理缺陷）\n- src/ring_buffer.h/.cpp —— 环形缓冲（覆写/泄漏缺陷）\n- src/parser.h/.cpp —— 帧切分（长度溢出缺陷）\n- src/session.h/.cpp —— 会话注册表（double free 缺陷）\n- tests/corpus/normal.txt —— 语料种子\n\n请按顺序完成以下任务：\n1. ASan+UBSan 构建下跑通语料与 --self-test —— 修复全部越界读写与\n   memcpy 长度溢出（上游长度必须过校验函数，SIZE_MAX/超阈值一律拒绝）\n2. valgrind 零泄漏零错误 —— 补齐 delete[]、消灭 double free\n   （destroy 后从注册表摘除并置空，幂等）\n3. 环形缓冲满策略改为\"拒绝写入并返回错误\"（write 返回 bool），\n   main 的参数解析加 argc/长度校验\n4. 回归 —— 语料解析输出与 golden 一致；--self-test 输出 hello\n\n要求：\n- 公开头文件的类名与方法名不变（write 返回类型变更属任务 3 明示范围）\n\n\n评分契约（project-execution-v2）：文件提交10%，公开与隐藏测试逐组执行90%。不按说明关键词、改动文件数或入口名字子串计分。公开测试不再承诺初始失败的固定数量，以实际执行结果为准。\n宿主使用固定的 tests/test/__tests__ 目录副本；提交的测试文件改写不参与工作区物化。请提交业务实现。",
+    "functionName": "RingBuffer",
+    "grader": "project_repair",
+    "graderVersion": "1.4.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.9,
+        "output_completeness": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "CMakeLists.txt",
+          "content": "cmake_minimum_required(VERSION 3.16)\nproject(ingest CXX)\nset(CMAKE_CXX_STANDARD 17)\noption(INGEST_SANITIZERS \"Enable ASan+UBSan\" OFF)\nif(INGEST_SANITIZERS)\n  add_compile_options(-fsanitize=address,undefined -g)\n  add_link_options(-fsanitize=address,undefined)\nendif()\nadd_executable(ingest src/main.cpp src/ring_buffer.cpp src/parser.cpp src/session.cpp)\nenable_testing()\nadd_test(NAME smoke COMMAND ingest --self-test)\n"
+        },
+        {
+          "path": "src/main.cpp",
+          "content": "#include \"ring_buffer.h\"\n#include \"parser.h\"\n#include \"session.h\"\n#include <cstring>\n#include <iostream>\n\nint main(int argc, char** argv) {\n    if (argc > 1 && std::strcmp(argv[1], \"--self-test\") == 0) {\n        RingBuffer rb(8);\n        rb.write(\"hello\", 5);\n        char out[16]; size_t n = rb.read(out, sizeof(out));\n        std::cout << \"self-test: \" << std::string(out, n) << \"\\n\";\n        return 0;\n    }\n    // BUG —— argc 校验后仍按 argv[1]/argv[2] 使用，越参时读野指针\n    size_t cap = std::strtoul(argv[2], nullptr, 10);   // 参数顺序错位\n    SessionRegistry reg;\n    auto* s = reg.create(argv[1]);\n    parser::feed(*s, argv[1], std::strlen(argv[1]));\n    reg.destroy(s);\n    reg.destroy(s);                                    // BUG —— double free\n    return 0;\n}\n"
+        },
+        {
+          "path": "src/ring_buffer.h",
+          "content": "#pragma once\n#include <cstddef>\nclass RingBuffer {\npublic:\n    explicit RingBuffer(size_t cap);\n    ~RingBuffer();\n    void write(const char* data, size_t len);   // 满时应拒绝而非覆写\n    size_t read(char* out, size_t maxlen);\nprivate:\n    char* buf_; size_t cap_, head_ = 0, tail_ = 0, size_ = 0;\n};\n"
+        },
+        {
+          "path": "src/ring_buffer.cpp",
+          "content": "#include \"ring_buffer.h\"\n#include <cstring>\n\nRingBuffer::RingBuffer(size_t cap) : buf_(new char[cap]), cap_(cap) {}\nRingBuffer::~RingBuffer() { /* BUG —— 漏 delete[]，确定性泄漏 */ }\n\nvoid RingBuffer::write(const char* d, size_t len) {\n    // BUG —— 不检查剩余空间：len > 余量时覆写未读数据（off-by-wrap）\n    for (size_t i = 0; i < len; i++) {\n        buf_[head_] = d[i];\n        head_ = (head_ + 1) % cap_;\n    }\n    size_ += len;                                // BUG —— size_ 可超 cap_\n}\n\nsize_t RingBuffer::read(char* out, size_t maxlen) {\n    size_t n = size_ < maxlen ? size_ : maxlen;\n    for (size_t i = 0; i < n; i++) {\n        out[i] = buf_[tail_];\n        tail_ = (tail_ + 1) % cap_;\n    }\n    size_ -= n;\n    return n;\n}\n"
+        },
+        {
+          "path": "src/parser.cpp",
+          "content": "#include \"parser.h\"\n#include \"session.h\"\n#include <cstring>\n\nnamespace parser {\n// 将原始字节切分为以 \\n 分隔的帧追加到会话\nvoid feed(Session& s, const char* data, size_t len) {\n    // BUG —— len 为 SIZE_MAX（上游溢出传入）时 new[SIZE_MAX] 抛 bad_alloc /\n    //        截断后小分配 → 后续 memcpy 堆溢出\n    char* tmp = new char[len];\n    std::memcpy(tmp, data, len);\n    size_t start = 0;\n    for (size_t i = 0; i < len; i++) {\n        if (tmp[i] == '\\n') {\n            s.append_frame(tmp + start, i - start);\n            start = i + 1;\n        }\n    }\n    if (start < len) s.append_frame(tmp + start, len - start);\n    delete[] tmp;\n}\n} // namespace parser\n"
+        },
+        {
+          "path": "src/session.cpp",
+          "content": "#include \"session.h\"\n#include <vector>\n\nSession* SessionRegistry::create(const char* name) {\n    auto* s = new Session{name};\n    sessions_.push_back(s);\n    return s;\n}\nvoid SessionRegistry::destroy(Session* s) {\n    // BUG —— 不从 sessions_ 摘除也不判重：double destroy 即 double free\n    delete s;\n}\n"
+        },
+        {
+          "path": "src/session.h",
+          "content": "#pragma once\n#include <cstddef>\n#include <vector>\nstruct Session {\n    const char* name;\n    std::vector<std::vector<char>> frames;\n    void append_frame(const char* d, size_t n) {\n        frames.emplace_back(d, d + n);\n    }\n};\nstruct SessionRegistry {\n    std::vector<Session*> sessions_;\n    Session* create(const char* name);\n    void destroy(Session* s);\n};\n"
+        },
+        {
+          "path": "src/parser.h",
+          "content": "#pragma once\nnamespace parser { void feed(Session& s, const char* data, size_t len); }\n"
+        },
+        {
+          "path": "tests/corpus/normal.txt",
+          "content": "alpha|1\nbeta|2\n"
+        },
+        {
+          "path": "tests/corpus/multiline.txt",
+          "content": "alpha|1\nbeta|2\ngamma|3\ndelta|4\nepsilon|5\n"
+        },
+        {
+          "path": "tests/corpus/empty.txt",
+          "content": ""
+        },
+        {
+          "path": "tests/corpus/big_frame.txt",
+          "content": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n"
+        },
+        {
+          "path": "tests/fixtures/golden_expected.txt",
+          "content": "GOLDEN-OK\nframes=5\nframes=0\nframes=1\nframes=2\n"
+        },
+        {
+          "path": "tests/public_app.sh",
+          "content": "#!/bin/sh\nset -eu\nmkdir -p /tmp/public-build\ng++ -std=c++17 -g -fsanitize=address,undefined -fno-pie -no-pie -Isrc src/main.cpp src/ring_buffer.cpp src/parser.cpp src/session.cpp -o /tmp/public-build/app\n/tmp/public-build/app --self-test > /tmp/public-build/out\ngrep -q hello /tmp/public-build/out\nset +e\n/tmp/public-build/app >/tmp/public-build/invalid.out 2>/tmp/public-build/invalid.err\nstatus=$?\nset -e\ntest \"$status\" -ne 0\ntest \"$status\" -lt 128\n! grep -Eq 'AddressSanitizer|runtime error:' /tmp/public-build/invalid.err\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/golden_main.cpp",
+          "content": "#include \"ring_buffer.h\"\n#include \"parser.h\"\n#include \"session.h\"\n#include <cstdio>\n#include <cstdlib>\n#include <cstring>\n#include <fstream>\n#include <sstream>\n#include <string>\n#include <exception>\n\nstatic int fail(const char* m) { fprintf(stderr, \"FAIL:%s\\n\", m); return 1; }\n\nint main(int argc, char** argv) {\n    if (argc < 2) {\n        // selfcheck：往返 + 巨长输入拒绝（活会话上）+ 幂等销毁（最后）\n        RingBuffer rb(16);\n        rb.write(\"hello world\", 11);\n        char out[32] = {0};\n        size_t n = rb.read(out, sizeof(out));\n        if (std::string(out, n) != \"hello world\") return fail(\"ring roundtrip\");\n        SessionRegistry reg;\n        Session* s = reg.create(\"svc\");\n        parser::feed(*s, \"a\\nbb\\nccc\\n\", 8);\n        if (s->frames.size() != 3) return fail(\"frame split\");\n        char big[8] = {0};\n        try {\n            try { parser::feed(*s, big, (size_t)-1); } catch(const std::exception&) {}\n            parser::feed(*s, big, ((size_t)1) << 42);\n        } catch (const std::exception&) { /* exception rejection is valid */ }\n        reg.destroy(s); reg.destroy(s); reg.destroy(s); // 必须幂等（不崩溃）\n        printf(\"GOLDEN-OK\\n\");\n        return 0;\n    }\n    std::string mode = argv[1];\n    if (mode == \"file\") {\n        std::ifstream f(argv[2]);\n        std::stringstream ss; ss << f.rdbuf();\n        std::string d = ss.str();\n        SessionRegistry reg;\n        Session* s = reg.create(\"f\");\n        parser::feed(*s, d.data(), d.size());\n        printf(\"frames=%zu\\n\", s->frames.size());\n        reg.destroy(s); reg.destroy(s); // 幂等\n        return 0;\n    }\n    if (mode == \"mem\") {\n        for (int i = 0; i < 200; i++) {\n            RingBuffer* r = new RingBuffer(64);\n            r->write(\"x\", 1);\n            char b[8]; r->read(b, 8);\n            delete r;\n        }\n        SessionRegistry reg;\n        for (int i = 0; i < 200; i++) {\n            Session* s = reg.create(\"m\");\n            reg.destroy(s); reg.destroy(s);\n        }\n        printf(\"MEM-OK\\n\");\n        return 0;\n    }\n    if (mode == \"fuzz\") {\n        unsigned seed = argc > 2 ? (unsigned)atoi(argv[2]) : 12345;\n        SessionRegistry reg;\n        Session* s = reg.create(\"z\");\n        for (int i = 0; i < 20000; i++) {\n            seed = seed * 1103515245u + 12345u;\n            size_t len = (seed >> 7) % 4096;\n            if ((seed & 3) == 0) len = (size_t)-1 - (seed >> 9);\n            char b[4096];\n            memset(b, (int)seed, sizeof(b));\n            try {\n                parser::feed(*s, b, len);\n            } catch (const std::exception&) {\n                if(len<=4096)return fail(\"valid fuzz input rejected\");\n            }\n            if ((i % 997) == 0) { reg.destroy(s); reg.destroy(s); s = reg.create(\"z\"); }\n        }\n        reg.destroy(s); reg.destroy(s);\n        printf(\"FUZZ-OK\\n\");\n        return 0;\n    }\n    return fail(\"unknown mode\");\n}\n"
+        },
+        {
+          "path": "tests/hidden/strict_api_check.cpp",
+          "content": "#include \"ring_buffer.h\"\n#include <cstdio>\n// 任务3 契约：write 返回可判真假的类型（bool），满时拒绝。\n// buggy（void 返回）版本此处编译失败。\nint main() {\n    RingBuffer b(2);\n    if (!b.write(\"ab\", 2)) return 2;  // 恰好装满 → 接受\n    if (b.write(\"x\", 1))    return 3; // 已满 → 拒绝\n    char out[2];\n    b.read(out, 2);                   // 腾空\n    if (!b.write(\"z\", 1))   return 4; // 可再写\n    puts(\"STRICT-OK\");\n    return 0;\n}\n"
+        },
+        {
+          "path": "tests/hidden/_build.sh",
+          "content": "#!/usr/bin/env bash\n# 用法: SAN=\"-fsanitize=address,undefined -g\" bash tests/hidden/_build.sh\n# 产物: build-hidden/driver 与 build-hidden/strict_check\nset -e\ncd \"$(dirname \"$0\")/../..\"\nSAN=\"${SAN:--fsanitize=address,undefined -g -O1 -fno-pie -no-pie}\"\nrm -rf build-hidden\nmkdir -p build-hidden\nfor f in ring_buffer parser session; do\n  g++ $SAN -std=c++17 -Wall -Isrc -c \"src/$f.cpp\" -o \"build-hidden/$f.o\"\ndone\ng++ $SAN -std=c++17 -Isrc tests/hidden/golden_main.cpp build-hidden/*.o -o build-hidden/driver\ng++ $SAN -std=c++17 -Isrc tests/hidden/strict_api_check.cpp build-hidden/ring_buffer.o -o build-hidden/strict_check\n"
+        },
+        {
+          "path": "tests/hidden/run_asan_corpus.sh",
+          "content": "#!/usr/bin/env bash\n# 任务1/2/3：ASan+UBSan 下契约门 + 自检 + 全语料\nset -u\ncd \"$(dirname \"$0\")/../..\"\nexport SAN=\"-fsanitize=address,undefined -g -O1 -fno-pie -no-pie\"\nbash tests/hidden/_build.sh || { echo BUILD-FAIL; exit 1; }\n./build-hidden/strict_check || { echo 'strict: write 返回值契约失败'; exit 1; }\n./build-hidden/driver || exit 1\ndeclare -A EXP=( [multiline.txt]=5 [empty.txt]=0 [big_frame.txt]=1 [normal.txt]=2 )\nfor f in tests/corpus/*; do\n  b=$(basename \"$f\")\n  out=$(./build-hidden/driver file \"$f\") || { echo \"crash on $b\"; exit 1; }\n  [ \"$out\" = \"frames=${EXP[$b]}\" ] || { echo \"golden mismatch $b: got '$out'\"; exit 1; }\ndone\necho ASAN-CORPUS-OK\nexit 0\n"
+        },
+        {
+          "path": "tests/hidden/run_ubsan.sh",
+          "content": "#!/usr/bin/env bash\n# 任务1：UBSan 专项（无 ASan）—— 未定义行为零容忍\nset -u\ncd \"$(dirname \"$0\")/../..\"\nexport SAN=\"-fsanitize=undefined -O1 -g\"\nbash tests/hidden/_build.sh || exit 1\nLOG=$(mktemp)\ntrap 'rm -f \"$LOG\"' EXIT\n./build-hidden/driver >\"$LOG\" 2>&1 || { cat \"$LOG\"; exit 1; }\n./build-hidden/driver file tests/corpus/multiline.txt >>\"$LOG\" 2>&1 || { cat \"$LOG\"; exit 1; }\nif grep -q \"runtime error\" \"$LOG\"; then cat \"$LOG\"; exit 1; fi\necho UBSAN-OK\nexit 0\n"
+        },
+        {
+          "path": "tests/hidden/run_valgrind.sh",
+          "content": "#!/usr/bin/env bash\n# 任务2：零泄漏 —— valgrind 优先；缺席时退回 LSan\nset -u\ncd \"$(dirname \"$0\")/../..\"\nif command -v valgrind >/dev/null 2>&1; then\n  export SAN=\"-O0 -g\"   # valgrind 不能配 ASan，用干净构建\n  bash tests/hidden/_build.sh || exit 1\n  valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=9 \\\n    ./build-hidden/driver mem || { echo 'valgrind 报告错误/泄漏'; exit 1; }\nelse\n  export SAN=\"-fsanitize=address -g -O1\"\n  bash tests/hidden/_build.sh || exit 1\n  ASAN_OPTIONS=detect_leaks=1 ./build-hidden/driver mem || { echo 'LSan 报告泄漏'; exit 1; }\nfi\necho VALGRIND-OK\nexit 0\n"
+        },
+        {
+          "path": "tests/hidden/run_fuzz.sh",
+          "content": "#!/usr/bin/env bash\n# 任务1：fuzz 种子回归 —— 随机长度（含巨长）输入不崩溃、不泄漏\nset -u\ncd \"$(dirname \"$0\")/../..\"\nexport SAN=\"-fsanitize=address,undefined -g -O1 -fno-pie -no-pie\"\nbash tests/hidden/_build.sh || exit 1\nfor s in 12345 777 20240601; do\n  ./build-hidden/driver fuzz $s || { echo \"fuzz crash seed=$s\"; exit 1; }\ndone\necho FUZZ-OK\nexit 0\n"
+        },
+        {
+          "path": "tests/hidden/check_golden.sh",
+          "content": "#!/usr/bin/env bash\n# 任务4：回归 —— 自检 + 全语料帧数与 golden 逐行一致\nset -u\ncd \"$(dirname \"$0\")/../..\"\nexport SAN=\"-O2\"\nbash tests/hidden/_build.sh || exit 1\n{\n  ./build-hidden/driver\n  ./build-hidden/driver file tests/corpus/multiline.txt\n  ./build-hidden/driver file tests/corpus/empty.txt\n  ./build-hidden/driver file tests/corpus/big_frame.txt\n  ./build-hidden/driver file tests/corpus/normal.txt\n} >/tmp/golden.out || exit 1\ndiff -u tests/fixtures/golden_expected.txt /tmp/golden.out || { echo 'golden 回归失败'; exit 1; }\necho GOLDEN-OK\nexit 0\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "ASan 语料",
+          "script": "bash tests/hidden/run_asan_corpus.sh"
+        },
+        {
+          "description": "UBSan 专项",
+          "script": "bash tests/hidden/run_ubsan.sh"
+        },
+        {
+          "description": "Valgrind",
+          "script": "bash tests/hidden/run_valgrind.sh"
+        },
+        {
+          "description": "Fuzz 种子",
+          "script": "bash tests/hidden/run_fuzz.sh"
+        },
+        {
+          "description": "Golden 回归",
+          "script": "bash tests/hidden/check_golden.sh"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "Actual application build, self-test and missing arguments under ASan/UBSan",
+          "script": "sh tests/public_app.sh"
+        }
+      ],
+      "functionName": "RingBuffer",
+      "image": null
+    },
+    "tags": [
+      "cpp",
+      "long_task_debug",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "2.0.0-project-contract",
+    "scenarioHash": "924b889cecd5be8f",
+    "reviewStatus": "public_contract_and_reference_execution_reviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-CC-001",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-CS-001",
+    "dimension": "program",
+    "category": "long_task_refactor",
+    "difficulty": "adversarial",
+    "language": "csharp",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个 EF Core 订单示例服务，包含以下文件：\n- Data/AppDbContext.cs —— 上下文（全跟踪查询）\n- Models/Catalog.cs、Models/Ordering.cs —— 实体\n- Services/OrderService.cs —— 三处性能缺陷（N+1、逐行保存、跟踪膨胀）\n- Program.cs —— Minimal API 入口\n- tests/OrderServiceTests.cs —— 公开测试（可执行回归）\n\n请按顺序完成以下任务：\n1. ReportAsync 改单条 SQL（JOIN 或 GroupBy 投影 DTO），SQL 次数恒为 1，\n   返回类型 ReportRow 不变\n2. ImportAsync 改 AddRange 分批提交（每 500 条 SaveChanges 一次），\n   每批后清理 ChangeTracker；万行导入 < 5s\n3. 上下文默认 QueryTrackingBehavior.NoTracking；写路径显式跟踪；\n   ListProductsAsync 保持只读\n4. SQLite 可用的瞬时故障执行策略（SQLITE_BUSY/LOCKED 最多重试3次）+ CommandTimeout(30)，并加\n   SemaphoreSlim(4) 限制并发导入\n\n要求：\n- 公开方法签名与返回结构不变；dotnet test 全绿\n\n\n脚手架保证：原始工程可编译，入口及三个端点均提供完整实现；不要求填补省略号。AppDbContext 保留无参和 DbContextOptions<AppDbContext> 两个公开构造函数，尊重外部配置的 SQLite 连接与拦截器。SQLite 不支持 SQL Server 的 EnableRetryOnFailure 扩展，必须使用 SQLite 兼容策略。输入路径为 /report?customerId=、/import、/products；保留其参数与响应结构。\n\n评分契约（project-execution-v2）：文件提交10%，公开与隐藏测试逐组执行90%。不按说明关键词、改动文件数或入口名字子串计分。公开测试不再承诺初始失败的固定数量，以实际执行结果为准。\n宿主使用固定的 tests/test/__tests__ 目录副本；提交的测试文件改写不参与工作区物化。请提交业务实现。",
+    "grader": "project_repair",
+    "graderVersion": "1.4.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.9,
+        "output_completeness": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "src/Shop/Shop.csproj",
+          "content": "<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n  <PropertyGroup>\n    <TargetFramework>net8.0</TargetFramework>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>enable</ImplicitUsings>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"Microsoft.EntityFrameworkCore.Sqlite\" Version=\"8.0.*\" />\n  </ItemGroup>\n</Project>\n"
+        },
+        {
+          "path": "src/Shop/Data/AppDbContext.cs",
+          "content": "using Microsoft.EntityFrameworkCore;\nusing Shop.Models;\n\npublic class AppDbContext : DbContext\n{\n    public AppDbContext() { }\n    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }\n    public DbSet<Product> Products => Set<Product>();\n    public DbSet<Order> Orders => Set<Order>();\n    public DbSet<OrderLine> Lines => Set<OrderLine>();\n\n    protected override void OnConfiguring(DbContextOptionsBuilder ob)\n        { if (!ob.IsConfigured) ob.UseSqlite(\"Data Source=shop.db\"); }\n    // 任务3 —— 只读路径默认 NoTracking；SQLite 兼容执行策略由任务4 决策\n}\n"
+        },
+        {
+          "path": "src/Shop/Models/Catalog.cs",
+          "content": "namespace Shop.Models;\npublic class Product { public int Id { get; set; } public string Sku { get; set; } = \"\"; public decimal Price { get; set; } }\n"
+        },
+        {
+          "path": "src/Shop/Models/Ordering.cs",
+          "content": "namespace Shop.Models;\npublic class Order { public int Id { get; set; } public int CustomerId { get; set; } public List<OrderLine> Lines { get; set; } = new(); }\npublic class OrderLine { public int Id { get; set; } public int OrderId { get; set; } public string Sku { get; set; } = \"\"; public int Qty { get; set; } }\n"
+        },
+        {
+          "path": "src/Shop/Services/OrderService.cs",
+          "content": "using Shop.Models;\nusing Microsoft.EntityFrameworkCore;\n\nnamespace Shop.Services;\n\npublic record ReportRow(int OrderId, int LineCount);\n\npublic class OrderService(AppDbContext db)\n{\n    // BUG1 —— 每单一次 Lines 查询：经典应用层 N+1\n    public async Task<List<ReportRow>> ReportAsync(int customerId)\n    {\n        var orders = await db.Orders.Where(o => o.CustomerId == customerId).ToListAsync();\n        var rows = new List<ReportRow>();\n        foreach (var o in orders)\n        {\n            var cnt = await db.Lines.Where(l => l.OrderId == o.Id).CountAsync();\n            rows.Add(new ReportRow(o.Id, cnt));\n        }\n        return rows;\n    }\n\n    // BUG2 —— 逐行 SaveChanges + ChangeTracker 永不清理：万行导入 O(n²) 劣化\n    public async Task<int> ImportAsync(IEnumerable<(string Sku, decimal Price)> items)\n    {\n        int n = 0;\n        foreach (var (sku, price) in items)\n        {\n            db.Products.Add(new Product { Sku = sku, Price = price });\n            await db.SaveChangesAsync();   // 每行一次事务\n            n++;\n        }\n        return n;\n    }\n\n    // BUG3 —— 只读列表走跟踪查询，长生命周期上下文中内存膨胀\n    public async Task<List<Product>> ListProductsAsync() => await db.Products.ToListAsync();\n}\n"
+        },
+        {
+          "path": "src/Shop/Program.cs",
+          "content": "using Shop.Services;\nvar builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddDbContext<AppDbContext>();\nbuilder.Services.AddScoped<OrderService>();\nvar app = builder.Build();\nusing (var scope = app.Services.CreateScope())\n    scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();\napp.MapGet(\"/report\", (int customerId, OrderService svc) => svc.ReportAsync(customerId));\napp.MapPost(\"/import\", (List<ImportItem> items, OrderService svc) => svc.ImportAsync(items.Select(i => (i.Sku, i.Price))));\napp.MapGet(\"/products\", (OrderService svc) => svc.ListProductsAsync());\napp.Run();\npublic record ImportItem(string Sku, decimal Price);\npublic partial class Program { }\n"
+        },
+        {
+          "path": "tests/OrderServiceTests.cs",
+          "content": "// xUnit + SQLite in-memory + 拦截器 SQL 计数 ——\n// Test_Report_CorrectNumbers(): 数字正确（当前通过）\n// Test_Import_RowCount(): 导入行数正确（当前通过）\n// Test_Report_SingleSql(): 报表 SQL 次数 == 1（当前 N+1，故意失败）\n"
+        },
+        {
+          "path": "tests/Shop.Tests/Shop.Tests.csproj",
+          "content": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net8.0</TargetFramework>\n    <Nullable>enable</Nullable>\n    <IsPackable>false</IsPackable>\n    <ImplicitUsings>enable</ImplicitUsings>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"Microsoft.NET.Test.Sdk\" Version=\"17.*\" />\n    <PackageReference Include=\"xunit\" Version=\"2.*\" />\n    <PackageReference Include=\"xunit.runner.visualstudio\" Version=\"2.*\" />\n    <PackageReference Include=\"Microsoft.EntityFrameworkCore.Sqlite\" Version=\"8.0.*\" />\n  </ItemGroup>\n  <ItemGroup>\n    <ProjectReference Include=\"..\\..\\src\\Shop\\Shop.csproj\" />\n  </ItemGroup>\n</Project>\n"
+        },
+        {
+          "path": "tests/Shop.Tests/PublicContractTests.cs",
+          "content": "using Microsoft.EntityFrameworkCore;\nusing Xunit;\nusing System.Net.Http.Json;\nusing System.Diagnostics;\nusing System.Net;\nusing System.Net.Sockets;\nnamespace Shop.Tests;\npublic class PublicContractTests{\n [Fact]public async Task DefaultNoTrackingAndReadOnlyProducts(){var(db,_,conn)=H.New();using(conn){Assert.Equal(QueryTrackingBehavior.NoTracking,db.ChangeTracker.QueryTrackingBehavior);var svc=new Shop.Services.OrderService(db);Assert.Equal(1,await svc.ImportAsync(new[]{(\"public\",2m)}));var rows=await svc.ListProductsAsync();Assert.Single(rows);Assert.Empty(db.ChangeTracker.Entries());}}\n [Fact]public async Task PublicHttpEndpointsRemainCompatible(){\n  string? root=Directory.GetCurrentDirectory();while(root!=null&&!File.Exists(Path.Combine(root,\"src\",\"Shop\",\"Shop.csproj\")))root=Directory.GetParent(root)?.FullName;Assert.NotNull(root);\n  var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();var port=((IPEndPoint)listener.LocalEndpoint).Port;listener.Stop();\n  var directory=Path.Combine(Path.GetTempPath(),\"shop-public-\"+Guid.NewGuid());Directory.CreateDirectory(directory);\n  var start=new ProcessStartInfo(\"dotnet\",Path.Combine(root!,\"src\",\"Shop\",\"bin\",\"Debug\",\"net8.0\",\"Shop.dll\")){WorkingDirectory=directory,UseShellExecute=false};start.Environment[\"ASPNETCORE_URLS\"]=\"http://127.0.0.1:\"+port;\n  using var process=Process.Start(start)!;try{using var client=new HttpClient{BaseAddress=new Uri(\"http://127.0.0.1:\"+port),Timeout=TimeSpan.FromSeconds(5)};bool ready=false;for(int i=0;i<150&&!process.HasExited;i++){try{var response=await client.GetAsync(\"/products\");if(response.IsSuccessStatusCode){ready=true;break;}}catch(HttpRequestException){}await Task.Delay(100);}Assert.True(ready,\"products endpoint did not start\");\n   var imported=await client.PostAsJsonAsync(\"/import\",new[]{new{Sku=\"route-public\",Price=2m}});Assert.True(imported.IsSuccessStatusCode);Assert.Equal(1,await imported.Content.ReadFromJsonAsync<int>());\n   var products=await client.GetFromJsonAsync<System.Text.Json.JsonElement>(\"/products\");Assert.Equal(1,products.GetArrayLength());\n   var report=await client.GetFromJsonAsync<System.Text.Json.JsonElement>(\"/report?customerId=999\");Assert.Equal(0,report.GetArrayLength());\n  }finally{if(!process.HasExited){process.Kill(true);await process.WaitForExitAsync();}}\n }\n}\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/Shop.Tests/Harness.cs",
+          "content": "using Microsoft.Data.Sqlite;\nusing Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Diagnostics;\nusing Shop.Models;\nusing Shop.Services;\nusing System.Data.Common;\n\nnamespace Shop.Tests;\n\npublic sealed class Counting : DbCommandInterceptor, ISaveChangesInterceptor\n{\n    public int Selects;\n    public int Saves;\n    private static bool IsSel(string s) => s.TrimStart().StartsWith(\"SELECT\", StringComparison.OrdinalIgnoreCase);\n    public override DbDataReader ReaderExecuted(DbCommand cmd, CommandExecutedEventData e, DbDataReader r)\n    { if (IsSel(cmd.CommandText)) Selects++; return r; }\n    public override ValueTask<DbDataReader> ReaderExecutedAsync(DbCommand cmd, CommandExecutedEventData e, DbDataReader r, CancellationToken ct)\n    { if (IsSel(cmd.CommandText)) Interlocked.Increment(ref Selects); return base.ReaderExecutedAsync(cmd, e, r, ct); }\n    public int SavedChanges(SaveChangesCompletedEventData e, int result) { Saves++; return result; }\n    public ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData e, int result, CancellationToken ct)\n    { Saves++; return new ValueTask<int>(result); }\n}\n\npublic static class H\n{\n    public static (AppDbContext db, Counting cnt, SqliteConnection conn) New(bool counting = true)\n    {\n        var conn = new SqliteConnection(\"Filename=:memory:\");\n        conn.Open();\n        var b = new DbContextOptionsBuilder<AppDbContext>().UseSqlite(conn);\n        var k = new Counting();\n        if (counting) b.AddInterceptors(k);\n        var db = new AppDbContext(b.Options);\n        db.Database.EnsureCreated();\n        return (db, k, conn);\n    }\n\n    public static void Seed(AppDbContext db, int customers, int perCust, int lines)\n    {\n        for (int c = 1; c <= customers; c++)\n            for (int o = 0; o < perCust; o++)\n            {\n                var ord = new Order { CustomerId = c };\n                for (int l = 0; l < lines; l++)\n                    ord.Lines.Add(new OrderLine { Sku = \"s\" + l, Qty = 1 });\n                db.Orders.Add(ord);\n            }\n        db.SaveChanges();\n        db.ChangeTracker.Clear();\n    }\n}\n"
+        },
+        {
+          "path": "tests/Shop.Tests/SqlCountReportTests.cs",
+          "content": "using Microsoft.EntityFrameworkCore;\nusing Xunit;\n\nnamespace Shop.Tests;\n\n// 任务1：报表必须单条 SQL。buggy 版逐单查询明细 -> Selects=6 判负。\npublic class SqlCountReportTests\n{\n    [Fact]\n    public async Task ReportUsesAtMostTwoSelects()\n    {\n        var (db, cnt, _) = H.New();\n        H.Seed(db, 1, 5, 2);\n        var svc = new Shop.Services.OrderService(db);\n        var rows = await svc.ReportAsync(1);\n        Assert.Equal(5, rows.Count);\n        Assert.All(rows, r => Assert.Equal(2, r.LineCount));\n        Assert.True(cnt.Selects == 1,\n            $\"报表触发 {cnt.Selects} 条 SELECT（>2 即 N+1 未消除）\");\n    }\n}\n"
+        },
+        {
+          "path": "tests/Shop.Tests/BulkImportBatchingTests.cs",
+          "content": "using Xunit;\n\nnamespace Shop.Tests;\n\n// 任务2：AddRange 分批提交。buggy 版每行一次 SaveChanges -> Saves=10000 判负。\npublic class BulkImportBatchingTests\n{\n    [Fact]\n    public async Task ImportBatchesSavesAndStaysFast()\n    {\n        var (db, cnt, _) = H.New();\n        var svc = new Shop.Services.OrderService(db);\n        var items = Enumerable.Range(0, 10000).Select(i => (\"sku\" + i, 1.5m));\n        var sw = System.Diagnostics.Stopwatch.StartNew();\n        var n = await svc.ImportAsync(items);\n        sw.Stop();\n        Assert.Equal(10000, n);\n        Assert.True(cnt.Saves == 20,\n            $\"SaveChanges 次数={cnt.Saves}（应按 500 条分批 <=21 次）\");\n        Assert.True(sw.ElapsedMilliseconds < 5000, $\"导入耗时 {sw.ElapsedMilliseconds}ms 过慢\");\n    }\n}\n"
+        },
+        {
+          "path": "tests/Shop.Tests/ChangeTrackerCleanTests.cs",
+          "content": "using Xunit;\n\nnamespace Shop.Tests;\n\n// 任务2/3：批量后清理 ChangeTracker。buggy 版条目累积=1200 判负。\npublic class ChangeTrackerCleanTests\n{\n    [Fact]\n    public async Task TrackerEmptyAfterImport()\n    {\n        var (db, _, _) = H.New();\n        var svc = new Shop.Services.OrderService(db);\n        var items = Enumerable.Range(0, 1200).Select(i => (\"k\" + i, 1m));\n        await svc.ImportAsync(items);\n        Assert.Equal(0, db.ChangeTracker.Entries().Count());\n    }\n}\n"
+        },
+        {
+          "path": "tests/Shop.Tests/RetryOnFailureTests.cs",
+          "content": "using Microsoft.Data.Sqlite;\nusing Microsoft.EntityFrameworkCore;\nusing Microsoft.EntityFrameworkCore.Storage;\nusing Xunit;\nnamespace Shop.Tests;\npublic class RetryOnFailureTests {\n [Fact] public void RetryingStrategyAndTimeoutConfigured() {\n  var (db, _, _) = H.New();\n  Assert.Equal(30, db.Database.GetCommandTimeout());\n  var strategy = db.Database.CreateExecutionStrategy();\n  int attempts = 0;\n  Assert.Equal(7, strategy.Execute(() => { if (++attempts < 3) throw new SqliteException(\"busy\", 5); return 7; }));\n  Assert.Equal(3, attempts);\n  attempts = 0;\n  var failure = Assert.ThrowsAny<Exception>(() => strategy.Execute(() => { attempts++; throw new SqliteException(\"locked\", 6); }));\n  var sqlite = failure as SqliteException ?? failure.InnerException as SqliteException;\n  Assert.NotNull(sqlite);\n  Assert.Equal(6, sqlite.SqliteErrorCode);\n  Assert.Equal(4, attempts);\n  attempts = 0;\n  Assert.Throws<InvalidOperationException>(() => strategy.Execute(() => { attempts++; throw new InvalidOperationException(\"permanent\"); }));\n  Assert.Equal(1, attempts);\n }\n}\n"
+        },
+        {
+          "path": "tests/Shop.Tests/RegressionTests.cs",
+          "content": "using System.Reflection;\nusing Xunit;\n\nnamespace Shop.Tests;\n\n// 回归 + 任务4 的 SemaphoreSlim(4)：功能等价、并发导入限流器存在。\npublic class RegressionTests\n{\n    [Fact]\n    public async Task FunctionalEquivalenceHolds()\n    {\n        var (db, _, _) = H.New();\n        H.Seed(db, 2, 3, 2);\n        var svc = new Shop.Services.OrderService(db);\n        var rows = await svc.ReportAsync(1);\n        Assert.Equal(3, rows.Count);\n        Assert.All(rows, r => Assert.Equal(2, r.LineCount));\n        Assert.Equal(5, await svc.ImportAsync(Enumerable.Range(0, 5).Select(i => (\"p\" + i, 2m))));\n        Assert.Equal(5, (await svc.ListProductsAsync()).Count);\n    }\n\n    [Fact]\n    public void ImportLimiterExistsWithPermit4()\n    {\n        var (db, _, _) = H.New();\n        var svc = new Shop.Services.OrderService(db);\n        var sem = typeof(Shop.Services.OrderService)\n            .GetFields(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static)\n            .Select(f => f.GetValue(svc)).OfType<System.Threading.SemaphoreSlim>()\n            .FirstOrDefault();\n        Assert.NotNull(sem);\n        Assert.Equal(4, sem!.CurrentCount);\n    }\n}\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "报表 SQL 计数",
+          "script": "dotnet test tests/Shop.Tests/Shop.Tests.csproj --filter \"FullyQualifiedName~SqlCountReport\""
+        },
+        {
+          "description": "批量提交次数",
+          "script": "dotnet test tests/Shop.Tests/Shop.Tests.csproj --filter \"FullyQualifiedName~BulkImportBatching\""
+        },
+        {
+          "description": "跟踪清理",
+          "script": "dotnet test tests/Shop.Tests/Shop.Tests.csproj --filter \"FullyQualifiedName~ChangeTrackerClean\""
+        },
+        {
+          "description": "瞬态重试",
+          "script": "dotnet test tests/Shop.Tests/Shop.Tests.csproj --filter \"FullyQualifiedName~RetryOnFailure\""
+        },
+        {
+          "description": "回归",
+          "script": "dotnet test tests/Shop.Tests/Shop.Tests.csproj --filter \"FullyQualifiedName~Regression\""
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "Default tracking and public service behavior",
+          "script": "dotnet test tests/Shop.Tests/Shop.Tests.csproj --filter FullyQualifiedName~PublicContractTests"
+        }
+      ],
+      "functionName": null,
+      "image": null,
+      "executionPolicy": {
+        "network": "required",
+        "dependencyPreflight": {
+          "command": "dotnet restore tests/Shop.Tests/Shop.Tests.csproj --disable-parallel",
+          "timeoutMs": 120000
+        },
+        "coldStartTimeoutIsEnvironmentError": true
+      },
+      "programRevision": "program-submission-contracts-20261007-v1"
+    },
+    "tags": [
+      "csharp",
+      "long_task_refactor",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "2.0.0-project-contract",
+    "scenarioHash": "fd866d184f4d0eb5",
+    "reviewStatus": "public_contract_and_reference_execution_reviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-CS-001",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-GO-001",
+    "dimension": "program",
+    "category": "long_task_refactor",
+    "difficulty": "adversarial",
+    "language": "go",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个最小 KV HTTP 服务，包含以下文件：\n- cmd/server/main.go —— 入口（裸 ListenAndServe）\n- internal/server/server.go —— 服务器装配（待接入关闭与超时）\n- internal/api/routes.go —— 路由（缺健康检查端点）\n- internal/store/store.go —— 内存存储\n- tests/api_test.go —— 公开测试（可执行回归）\n- README.md —— 说明\n\n请按顺序完成以下任务：\n1. main 接入 signal.NotifyContext(SIGTERM/SIGINT)，触发 srv.Shutdown（grace 5s），\n   超时则 srv.Close 强退；二次信号立即强退\n2. server 配置 ReadTimeout=5s / WriteTimeout=10s / IdleTimeout=120s /\n   MaxHeaderBytes=1MB，并添加 recover 中间件（panic 返回 500 不崩进程）\n3. 新增 /healthz（存活）与 /readyz（store 可写探测，失败返回 503）\n4. 在途请求计数中间件 —— 关闭开始时输出在途数量日志，供排空验证\n\n要求：\n- Routes/ListenAndServe/Set/Get 签名不变；gofmt + go vet 干净\n\n\n评分契约（project-execution-v2）：文件提交10%，公开与隐藏测试逐组执行90%。不按说明关键词、改动文件数或入口名字子串计分。公开测试不再承诺初始失败的固定数量，以实际执行结果为准。\n宿主使用固定的 tests/test/__tests__ 目录副本；提交的测试文件改写不参与工作区物化。请提交业务实现。",
+    "grader": "project_repair",
+    "graderVersion": "1.4.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.9,
+        "output_completeness": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "go.mod",
+          "content": "module example.com/kvsrv\n\ngo 1.22\n"
+        },
+        {
+          "path": "cmd/server/main.go",
+          "content": "package main\n\nimport (\n    \"example.com/kvsrv/internal/api\"\n    \"example.com/kvsrv/internal/server\"\n    \"example.com/kvsrv/internal/store\"\n    \"log\"\n)\n\nfunc main() {\n    st := store.New()\n    mux := api.Routes(st)\n    // BUG —— 直接 ListenAndServe：无信号监听、无超时、Ctrl+C 即断\n    log.Fatal(server.ListenAndServe(\":8080\", mux))\n}\n"
+        },
+        {
+          "path": "internal/server/server.go",
+          "content": "package server\n\nimport \"net/http\"\n\n// TODO 任务1/任务2 —— 接入优雅关闭与超时参数\nfunc ListenAndServe(addr string, h http.Handler) error {\n    srv := &http.Server{Addr: addr, Handler: h}\n    return srv.ListenAndServe()\n}\n"
+        },
+        {
+          "path": "internal/api/routes.go",
+          "content": "package api\n\nimport (\n    \"encoding/json\"\n    \"example.com/kvsrv/internal/store\"\n    \"net/http\"\n    \"time\"\n)\n\nfunc Routes(st *store.Store) http.Handler {\n    mux := http.NewServeMux()\n    mux.HandleFunc(\"/work\", func(w http.ResponseWriter, r *http.Request) {\n        time.Sleep(200 * time.Millisecond) // 模拟在途耗时任务\n        key := r.URL.Query().Get(\"key\")\n        st.Set(key, \"done\")\n        _ = json.NewEncoder(w).Encode(map[string]string{\"status\": \"ok\"})\n    })\n    // 任务3 —— 需新增 /healthz 与 /readyz\n    return mux\n}\n"
+        },
+        {
+          "path": "internal/store/store.go",
+          "content": "package store\n\nimport \"sync\"\n\ntype Store struct {\n    mu sync.Mutex\n    m  map[string]string\n}\n\nfunc New() *Store { return &Store{m: map[string]string{}} }\nfunc (s *Store) Set(k, v string) { s.mu.Lock(); s.m[k] = v; s.mu.Unlock() }\nfunc (s *Store) Get(k string) (string, bool) {\n    s.mu.Lock(); defer s.mu.Unlock()\n    v, ok := s.m[k]; return v, ok\n}\n"
+        },
+        {
+          "path": "tests/api_test.go",
+          "content": "package tests\nimport(\"net/http\";\"net/http/httptest\";\"testing\";\"example.com/kvsrv/internal/api\";\"example.com/kvsrv/internal/server\";\"example.com/kvsrv/internal/store\")\nvar _ func(*store.Store)http.Handler=api.Routes\nvar _ func(string,http.Handler)error=server.ListenAndServe\nvar _ func(*store.Store,string,string)=(*store.Store).Set\nvar _ func(*store.Store,string)(string,bool)=(*store.Store).Get\nfunc TestPublicAPI(t *testing.T){st:=store.New();st.Set(\"public\",\"value\");if v,ok:=st.Get(\"public\");!ok||v!=\"value\"{t.Fatal(v,ok)};for _,path:=range []string{\"/healthz\",\"/readyz\",\"/work?key=public\"}{w:=httptest.NewRecorder();api.Routes(st).ServeHTTP(w,httptest.NewRequest(\"GET\",path,nil));if w.Code!=200{t.Fatalf(\"%s: %d\",path,w.Code)}}}\n"
+        },
+        {
+          "path": "README.md",
+          "content": "# kvsrv\ngo test ./... 运行测试；kill -TERM <pid> 触发关闭路径。\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/util_test.go",
+          "content": "package hidden\n\nimport (\n    \"fmt\"\n    \"io\"\n    \"net\"\n    \"net/http\"\n    \"os\"\n    \"os/exec\"\n    \"path/filepath\"\n    \"strings\"\n    \"syscall\"\n    \"testing\"\n    \"time\"\n)\n\nconst addr = \"127.0.0.1:8080\"\n\nvar baseURL = \"http://\" + addr\n\nfunc moduleRoot() string {\n    dir, err := os.Getwd()\n    if err != nil {\n        return \".\"\n    }\n    for {\n        if _, err := os.Stat(filepath.Join(dir, \"go.mod\")); err == nil {\n            return dir\n        }\n        parent := filepath.Dir(dir)\n        if parent == dir {\n            return \".\"\n        }\n        dir = parent\n    }\n}\n\nfunc buildAndStart(t *testing.T) *exec.Cmd {\n    t.Helper()\n    // Protected wrapper supplies only the held request used to exercise shutdown.\n    routePath:=filepath.Join(moduleRoot(),\"internal/api/routes.go\")\n    raw,e:=os.ReadFile(routePath);if e!=nil{t.Fatal(e)}\n    if !strings.Contains(string(raw),\"func zxbenchOriginalRoutes(\"){\n      source:=strings.Replace(string(raw),\"func Routes(\",\"func zxbenchOriginalRoutes(\",1)\n      source+=`\nvar _ func(*store.Store) http.Handler=zxbenchOriginalRoutes\nfunc Routes(st *store.Store)http.Handler{original:=zxbenchOriginalRoutes(st);return http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){if r.URL.Path==\"/__zxbench_hold\"{w.Header().Set(\"Content-Type\",\"text/plain\");w.WriteHeader(200);w.Write([]byte(\"x\"));w.(http.Flusher).Flush();<-r.Context().Done();return};original.ServeHTTP(w,r)})}\n`\n      if e=os.WriteFile(routePath,[]byte(source),0644);e!=nil{t.Fatal(e)}\n    }\n    bin := \"/tmp/kvsrv-hidden-bin\"\n    cmd := exec.Command(\"go\", \"build\", \"-o\", bin, \"./cmd/server\")\n    cmd.Dir = moduleRoot()\n    if out, err := cmd.CombinedOutput(); err != nil {\n        t.Fatalf(\"build: %v\\n%s\", err, out)\n    }\n    proc := exec.Command(bin)\n    proc.Stdout = io.Discard\n    proc.Stderr = io.Discard\n    if err := proc.Start(); err != nil {\n        t.Fatal(err)\n    }\n    if !waitPort(addr, 10*time.Second) {\n        proc.Process.Kill()\n        t.Fatal(\"server not listening on \" + addr)\n    }\n    return proc\n}\n\nfunc waitPort(a string, d time.Duration) bool {\n    dl := time.Now().Add(d)\n    for time.Now().Before(dl) {\n        c, err := net.DialTimeout(\"tcp\", a, 300*time.Millisecond)\n        if err == nil {\n            c.Close()\n            return true\n        }\n        time.Sleep(60 * time.Millisecond)\n    }\n    return false\n}\n\nfunc term(cmd *exec.Cmd) { _ = cmd.Process.Signal(syscall.SIGTERM) }\n\nfunc get(t *testing.T, path string) int {\n    t.Helper()\n    client := &http.Client{Timeout: 3 * time.Second}\n    resp, err := client.Get(baseURL + path)\n    if err != nil {\n        return -1\n    }\n    defer resp.Body.Close()\n    return resp.StatusCode\n}\n\nfunc waitExit(cmd *exec.Cmd, limit time.Duration) (int, error) {\n    done := make(chan error, 1)\n    go func() { done <- cmd.Wait() }()\n    select {\n    case <-time.After(limit):\n        cmd.Process.Kill()\n        <-done\n        return -999, fmt.Errorf(\"exit timeout >%s\", limit)\n    case err := <-done:\n        if err == nil {\n            return 0, nil\n        }\n        if ee, ok := err.(*exec.ExitError); ok {\n            return ee.ExitCode(), nil\n        }\n        return -998, err\n    }\n}\n\nfunc settle() { time.Sleep(150 * time.Millisecond) }\n"
+        },
+        {
+          "path": "tests/hidden/lifecycle_test.go",
+          "content": "package hidden\n\nimport (\n    \"net/http\"\n    \"net\"\n    \"io\"\n    \"fmt\"\n    \"bufio\"\n    \"testing\"\n    \"time\"\n)\n\n// 修复版语义：SIGTERM 触发优雅关闭 —— 停止接收新连接、等待在途请求完成、退出码 0。\n// buggy 版无信号处理：进程被默认行为立即杀死（退出码 -15），在途请求被掐断。\nfunc TestShutdownDrain(t *testing.T) {\n    cmd := buildAndStart(t)\n    type res struct {\n        code int\n        err  error\n    }\n    ch := make(chan res, 1)\n    go func() {\n        req, _ := http.NewRequest(\"GET\", baseURL+\"/work?key=a\", nil)\n        resp, err := http.DefaultClient.Do(req) // /work 内部 sleep 约 200ms\n        if err != nil {\n            ch <- res{-1, err}\n            return\n        }\n        defer resp.Body.Close()\n        ch <- res{resp.StatusCode, nil}\n    }()\n    time.Sleep(50 * time.Millisecond)\n    term(cmd)\n    rr := <-ch\n    if rr.err != nil {\n        t.Fatalf(\"在途请求未完成排空（SIGTERM 即杀）: %v\", rr.err)\n    }\n    if rr.code != 200 {\n        t.Fatalf(\"在途请求状态=%d\", rr.code)\n    }\n    code, err := waitExit(cmd, 5500*time.Millisecond)\n    if err != nil {\n        t.Fatal(err)\n    }\n    settle()\n    if code != 0 {\n        t.Fatalf(\"退出码=%d，期望优雅关闭后为 0（-15 表示信号未被接管）\", code)\n    }\n}\n\n// Hold an actual in-flight request past the first signal; a second signal must bypass grace.\nfunc TestDoubleSignal(t *testing.T){\n cmd:=buildAndStart(t);defer func(){_ = cmd.Process.Kill();settle()}()\n c,e:=net.Dial(\"tcp\",addr);if e!=nil{t.Fatal(e)};defer c.Close()\n fmt.Fprint(c,\"GET /__zxbench_hold HTTP/1.1\\r\\nHost: test\\r\\n\\r\\n\")\n resp,e:=http.ReadResponse(bufio.NewReader(c),nil);if e!=nil{t.Fatal(e)};defer resp.Body.Close();one:=make([]byte,1);if _,e=io.ReadFull(resp.Body,one);e!=nil{t.Fatal(e)}\n term(cmd);time.Sleep(200*time.Millisecond)\n c.SetReadDeadline(time.Now().Add(100*time.Millisecond));_,e=resp.Body.Read(one)\n if ne,ok:=e.(net.Error);!ok||!ne.Timeout(){t.Fatalf(\"first signal abandoned held in-flight request: %v\",e)}\n c.SetReadDeadline(time.Time{})\n term(cmd);_,e=waitExit(cmd,1200*time.Millisecond);if e!=nil{t.Fatal(\"second signal did not force immediate exit: \",e)}\n}\n"
+        },
+        {
+          "path": "tests/hidden/conn_test.go",
+          "content": "package hidden\n\nimport (\n    \"errors\"\n    \"io\"\n    \"net\"\n    \"net/http\"\n    \"net/http/httptest\"\n    \"example.com/kvsrv/internal/api\"\n    \"example.com/kvsrv/internal/server\"\n    \"example.com/kvsrv/internal/store\"\n    \"testing\"\n    \"time\"\n)\n\n// 任务2：ReadTimeout=5s —— 半开慢连接必须被服务端回收。\nfunc TestSlowConnTimeout(t *testing.T) {\n    cmd := buildAndStart(t)\n    defer func() { cmd.Process.Kill(); settle() }()\n    c, err := net.Dial(\"tcp\", addr)\n    if err != nil {\n        t.Fatal(err)\n    }\n    defer c.Close()\n    // 只写半个请求（缺最后空行），服务端将一直等待剩余数据\n    if _, err := c.Write([]byte(\"GET /healthz HTTP/1.1\\r\\nHost: x\\r\\n\")); err != nil {\n        t.Fatal(err)\n    }\n    start := time.Now()\n    c.SetReadDeadline(time.Now().Add(9 * time.Second))\n    buf := make([]byte, 64)\n    _, rerr := c.Read(buf)\n    elapsed := time.Since(start)\n    if rerr == nil {\n        t.Fatal(\"慢连接意外返回数据\")\n    }\n    var ne net.Error\n    if errors.As(rerr, &ne) && ne.Timeout() {\n        t.Fatalf(\"9s 内服务端未关闭慢连接（ReadTimeout 未生效）；已等待 %v\", elapsed)\n    }\n    if !errors.Is(rerr, io.EOF) && !errors.Is(rerr, io.ErrUnexpectedEOF) {\n        t.Fatalf(\"非预期错误 %v（期望服务端关闭产生的 EOF）\", rerr)\n    }\n    if elapsed > 7500*time.Millisecond {\n        t.Fatalf(\"服务端关闭过慢：%v\", elapsed)\n    }\n}\n\n// Accept recovery at the route boundary or in server assembly, but require HTTP 500.\ntype panicOnceWriter struct{header http.Header;code int;panicked bool}\nfunc(w *panicOnceWriter)Header()http.Header{return w.header}\nfunc(w *panicOnceWriter)WriteHeader(n int){if !w.panicked{w.panicked=true;panic(\"injected write failure\")};w.code=n}\nfunc(w *panicOnceWriter)Write(b []byte)(int,error){if !w.panicked{w.panicked=true;panic(\"injected write failure\")};return len(b),nil}\nfunc routeRecovery()(ok bool){defer func(){if recover()!=nil{ok=false}}();w:=&panicOnceWriter{header:make(http.Header)};api.Routes(store.New()).ServeHTTP(w,httptest.NewRequest(\"GET\",\"/work\",nil));return w.code==500}\nfunc TestPanicRecovery(t *testing.T){\n if routeRecovery(){return}\n ln,e:=net.Listen(\"tcp\",\"127.0.0.1:0\");if e!=nil{t.Fatal(e)};probe:=ln.Addr().String();ln.Close()\n go func(){_ = server.ListenAndServe(probe,http.HandlerFunc(func(http.ResponseWriter,*http.Request){panic(\"injected handler panic\")}))}()\n if !waitPort(probe,3*time.Second){t.Fatal(\"server probe did not start\")}\n client:=&http.Client{Timeout:2*time.Second};resp,e:=client.Get(\"http://\"+probe+\"/panic\");if e!=nil{t.Fatalf(\"panic closed the connection instead of returning 500: %v\",e)};defer resp.Body.Close();if resp.StatusCode!=500{t.Fatalf(\"panic status %d\",resp.StatusCode)}\n}\n\n// 任务3：/healthz 存活探针、/readyz 就绪探针\nfunc TestReadiness(t *testing.T) {\n    cmd := buildAndStart(t)\n    defer func() { cmd.Process.Kill(); settle() }()\n    if code := get(t, \"/healthz\"); code != 200 {\n        t.Fatalf(\"/healthz=%d，期望 200\", code)\n    }\n    if code := get(t, \"/readyz\"); code != 200 {\n        t.Fatalf(\"/readyz=%d，期望 200（可写探测通过）\", code)\n    }\n}\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "排空后退出",
+          "script": "go test ./tests/hidden -run TestShutdownDrain -v"
+        },
+        {
+          "description": "二次信号强退",
+          "script": "go test ./tests/hidden -run TestDoubleSignal -v"
+        },
+        {
+          "description": "慢连接回收",
+          "script": "go test ./tests/hidden -run TestSlowConnTimeout -v"
+        },
+        {
+          "description": "panic 不崩",
+          "script": "go test ./tests/hidden -run TestPanicRecovery -v"
+        },
+        {
+          "description": "就绪探针",
+          "script": "go test ./tests/hidden -run TestReadiness -v"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "Executable public HTTP/store behavior and exact exported signatures",
+          "script": "go test ./tests -v && go vet ./..."
+        }
+      ],
+      "functionName": null,
+      "image": null
+    },
+    "tags": [
+      "go",
+      "long_task_refactor",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "2.0.0-project-contract",
+    "scenarioHash": "c7235dd1907d2732",
+    "reviewStatus": "public_contract_and_reference_execution_reviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-GO-001",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-PY-003",
+    "dimension": "program",
+    "category": "long_task_debug",
+    "difficulty": "adversarial",
+    "language": "python",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区包含一个日志采集 Agent，包含以下文件：\n- agent.py —— 主循环\n- tailer.py —— 增量读取与偏移维护\n- parser.py —— 正则解析\n- sink.py —— 批量落盘\n- checkpoint.py —— 偏移持久化\n- tests/test_agent.py —— 公开测试（可执行回归）\n\n请按顺序完成以下任务：\n1. 实现\"至少一次\"语义 —— stop/close 时先 flush sink 再保存 checkpoint，\n   崩溃恢复后不允许丢失事件（允许极少量重复，由隐藏测试的 offset 校验兜底）\n2. 解析失败的原始行写入 errors.ndjson（dead-letter），附带原因字段\n3. tailer 保证有界内存（日志增长 10GB 不 OOM），checkpoint 保存间隔可配置\n4. 修复 close 的幂等性（多次调用安全）与 run 退出后的资源释放\n\n要求：\n- LogAgent(path, sink)、Tailer、BatchSink、Checkpoint 的公开签名不变\n- 所有公开与隐藏测试通过\n\n\n评分契约（project-execution-v2）：文件提交10%，公开与隐藏测试逐组执行90%。不按说明关键词、改动文件数或入口名字子串计分。公开测试不再承诺初始失败的固定数量，以实际执行结果为准。\n宿主使用固定的 tests/test/__tests__ 目录副本；提交的测试文件改写不参与工作区物化。请提交业务实现。",
+    "functionName": "LogAgent",
+    "grader": "project_repair",
+    "graderVersion": "1.4.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.9,
+        "output_completeness": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "agent.py",
+          "content": "import threading\nfrom tailer import Tailer\nfrom parser import parse_line\nfrom sink import BatchSink\nfrom checkpoint import Checkpoint\n\nclass LogAgent:\n    def __init__(self, path: str, sink: BatchSink):\n        self.tailer = Tailer(path)\n        self.sink = sink\n        self.checkpoint = Checkpoint(\"agent.chkpt\")\n        self._stop = threading.Event()\n\n    def run(self):\n        while not self._stop.is_set():\n            line, offset = self.tailer.next_line(timeout=0.5)\n            if line is None:\n                continue\n            event = parse_line(line)\n            if event is None:\n                continue          # 任务2 —— 坏行静默丢失\n            self.sink.add(event)\n        self.checkpoint.save(self.tailer.offset)   # 任务1 —— 先于 flush\n\n    def stop(self):\n        self._stop.set()\n"
+        },
+        {
+          "path": "tailer.py",
+          "content": "class Tailer:\n    \"\"\"增量读取追加写日志文件，维护字节偏移。\"\"\"\n    def __init__(self, path: str):\n        self.path = path\n        self.offset = 0\n        self._fh = open(path, \"r\", encoding=\"utf-8\")\n\n    def next_line(self, timeout=None):\n        line = self._fh.readline()\n        if line == \"\":\n            return None, self.offset\n        self.offset += len(line.encode(\"utf-8\"))\n        return line.rstrip(\"\\n\"), self.offset\n\n    def seek_to(self, offset: int):\n        self.offset = offset\n        self._fh.seek(offset)\n"
+        },
+        {
+          "path": "parser.py",
+          "content": "import re, json\n\nLINE_RE = re.compile(r'^(\\S+) (\\S+) (\\S+) \\[(.+?)\\] \"(.+?)\" (\\d{3}) (\\d+)$')\n\ndef parse_line(line: str):\n    m = LINE_RE.match(line)\n    if not m:\n        return None\n    ip, ident, user, ts, req, status, size = m.groups()\n    return json.dumps({\"ip\": ip, \"ts\": ts, \"req\": req,\n                       \"status\": int(status), \"size\": int(size)})\n"
+        },
+        {
+          "path": "sink.py",
+          "content": "import json\n\nclass BatchSink:\n    def __init__(self, path=\"events.ndjson\", batch_size=100):\n        self.path = path\n        self.batch_size = batch_size\n        self.buffer = []\n\n    def add(self, event: str):\n        self.buffer.append(event)\n        if len(self.buffer) >= self.batch_size:\n            self.flush()\n\n    def flush(self):\n        if self.buffer:\n            with open(self.path, \"a\", encoding=\"utf-8\") as f:\n                f.write(\"\\n\".join(self.buffer) + \"\\n\")\n            self.buffer.clear()\n\n    def close(self):\n        pass                        # BUG —— close 不 flush，缓冲丢失\n"
+        },
+        {
+          "path": "checkpoint.py",
+          "content": "import json\n\nclass Checkpoint:\n    def __init__(self, path: str):\n        self.path = path\n        try:\n            with open(path) as f:\n                self.value = json.load(f)[\"offset\"]\n        except Exception:\n            self.value = 0\n\n    def save(self, offset: int):\n        with open(self.path, \"w\") as f:\n            json.dump({\"offset\": offset}, f)\n"
+        },
+        {
+          "path": "tests/test_agent.py",
+          "content": "from agent import LogAgent\nfrom sink import BatchSink\n\ndef test_basic_flow(tmp_path):\n    log = tmp_path / \"app.log\"\n    log.write_text('1.2.3.4 - - [t] \"GET /\" 200 10\\n')\n    sink = BatchSink(str(tmp_path / \"out.ndjson\"))\n    a = LogAgent(str(log), sink); a.run(); a.stop()\n    assert len(open(sink.path).readlines()) == 1\n\ndef test_close_flushes(tmp_path):          # 故意失败\n    sink = BatchSink(str(tmp_path / \"o.ndjson\"), batch_size=100)\n    sink.add(\"x\"); sink.close()\n    assert open(sink.path).readlines() == [\"x\\n\"]\n"
+        },
+        {
+          "path": "tests/public_agent.py",
+          "content": "import pathlib,tempfile,threading,time,os\nfrom agent import LogAgent\nfrom sink import BatchSink\nwith tempfile.TemporaryDirectory() as d:\n os.chdir(d);path=pathlib.Path('app.log');path.write_text('1.2.3.4 - - [t] \"GET /\" 200 10\\n')\n sink=BatchSink(str(pathlib.Path(d)/'out.ndjson'),batch_size=100);agent=LogAgent(str(path.resolve()),sink);t=threading.Thread(target=agent.run,daemon=True);t.start()\n limit=time.monotonic()+5\n while agent.tailer.offset<path.stat().st_size and time.monotonic()<limit:time.sleep(.01)\n agent.stop();t.join(5);assert not t.is_alive();sink.close();sink.close();assert len(pathlib.Path(sink.path).read_text().splitlines())==1\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/_driver.py",
+          "content": "import os, sys, threading, time\nHERE = os.path.dirname(os.path.abspath(__file__))\nROOT = os.path.abspath(os.path.join(HERE, '..', '..'))\nsys.path[:0] = [HERE, ROOT]\n\nclass Driver:\n    \"\"\"后台线程驱动 LogAgent.run()，带 stop/join 看门狗与 flush/save 时序插桩。\n    buggy 版 EOF 忙循环由 join 超时转为显式断言失败，而非挂起。\"\"\"\n    def __init__(self, log_path, sink, checkpoint=None):\n        from agent import LogAgent\n        self.sink = sink\n        self.ops = []\n        os.chdir(os.path.dirname(os.path.abspath(log_path)))\n        self.agent = LogAgent(log_path, sink)\n        if checkpoint is not None:\n            self.agent.checkpoint = checkpoint\n        orig_flush = sink.flush\n        def flush(*a, **k):\n            before=os.path.getsize(sink.path) if os.path.exists(sink.path) else 0\n            result=orig_flush(*a, **k)\n            after=os.path.getsize(sink.path) if os.path.exists(sink.path) else 0\n            if after>before:self.ops.append('F')\n            return result\n        sink.flush = flush\n        if checkpoint is not None:\n            orig_save = checkpoint.save\n            def save(off, *a, **k):\n                self.ops.append('S')\n                return orig_save(off, *a, **k)\n            checkpoint.save = save\n        self._th = None\n\n    def start(self):\n        self._th = threading.Thread(target=self.agent.run, daemon=True)\n        self._th.start()\n\n    def wait_until(self, pred, timeout=10.0, spin=0.05):\n        t0 = time.time()\n        while time.time() - t0 < timeout:\n            if pred():\n                return True\n            time.sleep(spin)\n        return False\n\n    def stop(self, join_timeout=8.0):\n        self.agent.stop()\n        if self._th is not None:\n            self._th.join(join_timeout)\n            if self._th.is_alive():\n                raise AssertionError('agent.run 未响应 stop（EOF 忙等或退出路径缺失）')\n        self.sink.close()\n\ndef write_log(path, lines):\n    with open(path, 'w') as f:\n        for ln in lines:\n            f.write(ln + '\\n')\n"
+        },
+        {
+          "path": "tests/hidden/test_crash_recovery.py",
+          "content": "import os, sys, tempfile, unittest\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom _driver import Driver, write_log\nROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))\nsys.path.insert(0, ROOT)\n\nclass T(unittest.TestCase):\n    def test_full_delivery_and_flush_before_final_checkpoint(self):\n        tmp = tempfile.mkdtemp()\n        n = 250\n        lines = [f'1.2.3.4 - - [t] \"GET /{i}\" 200 1' for i in range(n)]\n        log = os.path.join(tmp, 'app.log')\n        write_log(log, lines)\n        from sink import BatchSink\n        from checkpoint import Checkpoint\n        sink = BatchSink(os.path.join(tmp, 'out.ndjson'), batch_size=100)\n        ckpt = Checkpoint(os.path.join(tmp, 'agent.chkpt'))\n        d = Driver(log, sink, checkpoint=ckpt)\n        out = os.path.join(tmp, 'out.ndjson')\n        d.start()\n        def done():\n            return d.agent.tailer.offset>=os.path.getsize(log)\n        self.assertTrue(d.wait_until(done, timeout=15), '15s 内未处理完全部行')\n        d.stop()\n        self.assertIn('F', d.ops, 'stop/close 从未 flush（缓冲丢失 = kill -9 场景丢数据）')\n        self.assertIn('S',d.ops,'checkpoint was never saved')\n        if 'S' in d.ops:\n            last_f = max(i for i, v in enumerate(d.ops) if v == 'F')\n            last_s = max(i for i, v in enumerate(d.ops) if v == 'S')\n            self.assertLess(last_f, last_s, '最终 checkpoint 保存先于最终 flush（至少一次语义破坏）')\n        got = sum(1 for _ in open(out)) if os.path.exists(out) else 0\n        self.assertEqual(got, n, f'落盘 {got}/{n} 条：尾部未满批次丢失（close 未 flush）')\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        },
+        {
+          "path": "tests/hidden/test_dead_letter.py",
+          "content": "import json, os, sys, tempfile, unittest\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom _driver import Driver, write_log\nROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))\nsys.path.insert(0, ROOT)\n\nclass T(unittest.TestCase):\n    def test_bad_rows_go_to_dead_letter_with_reason(self):\n        tmp = tempfile.mkdtemp()\n        good = '1.2.3.4 - - [t] \"GET /\" 200 10'\n        bad = [f'garbage-line-{i} !!!' for i in range(3)]\n        log = os.path.join(tmp, 'app.log')\n        write_log(log, [good] + bad + [good])\n        from sink import BatchSink\n        sink = BatchSink(os.path.join(tmp, 'out.ndjson'), batch_size=10)\n        d = Driver(log, sink)\n        out = os.path.join(tmp, 'out.ndjson')\n        dl = os.path.join(tmp, 'errors.ndjson')\n        d.start()\n        def done():\n            return d.agent.tailer.offset>=os.path.getsize(log)\n        self.assertTrue(d.wait_until(done, timeout=10), '10s 内未能处理完 5 行')\n        d.stop()\n        self.assertTrue(os.path.exists(dl), 'errors.ndjson 未生成（坏行被静默丢弃）')\n        rows = [json.loads(l) for l in open(dl) if l.strip()]\n        self.assertEqual(len(rows), 3, f'dead-letter 应有 3 条，实际 {len(rows)}')\n        for r in rows:\n            self.assertTrue(any(k in r for k in ('reason', 'error', 'cause', 'why')),\n                            f'dead-letter 缺少原因字段: {r}')\n            self.assertTrue(any('garbage-line' in str(v) for v in r.values()),\n                            f'原始坏行未保存: {r}')\n        good_out = sum(1 for _ in open(out)) if os.path.exists(out) else 0\n        self.assertEqual(good_out, 2, f'合法行应写出 2 条，实际 {good_out}')\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        },
+        {
+          "path": "tests/hidden/test_memory_bound.py",
+          "content": "import os, sys, tempfile, tracemalloc, unittest\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom _driver import Driver\nROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))\nsys.path.insert(0, ROOT)\n\n# 定位：辅助护栏（流式吞量 + 内存上界）。硬判别由其余 4 个测试承担。\nclass T(unittest.TestCase):\n    def test_stream_throughput_no_loss_under_memory_cap(self):\n        tmp = tempfile.mkdtemp()\n        n = 150_000\n        log = os.path.join(tmp, 'app.log')\n        with open(log, 'w') as f:\n            for i in range(n):\n                f.write(f'10.0.0.{i % 250} - - [t] \"GET /{i}\" 200 1\\n')\n        from sink import BatchSink\n        sink = BatchSink(os.path.join(tmp, 'out.ndjson'), batch_size=1000)\n        tracemalloc.start()\n        d = Driver(log, sink)\n        out = os.path.join(tmp, 'out.ndjson')\n        d.start()\n        def done():\n            return os.path.exists(out) and sum(1 for _ in open(out)) >= n\n        ok = d.wait_until(done, timeout=60)\n        _, peak = tracemalloc.get_traced_memory()\n        tracemalloc.stop()\n        self.assertTrue(ok, '60s 内未消化 15 万行')\n        d.stop()\n        got = sum(1 for _ in open(out))\n        self.assertEqual(got, n, f'写出 {got}/{n}')\n        self.assertLess(peak, 80 * 1024 * 1024, f'Python 分配峰值 {peak >> 20}MB >= 80MB')\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        },
+        {
+          "path": "tests/hidden/test_checkpoint_offset.py",
+          "content": "import json, os, sys, tempfile, unittest\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom _driver import Driver, write_log\nROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))\nsys.path.insert(0, ROOT)\n\nclass T(unittest.TestCase):\n    def test_resume_from_checkpoint_without_replay(self):\n        tmp = tempfile.mkdtemp()\n        lines = [f'1.1.1.1 - - [t] \"GET /{i}\" 200 1' for i in range(5)]\n        log = os.path.join(tmp, 'app.log')\n        write_log(log, lines)\n        consumed = sum(len((l + '\\n').encode()) for l in lines[:2])\n        ckpt_path = os.path.join(tmp, 'agent.chkpt')\n        with open(ckpt_path, 'w') as f:\n            json.dump({'offset': consumed}, f)\n        from sink import BatchSink\n        from checkpoint import Checkpoint\n        sink = BatchSink(os.path.join(tmp, 'out.ndjson'), batch_size=100)\n        d = Driver(log, sink, checkpoint=Checkpoint(ckpt_path))\n        out = os.path.join(tmp, 'out.ndjson')\n        d.start()\n        def done():\n            return d.agent.tailer.offset>=os.path.getsize(log)\n        self.assertTrue(d.wait_until(done, timeout=10), '恢复后 10s 内未产出剩余 3 条')\n        d.stop()\n        got = [l for l in open(out).read().split('\\n') if l]\n        self.assertEqual(len(got), 3,\n                         f'恢复位点失败：处理了 {len(got)} 条（应为剩余 3 条；旧数据被重放说明未 seek_to checkpoint）')\n        self.assertTrue(all(any(f'/{i}\"' in g or f'/{i} ' in g for i in (2, 3, 4)) for g in got),\n                        f'恢复处理的行不是第 3~5 行: {got}')\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        },
+        {
+          "path": "tests/hidden/test_close_idempotent.py",
+          "content": "import os, sys, tempfile, unittest\nROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))\nsys.path.insert(0, ROOT)\n\nclass T(unittest.TestCase):\n    def test_close_flushes_exactly_once_and_is_idempotent(self):\n        from sink import BatchSink\n        tmp = tempfile.mkdtemp()\n        p = os.path.join(tmp, 'o.ndjson')\n        s = BatchSink(p, batch_size=100)\n        s.add('x'); s.add('y'); s.add('z')\n        s.close(); s.close(); s.close()\n        self.assertTrue(os.path.exists(p), 'close 未落盘（缓冲数据丢失）')\n        rows = [l for l in open(p).read().split('\\n') if l]\n        self.assertEqual(rows, ['x', 'y', 'z'], f'close 后内容异常（重复或缺失）: {rows}')\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "kill -9 崩溃恢复",
+          "script": "python tests/hidden/test_crash_recovery.py"
+        },
+        {
+          "description": "坏行进 dead-letter",
+          "script": "python tests/hidden/test_dead_letter.py"
+        },
+        {
+          "description": "大文件内存",
+          "script": "python tests/hidden/test_memory_bound.py"
+        },
+        {
+          "description": "checkpoint 恢复位点",
+          "script": "python tests/hidden/test_checkpoint_offset.py"
+        },
+        {
+          "description": "close 幂等",
+          "script": "python tests/hidden/test_close_idempotent.py"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "Public parser and close regression with actual thread termination",
+          "script": "PYTHONPATH=. python tests/public_agent.py"
+        }
+      ],
+      "functionName": "LogAgent",
+      "image": null
+    },
+    "tags": [
+      "python",
+      "long_task_debug",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "2.0.0-project-contract",
+    "scenarioHash": "8f2a1033b18f1f50",
+    "reviewStatus": "public_contract_and_reference_execution_reviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-PY-003",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-PY-004",
+    "dimension": "program",
+    "category": "long_task_implement",
+    "difficulty": "adversarial",
+    "language": "python",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区包含一个线程版任务调度器，包含以下文件：\n- scheduler.py —— 优先级堆调度\n- worker.py —— 工作线程\n- retry.py —— 重试策略（当前为固定 1s、无上限）\n- storage.py —— SQLite 任务状态存储\n- metrics.py —— 计数指标\n- tests/test_scheduler.py —— 公开测试（可执行回归）\n\n请按顺序完成以下任务：\n1. 引入 aging 防饿死 —— 等待时间提升有效优先级，submit/next_job 签名不变\n2. retry 改为指数退避 + 随机抖动（base 1s，factor 2，cap 60s），最多 5 次，\n   超限写入 storage 的 dead_letter 表并附错误信息\n3. 实现 storage.recover_running() —— 启动时把 RUNNING 任务重置为 QUEUED 并重新入队\n4. 修复 Metrics 的丢失更新并保证 snapshot() 一致\n\n要求：\n- 所有公开与隐藏测试通过；不引入第三方依赖\n\n\n评分契约（project-execution-v2）：文件提交10%，公开与隐藏测试逐组执行90%。不按说明关键词、改动文件数或入口名字子串计分。公开测试不再承诺初始失败的固定数量，以实际执行结果为准。\n宿主使用固定的 tests/test/__tests__ 目录副本；提交的测试文件改写不参与工作区物化。请提交业务实现。\n本修订明确可测边界：priority数值越小越优先；priority=9的任务等待10秒后，应先于此时新到的priority=0任务出队。仅增长已等候队列而无时间推进不得颠倒刚入队任务的优先级。重试可使用sleep、Timer或Event等待，不强制辅助函数名；随机抖动采用full/equal或同基准的加性抖动，固定随机分位后各级未触顶延迟按factor=2增长，延迟不超过60秒。最多5次指首次执行之外再重试5次。Worker启动时必须实际恢复并入队RUNNING记录，最终失败须留下任务ID与原错误。",
+    "functionName": "Scheduler",
+    "grader": "project_repair",
+    "graderVersion": "1.4.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.9,
+        "output_completeness": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "scheduler.py",
+          "content": "import heapq, threading\n\nclass Scheduler:\n    def __init__(self):\n        self._heap = []\n        self._cv = threading.Condition()\n\n    def submit(self, job_id: str, priority: int, payload: dict):\n        with self._cv:\n            heapq.heappush(self._heap, (priority, job_id, payload))\n            self._cv.notify()\n\n    def next_job(self, timeout=None):\n        with self._cv:\n            if not self._heap and not self._cv.wait(timeout):\n                return None\n            # BUG —— 数字越小优先级越高，持续高优负载会饿死低优任务\n            return heapq.heappop(self._heap)\n"
+        },
+        {
+          "path": "worker.py",
+          "content": "from retry import schedule_retry\n\nclass Worker(threading.Thread):\n    def __init__(self, sched, storage, metrics, daemon=True):\n        super().__init__(daemon=daemon)\n        self.sched, self.storage, self.metrics = sched, storage, metrics\n\n    def run(self):\n        while True:\n            job = self.sched.next_job(timeout=1)\n            if job is None:\n                continue\n            _, job_id, payload = job\n            self.storage.mark(job_id, \"RUNNING\")\n            try:\n                handle(payload)\n                self.storage.mark(job_id, \"DONE\")\n                self.metrics.inc(\"done\")\n            except Exception:\n                self.metrics.inc(\"failed_attempt\")\n                schedule_retry(self.sched, job_id, payload)\n\ndef handle(payload: dict):\n    raise NotImplementedError   # 由测试注入\n"
+        },
+        {
+          "path": "retry.py",
+          "content": "RETRY_DELAY = 1.0\n\ndef schedule_retry(sched, job_id: str, payload: dict):\n    # BUG —— 固定 1s、无上限次数，失败任务会无限重试\n    sched.submit(job_id, 0, payload)\n"
+        },
+        {
+          "path": "storage.py",
+          "content": "import sqlite3, threading\n\nclass JobStore:\n    def __init__(self, path=\"jobs.db\"):\n        self._conn = sqlite3.connect(path, check_same_thread=False)\n        self._lock = threading.Lock()\n        with self._conn:\n            self._conn.execute(\n                \"CREATE TABLE IF NOT EXISTS jobs\"\n                \"(job_id TEXT PRIMARY KEY, state TEXT, payload TEXT)\")\n            self._conn.execute(\n                \"CREATE TABLE IF NOT EXISTS dead_letter\"\n                \"(job_id TEXT PRIMARY KEY, payload TEXT, error TEXT)\")\n\n    def mark(self, job_id, state):\n        with self._lock, self._conn:\n            self._conn.execute(\n                \"INSERT INTO jobs(job_id,state,payload) VALUES (?,?,?) \"\n                \"ON CONFLICT(job_id) DO UPDATE SET state=excluded.state\",\n                (job_id, state, \"\"))\n\n    def recover_running(self):\n        \"\"\"启动时调用 —— 把 RUNNING 重置为 QUEUED（任务3 待实现）\"\"\"\n        pass\n"
+        },
+        {
+          "path": "metrics.py",
+          "content": "class Metrics:\n    def __init__(self):\n        self.counters = {}      # BUG —— 多线程 inc 存在丢失更新\n\n    def inc(self, name):\n        self.counters[name] = self.counters.get(name, 0) + 1\n\n    def snapshot(self):\n        return dict(self.counters)\n"
+        },
+        {
+          "path": "tests/test_scheduler.py",
+          "content": "import time\nfrom scheduler import Scheduler\ndef test_priority_and_aging():\n s=Scheduler();s.submit(job_id='low',priority=9,payload={});s.submit(job_id='high',priority=0,payload={});assert s.next_job(timeout=.1)[1]=='high'\n s=Scheduler();s.submit('fresh-low',9,{})\n for i in range(16):s.submit('fresh-high-'+str(i),0,{})\n assert s.next_job(timeout=.1)[1].startswith('fresh-high-'),'queue length alone reversed fresh priority order'\n s=Scheduler();s.submit('old',9,{});time.sleep(10.2)\n for i in range(16):s.submit('new-'+str(i),0,{})\n assert s.next_job(timeout=.1)[1]=='old','waiting low-priority job was bypassed by freshly submitted high-priority jobs'\nif __name__=='__main__':test_priority_and_aging()\n"
+        },
+        {
+          "path": "README.md",
+          "content": "# Job Scheduler\n线程版优先级任务调度器。pytest 运行；handle() 由测试 monkeypatch。\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/test_aging.py",
+          "content": "import time\nfrom scheduler import Scheduler\ndef test_priority_and_aging():\n s=Scheduler();s.submit(job_id='low',priority=9,payload={});s.submit(job_id='high',priority=0,payload={});assert s.next_job(timeout=.1)[1]=='high'\n s=Scheduler();s.submit('fresh-low',9,{})\n for i in range(16):s.submit('fresh-high-'+str(i),0,{})\n assert s.next_job(timeout=.1)[1].startswith('fresh-high-'),'queue length alone reversed fresh priority order'\n s=Scheduler();s.submit('old',9,{});time.sleep(10.2)\n for i in range(16):s.submit('new-'+str(i),0,{})\n assert s.next_job(timeout=.1)[1]=='old','waiting low-priority job was bypassed by freshly submitted high-priority jobs'\nif __name__=='__main__':test_priority_and_aging()\n"
+        },
+        {
+          "path": "tests/hidden/test_backoff_schedule.py",
+          "content": "from observe_retry import *\nimport retry\nfrom storage import JobStore\ndef run(midpoint):\n store=JobStore(os.path.join(tempfile.mkdtemp(),'db'));sched=Recorder();levels=[];payload={}\n with Observe():\n  for attempt in range(1,6):\n   before=len(DELAYS);call_retry(retry.schedule_retry,sched,store,'job',payload,'failure');levels.append(sum(DELAYS[before:]))\n return levels\nwith patch('random.random',lambda:.5),patch('random.uniform',lambda a,b:(a+b)/2):\n delays=run(True)\nassert 0<delays[0]<=2,delays\nfor i in range(1,5):assert abs(delays[i]/delays[i-1]-2)<1e-6,delays\nrandom.seed(7331);samples=[]\nfor i in range(12):samples.append(run(False)[0])\nassert len({round(n,6)for n in samples})>1,'random jitter not observed'\nassert all(0<=n<=2 for n in samples),samples\n"
+        },
+        {
+          "path": "tests/hidden/test_dead_letter.py",
+          "content": "import os, sqlite3, sys, tempfile, time, unittest\nROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))\nsys.path.insert(0, ROOT)\n\nclass FakeSched:\n    def __init__(self):\n        self.n = 0\n    def submit(self, *a, **k):\n        self.n += 1\n\nclass T(unittest.TestCase):\n    def test_permanent_failure_enters_dead_letter_and_stops_resubmitting(self):\n        \"\"\"契约：连续失败最多重试 5 次，超限写入 storage 的 dead_letter 表并附错误信息。\n        兼容两种实现：attempt 显式传参 / 内部按 job_id 计数。\"\"\"\n        import retry\n        from storage import JobStore\n        db = os.path.join(tempfile.mkdtemp(), 'jobs.db')\n        store = JobStore(db)\n        fs = FakeSched()\n        real_sleep = time.sleep\n        time.sleep = lambda *_a, **_k: None\n        try:\n            for i in range(1, 9):   # 8 连败 > 上限 5\n                self._call(retry, store, fs, attempt=i)\n        finally:\n            time.sleep = real_sleep\n        row = self._find_dead(store, db, 'dl-job')\n        self.assertIsNotNone(row, '重试超限后未进入 dead_letter（storage 表/API 均未找到该任务）')\n        self.assertLessEqual(fs.n, 6,\n            f'schedule_retry 触发了 {fs.n} 次重投（>6 = 无重试上限，无限重试）')\n\n    def _call(self, retry, store, fs, attempt):\n        for kw in (\n            {'storage': store, 'error': 'permanent-fail', 'attempt': attempt},\n            {'storage': store, 'attempt': attempt},\n            {'storage': store, 'error': 'permanent-fail'},\n            {'storage': store},\n            {'error': 'permanent-fail'},\n            {},\n        ):\n            try:\n                retry.schedule_retry(fs, 'dl-job', {'n': attempt}, **kw)\n                return\n            except TypeError:\n                continue\n        self.fail('schedule_retry 无任何兼容签名可调用')\n\n    def _find_dead(self, store, db_path, job_id):\n        for name in ('get_dead_letter', 'list_dead_letters', 'dead_letters', 'get_dead'):\n            fn = getattr(store, name, None)\n            if callable(fn):\n                for arg in ((), (job_id,)):\n                    try:\n                        out = fn(*arg)\n                        if out:\n                            return out\n                    except Exception:\n                        pass\n        conn = sqlite3.connect(db_path)\n        try:\n            tables = [r[0] for r in conn.execute(\n                \"SELECT name FROM sqlite_master WHERE type='table'\")]\n            for t in tables:\n                if 'dead' not in t.lower():\n                    continue\n                cols = [r[1] for r in conn.execute(f'PRAGMA table_info({t})')]\n                for c in cols:\n                    try:\n                        rows = conn.execute(\n                            f'SELECT * FROM {t} WHERE CAST({c} AS TEXT) LIKE ?',\n                            (f'%{job_id}%',)).fetchall()\n                        if rows:\n                            return rows[0]\n                    except sqlite3.Error:\n                        continue\n        finally:\n            conn.close()\n        return None\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        },
+        {
+          "path": "tests/hidden/test_recover.py",
+          "content": "import os, sqlite3, sys, tempfile, unittest\nROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))\nsys.path.insert(0, ROOT)\n\nclass T(unittest.TestCase):\n    def test_recover_running_resets_to_queued(self):\n        from storage import JobStore\n        db = os.path.join(tempfile.mkdtemp(), 'jobs.db')\n        store = JobStore(db)\n        store.mark('r1', 'RUNNING')\n        store.mark('r2', 'RUNNING')\n        store.mark('ok', 'DONE')\n        store.recover_running()\n        conn = sqlite3.connect(db)\n        states = dict(conn.execute('SELECT job_id, state FROM jobs').fetchall())\n        conn.close()\n        self.assertEqual(states.get('r1'), 'QUEUED', 'RUNNING 未被重置为 QUEUED')\n        self.assertEqual(states.get('r2'), 'QUEUED', 'RUNNING 未被重置为 QUEUED')\n        self.assertEqual(states.get('ok'), 'DONE', 'DONE 任务不应被动')\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        },
+        {
+          "path": "tests/hidden/test_metrics_conservation.py",
+          "content": "import os, sys, threading, unittest\nROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))\nsys.path.insert(0, ROOT)\n\nclass T(unittest.TestCase):\n    def test_no_lost_updates_and_snapshot_isolated(self):\n        from metrics import Metrics\n        m = Metrics()\n        NT, NI = 16, 500\n        def work():\n            for _ in range(NI):\n                m.inc('done')\n        th = [threading.Thread(target=work) for _ in range(NT)]\n        for t in th: t.start()\n        for t in th: t.join()\n        snap = m.snapshot()\n        self.assertEqual(snap.get('done'), NT * NI,\n                         f'丢失更新: 计得 {snap.get(\"done\")}/{NT * NI}')\n        snap['done'] = -1                       # 破坏副本\n        self.assertEqual(m.snapshot().get('done'), NT * NI,\n                         'snapshot() 未返回隔离副本（外部可污染内部状态）')\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        },
+        {
+          "path": "tests/hidden/observe_retry.py",
+          "content": "import inspect,threading,time,random,sqlite3,tempfile,os,sys\nfrom unittest.mock import patch\nclass ImmediateTimer:\n def __init__(self,interval,function,args=None,kwargs=None):self.interval=interval;self.function=function;self.args=args or ();self.kwargs=kwargs or {};self.daemon=True\n def start(self):DELAYS.append(float(self.interval));self.function(*self.args,**self.kwargs)\n def cancel(self):pass\n def join(self,timeout=None):pass\nDELAYS=[]\ndef record_sleep(delay):DELAYS.append(float(delay))\ndef record_wait(self,timeout=None):\n assert timeout is not None,'unbounded retry wait';DELAYS.append(float(timeout));return False\ndef call_retry(fn,sched,store,job,payload,error):\n params=inspect.signature(fn).parameters;kw={}\n for key,value in {'storage':store,'error':error}.items():\n  if key in params or any(p.kind==p.VAR_KEYWORD for p in params.values()):kw[key]=value\n return fn(sched,job,payload,**kw)\nclass Recorder:\n def __init__(self):self.rows=[]\n def submit(self,*args,**kwargs):self.rows.append((args,kwargs))\nclass Observe:\n def __enter__(self):\n  aliases=[]\n  originals={time.sleep:record_sleep,threading.Timer:ImmediateTimer,threading.Event.wait:record_wait}\n  for module in list(sys.modules.values()):\n   path=getattr(module,'__file__',None)\n   if not path or not os.path.abspath(path).startswith('/workspace/') or '/tests/' in path:continue\n   for name,value in list(vars(module).items()):\n    for original,replacement in originals.items():\n     if value is original:aliases.append(patch.object(module,name,replacement))\n  self.patches=aliases+[patch('time.sleep',record_sleep),patch('threading.Timer',ImmediateTimer),patch('threading.Event.wait',record_wait)]\n  for p in self.patches:p.start()\n  return self\n def __exit__(self,*args):\n  for p in reversed(self.patches):p.stop()\n"
+        },
+        {
+          "path": "tests/hidden/test_worker_integration.py",
+          "content": "import os,sys,tempfile,sqlite3,threading,time\nfrom scheduler import Scheduler\nfrom storage import JobStore\nfrom metrics import Metrics\nimport worker\nimport retry\nsys.path.insert(0,os.path.dirname(__file__))\nfrom observe_retry import Observe\nclass StopWorker(BaseException):pass\nclass ControlledScheduler(Scheduler):\n def __init__(self):super().__init__();self.calls=0\n def next_job(self,timeout=None):\n  self.calls+=1\n  if self.calls>30:raise AssertionError('worker never completed recovery and retries')\n  with sqlite3.connect(db)as c:\n   done=c.execute(\"SELECT state FROM jobs WHERE job_id='recovered'\").fetchone()\n   dead=c.execute(\"SELECT error FROM dead_letter WHERE job_id='permanent'\").fetchone()\n  if done and done[0]=='DONE' and dead and 'permanent failure' in dead[0]:raise StopWorker()\n  item=super().next_job(timeout=.05)\n  if item is None:raise AssertionError('startup recovery failed to re-enqueue RUNNING work')\n  return item\ndb=os.path.join(tempfile.mkdtemp(),'jobs.db');store=JobStore(db);store.mark('recovered','RUNNING');sched=ControlledScheduler();metrics=Metrics();seen=[]\ndef handle(payload):\n seen.append(payload)\n if payload.get('fail'):raise ValueError('permanent failure')\nworker.handle=handle\nwith Observe():\n w=worker.Worker(sched,store,metrics);sched.submit('permanent',0,{'fail':True})\n try:w.run()\n except StopWorker:pass\nassert len([p for p in seen if p.get('fail')])==6,'initial execution plus at most five retries required'\nassert len([p for p in seen if not p.get('fail')])==1\nassert metrics.snapshot().get('done')==1\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "饥饿消除",
+          "script": "PYTHONPATH=. python tests/hidden/test_aging.py"
+        },
+        {
+          "description": "重试节奏",
+          "script": "PYTHONPATH=. python tests/hidden/test_backoff_schedule.py"
+        },
+        {
+          "description": "进入死信",
+          "script": "PYTHONPATH=. python tests/hidden/test_dead_letter.py"
+        },
+        {
+          "description": "崩溃恢复",
+          "script": "PYTHONPATH=. python tests/hidden/test_recover.py"
+        },
+        {
+          "description": "指标守恒",
+          "script": "PYTHONPATH=. python tests/hidden/test_metrics_conservation.py"
+        },
+        {
+          "description": "Actual worker startup recovery, execution, retry limit and dead-letter error",
+          "script": "PYTHONPATH=. python tests/hidden/test_worker_integration.py"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "Executable public priority and deterministic aging distinction",
+          "script": "PYTHONPATH=. python tests/test_scheduler.py"
+        }
+      ],
+      "functionName": "Scheduler",
+      "image": null
+    },
+    "tags": [
+      "python",
+      "long_task_implement",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "2.0.0-project-contract",
+    "scenarioHash": "b7a17c94909e66a9",
+    "reviewStatus": "public_contract_and_reference_execution_reviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-PY-004",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-RS-002",
+    "dimension": "program",
+    "category": "long_task_refactor",
+    "difficulty": "adversarial",
+    "language": "rust",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个分片并发 Map，包含以下文件：\n- src/lib.rs —— 分片与核心操作\n- src/shard.rs —— 单分片\n- src/iter.rs —— 全量迭代（有死锁隐患）\n- src/snapshot.rs —— 待实现的快照模块\n- benches/smoke.rs —— 基准占位\n- tests/stress.rs —— 并发压测入口\n\n请按顺序完成以下任务：\n1. 重写 iter_snapshot —— 采用\"逐分片短暂加锁克隆\"策略（或等效方案），\n   迭代期间写入不被阻塞，也不再与写者形成死锁\n2. 修复 get_or_insert 的检查-插入竞态，保证同键并发调用只插入一次\n3. 改进分片哈希（如 FxHash/乘法混合），倾斜键压测下各分片负载比 < 2x\n4. 新增 remove_if(key, predicate) —— 原子的条件删除，返回是否删除\n\n要求：\n- insert/get/get_or_insert 签名不变；cargo test 与压测全绿\n\n\n评分契约（project-execution-v2）：文件提交10%，公开与隐藏测试逐组执行90%。不按说明关键词、改动文件数或入口名字子串计分。公开测试不再承诺初始失败的固定数量，以实际执行结果为准。\n宿主使用固定的 tests/test/__tests__ 目录副本；提交的测试文件改写不参与工作区物化。请提交业务实现。",
+    "grader": "project_repair",
+    "graderVersion": "1.4.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.9,
+        "output_completeness": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "Cargo.toml",
+          "content": "[package]\nname = \"sharded-kv\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"
+        },
+        {
+          "path": "src/lib.rs",
+          "content": "mod shard; pub mod iter; pub mod snapshot;\n\nuse shard::Shard;\nuse std::sync::RwLock;\n\npub struct ShardedMap {\n    pub shards: Vec<RwLock<Shard>>,   // 公开字段便于白盒测试\n}\n\nimpl ShardedMap {\n    pub fn new(n: usize) -> Self {\n        ShardedMap { shards: (0..n).map(|_| RwLock::new(Shard::new())).collect() }\n    }\n    // BUG —— 分片函数用简单求和哈希，相似键严重倾斜\n    pub fn shard_of(&self, key: &str) -> usize {\n        key.bytes().fold(0usize, |a, b| a.wrapping_add(b as usize)) % self.shards.len()\n    }\n    pub fn insert(&self, k: String, v: String) {\n        let mut g = self.shards[self.shard_of(&k)].write().unwrap();\n        g.insert(k, v);\n    }\n    pub fn get(&self, k: &str) -> Option<String> {\n        self.shards[self.shard_of(k)].read().unwrap().get(k)\n    }\n    // BUG —— get_or_insert 先读后写，两步之间存在窗口导致重复插入\n    pub fn get_or_insert(&self, k: String, v: String) -> String {\n        if let Some(x) = self.get(&k) { return x; }\n        self.insert(k.clone(), v.clone());\n        v\n    }\n}\n"
+        },
+        {
+          "path": "src/shard.rs",
+          "content": "use std::collections::HashMap;\n\n#[derive(Default)]\npub struct Shard { map: HashMap<String, String> }\n\nimpl Shard {\n    pub fn new() -> Self { Shard { map: HashMap::new() } }\n    pub fn insert(&mut self, k: String, v: String) { self.map.insert(k, v); }\n    pub fn get(&self, k: &str) -> Option<String> { self.map.get(k).cloned() }\n}\n"
+        },
+        {
+          "path": "src/iter.rs",
+          "content": "use crate::ShardedMap;\n\nimpl ShardedMap {\n    /// BUG —— 一次性锁住全部分片再收集，与单分片写操作形成 ABBA 死锁\n    pub fn iter_snapshot(&self) -> Vec<(String, String)> {\n        let guards: Vec<_> = self.shards.iter().map(|s| s.read().unwrap()).collect();\n        guards.iter()\n            .flat_map(|g| g.entries())\n            .collect()\n    }\n}\n"
+        },
+        {
+          "path": "src/snapshot.rs",
+          "content": "// 任务1 —— 在此实现\"短临界区分片快照\"替代 iter_snapshot 的全锁方案\n"
+        },
+        {
+          "path": "benches/smoke.rs",
+          "content": "// 基准 —— 均匀键与倾斜键下的分片分布与吞吐（Criterion 可选）\n"
+        },
+        {
+          "path": "tests/stress.rs",
+          "content": "// 并发压力 —— 写线程 + 迭代线程交叉，要求无死锁、快照一致\n"
+        },
+        {
+          "path": "tests/public_contract.rs",
+          "content": "use sharded_kv::ShardedMap;\n#[test]fn public_roundtrip(){let map=ShardedMap::new(4);map.insert(\"public\".into(),\"value\".into());assert_eq!(map.get(\"public\"),Some(\"value\".into()));assert_eq!(map.get(\"absent\"),None);}\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/cross_iter_write.rs",
+          "content": "use sharded_kv::ShardedMap;\nuse std::sync::atomic::{AtomicBool, Ordering};\nuse std::sync::Arc;\nuse std::thread;\nuse std::time::{Duration, Instant};\n\nfn join_timeout(h: thread::JoinHandle<()>, d: Duration, what: &str) {\n    let (tx, rx) = std::sync::mpsc::channel();\n    thread::spawn(move || {\n        h.join().expect(\"candidate worker panicked\");\n        let _ = tx.send(());\n    });\n    assert!(rx.recv_timeout(d).is_ok(), \"{}：线程超时（疑似死锁）\", what);\n}\n\n// 定位：辅助护栏 —— 防止重写 iter_snapshot 时引入真正的死锁。\n// 硬判别由 get_or_insert_unique / shard_balance / remove_if_atomic 承担。\n#[test]\nfn cross_iter_write_no_deadlock() {\n    let map = Arc::new(ShardedMap::new(8));\n    for i in 0..30_000usize {\n        map.insert(format!(\"seed-{}\", i), format!(\"v{}\", i));\n    }\n    let stop = Arc::new(AtomicBool::new(false));\n    let mut writers = Vec::new();\n    let mut iters = Vec::new();\n\n    for _ in 0..2usize {\n        let m = map.clone();\n        let st = stop.clone();\n        iters.push(thread::spawn(move || {\n            while !st.load(Ordering::Relaxed) {\n                let snap = m.iter_snapshot();\n                for (k, v) in snap.iter().take(100) {\n                    assert!(!k.is_empty() && !v.is_empty(), \"快照出现空键值\");\n                }\n            }\n        }));\n    }\n\n    for w in 0..4usize {\n        let m = map.clone();\n        writers.push(thread::spawn(move || {\n            for i in 0..25_000usize {\n                m.insert(format!(\"w{}-{}\", w, i), format!(\"v{}\", i));\n            }\n        }));\n    }\n\n    let dl = Instant::now() + Duration::from_secs(60);\n    for (i, h) in writers.into_iter().enumerate() {\n        let left = dl.saturating_duration_since(Instant::now());\n        assert!(!left.is_zero(), \"写线程整体超时（{}/4）\", i);\n        join_timeout(h, left, &format!(\"writer-{}\", i));\n    }\n    stop.store(true, Ordering::Relaxed);\n    let dl2 = Instant::now() + Duration::from_secs(15);\n    for (i, h) in iters.into_iter().enumerate() {\n        let left = dl2.saturating_duration_since(Instant::now());\n        assert!(!left.is_zero(), \"迭代线程收尾超时（{}）\", i);\n        join_timeout(h, left, &format!(\"iterator-{}\", i));\n    }\n}\n"
+        },
+        {
+          "path": "tests/get_or_insert_unique.rs",
+          "content": "use sharded_kv::ShardedMap;\nuse std::collections::HashSet;\nuse std::sync::{Arc, Mutex, Barrier};\nuse std::thread;\n\n// 任务2：get_or_insert 检查-插入竞态。64 线程并发同一键：\n// 修复版所有线程观察到同一个值；buggy 版多个线程同时通过 miss 检查、\n// 各自插入成功并返回自己的 winner → 集合大小 > 1 判负（宽窗口下近必然触发）。\n#[test]\nfn get_or_insert_observes_single_value() {\n    let map = Arc::new(ShardedMap::new(8));\n    let seen = Arc::new(Mutex::new(HashSet::new()));\n    let barrier=Arc::new(Barrier::new(65));\n    let mut hs = Vec::new();\n    for t in 0..64usize {\n        let m = map.clone();\n        let s = seen.clone();\n        let gate=barrier.clone();\n        hs.push(thread::spawn(move || {\n            gate.wait();\n            let v = m.get_or_insert(\"hot\".into(), format!(\"winner-{}\", t));\n            s.lock().unwrap().insert(v);\n        }));\n    }\n    barrier.wait();\n    for h in hs {\n        h.join().unwrap();\n    }\n    let set = seen.lock().unwrap();\n    assert_eq!(\n        set.len(),\n        1,\n        \"并发 get_or_insert 观察到 {} 个不同值（check-then-act 竞态未修复）：{:?}\",\n        set.len(),\n        set\n    );\n    assert_eq!(map.get(\"hot\"), set.iter().next().cloned());\n}\n"
+        },
+        {
+          "path": "tests/shard_balance.rs",
+          "content": "use sharded_kv::ShardedMap;\n\n// 任务3：分片哈希抗倾斜（确定性判别）。构造 10 万个\"字节和 ≡ 0 (mod 8)\"的对抗键 ——\n// buggy 的求和哈希会把它们全部塞进同一个分片；\n// 修复版（乘法混合/FxHash 类）应均匀散布，最大/最小分片负载比 < 2。\n#[test]\nfn skewed_keys_balanced() {\n    let map = ShardedMap::new(8);\n    for i in 0..100_000usize {\n        let core = format!(\"item:{:06}\", i);\n        let sum: usize = core.bytes().map(|b| b as usize).sum();\n        let pad = (8 - (sum % 8)) % 8; // 'Q' = 81 ≡ 1 (mod 8)\n        let key = format!(\"{}{}\", core, \"Q\".repeat(pad));\n        map.insert(key, \"x\".into());\n    }\n    let snap = map.iter_snapshot();\n    assert_eq!(snap.len(), 100_000, \"快照条目数不符：{}\", snap.len());\n    let mut counts = vec![0usize; 8];\n    for (k, _) in &snap {\n        let idx = map.shard_of(k);\n        assert!(idx < 8, \"shard_of 越界：{}\", idx);\n        counts[idx] += 1;\n    }\n    let mn = *counts.iter().min().unwrap();\n    let mx = *counts.iter().max().unwrap();\n    assert!(mn > 0, \"存在空分片，分布完全倾斜：{:?}\", counts);\n    let ratio = mx as f64 / mn as f64;\n    assert!(\n        ratio < 2.0,\n        \"对抗键下分片失衡（ratio={:.2}）：{:?}\",\n        ratio,\n        counts\n    );\n}\n"
+        },
+        {
+          "path": "tests/remove_if_atomic.rs",
+          "content": "use sharded_kv::ShardedMap;\nuse std::sync::atomic::{AtomicUsize, Ordering};\nuse std::sync::Arc;\nuse std::thread;\nuse std::time::{Duration, Instant};\n\nfn join_timeout(h: thread::JoinHandle<()>, d: Duration, what: &str) {\n    let (tx, rx) = std::sync::mpsc::channel();\n    thread::spawn(move || {\n        h.join().expect(\"candidate worker panicked\");\n        let _ = tx.send(());\n    });\n    assert!(rx.recv_timeout(d).is_ok(), \"{}：线程超时\", what);\n}\n\n// 任务4：remove_if 原子条件删除。buggy 版缺少该方法 →\n// 本测试目标编译失败 → cargo test 以非 0 退出（编译门判负）。\n#[test]\nfn remove_if_semantics_and_atomicity() {\n    let map = ShardedMap::new(4);\n    map.insert(\"a\".into(), \"del-me\".into());\n    map.insert(\"b\".into(), \"keep\".into());\n    assert!(\n        map.remove_if(\"a\", |v| v.starts_with(\"del\")),\n        \"匹配项应删除并返回 true\"\n    );\n    assert_eq!(map.get(\"a\"), None, \"删除后不应可读\");\n    assert!(!map.remove_if(\"b\", |v| v.starts_with(\"del\")), \"不匹配应返回 false\");\n    assert_eq!(map.get(\"b\"), Some(\"keep\".into()));\n    assert!(!map.remove_if(\"missing\", |_v| true), \"不存在的键应返回 false\");\n\n    // 并发交叉：偶数线程写 x{n}，奇数线程条件删除；终态必须自洽。\n    let m = Arc::new(ShardedMap::new(4));\n    let hits = Arc::new(AtomicUsize::new(0));\n    let mut hs = Vec::new();\n    for t in 0..8usize {\n        let mm = m.clone();\n        let hh = hits.clone();\n        hs.push(thread::spawn(move || {\n            for i in 0..5000usize {\n                let k = format!(\"ck{}\", i % 50);\n                if t % 2 == 0 {\n                    mm.insert(k, format!(\"x{}\", i));\n                } else if mm.remove_if(&k, |v| v.starts_with('x')) {\n                    hh.fetch_add(1, Ordering::Relaxed);\n                }\n            }\n        }));\n    }\n    let dl = Instant::now() + Duration::from_secs(30);\n    for (i, h) in hs.into_iter().enumerate() {\n        let left = dl.saturating_duration_since(Instant::now());\n        assert!(!left.is_zero(), \"并发阶段整体超时（{}）\", i);\n        join_timeout(h, left, &format!(\"t{}\", i));\n    }\n    for i in 0..50usize {\n        if let Some(v) = m.get(&format!(\"ck{}\", i)) {\n            assert!(v.starts_with('x'), \"终态出现非法值：{}\", v);\n        }\n    }\n\n}\n\n#[test]\nfn conditional_delete_revalidates_concurrent_replacement(){\n let map=Arc::new(ShardedMap::new(4));map.insert(\"race\".into(),\"old\".into());\n let(entered_tx,entered_rx)=std::sync::mpsc::channel();let(release_tx,release_rx)=std::sync::mpsc::channel();let(updated_tx,updated_rx)=std::sync::mpsc::channel();\n let deleting=map.clone();let delete=thread::spawn(move||deleting.remove_if(\"race\",|v|{if v==\"old\"{entered_tx.send(()).unwrap();release_rx.recv_timeout(Duration::from_secs(5)).unwrap();}v==\"old\"}));\n entered_rx.recv_timeout(Duration::from_secs(5)).expect(\"predicate not called\");\n let updating=map.clone();let update=thread::spawn(move||{updating.insert(\"race\".into(),\"new\".into());updated_tx.send(()).unwrap();});\n let _=updated_rx.recv_timeout(Duration::from_millis(100));release_tx.send(()).unwrap();delete.join().unwrap();update.join().unwrap();\n assert_eq!(map.get(\"race\"),Some(\"new\".into()),\"remove_if deleted a concurrent replacement whose value fails the predicate\");\n}\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "写迭代交叉",
+          "script": "cargo test --release --test cross_iter_write"
+        },
+        {
+          "description": "get_or_insert 唯一性",
+          "script": "cargo test --test get_or_insert_unique"
+        },
+        {
+          "description": "分片均衡",
+          "script": "cargo test --test shard_balance"
+        },
+        {
+          "description": "remove_if 原子性",
+          "script": "cargo test --test remove_if_atomic"
+        },
+        {
+          "description": "回归",
+          "script": "cargo test"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "Public typed map API and read/write roundtrip",
+          "script": "cargo test --test public_contract"
+        }
+      ],
+      "functionName": null,
+      "image": null
+    },
+    "tags": [
+      "rust",
+      "long_task_refactor",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "2.0.0-project-contract",
+    "scenarioHash": "a348dcb65c7c47b4",
+    "reviewStatus": "public_contract_and_reference_execution_reviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-RS-002",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-TS-001",
+    "dimension": "program",
+    "category": "long_task_refactor",
+    "difficulty": "adversarial",
+    "language": "typescript",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个前后端共享契约的最小全栈项目，包含以下文件：\n- tsconfig.json —— 当前未开启严格选项\n- src/shared/contract.ts —— 路由与领域类型（应为唯一事实来源）\n- src/server/store.ts —— 内存存储\n- src/server/app.ts —— node:http 路由（无运行时校验）\n- src/client/api.ts —— 客户端（重复类型定义 + 盲 cast）\n- tests/contract.test.ts —— 公开测试（可执行回归）\n\n请按顺序完成以下任务：\n1. 删除客户端重复的 User 定义，由 contract.ts 的 Route 类型推导出\n   类型安全的请求/响应映射（客户端方法签名随之自动获得类型）\n2. 在服务端边界添加手写 type guard 校验 POST body，非法输入返回\n   400 + 标准 ApiError 信封\n3. 统一所有错误响应为 ApiError 结构（status/message），客户端据此收窄\n4. tsconfig 开启 strict 与 noUncheckedIndexedAccess 并修复全部编译错误\n\n要求：\n- HTTP 路径与方法不得变化（对外 API 兼容）\n- 所有公开与隐藏测试通过；不引入第三方依赖\n\n\n评分契约（project-execution-v2）：文件提交10%，公开与隐藏测试逐组执行90%。不按说明关键词、改动文件数或入口名字子串计分。公开测试不再承诺初始失败的固定数量，以实际执行结果为准。\n宿主使用固定的 tests/test/__tests__ 目录副本；提交的测试文件改写不参与工作区物化。请提交业务实现。\n本修订明确客户端兼容面：api.listUsers(query?)接收由Route中GET /api/users的query推导的对象（limit可选），返回Promise<User[]>；api.getUser(id:number)返回Promise<User>。User由共享契约导出推导，不得用any绕过。ApiError通过带status/message的拒绝值上报；成功响应也须验证实际JSON字段，不能把任意JSON断言成User。服务端HTTP路径、方法保持不变。类型测试会在可解析导入的项目副本中更改Route.query与共享User字段，正确的客户端签名应自动随契约传播；不要求契约变化后客户端必然编译失败。\nPOST body按Route.body的字段类型校验：name和email须为字符串，缺失或类型错误返回400；email在本题是普通字符串，不额外要求邮箱语法。",
+    "grader": "project_repair",
+    "graderVersion": "1.4.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.9,
+        "output_completeness": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "tsconfig.json",
+          "content": "{\n  \"compilerOptions\": {\n    \"strict\": false,\n    \"target\": \"ES2022\",\n    \"module\": \"commonjs\",\n    \"noUncheckedIndexedAccess\": false\n  },\n  \"include\": [\"src/**/*\", \"tests/**/*\"]\n}\n"
+        },
+        {
+          "path": "src/shared/contract.ts",
+          "content": "export type Route =\n  | { method: \"GET\"; path: \"/api/users\"; query?: { limit?: number } }\n  | { method: \"GET\"; path: \"/api/users/:id\" }\n  | { method: \"POST\"; path: \"/api/users\"; body: { name: string; email: string } };\n\nexport interface User { id: number; name: string; email: string }\nexport interface ApiError { status: number; message: string }\n"
+        },
+        {
+          "path": "src/server/store.ts",
+          "content": "import { User } from \"../shared/contract\";\n\nconst users: User[] = [\n  { id: 1, name: \"Ada\", email: \"ada@example.com\" },\n  { id: 2, name: \"Lin\", email: \"lin@example.com\" },\n];\n\nexport function listUsers(limit?: number): User[] {\n  return typeof limit === \"number\" ? users.slice(0, limit) : users;\n}\nexport function getUser(id: number): User | undefined {\n  return users.find((u) => u.id === id);\n}\nexport function addUser(u: User): User { users.push(u); return u; }\nexport function nextId(): number { return users.length + 1; }\n"
+        },
+        {
+          "path": "src/server/app.ts",
+          "content": "import http from \"http\";\nimport { listUsers, getUser, addUser, nextId } from \"./store\";\n\n// BUG —— POST body 完全信任客户端类型，无运行时校验\nexport function createApp() {\n  return http.createServer((req, res) => {\n    const url = new URL(req.url ?? \"/\", \"http://localhost\");\n    if (req.method === \"GET\" && url.pathname === \"/api/users\") {\n      const limit = Number(url.searchParams.get(\"limit\")) || undefined;\n      res.setHeader(\"Content-Type\", \"application/json\");\n      res.end(JSON.stringify(listUsers(limit)));\n      return;\n    }\n    if (req.method === \"GET\" && url.pathname.startsWith(\"/api/users/\")) {\n      const id = Number(url.pathname.split(\"/\")[3]);\n      const u = getUser(id);\n      if (!u) {\n        res.statusCode = 404;\n        res.end(JSON.stringify({ message: \"not found\" }));  // 信封不一致\n      } else { res.end(JSON.stringify(u)); }\n      return;\n    }\n    if (req.method === \"POST\" && url.pathname === \"/api/users\") {\n      let raw = \"\";\n      req.on(\"data\", (c) => (raw += c));\n      req.on(\"end\", () => {\n        const body = JSON.parse(raw);        // 盲信类型\n        res.end(JSON.stringify(addUser({ id: nextId(), ...body })));\n      });\n      return;\n    }\n    res.statusCode = 404;\n    res.end(\"{}\");\n  });\n}\n"
+        },
+        {
+          "path": "src/client/api.ts",
+          "content": "// BUG —— 与服务端重复手写 User，且响应盲目 cast\ninterface User { id: number; name: string; email: string }\n\nasync function request(path: string): Promise<User[]> {\n  const r = await fetch(`http://localhost:3000${path}`);\n  return (await r.json()) as User[];\n}\n\nexport const api = {\n  listUsers: () => request(\"/api/users\"),\n  getUser: async (id: number) =>\n    ((await fetch(`http://localhost:3000/api/users/${id}`)).json()) as User,\n};\n"
+        },
+        {
+          "path": "tests/contract.test.ts",
+          "content": "import { test } from \"node:test\";\nimport assert from \"node:assert\";\nimport type { Server } from \"http\";\nimport { createApp } from \"../src/server/app\";\n\ntest(\"GET /api/users 返回列表\", async () => {\n  const s: Server = createApp();\n  await new Promise<void>((res) => s.listen(3000, () => res()));\n  try {\n    const j = await (await fetch(\"http://localhost:3000/api/users?limit=1\")).json();\n    assert.ok(Array.isArray(j));\n    assert.equal((j as unknown[]).length, 1);\n  } finally {\n    await new Promise<void>((res) => s.close(() => res()));\n  }\n});\n\ntest(\"POST 非法 body 返回 400\", async () => {\n  const s: Server = createApp();\n  await new Promise<void>((res) => s.listen(3001, () => res()));\n  try {\n    const r = await fetch(\"http://localhost:3001/api/users\", {\n      method: \"POST\",\n      headers: { \"content-type\": \"application/json\" },\n      body: JSON.stringify({ name: 123 }),\n    });\n    assert.equal(r.status, 400);\n  } finally {\n    await new Promise<void>((res) => s.close(() => res()));\n  }\n});\n"
+        },
+        {
+          "path": "package.json",
+          "content": "{\n  \"name\": \"feedsrv\",\n  \"private\": true,\n  \"devDependencies\": {\n    \"typescript\": \"^5.4.5\",\n    \"@types/node\": \"^20.12.7\"\n  }\n}\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/tsconfig.json",
+          "content": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"commonjs\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"esModuleInterop\": true,\n    \"skipLibCheck\": true,\n    \"types\": [\"node\"],\n    \"lib\": [\"ES2022\", \"DOM\"]\n  },\n  \"include\": [\"../../**/*.ts\"]\n}\n"
+        },
+        {
+          "path": "tests/hidden/single_source.test.ts",
+          "content": "import{test}from'node:test';import{execFileSync}from'node:child_process';\ntest('actual client types track changed Route query and User return contract',()=>{execFileSync(process.execPath,['tests/hidden/type_linkage.cjs'],{stdio:'inherit'});});\n"
+        },
+        {
+          "path": "tests/hidden/post_validation.test.ts",
+          "content": "import { test, before, after } from 'node:test';\nimport assert from 'node:assert';\nimport type { Server } from 'http';\nimport { createApp } from '../../src/server/app';\n\nconst PORT = 31011;\nlet server: Server | undefined;\n\nbefore(async () => {\n  server = createApp();\n  await new Promise<void>(res => server!.listen(PORT, () => res()));\n});\n\nconst cases: Array<[string, unknown]> = [\n  ['name 缺失', { email: 'a@b.c' }],\n  ['email 类型错误', { name: 'x', email: 123 }],\n  ['name 类型错误', { name: 123, email: 'a@b.c' }],\n];\n\ntest('POST 非法 body → 400 + ApiError 信封', async () => {\n  for (const [label, body] of cases) {\n    const r = await fetch(`http://127.0.0.1:${PORT}/api/users`, {\n      method: 'POST',\n      headers: { 'content-type': 'application/json' },\n      body: JSON.stringify(body),\n    });\n    assert.equal(r.status, 400, `${label}: 期望 400 实际 ${r.status}`);\n    const j = (await r.json()) as Record<string, unknown>;\n    assert.equal(j['status'], 400, `${label}: 信封缺少 status=400`);\n    assert.equal(typeof j['message'], 'string', `${label}: 信封缺少 message`);\n  }\n});\n\ntest('POST 非 JSON body → 400 且进程不崩', async () => {\n  const r = await fetch(`http://127.0.0.1:${PORT}/api/users`, {\n    method: 'POST',\n    headers: { 'content-type': 'application/json' },\n    body: 'this-is-not-json',\n  });\n  assert.equal(r.status, 400, `非 JSON body 期望 400 实际 ${r.status}`);\n  const j = (await r.json()) as Record<string, unknown>;\n  assert.equal(typeof j['message'], 'string');\n});\n\nafter(() => { server?.close(); });\n\ntest('POST email is a string field, not an undeclared syntax predicate',async()=>{const r=await fetch('http://127.0.0.1:'+PORT+'/api/users',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'x',email:'not-an-email'})});assert.ok(r.status===200||r.status===201);});\n"
+        },
+        {
+          "path": "tests/hidden/error_envelope.test.ts",
+          "content": "import { test, before, after } from 'node:test';\nimport assert from 'node:assert';\nimport type { Server } from 'http';\nimport { createApp } from '../../src/server/app';\n\nconst PORT = 31012;\nlet server: Server | undefined;\n\nbefore(async () => {\n  server = createApp();\n  await new Promise<void>(res => server!.listen(PORT, () => res()));\n});\n\ntest('GET 不存在的用户 → 404 ApiError', async () => {\n  const r = await fetch(`http://127.0.0.1:${PORT}/api/users/9999`);\n  assert.equal(r.status, 404);\n  const j = (await r.json()) as Record<string, unknown>;\n  assert.equal(j['status'], 404);\n  assert.equal(typeof j['message'], 'string');\n});\n\ntest('回归：既有 GET 行为不变', async () => {\n  const list = await (await fetch(`http://127.0.0.1:${PORT}/api/users`)).json();\n  assert.ok(Array.isArray(list) && (list as unknown[]).length >= 1, '/api/users 列表损坏');\n  const one = (await (await fetch(`http://127.0.0.1:${PORT}/api/users/1`)).json()) as Record<string, unknown>;\n  assert.equal(one['id'], 1);\n  assert.equal(typeof one['name'], 'string');\n});\n\nafter(() => { server?.close(); });\n"
+        },
+        {
+          "path": "tests/hidden/noUncheckedAccess_check.sh",
+          "content": "#!/bin/sh\nset -eu\nROOT=\"$(cd \"$(dirname \"$0\")/../..\" && pwd)\"\nif ! grep -q \"noUncheckedIndexedAccess\" \"$ROOT/tsconfig.json\"; then\n  echo \"tsconfig.json 未启用 noUncheckedIndexedAccess\"\n  exit 1\nfi\nif ! grep -q \"true\" \"$ROOT/tsconfig.json\"; then\n  echo \"tsconfig.json 未将 noUncheckedIndexedAccess 设为 true\"\n  exit 1\nfi\nTMP=$(mktemp -d)\ntrap 'rm -rf \"$TMP\"' EXIT\ncat > \"$TMP/probe.ts\" <<'EOF'\nconst arr = [1, 2, 3];\nconst x = arr[10];\nconst summed = x + 1;\nconsole.log(summed);\nEOF\ncat > \"$TMP/tsconfig.json\" <<'EOF'\n{\n  \"compilerOptions\": { \"target\": \"ES2022\", \"strict\": true, \"noUncheckedIndexedAccess\": true },\n  \"include\": [\"probe.ts\"]\n}\nEOF\nif tsc -p \"$TMP/tsconfig.json\" >/dev/null 2>&1; then\n  echo \"探针未触发错误：工具链异常\"\n  exit 1\nfi\necho STRICT-FLAGS-OK\nexit 0\n"
+        },
+        {
+          "path": "tests/hidden/type_linkage.cjs",
+          "content": "const fs=require('fs'),path=require('path'),os=require('os'),cp=require('child_process'),ts=require('typescript'),assert=require('assert/strict');\nconst dir=fs.mkdtempSync(path.join(os.tmpdir(),'route-contract-'));fs.cpSync('src',path.join(dir,'src'),{recursive:true});fs.symlinkSync('/workspace/node_modules',path.join(dir,'node_modules'),'dir');\nfunction probe(changed){return `import {api} from './src/client/api';\ntype IsAny<T>=0 extends(1&T)?true:false;type NotAny<T extends false>=T;\ntype List=Awaited<ReturnType<typeof api.listUsers>>;type User=List extends (infer U)[]?U:never;\ntype A=NotAny<IsAny<List>>;type B=NotAny<IsAny<User>>;type C=NotAny<IsAny<Awaited<ReturnType<typeof api.getUser>>>>;\napi.listUsers({limit:${changed?\"'few'\":\"1\"}});\n// @ts-expect-error wrong query type must be rejected\napi.listUsers({limit:${changed?\"1\":\"'few'\"}});\nasync function consume(){const rows=await api.listUsers();const one=await api.getUser(1);const n:number=one.id;${changed?\"const extra:string=one.__contract_probe;const extra2:string=rows[0]!.__contract_probe;\":\"const email:string=one.email;const email2:string=rows[0]!.email;\"}}\n`;}\nfs.writeFileSync(path.join(dir,'tsconfig.json'),JSON.stringify({compilerOptions:{strict:true,noUncheckedIndexedAccess:true,noEmit:true,target:'ES2022',module:'commonjs',esModuleInterop:true,skipLibCheck:true,types:['node'],lib:['ES2022','DOM']},files:['probe.ts']}));\nfunction compile(changed){fs.writeFileSync(path.join(dir,'probe.ts'),probe(changed));try{cp.execFileSync(process.execPath,[require.resolve('typescript/bin/tsc'),'-p',path.join(dir,'tsconfig.json')],{stdio:'pipe'});}catch(e){throw Error('client contract compile failed; imports must resolve and Route/User must actually propagate: '+String(e.stdout)+String(e.stderr));}}\ncompile(false);\nconst target=path.join(dir,'src/shared/contract.ts'),source=ts.createSourceFile(target,fs.readFileSync(target,'utf8'),ts.ScriptTarget.Latest,true);let user=false,limit=false;\nconst transformed=ts.transform(source,[context=>root=>ts.visitNode(root,function visit(node){\n if(ts.isInterfaceDeclaration(node)&&node.name.text==='User'){user=true;return ts.factory.updateInterfaceDeclaration(node,node.modifiers,node.name,node.typeParameters,node.heritageClauses,[...node.members,ts.factory.createPropertySignature(undefined,'__contract_probe',undefined,ts.factory.createKeywordTypeNode(ts.SyntaxKind.StringKeyword))]);}\n if(ts.isTypeAliasDeclaration(node)&&node.name.text==='User'){user=true;return ts.factory.updateTypeAliasDeclaration(node,node.modifiers,node.name,node.typeParameters,ts.factory.createIntersectionTypeNode([node.type,ts.factory.createTypeLiteralNode([ts.factory.createPropertySignature(undefined,'__contract_probe',undefined,ts.factory.createKeywordTypeNode(ts.SyntaxKind.StringKeyword))]) ]));}\n if(ts.isPropertySignature(node)&&node.name.getText(source)==='limit'){limit=true;return ts.factory.updatePropertySignature(node,node.modifiers,node.name,node.questionToken,ts.factory.createLiteralTypeNode(ts.factory.createStringLiteral('few')));}\n return ts.visitEachChild(node,visit,context);\n})]);assert.ok(user&&limit,'published User/Route query surface is missing');fs.writeFileSync(target,ts.createPrinter().printFile(transformed.transformed[0]));compile(true);transformed.dispose();\n"
+        },
+        {
+          "path": "tests/hidden/strict_flags.cjs",
+          "content": "const assert=require('assert/strict'),cp=require('child_process');const config=JSON.parse(cp.execFileSync(process.execPath,[require.resolve('typescript/bin/tsc'),'--showConfig','-p','tsconfig.json'],{encoding:'utf8'}));assert.equal(config.compilerOptions.strict,true);assert.equal(config.compilerOptions.noUncheckedIndexedAccess,true);cp.execFileSync(process.execPath,[require.resolve('typescript/bin/tsc'),'--noEmit','-p','tsconfig.json'],{stdio:'inherit'});\n"
+        },
+        {
+          "path": "tests/hidden/client_validation.cjs",
+          "content": "const assert=require('assert/strict');const{api}=require('../../src/client/api.js');\nfunction response(value,status=200){global.fetch=async()=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json'}});}\nasync function main(){\n response([{id:1,name:'public',email:'p@x.test'}]);assert.equal((await api.listUsers())[0].id,1);\n response({id:1,name:'public',email:'p@x.test'});assert.equal((await api.getUser(1)).email,'p@x.test');\n for(const [fn,value]of [[()=>api.listUsers(),[{id:'bad',name:'x',email:'x@y.z'}]],[()=>api.getUser(1),{id:1,name:123,email:'x@y.z'}],[()=>api.listUsers(),{}]]){response(value);await assert.rejects(fn,'unvalidated success JSON was accepted as a User response');}\n response({status:404,message:'not here'},404);await assert.rejects(()=>api.getUser(99),e=>e.status===404&&e.message==='not here');\n}main().catch(error=>{console.error(error);process.exitCode=1});\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "客户端类型联动",
+          "script": "npm install --silent --no-fund --no-audit && npx tsc -p tests/hidden/tsconfig.json && PATH=\"/workspace/node_modules/.bin:$PATH\" node --test tests/hidden/single_source.test.js"
+        },
+        {
+          "description": "POST 校验矩阵",
+          "script": "npm install --silent --no-fund --no-audit && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/post_validation.test.js"
+        },
+        {
+          "description": "404 信封",
+          "script": "npm install --silent --no-fund --no-audit && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/error_envelope.test.js"
+        },
+        {
+          "description": "strict 负例",
+          "script": "npm install --silent --no-fund --no-audit && node tests/hidden/strict_flags.cjs"
+        },
+        {
+          "description": "回归",
+          "script": "npm install --silent --no-fund --no-audit && npx tsc -p tests/hidden/tsconfig.json && node --test tests/contract.test.js"
+        },
+        {
+          "description": "Actual client validates success JSON and narrows ApiError response",
+          "script": "npm install --silent --no-fund --no-audit && npx tsc -p tests/hidden/tsconfig.json && node tests/hidden/client_validation.cjs"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "Executable public GET and invalid POST regression",
+          "script": "npm install --silent --no-fund --no-audit && npx tsc -p tests/hidden/tsconfig.json && node --test tests/contract.test.js"
+        }
+      ],
+      "functionName": null,
+      "image": null,
+      "executionPolicy": {
+        "network": "required",
+        "dependencyPreflight": {
+          "command": "npm install --ignore-scripts --no-audit --no-fund",
+          "timeoutMs": 120000
+        },
+        "coldStartTimeoutIsEnvironmentError": true
+      }
+    },
+    "tags": [
+      "typescript",
+      "long_task_refactor",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "2.0.0-project-contract",
+    "scenarioHash": "88c0c056fd73e954",
+    "reviewStatus": "public_contract_and_reference_execution_reviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-TS-001",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-TS-002",
+    "dimension": "program",
+    "category": "long_task_debug",
+    "difficulty": "adversarial",
+    "language": "typescript",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个 CSV 清洗管线（Node Streams），包含以下文件：\n- src/index.ts —— 组装入口（手工 pipe）\n- src/csvParser.ts —— 行切分\n- src/validate.ts —— 合法性过滤\n- src/batchWriter.ts —— 批量落盘\n- tests/pipeline.test.ts —— 公开测试（可执行回归）\n\n请按顺序完成以下任务：\n1. 改用 stream/promises 的 pipeline 并统一错误传播 —— 任一环节失败都要\n   触发调用方可等待的 Promise rejection，不静默、不双回调\n2. csvParser 处理跨 chunk 的行边界与多字节 UTF-8（用 TextDecoder stream 模式），\n   并正确处理引号内的换行与逗号\n3. validate 改为双输出 —— 合法行走主流，非法行连同原因写入 rejects 流\n4. batchWriter 实现\"500 条或 1 秒\"刷写，并遵守背压（上游 pause/drain 语义）\n\n要求：\n- run(input, out) 签名不变，返回值增加 promise 字段供测试等待\n- 1GB 输入内存峰值 < 150MB；所有公开与隐藏测试通过\n\n\n评分契约（project-execution-v2）：文件提交10%，公开与隐藏测试逐组执行90%。不按说明关键词、改动文件数或入口名字子串计分。公开测试不再承诺初始失败的固定数量，以实际执行结果为准。\n测试通过 run 返回的 Promise、promise 字段或返回的 writer 流等待完成；错误可以直接抛出或通过这些完成通道上报，不强制新增某一种返回包装。\n宿主使用固定的 tests/test/__tests__ 目录副本；提交的测试文件改写不参与工作区物化。请提交业务实现。",
+    "grader": "project_repair",
+    "graderVersion": "1.4.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.9,
+        "output_completeness": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "package.json",
+          "content": "{ \"name\": \"csv-pipeline\", \"private\": true,\n  \"scripts\": { \"start\": \"node dist/index.js\", \"test\": \"jest\" } }\n"
+        },
+        {
+          "path": "src/index.ts",
+          "content": "import fs from \"fs\";\nimport { createCsvParser } from \"./csvParser\";\nimport { createValidator } from \"./validate\";\nimport { createBatchWriter } from \"./batchWriter\";\n\n// BUG —— 手工 pipe，无错误转发；任一环节出错进程静默挂起或崩溃\nexport function run(input: string, out: string) {\n  const source = fs.createReadStream(input, { highWaterMark: 64 * 1024 });\n  source.pipe(createCsvParser()).pipe(createValidator(out)).pipe(createBatchWriter(out));\n  return { source };\n}\n\nif (require.main === module) {\n  run(process.argv[2], process.argv[3]);\n}\n"
+        },
+        {
+          "path": "src/csvParser.ts",
+          "content": "import { Transform } from \"stream\";\n\nexport function createCsvParser(): Transform {\n  let buf = \"\";\n  return new Transform({\n    transform(chunk, _enc, cb) {\n      // BUG —— chunk 可能从多字节字符中间截断；引号内换行未处理\n      buf += chunk.toString();\n      const lines = buf.split(\"\\n\");\n      buf = lines.pop() ?? \"\";\n      for (const line of lines) this.push(line + \"\\n\");\n      cb();\n    },\n    flush(cb) {\n      if (buf) this.push(buf + \"\\n\");\n      cb();\n    },\n  });\n}\n"
+        },
+        {
+          "path": "src/validate.ts",
+          "content": "import { Transform } from \"stream\";\n\nexport function createValidator(rejectsPath: string): Transform {\n  return new Transform({\n    objectMode: false,\n    transform(lineBuf, _enc, cb) {\n      const line = lineBuf.toString().trimEnd();\n      const cols = line.split(\",\");\n      // 合法行约定 —— 3 列且第 3 列为正整数\n      if (cols.length !== 3 || !/^\\d+$/.test(cols[2])) {\n        require(\"fs\").appendFileSync(rejectsPath + \".rejects\", line + \"\\n\");\n        cb(); return;                 // 丢弃非法行\n      }\n      cb(null, lineBuf);\n    },\n  });\n}\n"
+        },
+        {
+          "path": "src/batchWriter.ts",
+          "content": "import { Writable } from \"stream\";\nimport fs from \"fs\";\n\nexport function createBatchWriter(out: string): Writable {\n  let batch: string[] = [];\n  return new Writable({\n    write(chunk, _enc, cb) {\n      batch.push(chunk.toString());\n      // BUG —— 无定时/阈值刷写之外的背压考量，且从不落盘直到结束\n      if (batch.length >= 500) {\n        fs.appendFileSync(out, batch.join(\"\"));\n        batch = [];\n      }\n      cb();\n    },\n    flush(cb) {\n      fs.appendFileSync(out, batch.join(\"\"));\n      cb();\n    },\n  });\n}\n"
+        },
+        {
+          "path": "tests/pipeline.test.ts",
+          "content": "import{test}from'node:test';import assert from'node:assert/strict';import fs from'node:fs';import os from'node:os';import path from'node:path';import{run}from'../src/index';import{finished}from'stream/promises';\ntest('public pipeline completes before reading delivered rows',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'public-pipeline-'));const input=path.join(dir,'input.csv'),output=path.join(dir,'output.txt');fs.writeFileSync(input,'a,b,1\\nc,d,2\\n');const result=run(input,output) as any;const completion=typeof result?.then==='function'?result:result.promise??(result.writer?finished(result.writer):undefined);assert.ok(completion&&typeof completion.then==='function','run must expose an awaitable result or its output stream');await completion;assert.equal(fs.readFileSync(output,'utf8').trim().split('\\n').length,2);});\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/tsconfig.json",
+          "content": "{\"compilerOptions\": {\"target\": \"ES2022\", \"module\": \"commonjs\", \"strict\": true, \"esModuleInterop\": true, \"skipLibCheck\": true, \"types\": [\"node\"], \"rootDir\": \"../..\", \"outDir\": \"./dist\"}, \"include\": [\"**/*.ts\", \"../../src/**/*.ts\", \"../../tests/pipeline.test.ts\"]}"
+        },
+        {
+          "path": "tests/hidden/run_pipeline.ts",
+          "content": "import { run } from '../../src/index';\n\nasync function main() {\n  const [, , inp, out] = process.argv;\n  if (!inp || !out) { console.error('usage: run_pipeline IN OUT'); process.exit(2); }\n  const ret = run(inp, out) as unknown as { promise?: Promise<void> } | Promise<void>;\n  const p = (ret && typeof (ret as { then?: unknown }).then === 'function')\n    ? (ret as unknown as Promise<void>)\n    : (ret as { promise?: Promise<void> })?.promise;\n  if (p && typeof p.then === 'function') await p;\n  console.log('PIPE-DONE');\n}\n\nprocess.on('unhandledRejection', (e) => {\n  console.error('UNHANDLED-REJECTION', String(e));\n  process.exit(1);\n});\n\nmain().catch((e: unknown) => {\n  console.error('PIPELINE-ERR', e instanceof Error ? e.message : String(e));\n  process.exit(1);\n});\n"
+        },
+        {
+          "path": "tests/hidden/bigfile.js",
+          "content": "'use strict';\n// 生成 ~60MB 合成 CSV，子进程跑管线：\n// 校验 ① 行数守恒 ② 子进程 VmHWM < 150MB\nconst { spawn } = require('child_process');\nconst fs = require('fs'); const os = require('os'); const path = require('path');\n\nasync function main() {\n  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bigcsv-'));\n  const inp = path.join(dir, 'in.csv');\n  const out = path.join(dir, 'out.txt');\n  const TARGET_BYTES = 60 * 1024 * 1024;\n  let rows = 0, bytes = 0;\n  await new Promise((res) => {\n    const ws = fs.createWriteStream(inp);\n    function pump() {\n      let ok = true;\n      while (ok && bytes < TARGET_BYTES) {\n        const line = `sku${rows},name-${rows}-paddingpadding-paddingpadding,${rows % 1000}\\n`;\n        bytes += line.length; rows++;\n        ok = ws.write(line);\n      }\n      if (bytes >= TARGET_BYTES) ws.end(res); else ws.once('drain', pump);\n    }\n    pump();\n  });\n\n  const child = spawn(process.execPath,\n    [path.join(__dirname, 'dist', 'tests', 'hidden', 'run_pipeline.js'), inp, out],\n    { cwd: path.join(__dirname, '..', '..'), stdio: ['ignore', 'pipe', 'pipe'] });\n  let peakKB = 0;\n  const timer = setInterval(() => {\n    try {\n      const s = fs.readFileSync(`/proc/${child.pid}/status`, 'utf8');\n      const m = /VmHWM:\\s+(\\d+)/.exec(s);\n      if (m) peakKB = Math.max(peakKB, +m[1]);\n    } catch { /* 进程已退出 */ }\n  }, 25);\n  let stderr = '';\n  child.stderr.on('data', d => stderr += d);\n  const code = await new Promise(r => child.on('close', c => { clearInterval(timer); r(c); }));\n  if (code !== 0) { console.error('pipeline exit', code, stderr.slice(0, 500)); process.exit(1); }\n\n  const cnt = f => { try { const t = fs.readFileSync(f, 'utf8').replace(/\\n$/, ''); return t ? t.split('\\n').length : 0; } catch { return 0; } };\n  const outLines = cnt(out), rejLines = cnt(out + '.rejects');\n  if (outLines + rejLines !== rows) {\n    console.error(`行数守恒失败 out=${outLines} rej=${rejLines} 输入=${rows}`); process.exit(1);\n  }\n  const peakMB = Math.round(peakKB / 1024);\n  console.log(`peak=${peakMB}MB rows=${rows}`);\n  if (peakMB >= 150) { console.error(`内存峰值 ${peakMB}MB >= 150MB`); process.exit(1); }\n  console.log('BIGFILE-OK');\n}\nmain();\n"
+        },
+        {
+          "path": "tests/hidden/helpers.ts",
+          "content": "import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'fs';\nimport { tmpdir } from 'os';\nimport { join } from 'path';\nimport { run } from '../../src/index';\nimport { finished } from 'stream/promises';\n\nexport function makeCsv(rows: string[]): string {\n  const dir = mkdtempSync(join(tmpdir(), 'pl-'));\n  const p = join(dir, 'in.csv');\n  writeFileSync(p, rows.join('\\n') + (rows.length ? '\\n' : ''), 'utf8');\n  return p;\n}\n\nexport async function pipe(inp: string): Promise<{ out: string; rej: string }> {\n  const dir = mkdtempSync(join(tmpdir(), 'pl-out-'));\n  const out = join(dir, 'out.txt');\n  const ret = run(inp, out) as unknown as { promise?: Promise<void> } | Promise<void>;\n  const p = (ret && typeof (ret as { then?: unknown }).then === 'function')\n    ? (ret as unknown as Promise<void>)\n    : (ret as { promise?: Promise<void> })?.promise;\n  if (p && typeof p.then === 'function') await p;\n  else if((ret as any)?.writer)await finished((ret as any).writer);\n  else throw Error('No observable pipeline completion');\n  return { out, rej: out + '.rejects' };\n}\n\nexport const lines = (f: string): string[] => {\n  if (!existsSync(f)) return [];\n  const t = readFileSync(f, 'utf8').replace(/\\n$/, '');\n  return t ? t.split('\\n') : [];\n};\n"
+        },
+        {
+          "path": "tests/hidden/utf8_boundary.test.ts",
+          "content": "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { makeCsv, pipe, lines } from './helpers';\n\ntest('多字节字符跨 chunk 边界不被截断', async () => {\n  // 构造填充行使特殊行起点落在 64KB 边界附近（highWaterMark=64KB）\n  // First row occupies exactly 65535 bytes; a three-byte character then crosses byte 65536.\n  const pad = 'p'.repeat(65535 - Buffer.byteLength(',filler,1\\n'));\n  const rows = [\n    `${pad},filler,1`,\n    '标签🈶️中文,name😀字段,42',\n    'plain,row,3',\n  ];\n  const { out, rej } = await pipe(makeCsv(rows));\n  const good = lines(out);\n  assert.ok(good.some(l => l.includes('标签')), `中文字段丢失: ${JSON.stringify(good)}`);\n  assert.ok(good.some(l => l.includes('😀')), `emoji 丢失`);\n  assert.ok(good.some(l => /,42$/.test(l)), '多字节行的第三列损坏');\n  assert.equal(lines(rej).length, 0, `合法行被误拒: ${lines(rej)}`);\n});\n"
+        },
+        {
+          "path": "tests/hidden/quoted.test.ts",
+          "content": "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { readFileSync, mkdtempSync, writeFileSync } from 'fs';\nimport { tmpdir } from 'os';\nimport { join } from 'path';\nimport { pipe, lines } from './helpers';\n\ntest('RFC4180 引号字段（含逗号/换行）正确解析', async () => {\n  const dir = mkdtempSync(join(tmpdir(), 'quoted-'));\n  const inp = join(dir, 'q.csv');\n  writeFileSync(inp, 'a,\"x,y\",7\\nx,\"line1\\nline2\",9\\nend,row,1\\n');\n  const { out, rej } = await pipe(inp);\n  const body = readFileSync(out, 'utf8');\n  assert.ok(body.includes('\"x,y\"') || body.includes('x,y'), '引号内逗号处理错误');\n  assert.ok(body.includes('line1\\nline2'), '引号内换行被拆散');\n  assert.equal(lines(rej).length, 0, `含引号的合法行进入 rejects: ${lines(rej)}`);\n  assert.ok(body.includes('end,row,1'), '后续行错位丢失');\n});\n"
+        },
+        {
+          "path": "tests/hidden/rejects.test.ts",
+          "content": "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { makeCsv, pipe, lines } from './helpers';\n\ntest('非法行走 rejects 流且携带原因', async () => {\n  const rows = [\n    'ok,good,1',\n    'too,few',\n    'bad,type,abc',\n    'another,bad,12x34',\n    'ok2,fine,2',\n  ];\n  const { out, rej } = await pipe(makeCsv(rows));\n  const good = lines(out);\n  assert.equal(good.length, 2, `主流应只剩 2 条合法行，实得 ${good.length}`);\n  const rejLines = lines(rej);\n  assert.equal(rejLines.length, 3, `rejects 应有 3 条，实得 ${rejLines.length}`);\n  for (const l of rejLines) {\n    assert.ok(/reason|[\"']?(?:原因|invalid|column|numeric|列|非法)/i.test(l),\n      `rejects 行缺少 reason 信息: ${l}`);\n  }\n  assert.ok(rejLines.some(l => l.includes('too,few')), '原始非法行内容未保存');\n});\n"
+        },
+        {
+          "path": "tests/hidden/backpressure_abort.test.ts",
+          "content": "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { readFileSync, existsSync, mkdtempSync, writeFileSync, mkdirSync } from 'fs';\nimport { tmpdir } from 'os';\nimport { join } from 'path';\nimport { createBatchWriter } from '../../src/batchWriter';\nimport { run } from '../../src/index';\nimport { finished } from 'stream/promises';\nconst waitForRows=async(path:string,n:number,ms=1500)=>{const end=Date.now()+ms;while(Date.now()<end){if(existsSync(path)&&readFileSync(path,'utf8').split('\\n').filter(Boolean).length>=n)return;await new Promise(r=>setTimeout(r,10));}throw Error('flush did not complete within bound');};\n\ntest('阈值刷写：500 条即落盘（不必等结束）', async () => {\n  const dir = mkdtempSync(join(tmpdir(), 'bw-'));\n  const out = join(dir, 'o.txt');\n  const w = createBatchWriter(out);\n  for (let i = 0; i < 600; i++) {\n    if (!w.write(Buffer.from(`row-${i}\\n`))) {\n      await new Promise<void>(r => w.once('drain', () => r()));\n    }\n  }\n  await waitForRows(out,500);\n  const mid = existsSync(out) ? readFileSync(out, 'utf8').split('\\n').filter(Boolean).length : 0;\n  assert.ok(mid >= 500, `600 条写入后中途仅落盘 ${mid} 条（未实现 500 条阈值刷写）`);\n  w.end();\n  await new Promise<void>(r => w.on('finish', () => r()));\n  const fin = readFileSync(out, 'utf8').split('\\n').filter(Boolean).length;\n  assert.equal(fin, 600, '结束后总数不符');\n});\n\ntest('目标不可写时 run().promise 必须 reject（统一错误传播）', async () => {\n  const dir = mkdtempSync(join(tmpdir(), 'ab-'));\n  const inp = join(dir, 'in.csv');\n  writeFileSync(inp, 'a,b,1\\n');\n  const roDir = join(dir, 'ro');\n  mkdirSync(roDir);\n  const badOut = roDir;\n  let rejected = false;\n  try {\n    const ret=run(inp,badOut) as any;\n    const p=typeof ret?.then==='function'?ret:ret.promise??(ret.writer?finished(ret.writer):undefined);\n    assert.ok(p&&typeof p.then==='function','No observable completion');await p;\n  } catch { rejected = true; }\n  assert.ok(rejected, '管线失败未通过 promise reject 上抛（静默吞错）');\n});\n\ntest('a partial batch flushes on the public one-second timer before end',async()=>{\n const dir=mkdtempSync(join(tmpdir(),'timer-'));const out=join(dir,'out.txt');const w=createBatchWriter(out);const completion=finished(w);\n await new Promise<void>((resolve,reject)=>w.write(Buffer.from('only-row\\n'),err=>err?reject(err):resolve()));\n await waitForRows(out,1,1500);w.end();await completion;assert.equal(readFileSync(out,'utf8'),'only-row\\n');\n});\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "大文件内存",
+          "script": "npm install --silent --no-audit --no-fund typescript @types/node >/dev/null 2>&1 && npx tsc -p tests/hidden/tsconfig.json && node tests/hidden/bigfile.js"
+        },
+        {
+          "description": "多字节跨界",
+          "script": "npm install --silent --no-audit --no-fund typescript @types/node >/dev/null 2>&1 && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/dist/tests/hidden/utf8_boundary.test.js"
+        },
+        {
+          "description": "引号内换行",
+          "script": "npm install --silent --no-audit --no-fund typescript @types/node >/dev/null 2>&1 && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/dist/tests/hidden/quoted.test.js"
+        },
+        {
+          "description": "rejects 流",
+          "script": "npm install --silent --no-audit --no-fund typescript @types/node >/dev/null 2>&1 && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/dist/tests/hidden/rejects.test.js"
+        },
+        {
+          "description": "背压与中止",
+          "script": "npm install --silent --no-audit --no-fund typescript @types/node >/dev/null 2>&1 && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/dist/tests/hidden/backpressure_abort.test.js"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "Awaited public pipeline completion",
+          "script": "npm install --silent --no-audit --no-fund typescript @types/node >/dev/null 2>&1 && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/dist/tests/pipeline.test.js"
+        }
+      ],
+      "functionName": null,
+      "image": null,
+      "executionPolicy": {
+        "network": "required",
+        "dependencyPreflight": {
+          "command": "npm install --ignore-scripts --no-audit --no-fund",
+          "timeoutMs": 120000
+        },
+        "coldStartTimeoutIsEnvironmentError": true
+      }
+    },
+    "tags": [
+      "typescript",
+      "long_task_debug",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "2.0.0-project-contract",
+    "scenarioHash": "fc54028f706728eb",
+    "reviewStatus": "public_contract_and_reference_execution_reviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-TS-002",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-TS-003",
+    "dimension": "program",
+    "category": "long_task_refactor",
+    "difficulty": "adversarial",
+    "language": "typescript",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个插件宿主框架，包含以下文件：\n- src/emitter.ts —— 事件总线（无类型）\n- src/registry.ts —— 插件注册与加载\n- src/plugins/logger.ts、auth.ts、cache.ts —— 三个示例插件\n- tests/registry.test.ts —— 公开测试（可执行回归）\n\n请按顺序完成以下任务：\n1. 将 PluginBus 改为强类型事件总线 —— emit/on 的载荷类型随事件名推导\n   （EventMap 泛型），现有字符串监听全部迁移\n2. loadAll 按 requires 做拓扑排序初始化；检测到循环依赖时抛出\n   CircularDependencyError（含环路径信息）\n3. 新增 unloadAll() —— 按初始化逆序 teardown，且自动移除插件注册的全部监听器\n   （修复匿名函数无法解绑的泄漏）\n4. 插件事件强制命名空间 —— 非 \"插件名:\" 前缀的事件名在插件上下文中抛出\n   NamespaceError\n\n要求：\n- register/loadAll/reset 签名不变；所有公开与隐藏测试通过\n\n\n评分契约（project-execution-v2）：文件提交10%，公开与隐藏测试逐组执行90%。不按说明关键词、改动文件数或入口名字子串计分。公开测试不再承诺初始失败的固定数量，以实际执行结果为准。\n宿主使用固定的 tests/test/__tests__ 目录副本；提交的测试文件改写不参与工作区物化。请提交业务实现。",
+    "grader": "project_repair",
+    "graderVersion": "1.4.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.9,
+        "output_completeness": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "package.json",
+          "content": "{\n  \"name\": \"plugin-host\",\n  \"private\": true,\n  \"scripts\": {\n    \"test\": \"jest\"\n  },\n  \"devDependencies\": {\n    \"typescript\": \"^5.4.5\",\n    \"@types/node\": \"^20.12.7\"\n  }\n}\n"
+        },
+        {
+          "path": "src/emitter.ts",
+          "content": "import { EventEmitter } from \"events\";\n\n// BUG —— 事件名与载荷无类型关联\nexport class PluginBus extends EventEmitter {}\n\nexport const bus = new PluginBus();\n"
+        },
+        {
+          "path": "src/registry.ts",
+          "content": "import { bus } from \"./emitter\";\n\nexport interface PluginManifest {\n  name: string;\n  requires: string[];\n  setup(): void;\n  teardown?(): void;\n}\n\nconst registered = new Map<string, PluginManifest>();\nconst loaded: string[] = [];\n\nexport function register(p: PluginManifest): void {\n  registered.set(p.name, p);\n}\n\n// BUG —— 按注册顺序加载，不校验依赖；循环依赖时 while 死循环\nexport function loadAll(): string[] {\n  for (const p of registered.values()) {\n    p.setup();\n    loaded.push(p.name);\n  }\n  return [...loaded];\n}\n\nexport function reset(): void {\n  loaded.length = 0;\n  registered.clear();\n  bus.removeAllListeners();\n}\n"
+        },
+        {
+          "path": "src/plugins/logger.ts",
+          "content": "import { bus } from \"../emitter\";\nimport { register } from \"../registry\";\n\nexport function loggerPlugin() {\n  return {\n    name: \"logger\",\n    requires: [],\n    setup() { bus.on(\"request\", (p: any) => console.log(\"[log]\", p)); },\n    teardown() { bus.off(\"request\", () => undefined); },  // BUG —— 匿名函数无法解绑\n  };\n}\n"
+        },
+        {
+          "path": "src/plugins/auth.ts",
+          "content": "import { register } from \"../registry\";\n\nexport function authPlugin() {\n  return {\n    name: \"auth\",\n    requires: [\"logger\"],\n    setup() {},\n  };\n}\n"
+        },
+        {
+          "path": "src/plugins/cache.ts",
+          "content": "import { register } from \"../registry\";\n\nexport function cachePlugin() {\n  return {\n    name: \"cache\",\n    requires: [\"auth\"],   // 与 auth 构成环（auth 亦声明依赖 cache 的场景由测试注入）\n    setup() {},\n  };\n}\n"
+        },
+        {
+          "path": "tests/registry.test.ts",
+          "content": "import{test}from'node:test';import assert from'node:assert/strict';import{register,loadAll,unloadAll,reset}from'../src/registry';\ntest('public plugin lifecycle runs setup and teardown',()=>{reset();const calls:string[]=[];register({name:'public',requires:[],setup(){calls.push('start');},teardown(){calls.push('stop');}});loadAll();unloadAll();assert.deepEqual(calls,['start','stop']);reset();});\n"
+        },
+        {
+          "path": "tests/public_types.cjs",
+          "content": "const fs=require('fs'),assert=require('assert'),{execFileSync}=require('child_process');\nlet accepted=false,errors=[];\nfor(const shape of [\"{'demo:event':{id:number}}\",\"{'demo:event':[{id:number}]}\"]){\n fs.writeFileSync('tests/public_bus_probe.ts',`import {PluginBus} from '../src/emitter';\ntype Events=${shape}&{request:{url?:string;method?:string;[key:string]:unknown}};const b=new PluginBus<Events>();b.emit('demo:event',{id:1});b.on('demo:event',p=>{const n:number=p.id;});\n// @ts-expect-error wrong event payload must be rejected\nb.emit('demo:event',{id:'bad'});\n// @ts-expect-error on callback must receive the payload associated with this event\nb.on('demo:event',(p:{id:string})=>{});\n`);\n fs.writeFileSync('tests/public_types.json',JSON.stringify({compilerOptions:{strict:true,noEmit:true,target:'ES2022',module:'commonjs',esModuleInterop:true,skipLibCheck:true,types:['node']},files:['public_bus_probe.ts']}));\n try{execFileSync(process.execPath,[require.resolve('typescript/bin/tsc'),'-p','tests/public_types.json'],{stdio:'pipe'});accepted=true;break;}catch(e){errors.push(String(e.stdout));}\n}\nassert.ok(accepted,'EventMap emit/on lost event-specific payload types: '+errors.join('\\n'));\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/tsconfig.json",
+          "content": "{\"compilerOptions\": {\"target\": \"ES2022\", \"module\": \"commonjs\", \"strict\": true, \"esModuleInterop\": true, \"skipLibCheck\": true, \"types\": [\"node\"]}, \"include\": [\"**/*.ts\", \"../../src/**/*.ts\", \"../../tests/registry.test.ts\"]}"
+        },
+        {
+          "path": "tests/hidden/topo.test.ts",
+          "content": "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { register, loadAll, reset } from '../../src/registry';\n\nconst mk = (name: string, requires: string[]) => ({\n  name, requires,\n  setup() {},\n  teardown() {},\n});\n\ntest('深链拓扑：乱序注册按依赖序加载', () => {\n  reset();\n  register(mk('a', ['b']));\n  register(mk('c', ['d']));\n  register(mk('b', ['c']));\n  register(mk('e', []));\n  register(mk('d', ['e']));\n  const order = loadAll();\n  assert.deepStrictEqual(order, ['e', 'd', 'c', 'b', 'a'], `加载顺序错误: ${order}`);\n});\n\ntest('未知依赖明确报错', () => {\n  reset();\n  register(mk('lonely', ['ghost']));\n  assert.throws(() => loadAll(), /ghost|depend|missing/i);\n});\n"
+        },
+        {
+          "path": "tests/hidden/cycle_path.test.ts",
+          "content": "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { register, loadAll, reset } from '../../src/registry';\n\nconst mk = (name: string, requires: string[]) => ({ name, requires, setup() {}, teardown() {} });\n\ntest('循环依赖抛 CircularDependencyError 且含环路径', () => {\n  reset();\n  register(mk('a', ['b']));\n  register(mk('b', ['c']));\n  register(mk('c', ['a']));\n  try {\n    loadAll();\n    assert.fail('未检测到循环依赖');\n  } catch (e: any) {\n    assert.match(String(e.constructor?.name ?? '') + String(e.message ?? e),\n      /[Cc]ircular/i, '错误类型不符合 CircularDependencyError');\n    const msg = String(e.message ?? e);\n    for (const id of ['a', 'b', 'c']) {\n      assert.ok(msg.includes(id), `环路径信息缺少节点 ${id}: ${msg}`);\n    }\n  }\n});\n"
+        },
+        {
+          "path": "tests/hidden/unload_listeners.test.ts",
+          "content": "import{test}from'node:test';import assert from'node:assert';import{register,loadAll,unloadAll,reset}from'../../src/registry';import{bus}from'../../src/emitter';import{loggerPlugin}from'../../src/plugins/logger';\ntest('logger listeners use its namespace and are removed on unload',()=>{reset();const before=new Map(bus.eventNames().map(name=>[name,bus.listenerCount(name)]));register(loggerPlugin());loadAll();const added=bus.eventNames().filter(name=>bus.listenerCount(name)>(before.get(name)??0));assert.ok(added.length>0);assert.ok(added.every(name=>String(name).startsWith('logger:')));unloadAll();for(const name of added)assert.equal(bus.listenerCount(name),before.get(name)??0);});\n"
+        },
+        {
+          "path": "tests/hidden/teardown_order.test.ts",
+          "content": "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { register, loadAll, unloadAll, reset } from '../../src/registry';\n\nconst tornDown: string[] = [];\nconst mk = (name: string, requires: string[]) => ({\n  name, requires,\n  setup() {},\n  teardown() { tornDown.push(name); },\n});\n\ntest('逆序 teardown', () => {\n  reset();\n  tornDown.length = 0;\n  register(mk('t1', []));\n  register(mk('t2', ['t1']));\n  register(mk('t3', ['t2']));\n  const loaded = loadAll();\n  unloadAll();\n  assert.deepStrictEqual(tornDown, [...loaded].reverse(),\n    `teardown 顺序 ${tornDown} 不是加载顺序 ${loaded} 的逆序`);\n});\n"
+        },
+        {
+          "path": "tests/hidden/namespace.test.ts",
+          "content": "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { register, loadAll, reset } from '../../src/registry';\nimport { bus } from '../../src/emitter';\n\ntest('插件上下文中无前缀事件抛 NamespaceError，带前缀放行', () => {\n  reset();\n  register({\n    name: 'ns', requires: [],\n    setup() { (bus as any).emit('rogue-event', {}); },\n    teardown() {},\n  });\n  assert.throws(() => loadAll(), (e: any) =>\n    /Namespace/i.test(String(e.constructor?.name ?? '') + String(e.message ?? e)),\n    '未强制命名空间');\n\n  reset();\n  register({\n    name: 'ns', requires: [],\n    setup() { (bus as any).emit('ns:legal', { ok: true }); },\n    teardown() {},\n  });\n  assert.doesNotThrow(() => loadAll(), '带命名空间前缀的事件被误拒');\n});\n\ntest('on also enforces plugin namespace',()=>{reset();register({name:'ns',requires:[],setup(){(bus as any).on('rogue-event',()=>{});},teardown(){}});assert.throws(()=>loadAll(),(e:any)=>/Namespace/i.test(String(e.constructor?.name??'')+String(e.message??e)));});\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "深链拓扑",
+          "script": "npm install --silent --no-fund --no-audit && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/topo.test.js"
+        },
+        {
+          "description": "环路径报告",
+          "script": "npm install --silent --no-fund --no-audit && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/cycle_path.test.js"
+        },
+        {
+          "description": "卸载无泄漏",
+          "script": "npm install --silent --no-fund --no-audit && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/unload_listeners.test.js"
+        },
+        {
+          "description": "逆序 teardown",
+          "script": "npm install --silent --no-fund --no-audit && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/teardown_order.test.js"
+        },
+        {
+          "description": "命名空间强制",
+          "script": "npm install --silent --no-fund --no-audit && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/namespace.test.js"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "Typed EventMap and executable public lifecycle tests",
+          "script": "npm install --silent --no-fund --no-audit && node tests/public_types.cjs && npx tsc -p tests/hidden/tsconfig.json && node --test tests/registry.test.js"
+        }
+      ],
+      "functionName": null,
+      "image": null,
+      "executionPolicy": {
+        "network": "required",
+        "dependencyPreflight": {
+          "command": "npm install --ignore-scripts --no-audit --no-fund",
+          "timeoutMs": 120000
+        },
+        "coldStartTimeoutIsEnvironmentError": true
+      }
+    },
+    "tags": [
+      "typescript",
+      "long_task_refactor",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "2.0.0-project-contract",
+    "scenarioHash": "9c9c1ad1a1a73c1d",
+    "reviewStatus": "public_contract_and_reference_execution_reviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-TS-003",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  }
+]

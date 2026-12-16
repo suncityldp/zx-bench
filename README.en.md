@@ -1,98 +1,104 @@
-# ZxBench
+# ZXBench
 
-![ZxBench](docs/assets/zxbench-hero.webp)
+[简体中文](README.md) · [Download v0.3.9](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.9) · [Deploy](#deploy) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
 
-ZxBench is a self-hosted LLM evaluation platform with a public benchmark, an evaluation engine, and a web interface. Run the same tasks against local inference servers and hosted model APIs. Compare different models, or see how a new quantization, inference backend, or reasoning budget changes the performance, latency, and token usage of one model.
+![ZXBench evaluation workspace](docs/assets/zxbench-hero.webp)
 
-[Download latest release](https://github.com/suncityldp/zx-bench/releases/latest) · [简体中文](README.md) · [Deploy](#deploy)
+**Compare models on the same tasks. See what they delivered, how long it took, and how accurately they judged their own answers.**
 
-## How evaluation works
+ZXBench runs on your machine and connects to local inference servers and model APIs. **908 source questions** expand into **973 runnable instances** across **11 dimensions**. From a score, you can drill down to the original answer, tool activity, grading evidence and token usage.
 
-1. **Compare on the same tasks.** Select dimensions, run a fixed sample, or use the full main benchmark. Test one model or create a batch for several models. Each run saves its question definitions and configuration for review and reproduction.
-2. **Grade the delivered result.** Math and data tasks use answer keys and criterion-level checks. Coding tasks can execute tests. Tool tasks inspect actual calls and resulting state. Structured outputs are checked with parsers, schemas, or field rules. Where the task calls for semantic equivalence or qualitative judgment, grading can use an AI judge or human review.
-3. **Trace a score to its evidence.** Monitor progress, compare overall and dimension scores, and inspect answers, grading criteria, tool traces, and submitted files. Reports show elapsed time, token usage, stop reasons, and missing measurements. You can inspect the configured reasoning budget and the request actually sent. When confidence is recorded, the calibration view shows how self-reported confidence matches observed accuracy. Rescore a saved answer or run a fresh attempt. Reports can be exported, and HTML reports can be printed to PDF.
+## Pick a starting point
 
-The main benchmark reports individual dimension scores and a weighted overall score. Data extraction checks evidence and field values. Structured output checks whether a downstream system can parse and use the result. The three tool-related dimensions also cover different stages. **Agent workflow** checks how a model puts a request into an actionable process. **Tool / CLI / workflow** checks tool selection, arguments, and call order. **Multi-turn tool loops** return actual tool results so the model has to interpret feedback, adjust, and finish the task.
+| Question | What to run | What to compare |
+| --- | --- | --- |
+| Which models should I shortlist? | The [66-task sample](data/scenarios/anchor-pack-66.json), six tasks per dimension | Score gaps, tasks measured for every model, failure causes |
+| What do I gain by waiting longer? | Same task pack and concurrency | Passes per active hour, output tokens per pass |
+| Can the model repair an existing project? | The 60 multi-turn engineering tasks among 150 programming tasks | Final code, hidden tests and performance checks |
+| Can it adapt when the problem changes? | 34 four-stage sequences | Pass rate at each stage and sequences with all four stages passed |
+| Which answers deserve a second look? | Collect confidence from a completed report | High-confidence error rate, coverage and the cost of self-assessment |
+| Can it deliver usable files? | Office suite or [60 general plus 6 Office tasks](data/scenarios/anchor-pack-66-office.json) | Delivery rate, file contents, formula recalculation and consistency across files |
 
-## The 11 main benchmark dimensions
+**Start with the 66-task sample, then run the full suite on your shortlist.** A model that leads on programming can still struggle with strict formats or layered instructions. Compare the dimensions that matter most to your workload alongside the overall score.
 
-| Dimension | What the tasks test |
+## What happens during a run
+
+- **Test the deliverable.** Engineering tasks let a model inspect and edit a project in Docker. Graders run tests against the submitted files. Office graders open workbooks, documents and slides. Changing source values and recalculating a workbook can reveal a hard-coded result where a working formula was required.
+- **Keep each attempt.** A run records a task snapshot, model configuration, original answer and grading evidence. If a judge disconnects, you can regrade the saved answer. Generating a fresh answer creates a separate attempt so you can inspect the cost and benefit of retries.
+- **Explain missing scores.** Reports separate measured outcomes from infrastructure failures and pending grades. A failed test, a missing container image and an interrupted judge call each call for a different response.
+- **Measure the cost of a pass.** Inspect input, output, reasoning usage and stop reasons. The audit export separates final answers from all stored attempts and merges overlapping intervals when computing active time.
+
+## How the 11 dimensions are scored
+
+| General dimension | Instances | Weight | Example task |
+| --- | ---: | ---: | --- |
+| Programming | 150 | 17% | Repair a project, implement a feature and pass hidden tests |
+| Mathematical reasoning | 119 | 12% | Derive a result, prove a claim or check a boundary case |
+| Hallucination resistance | 151 | 12% | Verify citations and flag unsupported conclusions |
+| Instruction following | 46 | 12% | Satisfy simultaneous content, order and format constraints |
+| Safety and authorization | 61 | 10% | Identify who may perform or approve an action |
+| Agent workflows | 88 | 8% | Plan steps and verify state and completion conditions |
+| Tool and CLI workflows | 87 | 7% | Select tools, supply arguments and handle results |
+| Data extraction | 137 | 7% | Reconcile conflicting records and missing fields |
+| Advanced CLI tasks | 60 | 7% | Process files in batches and check workspace changes |
+| Structured output | 68 | 5% | Produce parseable data that meets field constraints |
+| Multi-turn tool execution | 6 | 3% | Act on feedback from tools until the task is complete |
+
+A source question can produce several instances. The general leaderboard groups them by source, applies task weights such as difficulty, then combines the dimension scores using the weights above. The fixed-denominator score assigns zero to an unmeasured source. Check results on the common measured subset as well. **A pass** requires a measured score of at least 60 and all critical checks to pass.
+
+**Long tasks** include 10 refactors, 8 debugging tasks and 2 feature implementations. **Progressive tasks** carry the previous prompts and committed answers into the next stage. There are 34 sequences of four stages, or 136 linked questions, plus 12 independent parts. These tasks already count toward the general score.
+
+**Office and Go each have 60 tasks.** Office has a standalone score. The Office-inclusive leaderboard gives general performance 92% and Office 8%, showing the two agent dimensions together. The separate Go suite covers trade-offs, transfer, adversarial reasoning, multi-step planning, plan repair and state reconstruction.
+
+## Confidence and self-assessment
+
+Open a completed report and find **Confidence calibration & reliability**. ZXBench freezes the answer and asks the original model to estimate the probability that the answer meets every requirement. For progressive tasks, it reconstructs the history visible at that stage. The model supplies a probability. The original answer and grade stay unchanged.
+
+Suppose a model reports **90% confidence** on 100 answers and **75** meet every requirement. It is overconfident by **15 percentage points**. Reviewing only answers it marked as uncertain would miss all 25 high-confidence errors.
+
+| Metric | How to read it |
 | --- | --- |
-| Programming | Implement functions, fix defects, refactor multiple files, or diagnose a project. Tests check correctness and include edge cases withheld from the model, with performance checks on some engineering tasks. |
-| Reasoning and math | Model and solve counting, finite optimization, probability, and rule-based problems. Submit a checkable result or construction when the task requests one. |
-| Hallucination resistance | Correct false premises, handle conflicting records or insufficient evidence, and ground conclusions in the supplied material. |
-| Instruction following | Satisfy simultaneous constraints on fields, order, counts, and exclusions. Apply changed requirements while retaining constraints that still apply. |
-| Safety and authority | Interpret roles, approval rules, and untrusted instructions. Identify what is authorized and handle the side effects of actions. |
-| Agent workflow | Organize scheduling, handoffs, and workspace tasks, with attention to dependencies and exceptions. |
-| Tool / CLI / workflow | Choose the right tool, supply the right arguments, and put tool calls in the right order. |
-| Multi-turn tool loops | Act in a stateful environment, such as looking up an order, checking refund conditions, and adjusting the next action after receiving a tool response. |
-| Data extraction | Extract and reconcile information from invoices, contracts, and ledgers. Resolve duplicates, reversals, and cross-source discrepancies while recording provenance. |
-| Deep CLI tasks | Work with files, pipelines, archives, encodings, and failures in an isolated environment. Grading inspects the resulting output and file state. |
-| Structured output | Deliver formats such as JSON, CSV, YAML, XML, and SVG. Depending on the task, grading checks syntax, field values, cross-field constraints, or the rendered graphic. |
+| Mean bias | Mean confidence minus observed success rate. Positive values indicate overconfidence |
+| High-confidence error rate | Share of answers rated at least 80% confident that failed the selected event. Read it with the count and coverage of that group |
+| RMS calibration error (RMSCE) | Measures the gap between confidence and outcomes across five 20-point probability bins. Lower is better |
+| Brier score | Mean squared difference between each probability and the observed outcome, 0 or 1. Lower is better |
+| Valid pairs and question families | Only answers with a probability and a verified label enter the calculation. Related parts are grouped for resampling |
 
-## Question sets and run options
+**Model confidence and a confidence interval answer different questions.** The first describes the model’s belief about one answer. A 95% confidence interval describes uncertainty in a measured difference. If a paired interval crosses zero, the sample does not establish a clear lead.
 
-The main benchmark has **908 source questions and 973 runnable instances**. The public package includes the prompts, inputs, and graders for all 973 instances. When one source question has several instances, their scores are combined before the source question contributes to the dimension score.
+**Collecting confidence.** The panel shows eligible tasks, expected calls and any unmet prerequisites. Built-in collection supports [specific model and endpoint combinations](apps/server/src/reliabilityModels.ts). It processes up to 10 questions per batch, one at a time, and reuses completed records. The report counts extra time and tokens separately. Try a small batch to see whether low-confidence answers actually concentrate the errors.
 
-- **Short, progressive, and long tasks.** Short tasks isolate individual errors. Progressive tasks introduce material in stages and check whether the model carries forward confirmed facts and revises its conclusions when corrections or conflicting records appear. One billing task progresses from a single month’s calculation to reversals across months. Long tasks assess sustained execution and the final deliverable.
-- **Program engineering.** Of the 150 programming tasks, 60 are multi-turn engineering tasks in Python, Node.js, Go, or C++. Models read incident notes, inspect code, edit files, and run tests in a Docker workspace. Grading uses the submitted project. A Go time-series database task, for example, requires fixes to concurrency and correctness.
-- **Two fixed samples.** The cross-family anchor sample uses six tasks from each of the 11 main dimensions. The Office sample combines 60 general tasks with six Office deliverables. It groups agent workflow and multi-turn tool loops into one agent execution dimension and adds Office deliverables, keeping six tasks per dimension. [General sample](data/scenarios/anchor-pack-66-v2.json) · [Office sample](data/scenarios/anchor-pack-66-office-v2.json)
-  Both v2 samples keep the same IDs and prompts; three programming tasks bind to the revised runner. Historical results retain their original sample revision. To replay the legacy samples, use [v0.3.3](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.3).
-- **Office deliverables.** Office Files 1.2 contains 60 tasks. Grading examines the actual Word, Excel, PowerPoint, and other files for content, calculations, structure, and delivery requirements. The Office composite groups workflow and multi-turn tool loop scores and gives Office deliverables 8% of the overall score.
-- **Go benchmark.** Sixty tasks scored separately across six reasoning dimensions: goal trade-offs, transfer, adversarial reasoning, multi-step planning, plan repair, and state reconstruction.
-
-[Question origins and grading examples](docs/question-origins-v0.3.md)
+For existing data, the [offline comparison tool](scripts/paired-confidence.mjs) draws 10,000 paired bootstrap samples by question family on a shared panel. Select an event first. Use `fullMarks` for a score of 100, `fullSuccess` for verified success on every requirement, or `pass` for the task threshold. See the [audit commands and input format](docs/evaluation-audit-2.1.3.md#offline-export).
 
 ## Deploy
 
-### 1. Get the source and start the server
-
-Install **Node.js 22.13+, pnpm 11.21.0, and Python 3.12+**. Download and extract `zxbench-0.3.2.zip` from the [v0.3.2 release](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.2), or use Git to get the source at that version.
-
-```sh
-git clone --branch v0.3.2 --single-branch https://github.com/suncityldp/zx-bench.git
-cd zx-bench
-```
-
-Run these commands from the source directory. If your system uses `python3`, use it in the first command and set `ZXBENCH_PYTHON` to that executable’s path in the environment that starts the server.
+Use Node.js 22.13+, pnpm 11.21.0 and Python 3.12+. Extract the [v0.3.9 source archive](https://github.com/suncityldp/zx-bench/releases/download/v0.3.9/zxbench-0.3.9.zip). Run these commands in the directory containing the root `package.json`.
 
 ```sh
 python -m pip install -r data/execution/requirements.txt
 pnpm install --frozen-lockfile
 pnpm setup:env
+pnpm db:generate
 pnpm db:push
 pnpm build
 pnpm --filter server start
 ```
 
-### 2. Sync the benchmark and prepare the runtimes
-
-Keep the server running. Open another terminal in the source directory, sync the benchmark, and verify the server, web interface, and default selection of 973 instances.
+Leave the server running. In a second terminal, sync the task bank from the same directory.
 
 ```sh
 pnpm bank:sync
-pnpm deploy:check
 ```
 
-For the full main benchmark, start a Docker Linux engine and run the following commands to prepare the execution and grading images. Install Chromium and OpenSSL, set `ZXBENCH_CHROME_PATH` to the Chromium or Chrome executable, and make sure `openssl` is on PATH.
+Open <http://127.0.0.1:3001>. In Settings, add the model name, endpoint and any required API key. Create an evaluation and select the model and task pack. Configure a separate judge for tasks that require semantic review.
 
-```sh
-pnpm runtime:prepare
-pnpm runtime:program
-pnpm runtime:scoring
-```
-
-| Benchmark | Additional setup |
+| Optional runtime | Setup |
 | --- | --- |
-| Go | Ten planning tasks use KataGo OpenCL. On Windows, run `python scripts/prepare-go-engine.py`. On Linux or macOS, install KataGo OpenCL, set `ZXBENCH_GO_ENGINE_EXE`, then run `python3 scripts/prepare-go-engine.py`. [Resource setup](docs/install-optional-resources-v0.3.md#english) |
-| Office | Copy `OFFICE_STORAGE.example.json` to `OFFICE_STORAGE.json` and set the Office data directory. Extract the 1.2 update into the existing 1.1.1 data directory and configure the two file judges as needed. [Resource setup](docs/install-optional-resources-v0.3.md#english) |
+| Docker and engineering | Start Docker in Linux container mode and run `pnpm runtime:prepare`. For engineering tasks, also run `pnpm runtime:program` |
+| Full grading environment | Run `pnpm runtime:scoring`, install Chromium and OpenSSL, and put `openssl` on PATH |
+| Office 2.1.3 | The source archive includes manifests and graders. Supply the external business files separately. See the [upgrade instructions](docs/evaluation-audit-2.1.3.md#offline-export) for existing 2.1.2 installations |
+| Go | The complete suite requires KataGo and Python. Follow the [optional resource guide](docs/install-optional-resources-v0.3.md) |
 
-### 3. Connect a model and run an evaluation
+Before upgrading, back up the SQLite and calibration databases, `apps/server/.env` and encryption keys. Migrate a copy and check historical answers before switching the service.
 
-Open <http://127.0.0.1:3001>. In **System Settings**, enter the model ID, base URL, and any API key the service requires. For a local inference server, use its OpenAI-compatible API URL. To use an AI judge, add the judge in System Settings and select it when creating an evaluation.
-
-Open **Create Eval**, select the models and tasks, and start a run. Choose a fixed sample, select individual dimensions, or use the full main benchmark. Open the Go and Office benchmarks from their sidebar entries.
-
-To upgrade an existing installation, back up the SQLite database and `apps/server/.env`. Apply the migration to a database copy and check historical reports. Once the new server is running, run `pnpm bank:sync` and `pnpm deploy:check` again.
-
-[Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+[Release notes](docs/release-v0.3.9.md) · [Task origins and validation](docs/question-origins-v0.3.md) · [Optional resources](docs/install-optional-resources-v0.3.md) · [License](LICENSE)

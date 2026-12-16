@@ -14,6 +14,8 @@ import { getGraderContract } from './registry.js';
 import {compileCommunicationPatterns} from '../evaluators/communicationPatterns.js';
 import { validateGoContract } from '../go/contract.js';
 import { FILE_COMPARISON_MODES } from '../evaluators/fileComparison.js';
+import {isExecutionRule} from '../evaluators/requiredExecution.js';
+import {isFilesystemPolicy} from '../execution/filesystemAudit.js';
 
 export interface ValidateScenarioOptions {
   /** 严格模式：未知字段/未消费字段升级为 error（CI gate 用） */
@@ -122,23 +124,29 @@ export function validateScenario(
             && c.assertCommands.every(command => typeof command === 'string' && command.trim().length > 0))
           || Object.keys((c.expectedFiles as Record<string, unknown> | undefined) ?? {}).length > 0);
       }))) push('error', 'EXECUTION_CASES_REQUIRED', 'CLI 执行题需要可验证的 executionCases 或 executionShell', 'requirements.executionCases');
-      if (Array.isArray(cases)) cases.forEach((item, index) => {
+        const investigation=shell?.investigationPolicy as Record<string, unknown>|undefined;
+        if(investigation && (investigation.version!=='kernel-evidence-v2'
+          || investigation.filesystem!==undefined && !isFilesystemPolicy(investigation.filesystem)
+          || investigation.requiredExecutions!==undefined && (!Array.isArray(investigation.requiredExecutions)||!investigation.requiredExecutions.every(isExecutionRule))))
+          push('error','EXECUTION_INVESTIGATION_POLICY_INVALID','调查要求必须绑定有效文件访问和进程证据','requirements.executionShell.investigationPolicy');
+        if (Array.isArray(cases)) cases.forEach((item, index) => {
         const c = item as Record<string, unknown>;
+          if(c?.filesystemPolicy!==undefined&&!isFilesystemPolicy(c.filesystemPolicy))
+            push('error','EXECUTION_FILESYSTEM_POLICY_INVALID','文件访问规则必须使用有效工作区相对路径',`requirements.executionCases.${index}.filesystemPolicy`);
         const modes = c?.fileComparisons as Record<string, unknown> | undefined;
         for (const [path, mode] of Object.entries(modes ?? {})) {
           if (!(FILE_COMPARISON_MODES as readonly string[]).includes(String(mode)) || !Object.hasOwn((c.expectedFiles ?? {}) as object, path)) {
             push('error','EXECUTION_FILE_COMPARISON_INVALID','文件比较规则必须指向expectedFiles并使用声明的比较模式',`requirements.executionCases.${index}.fileComparisons.${path}`);
           }
         }
-        const executions=c?.requiredExecutions;
-        if(executions!==undefined && (!Array.isArray(executions)||executions.length===0||executions.some((r:any)=>
-          !r||typeof r!=='object'||(typeof r.path==='string')===(typeof r.command==='string')
-          ||r.path!==undefined&&(typeof r.path!=='string'||!/^[A-Za-z0-9_./-]+$/.test(r.path)||r.path.startsWith('/')||r.path.split('/').includes('..'))
-          ||r.command!==undefined&&(typeof r.command!=='string'||!/^[A-Za-z0-9_.-]+$/.test(r.command))
-          ||r.args!==undefined&&(!Array.isArray(r.args)||r.args.some((a:unknown)=>typeof a!=='string'))
-          ||r.descendant!==undefined&&(!r.descendant||typeof r.descendant.command!=='string'||!/^[A-Za-z0-9_.-]+$/.test(r.descendant.command)||r.descendant.args!==undefined&&(!Array.isArray(r.descendant.args)||r.descendant.args.some((a:unknown)=>typeof a!=='string')))))) {
-          push('error','EXECUTION_REQUIRED_PROCESS_INVALID','实际进程要求必须指定工作区相对路径或命令名',`requirements.executionCases.${index}.requiredExecutions`);
+        for(const field of ['requiredExecutions','forbiddenExecutions']){
+          const executions=c?.[field];
+          if(executions!==undefined&&(!Array.isArray(executions)||!executions.length||!executions.every(isExecutionRule)))
+            push('error','EXECUTION_REQUIRED_PROCESS_INVALID','实际进程要求必须是有效路径、命令或明确的可选执行方式',`requirements.executionCases.${index}.${field}`);
         }
+        const protectedArtifacts=c?.protectedArtifacts;
+        if(protectedArtifacts!==undefined&&(!Array.isArray(protectedArtifacts)||!protectedArtifacts.length||protectedArtifacts.some((p:unknown)=>typeof p!=='string'||!p||p.startsWith('/')||p.includes('\\')||p.includes(':')||p.split('/').includes('..'))))
+          push('error','EXECUTION_PROTECTED_ARTIFACT_INVALID','保护工件必须使用工作区相对路径',`requirements.executionCases.${index}.protectedArtifacts`);
         const pattern = (item as Record<string, unknown> | null)?.expectedStdoutPattern;
         if (pattern === undefined) return;
         try { if (typeof pattern !== 'string') throw new Error('pattern must be a string'); new RegExp(pattern); }

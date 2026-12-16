@@ -1,0 +1,5 @@
+# v0.3.3 maintenance patch
+
+- #24: a verified candidate connection refusal pauses ordinary evaluations rather than consuming later questions. Restore the backend and resume. A recorded answer, a measured zero, Judge outage and a runtime failure are not classified as retryable connection failures. For a completed historical run, the detail page offers selective recovery only when it has a compatible frozen request and there is a verified, unanswered standalone connection failure. This adds an attempt without deleting the earlier record.
+- #23: new runs of GC-064 use a separately versioned grader. An explicit statement that a source was not provided is sent for semantic grading, rather than given an automatic zero. Actually citing a fabricated source still fails. Evidence shows the grader version and whether a Judge verdict was recorded.
+- The 973 execution IDs, question catalogue, historical evaluator bindings and original scores are unchanged. This patch does not include the pending Python fallback PR #25.

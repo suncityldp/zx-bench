@@ -6,6 +6,7 @@ import shutil
 import tempfile
 import time
 import zipfile
+import re
 from pathlib import Path
 from uuid import uuid4
 
@@ -18,8 +19,8 @@ from office_workflow import Workflow, locked
 from next_binary_artifacts import verify_bundle, checked_file
 
 
-def run(case_id, product, candidate, image, provenance, suite='development', model_request=None, defer_panel=False, *, recover_saved_answer=False):
-    release_name = 'file-release-'+suite[7:]+'.json' if suite in ('formal-1.1','formal-1.1.1','formal-1.2') else 'file-release.json'
+def run(case_id, product, candidate, image, provenance, suite='development', model_request=None, defer_panel=False, *, recover_saved_answer=False, batch_id=None):
+    release_name = 'file-release-'+suite[7:]+'.json' if suite.startswith('formal-') else 'file-release.json'
     catalogs = [release_name] if suite != 'development' else [
         'workflow-registry.json', 'file-cases.json', 'file-expansion.json', 'file-formulas.json']
     cases = [c for f in catalogs for c in json.loads((ROOT/'data/office'/f).read_bytes())['cases']]
@@ -51,6 +52,11 @@ def run(case_id, product, candidate, image, provenance, suite='development', mod
                 or request.get('fileReleaseSha256') != release_hash):
             raise ValueError('File submission and model request differ')
         deadline_at = request.get('deadlineAt')
+        if batch_id and batch_id != request.get('batchId'):
+            raise ValueError('Office batch differs from original request')
+        batch_id = request.get('batchId')
+        if suite in ('formal-2.1', 'formal-2.1.1', 'formal-2.1.2', 'formal-2.1.3') and not batch_id:
+            raise ValueError('Formal office request requires a batch ID')
         if recover_saved_answer:
             response_path = request_dir/'response.json'
             response = json.loads(response_path.read_bytes())
@@ -68,7 +74,7 @@ def run(case_id, product, candidate, image, provenance, suite='development', mod
     env = directory / 'environment.json'
     env.write_text(json.dumps({'mode': 'docker-file-candidate', 'imageId': image_id,
                                'candidateSha256': sha(candidate), 'network': 'none',
-                             'fileReleaseSha256': release_hash, 'fileSuite':suite, 'formalReady': False}), encoding='utf-8')
+                             'fileReleaseSha256': release_hash, 'fileSuite':suite, 'batchId':batch_id, 'formalReady': False}), encoding='utf-8')
     packet = directory / 'packet'
     export(case, packet, product, directory.name, env, mode='file-benchmark' if release_hash else 'development',
            bound_model_label=bool(model_request))
@@ -109,6 +115,8 @@ def run(case_id, product, candidate, image, provenance, suite='development', mod
     summary = {'caseId': case_id, 'product': product, 'imageId': image_id, 'exitCode': code, 'provenance':provenance,
                'candidateSha256': sha(submission), 'formalEligible': bool(release_hash and provenance=='candidate'), 'fileReleaseSha256': release_hash,
                'manifestSha256': entry['manifestSha256'], 'modelRequestId': model_request}
+    if batch_id:
+        summary['batchId'] = batch_id
     if release_hash:
         summary['verifierImageId'] = entry['verifierImageId']
     if recovery:
@@ -127,14 +135,25 @@ def run(case_id, product, candidate, image, provenance, suite='development', mod
 
 def finalize(case,directory,summary):
     manifest = json.loads((case / 'manifest.json').read_text(encoding='utf-8'))
+    expected_list = manifest.get('expectedArtifacts')
     expected = manifest.get('expectedArtifact')
     suffix = Path(expected).suffix if expected else '.docx' if manifest['caseId'] == 'OFF-DEV-05' else '.xlsx'
     digest = summary.get('receiptSha256')
     if digest:
         receipt = directory / 'receipt'
         frozen = receipt / 'artifacts'
+        all_files = {f.relative_to(frozen).as_posix() for f in frozen.rglob('*') if f.is_file()}
         main = [f.relative_to(frozen).as_posix() for f in frozen.rglob('*') if f.is_file() and f.suffix.lower() == suffix]
-        if expected:
+        missing_multi = []
+        if isinstance(expected_list, list) and expected_list:
+            missing_multi = [name for name in expected_list if name not in all_files]
+            main = [] if missing_multi else [expected_list[0]]
+        elif expected and expected in all_files:
+            main = [expected]
+        elif expected and manifest.get('verifierArgument') == 'deterministic-office-v2':
+            input_hashes = set(manifest['files'].values())
+            main = [p for p in main if sha(frozen / p) not in input_hashes]
+        elif expected:
             main = [name for name in main if name == expected]
         panel=manifest.get('verifierArgument')=='gdp-panel'
         if panel:
@@ -149,7 +168,7 @@ def finalize(case,directory,summary):
                 if (result['trustedReceiptSha256']!=digest or result['caseId']!=manifest['caseId'] or
                         result.get('fileReleaseSha256')!=summary.get('fileReleaseSha256')):
                     raise ValueError('Saved office evaluation belongs to a different receipt')
-            elif expected or panel:
+            elif expected_list or expected or panel:
                 context = receipt_context(case, receipt, digest, main[0])
                 result = grade_source(case, directory, manifest, context, summary.get('verifierImageId'))
                 result.update(trustedReceiptSha256=digest, artifactSha256=context['artifactSha256'])
@@ -164,6 +183,8 @@ def finalize(case,directory,summary):
             summary.update(decision=result['overallAcceptance'], evaluationSha256=sha(directory / 'first-evaluation.json'))
             if summary.get('provenance') == 'candidate' and (not summary.get('fileReleaseSha256') or (ROOT/'data/office/workflow-registry.json').is_file()):
                 summary['managedRunId'] = publish_for_review(directory, summary, main[0])
+        elif missing_multi:
+            summary.update(decision='fail', reason='required artifact missing')
         elif main:
             summary.update(decision='review_required', reason='multiple possible main artifacts')
         else:
@@ -221,6 +242,9 @@ def publish_for_review(directory, summary, main_artifact, review_root=None):
 
 
 def grade_source(case, directory, manifest, context, verifier_image_id=None):
+    if manifest.get('verifierArgument') == 'deterministic-office-v2':
+        from office_deterministic_v2 import grade_deterministic_v2
+        return grade_deterministic_v2(case, directory, manifest, context, verifier_image_id)
     if manifest.get('verifierArgument') in ('business-table','gdp-panel'):
         from office_extension_grade import grade
         if verifier_image_id!=manifest['inspectorImage']:
@@ -240,6 +264,14 @@ def grade_source(case, directory, manifest, context, verifier_image_id=None):
     with zipfile.ZipFile(case / 'public/工作材料.zip') as inputs:
         inputs.extractall(work)
     (work / 'output').mkdir(exist_ok=True)
+    verifier_image = 'zxbench/office-verifier-yaml:1' if manifest.get('upstream')=='delivery-package-readonly-diff' else ('zxbench/office-files:2' if manifest.get('preRecalculateXlsx') else 'zxbench/office-files:1')
+    image = verifier_image_id or subprocess.check_output(['docker','image','inspect','--format','{{.Id}}',verifier_image],text=True).strip()
+    artifacts_dir = directory / 'receipt/artifacts'
+    if manifest.get('preRecalculateXlsx'):
+        from office_recalc_xlsx import recalculate_directory_in_container
+        recalc_dir = directory / 'recalc-artifacts'
+        recalculate_directory_in_container(artifacts_dir, recalc_dir, manifest.get('calcImage') or image)
+        artifacts_dir = recalc_dir
     program = ('import sys,json;sys.path.insert(0,"/tests/grading");import eval_core;'
                'print(json.dumps(eval_core.evaluate(sys.argv[1]' +
                (',case_dir="/workspace"' if manifest['caseId']=='OFF-FILE-08' else '') + ')))')
@@ -255,16 +287,14 @@ def grade_source(case, directory, manifest, context, verifier_image_id=None):
         if manifest['verifierArgument'] in ('overlay-root','overlay-file'):
             submission=directory/'verifier-submission'
             shutil.copytree(work, submission)
-            shutil.copytree(directory/'receipt/artifacts',submission,dirs_exist_ok=True)
+            shutil.copytree(artifacts_dir,submission,dirs_exist_ok=True)
             target='/submission' if manifest['verifierArgument']=='overlay-root' else '/submission/'+manifest['expectedArtifact']
-    verifier_image = 'zxbench/office-verifier-yaml:1' if manifest.get('upstream')=='delivery-package-readonly-diff' else 'zxbench/office-files:1'
-    image = verifier_image_id or subprocess.check_output(['docker','image','inspect','--format','{{.Id}}',verifier_image],text=True).strip()
     command = ['docker','run','--rm','--pull','never','--network','none','--read-only','--cap-drop','ALL',
                '--security-opt','no-new-privileges','--user','65534:65534','--memory','1g','--pids-limit','64',
                '--tmpfs','/tmp:rw,size=128m','--workdir','/tmp',
                '--mount',f'type=bind,src={case / "private/tests"},dst=/tests,readonly',
                '--mount',f'type=bind,src={work},dst=/workspace,readonly',
-               '--mount',f'type=bind,src={directory / "receipt/artifacts"},dst=/workspace/output,readonly',
+               '--mount',f'type=bind,src={artifacts_dir},dst=/workspace/output,readonly',
                '--entrypoint','python',image,'-B','-c',program,target]
     if target.startswith('/submission'):
         command[command.index('--entrypoint'):command.index('--entrypoint')]=[
@@ -292,12 +322,13 @@ if __name__ == '__main__':
     parser.add_argument('--candidate', required=True, type=Path)
     parser.add_argument('--image', required=True, help='Locally installed office-capable Docker image')
     parser.add_argument('--provenance', choices=['control','candidate'], required=True)
-    parser.add_argument('--suite', choices=['development','formal','formal-1.1','formal-1.1.1','formal-1.2'], default='development')
+    parser.add_argument('--suite', choices=['development','formal','formal-1.1','formal-1.1.1','formal-1.2','formal-2.0','formal-2.1','formal-2.1.1','formal-2.1.2', 'formal-2.1.3'], default='development')
     parser.add_argument('--model-request', help='Name of the matching request directory under office storage')
+    parser.add_argument('--batch', help='Optional explicit evaluation batch identifier')
     parser.add_argument('--defer-panel',action='store_true',help='Seal the model delivery for separate blind review')
     parser.add_argument('--recover-saved-answer', action='store_true', help='Score an on-time answer rejected by run identity intake')
     args = parser.parse_args()
-    if args.model_request and (Path(args.model_request).name != args.model_request or not args.model_request.startswith(('qwen-file-','deepseek-file-','basalt-file-','model-file-'))):
+    if args.model_request and (Path(args.model_request).name != args.model_request or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]*-file-[A-Za-z0-9]+', args.model_request)):
         parser.error('Unexpected model request directory')
     run(args.case, args.product, args.candidate, args.image, args.provenance, args.suite, args.model_request, args.defer_panel,
-        recover_saved_answer=args.recover_saved_answer)
+        recover_saved_answer=args.recover_saved_answer, batch_id=args.batch)

@@ -1,0 +1,114 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-017",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.913Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task17-regex-nfa-py.mjs",
+    "sha256": "b43b6c9e3fbc7ae65eb918c4d9d6118f67807d0b91bcbdeafa98d1dcfdc366f6",
+    "candidateSha256": "62f9b4d23d01ae6cfa6d4f979720d5186557effd065d949e7a3d524c07f743b4"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 91.88,
+    "exactScore": 91.88,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 79.7
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 31.88,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_redos_nested_quantifiers",
+        "description": "Linear-time resistance against adversarial nested quantifiers and overlapping alternations",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_569fc853-759e-4a47-b1c5-7c3a8b8a922f:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t1_redos_nested_quantifiers (tests.test_hidden_reengine.HiddenRegexTests.test_t1_redos_nested_quantifiers) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.030s\n\nOK"
+      },
+      {
+        "id": "t2_leftmost_longest_and_captures",
+        "description": "Leftmost-longest match selection, capture group maximization, optional and non-capturing groups",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_c240f6c9-c6eb-441c-939c-02c80da79e45:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t2_leftmost_longest_and_captures (tests.test_hidden_reengine.HiddenRegexTests.test_t2_leftmost_longest_and_captures) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK"
+      },
+      {
+        "id": "t3_character_classes_and_escapes",
+        "description": "Character classes, negation, boundary hyphens/brackets, shorthand escapes, and syntax errors",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_ca18a776-d842-484c-9be2-d43c1dd0a6ac:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t3_character_classes_and_escapes (tests.test_hidden_reengine.HiddenRegexTests.test_t3_character_classes_and_escapes) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK"
+      },
+      {
+        "id": "t4_bounded_quantifiers_and_anchors",
+        "description": "Bounded repetition {m,n}, string anchors ^ and $, and newline wildcard semantics",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_a04ba98d-072f-4775-8b6d-e852e2a15cb0:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t4_bounded_quantifiers_and_anchors (tests.test_hidden_reengine.HiddenRegexTests.test_t4_bounded_quantifiers_and_anchors) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK"
+      },
+      {
+        "id": "t5_findall_and_zero_width_matches",
+        "description": "Zero-width match progression, empty-loop safety, and multi-group findall",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_cf03f7c7-060a-4c13-a43b-a3ce330dd583:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t5_findall_and_zero_width_matches (tests.test_hidden_reengine.HiddenRegexTests.test_t5_findall_and_zero_width_matches) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK"
+      },
+      {
+        "id": "t6_complex_patterns_and_linear_scaling",
+        "description": "Structured multi-group log matching and empirical linear time scaling across 10x input growth",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_68f38c0b-9652-44c5-a956-ddf4f2582d57:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t6_complex_patterns_and_linear_scaling (tests.test_hidden_reengine.HiddenRegexTests.test_t6_complex_patterns_and_linear_scaling) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nOK"
+      }
+    ],
+    "perfMetrics": {
+      "redos_elapsed_ms": 73.61,
+      "redos_points": 14.6,
+      "real_elapsed_ms": 64.08,
+      "real_points": 17.28,
+      "perf_points": 31.88
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-017/bundle.json",
+    "sha256": "2ac03ff0f1037a1f513105dcbd17ea8ac9f57bb29d22acde29af9526f97d4357"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

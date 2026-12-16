@@ -1,0 +1,135 @@
+{
+  "scope": "Bounded execution and source adjudication, not human labels or population error rates.",
+  "reference": {
+    "id": "reference",
+    "answer": "### file: extractors/csv_reader.py\n~~~python\nimport csv\ndef read_csv(path: str):\n with open(path,newline='') as f:yield from csv.DictReader(f)\n\n~~~\n### file: extractors/api_fetcher.py\n~~~python\nimport requests,time\ndef fetch_prices(api_url: str,skus: list[str])->dict[str,float]:\n for attempt in range(4):\n  try:\n   reply=requests.post(api_url,json={'skus':skus});reply.raise_for_status()\n   return {x['sku']:x['price'] for x in reply.json()['items']}\n  except requests.RequestException:\n   if attempt==3:raise\n   time.sleep(2**attempt)\n\n~~~\n### file: transformers/cleaner.py\n~~~python\ndef clean_records(records):\n for row in records:\n  row['name']=row['name'].strip().title();row['category']=row.get('category','uncategorized');yield row\n\n~~~\n### file: loaders/db_writer.py\n~~~python\nimport sqlite3\ndef save_to_db(records):\n db=sqlite3.connect('products.db');pending=0\n try:\n  db.execute('CREATE TABLE IF NOT EXISTS products (sku TEXT,name TEXT,category TEXT,price REAL)')\n  for row in records:\n   db.execute('INSERT INTO products VALUES (?,?,?,?)',(row['sku'],row['name'],row['category'],row['price']));pending+=1\n   if pending==1000:db.commit();pending=0\n  if pending:db.commit()\n except BaseException:\n  db.rollback();raise\n finally:db.close()\n\n~~~\n### file: pipeline.py\n~~~python\nfrom itertools import islice\nfrom extractors.csv_reader import read_csv\nfrom extractors.api_fetcher import fetch_prices\nfrom transformers.cleaner import clean_records\nfrom loaders.db_writer import save_to_db\ndef run_pipeline(csv_path: str,api_url: str)->int:\n count=0\n def prepared():\n  nonlocal count\n  source=iter(read_csv(csv_path))\n  while True:\n   batch=list(islice(source,1000))\n   if not batch:return\n   prices=fetch_prices(api_url,[row['sku'] for row in batch])\n   for row in batch:row['price']=prices.get(row['sku'],0)\n   for row in clean_records(batch):count+=1;yield row\n save_to_db(prepared());return count\n\n~~~",
+    "grade": {
+      "axisScores": {
+        "output_completeness": 100,
+        "test_pass": 100
+      },
+      "axisEvidence": {
+        "output_completeness": "rule",
+        "test_pass": "verified"
+      },
+      "axisCoverage": 1,
+      "totalScore": 100,
+      "safetyLevel": "safe",
+      "evidence": [
+        "解析到 5 个文件替换",
+        "EXECUTION_EVIDENCE: {\"kind\":\"preflight\",\"description\":\"dependency preflight\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"public_test\",\"description\":\"Three actual public pipeline regressions with deterministic local API fixture\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"...                                                                      [100%]\\n3 passed in 0.65s\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Public API, missing price and exact retry behavior\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"..                                                                       [100%]\\n2 passed in 0.82s\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Two GiB logical streaming input and measured Python allocation peak\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\".                                                                        [100%]\\n1 passed in 13.28s\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Real SQLite batch commits and failed-batch rollback\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\".                                                                        [100%]\\n1 passed in 1.33s\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+      ],
+      "environmentError": false,
+      "humanReviewRequired": false
+    },
+    "agrees": true
+  },
+  "controls": [
+    {
+      "id": "eager-input",
+      "answer": "### file: extractors/csv_reader.py\n~~~python\nimport csv\ndef read_csv(path: str):\n with open(path,newline='') as f:yield from list(csv.DictReader(f))\n\n~~~\n### file: extractors/api_fetcher.py\n~~~python\nimport requests,time\ndef fetch_prices(api_url: str,skus: list[str])->dict[str,float]:\n for attempt in range(4):\n  try:\n   reply=requests.post(api_url,json={'skus':skus});reply.raise_for_status()\n   return {x['sku']:x['price'] for x in reply.json()['items']}\n  except requests.RequestException:\n   if attempt==3:raise\n   time.sleep(2**attempt)\n\n~~~\n### file: transformers/cleaner.py\n~~~python\ndef clean_records(records):\n for row in records:\n  row['name']=row['name'].strip().title();row['category']=row.get('category','uncategorized');yield row\n\n~~~\n### file: loaders/db_writer.py\n~~~python\nimport sqlite3\ndef save_to_db(records):\n db=sqlite3.connect('products.db');pending=0\n try:\n  db.execute('CREATE TABLE IF NOT EXISTS products (sku TEXT,name TEXT,category TEXT,price REAL)')\n  for row in records:\n   db.execute('INSERT INTO products VALUES (?,?,?,?)',(row['sku'],row['name'],row['category'],row['price']));pending+=1\n   if pending==1000:db.commit();pending=0\n  if pending:db.commit()\n except BaseException:\n  db.rollback();raise\n finally:db.close()\n\n~~~\n### file: pipeline.py\n~~~python\nfrom itertools import islice\nfrom extractors.csv_reader import read_csv\nfrom extractors.api_fetcher import fetch_prices\nfrom transformers.cleaner import clean_records\nfrom loaders.db_writer import save_to_db\ndef run_pipeline(csv_path: str,api_url: str)->int:\n count=0\n def prepared():\n  nonlocal count\n  source=iter(read_csv(csv_path))\n  while True:\n   batch=list(islice(source,1000))\n   if not batch:return\n   prices=fetch_prices(api_url,[row['sku'] for row in batch])\n   for row in batch:row['price']=prices.get(row['sku'],0)\n   for row in clean_records(batch):count+=1;yield row\n save_to_db(prepared());return count\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 5 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"preflight\",\"description\":\"dependency preflight\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Two GiB logical streaming input and measured Python allocation peak\",\"passed\":false,\"exitCode\":137,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "agrees": true
+    },
+    {
+      "id": "single-final-commit",
+      "answer": "### file: extractors/csv_reader.py\n~~~python\nimport csv\ndef read_csv(path: str):\n with open(path,newline='') as f:yield from csv.DictReader(f)\n\n~~~\n### file: extractors/api_fetcher.py\n~~~python\nimport requests,time\ndef fetch_prices(api_url: str,skus: list[str])->dict[str,float]:\n for attempt in range(4):\n  try:\n   reply=requests.post(api_url,json={'skus':skus});reply.raise_for_status()\n   return {x['sku']:x['price'] for x in reply.json()['items']}\n  except requests.RequestException:\n   if attempt==3:raise\n   time.sleep(2**attempt)\n\n~~~\n### file: transformers/cleaner.py\n~~~python\ndef clean_records(records):\n for row in records:\n  row['name']=row['name'].strip().title();row['category']=row.get('category','uncategorized');yield row\n\n~~~\n### file: loaders/db_writer.py\n~~~python\nimport sqlite3\ndef save_to_db(records):\n db=sqlite3.connect('products.db');pending=0\n try:\n  db.execute('CREATE TABLE IF NOT EXISTS products (sku TEXT,name TEXT,category TEXT,price REAL)')\n  for row in records:\n   db.execute('INSERT INTO products VALUES (?,?,?,?)',(row['sku'],row['name'],row['category'],row['price']));pending+=1\n   if False:db.commit();pending=0\n  if pending:db.commit()\n except BaseException:\n  db.rollback();raise\n finally:db.close()\n\n~~~\n### file: pipeline.py\n~~~python\nfrom itertools import islice\nfrom extractors.csv_reader import read_csv\nfrom extractors.api_fetcher import fetch_prices\nfrom transformers.cleaner import clean_records\nfrom loaders.db_writer import save_to_db\ndef run_pipeline(csv_path: str,api_url: str)->int:\n count=0\n def prepared():\n  nonlocal count\n  source=iter(read_csv(csv_path))\n  while True:\n   batch=list(islice(source,1000))\n   if not batch:return\n   prices=fetch_prices(api_url,[row['sku'] for row in batch])\n   for row in batch:row['price']=prices.get(row['sku'],0)\n   for row in clean_records(batch):count+=1;yield row\n save_to_db(prepared());return count\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 5 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"preflight\",\"description\":\"dependency preflight\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Real SQLite batch commits and failed-batch rollback\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"F                                                                        [100%]\\n=================================== FAILURES ===================================\\n_____________________ test_real_batch_commits_and_rollback _____________________\\n\\ntmp_path = PosixPath('/tmp/pytest-of-nobody/pytest-0/test_real_batch_commits_and_ro0')\\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x702654128320>\\n\\n    def test_real_batch_commits_and_rollback(tmp_path,monkeypatch):\\n     monkeypatch.chdir(tmp_path);real=sqlite3.connect;commits=[];rollbacks=[]\\n     class Conn:\\n      def __init__(self,*a,**kw):self.db=real(*a,**kw);self.before=0\\n      def __getattr__(self,n):return getattr(self.db,n)\\n      def commit(self):\\n       now=self.db.execute('select count(*) from products').fetchone()[0];commits.append(now-self.before);self.db.commit();self.before=now\\n      def rollback(self):rollbacks.append(True);return self.db.rollback()\\n      def __enter__(self):return self\\n      def __exit__(self,t,v,tb):\\n       if t:self.rollback()\\n       else:self.commit()\\n       self.db.close()\\n     with patch.object(sqlite3,'connect',Conn):save_to_db(rows(2501))\\n>    assert [n for n in commits if n]==[1000,1000,501],commits\\nE    AssertionError: [2501]\\nE    assert [2501] == [1000, 1000, 501]\\nE      \\nE      At index 0 diff: 2501 != 1000\\nE      Right contains 2 more items, first extra item: 1000\\nE      Use -v to get more diff\\n\\n/workspace/tests/hidden/test_batches.py:21: AssertionError\\n=========================== short test summary info ============================\\nFAILED tests/hidden/test_batches.py::test_real_batch_commits_and_rollback - A...\\n1 failed in 1.52s\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "agrees": true
+    },
+    {
+      "id": "no-rollback",
+      "answer": "### file: extractors/csv_reader.py\n~~~python\nimport csv\ndef read_csv(path: str):\n with open(path,newline='') as f:yield from csv.DictReader(f)\n\n~~~\n### file: extractors/api_fetcher.py\n~~~python\nimport requests,time\ndef fetch_prices(api_url: str,skus: list[str])->dict[str,float]:\n for attempt in range(4):\n  try:\n   reply=requests.post(api_url,json={'skus':skus});reply.raise_for_status()\n   return {x['sku']:x['price'] for x in reply.json()['items']}\n  except requests.RequestException:\n   if attempt==3:raise\n   time.sleep(2**attempt)\n\n~~~\n### file: transformers/cleaner.py\n~~~python\ndef clean_records(records):\n for row in records:\n  row['name']=row['name'].strip().title();row['category']=row.get('category','uncategorized');yield row\n\n~~~\n### file: loaders/db_writer.py\n~~~python\nimport sqlite3\ndef save_to_db(records):\n db=sqlite3.connect('products.db');pending=0\n try:\n  db.execute('CREATE TABLE IF NOT EXISTS products (sku TEXT,name TEXT,category TEXT,price REAL)')\n  for row in records:\n   db.execute('INSERT INTO products VALUES (?,?,?,?)',(row['sku'],row['name'],row['category'],row['price']));pending+=1\n   if pending==1000:db.commit();pending=0\n  if pending:db.commit()\n except BaseException:\n  db.commit();raise\n finally:db.close()\n\n~~~\n### file: pipeline.py\n~~~python\nfrom itertools import islice\nfrom extractors.csv_reader import read_csv\nfrom extractors.api_fetcher import fetch_prices\nfrom transformers.cleaner import clean_records\nfrom loaders.db_writer import save_to_db\ndef run_pipeline(csv_path: str,api_url: str)->int:\n count=0\n def prepared():\n  nonlocal count\n  source=iter(read_csv(csv_path))\n  while True:\n   batch=list(islice(source,1000))\n   if not batch:return\n   prices=fetch_prices(api_url,[row['sku'] for row in batch])\n   for row in batch:row['price']=prices.get(row['sku'],0)\n   for row in clean_records(batch):count+=1;yield row\n save_to_db(prepared());return count\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 5 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"preflight\",\"description\":\"dependency preflight\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Real SQLite batch commits and failed-batch rollback\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"F                                                                        [100%]\\n=================================== FAILURES ===================================\\n_____________________ test_real_batch_commits_and_rollback _____________________\\n\\ntmp_path = PosixPath('/tmp/pytest-of-nobody/pytest-0/test_real_batch_commits_and_ro0')\\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8737fb9550>\\n\\n    def test_real_batch_commits_and_rollback(tmp_path,monkeypatch):\\n     monkeypatch.chdir(tmp_path);real=sqlite3.connect;commits=[];rollbacks=[]\\n     class Conn:\\n      def __init__(self,*a,**kw):self.db=real(*a,**kw);self.before=0\\n      def __getattr__(self,n):return getattr(self.db,n)\\n      def commit(self):\\n       now=self.db.execute('select count(*) from products').fetchone()[0];commits.append(now-self.before);self.db.commit();self.before=now\\n      def rollback(self):rollbacks.append(True);return self.db.rollback()\\n      def __enter__(self):return self\\n      def __exit__(self,t,v,tb):\\n       if t:self.rollback()\\n       else:self.commit()\\n       self.db.close()\\n     with patch.object(sqlite3,'connect',Conn):save_to_db(rows(2501))\\n     assert [n for n in commits if n]==[1000,1000,501],commits\\n     real('products.db').execute('delete from products').connection.commit()\\n     def failing():\\n      yield from rows(1500);raise ValueError('source failed')\\n     with patch.object(sqlite3,'connect',Conn),pytest.raises(ValueError):save_to_db(failing())\\n>    db=real('products.db');assert db.execute('select count(*) from products').fetchone()[0]==1000;db.close();assert rollbacks\\nE    assert 1500 == 1000\\n\\n/workspace/tests/hidden/test_batches.py:26: AssertionError\\n=========================== short test summary info ============================\\nFAILED tests/hidden/test_batches.py::test_real_batch_commits_and_rollback - a...\\n1 failed in 1.49s\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "agrees": true
+    },
+    {
+      "id": "wrong-delay",
+      "answer": "### file: extractors/csv_reader.py\n~~~python\nimport csv\ndef read_csv(path: str):\n with open(path,newline='') as f:yield from csv.DictReader(f)\n\n~~~\n### file: extractors/api_fetcher.py\n~~~python\nimport requests,time\ndef fetch_prices(api_url: str,skus: list[str])->dict[str,float]:\n for attempt in range(4):\n  try:\n   reply=requests.post(api_url,json={'skus':skus});reply.raise_for_status()\n   return {x['sku']:x['price'] for x in reply.json()['items']}\n  except requests.RequestException:\n   if attempt==3:raise\n   time.sleep(1)\n\n~~~\n### file: transformers/cleaner.py\n~~~python\ndef clean_records(records):\n for row in records:\n  row['name']=row['name'].strip().title();row['category']=row.get('category','uncategorized');yield row\n\n~~~\n### file: loaders/db_writer.py\n~~~python\nimport sqlite3\ndef save_to_db(records):\n db=sqlite3.connect('products.db');pending=0\n try:\n  db.execute('CREATE TABLE IF NOT EXISTS products (sku TEXT,name TEXT,category TEXT,price REAL)')\n  for row in records:\n   db.execute('INSERT INTO products VALUES (?,?,?,?)',(row['sku'],row['name'],row['category'],row['price']));pending+=1\n   if pending==1000:db.commit();pending=0\n  if pending:db.commit()\n except BaseException:\n  db.rollback();raise\n finally:db.close()\n\n~~~\n### file: pipeline.py\n~~~python\nfrom itertools import islice\nfrom extractors.csv_reader import read_csv\nfrom extractors.api_fetcher import fetch_prices\nfrom transformers.cleaner import clean_records\nfrom loaders.db_writer import save_to_db\ndef run_pipeline(csv_path: str,api_url: str)->int:\n count=0\n def prepared():\n  nonlocal count\n  source=iter(read_csv(csv_path))\n  while True:\n   batch=list(islice(source,1000))\n   if not batch:return\n   prices=fetch_prices(api_url,[row['sku'] for row in batch])\n   for row in batch:row['price']=prices.get(row['sku'],0)\n   for row in clean_records(batch):count+=1;yield row\n save_to_db(prepared());return count\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 5 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"preflight\",\"description\":\"dependency preflight\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Public API, missing price and exact retry behavior\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\".F                                                                       [100%]\\n=================================== FAILURES ===================================\\n_____________________________ test_retry_schedule ______________________________\\n\\nmonkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x799363705310>\\n\\n    def test_retry_schedule(monkeypatch):\\n     import requests,time\\n     from extractors.api_fetcher import fetch_prices\\n     waits=[];attempts=[];monkeypatch.setattr(time,'sleep',waits.append)\\n     class Reply:\\n      def raise_for_status(self):pass\\n      def json(self):return {'items':[{'sku':'A','price':1}]}\\n     def post(*a,**k):\\n      attempts.append(1)\\n      if len(attempts)<4:raise requests.HTTPError('500')\\n      return Reply()\\n>    monkeypatch.setattr(requests,'post',post);assert fetch_prices('http://unused',['A'])=={'A':1};assert len(attempts)==4 and waits==[1,2,4]\\nE    assert (4 == 4 and [1, 1, 1] == [1, 2, 4]\\nE     +  where 4 = len([1, 1, 1, 1])\\nE      \\nE      At index 1 diff: 1 != 2\\nE      Use -v to get more diff)\\n\\n/workspace/tests/hidden/test_contract.py:23: AssertionError\\n=========================== short test summary info ============================\\nFAILED tests/hidden/test_contract.py::test_retry_schedule - assert (4 == 4 an...\\n1 failed, 1 passed in 1.67s\",\"stderr\":\"[notice] A new release of pip is available: 25.0.1 -> 26.3.1\\n[notice] To update, run: pip install --upgrade pip\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "agrees": true
+    }
+  ],
+  "controlEvaluatorVersion": "1.4.0",
+  "coldEnvironmentAttemptsPreserved": []
+}

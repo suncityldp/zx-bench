@@ -1,4 +1,4 @@
-import { Agent } from 'undici';
+import { Agent, EnvHttpProxyAgent } from 'undici';
 import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
 import { resolveCallTimeBudget } from './timeBudget.js';
 import { finalizeRequestBody, requestPolicyImplementation } from './requestEvidence.js';
@@ -12,6 +12,13 @@ import type { ModelConfig, ModelParams, ModelResponse, TokenUsage, FinishReason,
 import { GenerationRecorder, combineGenerationResponses, type GenerationError, type GenerationTraceOptions } from './generationDiagnostics.js';
 
 const candidateDispatcher = new Agent({ headersTimeout: 0, bodyTimeout: 0 });
+const proxyDispatcher = new EnvHttpProxyAgent({ headersTimeout: 0, bodyTimeout: 0 });
+
+function transportDispatcher(url: string) {
+  const host = new URL(url).hostname;
+  return host === 'localhost' || host === '0.0.0.0' || host === '[::1]' || /^127\./.test(host)
+    ? candidateDispatcher : proxyDispatcher;
+}
 
 export class ModelDeadlineError extends Error {
   readonly stopSource = 'hard_timeout';
@@ -57,13 +64,18 @@ export async function callModel(options: CallModelOptions): Promise<ModelRespons
     delete extra.temperature;
     options = { ...options, params: { ...options.params, temperature: 1, extra } };
   }
-  if (options.config.defaultParams?.extra?.reasoning_budget === -1) {
+  if (options.config.defaultParams?.extra?.reasoning_budget === -1 && options.constraints?.maxReasoningTokens == null) {
     const constraints = { ...options.constraints };
     delete constraints.maxReasoningTokens;
     const extra: NonNullable<ModelParams['extra']> = { ...options.params.extra, reasoning_budget: -1 };
     delete extra.reasoning_budget_tokens;
     delete extra.thinking_budget_tokens;
     options = { ...options, constraints, params: { ...options.params, extra, reasoningBudgetManagedByProvider: true } };
+  }
+  if (options.constraints?.maxReasoningTokens != null && options.params.extra?.reasoning_budget === -1) {
+    const extra = { ...options.params.extra };
+    delete extra.reasoning_budget;
+    options = { ...options, params: { ...options.params, extra, reasoningBudgetManagedByProvider: false } };
   }
   if(options.externalTimeout&&(!options.stream||options.constraints?.hardTimeLimitMs!=null))throw Error('MODEL_EXTERNAL_TIMEOUT_REQUIRES_UNCONSTRAINED_STREAM');
   const recorder = new GenerationRecorder(options.config.name, options);
@@ -89,11 +101,10 @@ export async function callModel(options: CallModelOptions): Promise<ModelRespons
 }
 
 function requestDispatcher(timeoutMs:number|undefined,url:string){
-  if(timeoutMs==null)return undefined;
-  // Reuse the qualified cloud transport; AbortSignal owns the whole deadline.
-  new Request(url);
+  const dispatcher = transportDispatcher(url);
+  if(timeoutMs==null)return dispatcher;
   return {dispatch(options:any,handler:any){
-    return (globalThis as any)[Symbol.for('undici.globalDispatcher.2')].dispatch({...options,headersTimeout:timeoutMs,bodyTimeout:timeoutMs},handler);
+    return dispatcher.dispatch({...options,headersTimeout:timeoutMs,bodyTimeout:timeoutMs},handler);
   }};
 }
 
@@ -261,7 +272,7 @@ async function callModelOpenAIResponses(options: CallModelOptions, recorder: Gen
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/responses`;
   const headers = buildHeaders(config);
-  const dispatcher = constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? candidateDispatcher : requestDispatcher(options.httpTimeoutMs ?? timeoutMs, url);
+  const dispatcher = constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? transportDispatcher(url) : requestDispatcher(options.httpTimeoutMs ?? timeoutMs, url);
 
   try {
     const serialized = JSON.stringify(body);
@@ -296,12 +307,42 @@ async function callModelOpenAIResponses(options: CallModelOptions, recorder: Gen
 
 // ========== 非流式调用（保留兼容） ==========
 
+const providerMaxTokensCeilingCache = new Map<string, number>();
+
+export function parseProviderMaxTokensCeiling(errorText: string): number | null {
+  const m = errorText.match(/Range of max_tokens should be \[\s*\d+\s*,\s*(\d+)\s*\]/i)
+    ?? errorText.match(/max_tokens[^0-9]{1,40}(?:<=|at most|maximum|less than or equal to)[^0-9]{0,20}(\d{4,7})/i);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+}
+
+function explicitCapKey(config: ModelConfig): string {
+  return `${config.baseUrl.replace(/\/$/, '')}::${config.name}`;
+}
+
+function applyCachedExplicitCeiling(config: ModelConfig, params: ModelParams): ModelParams {
+  if (params.outputLimitPolicy !== 'explicit-cap' || !params.maxTokens) return params;
+  const cached = providerMaxTokensCeilingCache.get(explicitCapKey(config));
+  return cached && cached < params.maxTokens ? { ...params, maxTokens: cached } : params;
+}
+
+function resolveClampedExplicitParams(config: ModelConfig, params: ModelParams, status: number, errorText: string): ModelParams | null {
+  if (params.outputLimitPolicy !== 'explicit-cap' || status !== 400 || !params.maxTokens) return null;
+  const ceiling = parseProviderMaxTokensCeiling(errorText);
+  if (!ceiling || ceiling >= params.maxTokens) return null;
+  providerMaxTokensCeilingCache.set(explicitCapKey(config), ceiling);
+  console.warn(`[caller] Provider capped max_tokens for ${config.name} at ${ceiling} (requested ${params.maxTokens}), clamping and retrying`);
+  return { ...params, maxTokens: ceiling };
+}
+
 async function callModelNonStreaming(options: CallModelOptions, recorder: GenerationRecorder): Promise<ModelResponse> {
   const { config, params, systemPrompt, userPrompt, signal, constraints } = options;
   const startTime = Date.now();
+  const effectiveParams = applyCachedExplicitCeiling(config, params);
 
-  const { controller, timeoutId, timeoutMs,cleanup } = buildTimeout(constraints, params, signal);
-  const { messages, defaultMaxTokens } = buildMessages(config, params, systemPrompt, userPrompt, constraints, options.priorMessages, options.messages,options.exactNativeMessages);
+  const { controller, timeoutId, timeoutMs,cleanup } = buildTimeout(constraints, effectiveParams, signal);
+  const { messages, defaultMaxTokens } = buildMessages(config, effectiveParams, systemPrompt, userPrompt, constraints, options.priorMessages, options.messages,options.exactNativeMessages);
 
   const body: Record<string, unknown> = {
     model: config.name,
@@ -310,25 +351,40 @@ async function callModelNonStreaming(options: CallModelOptions, recorder: Genera
     stream: false,
   };
 
-  fillExtraParams(body, params);
+  fillExtraParams(body, effectiveParams);
   fillTools(body, options, messages, defaultMaxTokens);
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
   const headers = buildHeaders(config);
-  const dispatcher=constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? candidateDispatcher : requestDispatcher(options.httpTimeoutMs ?? timeoutMs,url);
+  const dispatcher=constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? transportDispatcher(url) : requestDispatcher(options.httpTimeoutMs ?? timeoutMs,url);
 
   try {
-    const response = await fetch(url, {
+    let response = await fetch(url, {
       method: 'POST',
       headers,
-      body: recorder.request(finalizeRequestBody(body, params, constraints), params, constraints),
+      body: recorder.request(finalizeRequestBody(body, effectiveParams, constraints), effectiveParams, constraints),
       signal: controller.signal,...(dispatcher?{dispatcher}:{}),
     });
 
     recorder.headers(response);
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`Model API error ${response.status}: ${errorText}`);
+      const clampedParams = resolveClampedExplicitParams(config, effectiveParams, response.status, errorText);
+      if (clampedParams) {
+        const clampedBody = { ...body, max_tokens: clampedParams.maxTokens };
+        response = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: recorder.request(finalizeRequestBody(clampedBody, clampedParams, constraints), clampedParams, constraints),
+          signal: controller.signal,...(dispatcher?{dispatcher}:{}),
+        });
+        recorder.headers(response);
+        if (!response.ok) {
+          throw new Error(`Model API error ${response.status}: ${await response.text()}`);
+        }
+      } else {
+        throw new Error(`Model API error ${response.status}: ${errorText}`);
+      }
     }
 
     const data = await response.json() as Record<string, unknown>;
@@ -358,9 +414,10 @@ async function callModelNonStreaming(options: CallModelOptions, recorder: Genera
 async function callModelStreaming(options: CallModelOptions, recorder: GenerationRecorder): Promise<ModelResponse> {
   const { config, params, systemPrompt, userPrompt, signal, constraints } = options;
   const requestStartTime = Date.now();
+  const effectiveParams = applyCachedExplicitCeiling(config, params);
 
-  const { controller, timeoutId, timeoutMs,cleanup } = buildTimeout(constraints, params, signal,options.externalTimeout);
-  const { messages, defaultMaxTokens } = buildMessages(config, params, systemPrompt, userPrompt, constraints, options.priorMessages, options.messages,options.exactNativeMessages);
+  const { controller, timeoutId, timeoutMs,cleanup } = buildTimeout(constraints, effectiveParams, signal,options.externalTimeout);
+  const { messages, defaultMaxTokens } = buildMessages(config, effectiveParams, systemPrompt, userPrompt, constraints, options.priorMessages, options.messages,options.exactNativeMessages);
 
   const body: Record<string, unknown> = {
     model: config.name,
@@ -370,35 +427,40 @@ async function callModelStreaming(options: CallModelOptions, recorder: Generatio
     stream_options: { include_usage: true },
   };
 
-  fillExtraParams(body, params);
+  fillExtraParams(body, effectiveParams);
   fillTools(body, options, messages, defaultMaxTokens);
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/chat/completions`;
   const headers = buildHeaders(config);
-  const dispatcher=constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? candidateDispatcher : requestDispatcher(options.httpTimeoutMs ?? timeoutMs,url);
+  const dispatcher=constraints?.hardTimeLimitMs === CANDIDATE_QUESTION_TIMEOUT_MS ? transportDispatcher(url) : requestDispatcher(options.httpTimeoutMs ?? timeoutMs,url);
 
   try {
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: recorder.request(finalizeRequestBody(body, params, constraints), params, constraints),
+      body: recorder.request(finalizeRequestBody(body, effectiveParams, constraints), effectiveParams, constraints),
       signal: controller.signal,...(dispatcher?{dispatcher}:{}),
     });
 
     recorder.headers(response);
     if (!response.ok) {
       const errorText = await response.text();
+      const clampedParams = resolveClampedExplicitParams(config, effectiveParams, response.status, errorText);
+      if (clampedParams) {
+        const clampedBody = { ...body, max_tokens: clampedParams.maxTokens };
+        return await fetchAndParseStream(url, headers, JSON.parse(finalizeRequestBody(clampedBody, clampedParams, constraints)), controller.signal, requestStartTime, timeoutMs, clampedParams.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher,clampedParams,constraints);
+      }
       // 如果不支持 stream_options，回退到不带 stream_options 的流式
       if (options.retryUnsupportedStreamOptions!==false && response.status === 400 && errorText.includes('stream_options')) {
         console.warn(`[caller] Provider doesn't support stream_options, retrying without it`);
         const body2 = { ...body };
         delete (body2 as Record<string, unknown>).stream_options;
-        return await fetchAndParseStream(url, headers, JSON.parse(finalizeRequestBody(body2, params, constraints)), controller.signal, requestStartTime, timeoutMs, params.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher);
+        return await fetchAndParseStream(url, headers, JSON.parse(finalizeRequestBody(body2, effectiveParams, constraints)), controller.signal, requestStartTime, timeoutMs, effectiveParams.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher,effectiveParams,constraints);
       }
       throw new Error(`Model API error ${response.status}: ${errorText}`);
     }
 
-    return await parseStreamResponse(response, requestStartTime, timeoutMs, controller.signal, params.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher === candidateDispatcher);
+    return await parseStreamResponse(response, requestStartTime, timeoutMs, controller.signal, effectiveParams.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher === candidateDispatcher);
   } catch (err) {
     if (controller.signal.aborted && !signal?.aborted && err instanceof Error) Object.assign(err, { stopSource: 'hard_timeout' });
     throw wrapTimeoutError(err, timeoutMs);
@@ -418,12 +480,14 @@ async function fetchAndParseStream(
   maxReasoningTokens?: number,
   onProgress?:CallModelOptions['onGenerationProgress'],
   recorder?: GenerationRecorder,
-  dispatcher?:ReturnType<typeof requestDispatcher> | Agent,
+  dispatcher?:ReturnType<typeof requestDispatcher>,
+  params?: ModelParams,
+  constraints?: EvalConstraints,
 ): Promise<ModelResponse> {
   const response = await fetch(url, {
     method: 'POST',
     headers,
-    body: recorder ? recorder.request(JSON.stringify(body)) : JSON.stringify(body),
+    body: recorder ? recorder.request(JSON.stringify(body), params, constraints) : JSON.stringify(body),
     signal,...(dispatcher?{dispatcher}:{}),
   });
   recorder?.headers(response);
@@ -464,6 +528,15 @@ async function readWithIdleTimeout(
     clearTimeout(timer);
     if (abort) signal.removeEventListener('abort', abort);
   }
+}
+
+/**
+ * Strip trailing XML tag residue leaked into OpenAI `tool_calls[i].function.name`
+ * by upstream streaming XML-to-OpenAI parsers (e.g. `zx_submit_release_6dcf6cd4873b</arg_value>`).
+ * Preserves strict opaque tool-name matching (never invents prefixes or nonces).
+ */
+export function sanitizeGatewayToolCallName(name: string): string {
+  return name.replace(/(?:<\/?(?:arg_value|arg_key|tool_call|function|parameter|invoke)\b[^>]*>|\s)+$/gi, '');
 }
 
 function isEmptyToolEnvelope(call: ModelToolCall): boolean {
@@ -535,6 +608,11 @@ async function parseStreamResponse(
 
         try {
           const chunk = JSON.parse(dataStr);
+          if (chunk?.error != null) {
+            const code = chunk.error.code ?? chunk.error.type;
+            const label = /^(?:[a-z][a-z0-9_.-]{0,63}|\d{3})$/i.test(String(code ?? '')) ? code : 'provider_error';
+            throw new Error(`Model stream error: ${label}`);
+          }
           recorder?.providerId(chunk.id);
           recorder?.providerFingerprint(chunk.system_fingerprint);
           // OpenAI's final usage event has choices: []; consume it before inspecting choices.
@@ -610,8 +688,8 @@ async function parseStreamResponse(
             if (recorder) recorder.diagnostics.providerFinishReason = finishReason;
           }
 
-        } catch {
-          // 跳过无法解析的 chunk
+        } catch (error) {
+          if (!(error instanceof SyntaxError)) throw error;
         }
       }
       if (reasoningHardCapped || streamDone || done) break;
@@ -633,7 +711,12 @@ async function parseStreamResponse(
   const generationMs = firstTokenTime > 0 && lastTokenTime > 0 ? lastTokenTime - firstTokenTime : 0;
 
   // 如果流中没有 usage 信息，用字符数估算（约 3 字符/token 混合中英文）
-  const assembledCalls = [...toolParts.entries()].sort(([a], [b]) => a - b).map(([, call]) => call);
+  const assembledCalls = [...toolParts.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([, call]) => ({
+      ...call,
+      function: { ...call.function, name: sanitizeGatewayToolCallName(call.function.name) },
+    }));
   const toolCalls = assembledCalls.filter(call => !isEmptyToolEnvelope(call));
   if (finishReason === 'tool_calls' && assembledCalls.length > 0 && toolCalls.length === 0)
     toolCallError ??= 'EMPTY_TOOL_CALL_ENVELOPE';
@@ -719,9 +802,6 @@ export function buildMessages(
   const NORMAL_DEFAULT_TOKENS = 8192;
   const isReasoningModel = config.reasoningModel === true;
 
-  const DEFAULT_SYSTEM = isReasoningModel
-    ? '请直接给出最终答案，禁止输出任何分析过程、思考过程或推理过程。不要解释你的思路，只输出最终结果。'
-    : '';
   const REASONING_SUFFIX = isReasoningModel
     ? '\n\nCRITICAL: You are a reasoning model. Your thinking/analysis tokens are SEPARATE from your output. DO NOT put your answer inside reasoning. Always produce the final answer in the content field.'
     : '';
@@ -731,14 +811,14 @@ export function buildMessages(
   const constraintSuffix = constraintInstructions ? `\n\n${constraintInstructions}` : '';
 
   const messages: ModelChatMessage[] = exactNativeMessages?[...(systemPrompt==null?[]:[{role:'system' as const,content:systemPrompt}]),...conversation!]:[];
-  const effectiveSystem = (systemPrompt || DEFAULT_SYSTEM) + constraintSuffix;
-  if (!exactNativeMessages&&effectiveSystem) {
+  const effectiveSystem = (systemPrompt ?? '') + constraintSuffix;
+  if (!exactNativeMessages&&(effectiveSystem || REASONING_SUFFIX)) {
     messages.push({ role: 'system', content: effectiveSystem + REASONING_SUFFIX });
   }
   if (!exactNativeMessages&&conversation) messages.push(...conversation);
   else if(!exactNativeMessages) {
     messages.push(...priorMessages);
-    messages.push({ role: 'user', content: constraintSuffix ? `${userPrompt}${constraintSuffix}` : userPrompt });
+    messages.push({ role: 'user', content: userPrompt });
   }
 
   // Compatibility calculation only: used for explicit historical protocols.
@@ -826,9 +906,15 @@ function parseNonStreamingResponse(data: Record<string, unknown>, latencyMs: num
   // Preserve a missing final answer rather than grading internal reasoning as the answer.
   const finalContent = content;
   const finishReason = mapFinishReason(choice?.finish_reason as string);
+  const rawToolCalls = Array.isArray(message?.tool_calls) ? (message.tool_calls as ModelToolCall[]) : undefined;
+  const toolCalls = rawToolCalls?.map(call =>
+    typeof call?.function?.name === 'string'
+      ? { ...call, function: { ...call.function, name: sanitizeGatewayToolCallName(call.function.name) } }
+      : call,
+  );
   return {
     content: finalContent,
-    ...(Array.isArray(message?.tool_calls) ? { toolCalls: message.tool_calls as ModelToolCall[] } : {}),
+    ...(toolCalls ? { toolCalls } : {}),
     reasoningContent,
     finishReason,
     usage: extractTokenUsage(data),
@@ -958,7 +1044,7 @@ export function buildConstraintInstructions(constraints?: EvalConstraints): stri
     }
   }
   if (constraints.maxAnswerTokens) {
-    lines.push(`最终答案必须控制在 ${constraints.maxAnswerTokens} 个 token（约 ${Math.round(constraints.maxAnswerTokens * 0.75)} 个汉字或 ${Math.round(constraints.maxAnswerTokens * 3)} 个英文字符）以内。`);
+    lines.push(`最终答案必须控制在 ${constraints.maxAnswerTokens} 个 token 以内。`);
   }
   if (constraints.maxReasoningTokens) {
     lines.push(`思考过程必须控制在 ${constraints.maxReasoningTokens} 个 token 以内，不要过度展开、反复自我确认或输出冗余推理。`);

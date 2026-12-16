@@ -1,0 +1,105 @@
+{
+  "sources": [
+    {
+      "sourceId": "NEXT-O803-RM-CN-003",
+      "sourceVersion": "20.0.0-hedge-period-index",
+      "originalSourceId": "RM-CN-003",
+      "dimension": "reasoning_math",
+      "motherGroupId": "original803:source:RM-CN-003",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "candidate",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "logs/review/NEXT-O803-RM-CN-003/20.0.0-hedge-period-index/messages.json",
+        "sha256": "6151230c80a42d89effb28573eb38ac0853415f7e3dc3d83757cb24e9affb412"
+      },
+      "publicInput": {
+        "path": "logs/review/NEXT-O803-RM-CN-003/20.0.0-hedge-period-index/task.txt",
+        "sha256": "91b4fda36bdab2938605db659234440097f1ffa3763d4e17fcdb25030533bada"
+      },
+      "publicInputs": [
+        {
+          "path": "logs/review/NEXT-O803-RM-CN-003/20.0.0-hedge-period-index/task.txt",
+          "sha256": "91b4fda36bdab2938605db659234440097f1ffa3763d4e17fcdb25030533bada"
+        }
+      ],
+      "qualification": {
+        "path": "logs/review/NEXT-O803-RM-CN-003/20.0.0-hedge-period-index/contract.json",
+        "sha256": "eba5513b53273704ae37962b236675c951eb6cbdad136e30aabec1a86e0ce0c3"
+      },
+      "sourceScope": {
+        "path": "logs/review/NEXT-O803-RM-CN-003/20.0.0-hedge-period-index/contract.json",
+        "sha256": "eba5513b53273704ae37962b236675c951eb6cbdad136e30aabec1a86e0ce0c3"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "logs/review/NEXT-O803-RM-CN-003/20.0.0-hedge-period-index/contract.json",
+          "sha256": "eba5513b53273704ae37962b236675c951eb6cbdad136e30aabec1a86e0ce0c3"
+        },
+        {
+          "path": "data/execution/offline-scoring/scorers/extract-next-original803-submitted-code-20261117.mjs",
+          "sha256": "9a74723e1f80cb76fa804c0c35e58de47f2b709002f4b038404fc7ead65c121d"
+        },
+        {
+          "path": "data/execution/offline-scoring/scorers/grade-next-original803-new-method-multicase-20261122.mjs",
+          "sha256": "44c02ae9cbb11075bb7cff15d9fb47f9d0dd70928e727b366e1a6b6b35edc7f1"
+        },
+        {
+          "path": "logs/review/NEXT-O803-RM-CN-003/20.0.0-hedge-period-index/probe.py",
+          "sha256": "d3b4ba8d5d352288df930a2040ec11b932d5a402192ba236cd927ffac0768b68"
+        },
+        {
+          "path": "data/execution/offline-scoring/execution/binaryArtifacts.js",
+          "sha256": "8c9b79539f4565a7d07f6fa7531e0601aeace0dea715c36b107b305dd167474a"
+        },
+        {
+          "path": "data/execution/offline-scoring/execution/containerProxy.js",
+          "sha256": "b2dfd16ed3f77dcc009d1e3050f190d69f25fa49c0cded7fd9c2f8681f032ad1"
+        },
+        {
+          "path": "data/execution/offline-scoring/execution/containerRunner.js",
+          "sha256": "508ea0eae29ac43cd67d1b2e25012f720ec5691be09bfa0d62cc51c699bfd268"
+        },
+        {
+          "path": "data/execution/offline-scoring/execution/dockerReadiness.js",
+          "sha256": "ac62dc5bd13a588ce01030b7a027cf34da179d80e6f56c264d18e92c91d176d7"
+        },
+        {
+          "path": "data/execution/offline-scoring/execution/execAsync.js",
+          "sha256": "92db5039a0a49af1147f777ddaa91384aa94a182b60e13f08264c07ca6fd32d5"
+        },
+        {
+          "path": "data/execution/offline-scoring/execution/execTrace.py",
+          "sha256": "303a6d9c324551e4ca2b870d10d39eb74dcad232f4d9d43099742ff9eee4f034"
+        },
+        {
+          "path": "data/execution/offline-scoring/execution/exportBinary.py",
+          "sha256": "b6fb1a2081ca7f0e1a25a3973bcfa2fe2fd3bc87f80309fb33c8a73ef5af9dd4"
+        },
+        {
+          "path": "data/execution/offline-scoring/execution/isolatedJson.js",
+          "sha256": "086912623099768f809db9d775e303834e1890b7f65fd4b3440098636f5073e9"
+        },
+        {
+          "path": "data/execution/offline-scoring/execution/jsonValuePredicate.js",
+          "sha256": "85024e1aabd81b0f5f766384545a32d64794ab12400185cf21320f7bd8eefe85"
+        },
+        {
+          "path": "data/execution/offline-scoring/execution/sessionRunner.js",
+          "sha256": "0baf0de8b323bb9545d7ba90272343bc941718e2887082d3d5bfbc71e0f49b57"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/offline-scoring/scorers/grade-next-original803-new-method-multicase-20261122.mjs",
+        "logs/review/NEXT-O803-RM-CN-003/20.0.0-hedge-period-index/contract.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/review/NEXT-O803-RM-CN-003/20.0.0-hedge-period-index/runs"
+    }
+  ]
+}

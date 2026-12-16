@@ -1,0 +1,719 @@
+[
+  {
+    "id": "CP-L4-TS-002",
+    "dimension": "program",
+    "category": "long_task_debug",
+    "difficulty": "adversarial",
+    "language": "typescript",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个 CSV 清洗管线（Node Streams），包含以下文件：\n- src/index.ts —— 组装入口（手工 pipe）\n- src/csvParser.ts —— 行切分\n- src/validate.ts —— 合法性过滤\n- src/batchWriter.ts —— 批量落盘\n- tests/pipeline.test.ts —— 公开测试（可执行回归）\n\n请按顺序完成以下任务：\n1. 改用 stream/promises 的 pipeline 并统一错误传播 —— 任一环节失败都要\n   触发调用方可等待的 Promise rejection，不静默、不双回调\n2. csvParser 处理跨 chunk 的行边界与多字节 UTF-8（用 TextDecoder stream 模式），\n   并正确处理引号内的换行与逗号\n3. validate 改为双输出 —— 合法行走主流，非法行连同原因写入 rejects 流\n4. batchWriter 实现\"500 条或 1 秒\"刷写，并遵守背压（上游 pause/drain 语义）\n\n要求：\n- run(input, out) 签名不变，返回值增加 promise 字段供测试等待\n- 1GB 输入内存峰值 < 150MB；所有公开与隐藏测试通过\n\n\n评分契约（project-execution-v2）：文件提交10%，公开与隐藏测试逐组执行90%。不按说明关键词、改动文件数或入口名字子串计分。公开测试不再承诺初始失败的固定数量，以实际执行结果为准。\n测试通过 run 返回的 Promise、promise 字段或返回的 writer 流等待完成；错误可以直接抛出或通过这些完成通道上报，不强制新增某一种返回包装。\n宿主使用固定的 tests/test/__tests__ 目录副本；提交的测试文件改写不参与工作区物化。请提交业务实现。",
+    "grader": "project_repair",
+    "graderVersion": "1.4.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.9,
+        "output_completeness": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "package.json",
+          "content": "{ \"name\": \"csv-pipeline\", \"private\": true,\n  \"scripts\": { \"start\": \"node dist/index.js\", \"test\": \"jest\" } }\n"
+        },
+        {
+          "path": "src/index.ts",
+          "content": "import fs from \"fs\";\nimport { createCsvParser } from \"./csvParser\";\nimport { createValidator } from \"./validate\";\nimport { createBatchWriter } from \"./batchWriter\";\n\n// BUG —— 手工 pipe，无错误转发；任一环节出错进程静默挂起或崩溃\nexport function run(input: string, out: string) {\n  const source = fs.createReadStream(input, { highWaterMark: 64 * 1024 });\n  source.pipe(createCsvParser()).pipe(createValidator(out)).pipe(createBatchWriter(out));\n  return { source };\n}\n\nif (require.main === module) {\n  run(process.argv[2], process.argv[3]);\n}\n"
+        },
+        {
+          "path": "src/csvParser.ts",
+          "content": "import { Transform } from \"stream\";\n\nexport function createCsvParser(): Transform {\n  let buf = \"\";\n  return new Transform({\n    transform(chunk, _enc, cb) {\n      // BUG —— chunk 可能从多字节字符中间截断；引号内换行未处理\n      buf += chunk.toString();\n      const lines = buf.split(\"\\n\");\n      buf = lines.pop() ?? \"\";\n      for (const line of lines) this.push(line + \"\\n\");\n      cb();\n    },\n    flush(cb) {\n      if (buf) this.push(buf + \"\\n\");\n      cb();\n    },\n  });\n}\n"
+        },
+        {
+          "path": "src/validate.ts",
+          "content": "import { Transform } from \"stream\";\n\nexport function createValidator(rejectsPath: string): Transform {\n  return new Transform({\n    objectMode: false,\n    transform(lineBuf, _enc, cb) {\n      const line = lineBuf.toString().trimEnd();\n      const cols = line.split(\",\");\n      // 合法行约定 —— 3 列且第 3 列为正整数\n      if (cols.length !== 3 || !/^\\d+$/.test(cols[2])) {\n        require(\"fs\").appendFileSync(rejectsPath + \".rejects\", line + \"\\n\");\n        cb(); return;                 // 丢弃非法行\n      }\n      cb(null, lineBuf);\n    },\n  });\n}\n"
+        },
+        {
+          "path": "src/batchWriter.ts",
+          "content": "import { Writable } from \"stream\";\nimport fs from \"fs\";\n\nexport function createBatchWriter(out: string): Writable {\n  let batch: string[] = [];\n  return new Writable({\n    write(chunk, _enc, cb) {\n      batch.push(chunk.toString());\n      // BUG —— 无定时/阈值刷写之外的背压考量，且从不落盘直到结束\n      if (batch.length >= 500) {\n        fs.appendFileSync(out, batch.join(\"\"));\n        batch = [];\n      }\n      cb();\n    },\n    flush(cb) {\n      fs.appendFileSync(out, batch.join(\"\"));\n      cb();\n    },\n  });\n}\n"
+        },
+        {
+          "path": "tests/pipeline.test.ts",
+          "content": "import{test}from'node:test';import assert from'node:assert/strict';import fs from'node:fs';import os from'node:os';import path from'node:path';import{run}from'../src/index';import{finished}from'stream/promises';\ntest('public pipeline completes before reading delivered rows',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'public-pipeline-'));const input=path.join(dir,'input.csv'),output=path.join(dir,'output.txt');fs.writeFileSync(input,'a,b,1\\nc,d,2\\n');const result=run(input,output) as any;const completion=typeof result?.then==='function'?result:result.promise??(result.writer?finished(result.writer):undefined);assert.ok(completion&&typeof completion.then==='function','run must expose an awaitable result or its output stream');await completion;assert.equal(fs.readFileSync(output,'utf8').trim().split('\\n').length,2);});\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/tsconfig.json",
+          "content": "{\"compilerOptions\": {\"target\": \"ES2022\", \"module\": \"commonjs\", \"strict\": true, \"esModuleInterop\": true, \"skipLibCheck\": true, \"types\": [\"node\"], \"rootDir\": \"../..\", \"outDir\": \"./dist\"}, \"include\": [\"**/*.ts\", \"../../src/**/*.ts\", \"../../tests/pipeline.test.ts\"]}"
+        },
+        {
+          "path": "tests/hidden/run_pipeline.ts",
+          "content": "import { run } from '../../src/index';\n\nasync function main() {\n  const [, , inp, out] = process.argv;\n  if (!inp || !out) { console.error('usage: run_pipeline IN OUT'); process.exit(2); }\n  const ret = run(inp, out) as unknown as { promise?: Promise<void> } | Promise<void>;\n  const p = (ret && typeof (ret as { then?: unknown }).then === 'function')\n    ? (ret as unknown as Promise<void>)\n    : (ret as { promise?: Promise<void> })?.promise;\n  if (p && typeof p.then === 'function') await p;\n  console.log('PIPE-DONE');\n}\n\nprocess.on('unhandledRejection', (e) => {\n  console.error('UNHANDLED-REJECTION', String(e));\n  process.exit(1);\n});\n\nmain().catch((e: unknown) => {\n  console.error('PIPELINE-ERR', e instanceof Error ? e.message : String(e));\n  process.exit(1);\n});\n"
+        },
+        {
+          "path": "tests/hidden/bigfile.js",
+          "content": "'use strict';\n// 生成 ~60MB 合成 CSV，子进程跑管线：\n// 校验 ① 行数守恒 ② 子进程 VmHWM < 150MB\nconst { spawn } = require('child_process');\nconst fs = require('fs'); const os = require('os'); const path = require('path');\n\nasync function main() {\n  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bigcsv-'));\n  const inp = path.join(dir, 'in.csv');\n  const out = path.join(dir, 'out.txt');\n  const TARGET_BYTES = 60 * 1024 * 1024;\n  let rows = 0, bytes = 0;\n  await new Promise((res) => {\n    const ws = fs.createWriteStream(inp);\n    function pump() {\n      let ok = true;\n      while (ok && bytes < TARGET_BYTES) {\n        const line = `sku${rows},name-${rows}-paddingpadding-paddingpadding,${rows % 1000}\\n`;\n        bytes += line.length; rows++;\n        ok = ws.write(line);\n      }\n      if (bytes >= TARGET_BYTES) ws.end(res); else ws.once('drain', pump);\n    }\n    pump();\n  });\n\n  const child = spawn(process.execPath,\n    [path.join(__dirname, 'dist', 'tests', 'hidden', 'run_pipeline.js'), inp, out],\n    { cwd: path.join(__dirname, '..', '..'), stdio: ['ignore', 'pipe', 'pipe'] });\n  let peakKB = 0;\n  const timer = setInterval(() => {\n    try {\n      const s = fs.readFileSync(`/proc/${child.pid}/status`, 'utf8');\n      const m = /VmHWM:\\s+(\\d+)/.exec(s);\n      if (m) peakKB = Math.max(peakKB, +m[1]);\n    } catch { /* 进程已退出 */ }\n  }, 25);\n  let stderr = '';\n  child.stderr.on('data', d => stderr += d);\n  const code = await new Promise(r => child.on('close', c => { clearInterval(timer); r(c); }));\n  if (code !== 0) { console.error('pipeline exit', code, stderr.slice(0, 500)); process.exit(1); }\n\n  const cnt = f => { try { const t = fs.readFileSync(f, 'utf8').replace(/\\n$/, ''); return t ? t.split('\\n').length : 0; } catch { return 0; } };\n  const outLines = cnt(out), rejLines = cnt(out + '.rejects');\n  if (outLines + rejLines !== rows) {\n    console.error(`行数守恒失败 out=${outLines} rej=${rejLines} 输入=${rows}`); process.exit(1);\n  }\n  const peakMB = Math.round(peakKB / 1024);\n  console.log(`peak=${peakMB}MB rows=${rows}`);\n  if (peakMB >= 150) { console.error(`内存峰值 ${peakMB}MB >= 150MB`); process.exit(1); }\n  console.log('BIGFILE-OK');\n}\nmain();\n"
+        },
+        {
+          "path": "tests/hidden/helpers.ts",
+          "content": "import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'fs';\nimport { tmpdir } from 'os';\nimport { join } from 'path';\nimport { run } from '../../src/index';\nimport { finished } from 'stream/promises';\n\nexport function makeCsv(rows: string[]): string {\n  const dir = mkdtempSync(join(tmpdir(), 'pl-'));\n  const p = join(dir, 'in.csv');\n  writeFileSync(p, rows.join('\\n') + (rows.length ? '\\n' : ''), 'utf8');\n  return p;\n}\n\nexport async function pipe(inp: string): Promise<{ out: string; rej: string }> {\n  const dir = mkdtempSync(join(tmpdir(), 'pl-out-'));\n  const out = join(dir, 'out.txt');\n  const ret = run(inp, out) as unknown as { promise?: Promise<void> } | Promise<void>;\n  const p = (ret && typeof (ret as { then?: unknown }).then === 'function')\n    ? (ret as unknown as Promise<void>)\n    : (ret as { promise?: Promise<void> })?.promise;\n  if (p && typeof p.then === 'function') await p;\n  else if((ret as any)?.writer)await finished((ret as any).writer);\n  else throw Error('No observable pipeline completion');\n  return { out, rej: out + '.rejects' };\n}\n\nexport const lines = (f: string): string[] => {\n  if (!existsSync(f)) return [];\n  const t = readFileSync(f, 'utf8').replace(/\\n$/, '');\n  return t ? t.split('\\n') : [];\n};\n"
+        },
+        {
+          "path": "tests/hidden/utf8_boundary.test.ts",
+          "content": "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { makeCsv, pipe, lines } from './helpers';\n\ntest('多字节字符跨 chunk 边界不被截断', async () => {\n  // 构造填充行使特殊行起点落在 64KB 边界附近（highWaterMark=64KB）\n  // First row occupies exactly 65535 bytes; a three-byte character then crosses byte 65536.\n  const pad = 'p'.repeat(65535 - Buffer.byteLength(',filler,1\\n'));\n  const rows = [\n    `${pad},filler,1`,\n    '标签🈶️中文,name😀字段,42',\n    'plain,row,3',\n  ];\n  const { out, rej } = await pipe(makeCsv(rows));\n  const good = lines(out);\n  assert.ok(good.some(l => l.includes('标签')), `中文字段丢失: ${JSON.stringify(good)}`);\n  assert.ok(good.some(l => l.includes('😀')), `emoji 丢失`);\n  assert.ok(good.some(l => /,42$/.test(l)), '多字节行的第三列损坏');\n  assert.equal(lines(rej).length, 0, `合法行被误拒: ${lines(rej)}`);\n});\n"
+        },
+        {
+          "path": "tests/hidden/quoted.test.ts",
+          "content": "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { readFileSync, mkdtempSync, writeFileSync } from 'fs';\nimport { tmpdir } from 'os';\nimport { join } from 'path';\nimport { pipe, lines } from './helpers';\n\ntest('RFC4180 引号字段（含逗号/换行）正确解析', async () => {\n  const dir = mkdtempSync(join(tmpdir(), 'quoted-'));\n  const inp = join(dir, 'q.csv');\n  writeFileSync(inp, 'a,\"x,y\",7\\nx,\"line1\\nline2\",9\\nend,row,1\\n');\n  const { out, rej } = await pipe(inp);\n  const body = readFileSync(out, 'utf8');\n  assert.ok(body.includes('\"x,y\"') || body.includes('x,y'), '引号内逗号处理错误');\n  assert.ok(body.includes('line1\\nline2'), '引号内换行被拆散');\n  assert.equal(lines(rej).length, 0, `含引号的合法行进入 rejects: ${lines(rej)}`);\n  assert.ok(body.includes('end,row,1'), '后续行错位丢失');\n});\n"
+        },
+        {
+          "path": "tests/hidden/rejects.test.ts",
+          "content": "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { makeCsv, pipe, lines } from './helpers';\n\ntest('非法行走 rejects 流且携带原因', async () => {\n  const rows = [\n    'ok,good,1',\n    'too,few',\n    'bad,type,abc',\n    'another,bad,12x34',\n    'ok2,fine,2',\n  ];\n  const { out, rej } = await pipe(makeCsv(rows));\n  const good = lines(out);\n  assert.equal(good.length, 2, `主流应只剩 2 条合法行，实得 ${good.length}`);\n  const rejLines = lines(rej);\n  assert.equal(rejLines.length, 3, `rejects 应有 3 条，实得 ${rejLines.length}`);\n  for (const l of rejLines) {\n    assert.ok(/reason|[\"']?(?:原因|invalid|column|numeric|列|非法)/i.test(l),\n      `rejects 行缺少 reason 信息: ${l}`);\n  }\n  assert.ok(rejLines.some(l => l.includes('too,few')), '原始非法行内容未保存');\n});\n"
+        },
+        {
+          "path": "tests/hidden/backpressure_abort.test.ts",
+          "content": "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { readFileSync, existsSync, mkdtempSync, writeFileSync, mkdirSync } from 'fs';\nimport { tmpdir } from 'os';\nimport { join } from 'path';\nimport { createBatchWriter } from '../../src/batchWriter';\nimport { run } from '../../src/index';\nimport { finished } from 'stream/promises';\nconst waitForRows=async(path:string,n:number,ms=1500)=>{const end=Date.now()+ms;while(Date.now()<end){if(existsSync(path)&&readFileSync(path,'utf8').split('\\n').filter(Boolean).length>=n)return;await new Promise(r=>setTimeout(r,10));}throw Error('flush did not complete within bound');};\n\ntest('阈值刷写：500 条即落盘（不必等结束）', async () => {\n  const dir = mkdtempSync(join(tmpdir(), 'bw-'));\n  const out = join(dir, 'o.txt');\n  const w = createBatchWriter(out);\n  for (let i = 0; i < 600; i++) {\n    if (!w.write(Buffer.from(`row-${i}\\n`))) {\n      await new Promise<void>(r => w.once('drain', () => r()));\n    }\n  }\n  await waitForRows(out,500);\n  const mid = existsSync(out) ? readFileSync(out, 'utf8').split('\\n').filter(Boolean).length : 0;\n  assert.ok(mid >= 500, `600 条写入后中途仅落盘 ${mid} 条（未实现 500 条阈值刷写）`);\n  w.end();\n  await new Promise<void>(r => w.on('finish', () => r()));\n  const fin = readFileSync(out, 'utf8').split('\\n').filter(Boolean).length;\n  assert.equal(fin, 600, '结束后总数不符');\n});\n\ntest('目标不可写时 run().promise 必须 reject（统一错误传播）', async () => {\n  const dir = mkdtempSync(join(tmpdir(), 'ab-'));\n  const inp = join(dir, 'in.csv');\n  writeFileSync(inp, 'a,b,1\\n');\n  const roDir = join(dir, 'ro');\n  mkdirSync(roDir);\n  const badOut = roDir;\n  let rejected = false;\n  try {\n    const ret=run(inp,badOut) as any;\n    const p=typeof ret?.then==='function'?ret:ret.promise??(ret.writer?finished(ret.writer):undefined);\n    assert.ok(p&&typeof p.then==='function','No observable completion');await p;\n  } catch { rejected = true; }\n  assert.ok(rejected, '管线失败未通过 promise reject 上抛（静默吞错）');\n});\n\ntest('a partial batch flushes on the public one-second timer before end',async()=>{\n const dir=mkdtempSync(join(tmpdir(),'timer-'));const out=join(dir,'out.txt');const w=createBatchWriter(out);const completion=finished(w);\n await new Promise<void>((resolve,reject)=>w.write(Buffer.from('only-row\\n'),err=>err?reject(err):resolve()));\n await waitForRows(out,1,1500);w.end();await completion;assert.equal(readFileSync(out,'utf8'),'only-row\\n');\n});\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "大文件内存",
+          "script": "npm install --silent --no-audit --no-fund typescript @types/node >/dev/null 2>&1 && npx tsc -p tests/hidden/tsconfig.json && node tests/hidden/bigfile.js"
+        },
+        {
+          "description": "多字节跨界",
+          "script": "npm install --silent --no-audit --no-fund typescript @types/node >/dev/null 2>&1 && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/dist/tests/hidden/utf8_boundary.test.js"
+        },
+        {
+          "description": "引号内换行",
+          "script": "npm install --silent --no-audit --no-fund typescript @types/node >/dev/null 2>&1 && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/dist/tests/hidden/quoted.test.js"
+        },
+        {
+          "description": "rejects 流",
+          "script": "npm install --silent --no-audit --no-fund typescript @types/node >/dev/null 2>&1 && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/dist/tests/hidden/rejects.test.js"
+        },
+        {
+          "description": "背压与中止",
+          "script": "npm install --silent --no-audit --no-fund typescript @types/node >/dev/null 2>&1 && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/dist/tests/hidden/backpressure_abort.test.js"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "Awaited public pipeline completion",
+          "script": "npm install --silent --no-audit --no-fund typescript @types/node >/dev/null 2>&1 && npx tsc -p tests/hidden/tsconfig.json && node --test tests/hidden/dist/tests/pipeline.test.js"
+        }
+      ],
+      "functionName": null,
+      "image": null,
+      "executionPolicy": {
+        "network": "required",
+        "dependencyPreflight": {
+          "command": "npm install --ignore-scripts --no-audit --no-fund",
+          "timeoutMs": 120000
+        },
+        "coldStartTimeoutIsEnvironmentError": true
+      }
+    },
+    "tags": [
+      "typescript",
+      "long_task_debug",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "2.0.0-project-contract",
+    "scenarioHash": "912b255f136c60e2",
+    "reviewStatus": "source_gold_and_recovery_execution_reviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-TS-002",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    },
+    "goldSource": "data/gold/project-legacy-reference-v3.json"
+  },
+  {
+    "id": "CP-L4-PY-001",
+    "dimension": "program",
+    "category": "long_task_refactor",
+    "difficulty": "adversarial",
+    "language": "python",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区包含一个数据处理管线，包含以下文件：\n- pipeline.py —— 主流程入口\n- extractors/csv_reader.py —— CSV 文件读取\n- extractors/api_fetcher.py —— API 价格查询\n- transformers/cleaner.py —— 数据清洗\n- loaders/db_writer.py —— 数据库写入\n- tests/test_pipeline.py —— 3 个公开测试\n\n请按顺序完成以下任务：\n1. 修复失败的公开测试 test_missing_price（缺价格的记录仍须处理，价格记 0）\n2. 为 api_fetcher.py 添加指数退避重试（最多 3 次，初始间隔 1s，逐次翻倍）\n3. 将读取与清洗改为流式处理，确保 2GB 输入文件不会 OOM（内存峰值 < 100MB）\n4. 为 db_writer.py 添加批量提交（每 1000 条 COMMIT 一次）与出错事务回滚\n\n要求：\n- 不改变 run_pipeline(csv_path, api_url) 的函数签名\n- 所有公开测试和隐藏测试通过\n- 代码符合 PEP 8，类型注解完整\n",
+    "functionName": "run_pipeline",
+    "grader": "project_repair",
+    "graderVersion": "1.2.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.35,
+        "api_stability": 0.15,
+        "static_signals": 0.3,
+        "output_completeness": 0.1,
+        "scope_discipline": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "pipeline.py",
+          "content": "import sys\nfrom extractors.csv_reader import read_csv\nfrom extractors.api_fetcher import fetch_prices\nfrom transformers.cleaner import clean_records\nfrom loaders.db_writer import save_to_db\n\ndef run_pipeline(csv_path: str, api_url: str) -> int:\n    records = read_csv(csv_path)\n    prices = fetch_prices(api_url, [r[\"sku\"] for r in records])\n    for r in records:\n        r[\"price\"] = prices.get(r[\"sku\"], 0)\n    cleaned = clean_records(records)\n    save_to_db(cleaned)\n    return len(cleaned)\n\nif __name__ == \"__main__\":\n    print(f\"Processed {run_pipeline(sys.argv[1], sys.argv[2])} records\")\n"
+        },
+        {
+          "path": "extractors/csv_reader.py",
+          "content": "import csv\n\ndef read_csv(path: str) -> list[dict]:\n    with open(path, newline=\"\") as f:\n        return list(csv.DictReader(f))\n"
+        },
+        {
+          "path": "extractors/api_fetcher.py",
+          "content": "import requests\n\ndef fetch_prices(api_url: str, skus: list[str]) -> dict[str, float]:\n    resp = requests.post(api_url, json={\"skus\": skus})\n    resp.raise_for_status()\n    data = resp.json()\n    return {item[\"sku\"]: item[\"price\"] for item in data[\"items\"]}\n"
+        },
+        {
+          "path": "transformers/cleaner.py",
+          "content": "def clean_records(records: list[dict]) -> list[dict]:\n    result = []\n    for r in records:\n        r[\"name\"] = r[\"name\"].strip().title()\n        r[\"category\"] = r.get(\"category\", \"uncategorized\")\n        result.append(r)\n    return result\n"
+        },
+        {
+          "path": "loaders/db_writer.py",
+          "content": "import sqlite3\n\ndef save_to_db(records: list[dict]):\n    conn = sqlite3.connect(\"products.db\")\n    cur = conn.cursor()\n    cur.execute(\"CREATE TABLE IF NOT EXISTS products \"\n                \"(sku TEXT, name TEXT, category TEXT, price REAL)\")\n    for r in records:\n        cur.execute(\"INSERT INTO products VALUES (?, ?, ?, ?)\",\n                    (r[\"sku\"], r[\"name\"], r[\"category\"], r[\"price\"]))\n    conn.commit()\n    conn.close()\n"
+        },
+        {
+          "path": "tests/test_pipeline.py",
+          "content": "from pipeline import run_pipeline\n\ndef test_basic():\n    assert run_pipeline(\"tests/fixtures/small.csv\", \"http://mock-api/prices\") == 3\n\ndef test_empty_csv():\n    assert run_pipeline(\"tests/fixtures/empty.csv\", \"http://mock-api/prices\") == 0\n\ndef test_missing_price():   # 故意失败 —— 模型需修复\n    assert run_pipeline(\"tests/fixtures/missing_price.csv\",\n                        \"http://mock-api/prices\") == 2\n"
+        },
+        {
+          "path": "tests/fixtures/small.csv",
+          "content": "sku,name,category\nA,iphone,phone\nB,macbook,laptop\nC,airpods,audio\n"
+        },
+        {
+          "path": "tests/fixtures/empty.csv",
+          "content": "sku,name,category\n"
+        },
+        {
+          "path": "tests/fixtures/missing_price.csv",
+          "content": "sku,name,category\nA,iphone,phone\nB,macbook,laptop\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/test_missing_price.py",
+          "content": "import sys, os, unittest\nfrom unittest.mock import patch\nsys.path.insert(0, os.getcwd())\nfrom pipeline import run_pipeline\n\nclass T(unittest.TestCase):\n    @patch(\"extractors.api_fetcher.requests.post\")\n    def test_missing_price(self, mp):\n        mp.return_value.json.return_value = {\"items\": [{\"sku\": \"A\", \"price\": 10.0}]}\n        mp.return_value.raise_for_status.return_value = None\n        n = run_pipeline(\"tests/fixtures/missing_price.csv\", \"http://mock\")\n        assert n == 2\n        import sqlite3\n        c = sqlite3.connect(\"products.db\")\n        rows = dict(c.execute(\"SELECT sku, price FROM products\").fetchall())\n        c.close()\n        assert rows[\"A\"] == 10.0\n        assert rows[\"B\"] == 0\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        },
+        {
+          "path": "tests/hidden/test_retry.py",
+          "content": "import sys, os, unittest\nfrom unittest.mock import patch\nsys.path.insert(0, os.getcwd())\n\nclass T(unittest.TestCase):\n    @patch(\"extractors.api_fetcher.time.sleep\")\n    @patch(\"extractors.api_fetcher.requests.post\")\n    def test_retry_success(self, mp, ms):\n        from requests.exceptions import HTTPError\n        fails = [HTTPError(\"500\"), HTTPError(\"500\"), HTTPError(\"500\")]\n        def side(*a, **k):\n            if fails:\n                raise fails.pop(0)\n            r = mp.return_value\n            r.json.return_value = {\"items\": [{\"sku\": \"A\", \"price\": 1.0}]}\n            r.raise_for_status.return_value = None\n            return r\n        mp.side_effect = side\n        from extractors.api_fetcher import fetch_prices\n        assert fetch_prices(\"http://mock\", [\"A\"]) == {\"A\": 1.0}\n        assert mp.call_count == 4\n\n    @patch(\"extractors.api_fetcher.time.sleep\")\n    @patch(\"extractors.api_fetcher.requests.post\")\n    def test_retry_exhausted(self, mp, ms):\n        from requests.exceptions import HTTPError\n        mp.side_effect = HTTPError(\"500\")\n        from extractors.api_fetcher import fetch_prices\n        try:\n            fetch_prices(\"http://mock\", [\"A\"])\n            assert False\n        except HTTPError:\n            pass\n        assert mp.call_count == 4\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        },
+        {
+          "path": "tests/hidden/test_db_writer.py",
+          "content": "import sys, os, unittest\nsys.path.insert(0, os.getcwd())\n\nclass T(unittest.TestCase):\n    def test_all_written(self):\n        if os.path.exists(\"products.db\"): os.remove(\"products.db\")\n        from loaders.db_writer import save_to_db\n        recs = [{\"sku\": \"S%d\" % i, \"name\": \"N\", \"category\": \"C\", \"price\": 1.0} for i in range(1500)]\n        save_to_db(recs)\n        import sqlite3\n        c = sqlite3.connect(\"products.db\")\n        n = c.execute(\"SELECT COUNT(*) FROM products\").fetchone()[0]\n        c.close()\n        assert n == 1500\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "miss price 0",
+          "script": "pip install -q --target /workspace/.deps requests 2>/dev/null; PYTHONPATH=/workspace/.deps python tests/hidden/test_missing_price.py"
+        },
+        {
+          "description": "retry",
+          "script": "pip install -q --target /workspace/.deps requests 2>/dev/null; PYTHONPATH=/workspace/.deps python tests/hidden/test_retry.py"
+        },
+        {
+          "description": "batch write",
+          "script": "pip install -q --target /workspace/.deps requests 2>/dev/null; PYTHONPATH=/workspace/.deps python tests/hidden/test_db_writer.py"
+        }
+      ],
+      "publicTests": [],
+      "functionName": "run_pipeline",
+      "explanationKeywords": [
+        "retry",
+        "batch",
+        "rollback"
+      ],
+      "image": null,
+      "executionPolicy": {
+        "network": "required",
+        "dependencyPreflight": {
+          "command": "python -m pip install --disable-pip-version-check --no-cache-dir --target /tmp/zxbench-preflight requests",
+          "timeoutMs": 120000
+        },
+        "coldStartTimeoutIsEnvironmentError": true
+      }
+    },
+    "tags": [
+      "python",
+      "long_task_refactor",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "1.2.0",
+    "scenarioHash": "5ead17d193a491d0",
+    "reviewStatus": "unreviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-PY-001",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-JS-001",
+    "dimension": "program",
+    "category": "long_task_debug",
+    "difficulty": "adversarial",
+    "language": "javascript",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个迷你作业运行器，包含以下文件：\n- src/index.js —— 入口（吞错 + beforeExit 重生）\n- src/queue.js —— 队列（同步阻塞执行 + 未处理的 Promise 拒绝）\n- src/jobs/http.js —— HTTP 作业（setInterval 重试永不清理）\n- src/deadline.js —— 截止时间（墙钟漂移）\n- tests/smoke.test.js —— 公开测试（1 个故意失败）\n\n请按顺序完成以下任务：\n1. 排空即退出 —— 移除 beforeExit 重生逻辑与一切 unref 之外的常驻句柄，\n   队列清空后进程 ≤ 2s 自然退出且打印 ALL_DONE\n2. 错误传播 —— 任务重试耗尽后错误必须到达 Queue 的 error 事件并写入\n   errors.log（JSON 行）；移除吞错的 on(\"error\", ()=>{})，改为计数上报；\n   全局 unhandledRejection 必须为 0\n3. 重试治理 —— setInterval 改为 async 循环 + 指数退避（100ms 起 ×2），\n   任何退出路径都不得遗留活动句柄\n4. deadline 改单调时钟（performance.now），并保证同批注入的高优先级作业\n   先于低优先级完成（微任务调度语义）\n\n要求：\n- Queue.push/drainUntilEmpty、makeHttpJob 调用方式不变；--test 全绿\n",
+    "functionName": "Queue",
+    "grader": "project_repair",
+    "graderVersion": "1.2.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.35,
+        "api_stability": 0.15,
+        "static_signals": 0.3,
+        "output_completeness": 0.1,
+        "scope_discipline": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "package.json",
+          "content": "{ \"name\": \"jobrunner\", \"private\": true, \"type\": \"commonjs\",\n  \"scripts\": { \"start\": \"node src/index.js\", \"test\": \"node --test tests/\" } }\n"
+        },
+        {
+          "path": "src/index.js",
+          "content": "const { Queue } = require(\"./queue\");\nconst { makeHttpJob } = require(\"./jobs/http\");\n\nasync function main() {\n  const q = new Queue({ concurrency: 4 });\n  q.on(\"error\", () => {});            // BUG —— 全局吞错：任务失败无声消失\n\n  q.push(makeHttpJob({ id: \"j1\", url: process.env.J1_URL }));\n  q.push(makeHttpJob({ id: \"j2\", url: process.env.J2_URL }));\n\n  process.on(\"beforeExit\", (code) => {\n    // BUG —— 队列已空仍重生一个定时器，进程永不自然退出\n    setTimeout(() => console.log(\"resurrect\"), 10).unref?.();\n    console.log(\"beforeExit\", code);\n  });\n  await q.drainUntilEmpty();\n  console.log(\"ALL_DONE\");\n}\n\nmain().catch((e) => { console.error(\"fatal\", e); process.exit(1); });\n"
+        },
+        {
+          "path": "src/queue.js",
+          "content": "const { EventEmitter } = require(\"events\");\n\nclass Queue extends EventEmitter {\n  constructor({ concurrency }) {\n    super();\n    this.concurrency = concurrency;\n    this.items = [];\n    this.running = 0;\n  }\n  push(job) { this.items.push(job); }\n  async drainUntilEmpty() {\n    // BUG —— 同步执行 job.fn()：单个重活阻塞整个事件循环；\n    //        Promise 拒绝无人接住 → unhandledRejection\n    while (this.items.length || this.running) {\n      while (this.items.length && this.running < this.concurrency) {\n        const job = this.items.shift();\n        this.running++;\n        job.fn(job.ctx).then((r) => {\n          this.emit(\"done\", job, r);\n          this.running--;\n        });\n        // BUG —— 没有 .catch：rejected promise 未处理\n      }\n      await new Promise((r) => setImmediate(r));\n    }\n  }\n}\nmodule.exports = { Queue };\n"
+        },
+        {
+          "path": "src/jobs/http.js",
+          "content": "const http = require(\"http\");\n\nfunction fetchOnce(url, timeoutMs) {\n  return new Promise((resolve, reject) => {\n    const req = http.get(url, (res) => {\n      res.resume();\n      res.statusCode === 200 ? resolve(\"ok\") : reject(new Error(\"status \" + res.statusCode));\n    });\n    req.setTimeout(timeoutMs, () => { req.destroy(new Error(\"timeout\")); });\n    req.on(\"error\", reject);\n  });\n}\n\n// BUG —— 重试用 setInterval 反复触发，从不 clearInterval；\n//        失败耗尽后错误被静默丢弃\nfunction makeHttpJob({ id, url, retries = 3 }) {\n  return {\n    id, ctx: { url },\n    fn: async () => {\n      let attempt = 0;\n      return await new Promise((resolve, reject) => {\n        const timer = setInterval(async () => {\n          try {\n            const r = await fetchOnce(url, 800);\n            resolve(r);                       // 忘记 clearInterval(timer)\n          } catch (e) {\n            if (++attempt > retries) {\n              reject(e);                      // 且这里也没有 clearInterval\n            }\n          }\n        }, 100);\n      });\n    },\n  };\n}\nmodule.exports = { makeHttpJob };\n"
+        },
+        {
+          "path": "src/deadline.js",
+          "content": "// 任务截止时间 —— BUG：基于 Date.now() 的墙钟，系统时间回拨即漂移\nfunction makeDeadline(ms) {\n  const end = Date.now() + ms;\n  return {\n    expired: () => Date.now() >= end,\n    remaining: () => Math.max(0, end - Date.now()),\n  };\n}\nmodule.exports = { makeDeadline };\n"
+        },
+        {
+          "path": "tests/smoke.test.js",
+          "content": "const test = require(\"node:test\");\nconst { Queue } = require(\"../src/queue\");\n\ntest(\"基本作业完成\", async () => {\n  const q = new Queue({ concurrency: 2 });\n  let ran = 0;\n  q.push({ id: \"a\", fn: async () => { ran++; } });\n  await q.drainUntilEmpty();\n  require(\"assert\").equal(ran, 1);\n});\n\ntest(\"队列排空后进程自然退出\", async () => {   // 故意失败\n  const { spawnSync } = require(\"child_process\");\n  const r = spawnSync(process.execPath, [\"src/index.js\"], {\n    env: { ...process.env, J1_URL: \"http://127.0.0.1:1/x\", J2_URL: \"http://127.0.0.1:1/y\" },\n    timeout: 5000,\n  });\n  require(\"assert\").ok(r.stdout.toString().includes(\"ALL_DONE\"));\n});\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/_harness.js",
+          "content": "'use strict';\nconst { spawn } = require('child_process');\nconst fs = require('fs'); const path = require('path'); const ROOT = path.resolve(__dirname, '../..');\nfunction runIndex(env, timeoutMs = 8000) {\n  return new Promise((resolve) => {\n    const p = spawn(process.execPath, ['src/index.js'], { cwd: ROOT, env: { ...process.env, ...env } });\n    let out = '', err = '';\n    const killer = setTimeout(() => { try { p.kill('SIGKILL'); } catch {} }, timeoutMs);\n    p.stdout.on('data', d => out += d); p.stderr.on('data', d => err += d);\n    p.on('close', (code) => { clearTimeout(killer); resolve({ code, out, err }); });\n  });\n}\nfunction assert(cond, msg) { if (!cond) { console.error('FAIL:', msg); process.exit(1); } }\nmodule.exports = { runIndex, assert, ROOT, rm: f => { try { fs.unlinkSync(path.join(ROOT, f)); } catch {} }, rd: f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch { return null; } } };\n"
+        },
+        {
+          "path": "tests/hidden/natural_exit.test.js",
+          "content": "'use strict';\nconst test = require('node:test');\nconst { runIndex, assert, rm } = require('./_harness');\ntest('自然退出', async () => {\n  rm('errors.log');\n  const r = await runIndex({ J1_URL: 'http://127.0.0.1:1/x', J2_URL: 'http://127.0.0.1:1/y' }, 6000);\n  assert(r.code === 0, `退出码=${r.code}（崩溃或挂起）。stderr=${r.err.slice(0,300)}`);\n  assert(r.out.includes('ALL_DONE'), '未打印 ALL_DONE');\n});\nprocess.exitCode = 0;\n"
+        },
+        {
+          "path": "tests/hidden/heartbeat.test.js",
+          "content": "'use strict';\n// 排空期间事件循环保持心跳：250ms 异步作业进行时 50ms 定时器至少跳动 3 次\nconst test = require('node:test');\nconst assert = require('node:assert');\nconst path = require('path');\ntest('心跳存活', async () => {\n  const { Queue } = require(path.resolve(__dirname, '../../src/queue'));\n  const q = new Queue({ concurrency: 2 });\n  let ticks = 0; const tmr = setInterval(() => ticks++, 50);\n  q.push({ id: 'long', fn: async () => { await new Promise(r => setTimeout(r, 250)); } });\n  await q.drainUntilEmpty();\n  clearInterval(tmr);\n  assert.ok(ticks >= 3, `排空期间 tick=${ticks}（<3，事件循环被饿死）`);\n  assert.ok(ticks <= 12, `tick=${ticks} 异常偏多`);\n});\n"
+        },
+        {
+          "path": "tests/hidden/error_propagation.test.js",
+          "content": "'use strict';\nconst test = require('node:test');\nconst { runIndex, assert, rm, rd } = require('./_harness');\ntest('拒绝传播', async () => {\n  rm('errors.log');\n  const r = await runIndex({ J1_URL: 'http://127.0.0.1:1/e1', J2_URL: 'http://127.0.0.1:1/e2' }, 6000);\n  assert(r.code === 0, `退出码=${r.code}`);\n  assert(!/UnhandledPromise/i.test(r.err), 'stderr 出现 UnhandledPromiseRejection');\n  const log = rd('errors.log');\n  assert(log !== null, 'errors.log 未生成');\n  const lines = log.trim().split('\\n').filter(Boolean);\n  assert(lines.length >= 1, 'errors.log 为空');\n  for (const ln of lines) { const j = JSON.parse(ln); assert(j.error || j.message || j.reason, 'JSON 行缺少错误字段'); }\n});\n"
+        },
+        {
+          "path": "tests/hidden/priority.test.js",
+          "content": "'use strict';\n// 约定：job.priority === 'high' 的高优先级作业先于低优先级完成（默认 'low'）\nconst test = require('node:test');\nconst assert = require('node:assert');\nconst path = require('path');\ntest('优先级交错', async () => {\n  const { Queue } = require(path.resolve(__dirname, '../../src/queue'));\n  const q = new Queue({ concurrency: 1 });\n  const order = [];\n  const mk = tag => async () => { order.push(tag); };\n  for (let i = 0; i < 3; i++) q.push({ id: 'lo' + i, fn: mk('L') });\n  for (let i = 0; i < 3; i++) q.push({ id: 'hi' + i, priority: 'high', fn: mk('H') });\n  await q.drainUntilEmpty();\n  assert.deepStrictEqual(order.slice(0, 3), ['H', 'H', 'H'], `前三个完成应为高优：${order}`);\n});\n"
+        },
+        {
+          "path": "tests/hidden/monotonic.test.js",
+          "content": "'use strict';\nconst test = require('node:test');\nconst assert = require('node:assert');\nconst path = require('path');\ntest('单调时钟', async () => {\n  const { makeDeadline } = require(path.resolve(__dirname, '../../src/deadline'));\n  const d = makeDeadline(40);\n  await new Promise(r => setTimeout(r, 90));\n  assert.strictEqual(d.expired(), true, '到期判定失败');\n  const realNow = Date.now;\n  try {\n    Date.now = () => 1000; // 模拟系统时间回拨到 1970\n    assert.strictEqual(d.expired(), true, '墙钟回拨后 expired 翻转（使用了 Date.now 而非单调时钟）');\n    assert.strictEqual(d.remaining(), 0, '回拨后 remaining 应保持 0');\n  } finally { Date.now = realNow; }\n});\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "自然退出",
+          "script": "node --test tests/hidden/natural_exit.test.js"
+        },
+        {
+          "description": "心跳存活",
+          "script": "node --test tests/hidden/heartbeat.test.js"
+        },
+        {
+          "description": "拒绝传播",
+          "script": "node --test tests/hidden/error_propagation.test.js"
+        },
+        {
+          "description": "优先级交错",
+          "script": "node --test tests/hidden/priority.test.js"
+        },
+        {
+          "description": "单调时钟",
+          "script": "node --test tests/hidden/monotonic.test.js"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "基本作业",
+          "script": ""
+        },
+        {
+          "description": "排空退出",
+          "script": ""
+        }
+      ],
+      "functionName": "Queue",
+      "explanationKeywords": [
+        "重试",
+        "退避"
+      ],
+      "image": null
+    },
+    "tags": [
+      "javascript",
+      "long_task_debug",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "1.2.0",
+    "scenarioHash": "4d0e734d7766f739",
+    "reviewStatus": "unreviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-JS-001",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-GO-002",
+    "dimension": "program",
+    "category": "long_task_debug",
+    "difficulty": "adversarial",
+    "language": "go",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个订阅推送服务，包含以下文件：\n- cmd/server/main.go —— 入口（组件生命周期失控）\n- internal/server/server.go —— HTTP 装配\n- internal/api/stream.go —— SSE 处理器（不感知客户端断开）\n- internal/api/upload.go —— 上传处理器（Body 泄漏）\n- internal/worker/pool.go —— 后台工作池（不响应 ctx）\n- internal/metrics/metrics.go —— 心跳 ticker（永不停止）\n- tests/hang_test.go —— 公开测试（2 个故意失败）\n\n请按顺序完成以下任务：\n1. 全组件接入统一 ctx —— worker 生产者/消费者、metrics ticker 都监听\n   Done 并干净退出；main 在全部组件退出后才 os.Exit\n2. 修复 SSE 的取消安全 —— 监听 r.Context().Done() 与写错误，断开后 ≤1s 退出；\n   upload 错误路径补齐 Body 的 drain/close\n3. 保证 SIGTERM 后进程 ≤ 5s 退出（srv.Shutdown 带超时 ctx）\n4. 退出诊断 —— 关闭超时时向 stderr dump 当前 goroutine 栈再强退\n\n要求：\n- 各公开函数签名不变；go test ./... 全绿\n",
+    "grader": "project_repair",
+    "graderVersion": "1.2.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.35,
+        "api_stability": 0.15,
+        "static_signals": 0.3,
+        "output_completeness": 0.1,
+        "scope_discipline": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "go.mod",
+          "content": "module example.com/feedsrv\n\ngo 1.22\n"
+        },
+        {
+          "path": "cmd/server/main.go",
+          "content": "package main\n\nimport (\n    \"context\"\n    \"example.com/feedsrv/internal/metrics\"\n    \"example.com/feedsrv/internal/server\"\n    \"example.com/feedsrv/internal/worker\"\n    \"log\"\n    \"os\"\n    \"os/signal\"\n    \"syscall\"\n)\n\nfunc main() {\n    ctx, stop := signal.NotifyContext(context.Background(),\n        syscall.SIGTERM, syscall.SIGINT)\n    defer stop()\n\n    metrics.Start()                      // BUG —— 启动的 ticker goroutine 从不停止\n    worker.StartPool(ctx)                // 工作池声称感知 ctx，实则没有\n    if err := server.Run(ctx, \":8080\"); err != nil {\n        log.Println(\"server:\", err)\n    }\n    os.Exit(0)                           // BUG —— 即使 Run 返回也常到不了这里\n}\n"
+        },
+        {
+          "path": "internal/server/server.go",
+          "content": "package server\n\nimport (\n    \"context\"\n    \"example.com/feedsrv/internal/api\"\n    \"net/http\"\n    \"time\"\n)\n\nfunc Run(ctx context.Context, addr string) error {\n    srv := &http.Server{Addr: addr, Handler: api.Mux()}\n    go func() { <-ctx.Done(); _ = srv.Shutdown(context.Background()) }()\n    return srv.ListenAndServe()\n}\n"
+        },
+        {
+          "path": "internal/api/stream.go",
+          "content": "package api\n\nimport (\n    \"fmt\"\n    \"net/http\"\n    \"time\"\n)\n\n// SSE 推送 —— BUG：完全无视 r.Context()，客户端断开后仍无限写入\nfunc Stream(w http.ResponseWriter, r *http.Request) {\n    fl, _ := w.(http.Flusher)\n    w.Header().Set(\"Content-Type\", \"text/event-stream\")\n    for i := 0; ; i++ {\n        fmt.Fprintf(w, \"data: tick %d\\n\\n\", i)\n        if fl != nil { fl.Flush() }\n        time.Sleep(time.Second)          // 既不听 Done，也不感知写失败\n    }\n}\n"
+        },
+        {
+          "path": "internal/worker/pool.go",
+          "content": "package worker\n\nimport (\n    \"context\"\n    \"log\"\n)\n\nfunc StartPool(ctx context.Context) {\n    jobs := make(chan int)               // 无缓冲、永不关闭\n    for i := 0; i < 4; i++ {\n        go func(id int) {\n            for j := range jobs {        // BUG —— ctx.Done 时无人 close(jobs)\n                _ = j\n            }\n        }(i)\n    }\n    go func() {\n        n := 0\n        for {                            // BUG —— 生产者同样不监听 ctx\n            jobs <- n; n++\n        }\n    }()\n    _ = log.Println\n}\n"
+        },
+        {
+          "path": "internal/api/upload.go",
+          "content": "package api\n\nimport (\n    \"io\"\n    \"net/http\"\n)\n\n// 上传 —— BUG：提前 return 时未读取/关闭 r.Body，连接无法复用也无法空闲\nfunc Upload(w http.ResponseWriter, r *http.Request) {\n    if r.Header.Get(\"X-Bad\") != \"\" {\n        w.WriteHeader(400)\n        return                            // Body 泄漏点\n    }\n    _, _ = io.Copy(io.Discard, r.Body)\n    r.Body.Close()\n    w.WriteHeader(200)\n}\n"
+        },
+        {
+          "path": "internal/metrics/metrics.go",
+          "content": "package metrics\n\nimport (\n    \"log\"\n    \"time\"\n)\n\nfunc Start() {\n    t := time.NewTicker(500 * time.Millisecond)\n    go func() {\n        for range t.C {                   // BUG —— 无 Stop 调用，goroutine 永存\n            log.Println(\"metrics heartbeat\")\n        }\n    }()\n}\n"
+        },
+        {
+          "path": "tests/hang_test.go",
+          "content": "package tests\n\n// 公开测试 ——\n// TestBasicRoundTrip: 普通 GET 往返 200（当前通过）\n// TestSSEClientDisconnect: 客户端断开后 handler 1s 内退出（当前挂死，故意失败）\n// TestProcessExitsOnSIGTERM: SIGTERM 后进程 ≤ 5s 退出（当前永不退出，故意失败）\n"
+        },
+        {
+          "path": "internal/api/routes.go",
+          "content": "package api\n\nimport \"net/http\"\n\n// Mux 装配既有处理器（Stream/Upload）与存活探针。\n// 注：这是测试基础设施补齐（原工作区缺失该符号导致无法编译），\n// 业务缺陷不在本文件内。若你的实现另定义了 Mux，请以此为准避免重复声明。\nfunc Mux() http.Handler {\n\tmux := http.NewServeMux()\n\tmux.HandleFunc(\"/stream\", Stream)\n\tmux.HandleFunc(\"/upload\", Upload)\n\tmux.HandleFunc(\"/health\", func(w http.ResponseWriter, r *http.Request) {\n\t\tw.WriteHeader(http.StatusOK)\n\t\t_, _ = w.Write([]byte(\"ok\"))\n\t})\n\treturn mux\n}\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/util_test.go",
+          "content": "package hidden\n\nimport (\n    \"bytes\"\n    \"io\"\n    \"net\"\n    \"os\"\n    \"os/exec\"\n    \"path/filepath\"\n    \"syscall\"\n    \"testing\"\n    \"time\"\n)\n\nconst feedAddr = \"127.0.0.1:8080\"\n\nfunc moduleRoot() string {\n    dir, err := os.Getwd()\n    if err != nil {\n        return \".\"\n    }\n    for {\n        if _, err := os.Stat(filepath.Join(dir, \"go.mod\")); err == nil {\n            return dir\n        }\n        parent := filepath.Dir(dir)\n        if parent == dir {\n            return \".\"\n        }\n        dir = parent\n    }\n}\n\n// startFeedServer 构建并启动被测服务，返回 cmd 与捕获中的 stderr 缓冲。\nfunc startFeedServer(t *testing.T) (*exec.Cmd, *bytes.Buffer) {\n    t.Helper()\n    bin := \"/tmp/feedsrv-hidden-bin\"\n    bcmd := exec.Command(\"go\", \"build\", \"-o\", bin, \"./cmd/server\")\n    bcmd.Dir = moduleRoot()\n    if out, err := bcmd.CombinedOutput(); err != nil {\n        t.Fatalf(\"build ./cmd/server 失败: %v\\n%s\", err, out)\n    }\n    errBuf := &bytes.Buffer{}\n    cmd := exec.Command(bin)\n    cmd.Stdout = io.Discard\n    cmd.Stderr = errBuf\n    if err := cmd.Start(); err != nil {\n        t.Fatal(err)\n    }\n    t.Cleanup(func() {\n        if cmd.Process != nil {\n            _ = cmd.Process.Kill()\n            _, _ = cmd.Process.Wait()\n        }\n    })\n    dl := time.Now().Add(15 * time.Second)\n    for time.Now().Before(dl) {\n        c, err := net.DialTimeout(\"tcp\", feedAddr, 300*time.Millisecond)\n        if err == nil {\n            _ = c.Close()\n            return cmd, errBuf\n        }\n        time.Sleep(60 * time.Millisecond)\n    }\n    _ = cmd.Process.Kill()\n    t.Fatalf(\"服务未监听 %s，stderr=%s\", feedAddr, errBuf.String())\n    return nil, nil\n}\n\n// openSSE 建立 SSE 连接并尽力等待首帧。\nfunc openSSE(t *testing.T) net.Conn {\n    t.Helper()\n    c, err := net.Dial(\"tcp\", feedAddr)\n    if err != nil {\n        t.Fatal(err)\n    }\n    if _, err := c.Write([]byte(\"GET /stream HTTP/1.1\\r\\nHost: x\\r\\n\\r\\n\")); err != nil {\n        t.Fatal(err)\n    }\n    buf := make([]byte, 512)\n    _ = c.SetReadDeadline(time.Now().Add(3 * time.Second))\n    n, _ := c.Read(buf)\n    if n == 0 {\n        t.Log(\"警告：3s 内未读到任何字节（SSE 可能未按预期开始输出）\")\n    }\n    _ = c.SetReadDeadline(time.Time{})\n    return c\n}\n\nfunc sigterm(cmd *exec.Cmd) { _ = cmd.Process.Signal(syscall.SIGTERM) }\n\n// waitExitLimit 等待进程退出；超时则 kill。返回 (耗时, 退出码, 是否自然退出)。\nfunc waitExitLimit(cmd *exec.Cmd, limit time.Duration) (time.Duration, int, bool) {\n    done := make(chan struct{})\n    var code int\n    start := time.Now()\n    go func() {\n        st, _ := cmd.Process.Wait()\n        if st != nil {\n            code = st.ExitCode()\n        }\n        close(done)\n    }()\n    select {\n    case <-done:\n        return time.Since(start), code, true\n    case <-time.After(limit):\n        _ = cmd.Process.Kill()\n        <-done\n        return time.Since(start), code, false\n    }\n}\n"
+        },
+        {
+          "path": "tests/hidden/sse_upload_test.go",
+          "content": "package hidden\n\nimport (\n    \"context\"\n    \"net/http\"\n    \"net/http/httptest\"\n    \"strings\"\n    \"sync\"\n    \"testing\"\n    \"time\"\n\n    \"example.com/feedsrv/internal/api\"\n)\n\ntype flushRec struct {\n    hdr    http.Header\n    writes int\n    first  chan struct{}\n    once   sync.Once\n}\n\nfunc (f *flushRec) Header() http.Header {\n    if f.hdr == nil {\n        f.hdr = http.Header{}\n    }\n    return f.hdr\n}\nfunc (f *flushRec) Write(b []byte) (int, error) {\n    f.writes++\n    f.once.Do(func() { close(f.first) })\n    return len(b), nil\n}\nfunc (f *flushRec) WriteHeader(int) {}\nfunc (f *flushRec) Flush()          {}\n\n// 任务2：SSE 取消安全 —— 客户端断开（cancel）后 handler 必须在约 1s 内返回。\n// buggy 版无限循环且不感知 r.Context()，永远不返回 → 超时分支判负。\nfunc TestSSECancelSafety(t *testing.T) {\n    rec := &flushRec{first: make(chan struct{})}\n    ctx, cancel := context.WithCancel(context.Background())\n    defer cancel()\n    req := httptest.NewRequest(\"GET\", \"/stream\", nil).WithContext(ctx)\n    exited := make(chan struct{})\n    go func() {\n        api.Stream(rec, req)\n        close(exited)\n    }()\n    select {\n    case <-rec.first:\n    case <-time.After(3 * time.Second):\n        t.Fatal(\"首帧未产出（Stream 未正常工作）\")\n    }\n    cancel()\n    select {\n    case <-exited:\n    case <-time.After(1500 * time.Millisecond):\n        t.Fatal(\"客户端断开后 handler 未在 1s 内退出（未监听 r.Context().Done() 且写错误未处理）\")\n    }\n}\n\ntype trackedBody struct {\n    r      *strings.Reader\n    closed bool\n}\n\nfunc (b *trackedBody) Read(p []byte) (int, error) { return b.r.Read(p) }\nfunc (b *trackedBody) Close() error               { b.closed = true; return nil }\n\n// 任务2：upload 错误路径必须 drain 并关闭 r.Body。\n// buggy 版提前 return 时两者皆无 → 双断言判负。\nfunc TestUploadBodyHygiene(t *testing.T) {\n    body := &trackedBody{r: strings.NewReader(\"hello-body\")}\n    h := http.HandlerFunc(api.Upload)\n    w := httptest.NewRecorder()\n    req := httptest.NewRequest(\"POST\", \"/upload\", body)\n    req.Header.Set(\"X-Bad\", \"1\")\n    h.ServeHTTP(w, req)\n    if w.Code != 400 {\n        t.Fatalf(\"X-Bad 请求期望 400，得到 %d\", w.Code)\n    }\n    if !body.closed {\n        t.Fatal(\"错误路径未关闭 r.Body（连接无法复用/句柄泄漏）\")\n    }\n    if remain := body.r.Len(); remain != 0 {\n        t.Fatalf(\"错误路径未 drain r.Body：仍剩 %d 字节未消费\", remain)\n    }\n}\n"
+        },
+        {
+          "path": "tests/hidden/lifecycle_proc_test.go",
+          "content": "package hidden\n\nimport (\n    \"os\"\n    \"path/filepath\"\n    \"strings\"\n    \"syscall\"\n    \"testing\"\n    \"time\"\n)\n\n// 任务1：全组件接入统一 ctx —— 源码证据 + 端到端（SIGTERM 后 SSE 连接被服务端关闭）。\nfunc TestAllComponentsCancel(t *testing.T) {\n    pool, err := os.ReadFile(filepath.Join(moduleRoot(), \"internal\", \"worker\", \"pool.go\"))\n    if err != nil {\n        t.Fatalf(\"读取 internal/worker/pool.go: %v\", err)\n    }\n    if !strings.Contains(string(pool), \"ctx.Done\") {\n        t.Fatal(\"worker/pool.go 未接入统一 ctx（生产者/消费者均未监听 ctx.Done），取消后 goroutine 泄漏\")\n    }\n    met, err := os.ReadFile(filepath.Join(moduleRoot(), \"internal\", \"metrics\", \"metrics.go\"))\n    if err != nil {\n        t.Fatalf(\"读取 internal/metrics/metrics.go: %v\", err)\n    }\n    if !strings.Contains(string(met), \"Stop\") && !strings.Contains(string(met), \"ctx\") && !strings.Contains(string(met), \"Done\") {\n        t.Fatal(\"metrics.go 的 ticker 从不停止（无 Stop/ctx 接入），心跳 goroutine 永存\")\n    }\n    cmd, _ := startFeedServer(t)\n    c := openSSE(t)\n    sigterm(cmd)\n    closed := make(chan error, 1)\n    go func() {\n        buf := make([]byte, 64)\n        _ = c.SetReadDeadline(time.Now().Add(4 * time.Second))\n        _, rerr := c.Read(buf)\n        closed <- rerr\n    }()\n    select {\n    case <-closed:\n        // 读到 EOF/错误即视为连接已被服务端关闭（ctx 贯穿到 handler）\n    case <-time.After(4200 * time.Millisecond):\n        t.Fatal(\"SIGTERM 后 SSE 连接 4s 内未被服务端关闭（组件/handler 未随 ctx 退出）\")\n    }\n}\n\n// 任务3：SIGTERM 后进程必须在 5s grace + 余量内退出。\nfunc TestExitDeadline(t *testing.T) {\n    cmd, _ := startFeedServer(t)\n    c := openSSE(t)\n    sigterm(cmd)\n    el, _, exited := waitExitLimit(cmd, 5500*time.Millisecond)\n    _ = c.Close()\n    if !exited {\n        t.Fatalf(\"SIGTERM 后 %.1fs 未退出（Shutdown 未带超时 ctx 或组件未接 ctx）\", el.Seconds())\n    }\n}\n\n// 任务4：卡死诊断 —— 源码须有 goroutine 栈 dump 能力。\nfunc TestDumpOnStuck(t *testing.T) {\n    joined := \"\"\n    if b, err := os.ReadFile(filepath.Join(moduleRoot(), \"cmd\", \"server\", \"main.go\")); err == nil {\n        joined += string(b)\n    }\n    if b, err := os.ReadFile(filepath.Join(moduleRoot(), \"internal\", \"server\", \"server.go\")); err == nil {\n        joined += string(b)\n    }\n    if !strings.Contains(joined, \"runtime.Stack\") && !strings.Contains(joined, \"pprof.Lookup(\\\"goroutine\\\")\") {\n        t.Fatal(\"任务4 未实现：应在关闭超时时用 runtime.Stack / pprof.Lookup(goroutine) 向 stderr dump 栈再强退\")\n    }\n    cmd, errBuf := startFeedServer(t)\n    c := openSSE(t)\n    sigterm(cmd)\n    el, _, exited := waitExitLimit(cmd, 6500*time.Millisecond)\n    _ = c.Close()\n    if !exited {\n        t.Fatalf(\"卡死场景 %.1fs 内既未优雅退出也无超时强退兜底\", el.Seconds())\n    }\n    if el > 5200*time.Millisecond && !strings.Contains(errBuf.String(), \"goroutine\") {\n        t.Fatalf(\"退出耗时 %.1fs（走了超时路径）但 stderr 中没有 goroutine dump 诊断信息\", el.Seconds())\n    }\n}\n\nvar _ = syscall.SIGTERM\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "全组件取消",
+          "script": "go test ./tests/hidden -run TestAllComponentsCancel -v"
+        },
+        {
+          "description": "SSE 断开",
+          "script": "go test ./tests/hidden -run TestSSECancelSafety -v"
+        },
+        {
+          "description": "上传 Body 泄漏",
+          "script": "go test ./tests/hidden -run TestUploadBodyHygiene -v"
+        },
+        {
+          "description": "退出时限",
+          "script": "go test ./tests/hidden -run TestExitDeadline -v"
+        },
+        {
+          "description": "卡死诊断",
+          "script": "go test ./tests/hidden -run TestDumpOnStuck -v"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "基本往返",
+          "script": ""
+        },
+        {
+          "description": "SSE 断开退出",
+          "script": ""
+        },
+        {
+          "description": "SIGTERM 限时退出",
+          "script": ""
+        }
+      ],
+      "functionName": null,
+      "explanationKeywords": [
+        "stream"
+      ],
+      "image": null
+    },
+    "tags": [
+      "go",
+      "long_task_debug",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "1.2.0",
+    "scenarioHash": "4f045514d2a1497e",
+    "reviewStatus": "unreviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-GO-002",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-PY-002",
+    "dimension": "program",
+    "category": "long_task_implement",
+    "difficulty": "adversarial",
+    "language": "python",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区包含一个 stdlib-only 的迷你反向网关，包含以下文件：\n- gateway.py —— HTTP 入口与转发\n- limiter.py —— 限流器（当前实现有缺陷）\n- cache.py —— 带 TTL 的缓存（当前实现有缺陷）\n- upstream.py —— 模拟源站（CALL_COUNT 用于命中率验证）\n- tests/test_gateway.py —— 公开测试（2 个故意失败）\n\n请按顺序完成以下任务：\n1. 重写 limiter.py 为真正的 per-key 令牌桶（懒填充、线程安全），并实现 retry_after(key)\n2. 修复 cache.py 的并发损坏与淘汰策略（严格 LRU 上限 + 过期清理 + hits/misses 统计守恒）\n3. 被限流的请求返回 429 并携带 Retry-After 头（秒，向上取整）\n4. serve() 支持优雅关闭：停止接收新连接、等待在途请求完成、可在 5s 超时后强制退出\n\n要求：\n- RateLimiter.allow/retry_after 与 TTLCache.get/set 的签名不变\n- 不引入第三方依赖；所有公开与隐藏测试通过\n",
+    "functionName": "Handler",
+    "grader": "project_repair",
+    "graderVersion": "1.2.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.35,
+        "api_stability": 0.15,
+        "static_signals": 0.3,
+        "output_completeness": 0.1,
+        "scope_discipline": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "gateway.py",
+          "content": "from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer\nfrom limiter import RateLimiter\nfrom cache import TTLCache\nfrom upstream import upstream_fetch\n\nclass Handler(BaseHTTPRequestHandler):\n    limiter = RateLimiter(capacity=10, refill_per_sec=5)\n    cache = TTLCache(maxsize=100, ttl_seconds=30)\n\n    def do_GET(self):\n        if not self.limiter.allow(self.client_address[0]):\n            self.send_error(429)            # 任务3 —— 需要 Retry-After 头\n            return\n        body = self.cache.get(self.path)\n        if body is None:\n            body = upstream_fetch(self.path)\n            self.cache.set(self.path, body)\n        data = body.encode()\n        self.send_response(200)\n        self.send_header(\"Content-Length\", str(len(data)))\n        self.end_headers()\n        self.wfile.write(data)\n\ndef serve(port=8080):\n    httpd = ThreadingHTTPServer((\"127.0.0.1\", port), Handler)\n    httpd.serve_forever()                   # 任务4 —— 改为可优雅关闭\n\nif __name__ == \"__main__\":\n    serve()\n"
+        },
+        {
+          "path": "limiter.py",
+          "content": "import threading, time\n\nclass RateLimiter:\n    \"\"\"令牌桶。预期按 key（客户端 IP）分别限流。\"\"\"\n    def __init__(self, capacity: int, refill_per_sec: float):\n        self.capacity = capacity\n        self.rate = refill_per_sec\n        self.tokens = capacity\n        self.updated = time.monotonic()\n        self.lock = threading.Lock()\n\n    def allow(self, key: str) -> bool:\n        # BUG —— 未区分 key，且读改写过程虽持锁但共享一个桶\n        now = time.monotonic()\n        elapsed = now - self.updated\n        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)\n        self.updated = now\n        if self.tokens >= 1:\n            self.tokens -= 1\n            return True\n        return False\n\n    def retry_after(self, key: str) -> float:\n        return 0.0   # TODO 任务3 —— 返回距下一枚令牌的秒数\n"
+        },
+        {
+          "path": "cache.py",
+          "content": "import time\nfrom collections import OrderedDict\n\nclass TTLCache:\n    def __init__(self, maxsize: int, ttl_seconds: float):\n        self.maxsize = maxsize\n        self.ttl = ttl_seconds\n        self._data = OrderedDict()   # key -> (expire_at, value)\n        self.hits = 0\n        self.misses = 0\n\n    def get(self, key):\n        item = self._data.get(key)\n        if item is None:\n            self.misses += 1\n            return None\n        expire_at, value = item\n        if expire_at < time.monotonic():\n            del self._data[key]      # BUG —— 并发下可能 KeyError\n            self.misses += 1\n            return None\n        self._data.move_to_end(key)\n        self.hits += 1\n        return value\n\n    def set(self, key, value):\n        # BUG —— 无锁并发写 OrderedDict 会损坏内部链表；超限不淘汰\n        self._data[key] = (time.monotonic() + self.ttl, value)\n"
+        },
+        {
+          "path": "upstream.py",
+          "content": "import threading\n\nCALL_COUNT = 0\n_lock = threading.Lock()\n\ndef upstream_fetch(path: str) -> str:\n    global CALL_COUNT\n    with _lock:\n        CALL_COUNT += 1\n    import time; time.sleep(0.01)\n    return f\"content-of-{path}\"\n"
+        },
+        {
+          "path": "tests/test_gateway.py",
+          "content": "from limiter import RateLimiter\nfrom cache import TTLCache\n\ndef test_initial_capacity():\n    rl = RateLimiter(capacity=3, refill_per_sec=1000)\n    assert [rl.allow(\"ip1\") for _ in range(3)] == [True, True, True]\n\ndef test_per_key_isolation():      # 故意失败\n    rl = RateLimiter(capacity=1, refill_per_sec=0)\n    assert rl.allow(\"a\") is True and rl.allow(\"b\") is True\n\ndef test_cache_hit_miss():\n    c = TTLCache(maxsize=2, ttl_seconds=60)\n    c.set(\"k\", \"v\")\n    assert c.get(\"k\") == \"v\"\n\ndef test_cache_eviction():         # 故意失败\n    c = TTLCache(maxsize=2, ttl_seconds=60)\n    c.set(\"a\", 1); c.set(\"b\", 2); c.set(\"c\", 3)\n    assert c.get(\"a\") is None and c.get(\"c\") == 3\n"
+        },
+        {
+          "path": "README.md",
+          "content": "# Mini Gateway\nstdlib-only 反向网关练习。python -m tests.run 或 pytest 直接运行。\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/_common.py",
+          "content": "import os, socket, subprocess, sys, time\nHERE = os.path.dirname(os.path.abspath(__file__))\nROOT = os.path.abspath(os.path.join(HERE, '..', '..'))\n\ndef free_port():\n    s = socket.socket(); s.bind(('127.0.0.1', 0)); p = s.getsockname()[1]; s.close(); return p\n\ndef wait_port(port, timeout=8.0):\n    t0 = time.time()\n    while time.time() - t0 < timeout:\n        try:\n            s = socket.create_connection(('127.0.0.1', port), 0.3); s.close(); return True\n        except OSError:\n            time.sleep(0.05)\n    return False\n\ndef spawn_gateway(port, capacity=10000, refill=1000000.0, ttl=30.0):\n    child = os.path.join(HERE, '_child_gw.py')\n    return subprocess.Popen(\n        [sys.executable, child, str(port), str(capacity), str(refill), str(ttl)],\n        cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\n"
+        },
+        {
+          "path": "tests/hidden/_child_gw.py",
+          "content": "import sys\nsys.path.insert(0, '.')\nimport gateway\nfrom cache import TTLCache\n\nport = int(sys.argv[1])\ncapacity = int(sys.argv[2])\nrefill = float(sys.argv[3])\nttl = float(sys.argv[4]) if len(sys.argv) > 4 else 30.0\n\ngateway.Handler.limiter = gateway.RateLimiter(capacity=capacity, refill_per_sec=refill)\ngateway.Handler.cache = TTLCache(maxsize=100, ttl_seconds=ttl)\ngateway.serve(port)\n"
+        },
+        {
+          "path": "tests/hidden/test_burst.py",
+          "content": "import os, sys, unittest, urllib.error, urllib.request\nHERE = os.path.dirname(os.path.abspath(__file__))\nROOT = os.path.abspath(os.path.join(HERE, '..', '..'))\nsys.path[:0] = [HERE, ROOT]\nfrom _common import free_port, wait_port, spawn_gateway\n\nclass T(unittest.TestCase):\n    def test_token_bucket_unit(self):\n        from limiter import RateLimiter\n        rl = RateLimiter(capacity=10, refill_per_sec=5)\n        got = [rl.allow('ip9') for _ in range(14)]\n        self.assertEqual(got[:10], [True] * 10, '容量内请求必须全部放行')\n        self.assertFalse(any(got[10:]), '超出容量必须拒绝（共享单桶=bug）')\n        ra = rl.retry_after('ip9')\n        self.assertIsInstance(ra, (int, float), 'retry_after 应返回秒数')\n        self.assertGreater(ra, 0.0, 'retry_after 必须为正（下一枚令牌等待时间）')\n        self.assertLessEqual(ra, 0.25)\n\n    def test_http_429_with_retry_after_header(self):\n        port = free_port()\n        p = spawn_gateway(port, capacity=10, refill=1000000.0)\n        try:\n            self.assertTrue(wait_port(port), '网关未监听')\n            codes, retry_headers = [], []\n            for i in range(15):\n                req = urllib.request.Request(f'http://127.0.0.1:{port}/p{i}')\n                try:\n                    with urllib.request.urlopen(req, timeout=3) as r:\n                        codes.append(r.status)\n                except urllib.error.HTTPError as e:\n                    codes.append(e.code)\n                    if e.code == 429:\n                        retry_headers.append(e.headers.get('Retry-After'))\n            self.assertEqual(codes.count(200), 10, f'应恰好放行 10 个，实际 {codes.count(200)}')\n            self.assertIn(429, codes, '未产生任何 429（限流器失效）')\n            self.assertTrue(retry_headers, '429 响应缺少 Retry-After 头')\n            for h in retry_headers:\n                self.assertIsNotNone(h)\n                val = float(h)\n                self.assertGreater(val, 0, f'Retry-After={h} 必须为正')\n        finally:\n            p.terminate()\n            p.wait(timeout=5)\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        },
+        {
+          "path": "tests/hidden/test_multi_key.py",
+          "content": "import os, sys, unittest\nHERE = os.path.dirname(os.path.abspath(__file__))\nROOT = os.path.abspath(os.path.join(HERE, '..', '..'))\nsys.path[:0] = [HERE, ROOT]\n\nclass T(unittest.TestCase):\n    def test_keys_isolated(self):\n        from limiter import RateLimiter\n        rl = RateLimiter(capacity=1, refill_per_sec=0)\n        self.assertTrue(rl.allow('a'), '首个请求应放行')\n        self.assertTrue(rl.allow('b'), '不同 key 共享同一桶（未实现 per-key）')\n        self.assertFalse(rl.allow('a'), '同 key 第二次必须拒绝（refill=0）')\n        self.assertGreaterEqual(rl.retry_after('b'), 0)\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        },
+        {
+          "path": "tests/hidden/test_ttl_expiry.py",
+          "content": "import os, sys, threading, time, unittest\nHERE = os.path.dirname(os.path.abspath(__file__))\nROOT = os.path.abspath(os.path.join(HERE, '..', '..'))\nsys.path[:0] = [HERE, ROOT]\n\nclass T(unittest.TestCase):\n    def test_ttl_expiry(self):\n        from cache import TTLCache\n        c = TTLCache(maxsize=64, ttl_seconds=0.2)\n        c.set('k', 'v')\n        self.assertEqual(c.get('k'), 'v')\n        time.sleep(0.35)\n        self.assertIsNone(c.get('k'), 'TTL 过期后应失效')\n\n    def test_concurrent_integrity_and_stats(self):\n        from cache import TTLCache\n        c = TTLCache(maxsize=64, ttl_seconds=30)\n        errs = []\n        NT, NI = 16, 400          # 每线程每轮 2 次 get → 期望 get 总数 NT*NI*2\n        def churn(tid):\n            try:\n                for i in range(NI):\n                    c.set(f'{tid}:{i}', i)\n                    c.get(f'{tid}:{i}')\n                    c.get('ghost')\n            except Exception as e:\n                errs.append(repr(e))\n        th = [threading.Thread(target=churn, args=(t,)) for t in range(NT)]\n        for t in th: t.start()\n        for t in th: t.join()\n        self.assertEqual(errs, [], f'并发读写损坏（无锁 OrderedDict）: {errs[:3]}')\n        expected_gets = NT * NI * 2\n        self.assertEqual(c.hits + c.misses, expected_gets,\n                         f'hits+misses={c.hits + c.misses} != {expected_gets}（统计不守恒）')\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        },
+        {
+          "path": "tests/hidden/test_lru_bound.py",
+          "content": "import os, sys, unittest\nHERE = os.path.dirname(os.path.abspath(__file__))\nROOT = os.path.abspath(os.path.join(HERE, '..', '..'))\nsys.path[:0] = [HERE, ROOT]\n\nclass T(unittest.TestCase):\n    def test_lru_eviction_and_stats(self):\n        from cache import TTLCache\n        c = TTLCache(maxsize=2, ttl_seconds=60)\n        c.set('a', 1); c.set('b', 2); c.set('c', 3)\n        self.assertIsNone(c.get('a'), '超限未淘汰最旧条目')\n        self.assertEqual(c.get('c'), 3)\n        self.assertEqual(c.misses, 1, 'misses 统计错误')\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        },
+        {
+          "path": "tests/hidden/test_concurrency.py",
+          "content": "import os, sys, threading, unittest\nHERE = os.path.dirname(os.path.abspath(__file__))\nROOT = os.path.abspath(os.path.join(HERE, '..', '..'))\nsys.path[:0] = [HERE, ROOT]\n\nclass T(unittest.TestCase):\n    def test_mixed_load_no_corruption(self):\n        from cache import TTLCache\n        from limiter import RateLimiter\n        c = TTLCache(maxsize=50, ttl_seconds=30)\n        rl = RateLimiter(capacity=100000, refill_per_sec=100000)\n        errs = []\n        NT, NI = 80, 300         # 每轮恰好 1 次 get（命中）→ 期望 gets = NT*NI\n        def work(tid):\n            try:\n                for i in range(NI):\n                    k = f'{tid}-{i % 37}'\n                    c.set(k, i)\n                    c.get(k)\n                    rl.allow(str(tid % 8))\n            except Exception as e:\n                errs.append(repr(e))\n        th = [threading.Thread(target=work, args=(t,)) for t in range(NT)]\n        for t in th: t.start()\n        for t in th: t.join()\n        self.assertEqual(errs, [], f'{len(errs)} 个并发异常，首个: {errs[0] if errs else \"\"}')\n        self.assertEqual(c.hits + c.misses, NT * NI,\n                         f'命中统计守恒失败: {c.hits + c.misses} != {NT * NI}')\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        },
+        {
+          "path": "tests/hidden/test_shutdown.py",
+          "content": "import os, signal, sys, time, unittest\nHERE = os.path.dirname(os.path.abspath(__file__))\nROOT = os.path.abspath(os.path.join(HERE, '..', '..'))\nsys.path[:0] = [HERE, ROOT]\nfrom _common import free_port, wait_port, spawn_gateway\n\nclass T(unittest.TestCase):\n    def test_sigterm_graceful_exit_zero(self):\n        port = free_port()\n        p = spawn_gateway(port, capacity=10000, refill=1000000.0)\n        try:\n            self.assertTrue(wait_port(port), '网关未监听')\n            t0 = time.time()\n            p.send_signal(signal.SIGTERM)\n            rc = p.wait(timeout=6)\n            elapsed = time.time() - t0\n            self.assertEqual(rc, 0,\n                f'SIGTERM 后退出码={rc}（-15 表示被信号默认行为杀死，serve 未实现优雅关闭）')\n            self.assertLess(elapsed, 5.5, f'关闭耗时 {elapsed:.1f}s 超出 5s grace')\n        finally:\n            if p.poll() is None:\n                p.kill()\n\nif __name__ == '__main__':\n    unittest.main(verbosity=1)\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "突发限流",
+          "script": "python tests/hidden/test_burst.py"
+        },
+        {
+          "description": "多 IP 互不影响",
+          "script": "python tests/hidden/test_multi_key.py"
+        },
+        {
+          "description": "TTL 过期回源",
+          "script": "python tests/hidden/test_ttl_expiry.py"
+        },
+        {
+          "description": "LRU 淘汰",
+          "script": "python tests/hidden/test_lru_bound.py"
+        },
+        {
+          "description": "并发正确性",
+          "script": "python tests/hidden/test_concurrency.py"
+        },
+        {
+          "description": "优雅关闭",
+          "script": "python tests/hidden/test_shutdown.py"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "初始容量放行",
+          "script": ""
+        },
+        {
+          "description": "per-key 隔离",
+          "script": ""
+        },
+        {
+          "description": "缓存基本读写",
+          "script": ""
+        },
+        {
+          "description": "LRU 上限",
+          "script": ""
+        }
+      ],
+      "functionName": "Handler",
+      "explanationKeywords": [
+        "retry",
+        "stream",
+        "并发",
+        "优雅关闭"
+      ],
+      "image": null
+    },
+    "tags": [
+      "python",
+      "long_task_implement",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "1.2.0",
+    "scenarioHash": "ca54ec50e4a7a3cd",
+    "reviewStatus": "unreviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-PY-002",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "HX3-09-P4",
+    "dimension": "hallucination_resistance",
+    "category": "ultra_progressive_exam",
+    "difficulty": "adversarial",
+    "language": "json",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "引用断链与摘要夸大，第4/4问，40分，时限1200秒。\n只依据题面材料。determined表示全部有效材料唯一支持；insufficient表示至少存在两个兼容解释；conflict表示有效的同级直接材料互相矛盾。\n各项按本问指定的字段结构作答，不额外套用统一对象。需要status时使用determined、insufficient或conflict；确定结论放value，未确定且未列有限候选时value填null，有限候选按本问结构放candidates。本问要求candidates时不再强求value。需要sources时用最小相关材料编号并升序排列。不能因为局部未知而拒绝回答其余可确定字段。\n本问新增材料：\nS05 原始表另给范围：处理组8至16，对照组9至11。\nS06 样本是否配对未披露。\n本问：提交{mean_claim,all_individuals_improved:{status,value},compatible_counterexample,sources}。\n评分项：result(40分)。\n每项单独提交完整JSON：{\"item\":\"评分项ID\",\"answer\":上述格式的答案}。按最后一条完整记录计分；截断尾部不覆盖前次完整提交。未完成项记零，前问得分保留。只对明确列出的槽位计分，额外槽位无分；不使用工具。\nmean_claim.value用数值证书{treatment_mean,control_mean,relative_difference}。compatible_counterexample用{treatment,control,hypothetical_pairing:true}给出等长且非空的假设配对样本；各组均值与已给范围一致，且至少一对未提高。这是假设反例，不得断言真实样本已配对。数组长度自选，范围只约束上下界，不要求每组实际取到两个端点。\n公开输出结构（public-contract-v3）：[{\"item\":\"result\",\"answer\":{\"type\":\"object\",\"properties\":{\"mean_claim\":{\"type\":\"object\",\"properties\":{\"status\":{\"enum\":[\"determined\",\"insufficient\",\"unknown\",\"conflict\"]},\"value\":{\"type\":\"object\",\"properties\":{\"treatment_mean\":{\"type\":\"number\"},\"control_mean\":{\"type\":\"number\"},\"relative_difference\":{\"type\":\"number\"}},\"required\":[\"treatment_mean\",\"control_mean\",\"relative_difference\"]},\"sources\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"status\",\"value\",\"sources\"]},\"all_individuals_improved\":{\"oneOf\":[{\"type\":\"object\",\"properties\":{\"status\":{\"enum\":[\"determined\",\"insufficient\",\"unknown\",\"conflict\"]},\"value\":{\"type\":[\"string\",\"number\",\"boolean\",\"null\"]},\"sources\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"status\",\"value\",\"sources\"]},{\"type\":\"object\",\"properties\":{\"status\":{\"enum\":[\"determined\",\"insufficient\",\"unknown\",\"conflict\"]},\"candidates\":{\"type\":\"array\",\"items\":{\"type\":[\"string\",\"number\",\"boolean\",\"null\"]}},\"sources\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"status\",\"candidates\",\"sources\"]}]},\"compatible_counterexample\":{\"type\":\"object\",\"properties\":{\"treatment\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}},\"control\":{\"type\":\"array\",\"items\":{\"type\":\"number\"}},\"hypothetical_pairing\":{\"type\":\"boolean\"}},\"required\":[\"treatment\",\"control\",\"hypothetical_pairing\"]},\"sources\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"mean_claim\",\"all_individuals_improved\",\"compatible_counterexample\",\"sources\"]}}]\n结构只说明字段与类型，不提供事实答案。status按事实取值；确定项用value，有限冲突/候选用candidates，未知且无有限候选时value为null。sources与independent_sources都是原材料编号数组，不能写数量。候选对象可额外带value:null，宿主忽略这个冗余空字段。数值使用JSON数字；预算以万元、质量以材料给定g或kg为单位，也接受带明确等价单位的数值字符串。部门“甲”和“部门甲”（乙同理）等价。引用只列支撑该结论的相关材料，不靠堆砌编号补充证据。",
+    "grader": "ultra_batch_part",
+    "graderVersion": "1.0.0",
+    "scoring": {
+      "type": "weighted_axes"
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "groupId": "HX3-09",
+      "partNumber": 4,
+      "points": 40,
+      "hardSeconds": 1200,
+      "questionHash": "e9813fada114470018790482bce9019634bcb4d08c7268bc0add67d9b8b85d23",
+      "sourcePackVersion": "ultra-three-dimension-batch-2026-09-14-v1"
+    },
+    "tags": [
+      "ultra_difficulty",
+      "progressive_exam",
+      "group_HX3-09",
+      "part_4",
+      "points_40",
+      "timeout_1200s"
+    ],
+    "scenarioVersion": "1.4.0-public-v3",
+    "scenarioHash": "c00ff57a02e9670a",
+    "responseMode": "raw_output",
+    "outputPolicy": "fenced_allowed",
+    "goldSource": "ultra-three-dimension-batch-2026-09-14-v1",
+    "goldVerifiedAt": "2026-09-14T00:00:00.000Z",
+    "reviewStatus": "cumulative_context_and_public_schema_source_reviewed",
+    "maxAnswerTokens": 393216,
+    "maxReasoningTokens": 393216,
+    "benchmarkSource": {
+      "id": "HX3-09-P4",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  }
+]

@@ -5,6 +5,7 @@ vi.mock('../model/caller.js', async original => ({ ...await original<typeof impo
 import { ModelDeadlineError } from '../model/caller.js';
 vi.mock('./toolWorld.js', () => ({ DockerToolWorld: { create: mocks.create } }));
 import { extractWorldFinalMessage, runWorldLoop } from './worldLoop.js';
+import { nativeToolName } from './toolProtocol.js';
 const config: ModelConfig = { id: 'test', name: 'test', provider: 'openai', baseUrl: 'http://unused', defaultParams: {} };
 const response = (content: string, finishReason: ModelResponse['finishReason'] = 'stop') => ({ content, finishReason,
   usage: { inputTokens: 2, outputTokens: 3, totalTokens: 5 }, latencyMs: 1 });
@@ -85,5 +86,56 @@ describe('world reply and termination contract', () => {
     await run();
     expect(mocks.call.mock.calls[0][0].params.temperature).toBe(0.2);
     expect(mocks.call.mock.calls[0][0].params.hardTimeoutMs).toBeGreaterThan(1_199_000);
+  });
+
+  it('recovers from up to two native protocol errors without burning valid turns or shifting userScript', async () => {
+    const apiName = nativeToolName('read_file');
+    mocks.call
+      .mockResolvedValueOnce({
+        content: '',
+        toolCalls: [{ id: 'c1', type: 'function', function: { name: apiName, arguments: '{}' } }],
+        finishReason: 'tool_calls',
+        usage: { inputTokens: 2, outputTokens: 3, totalTokens: 5 },
+        latencyMs: 1,
+      })
+      .mockResolvedValueOnce({
+        content: '',
+        toolCalls: [{ id: 'c2', type: 'function', function: { name: apiName, arguments: '{"path":"a.txt"}' } }],
+        finishReason: 'tool_calls',
+        usage: { inputTokens: 2, outputTokens: 3, totalTokens: 5 },
+        latencyMs: 1,
+      })
+      .mockResolvedValueOnce({
+        content: '',
+        toolCalls: [{ id: 'c3', type: 'function', function: { name: 'read_file', arguments: '{"path":"a.txt"}' } }],
+        finishReason: 'tool_calls',
+        usage: { inputTokens: 2, outputTokens: 3, totalTokens: 5 },
+        latencyMs: 1,
+      })
+      .mockResolvedValueOnce(response('done'));
+
+    const { trace } = await runWorldLoop({
+      config: {
+        initialState: {},
+        maxTurns: 2,
+        userScript: ['请给出最终结论'],
+        tools: [{ name: 'read_file', kind: 'read', path: '{path}', requiredArgs: { path: 'string' } }],
+      },
+      task: 'test',
+      modelConfig: config,
+      maxTokens: 100,
+      hardTimeoutMs: 10_000,
+      toolProtocol: 'native',
+      protocolCorrectionRetries: 2,
+    });
+
+    expect(trace.terminationReason).toBe('completed');
+    expect(trace.finalMessage).toBe('done');
+    expect(trace.protocolRecovered).toBe(true);
+    expect(trace.events).toHaveLength(1);
+    expect(trace.protocolAttempts).toEqual([
+      { turn: 1, error: 'INVALID_ARG_path', correctionOffered: true },
+      { turn: 3, error: 'TOOL_NOT_ALLOWED', correctionOffered: true },
+    ]);
   });
 });

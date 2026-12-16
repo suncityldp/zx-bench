@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import {boundRuntimeResource,localFrozenBenchmarkWorkspace,runtimeOutput} from '../../../../scripts/runtime-resource.mjs';
+import {boundRuntimeResource,localBenchmarkWorkspace,runtimeOutput} from '../../../../scripts/runtime-resource.mjs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {spawn} from 'node:child_process';
@@ -22,7 +22,7 @@ interface Binding {
 }
 const root=fileURLToPath(new URL('../../../../',import.meta.url));
 const selectedBindings=()=>{
- const local=localFrozenBenchmarkWorkspace();
+ const local=localBenchmarkWorkspace();
  return (local?[local,root]:[root]).map(dir=>path.join(dir,'data/execution/selected-json.json')).filter(file=>fs.existsSync(file));
 };
 const digest=(value:Buffer|string)=>createHash('sha256').update(value).digest('hex');
@@ -59,14 +59,12 @@ function selected(sourceId:string,frozenBinding?:FileRef){
    checked(binding.dialogueUserTurns[0]).toString('utf8')!==messages[0].content)throw Error('PUBLICATION31_FROZEN_THREE_USER_TURNS_REQUIRED');
   for(const turn of binding.dialogueUserTurns)checked(turn);
  }
- const relative=path.relative(root,bindingPath);
- const location=path.isAbsolute(relative)||relative.startsWith('..'+path.sep)?bindingPath:relative.replaceAll(path.sep,'/');
- return {binding,messages,bindingRef:{path:location,sha256:digest(bytes)}};
+ return {binding,messages,bindingRef:{path:path.relative(root,bindingPath).replaceAll(path.sep,'/'),sha256:digest(bytes)}};
 }
 function requiredConfig(config:EvalRunConfig){
  if(config.evaluationMode!=='development'||config.runsPerQuestion!==1||config.judgeEnabled||config.semanticFinalReviewEnabled
   ||config.toolProtocol!=='native'||config.protocolCorrectionRetries!==0||config.reasoningPolicy!=='preserve'
-  ||(config.constraints?.hardTimeLimitMs!==2400000&&config.constraints?.hardTimeLimitMs!==DEFAULT_EVALUATION_TIME_LIMIT_MS)||config.constraints.maxReasoningTokens!==200000
+  ||(config.constraints?.hardTimeLimitMs!==2400000&&config.constraints?.hardTimeLimitMs!==DEFAULT_EVALUATION_TIME_LIMIT_MS)
   ||config.constraints.maxTotalTokens!=null||config.constraints.maxAnswerTokens!=null)throw Error('SELECTED_JSON_FROZEN_CONFIG_REQUIRED');
 }
 export function selectQualifiedJsonPack(config:EvalRunConfig,dimensionIds?:string[]){
@@ -75,8 +73,8 @@ export function selectQualifiedJsonPack(config:EvalRunConfig,dimensionIds?:strin
  requiredConfig(config);if(ids.length!==1)throw Error('SELECTED_JSON_SINGLE_SOURCE_SELECTION_REQUIRED');
  return packForBinding(ids[0],dimensionIds);
 }
-function packForBinding(id:string,dimensionIds?:string[]){
- const {binding,messages,bindingRef}=selected(id)!;
+function packForBinding(id:string,dimensionIds?:string[],frozenBinding?:FileRef){
+ const {binding,messages,bindingRef}=selected(id,frozenBinding)!;
  const sourceScope=binding.originalOrdinal?'original120:'+binding.originalOrdinal:'original803:'+binding.originalSourceId;
  if(dimensionIds&&(dimensionIds.length!==1||dimensionIds[0]!==binding.dimension))throw Error('SELECTED_JSON_DIMENSION_MISMATCH');
  const program=binding.answerFormat==='python',structured=binding.answerFormat==='structured';
@@ -84,13 +82,16 @@ function packForBinding(id:string,dimensionIds?:string[]){
  const scenario={id:binding.sourceId,dimension:binding.dimension,category:program?'source_qualified_complete_program':structured?'source_qualified_structured_file':'source_qualified_complete_json',difficulty:'adversarial',
   language:program?'python':binding.structuredFormat??'json',locale:'zh-CN',status:'valid',tier:'public_dev',promptTemplate:messages[0].content,
   grader,graderVersion:grader+'_v1',scoring:{authoritative:'frozen-source-grade-answer.py'},
-  requirements:{[requirement]:{binding:bindingRef,sourceId:binding.sourceId,systemPromptHash:snapshotHash(null),toolSchemaHash:snapshotHash([]),messagesHash:snapshotHash(messages)}},
+  requirements:{[requirement]:{binding:frozenBinding??bindingRef,sourceId:binding.sourceId,systemPromptHash:snapshotHash(null),toolSchemaHash:snapshotHash([]),messagesHash:snapshotHash(messages)}},
   scenarioVersion:binding.sourceVersion,scenarioHash:'',reviewStatus:binding.reviewStatus??'codex_independent_fixed_instance_reviewed',goldSource:binding.qualification.path,
   benchmarkSource:{id:binding.originalSourceId,familyId:binding.motherGroupId,releaseId:binding.originalOrdinal?'next-selected-original120-development':'next-original803-development'},
   tags:[sourceScope,program?'source-qualified-complete-program':structured?'source-qualified-structured-file':'source-qualified-complete-json','development-selection-not-formal-adoption',...(binding.gradingCoverage==='component_only'?['component-only-not-joint-original-score']:[])]} as unknown as Scenario;
  scenario.scenarioHash=hashScenarioShort(scenario);
  return {...createBenchmarkPack([scenario],'development'),developmentRevision:{revision:'normal-selected-json-v1',sourceScope,
   executionKind:binding.dialogueUserTurns?'source31_three_turn_revision':program?'single_response_complete_program':structured?'single_response_structured_file':'single_response_complete_json',sourceVersion:binding.sourceVersion,formalAdoption:false}};
+}
+export function selectedPartHashes(ids:string[],binding:FileRef){
+ return ids.map(id=>({id,scenarioHash:packForBinding(id,undefined,binding).scenarios[0].scenarioHash}));
 }
 export function extractJsonObjectCarrier(raw:string):Record<string,unknown>|null{
  const text=raw.replace(/^\uFEFF/,'').trim();
@@ -204,16 +205,25 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  const requirement=scenario.grader==='selected_complete_program'?'selectedProgram':scenario.grader==='selected_complete_structured'?'selectedStructured':'selectedJson';
  const frozen=(scenario.requirements as any)[requirement];
  const {binding,messages,bindingRef}=selected(scenario.id,frozen.binding)!;
- runtimeJsonConfig(options.evalConfig);
+ if(!options.savedCandidate)runtimeJsonConfig(options.evalConfig);
  const program=binding.answerFormat==='python',structured=binding.answerFormat==='structured';
  if(frozen.binding.sha256!==bindingRef.sha256||frozen.messagesHash!==snapshotHash(messages)||scenario.scenarioHash!==hashScenarioShort(scenario))throw Error('SELECTED_JSON_FROZEN_SCENARIO_CHANGED');
- if(options.savedCandidate)throw Error('SELECTED_JSON_REPLAY_REQUIRES_SAVED_PHYSICAL_DELIVERY');
  if(binding.independentParts?.length){
   const started=Date.now();
   const parts:ScenarioResult[]=[];
   for(const id of binding.independentParts){
-   const child=packForBinding(id).scenarios[0];
-   parts.push(await runQualifiedJson({...options,scenario:child}));
+   const child=packForBinding(id,undefined,frozen.binding).scenarios[0];
+   let savedCandidate = options.savedCandidate;
+   if (savedCandidate) {
+    const trace = savedCandidate.metadata.executionWorldTrace as unknown as { recordDirectory: string };
+    const receipt = read(path.join(trace.recordDirectory,'parts.json'));
+    const original = receipt.parts.find((part:ScenarioResult)=>part.scenarioId===id) as ScenarioResult|undefined;
+    const contents = JSON.parse(savedCandidate.response.content) as Record<string,string>;
+    if(!original || original.modelOutput!==contents[id])throw Error('SAVED_INDEPENDENT_PART_CHANGED: '+id);
+    savedCandidate={response:{...savedCandidate.response,content:original.modelOutput,
+      finishReason:original.outputMetadata.finishReason??'unknown'},metadata:original.outputMetadata};
+   }
+   parts.push(await runQualifiedJson({...options,scenario:child,savedCandidate}));
   }
   const observed=parts.every(part=>part.axisCoverage===1);
   const score=observed?Math.min(...parts.map(p=>p.totalScore)):0;
@@ -237,7 +247,6 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
    startedAt:new Date(started).toISOString(),finishedAt:new Date().toISOString()
   };
  }
- const thinkingBudget=options.evalConfig.candidateBudgetPolicy==='configured'?options.evalConfig.constraints?.maxReasoningTokens??null:200000;
  const runLimit=options.evalConfig.constraints?.hardTimeLimitMs;
  const allowance=runLimit??2400000,directory=runtimeOutput(binding.outputRoot);
  fs.mkdirSync(directory,{recursive:true});const out=fs.mkdtempSync(path.join(directory,'run-'));fs.mkdirSync(path.join(out,'temp'));
@@ -246,7 +255,10 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  save(path.join(out,'frozen-contract.json'),{scenario,modelId:modelConfig.id,modelName:modelConfig.name,qualification:binding.qualification,
   maximumReplies:userTurns.length,maximumModelHTTP:userTurns.length,allowanceMilliseconds:allowance,
   allowanceScope:runLimit!=null?'per_question':binding.dialogueUserTurns?'per_response_as_original_three_turn_contract':'single_response',newReferenceOrJudgeCalls:0});
- try{
+ if(options.savedCandidate){
+  response=options.savedCandidate.response;responses.push(response);
+  save(path.join(out,'replay.json'),{policy:'saved-delivery-v1',candidateSha256:digest(response.content),newModelCalls:0});
+ }else try{
   save(path.join(out,'request-started.json'),{at:new Date().toISOString(),messagesHash:snapshotHash(messages)});
   const history=structuredClone(messages);
   for(let turn=0;turn<userTurns.length;turn++){
@@ -255,8 +267,8 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
    if(binding.dialogueUserTurns)save(path.join(out,'dialogue','turn-'+(turn+1),'history-before.json'),history);
    const remaining=runLimit!=null?allowance-(Date.now()-started):allowance;
    if(remaining<=0)throw Error('SELECTED_JSON_TASK_TIME_LIMIT');
-   const params=selectedCloudModelParams(modelConfig,options.modelParams,remaining,undefined,thinkingBudget);
-   response=await callModel({...options,config:modelConfig,params,constraints:{...(thinkingBudget===null?{}:{maxReasoningTokens:thinkingBudget}),hardTimeLimitMs:remaining},
+   const params=selectedCloudModelParams(modelConfig,options.modelParams,remaining,undefined,options.constraints?.maxReasoningTokens??options.evalConfig.constraints?.maxReasoningTokens);
+   response=await callModel({...options,config:modelConfig,params,constraints:{maxReasoningTokens:options.constraints?.maxReasoningTokens??options.evalConfig.constraints?.maxReasoningTokens,hardTimeLimitMs:remaining},
     systemPrompt:undefined,userPrompt:userTurns[turn],messages:history,exactNativeMessages:true,httpTimeoutMs:remaining,stream:true,
     tools:undefined,retryUnsupportedStreamOptions:false,traceDirectory:path.join(out,binding.dialogueUserTurns?'dialogue/turn-'+(turn+1)+'/generation':'generation'),traceContext:options.traceContext});
    responses.push(response);
@@ -277,7 +289,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  // The source grader owns complete JSON or program/fence parsing; save the response without extraction or repair.
  fs.writeFileSync(answer,content,{flag:'wx'});if(response)save(path.join(out,'response.json'),response);
  let objectParsed=false,parseError:string|null=null;
- if(!program&&!structured)try{
+ if(!program&&(!structured||binding.structuredFormat==='json'))try{
   const text=content.replace(/^\uFEFF/,''),fence=text.match(/^\s*```(?:json)?\s*\n(.*)\n```\s*$/is);
   const value=JSON.parse(fence?fence[1]:text);objectParsed=value!==null&&typeof value==='object'&&!Array.isArray(value);
   if(!objectParsed)parseError='TOP_LEVEL_JSON_NOT_OBJECT';
@@ -313,11 +325,15 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
   }
  }
  if(program){objectParsed=graded?.parseSucceeded??((graded?.mode==='json'||graded?.mode==='python')?!graded.error:!!graded?.actualModule&&graded?.complete!==false);parseError=graded?.error?.message??null;}
- if(structured){objectParsed=graded?.legacyResult?.formatParseSuccess??graded?.legacyResult?.structuredContractMetrics?.syntaxValid??graded?.parseSucceeded??false;
+  if(structured){objectParsed=graded?.legacyResult?.formatParseSuccess??graded?.legacyResult?.structuredContractMetrics?.syntaxValid??graded?.parseSucceeded??objectParsed;
   parseError=binding.structuredFormat==='xml'?graded?.error??null:graded?.decodeError?.message??null;}
- const pinnedRuntimeScore=graded?.score===undefined&&graded?.businessObserved===true&&
+  // The pinned grader verifies the entire runtime snapshot against its contract.
+  const runtimeIdentified=binding.originalSourceId==='SOC3-A-POLICY'
+   ?graded?.runtimeOutput?.runtime==='v20.20.2'
+   :typeof graded?.runtimeOutput?.python==='string';
+  const pinnedRuntimeScore=graded?.score===undefined&&graded?.businessObserved===true&&
   graded.sourceId===binding.originalSourceId&&graded.sourceVersion===binding.sourceVersion&&
-  typeof graded.runtimeOutput?.python==='string'&&Number.isFinite(graded.businessScore)&&
+   runtimeIdentified&&Number.isFinite(graded.businessScore)&&
   graded.businessScore>=0&&graded.businessScore<=100&&graded.businessFull===(graded.businessScore===100)
   ?graded.businessScore:undefined;
  const graderScore=graded?.score??pinnedRuntimeScore;
@@ -326,13 +342,17 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  const explicitNoSubmission=responseComplete&&protectedInput&&graded?.state==='carrier_unknown'
   &&/^\s*\{\s*"status"\s*:\s*"error"\s*,\s*"message"\s*:\s*"(?:[^"\\]|\\.)*"\s*\}\s*$/su.test(content);
  const normalScoreObserved=graded?.state===(binding.normalScoredState??'normal_scored')&&typeof graderScore==='number';
- const observed=normalScoreObserved||!!providerContextExhausted||explicitNoSubmission,score=normalScoreObserved?graderScore:0;
+ // This frozen roster grader reports an invalid submitted object as unresolved;
+ // a complete response violating its explicit JSON delivery contract is measured failure.
+ const invalidRosterDelivery=responseComplete&&protectedInput&&binding.sourceId==='NEXT-O803-GC-068'
+  &&graded?.state==='unresolved_roster_exports'&&graded.parseSucceeded===false&&!objectParsed;
+ const observed=normalScoreObserved||!!providerContextExhausted||explicitNoSubmission||invalidRosterDelivery,score=normalScoreObserved?graderScore:0;
  const pendingSemanticReview=binding.semanticReviewCaseId&&eligibleDelivery?
   {caseId:binding.semanticReviewCaseId,state:'awaiting_certificate',sourceVersion:binding.sourceVersion}:undefined;
  const usage=responses.reduce((sum,r)=>({inputTokens:sum.inputTokens+r.usage.inputTokens,outputTokens:sum.outputTokens+r.usage.outputTokens,totalTokens:sum.totalTokens+r.usage.totalTokens}),{inputTokens:0,outputTokens:0,totalTokens:0});
  const trace={version:binding.dialogueUserTurns?'publication31-three-turn-v1':program?'selected-complete-program-v1':structured?'selected-structured-file-v1':'selected-complete-json-v1',events:[],terminationReason:failure?'execution_error':response?.finishReason??'no_response',failure,
   ...(binding.dialogueUserTurns?{requiredUserTurns:3,completedUserTurns:responses.filter(r=>r.finishReason==='stop'&&r.content.trim()&&!r.toolCalls?.length).length}:{}),
-  attemptedModelCalls:attempts,toolsAllowed:0,protectedInput,physicalDeliveryAvailable:!!content.trim(),responseComplete,completeResponseRequired:binding.completeResponseRequired??false,businessScoreObserved:observed,recordDirectory:out};
+  attemptedModelCalls:attempts,replayed:!!options.savedCandidate,toolsAllowed:0,protectedInput,physicalDeliveryAvailable:!!content.trim(),responseComplete,completeResponseRequired:binding.completeResponseRequired??false,businessScoreObserved:observed,recordDirectory:out};
  save(path.join(out,'execution-trace.json'),trace);save(path.join(out,'closed.json'),{at:new Date().toISOString(),...trace,graderInvoked:eligibleDelivery&&!binding.semanticReviewCaseId});
  return {scenarioId:scenario.id,scenarioVersion:scenario.scenarioVersion,scenarioHash:scenario.scenarioHash,dimension:scenario.dimension,
   graderVersion:scenario.grader+'@'+scenario.graderVersion,modelOutput:content,
@@ -368,6 +388,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
    ...(carrierExtracted?['SELECTED_JSON_CARRIER_EXTRACTED: true']:[]),
    ...(providerContextExhausted?['STRUCTURED_EMPTY_ANSWER: provider context limit yielded no final answer']:[]),
    ...(explicitNoSubmission?['MODEL_DELIVERY_FAILURE: candidate reported an error without supplying the requested object']:[]),
+   ...(invalidRosterDelivery?['MODEL_DELIVERY_FAILURE: complete roster response does not supply the required JSON object']:[]),
    ...(recoveredMalformedPolicy?['MALFORMED_POLICY_PARTIAL_CREDIT: only the intact initial order was considered']:[]),
    (program?'SELECTED_PROGRAM':structured?'SELECTED_STRUCTURED':'SELECTED_JSON')+'_EXECUTION_RECORD: '+out],startedAt,finishedAt:new Date().toISOString()};
 }

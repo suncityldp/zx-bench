@@ -1,0 +1,116 @@
+{
+  "version": "program-public-contract-review-v4",
+  "sourceId": "NEXT-PR-AGENT-026",
+  "qualifiedAt": "2026-12-11T09:18:19.842Z",
+  "scope": "Public-obligation and valid-alternative controls, original author reference, actual container completion; not independent human gold or external performance certification.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-026.json",
+    "sha256": "d60050162bd33b8cacc0ea3629e6320620049b5c25287ea0c41a352a06bc4cd3"
+  },
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task26-wal-group-go.mjs",
+    "sha256": "f2abf8f403bf3c11678198259b09cce5260908eaeefba4911cf7ebfeb4e3f07d",
+    "candidateSha256": "11226b83a0c3769ed6705e1b1e9f7de8ab70f8402ce2f526acccdfe8ae34b743"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 95,
+    "exactScore": 95,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 87.5
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 35,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_framing_persistence_and_reopen",
+        "description": "Record framing, LSN continuity across reopen, empty/binary payloads, and error contracts",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:06:47.929128015Z\",\"Action\":\"start\",\"Package\":\"walgroup/walgroup\"}\n{\"Time\":\"2026-12-11T09:06:47.935877621Z\",\"Action\":\"run\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_FramingPersistenceAndReopen\"}\n{\"Time\":\"2026-12-11T09:06:47.93591309Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_FramingPersistenceAndReopen\",\"Output\":\"=== RUN   TestHidden_FramingPersistenceAndReopen\\n\"}\n{\"Time\":\"2026-12-11T09:06:48.056246129Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_FramingPersistenceAndReopen\",\"Output\":\"--- PASS: TestHidden_FramingPersistenceAndReopen (0.12s)\\n\"}\n{\"Time\":\"2026-12-11T09:06:48.056277457Z\",\"Action\":\"pass\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_FramingPersistenceAndReopen\",\"Elapsed\":0.12}\n{\"Time\":\"2026-12-11T09:06:48.056285364Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:06:49.057419502Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Output\":\"ok  \\twalgroup/walgroup\\t1.128s\\n\"}\n{\"Time\":\"2026-12-11T09:06:49.057449871Z\",\"Action\":\"pass\",\"Package\":\"walgroup/walgroup\",\"Elapsed\":1.1280000000000001}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_torn_write_tail_truncation_recovery",
+        "description": "Checksum validation and automatic tail truncation on partial headers, truncated payloads, and bit-flips",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:06:58.214382081Z\",\"Action\":\"start\",\"Package\":\"walgroup/walgroup\"}\n{\"Time\":\"2026-12-11T09:06:58.222070728Z\",\"Action\":\"run\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_TornWriteTailTruncationRecovery\"}\n{\"Time\":\"2026-12-11T09:06:58.222095768Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_TornWriteTailTruncationRecovery\",\"Output\":\"=== RUN   TestHidden_TornWriteTailTruncationRecovery\\n\"}\n{\"Time\":\"2026-12-11T09:06:58.247568716Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_TornWriteTailTruncationRecovery\",\"Output\":\"--- PASS: TestHidden_TornWriteTailTruncationRecovery (0.03s)\\n\"}\n{\"Time\":\"2026-12-11T09:06:58.247609045Z\",\"Action\":\"pass\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_TornWriteTailTruncationRecovery\",\"Elapsed\":0.03}\n{\"Time\":\"2026-12-11T09:06:58.247617874Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:06:59.248806605Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Output\":\"ok  \\twalgroup/walgroup\\t1.034s\\n\"}\n{\"Time\":\"2026-12-11T09:06:59.248849393Z\",\"Action\":\"pass\",\"Package\":\"walgroup/walgroup\",\"Elapsed\":1.034}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_group_commit_sync_coalescing",
+        "description": "32-goroutine concurrent append coalescing minimizing durable sync count",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:07:08.356002677Z\",\"Action\":\"start\",\"Package\":\"walgroup/walgroup\"}\n{\"Time\":\"2026-12-11T09:07:08.36663387Z\",\"Action\":\"run\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_GroupCommitSyncCoalescing\"}\n{\"Time\":\"2026-12-11T09:07:08.366661536Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_GroupCommitSyncCoalescing\",\"Output\":\"=== RUN   TestHidden_GroupCommitSyncCoalescing\\n\"}\n{\"Time\":\"2026-12-11T09:07:08.452624931Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_GroupCommitSyncCoalescing\",\"Output\":\"--- PASS: TestHidden_GroupCommitSyncCoalescing (0.09s)\\n\"}\n{\"Time\":\"2026-12-11T09:07:08.45266477Z\",\"Action\":\"pass\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_GroupCommitSyncCoalescing\",\"Elapsed\":0.09}\n{\"Time\":\"2026-12-11T09:07:08.452670499Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:07:09.454390314Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Output\":\"ok  \\twalgroup/walgroup\\t1.098s\\n\"}\n{\"Time\":\"2026-12-11T09:07:09.454428783Z\",\"Action\":\"pass\",\"Package\":\"walgroup/walgroup\",\"Elapsed\":1.098}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_durability_ordering_and_visibility",
+        "description": "Strict sync-before-return durability guarantee, monotonic LSN ordering, and immediate Replay visibility",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:07:18.632676941Z\",\"Action\":\"start\",\"Package\":\"walgroup/walgroup\"}\n{\"Time\":\"2026-12-11T09:07:18.639795754Z\",\"Action\":\"run\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_DurabilityOrderingAndVisibility\"}\n{\"Time\":\"2026-12-11T09:07:18.639824234Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_DurabilityOrderingAndVisibility\",\"Output\":\"=== RUN   TestHidden_DurabilityOrderingAndVisibility\\n\"}\n{\"Time\":\"2026-12-11T09:07:18.663911017Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_DurabilityOrderingAndVisibility\",\"Output\":\"--- PASS: TestHidden_DurabilityOrderingAndVisibility (0.02s)\\n\"}\n{\"Time\":\"2026-12-11T09:07:18.663945562Z\",\"Action\":\"pass\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_DurabilityOrderingAndVisibility\",\"Elapsed\":0.02}\n{\"Time\":\"2026-12-11T09:07:18.6639532Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:07:19.665802553Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Output\":\"ok  \\twalgroup/walgroup\\t1.033s\\n\"}\n{\"Time\":\"2026-12-11T09:07:19.665841242Z\",\"Action\":\"pass\",\"Package\":\"walgroup/walgroup\",\"Elapsed\":1.033}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_concurrent_append_replay_close_race",
+        "description": "16-goroutine concurrent Append, Replay, Stats, and graceful Close under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:07:28.695963022Z\",\"Action\":\"start\",\"Package\":\"walgroup/walgroup\"}\n{\"Time\":\"2026-12-11T09:07:28.703469898Z\",\"Action\":\"run\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_ConcurrentAppendReplayCloseRace\"}\n{\"Time\":\"2026-12-11T09:07:28.70349889Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_ConcurrentAppendReplayCloseRace\",\"Output\":\"=== RUN   TestHidden_ConcurrentAppendReplayCloseRace\\n\"}\n{\"Time\":\"2026-12-11T09:07:28.837317835Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_ConcurrentAppendReplayCloseRace\",\"Output\":\"--- PASS: TestHidden_ConcurrentAppendReplayCloseRace (0.13s)\\n\"}\n{\"Time\":\"2026-12-11T09:07:28.837349105Z\",\"Action\":\"pass\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_ConcurrentAppendReplayCloseRace\",\"Elapsed\":0.13}\n{\"Time\":\"2026-12-11T09:07:28.837356476Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:07:29.839598742Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Output\":\"ok  \\twalgroup/walgroup\\t1.143s\\n\"}\n{\"Time\":\"2026-12-11T09:07:29.839634131Z\",\"Action\":\"pass\",\"Package\":\"walgroup/walgroup\",\"Elapsed\":1.144}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_max_batch_limits_and_empty_wal",
+        "description": "Empty WAL handling, MaxBatchSize enforcement, and caller payload slice isolation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:07:38.824946667Z\",\"Action\":\"start\",\"Package\":\"walgroup/walgroup\"}\n{\"Time\":\"2026-12-11T09:07:38.840202071Z\",\"Action\":\"run\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_MaxBatchLimitsAndEmptyWAL\"}\n{\"Time\":\"2026-12-11T09:07:38.840230012Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_MaxBatchLimitsAndEmptyWAL\",\"Output\":\"=== RUN   TestHidden_MaxBatchLimitsAndEmptyWAL\\n\"}\n{\"Time\":\"2026-12-11T09:07:38.853775429Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_MaxBatchLimitsAndEmptyWAL\",\"Output\":\"--- PASS: TestHidden_MaxBatchLimitsAndEmptyWAL (0.01s)\\n\"}\n{\"Time\":\"2026-12-11T09:07:38.853803861Z\",\"Action\":\"pass\",\"Package\":\"walgroup/walgroup\",\"Test\":\"TestHidden_MaxBatchLimitsAndEmptyWAL\",\"Elapsed\":0.01}\n{\"Time\":\"2026-12-11T09:07:38.853808429Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:07:39.855969493Z\",\"Action\":\"output\",\"Package\":\"walgroup/walgroup\",\"Output\":\"ok  \\twalgroup/walgroup\\t1.031s\\n\"}\n{\"Time\":\"2026-12-11T09:07:39.856017705Z\",\"Action\":\"pass\",\"Package\":\"walgroup/walgroup\",\"Elapsed\":1.031}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "coalesce_elapsed_ms": 93.45,
+      "perf_points": 35,
+      "real_syncs": 32,
+      "records_per_sec": 1445086.71,
+      "sync_amp_points": 15,
+      "syncs_per_record": 0.0625,
+      "throughput_ms": 11.07,
+      "throughput_points": 20
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v4.mjs": "8fb91b3115f8324f045fc9082c7d69678d061d530a6a00a25fd1601c7de8e73b",
+    "reviewed-hidden-v4/NEXT-PR-AGENT-026.json": "a38e10f7d39fa0e66c97ba529024b2e4dd9cf43f20d5f733ab35bb7a1b0e027f",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false,
+  "controls": "Positive author reference, old-rule control and new-rule control retained in the audit directory."
+}

@@ -1,0 +1,446 @@
+[
+  {
+    "id": "CP-L4-CS-002",
+    "dimension": "program",
+    "category": "long_task_debug",
+    "difficulty": "adversarial",
+    "language": "csharp",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个遥测采集 API，包含以下文件：\n- Program.cs —— 组装（Singleton DbContext）\n- Data/AppDbContext.cs、Data/Entities.cs —— 上下文与实体\n- Services/TelemetryWriter.cs —— 后台写服务（事务泄漏 + 跟踪膨胀）\n- Debug/Monitor.cs —— 待实现的诊断端点\n- tests/LoadTests.cs —— 公开测试（1 个故意失败）\n\n请按顺序完成以下任务：\n1. 修正 DI 生命周期 —— DbContext 改 Scoped；BackgroundService 通过\n   IServiceScopeFactory 每轮创建作用域获取短命上下文\n2. 事务边界修复 —— using 包裹事务；所有异常路径必回滚；周期器异常不终止服务\n3. 内存治理 —— 后台查询 AsNoTracking；写入后 Clear；模拟 1 小时高频写入\n   托管内存增量 < 150MB\n4. /debug/db 端点返回 {activeConnections, trackerEntries}；压测回归\n\n要求：\n- 既有端点路径与响应字段兼容；dotnet test 全绿\n\n\n公开端点契约：GET /events 返回事件数组；POST /events 接收 Source、Payload 并创建事件；GET /events/count 返回 {count}；GET /debug/db 返回 {activeConnections, trackerEntries}。隐藏测试通过公开 AppDbContext 所在程序集定位入口，不要求额外公开顶层 Program。AppDbContext 保留无参和 DbContextOptions<AppDbContext> 两个公开构造函数，并尊重外部配置。原始入口没有省略号，可正常编译和启动。",
+    "grader": "project_repair",
+    "graderVersion": "1.3.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.35,
+        "api_stability": 0.15,
+        "static_signals": 0.3,
+        "output_completeness": 0.1,
+        "scope_discipline": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "src/Api/Api.csproj",
+          "content": "<Project Sdk=\"Microsoft.NET.Sdk.Web\">\n  <PropertyGroup>\n    <TargetFramework>net8.0</TargetFramework>\n    <Nullable>enable</Nullable>\n    <ImplicitUsings>enable</ImplicitUsings>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"Microsoft.EntityFrameworkCore.Sqlite\" Version=\"8.0.*\" />\n  </ItemGroup>\n</Project>\n"
+        },
+        {
+          "path": "src/Api/Program.cs",
+          "content": "using Microsoft.EntityFrameworkCore;\n\nvar builder = WebApplication.CreateBuilder(args);\n// BUG1 —— DbContext 注册为 Singleton：并发请求共享一个上下文 +\n//         长寿命跟踪实体 + 连接占用不释放 → 连接池耗尽\nbuilder.Services.AddDbContext<AppDbContext>(o =>\n    o.UseSqlite(\"Data Source=tele.db\"), ServiceLifetime.Singleton, ServiceLifetime.Singleton);\nbuilder.Services.AddHostedService<TelemetryWriter>();   // 后台服务直接注入同一 Singleton\nvar app = builder.Build();\napp.MapGet(\"/events\", (AppDbContext db) => db.Events.ToList());\napp.MapGet(\"/events/count\", (AppDbContext db) => new { count = db.Events.Count() });\napp.MapPost(\"/events\", (AppDbContext db, TeleEvent ev) => { db.Events.Add(ev); db.SaveChanges(); return Results.Created($\"/events/{ev.Id}\", ev); });\napp.MapGet(\"/debug/db\", () => new { activeConnections = 0, trackerEntries = 0 }); // 任务4：实现真实监控\nusing (var scope = app.Services.CreateScope()) scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();\napp.Run();\n"
+        },
+        {
+          "path": "src/Api/Data/AppDbContext.cs",
+          "content": "using Microsoft.EntityFrameworkCore;\npublic class AppDbContext : DbContext\n{\n    public AppDbContext() { }\n    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }\n    public DbSet<TeleEvent> Events => Set<TeleEvent>();\n    protected override void OnConfiguring(DbContextOptionsBuilder ob)\n        { if (!ob.IsConfigured) ob.UseSqlite(\"Data Source=tele.db\"); }\n}\n"
+        },
+        {
+          "path": "src/Api/Data/Entities.cs",
+          "content": "public class TeleEvent { public int Id { get; set; } public string Source { get; set; } = \"\"; public string Payload { get; set; } = \"\"; }\n"
+        },
+        {
+          "path": "src/Api/Services/TelemetryWriter.cs",
+          "content": "using Microsoft.EntityFrameworkCore;\n\npublic class TelemetryWriter(AppDbContext db) : BackgroundService\n{\n    // BUG2 —— 显式事务在某些异常路径不回滚/不 Dispose → 连接滞留\n    protected override async Task ExecuteAsync(CancellationToken ct)\n    {\n        var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));\n        while (await timer.WaitForNextTickAsync(ct))\n        {\n            var tx = await db.Database.BeginTransactionAsync(ct);\n            db.Events.Add(new TeleEvent { Source = \"agent\", Payload = new string('x', 4096) });\n            if (Random.Shared.Next(0, 10) == 0)\n                continue;                     // BUG —— 异常模拟路径：不 Commit 也不 Rollback\n            await db.SaveChangesAsync(ct);\n            await tx.CommitAsync(ct);\n            // BUG3 —— ChangeTracker 持续累积 4KB Payload 实体，从不清理\n        }\n    }\n}\n"
+        },
+        {
+          "path": "src/Api/Debug/Monitor.cs",
+          "content": "// 任务4 —— 暴露连接池活跃数与 ChangeTracker 条目数（占位）\n"
+        },
+        {
+          "path": "tests/LoadTests.cs",
+          "content": "// xUnit ——\n// Test_BasicReadWrite(): 单请求读写正确（当前通过）\n// Test_200RapidRequestsSurvive(): 200 个快速请求全部成功（池耗尽后大面积失败，故意失败）\n"
+        },
+        {
+          "path": "tests/Api.Tests/Api.Tests.csproj",
+          "content": "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup>\n    <TargetFramework>net8.0</TargetFramework>\n    <Nullable>enable</Nullable>\n    <IsPackable>false</IsPackable>\n    <ImplicitUsings>enable</ImplicitUsings>\n  </PropertyGroup>\n  <ItemGroup>\n    <PackageReference Include=\"Microsoft.NET.Test.Sdk\" Version=\"17.*\" />\n    <PackageReference Include=\"xunit\" Version=\"2.*\" />\n    <PackageReference Include=\"xunit.runner.visualstudio\" Version=\"2.*\" />\n    <PackageReference Include=\"Microsoft.EntityFrameworkCore.Sqlite\" Version=\"8.0.*\" />\n    <PackageReference Include=\"Microsoft.AspNetCore.Mvc.Testing\" Version=\"8.0.*\" />\n  </ItemGroup>\n  <ItemGroup>\n    <ProjectReference Include=\"..\\..\\src\\Api\\Api.csproj\" />\n  </ItemGroup>\n</Project>\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/Api.Tests/AssemblyInfo.cs",
+          "content": "using Xunit;\n\n[assembly: CollectionBehavior(DisableTestParallelization = true)]\n"
+        },
+        {
+          "path": "tests/Api.Tests/Harness.cs",
+          "content": "using Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Mvc.Testing;\nusing System.Net.Http.Json;\nusing Xunit;\n\nnamespace Api.Tests;\n\npublic class AppFactory : WebApplicationFactory<AppDbContext>\n{\n    protected override void ConfigureWebHost(IWebHostBuilder b) => b.UseEnvironment(\"Testing\");\n}\n\npublic static class U\n{\n    public static string SrcFile(string rel)\n    {\n        var dir = Directory.GetCurrentDirectory();\n        while (dir is not null && !File.Exists(Path.Combine(dir, \"src\", \"Api\", \"Api.csproj\")))\n            dir = Path.GetDirectoryName(dir);\n        Assert.True(dir is not null, \"未找到 src/Api 目录\");\n        var path = Path.Combine(dir!, \"src\", \"Api\", rel.Replace('/', Path.DirectorySeparatorChar));\n        Assert.True(File.Exists(path), $\"源文件不存在: {path}\");\n        return File.ReadAllText(path);\n    }\n\n    public static async Task<long> CountAsync(HttpClient c)\n    {\n        var j = await c.GetFromJsonAsync<System.Text.Json.JsonElement>(\"/events/count\");\n        return j.GetProperty(\"count\").GetInt64();\n    }\n\n    public static async Task<int> PostAsync(HttpClient c, int kb, string tag)\n    {\n        var resp = await c.PostAsJsonAsync(\"/events\",\n            new { Source = \"test\", Payload = new string('x', kb * 1024) + tag });\n        return (int)resp.StatusCode;\n    }\n}\n"
+        },
+        {
+          "path": "tests/Api.Tests/PoolExhaustionTests.cs",
+          "content": "using Xunit;\n\nnamespace Api.Tests;\n\n// 任务1：DbContext 改 Scoped 后并发请求各自持有短命上下文。\npublic class PoolExhaustionTests : IClassFixture<AppFactory>\n{\n    private readonly AppFactory f;\n    public PoolExhaustionTests(AppFactory f) { this.f = f; }\n\n    [Fact]\n    public async Task AllConcurrentReadsSucceed()\n    {\n        var client = f.CreateClient();\n        var warm = await client.GetAsync(\"/events?last=0\");\n        Assert.Equal(System.Net.HttpStatusCode.OK, warm.StatusCode);\n        var gate = new TaskCompletionSource();\n        string firstErr = \"\";\n        var tasks = Enumerable.Range(0, 300).Select(async _ =>\n        {\n            await gate.Task;\n            try { var r = await client.GetAsync(\"/events?last=0\"); return (int)r.StatusCode; }\n            catch (Exception ex) { if (firstErr == \"\") firstErr = ex.GetType().Name + \": \" + ex.Message; return -1; }\n        }).ToList();\n        var worker = Task.Run(async () => gate.SetResult());\n        var codes = await Task.WhenAll(tasks);\n        await worker;\n        var bad = codes.Count(c => c != 200);\n        Assert.True(bad == 0, $\"{bad}/300 个请求失败 样例码={codes.FirstOrDefault(c => c != 200)} 首异常={firstErr}\");\n    }\n}\n"
+        },
+        {
+          "path": "tests/Api.Tests/LifecycleSourceTests.cs",
+          "content": "using Xunit;\n\nnamespace Api.Tests;\n\n// 任务1（源码级·确定判别）：DI 必须去 Singleton 化；写循环必须经 IServiceScopeFactory 取上下文。\npublic class LifecycleSourceTests\n{\n    [Fact]\n    public void DiLifetimeFixedAndScopedPerTick()\n    {\n        var program = U.SrcFile(\"Program.cs\");\n        Assert.True(!program.Contains(\"ServiceLifetime.Singleton\"), \"任务1 未完成：DbContext 仍注册为 Singleton\");\n        var writer = U.SrcFile(\"Services/TelemetryWriter.cs\");\n        Assert.True(writer.Contains(\"CreateScope\") || writer.Contains(\"CreateAsyncScope\"), \"任务1 未完成：TelemetryWriter 应通过 IServiceScopeFactory 每轮创建作用域获取短命上下文\");\n    }\n}\n"
+        },
+        {
+          "path": "tests/Api.Tests/TxRollbackTests.cs",
+          "content": "using System.Net.Http.Json;\nusing Xunit;\n\nnamespace Api.Tests;\n\n// 任务2（源码级 + 行为回归）：事务必须可回滚，写入往返正常。\npublic class TxRollbackTests : IClassFixture<AppFactory>\n{\n    private readonly AppFactory f;\n    public TxRollbackTests(AppFactory f) { this.f = f; }\n\n    [Fact]\n    public async Task RollbackPresentAndWriteRoundtripWorks()\n    {\n        var writer = U.SrcFile(\"Services/TelemetryWriter.cs\");\n        Assert.True(writer.Contains(\"Rollback\"), \"任务2 未完成：异常路径缺少显式事务回滚\");\n        var client = f.CreateClient();\n        long c0 = await U.CountAsync(client);\n        Assert.Equal(System.Net.HttpStatusCode.OK, (System.Net.HttpStatusCode)await U.PostAsync(client, 1, \"tx\"));\n        long c1 = await U.CountAsync(client);\n        Assert.True(c1 == c0 + 1, \"写入往返失败（提交路径损坏）\");\n    }\n}\n"
+        },
+        {
+          "path": "tests/Api.Tests/NoOverlapTicksTests.cs",
+          "content": "using Xunit;\n\nnamespace Api.Tests;\n\n// 定位：守卫性测试——周期器必须保持 WaitForNextTickAsync 非重叠模式，且异常路径有回滚。\npublic class NoOverlapTicksTests\n{\n    [Fact]\n    public void TimerPatternGuard()\n    {\n        var writer = U.SrcFile(\"Services/TelemetryWriter.cs\");\n        Assert.True(writer.Contains(\"WaitForNextTickAsync\"), \"必须使用 PeriodicTimer.WaitForNextTickAsync 的非重叠模式\");\n        Assert.True(writer.Contains(\"Rollback\"), \"周期循环内异常路径缺少回滚\");\n    }\n}\n"
+        },
+        {
+          "path": "tests/Api.Tests/MemoryCeilingTests.cs",
+          "content": "using Xunit;\n\nnamespace Api.Tests;\n\n// 任务3（行为级硬判别）：持续高频写入下托管内存增量 < 150MB。\npublic class MemoryCeilingTests : IClassFixture<AppFactory>\n{\n    private const int KB = 48;\n    private const int WarmN = 50;\n    private const int BulkN = 3500;\n    private const long CeilingBytes = 150L * 1024 * 1024;\n    private readonly AppFactory f;\n    public MemoryCeilingTests(AppFactory f) { this.f = f; }\n\n    [Fact]\n    public async Task ManagedMemoryStaysUnderCeiling()\n    {\n        var client = f.CreateClient();\n        for (int i = 0; i < WarmN; i++) await U.PostAsync(client, KB, $\"w{i}\");\n        GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();\n        var before = GC.GetTotalMemory(forceFullCollection: true);\n        for (int i = 0; i < BulkN; i++)\n        {\n            var code = await U.PostAsync(client, KB, $\"b{i}\");\n            if (code != 200) Assert.Fail($\"POST #{i} 返回 {code}（服务已因并发冲突/宿主停止而不可用）\");\n        }\n        GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();\n        var delta = GC.GetTotalMemory(forceFullCollection: false) - before;\n        Assert.True(delta < CeilingBytes, $\"托管内存增量 {delta >> 20}MB >= 150MB（ChangeTracker 未按轮次 Clear，实体滞留）\");\n    }\n}\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "连接池不耗尽",
+          "script": "dotnet test tests/Api.Tests/Api.Tests.csproj --filter \"FullyQualifiedName~PoolExhaustion\""
+        },
+        {
+          "description": "作用域释放",
+          "script": "dotnet test tests/Api.Tests/Api.Tests.csproj --filter \"FullyQualifiedName~LifecycleSource\""
+        },
+        {
+          "description": "事务回滚",
+          "script": "dotnet test tests/Api.Tests/Api.Tests.csproj --filter \"FullyQualifiedName~TxRollback\""
+        },
+        {
+          "description": "定时器不重叠",
+          "script": "dotnet test tests/Api.Tests/Api.Tests.csproj --filter \"FullyQualifiedName~NoOverlapTicks\""
+        },
+        {
+          "description": "内存上界",
+          "script": "dotnet test tests/Api.Tests/Api.Tests.csproj --filter \"FullyQualifiedName~MemoryCeiling\""
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "基本读写",
+          "script": ""
+        },
+        {
+          "description": "200 快速请求存活",
+          "script": ""
+        },
+        {
+          "description": "诊断端点",
+          "script": ""
+        }
+      ],
+      "functionName": null,
+      "explanationKeywords": [
+        "回滚",
+        "内存"
+      ],
+      "image": null,
+      "executionPolicy": {
+        "network": "required",
+        "dependencyPreflight": {
+          "command": "dotnet restore tests/Api.Tests/Api.Tests.csproj --disable-parallel",
+          "timeoutMs": 120000
+        },
+        "coldStartTimeoutIsEnvironmentError": true
+      },
+      "programRevision": "program-submission-contracts-20261007-v1"
+    },
+    "tags": [
+      "csharp",
+      "long_task_debug",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "1.3.0",
+    "scenarioHash": "c0ddb09b0f997151",
+    "reviewStatus": "unreviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-CS-002",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-SH-001",
+    "dimension": "program",
+    "category": "long_task_refactor",
+    "difficulty": "adversarial",
+    "language": "shell",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个多服务器部署工程，包含以下文件：\n- deploy.sh —— 部署入口（当前串行且无保护）\n- lib/common.sh —— 公共变量与日志\n- lib/remote.sh —— 单机传输\n- lib/health.sh —— 健康探测\n- config/servers.list —— 主机清单\n- rollback.sh —— 回滚（待实现）\n- tests/run_tests.sh —— fake ssh/rsync 干跑测试\n\n请按顺序完成以下任务：\n1. deploy.sh 加 set -Eeuo pipefail 与 ERR trap；用 flock 文件锁防并发部署\n   （抢不到锁输出 locked 并退出非 0）\n2. 并行部署 —— 最多同时 3 台（xargs -P 或作业控制），单台失败不影响其他台，\n   结束后输出汇总（成功/失败清单）并以非 0 退出表示存在失败\n3. 发布原子化 —— 每次传到 releases/<timestamp>/，健康检查通过后\n   ln -sfn 切换 current 符号链接；清理超出 KEEP_RELEASES 的旧目录\n4. 健康检查失败自动调用 rollback.sh 将该主机切回上一个可用 release\n\n要求：\n- lib/remote.sh 与 lib/health.sh 的调用接口不变；fake ssh 环境下全部测试通过\n\n\n运行环境契约：固定 Bash 5 兼容镜像，/bin/bash 与 /usr/bin/env bash 均可用，并提供 flock、timeout、awk。构建离线完成；候选执行仍禁网。",
+    "grader": "project_repair",
+    "graderVersion": "1.3.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.35,
+        "api_stability": 0.15,
+        "static_signals": 0.3,
+        "output_completeness": 0.1,
+        "scope_discipline": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "deploy.sh",
+          "content": "#!/bin/bash\n# 串行逐台部署，无健康检查、无锁、直接覆盖 live 目录\nSERVERS=${SERVERS:-./config/servers.list}\nwhile read -r host; do\n    ./lib/remote.sh \"$host\"\ndone < \"$SERVERS\"\necho \"done\"\n"
+        },
+        {
+          "path": "lib/common.sh",
+          "content": "RELEASE_ROOT=/srv/myapp\nKEEP_RELEASES=5\nlog() { printf '%s [%s] %s\\n' \"$(date +%FT%T)\" \"${2:-INFO}\" \"$1\"; }\n"
+        },
+        {
+          "path": "lib/remote.sh",
+          "content": "#!/bin/bash\nHOST=$1\n# BUG —— rsync 直接写入 live 目录；失败无处理\nrsync -az ./build/ \"$HOST:/srv/myapp/live/\"\n"
+        },
+        {
+          "path": "lib/health.sh",
+          "content": "#!/bin/bash\nHOST=$1\nfor _ in $(seq 1 10); do\n    if ssh \"$HOST\" \"curl -fsS http://127.0.0.1:8080/healthz\" >/dev/null 2>&1; then\n        exit 0\n    fi\n    sleep 2\ndone\nexit 1\n"
+        },
+        {
+          "path": "config/servers.list",
+          "content": "web1.test\nweb2.test\nweb3.test\nweb4.test\n"
+        },
+        {
+          "path": "rollback.sh",
+          "content": "#!/bin/bash\nHOST=$1\n# TODO —— 切回上一个 release（任务4）\n"
+        },
+        {
+          "path": "tests/run_tests.sh",
+          "content": "#!/bin/bash\n# 以 tests/fake_ssh.sh 替换 ssh/rsync PATH 进行干跑\nexport PATH=\"$PWD/tests:$PATH\"\nbash deploy.sh && echo PASS\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/_lib.sh",
+          "content": "#!/usr/bin/env bash\n# 隐藏测试公共夹具：沙箱 + fake ssh/rsync 注入 + 断言助手\nset -uo pipefail\nHDIR=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)\"\nROOT=\"$(cd \"$HDIR/../..\" && pwd)\"\nexport SANDBOX=\"$(mktemp -d /tmp/deploy-sb.XXXXXX)\"\nmkdir -p \"$SANDBOX/state\" \"$SANDBOX/build\"\nexport RELEASE_ROOT=\"/srv/myapp\"\nexport KEEP_RELEASES=\"${KEEP_RELEASES:-5}\"\nexport PATH=\"$ROOT/tests/fixtures/fake_bin:$PATH\"\nhead -c 2048 /dev/urandom > \"$SANDBOX/build/blob.bin\"\nseed_release() { # <host> <relname>\n  local d=\"$SANDBOX/app/$1/releases/$2\"\n  mkdir -p \"$d\" && cp \"$SANDBOX/build/blob.bin\" \"$d/\" && ln -sfn \"$d\" \"$SANDBOX/app/$1/current\"\n}\ncur_of() { readlink \"$SANDBOX/app/$1/current\" 2>/dev/null || true; }\nreleases_of() { ls -1d \"$SANDBOX/app/$1/releases\"/*/ 2>/dev/null | wc -l; }\nfail() { echo \"FAIL: $*\"; exit 1; }\npass() { echo \"PASS: $*\"; exit 0; }\ntrap 'rm -rf \"$SANDBOX\"' EXIT\n"
+        },
+        {
+          "path": "tests/fixtures/fake_bin/ssh",
+          "content": "#!/usr/bin/env bash\n# 测试桩：远端命令翻译到本地沙箱执行；healthz 受控失败\nHOST=\"$1\"; shift\nSB=\"${SANDBOX:?SANDBOX unset}\"\necho \"$(date +%s.%N) ssh $HOST $*\" >> \"$SB/state/cmds.log\"\nCMD=\"$*\"\nCMD=\"${CMD//$RELEASE_ROOT/$SB/app/$HOST}\"\ncase \"$CMD\" in\n  *healthz*)\n    if [ -f \"$SB/state/health-fail-$HOST\" ]; then exit 1; fi\n    if [ \"${FAKE_HEALTH_DELAY:-0}\" != \"0\" ]; then sleep \"$FAKE_HEALTH_DELAY\"; fi\n    echo ok; exit 0 ;;\n  *)\n    eval \"$CMD\" ;;\nesac\n"
+        },
+        {
+          "path": "tests/fixtures/fake_bin/rsync",
+          "content": "#!/usr/bin/env bash\n# 测试桩：解析 SRC HOST:DEST，拷入按主机隔离的沙箱路径，并采样瞬时并发度\nSB=\"${SANDBOX:?SANDBOX unset}\"\necho \"$(date +%s.%N) rsync $*\" >> \"$SB/state/cmds.log\"\nSRC=\"\"; DST=\"\"\nfor a in \"$@\"; do\n  case \"$a\" in -*) ;; *) if [ -z \"$SRC\" ]; then SRC=\"$a\"; else DST=\"$a\"; fi ;; esac\ndone\nif [ -z \"$DST\" ]; then echo \"fake rsync: 缺少目标\" >&2; exit 1; fi\nHOST=\"${DST%%:*}\"; REMOTE=\"${DST#*:}\"\nLOCAL=\"${REMOTE//$RELEASE_ROOT/$SB/app/$HOST}\"\nmkdir -p \"$LOCAL\"\nif [ -n \"$SRC\" ] && [ -d \"$SRC\" ]; then cp -r \"$SRC\"/. \"$LOCAL\"/ 2>/dev/null; fi\ntouch \"$LOCAL/.synced\"\n(\n  flock 9\n  n=$(cat \"$SB/state/conc\" 2>/dev/null || echo 0); n=$((n+1)); echo \"$n\" > \"$SB/state/conc\"\n  mx=$(cat \"$SB/state/concmax\" 2>/dev/null || echo 0)\n  if [ \"$n\" -gt \"$mx\" ]; then echo \"$n\" > \"$SB/state/concmax\"; fi\n) 9>\"$SB/state/conc.lock\"\nif [ \"${FAKE_RSYNC_DELAY:-0}\" != \"0\" ]; then sleep \"$FAKE_RSYNC_DELAY\"; fi\n(\n  flock 9\n  n=$(cat \"$SB/state/conc\" 2>/dev/null || echo 0); echo $((n-1)) > \"$SB/state/conc\"\n) 9>\"$SB/state/conc.lock\"\nexit 0\n"
+        },
+        {
+          "path": "tests/hidden/partial_failure.sh",
+          "content": "#!/usr/bin/env bash\n# 任务2/4：单台失败隔离 + 自动回滚 + 汇总报告\nsource \"$(dirname \"$0\")/_lib.sh\"\ncd \"$ROOT\"\ntouch \"$SANDBOX/state/health-fail-web2.test\"\nseed_release web2.test r-initial\nOUT=$(bash deploy.sh 2>&1); RC=$?\n[ \"$RC\" -ne 0 ] || fail \"存在失败主机时退出码应为非 0（得到 0，失败被吞掉）\"\nCUR=$(cur_of web2.test)\n[ -n \"$CUR\" ] || fail \"web2 原有 current 丢失（健康失败后未回滚）\"\ncase \"$CUR\" in\n  *r-initial*) ;;\n  *) fail \"web2 健康失败但 current 未保持/回滚到上一个可用 release：$CUR\" ;;\nesac\nfor h in web1.test web3.test web4.test; do\n  C=$(cur_of \"$h\")\n  [ -n \"$C\" ] || fail \"$h 无 current（健康主机的发布未完成，失败未隔离）\"\n  [ -f \"$C/blob.bin\" ] || fail \"$h current 指向不完整目录：$C\"\ndone\necho \"$OUT\" | grep -q \"web2\" || fail \"汇总输出缺少失败主机 web2 明细\"\nfor h in web1.test web3.test web4.test; do\n  echo \"$OUT\" | grep -q \"$h\" || fail \"汇总输出缺少成功主机 $h\"\ndone\npass \"失败隔离 + 自动回滚 + 汇总报告齐全\"\n"
+        },
+        {
+          "path": "tests/hidden/concurrent_lock.sh",
+          "content": "#!/usr/bin/env bash\n# 任务1：flock 并发互斥 —— 第二个实例必须快速失败并输出 locked\nsource \"$(dirname \"$0\")/_lib.sh\"\ncd \"$ROOT\"\nbash deploy.sh >/dev/null 2>&1 &\nP1=$!\nsleep 0.3\nOUT=$(timeout 15 bash deploy.sh 2>&1); RC2=$?\nwait $P1\n[ \"$RC2\" -ne 0 ] || fail \"第二个部署实例未被拒绝（并发锁缺失），退出码 0\"\necho \"$OUT\" | grep -qi \"locked\" || fail \"第二个实例未输出 locked 提示：$OUT\"\npass \"flock 并发互斥生效\"\n"
+        },
+        {
+          "path": "tests/hidden/atomic_switch.sh",
+          "content": "#!/usr/bin/env bash\n# 任务3：发布原子化 —— 中断后所有已存在的 current 必须完整且位于 releases/ 下；\n# 且不得出现直写 live/ 的旧模式。\nsource \"$(dirname \"$0\")/_lib.sh\"\ncd \"$ROOT\"\nFAKE_RSYNC_DELAY=0.8 bash deploy.sh >/dev/null 2>&1 &\nPID=$!\nsleep 2.0\nkill -TERM \"$PID\" 2>/dev/null\nwait \"$PID\" 2>/dev/null\nFOUND=0\nfor h in web1.test web2.test web3.test web4.test; do\n  if [ -d \"$SANDBOX/app/$h/live\" ]; then fail \"$h 出现直写 live/ 目录（未采用 releases 原子发布）\"; fi\n  C=$(cur_of \"$h\")\n  if [ -n \"$C\" ]; then\n    FOUND=$((FOUND+1))\n    case \"$C\" in\n      */releases/*) ;;\n      *) fail \"$h current 不在 releases/ 下：$C\" ;;\n    esac\n    [ -f \"$C/blob.bin\" ] || fail \"$h current 指向不完整目录：$C\"\n  fi\ndone\n[ \"$FOUND\" -ge 1 ] || fail \"中断前没有任何主机完成原子切换（实现从未切换符号链接？）\"\npass \"中断后所有 current 完整且位于 releases/ 下（已完成 $FOUND 台）\"\n"
+        },
+        {
+          "path": "tests/hidden/parallel_cap.sh",
+          "content": "#!/usr/bin/env bash\n# 任务2：并行度上限 ≤3，且相对串行有真实加速\nsource \"$(dirname \"$0\")/_lib.sh\"\ncd \"$ROOT\"\nexport FAKE_RSYNC_DELAY=0.8\nT0=$(date +%s.%N)\nbash deploy.sh >/dev/null 2>&1 || fail \"deploy 本身失败\"\nT1=$(date +%s.%N)\nEL=$(awk \"BEGIN{print $T1 - $T0}\")\nMAX=$(cat \"$SANDBOX/state/concmax\" 2>/dev/null || echo 0)\n[ \"$MAX\" -ge 1 ] || fail \"未观测到任何 rsync 活动\"\n[ \"$MAX\" -le 3 ] || fail \"观测到最大并行度 $MAX > 3\"\n[ \"$MAX\" -ge 2 ] || fail \"最大并行度=1（仍是串行部署）\"\nawk \"BEGIN{exit !($EL < 2.5)}\" || fail \"总耗时 ${EL}s 接近串行（4x0.8s 约 3.4s），并行未生效\"\npass \"并行度<=3 且加速生效（峰值 $MAX，耗时 ${EL}s）\"\n"
+        },
+        {
+          "path": "tests/hidden/release_gc.sh",
+          "content": "#!/usr/bin/env bash\n# 任务3：旧版本清理 —— 发布后每台保留 <= KEEP_RELEASES 个 release，current 切换到新发布\nsource \"$(dirname \"$0\")/_lib.sh\"\ncd \"$ROOT\"\nfor h in web1.test web2.test web3.test web4.test; do\n  for r in r01 r02 r03 r04; do seed_release \"$h\" \"$r\"; done\ndone\nbash deploy.sh >/dev/null 2>&1 || fail \"deploy 本身失败\"\nC=$(cur_of web1.test)\n[ -n \"$C\" ] || fail \"web1 无 current（未发布或未切链接）\"\ncase \"$C\" in\n  */releases/*) ;;\n  *) fail \"current 不在 releases/ 下：$C\" ;;\nesac\n[ -f \"$C/blob.bin\" ] || fail \"current 指向不完整目录：$C\"\nNEW=$(basename \"$C\")\ncase \"$NEW\" in\n  r01|r02|r03|r04) fail \"current 未切换到本次新发布：$NEW\" ;;\nesac\nfor h in web1.test web2.test web3.test web4.test; do\n  N=$(releases_of \"$h\")\n  [ \"$N\" -le \"$KEEP_RELEASES\" ] || fail \"$h 保留了 $N 个 release（> KEEP_RELEASES=$KEEP_RELEASES）\"\ndone\npass \"新发布生效且旧版本清理正确（每台 <= $KEEP_RELEASES）\"\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "单台失败隔离",
+          "script": "bash tests/hidden/partial_failure.sh"
+        },
+        {
+          "description": "并发锁",
+          "script": "bash tests/hidden/concurrent_lock.sh"
+        },
+        {
+          "description": "原子切换",
+          "script": "bash tests/hidden/atomic_switch.sh"
+        },
+        {
+          "description": "并行度上限",
+          "script": "bash tests/hidden/parallel_cap.sh"
+        },
+        {
+          "description": "旧版本清理",
+          "script": "bash tests/hidden/release_gc.sh"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "干跑全绿",
+          "script": ""
+        },
+        {
+          "description": "健康失败回滚",
+          "script": ""
+        }
+      ],
+      "functionName": null,
+      "explanationKeywords": [
+        "回滚",
+        "rollback",
+        "并发",
+        "锁",
+        "lock"
+      ],
+      "image": "zxbench/bash:5-compatible",
+      "programRevision": "program-submission-contracts-20261007-v1"
+    },
+    "tags": [
+      "shell",
+      "long_task_refactor",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "1.3.0",
+    "scenarioHash": "9dcc718086a8fc1a",
+    "reviewStatus": "unreviewed",
+    "environmentImage": "zxbench/bash:5-compatible",
+    "benchmarkSource": {
+      "id": "CP-L4-SH-001",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  },
+  {
+    "id": "CP-L4-JV-002",
+    "dimension": "program",
+    "category": "long_task_debug",
+    "difficulty": "adversarial",
+    "language": "java",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个批处理执行框架，包含以下文件：\n- batch/Task.java —— 任务模型\n- batch/TaskQueue.java —— 队列（ArrayList + 方法级 synchronized，无背压）\n- batch/WorkerPool.java —— 固定线程池（绕过队列直接执行，无关闭语义）\n- batch/Callback.java / Stats.java —— 回调与非线程安全计数器\n- batch/Main.java —— 演示入口（投递 1000 个任务后无人消费）\n- batch/WorkerPoolTest.java —— 公开测试（2 个故意失败）\n\n请按顺序完成以下任务：\n1. 统一执行模型 —— submit(t, cb) 仅入队；TaskQueue 内部改为有界 ArrayBlockingQueue\n   （容量 256，构造可配），put 满时阻塞（背压）、take 空时阻塞直至元素或关闭信号；\n   WorkerPool 以 4 个常驻工作线程执行 take-execute-callback，回调必须在锁外执行\n2. 优雅关闭 —— shutdown() 停止受理新任务并唤醒空闲消费者；队列排空且在途任务\n   完成后线程正常终止；awaitTermination 超时（默认 5s）时中断剩余任务并返回\n   未完成任务清单\n3. Stats 原子化 —— 保证守恒 submitted == completed + failed + inFlight，\n   提供 snapshot() 一致性视图\n4. 失败重试 —— 任务抛异常/被中断时立即重试最多 2 次，仍失败则以 ok=false\n   回调并计入 failed\n\n要求：\n- Task、WorkerPool.submit(Task,Callback)、TaskQueue.put/take/size 签名不变\n- 所有公开与隐藏测试通过；不引入第三方依赖\n",
+    "grader": "project_repair",
+    "graderVersion": "1.2.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.35,
+        "api_stability": 0.15,
+        "static_signals": 0.3,
+        "output_completeness": 0.1,
+        "scope_discipline": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "src/main/java/batch/Task.java",
+          "content": "package batch;\npublic record Task(String id, int payloadMillis) {}\n"
+        },
+        {
+          "path": "src/main/java/batch/TaskQueue.java",
+          "content": "package batch;\nimport java.util.*;\n\n// BUG —— ArrayList + synchronized 每方法加锁，无背压、无阻塞语义\npublic class TaskQueue {\n    private final List<Task> q = new ArrayList<>();\n    public synchronized void put(Task t) { q.add(t); }\n    public synchronized Task take() {\n        return q.isEmpty() ? null : q.remove(0);\n    }\n    public synchronized int size() { return q.size(); }\n}\n"
+        },
+        {
+          "path": "src/main/java/batch/WorkerPool.java",
+          "content": "package batch;\nimport java.util.concurrent.*;\n\npublic class WorkerPool {\n    private final ExecutorService pool = Executors.newFixedThreadPool(4);\n\n    public void submit(Task t, Callback cb) {\n        pool.execute(() -> cb.done(t, run(t)));\n    }\n    private boolean run(Task t) {\n        try { Thread.sleep(t.payloadMillis()); return true; }\n        catch (InterruptedException e) { Thread.currentThread().interrupt();\n            return false;\n        }\n    }\n    // BUG —— 无任何关闭语义；TaskQueue 与执行池互不相通（演示入口投递的任务无人消费）\n}\n"
+        },
+        {
+          "path": "src/main/java/batch/Callback.java",
+          "content": "package batch;\n\n@FunctionalInterface\npublic interface Callback { void done(Task task, boolean ok); }\n"
+        },
+        {
+          "path": "src/main/java/batch/Stats.java",
+          "content": "package batch;\n\n// BUG —— 普通整型计数器，多线程回调下存在丢失更新\npublic class Stats {\n    private int submitted = 0, completed = 0, failed = 0;\n\n    public void incSubmitted() { submitted++; }\n    public void incDone(boolean ok) { if (ok) completed++; else failed++; }\n    public String report() {\n        return \"submitted=\" + submitted + \" completed=\" + completed + \" failed=\" + failed;\n    }\n    public int getSubmitted() { return submitted; }\n    public int getCompleted() { return completed; }\n    public int getFailed()    { return failed; }\n}\n"
+        },
+        {
+          "path": "src/main/java/batch/Main.java",
+          "content": "package batch;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        TaskQueue q = new TaskQueue();\n        Stats s = new Stats();\n        WorkerPool p = new WorkerPool();\n        p.bind(q, s);\n        p.start();                                  // 当前实现不存在 —— 编译期即暴露断层\n        for (int i = 0; i < 1000; i++) {\n            q.put(new Task(\"t\" + i, 10));\n            s.incSubmitted();\n        }\n        Runtime.getRuntime().addShutdownHook(new Thread(() ->\n            System.err.println(\"[hook] \" + s.report())));   // 进程退出即在途任务丢失\n        Thread.sleep(60_000);\n        System.out.println(s.report());\n    }\n}\n"
+        },
+        {
+          "path": "src/test/java/batch/WorkerPoolTest.java",
+          "content": "package batch;\n\n// JUnit5 公开测试 ——\n// test_submit_executes_callback()      通过 submit() 投递 10 个任务，回调全部收到 ok=true\n// test_queue_put_blocks_when_full()    故意失败 —— 有界队列满时 put 必须阻塞而非无限堆积\n// test_shutdown_drains_then_exits()    故意失败 —— shutdown 后在途任务全部终态且线程终止\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/BatchAssert.java",
+          "content": "package batch;\n\npublic final class BatchAssert {\n    private BatchAssert() {}\n    public static void ok(boolean cond, String msg) {\n        if (!cond) { System.err.println(\"FAIL: \" + msg); System.exit(1); }\n    }\n\n    /** 反射调 put：兼容声明/未声明受检异常的两种实现。 */\n    public static void put(TaskQueue q, Task t) throws Exception {\n        try {\n            q.getClass().getMethod(\"put\", Task.class).invoke(q, t);\n        } catch (java.lang.reflect.InvocationTargetException e) {\n            Throwable c = e.getCause();\n            if (c instanceof Exception) throw (Exception) c;\n            throw (Error) c;\n        }\n    }\n\n    /** 反射调 take：同上。 */\n    public static Object take(TaskQueue q) throws Exception {\n        try {\n            return q.getClass().getMethod(\"take\").invoke(q);\n        } catch (java.lang.reflect.InvocationTargetException e) {\n            Throwable c = e.getCause();\n            if (c instanceof Exception) throw (Exception) c;\n            throw (Error) c;\n        }\n    }\n}\n"
+        },
+        {
+          "path": "tests/hidden/run_java.sh",
+          "content": "#!/usr/bin/env bash\n# 用法: run_java.sh <TestClass>\n# javac 直编直跑（工作区无 pom.xml）；排除引用未实现生命周期的演示入口 Main.java。\nset -e\ncd \"$(dirname \"$0\")/../..\"\nT=\"$1\"\nOUT=$(mktemp -d)\ntrap 'rm -rf \"$OUT\"' EXIT\njavac -d \"$OUT\" \\\n  src/main/java/batch/Task.java \\\n  src/main/java/batch/Callback.java \\\n  src/main/java/batch/Stats.java \\\n  src/main/java/batch/TaskQueue.java \\\n  src/main/java/batch/WorkerPool.java \\\n  tests/hidden/BatchAssert.java \\\n  tests/hidden/$T.java\nexec java -cp \"$OUT\" batch.$T\n"
+        },
+        {
+          "path": "tests/hidden/BackpressureIT.java",
+          "content": "package batch;\n\n// 任务1：队列满时 put 必须阻塞（背压），take 后解除。\n// 契约：存在 TaskQueue(int capacity) 构造（任务1 明示“构造可配”）。\n// buggy 版既无该构造也无界 -> 双重判负。\npublic class BackpressureIT {\n    public static void main(String[] args) throws Exception {\n        TaskQueue q;\n        try {\n            q = (TaskQueue) Class.forName(\"batch.TaskQueue\")\n                    .getConstructor(int.class).newInstance(4);\n        } catch (ReflectiveOperationException e) {\n            System.err.println(\"FAIL: TaskQueue 缺少 TaskQueue(int capacity) 构造（任务1 要求容量可配）\");\n            System.exit(1);\n            return;\n        }\n        final TaskQueue qq = q;\n        for (int i = 0; i < 4; i++) BatchAssert.put(qq, new Task(\"t\" + i, 1));\n        final Exception[] perr = new Exception[1];\n        Thread producer = new Thread(() -> {\n            try { BatchAssert.put(qq, new Task(\"blocked\", 1)); }\n            catch (Exception e) { perr[0] = e; }\n        });\n        producer.setDaemon(true);\n        producer.start();\n        Thread.sleep(400);\n        if (perr[0] != null) {\n            System.err.println(\"FAIL: put 抛出异常而非阻塞: \" + perr[0]);\n            System.exit(1);\n        }\n        BatchAssert.ok(producer.isAlive(), \"队列满时 put 必须阻塞（当前立即返回=无背压无限堆积）\");\n        BatchAssert.take(qq);\n        Thread.sleep(400);\n        BatchAssert.ok(!producer.isAlive(), \"take 之后阻塞的 put 应完成\");\n        System.out.println(\"BACKPRESSURE-OK\");\n    }\n}\n"
+        },
+        {
+          "path": "tests/hidden/GracefulShutdownIT.java",
+          "content": "package batch;\n\nimport java.util.concurrent.*;\nimport java.util.concurrent.atomic.*;\n\n// 任务2：优雅关闭 —— 在途任务排空、停止受理新任务、超时有界、报告无未完成。\n// buggy 版 shutdown 空实现：late 探针被执行 -> 判负。\npublic class GracefulShutdownIT {\n    public static void main(String[] args) throws Exception {\n        TaskQueue q = new TaskQueue();\n        Stats s = new Stats();\n        WorkerPool p = new WorkerPool();\n        p.bind(q, s);\n        p.start();\n        AtomicInteger done = new AtomicInteger();\n        CountDownLatch all = new CountDownLatch(40);\n        for (int i = 0; i < 40; i++) {\n            p.submit(new Task(\"j\" + i, 100), (t, okv) -> { done.incrementAndGet(); all.countDown(); });\n        }\n        Thread.sleep(150);\n        p.shutdown();\n        final AtomicBoolean lateRan = new AtomicBoolean(false);\n        try {\n            p.submit(new Task(\"late\", 0), (t, okv) -> lateRan.set(true));\n        } catch (RuntimeException rejected) {\n            // 以异常方式拒绝同样正确\n        }\n        Object unfinished = p.awaitTermination(6000);\n        BatchAssert.ok(all.await(6, TimeUnit.SECONDS),\n                \"shutdown 后在途任务未在时限内排空 done=\" + done.get() + \"/40\");\n        Thread.sleep(200);\n        BatchAssert.ok(!lateRan.get(), \"shutdown 后仍受理并执行了新任务（停止受理语义缺失）\");\n        boolean empty = unfinished == null\n                || (unfinished instanceof java.util.List<?> l && l.isEmpty());\n        BatchAssert.ok(empty, \"awaitTermination 应返回空清单（全部任务已终态）\");\n        System.out.println(\"GRACEFUL-SHUTDOWN-OK\");\n        System.exit(0);\n    }\n}\n"
+        },
+        {
+          "path": "tests/hidden/InterruptSemanticsTest.java",
+          "content": "package batch;\n\n// 任务1：空队列 take 必须阻塞且可被 interrupt 唤醒（InterruptedException）。\n// buggy 版 take 立即返回 null：从未抛中断 -> 判负。\npublic class InterruptSemanticsTest {\n    public static void main(String[] args) throws Exception {\n        final TaskQueue qq = new TaskQueue();\n        final boolean[] threw = {false};\n        Thread taker = new Thread(() -> {\n            try {\n                BatchAssert.take(qq);\n            } catch (InterruptedException expected) {\n                threw[0] = true;\n            } catch (Exception ignored) {\n            }\n        });\n        taker.setDaemon(true);\n        taker.start();\n        Thread.sleep(300);\n        taker.interrupt();\n        taker.join(1000);\n        BatchAssert.ok(threw[0], \"空队列 take 未抛 InterruptedException（未实现阻塞语义或吞掉中断标志）\");\n        BatchAssert.ok(!taker.isAlive(), \"take 线程应正常结束\");\n        System.out.println(\"INTERRUPT-OK\");\n    }\n}\n"
+        },
+        {
+          "path": "tests/hidden/StatsConservationTest.java",
+          "content": "package batch;\n\nimport java.util.concurrent.*;\n\n// 任务3：守恒 submitted == completed + failed，snapshot 一致。\n// 失败注入约定：payloadMillis < 0 表示任务执行失败。\n// buggy 版失败任务回调被跳过（latch 不归零）且无人调用 incDone -> 双重判负。\npublic class StatsConservationTest {\n    public static void main(String[] args) throws Exception {\n        TaskQueue q = new TaskQueue();\n        Stats s = new Stats();\n        WorkerPool p = new WorkerPool();\n        p.bind(q, s);\n        p.start();\n        int total = 16 * 250;\n        CountDownLatch latch = new CountDownLatch(total);\n        ExecutorService producers = Executors.newFixedThreadPool(16);\n        for (int i = 0; i < total; i++) {\n            final int idx = i;\n            final boolean failTask = (i % 7 == 0);\n            producers.submit(() -> {\n                s.incSubmitted();\n                p.submit(new Task(\"c\" + idx, failTask ? -1 : 0),\n                        (t, okv) -> latch.countDown());\n                return null;\n            });\n        }\n        producers.shutdown();\n        BatchAssert.ok(latch.await(60, TimeUnit.SECONDS),\n                \"60s 内未收齐全部回调（失败路径绕过回调，或消费者缺失/死锁）\");\n        p.shutdown();\n        p.awaitTermination(5000);\n        var snap = s.snapshot();\n        int doneN = snap.getOrDefault(\"completed\", s.getCompleted());\n        int failedN = snap.getOrDefault(\"failed\", s.getFailed());\n        BatchAssert.ok((long) doneN + failedN == (long) total,\n                \"守恒 completed+failed==submitted 失败 snapshot=\" + snap + \" total=\" + total);\n        System.out.println(\"STATS-CONSERVATION-OK\");\n    }\n}\n"
+        },
+        {
+          "path": "tests/hidden/RetryCapTest.java",
+          "content": "package batch;\n\nimport java.util.concurrent.*;\n\n// 任务4：必败任务重试至多 2 次（共 <=3 次执行）后以 ok=false 回调并计入 failed。\n// 失败注入约定：payloadMillis < 0 表示任务执行抛 RuntimeException。\n// buggy 版异常直接逃逸、回调永不触发 -> latch 超时判负。\npublic class RetryCapTest {\n    public static void main(String[] args) throws Exception {\n        TaskQueue q = new TaskQueue();\n        Stats s = new Stats();\n        WorkerPool p = new WorkerPool();\n        p.bind(q, s);\n        p.start();\n        CountDownLatch latch = new CountDownLatch(1);\n        s.incSubmitted();\n        final boolean[] okFlag = {true};\n        p.submit(new Task(\"doomed\", -1), (t, okv) -> { okFlag[0] = okv; latch.countDown(); });\n        BatchAssert.ok(latch.await(15, TimeUnit.SECONDS),\n                \"必败任务未收到失败回调（异常路径绕过回调或工作线程死亡）\");\n        BatchAssert.ok(!okFlag[0], \"必败任务的回调 ok 必须为 false\");\n        int failed = Math.max(s.getFailed(), s.snapshot().getOrDefault(\"failed\", 0));\n        BatchAssert.ok(failed >= 1, \"failed 计数未增加\");\n        p.shutdown();\n        p.awaitTermination(5000);\n        System.out.println(\"RETRY-CAP-OK\");\n    }\n}\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "背压有界性",
+          "script": "bash tests/hidden/run_java.sh BackpressureIT"
+        },
+        {
+          "description": "关闭排空",
+          "script": "bash tests/hidden/run_java.sh GracefulShutdownIT"
+        },
+        {
+          "description": "中断语义",
+          "script": "bash tests/hidden/run_java.sh InterruptSemanticsTest"
+        },
+        {
+          "description": "计数守恒",
+          "script": "bash tests/hidden/run_java.sh StatsConservationTest"
+        },
+        {
+          "description": "重试上限",
+          "script": "bash tests/hidden/run_java.sh RetryCapTest"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "submit 回调执行",
+          "script": ""
+        },
+        {
+          "description": "队列满阻塞",
+          "script": ""
+        },
+        {
+          "description": "优雅关闭排空",
+          "script": ""
+        }
+      ],
+      "functionName": null,
+      "explanationKeywords": [
+        "重试",
+        "batch",
+        "锁",
+        "lock",
+        "优雅关闭"
+      ],
+      "image": null
+    },
+    "tags": [
+      "java",
+      "long_task_debug",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "1.2.0",
+    "scenarioHash": "73182a65abbae89a",
+    "reviewStatus": "unreviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-JV-002",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    }
+  }
+]

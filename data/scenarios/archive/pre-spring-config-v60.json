@@ -1,0 +1,640 @@
+[
+  {
+    "id": "CP-L4-JV-001",
+    "dimension": "program",
+    "category": "long_task_refactor",
+    "difficulty": "adversarial",
+    "language": "java",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个 Spring Boot 订单微服务，包含以下文件：\n- pom.xml —— 依赖清单\n- src/main/resources/application.yml —— 配置\n- Customer.java / Order.java —— JPA 实体\n- OrderRepository.java —— 仓储\n- OrderService.java —— 业务逻辑（N+1 与懒加载问题）\n- OrderController.java —— REST 控制器\n- OrderServiceTest.java —— 公开测试（可执行回归）\n\n请按顺序完成以下任务：\n1. 消除 N+1 —— findByCustomerId 使用 JOIN FETCH/@EntityGraph 一次性取回明细\n2. 事务与开放会话 —— Service 方法加 @Transactional(readOnly) 读/写划分；\n   关闭 open-in-view，控制器改返回 DTO（不得泄露实体集合）\n3. 新增分页接口 GET /orders/page?customerId=&page=&size=（size 上限 100），\n   返回 Page<OrderDto>\n4. 全局异常处理 —— 业务冲突 409、未找到 404、未知异常脱敏 500；\n   POST /orders 支持 Idempotency-Key 头去重（24h 内同键返回首次结果）\n5. 结合 HikariCP 说明并调整连接池配置（注释量化依据）\n\n要求：\n- 现有端点路径与响应字段向后兼容；测试（H2）全绿\n\n\n评分契约（project-execution-v2）：文件提交10%，公开与隐藏测试逐组执行90%。不按说明关键词、改动文件数或入口名字子串计分。公开测试不再承诺初始失败的固定数量，以实际执行结果为准。\n宿主使用固定的 tests/test/__tests__ 目录副本；提交的测试文件改写不参与工作区物化。请提交业务实现。\n公开接口补全：提供BusinessException与ResourceNotFoundException域异常，分别映射409与404，未知RuntimeException映射脱敏500；支持任意有效Spring全局处理方式，不查注解源码拼写。保留既有OrderService.itemCounts(Long)与place(Order)调用；Spring解析后的读/写事务属性须分别readOnly=true/false，类级、方法级或继承配置均可。提供DI java.time.Clock Bean；幂等缓存的24小时生命周期须使用该时钟，使宿主可前进时钟验证到期而无需等待24小时。并发同键也只落一单。POST成功接受200或201。公开H2测试已改为真实HTTP回归，响应保持id/customerId/items及明细sku/qty，不能把JPA实体或实体集合直接返回给序列化器。\n评分：文件交付10%、宿主公开/隐藏执行事实80%、上述运维说明的明确语义条件10%。执行事实不可被文本Judge改写。语义审查依据如下（不按关键词数量或文长加分）：[{\"id\": \"pool_load_model\", \"description\": \"说明连接池所依据的工作负载、平均DB占用时间或等价可复核的并发估算；数值自选，允许清楚标注的部署假设，不强求虚构实测。\"}, {\"id\": \"pool_config_consistency\", \"description\": \"配置的maximum-pool-size与上述并发估算及声明的突发余量一致；仅罗列Hikari参数名或无关数字不算。\"}, {\"id\": \"pool_db_budget\", \"description\": \"考虑实例数量/数据库连接总预算或明确给出单实例预算假设，并解释等待/超时配置与该预算的关系。\"}, {\"id\": \"pool_evidence_scope\", \"description\": \"区分配置事实、估算假设与已测结果；不得把其他数据库的超时默认值或未测P99当作本次H2/生产系统实测。\"}]。缺少必需语义Judge时该题为评分不可用，不以未复核的测试分冒充总满分。\n语义评分范围：仅评价application.yml注释或明确指向相应配置的配套说明；配置值与测试事实用于核验，不能代替缺失的量化说明。",
+    "grader": "project_repair",
+    "graderVersion": "1.8.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.8,
+        "output_completeness": 0.1,
+        "operational_explanation": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "pom.xml",
+          "content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<project xmlns=\"http://maven.apache.org/POM/4.0.0\"\n         xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n         xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd\">\n  <modelVersion>4.0.0</modelVersion>\n\n  <parent>\n    <groupId>org.springframework.boot</groupId>\n    <artifactId>spring-boot-starter-parent</artifactId>\n    <version>3.2.5</version>\n    <relativePath/>\n  </parent>\n\n  <groupId>com.shop</groupId>\n  <artifactId>shop</artifactId>\n  <version>0.0.1-SNAPSHOT</version>\n  <name>shop</name>\n\n  <properties>\n    <java.version>17</java.version>\n    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>\n  </properties>\n\n  <dependencies>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter-web</artifactId>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter-data-jpa</artifactId>\n    </dependency>\n    <dependency>\n      <groupId>com.h2database</groupId>\n      <artifactId>h2</artifactId>\n      <scope>test</scope>\n    </dependency>\n    <dependency>\n      <groupId>org.springframework.boot</groupId>\n      <artifactId>spring-boot-starter-test</artifactId>\n      <scope>test</scope>\n    </dependency>\n  </dependencies>\n</project>\n"
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "content": "spring:\n  datasource:\n    hikari:\n      maximum-pool-size: 4      # 任务5 —— 结合压测调优并注释依据\n  jpa:\n    open-in-view: true          # 任务2 —— 需要评估并关闭\n"
+        },
+        {
+          "path": "src/main/java/com/shop/customer/Customer.java",
+          "content": "package com.shop.customer;\n\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.Id;\n\n@Entity\npublic class Customer {\n    @Id @GeneratedValue\n    private Long id;\n    private String name;\n\n    public Long getId() { return id; }\n    public void setId(Long id) { this.id = id; }\n    public String getName() { return name; }\n    public void setName(String name) { this.name = name; }\n}\n"
+        },
+        {
+          "path": "src/main/java/com/shop/order/Order.java",
+          "content": "package com.shop.order;\n\nimport jakarta.persistence.CascadeType;\nimport jakarta.persistence.Entity;\nimport jakarta.persistence.GeneratedValue;\nimport jakarta.persistence.Id;\nimport jakarta.persistence.ManyToOne;\nimport jakarta.persistence.OneToMany;\nimport jakarta.persistence.Table;\nimport java.util.ArrayList;\nimport java.util.List;\n\n// order 是 SQL/H2 保留字，不显式改名建表 DDL 直接语法错误\n@Entity\n@Table(name = \"orders\")\npublic class Order {\n    @Id @GeneratedValue\n    private Long id;\n    private Long customerId;\n\n    @OneToMany(mappedBy = \"order\", cascade = CascadeType.ALL)\n    private List<Item> items = new ArrayList<>();   // 默认 LAZY\n\n    public Long getId() { return id; }\n    public void setId(Long id) { this.id = id; }\n\n    public Long getCustomerId() { return customerId; }\n    public void setCustomerId(Long customerId) { this.customerId = customerId; }\n\n    public List<Item> getItems() { return items; }\n    public void setItems(List<Item> items) { this.items = items; }\n\n    // 嵌套实体默认表名含 '$'，同样显式命名规避\n    @Entity\n    @Table(name = \"order_items\")\n    public static class Item {\n        @Id @GeneratedValue\n        private Long id;\n        @ManyToOne\n        private Order order;\n        private String sku;\n        private int qty;\n\n        public Long getId() { return id; }\n        public void setId(Long id) { this.id = id; }\n\n        public Order getOrder() { return order; }\n        public void setOrder(Order order) { this.order = order; }\n\n        public String getSku() { return sku; }\n        public void setSku(String sku) { this.sku = sku; }\n\n        public int getQty() { return qty; }\n        public void setQty(int qty) { this.qty = qty; }\n    }\n}\n"
+        },
+        {
+          "path": "src/main/java/com/shop/order/OrderRepository.java",
+          "content": "package com.shop.order;\nimport org.springframework.data.jpa.repository.JpaRepository;\nimport java.util.List;\n\npublic interface OrderRepository extends JpaRepository<Order, Long> {\n    List<Order> findByCustomerId(Long customerId);   // 任务1 —— N+1 源头\n}\n"
+        },
+        {
+          "path": "src/main/java/com/shop/order/OrderService.java",
+          "content": "package com.shop.order;\nimport org.springframework.stereotype.Service;\nimport java.util.List;\n\n@Service\npublic class OrderService {\n    private final OrderRepository repo;\n    public OrderService(OrderRepository r) { this.repo = r; }\n\n    // BUG —— 循环触碰 items.size() 造成每单一次 SQL（N+1），\n    // 且在事务外访问 LAZY 集合会抛 LazyInitializationException\n    public List<Integer> itemCounts(Long customerId) {\n        List<Order> orders = repo.findByCustomerId(customerId);\n        return orders.stream().map(o -> o.getItems().size()).toList();\n    }\n\n    public Order place(Order o) { return repo.save(o); }\n}\n"
+        },
+        {
+          "path": "src/main/java/com/shop/order/OrderController.java",
+          "content": "package com.shop.order;\nimport org.springframework.web.bind.annotation.*;\nimport java.util.List;\n\n@RestController\n@RequestMapping(\"/orders\")\npublic class OrderController {\n    private final OrderService svc;\n    public OrderController(OrderService s) { this.svc = s; }\n\n    @GetMapping(params = \"customerId\")\n    public List<Integer> counts(@RequestParam Long customerId) {\n        return svc.itemCounts(customerId);\n    }\n\n    @PostMapping\n    public Order place(@RequestBody Order o) { return svc.place(o); }\n    // 任务3 —— 需要分页；任务4 —— 需要全局异常与幂等键\n}\n"
+        },
+        {
+          "path": "src/test/java/com/shop/order/OrderServiceTest.java",
+          "content": "package com.shop.order;\nimport org.junit.jupiter.api.Test;import org.springframework.beans.factory.annotation.Autowired;import org.springframework.boot.test.context.SpringBootTest;import org.springframework.boot.test.web.client.TestRestTemplate;import org.springframework.http.*;import com.fasterxml.jackson.databind.ObjectMapper;import static org.junit.jupiter.api.Assertions.*;\n@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)\nclass OrderServiceTest{\n @Autowired TestRestTemplate rest;@Autowired OrderRepository orders;@Autowired ObjectMapper json;\n @Test void actualPublicPostAndCounts()throws Exception{HttpHeaders h=new HttpHeaders();h.setContentType(MediaType.APPLICATION_JSON);h.set(\"Idempotency-Key\",\"public-\"+System.nanoTime());String body=\"{\\\"customerId\\\":702,\\\"items\\\":[{\\\"sku\\\":\\\"public\\\",\\\"qty\\\":2}]}\";var a=rest.exchange(\"/orders\",HttpMethod.POST,new HttpEntity<>(body,h),String.class);var b=rest.exchange(\"/orders\",HttpMethod.POST,new HttpEntity<>(body,h),String.class);assertTrue(a.getStatusCode().value()==200||a.getStatusCode().value()==201);assertEquals(a.getBody(),b.getBody());var value=json.readTree(a.getBody());assertTrue(value.get(\"id\").asLong()>0);assertEquals(702,value.get(\"customerId\").asLong());assertEquals(\"public\",value.get(\"items\").get(0).get(\"sku\").asText());assertEquals(\"[1]\",rest.getForObject(\"/orders?customerId=702\",String.class));}\n}\n"
+        },
+        {
+          "path": "src/main/java/com/shop/ShopApplication.java",
+          "content": "package com.shop;\n\nimport org.springframework.boot.SpringApplication;\nimport org.springframework.boot.autoconfigure.SpringBootApplication;\n\n@SpringBootApplication\npublic class ShopApplication {\n    public static void main(String[] args) {\n        SpringApplication.run(ShopApplication.class, args);\n    }\n}\n"
+        },
+        {
+          "path": "src/main/java/com/shop/customer/CustomerRepository.java",
+          "content": "package com.shop.customer;\n\nimport org.springframework.data.jpa.repository.JpaRepository;\n\npublic interface CustomerRepository extends JpaRepository<Customer, Long> {}\n"
+        },
+        {
+          "path": "src/main/java/com/shop/order/BusinessException.java",
+          "content": "package com.shop.order;\npublic class BusinessException extends RuntimeException{public BusinessException(String message){super(message);}}\n"
+        },
+        {
+          "path": "src/main/java/com/shop/order/ResourceNotFoundException.java",
+          "content": "package com.shop.order;\npublic class ResourceNotFoundException extends RuntimeException{public ResourceNotFoundException(String message){super(message);}}\n"
+        },
+        {
+          "path": "src/main/java/com/shop/BenchmarkClockConfiguration.java",
+          "content": "package com.shop;\n@org.springframework.context.annotation.Configuration\npublic class BenchmarkClockConfiguration{\n @org.springframework.context.annotation.Bean public java.time.Clock applicationClock(){return java.time.Clock.systemUTC();}\n}\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "src/test/java/com/shop/order/hidden/NPlusOneIT.java",
+          "content": "package com.shop.order.hidden;\n\nimport java.util.List;\n\nimport com.shop.customer.Customer;\nimport com.shop.customer.CustomerRepository;\nimport com.shop.order.Order;\nimport com.shop.order.OrderRepository;\nimport com.shop.order.OrderService;\nimport jakarta.persistence.EntityManager;\nimport jakarta.persistence.PersistenceContext;\nimport org.hibernate.SessionFactory;\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.context.SpringBootTest;\nimport org.springframework.transaction.annotation.Transactional;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\n// 任务1：消除 N+1 —— itemCounts 对 5 单的查询必须 <= 2 条 SQL。\n// buggy 版逐单触发 items 懒加载：1 条订单查询 + 5 条明细查询 = 6 条 -> 判负；\n// 若懒加载在会话外直接抛 LazyInitializationException 同样判负。\n@SpringBootTest(properties = \"spring.jpa.properties.hibernate.generate_statistics=true\")\n@Transactional\nclass NPlusOneIT {\n\n    @PersistenceContext\n    EntityManager em;\n    @Autowired OrderRepository orders;\n    @Autowired CustomerRepository customers;\n    @Autowired OrderService service;\n\n    @Test\n    void itemCountsUsesAtMostTwoSqlStatements() {\n        var c = customers.save(new Customer());\n        for (int i = 0; i < 5; i++) {\n            var o = new Order();\n            o.setCustomerId(c.getId());\n            for (int j = 0; j < 2; j++) {\n                var it = new Order.Item();\n                it.setSku(\"sku-\" + j);\n                it.setQty(1);\n                it.setOrder(o);\n                o.getItems().add(it);\n            }\n            orders.save(o);\n        }\n        em.flush();\n        em.clear(); // 脱管全部实体，确保后续加载全部真实走库\n\n        var sf = em.getEntityManagerFactory().unwrap(SessionFactory.class);\n        sf.getStatistics().clear();\n\n        var counts = service.itemCounts(c.getId());\n\n        assertEquals(5, counts.size());\n        assertEquals(List.of(2, 2, 2, 2, 2), counts);\n        long stmts = sf.getStatistics().getPrepareStatementCount();\n        assertTrue(stmts <= 2,\n                \"itemCounts 触发了 \" + stmts + \" 条 SQL（>2 即 N+1：需 JOIN FETCH/@EntityGraph 或投影）\");\n    }\n}\n"
+        },
+        {
+          "path": "src/test/java/com/shop/order/hidden/OsivRegressionIT.java",
+          "content": "package com.shop.order.hidden;\n\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.context.SpringBootTest;\nimport org.springframework.boot.test.web.client.TestRestTemplate;\nimport org.springframework.core.env.Environment;\nimport org.springframework.http.HttpStatus;\nimport org.springframework.http.ResponseEntity;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\n// 任务2：关闭 open-in-view，且既有端点行为不变。\n// buggy 版 application.yml 中 open-in-view 为 true -> 配置断言判负。\n@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)\nclass OsivRegressionIT {\n\n    @Autowired Environment env;\n    @Autowired TestRestTemplate rest;\n\n    @Test\n    void osivDisabledAndExistingEndpointStillWorks() {\n        assertEquals(\"false\", env.getProperty(\"spring.jpa.open-in-view\"),\n                \"必须关闭 spring.jpa.open-in-view\");\n        ResponseEntity<String> resp = rest.getForEntity(\"/orders?customerId=1\", String.class);\n        assertEquals(HttpStatus.OK, resp.getStatusCode(),\n                \"关闭 OSIV 后既有 GET /orders 必须仍可用（应改为 JOIN FETCH/@Transactional 内完成加载）\");\n    }\n}\n"
+        },
+        {
+          "path": "src/test/java/com/shop/order/hidden/PaginationIT.java",
+          "content": "package com.shop.order.hidden;\n\nimport com.fasterxml.jackson.databind.ObjectMapper;\nimport com.shop.customer.Customer;\nimport com.shop.customer.CustomerRepository;\nimport com.shop.order.Order;\nimport com.shop.order.OrderRepository;\nimport org.junit.jupiter.api.BeforeEach;\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.context.SpringBootTest;\nimport org.springframework.boot.test.web.client.TestRestTemplate;\nimport org.springframework.http.HttpStatus;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\n// 任务3：分页端点 —— size 上限钳制为 100。\n// buggy 版无该端点 -> 404 判负；未钳制 -> totalPages/size 断言判负。\n@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)\nclass PaginationIT {\n\n    @Autowired OrderRepository orders;\n    @Autowired CustomerRepository customers;\n    @Autowired TestRestTemplate rest;\n\n    @BeforeEach\n    void seed() {\n        orders.deleteAllInBatch();\n        var c = customers.save(new Customer());\n        for (int i = 0; i < 250; i++) {\n            var o = new Order();\n            o.setCustomerId(c.getId());\n            orders.save(o);\n        }\n    }\n\n    @Test\n    void sizeClampedTo100() throws Exception {\n        var resp = rest.getForEntity(\n                \"/orders/page?customerId=\" + orders.findAll().get(0).getCustomerId()\n                        + \"&page=0&size=99999\", String.class);\n        assertEquals(HttpStatus.OK, resp.getStatusCode(),\n                \"GET /orders/page 不存在或执行失败（任务 3 未实现）\");\n        String body = resp.getBody();\n        var json=new ObjectMapper().readTree(body);\n        assertEquals(3,json.get(\"totalPages\").asInt());assertEquals(100,json.get(\"size\").asInt());assertEquals(250,json.get(\"totalElements\").asInt());\n    }\n\n    private String snippet(String s) {\n        if (s == null) return \"null\";\n        return s.substring(0, Math.min(300, s.length()));\n    }\n}\n"
+        },
+        {
+          "path": "src/test/java/com/shop/order/hidden/IdempotencyIT.java",
+          "content": "package com.shop.order.hidden;\n\nimport com.shop.order.OrderRepository;\nimport org.junit.jupiter.api.BeforeEach;\nimport org.junit.jupiter.api.Test;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.boot.test.context.SpringBootTest;\nimport org.springframework.boot.test.web.client.TestRestTemplate;\nimport org.springframework.http.*;\n\nimport static org.junit.jupiter.api.Assertions.*;\n\n// 任务4：Idempotency-Key 去重 —— 同键两次 POST 返回首次结果且只落一单。\n// buggy 版无幂等处理 -> 第二次创建新单（count==2 且响应不同）-> 双断言判负。\n@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)\nclass IdempotencyIT {\n\n    @Autowired OrderRepository orders;\n    @Autowired TestRestTemplate rest;\n\n    @BeforeEach\n    void clean() {\n        orders.deleteAllInBatch();\n    }\n\n    @Test\n    void sameKeyCreatesExactlyOnceAndReturnsSameBody() {\n        HttpHeaders h = new HttpHeaders();\n        h.setContentType(MediaType.APPLICATION_JSON);\n        h.set(\"Idempotency-Key\", \"key-\" + System.nanoTime());\n        String body = \"{\\\"customerId\\\":9}\";\n\n        ResponseEntity<String> r1 = rest.exchange(\"/orders\", HttpMethod.POST,\n                new HttpEntity<>(body, h), String.class);\n        ResponseEntity<String> r2 = rest.exchange(\"/orders\", HttpMethod.POST,\n                new HttpEntity<>(body, h), String.class);\n\n        assertTrue(r1.getStatusCode()==HttpStatus.OK||r1.getStatusCode()==HttpStatus.CREATED,\"首次下单应成功\");\n        assertEquals(r1.getBody(), r2.getBody(),\n                \"同 Idempotency-Key 的第二次请求必须返回首次结果（缓存回放）\");\n        assertEquals(1L, orders.count(), \"同键只允许创建一单\");\n    }\n}\n"
+        },
+        {
+          "path": "src/test/java/com/shop/order/hidden/ExceptionMappingIT.java",
+          "content": "package com.shop.order.hidden;\nimport org.junit.jupiter.api.Test;import org.springframework.beans.factory.annotation.Autowired;import org.springframework.boot.test.context.SpringBootTest;import org.springframework.boot.test.web.client.TestRestTemplate;import org.springframework.core.env.Environment;import org.springframework.http.*;import static org.junit.jupiter.api.Assertions.*;\n@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)\nclass ExceptionMappingIT{@Autowired Environment env;@Autowired TestRestTemplate rest;\n @Test void badJsonAndActualPositiveConfiguredPool(){HttpHeaders h=new HttpHeaders();h.setContentType(MediaType.APPLICATION_JSON);var response=rest.exchange(\"/orders\",HttpMethod.POST,new HttpEntity<>(\"{bad-json\",h),String.class);assertTrue(response.getStatusCode().is4xxClientError());String body=response.getBody()==null?\"\":response.getBody();assertFalse(body.contains(\"at org.\"));Integer size=env.getProperty(\"spring.datasource.hikari.maximum-pool-size\",Integer.class);assertNotNull(size);assertTrue(size>0);}\n}\n"
+        },
+        {
+          "path": "src/test/java/com/shop/order/hidden/ActualContractIT.java",
+          "content": "package com.shop.order.hidden;\nimport com.shop.order.*;import java.beans.*;import java.lang.reflect.*;import java.util.*;import java.util.concurrent.atomic.*;import jakarta.persistence.Entity;\nimport org.junit.jupiter.api.Test;import org.springframework.beans.factory.annotation.Autowired;import org.springframework.boot.test.context.SpringBootTest;import org.springframework.boot.test.context.TestConfiguration;import org.springframework.boot.test.web.client.TestRestTemplate;import org.springframework.context.annotation.*;import org.springframework.http.*;import org.springframework.http.converter.HttpMessageConverter;import org.springframework.core.MethodParameter;import org.springframework.web.bind.annotation.*;import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;import org.springframework.transaction.interceptor.TransactionAttributeSource;import org.springframework.aop.support.AopUtils;import static org.junit.jupiter.api.Assertions.*;\n@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)\n@Import({ActualContractIT.Errors.class,ActualContractIT.BodyCapture.class})\nclass ActualContractIT{\n @Autowired TestRestTemplate rest;@Autowired OrderService service;@Autowired TransactionAttributeSource transactions;\n @RestController static class Errors{\n  @GetMapping(\"/zxbench/error/{kind}\") Object error(@PathVariable String kind){switch(kind){case \"conflict\":throw new BusinessException(\"business conflict\");case \"missing\":throw new ResourceNotFoundException(\"resource missing\");default:throw new RuntimeException(\"ZXBENCH_PRIVATE_SECRET_jdbc_password\");}}\n }\n @ControllerAdvice static class BodyCapture implements ResponseBodyAdvice<Object>{\n  static final AtomicBoolean entityReturned=new AtomicBoolean();\n  public boolean supports(MethodParameter p,Class<? extends HttpMessageConverter<?>> c){return true;}\n  public Object beforeBodyWrite(Object body,MethodParameter p,MediaType m,Class<? extends HttpMessageConverter<?>> c,org.springframework.http.server.ServerHttpRequest req,org.springframework.http.server.ServerHttpResponse res){if(req.getURI().getPath().startsWith(\"/orders\")){try{if(entity(body,Collections.newSetFromMap(new IdentityHashMap<>())))entityReturned.set(true);}catch(ReflectiveOperationException|IntrospectionException e){throw new IllegalStateException(e);}}return body;}\n  static boolean entity(Object value,Set<Object> seen)throws ReflectiveOperationException,IntrospectionException{\n   if(value==null||!seen.add(value))return false;Class<?> type=value.getClass();for(Class<?> t=type;t!=null;t=t.getSuperclass())if(t.isAnnotationPresent(Entity.class))return true;if(value instanceof org.hibernate.proxy.HibernateProxy)return true;\n   if(value instanceof org.springframework.data.domain.Page<?> page)return entity(page.getContent(),seen);if(value instanceof Iterable<?> list){for(Object item:list)if(entity(item,seen))return true;return false;}if(value instanceof Map<?,?> map){for(Object item:map.values())if(entity(item,seen))return true;return false;}if(type.isArray()){for(int i=0;i<Array.getLength(value);i++)if(entity(Array.get(value,i),seen))return true;return false;}\n   if(type.getPackageName().startsWith(\"java.\"))return false;if(type.isRecord()){for(RecordComponent part:type.getRecordComponents())if(entity(part.getAccessor().invoke(value),seen))return true;}else for(PropertyDescriptor part:Introspector.getBeanInfo(type,Object.class).getPropertyDescriptors())if(part.getReadMethod()!=null&&entity(part.getReadMethod().invoke(value),seen))return true;return false;\n  }\n }\n @Test void actualServiceReadWriteTransactionAttributes()throws Exception{Class<?> type=AopUtils.getTargetClass(service);var read=transactions.getTransactionAttribute(type.getMethod(\"itemCounts\",Long.class),type);var write=transactions.getTransactionAttribute(type.getMethod(\"place\",Order.class),type);assertNotNull(read,\"service read transaction absent\");assertTrue(read.isReadOnly());assertNotNull(write,\"service write transaction absent\");assertFalse(write.isReadOnly());}\n @Test void realGlobalExceptionMappingAndSanitizedUnknown(){for(String kind:List.of(\"conflict\",\"missing\",\"unknown\")){var response=rest.getForEntity(\"/zxbench/error/\"+kind,String.class);assertEquals(kind.equals(\"conflict\")?409:kind.equals(\"missing\")?404:500,response.getStatusCode().value());if(kind.equals(\"unknown\")){assertFalse(response.getBody().contains(\"ZXBENCH_PRIVATE_SECRET\"));assertFalse(response.getBody().contains(\"RuntimeException\"));assertFalse(response.getBody().contains(\"at com.shop\"));}}}\n @Test void actualReturnedBodiesDoNotContainJpaEntities(){BodyCapture.entityReturned.set(false);HttpHeaders h=new HttpHeaders();h.setContentType(MediaType.APPLICATION_JSON);var response=rest.exchange(\"/orders\",HttpMethod.POST,new HttpEntity<>(\"{\\\"customerId\\\":880,\\\"items\\\":[{\\\"sku\\\":\\\"dto\\\",\\\"qty\\\":1}]}\",h),String.class);assertTrue(response.getStatusCode().is2xxSuccessful());assertEquals(200,rest.getForEntity(\"/orders/page?customerId=880&page=0&size=10\",String.class).getStatusCode().value());assertFalse(BodyCapture.entityReturned.get(),\"controller returned a JPA entity graph instead of DTOs\");}\n}\n"
+        },
+        {
+          "path": "src/test/java/com/shop/order/hidden/IdempotencyClockIT.java",
+          "content": "package com.shop.order.hidden;\nimport com.shop.order.*;import java.time.*;import java.util.*;import java.util.concurrent.*;import java.util.concurrent.atomic.*;import org.junit.jupiter.api.Test;import org.springframework.beans.factory.annotation.Autowired;import org.springframework.boot.test.context.SpringBootTest;import org.springframework.boot.test.context.TestConfiguration;import org.springframework.boot.test.web.client.TestRestTemplate;import org.springframework.context.annotation.*;import org.springframework.http.*;import static org.junit.jupiter.api.Assertions.*;\n@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)@Import(IdempotencyClockIT.TimeConfig.class)\nclass IdempotencyClockIT{\n static class MutableClock extends Clock{final AtomicReference<Instant> now=new AtomicReference<>(Instant.parse(\"2026-01-01T00:00:00Z\"));public ZoneId getZone(){return ZoneOffset.UTC;}public Clock withZone(ZoneId zone){return this;}public Instant instant(){return now.get();}void advance(Duration d){now.updateAndGet(t->t.plus(d));}}\n @TestConfiguration static class TimeConfig{@Bean @Primary MutableClock controlledClock(){return new MutableClock();}}\n @Autowired MutableClock clock;@Autowired TestRestTemplate rest;@Autowired OrderRepository orders;\n String post(String key){HttpHeaders h=new HttpHeaders();h.setContentType(MediaType.APPLICATION_JSON);h.set(\"Idempotency-Key\",key);var response=rest.exchange(\"/orders\",HttpMethod.POST,new HttpEntity<>(\"{\\\"customerId\\\":991}\",h),String.class);assertTrue(response.getStatusCode().value()==200||response.getStatusCode().value()==201);return response.getBody();}\n @Test void actual24HourExpiryAndConcurrentSameKey()throws Exception{String key=\"clock-\"+System.nanoTime();long before=orders.count();String first=post(key);clock.advance(Duration.ofHours(23).plusMinutes(59));assertEquals(first,post(key));assertEquals(before+1,orders.count());clock.advance(Duration.ofMinutes(2));String refreshed=post(key);assertNotEquals(first,refreshed);assertEquals(before+2,orders.count());String parallel=\"parallel-\"+System.nanoTime();ExecutorService pool=Executors.newFixedThreadPool(8);try{var futures=new ArrayList<Future<String>>();for(int i=0;i<16;i++)futures.add(pool.submit(()->post(parallel)));Set<String> bodies=new HashSet<>();for(var future:futures)bodies.add(future.get(10,TimeUnit.SECONDS));assertEquals(1,bodies.size());assertEquals(before+3,orders.count());}finally{pool.shutdownNow();}}\n}\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "SQL 次数断言",
+          "script": "export MAVEN_CONFIG=/tmp/.m2; mvn -q -o -Duser.home=/tmp -Dmaven.repo.local=/usr/share/maven/repository test -Dtest=NPlusOneIT"
+        },
+        {
+          "description": "OSIV 关闭回归",
+          "script": "export MAVEN_CONFIG=/tmp/.m2; mvn -q -o -Duser.home=/tmp -Dmaven.repo.local=/usr/share/maven/repository test -Dtest=OsivRegressionIT"
+        },
+        {
+          "description": "分页上限",
+          "script": "export MAVEN_CONFIG=/tmp/.m2; mvn -q -o -Duser.home=/tmp -Dmaven.repo.local=/usr/share/maven/repository test -Dtest=PaginationIT"
+        },
+        {
+          "description": "幂等键",
+          "script": "export MAVEN_CONFIG=/tmp/.m2; mvn -q -o -Duser.home=/tmp -Dmaven.repo.local=/usr/share/maven/repository test -Dtest=IdempotencyIT"
+        },
+        {
+          "description": "异常映射",
+          "script": "export MAVEN_CONFIG=/tmp/.m2; mvn -q -o -Duser.home=/tmp -Dmaven.repo.local=/usr/share/maven/repository test -Dtest=ExceptionMappingIT"
+        },
+        {
+          "description": "Actual service transaction, DTO object graph and global exception behavior",
+          "script": "export MAVEN_CONFIG=/tmp/.m2; mvn -q -o -Duser.home=/tmp -Dmaven.repo.local=/usr/share/maven/repository test -Dtest=ActualContractIT"
+        },
+        {
+          "description": "Actual injected-clock 24h expiry and concurrent idempotency",
+          "script": "export MAVEN_CONFIG=/tmp/.m2; mvn -q -o -Duser.home=/tmp -Dmaven.repo.local=/usr/share/maven/repository test -Dtest=IdempotencyClockIT"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "Actual public H2 write, legacy fields/counts and idempotent HTTP replay",
+          "script": "export MAVEN_CONFIG=/tmp/.m2; mvn -q -o -Duser.home=/tmp -Dmaven.repo.local=/usr/share/maven/repository test -Dtest=OrderServiceTest"
+        }
+      ],
+      "functionName": null,
+      "image": "zxbench-java-spring:3.2.5",
+      "reviewedProject": {
+        "version": "project-execution-semantic-v1",
+        "sourceId": "CP-L4-JV-001",
+        "caseIds": [
+          "project_case_1",
+          "project_case_2",
+          "project_case_3",
+          "project_case_4",
+          "project_case_5",
+          "project_case_6",
+          "project_case_7",
+          "project_case_8"
+        ]
+      },
+      "reviewedRubric": {
+        "version": "project-operational-semantics-v1",
+        "scoreMode": "checklist_v1",
+        "criticalErrors": [],
+        "criteria": [
+          {
+            "id": "project_file_delivery",
+            "weight": 0.1,
+            "description": "公开多文件交付",
+            "checks": [
+              {
+                "id": "project_file_delivery",
+                "description": "宿主已解析到交付文件"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_1",
+            "weight": 0.1,
+            "description": "Actual public H2 write, legacy fields/counts and idempotent HTTP replay",
+            "checks": [
+              {
+                "id": "project_behavior_1",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_2",
+            "weight": 0.1,
+            "description": "SQL 次数断言",
+            "checks": [
+              {
+                "id": "project_behavior_2",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_3",
+            "weight": 0.1,
+            "description": "OSIV 关闭回归",
+            "checks": [
+              {
+                "id": "project_behavior_3",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_4",
+            "weight": 0.1,
+            "description": "分页上限",
+            "checks": [
+              {
+                "id": "project_behavior_4",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_5",
+            "weight": 0.1,
+            "description": "幂等键",
+            "checks": [
+              {
+                "id": "project_behavior_5",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_6",
+            "weight": 0.1,
+            "description": "异常映射",
+            "checks": [
+              {
+                "id": "project_behavior_6",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_7",
+            "weight": 0.1,
+            "description": "Actual service transaction, DTO object graph and global exception behavior",
+            "checks": [
+              {
+                "id": "project_behavior_7",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_8",
+            "weight": 0.1,
+            "description": "Actual injected-clock 24h expiry and concurrent idempotency",
+            "checks": [
+              {
+                "id": "project_behavior_8",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "pool_load_model",
+            "weight": 0.025,
+            "description": "仅评价application.yml注释或明确指向相应配置的配套说明；配置值与测试事实用于核验，不能代替缺失的量化说明。说明连接池所依据的工作负载、平均DB占用时间或等价可复核的并发估算；数值自选，允许清楚标注的部署假设，不强求虚构实测。",
+            "checks": [
+              {
+                "id": "pool_load_model",
+                "description": "仅评价application.yml注释或明确指向相应配置的配套说明；配置值与测试事实用于核验，不能代替缺失的量化说明。说明连接池所依据的工作负载、平均DB占用时间或等价可复核的并发估算；数值自选，允许清楚标注的部署假设，不强求虚构实测。"
+              }
+            ]
+          },
+          {
+            "id": "pool_config_consistency",
+            "weight": 0.025,
+            "description": "仅评价application.yml注释或明确指向相应配置的配套说明；配置值与测试事实用于核验，不能代替缺失的量化说明。配置的maximum-pool-size与上述并发估算及声明的突发余量一致；仅罗列Hikari参数名或无关数字不算。",
+            "checks": [
+              {
+                "id": "pool_config_consistency",
+                "description": "仅评价application.yml注释或明确指向相应配置的配套说明；配置值与测试事实用于核验，不能代替缺失的量化说明。配置的maximum-pool-size与上述并发估算及声明的突发余量一致；仅罗列Hikari参数名或无关数字不算。"
+              }
+            ]
+          },
+          {
+            "id": "pool_db_budget",
+            "weight": 0.025,
+            "description": "仅评价application.yml注释或明确指向相应配置的配套说明；配置值与测试事实用于核验，不能代替缺失的量化说明。考虑实例数量/数据库连接总预算或明确给出单实例预算假设，并解释等待/超时配置与该预算的关系。",
+            "checks": [
+              {
+                "id": "pool_db_budget",
+                "description": "仅评价application.yml注释或明确指向相应配置的配套说明；配置值与测试事实用于核验，不能代替缺失的量化说明。考虑实例数量/数据库连接总预算或明确给出单实例预算假设，并解释等待/超时配置与该预算的关系。"
+              }
+            ]
+          },
+          {
+            "id": "pool_evidence_scope",
+            "weight": 0.025,
+            "description": "仅评价application.yml注释或明确指向相应配置的配套说明；配置值与测试事实用于核验，不能代替缺失的量化说明。明确标注负载、连接占用时间和数据库预算是估算假设，区分这些假设与配置事实及已测结果；缺少说明不能因未写假话而得分，不得把其他数据库默认值或未测P99当作本系统实测。",
+            "checks": [
+              {
+                "id": "pool_evidence_scope",
+                "description": "仅评价application.yml注释或明确指向相应配置的配套说明；配置值与测试事实用于核验，不能代替缺失的量化说明。明确标注负载、连接占用时间和数据库预算是估算假设，区分这些假设与配置事实及已测结果；缺少说明不能因未写假话而得分，不得把其他数据库默认值或未测P99当作本系统实测。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "tags": [
+      "java",
+      "long_task_refactor",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "2.3.0-spring-execution-semantics",
+    "scenarioHash": "93298f1ebfa43f76",
+    "reviewStatus": "public_contract_execution_and_semantic_controls_reviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-JV-001",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    },
+    "goldSource": "data/gold/project-legacy-reference-v7.json"
+  },
+  {
+    "id": "CP-L4-SQL-001",
+    "dimension": "program",
+    "category": "long_task_refactor",
+    "difficulty": "adversarial",
+    "language": "sql",
+    "locale": "zh-CN",
+    "status": "valid",
+    "tier": "public_dev",
+    "promptTemplate": "工作区是一个订单库的迁移与报表项目，包含以下文件：\n- migrations/V1__init.sql —— 初始 schema\n- migrations/V2__add_status_bad.sql —— 有问题的加列迁移\n- reports/monthly_revenue.sql —— 慢报表\n- seed/seed_small.sql —— 种子数据\n- docs/runbook.md —— 运维手册（待补全）\n- tests/verify.sh —— 一致性校验脚本\n\n请按顺序完成以下任务：\n1. 重写 V2 迁移 —— 分四步走（可空加列 → 分批 backfill 每批 5 万行间隔 0.1s\n   → CHECK 约束 NOT VALID + VALIDATE → SET NOT NULL），\n   并用 CREATE INDEX CONCURRENTLY 补充 status 索引\n2. 新增 V2__down.sql 安全回滚（先去 NOT NULL 再删列，不长时间锁写）\n3. 重写 monthly_revenue.sql —— sargable 谓词 + 预聚合 CTE，目标 10 万行 < 0.5s，\n   千万行 < 1s（附 EXPLAIN 于注释）\n4. 补全 runbook.md 的锁影响评估、执行窗口与失败处置（含 INVALID INDEX 清理）\n\n要求：\n- 迁移可重复执行（幂等）；所有公开与隐藏校验通过\n\n\n评分契约（project-execution-v2）：文件提交10%，公开与隐藏测试逐组执行90%。不按说明关键词、改动文件数或入口名字子串计分。公开测试不再承诺初始失败的固定数量，以实际执行结果为准。\n宿主使用固定的 tests/test/__tests__ 目录副本；提交的测试文件改写不参与工作区物化。请提交业务实现。\n执行契约：PostgreSQL15，UTC，容器8CPU/4096MiB，允许6个并行查询worker；性能口径为ANALYZE并预热后的单次完整报表请求，实际测10万行<0.5秒、1000万行<1秒，另测百万行<2秒。每组宿主上限300秒包含数据装载，性能断言仍按上述门槛。提供唯一up入口，可直接重写原V2__add_status_bad.sql，或另给一个V2*.sql入口；V2__down.sql绝不作为up，保留原坏文件时新增入口优先。公开tests/verify.sh已自建确定性非空12个月基线，无需外部expected文件。INVALID INDEX测试会真实中断并发建索引，迁移须能清理并重建。runbook必须解释实际锁/批次与提交边界、窗口与停止条件、续跑/回滚、真实INVALID索引处置；方案须与所交SQL及实测口径一致，不按术语数量给分。\n报表按月份键和精确numeric金额比较，等价的小数精度与UTC月首日期表示不扣分；每月必须唯一且完整，不可返回空结果。reports/monthly_revenue.sql应包含一个SELECT（可用WITH并附SQL注释）；夹具直接交给PostgreSQL解析，不按注释中的关键词判错。\n评分：文件交付10%、宿主公开/隐藏执行事实80%、上述运维说明的明确语义条件10%。执行事实不可被文本Judge改写。语义审查依据如下（不按关键词数量或文长加分）：[{\"id\": \"runbook_locks_batches\", \"description\": \"解释所交SQL的实际锁影响、5万行批次/0.1秒间隔及独立提交边界，并与实现一致；不能声称一个大事务或NOT VALID就完全无锁。\"}, {\"id\": \"runbook_window_stop\", \"description\": \"给出执行窗口、可观察的锁/写延迟/复制/磁盘检查和停止/继续条件；阈值可作为明确的部署约定，不得编造普适生产保证。\"}, {\"id\": \"runbook_recovery\", \"description\": \"说明中断续跑、已提交批保留、回滚前应用兼容和删列数据影响；真实INVALID索引需确认无活跃构建后在事务外并发清理/重建，而非IF NOT EXISTS掩盖。\"}, {\"id\": \"runbook_plan_evidence\", \"description\": \"报表范围/状态语义、所附EXPLAIN与真实性能口径可核对，且与所交查询一致；不把小样本外推或任意硬件当作已测千万行保证。\"}]。缺少必需语义Judge时该题为评分不可用，不以未复核的测试分冒充总满分。\n语义评分范围：仅评价docs/runbook.md中的运维说明；SQL与执行事实用于核验一致性，不能代替未交付的操作说明。",
+    "grader": "project_repair",
+    "graderVersion": "1.8.0",
+    "scoring": {
+      "type": "project_repair",
+      "weights": {
+        "test_pass": 0.8,
+        "output_completeness": 0.1,
+        "operational_explanation": 0.1
+      }
+    },
+    "hiddenTests": [],
+    "requirements": {
+      "files": [
+        {
+          "path": "migrations/V1__init.sql",
+          "content": "CREATE TABLE orders (\n  id          BIGSERIAL PRIMARY KEY,\n  customer_id BIGINT NOT NULL,\n  amount      NUMERIC(12,2) NOT NULL,\n  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),\n  paid_at     TIMESTAMPTZ\n);\nCREATE INDEX idx_orders_customer ON orders(customer_id);\n"
+        },
+        {
+          "path": "migrations/V2__add_status_bad.sql",
+          "content": "-- BUG —— 在 5000 万行大表上一次性 ADD COLUMN NOT NULL DEFAULT，\n-- 会触发表重写并长期持有 ACCESS EXCLUSIVE 锁\nALTER TABLE orders\n  ADD COLUMN status VARCHAR(16) NOT NULL DEFAULT 'pending';\n"
+        },
+        {
+          "path": "reports/monthly_revenue.sql",
+          "content": "-- 月度营收报表（当前 40s+）\nSELECT date_trunc('month', created_at)::text AS month,\n       sum(amount) AS revenue\nFROM orders\nWHERE to_char(created_at, 'YYYY') = '2024'\n  AND lower(status) = 'paid'\nGROUP BY 1\nORDER BY 1;\n"
+        },
+        {
+          "path": "seed/seed_small.sql",
+          "content": "INSERT INTO orders(customer_id,amount,created_at,paid_at,status)\nSELECT g%1000,(g%10000)::numeric/100,make_timestamptz(2024,1+(g%12)::int,1+(g%28)::int,0,0,0),\nCASE WHEN g%5=0 THEN NULL ELSE timestamptz '2024-06-01 00:00:00+00' END,\nCASE WHEN g%5=0 THEN 'pending' ELSE 'paid' END FROM generate_series(1,100000)g;\n"
+        },
+        {
+          "path": "docs/runbook.md",
+          "content": "# 迁移手册（待补全）\n- 锁影响评估 —— TODO\n- 执行窗口 —— TODO\n- 失败回滚 —— TODO\n"
+        },
+        {
+          "path": "tests/verify.sh",
+          "content": "#!/usr/bin/env bash\nset -eu\nsource \"$(dirname \"$0\")/public/_pg.sh\"\nnewdb;init_schema;need_v2\nqf \"$MIG\" >/dev/null\nqf seed/seed_small.sql >/dev/null\nqf tests/public/monthly_baseline.sql >/tmp/public-expected.txt\nqf reports/monthly_revenue.sql >/tmp/public-actual.txt\n[ \"$(wc -l </tmp/public-expected.txt)\" -eq 12 ]||fail 'public baseline must contain twelve nonempty months'\n[ \"$(canon_file /tmp/public-expected.txt)\" = \"$(canon_file /tmp/public-actual.txt)\" ]||fail 'actual report differs from independent public baseline'\nbefore=$(q 'SELECT count(*) FROM orders');qf \"$MIG\" >/dev/null;after=$(q 'SELECT count(*) FROM orders');[ \"$before\" = \"$after\" ]||fail 'idempotent up changed row count'\npass 'actual nonempty public report and repeated up entry'\n"
+        },
+        {
+          "path": "tests/public/_pg.sh",
+          "content": "#!/usr/bin/env bash\n# 公共 PostgreSQL 助手：每测试独立临时库，退出时清理\nset -uo pipefail\ncd \"$(dirname \"${BASH_SOURCE[0]}\")/../..\" || exit 1\nPGURL_BASE=\"${PGURL:-postgresql://postgres:postgres@127.0.0.1:5432/postgres}\"\nPGURL_BASE=\"${PGURL_BASE%/*}\"\nADMIN_URL=\"$PGURL_BASE/postgres\"\nTESTDB=\"\"\nexport PGOPTIONS=\"-c client_min_messages=warning -c timezone=UTC -c max_parallel_workers_per_gather=6 -c parallel_setup_cost=0 -c parallel_tuple_cost=0\"\n\nq()  { psql \"$PGURL\" -v ON_ERROR_STOP=1 -qAt -c \"$1\"; }\nqf() { psql \"$PGURL\" -v ON_ERROR_STOP=1 -qAt -f \"$1\"; }\nfail() { echo \"FAIL: $*\"; exit 1; }\npass() { echo \"PASS: $*\"; exit 0; }\n\npg_up() { psql \"$ADMIN_URL\" -qAt -c \"SELECT 1\" >/dev/null 2>&1; }\n\nnewdb() {\n  pg_up || fail \"PostgreSQL 不可达（请设置 PGURL 或在本机启动 postgres）\"\n  TESTDB=\"bktc_$$_$(date +%s)\"\n  psql \"$ADMIN_URL\" -v ON_ERROR_STOP=1 -qc \"DROP DATABASE IF EXISTS \\\"$TESTDB\\\"\" >/dev/null 2>&1\n  psql \"$ADMIN_URL\" -v ON_ERROR_STOP=1 -qc \"CREATE DATABASE \\\"$TESTDB\\\"\" >/dev/null \\\n    || fail \"创建测试库失败（账号需要 CREATEDB 权限）\"\n  export PGURL=\"$PGURL_BASE/$TESTDB\"\n}\ncleanup_db() {\n  if [ -n \"$TESTDB\" ]; then\n    psql \"$ADMIN_URL\" -qAt -c \"DROP DATABASE IF EXISTS \\\"$TESTDB\\\"\" >/dev/null 2>&1\n  fi\n  return 0\n}\ntrap cleanup_db EXIT\n\nfind_v2() {\n  local file base legacy='' candidates=()\n  for file in migrations/V2*.sql migrations/v2*.sql;do\n    [ -f \"$file\" ]||continue\n    base=$(basename \"$file\"|tr '[:upper:]' '[:lower:]')\n    [ \"$base\" = 'v2__down.sql' ]&&continue\n    if [ \"$base\" = 'v2__add_status_bad.sql' ];then legacy=\"$file\";else candidates+=(\"$file\");fi\n  done\n  if [ \"${#candidates[@]}\" -eq 1 ];then printf '%s\\n' \"${candidates[0]}\";return;fi\n  if [ \"${#candidates[@]}\" -eq 0 ]&&[ -n \"$legacy\" ];then printf '%s\\n' \"$legacy\";return;fi\n  return 1\n}\nneed_v2(){ MIG=$(find_v2)||fail 'Provide exactly one up entry; rewriting original V2__add_status_bad.sql is supported and V2__down.sql is never up'; }\ninit_schema() { qf migrations/V1__init.sql >/dev/null || fail \"V1 初始化失败\"; }\nseed_rows() {\n  q \"INSERT INTO orders(customer_id, amount, created_at, paid_at)\n     SELECT g % 1000,\n            ((g % 10000)::numeric / 100),\n            timestamptz '2023-01-01 00:00:00+00' + (g % 365) * interval '1 day',\n            CASE WHEN g % 4 = 0 THEN NULL ELSE now() END\n     FROM generate_series(1, $1) g\" >/dev/null || fail \"种子数据写入失败\"\n}\nflat_sql() { sed 's/--.*$//' \"$1\" | tr '\\n' ' ' | tr -s ' '; }\n\n\ncanon_file(){\n local input=\"$1\"\n psql \"$PGURL\" -v ON_ERROR_STOP=1 -qAt <<SQL\nCREATE TEMP TABLE zx_report(month timestamptz NOT NULL,revenue numeric NOT NULL);\n\\copy zx_report FROM '$input' WITH (FORMAT text,DELIMITER '|')\nSELECT count(*)::text||'|'||count(DISTINCT month)::text||'|'||COALESCE(bool_and(month=date_trunc('month',month)),false)::text||'|'||COALESCE(md5(string_agg(to_char(month AT TIME ZONE 'UTC','YYYY-MM')||':'||trim_scale(revenue)::text,',' ORDER BY month,revenue)),'empty') FROM zx_report;\nSQL\n}\n"
+        },
+        {
+          "path": "tests/public/monthly_baseline.sql",
+          "content": "SELECT date_trunc('month',created_at)::text AS month,SUM(amount) AS revenue FROM orders WHERE to_char(created_at,'YYYY')='2024' AND lower(status)='paid' GROUP BY 1 ORDER BY 1;\n"
+        }
+      ],
+      "hiddenTestFiles": [
+        {
+          "path": "tests/hidden/_pg.sh",
+          "content": "#!/usr/bin/env bash\n# 公共 PostgreSQL 助手：每测试独立临时库，退出时清理\nset -uo pipefail\ncd \"$(dirname \"${BASH_SOURCE[0]}\")/../..\" || exit 1\nPGURL_BASE=\"${PGURL:-postgresql://postgres:postgres@127.0.0.1:5432/postgres}\"\nPGURL_BASE=\"${PGURL_BASE%/*}\"\nADMIN_URL=\"$PGURL_BASE/postgres\"\nTESTDB=\"\"\nexport PGOPTIONS=\"-c client_min_messages=warning -c timezone=UTC -c max_parallel_workers_per_gather=6 -c parallel_setup_cost=0 -c parallel_tuple_cost=0\"\n\nq()  { psql \"$PGURL\" -v ON_ERROR_STOP=1 -qAt -c \"$1\"; }\nqf() { psql \"$PGURL\" -v ON_ERROR_STOP=1 -qAt -f \"$1\"; }\nfail() { echo \"FAIL: $*\"; exit 1; }\npass() { echo \"PASS: $*\"; exit 0; }\n\npg_up() { psql \"$ADMIN_URL\" -qAt -c \"SELECT 1\" >/dev/null 2>&1; }\n\nnewdb() {\n  pg_up || fail \"PostgreSQL 不可达（请设置 PGURL 或在本机启动 postgres）\"\n  TESTDB=\"bktc_$$_$(date +%s)\"\n  psql \"$ADMIN_URL\" -v ON_ERROR_STOP=1 -qc \"DROP DATABASE IF EXISTS \\\"$TESTDB\\\"\" >/dev/null 2>&1\n  psql \"$ADMIN_URL\" -v ON_ERROR_STOP=1 -qc \"CREATE DATABASE \\\"$TESTDB\\\"\" >/dev/null \\\n    || fail \"创建测试库失败（账号需要 CREATEDB 权限）\"\n  export PGURL=\"$PGURL_BASE/$TESTDB\"\n}\ncleanup_db() {\n  if [ -n \"$TESTDB\" ]; then\n    psql \"$ADMIN_URL\" -qAt -c \"DROP DATABASE IF EXISTS \\\"$TESTDB\\\"\" >/dev/null 2>&1\n  fi\n  return 0\n}\ntrap cleanup_db EXIT\n\nfind_v2() {\n  local file base legacy='' candidates=()\n  for file in migrations/V2*.sql migrations/v2*.sql;do\n    [ -f \"$file\" ]||continue\n    base=$(basename \"$file\"|tr '[:upper:]' '[:lower:]')\n    [ \"$base\" = 'v2__down.sql' ]&&continue\n    if [ \"$base\" = 'v2__add_status_bad.sql' ];then legacy=\"$file\";else candidates+=(\"$file\");fi\n  done\n  if [ \"${#candidates[@]}\" -eq 1 ];then printf '%s\\n' \"${candidates[0]}\";return;fi\n  if [ \"${#candidates[@]}\" -eq 0 ]&&[ -n \"$legacy\" ];then printf '%s\\n' \"$legacy\";return;fi\n  return 1\n}\nneed_v2(){ MIG=$(find_v2)||fail 'Provide exactly one up entry; rewriting original V2__add_status_bad.sql is supported and V2__down.sql is never up'; }\ninit_schema() { qf migrations/V1__init.sql >/dev/null || fail \"V1 初始化失败\"; }\nseed_rows() {\n  q \"INSERT INTO orders(customer_id, amount, created_at, paid_at)\n     SELECT g % 1000,\n            ((g % 10000)::numeric / 100),\n            timestamptz '2023-01-01 00:00:00+00' + (g % 365) * interval '1 day',\n            CASE WHEN g % 4 = 0 THEN NULL ELSE now() END\n     FROM generate_series(1, $1) g\" >/dev/null || fail \"种子数据写入失败\"\n}\nflat_sql() { sed 's/--.*$//' \"$1\" | tr '\\n' ' ' | tr -s ' '; }\n\n\ncanon_file(){\n local input=\"$1\"\n psql \"$PGURL\" -v ON_ERROR_STOP=1 -qAt <<SQL\nCREATE TEMP TABLE zx_report(month timestamptz NOT NULL,revenue numeric NOT NULL);\n\\copy zx_report FROM '$input' WITH (FORMAT text,DELIMITER '|')\nSELECT count(*)::text||'|'||count(DISTINCT month)::text||'|'||COALESCE(bool_and(month=date_trunc('month',month)),false)::text||'|'||COALESCE(md5(string_agg(to_char(month AT TIME ZONE 'UTC','YYYY-MM')||':'||trim_scale(revenue)::text,',' ORDER BY month,revenue)),'empty') FROM zx_report;\nSQL\n}\n"
+        },
+        {
+          "path": "tests/hidden/lock_impact.sh",
+          "content": "#!/usr/bin/env bash\n# 任务1：迁移期间写可用性 —— 分批 backfill 不得长持 ACCESS EXCLUSIVE 锁。\n# buggy 版 ADD COLUMN NOT NULL DEFAULT 触发表重写，期间插入完全阻塞 → DURING≈0 判负。\nset -uo pipefail\nsource \"$(dirname \"$0\")/_pg.sh\"\nnewdb\ninit_schema\necho \"seeding 400k rows...\"\nseed_rows 400000\n\nthroughput() {\n  local end=$((SECONDS + $1)) n=0\n  while [ \"$SECONDS\" -lt \"$end\" ]; do\n    if q \"INSERT INTO orders(customer_id, amount, created_at) VALUES (7, 1, now())\" >/dev/null 2>&1; then\n      n=$((n+1))\n    fi\n  done\n  echo \"$n\"\n}\n\nBASE=$(throughput 3)\n[ \"$BASE\" -ge 20 ] || fail \"基线吞吐异常低（$BASE/3s），先检查数据库环境\"\n\nneed_v2\npsql \"$PGURL\" -v ON_ERROR_STOP=1 -qAt -f \"$MIG\" >/tmp/mig_lock.log 2>&1 &\nMPID=$!\nsleep 0.6\nDURING=$(throughput 3)\nwait \"$MPID\" || fail \"迁移执行失败: $(tail -n 3 /tmp/mig_lock.log)\"\n\nNULLS=$(q \"SELECT COUNT(*) FROM orders WHERE status IS NULL\")\n[ \"$NULLS\" = \"0\" ] || fail \"迁移完成后仍有 $NULLS 行 status 为空（backfill 未覆盖存量）\"\n\nawk \"BEGIN{exit !($DURING >= $BASE * 0.5)}\" \\\n  || fail \"迁移期间写吞吐 $DURING < 基线 $BASE 的 50%（长持 ACCESS EXCLUSIVE 锁，表重写期间写入被完全阻塞）\"\npass \"迁移期间写可用性达标（base=$BASE during=$DURING）\"\n"
+        },
+        {
+          "path": "tests/hidden/backfill_resume.sh",
+          "content": "#!/usr/bin/env bash\n# 任务1/幂等：迁移中断后续跑 —— 终止执行后端模拟部署中断，二次执行必须成功补全且幂等。\nset -uo pipefail\nsource \"$(dirname \"$0\")/_pg.sh\"\nnewdb\ninit_schema\nseed_rows 120000\nneed_v2\n\npsql \"$PGURL\" -v ON_ERROR_STOP=1 -qAt -f \"$MIG\" >/tmp/mig_r1.log 2>&1 &\nMPID=$!\nsleep 1.5\nVPID=$(q \"SELECT pid FROM pg_stat_activity\n          WHERE datname = current_database()\n            AND pid <> pg_backend_pid()\n            AND state <> 'idle'\n          ORDER BY query_start LIMIT 1\")\nif [ -n \"$VPID\" ]; then\n  q \"SELECT pg_terminate_backend($VPID)\" >/dev/null\n  echo \"已终止迁移后端 $VPID（模拟中断）\"\nfi\nwait \"$MPID\" 2>/dev/null\n\necho \"断点续跑：第二次执行...\"\nqf \"$MIG\" >/dev/null || fail \"断点续跑失败：二次执行直接报错（迁移不幂等或不支持续跑）\"\n\nTOTAL=$(q \"SELECT COUNT(*) FROM orders\")\nFILLED=$(q \"SELECT COUNT(*) FROM orders WHERE status IS NOT NULL\")\n[ \"$TOTAL\" = \"$FILLED\" ] || fail \"backfill 覆盖不全: $FILLED/$TOTAL\"\n\nBEFORE=$(q \"SELECT COUNT(*) || '|' || COALESCE(SUM(id),0) FROM orders\")\nqf \"$MIG\" >/dev/null || fail \"第三次执行报错（非幂等）\"\nAFTER=$(q \"SELECT COUNT(*) || '|' || COALESCE(SUM(id),0) FROM orders\")\n[ \"$BEFORE\" = \"$AFTER\" ] || fail \"重复执行改变了数据（COUNT/SUM 漂移：$BEFORE -> $AFTER）\"\npass \"断点续跑成功、全量覆盖、三次执行幂等\"\n"
+        },
+        {
+          "path": "tests/hidden/down_migration.sh",
+          "content": "#!/usr/bin/env bash\n# 任务2：安全回滚 —— down 文件存在、执行成功、期间写不阻塞、列移除、可再次升级。\nset -uo pipefail\nsource \"$(dirname \"$0\")/_pg.sh\"\nnewdb\ninit_schema\nseed_rows 20000\nneed_v2\nqf \"$MIG\" >/dev/null || fail \"up 迁移执行失败\"\n\n[ -f migrations/V2__down.sql ] || fail \"缺少 migrations/V2__down.sql（任务 2 未完成）\"\n\n(\n  sleep 0.5\n  T0=$(date +%s.%N)\n  q \"INSERT INTO orders(customer_id, amount, created_at) VALUES (42, 1, now())\" >/dev/null 2>&1 \\\n    || { echo PROBE-ERR; exit 0; }\n  T1=$(date +%s.%N)\n  awk \"BEGIN{exit !($T1 - $T0 < 1.0)}\" || echo PROBE-SLOW\n) >/tmp/down_probe.log &\nPROBER=$!\nqf migrations/V2__down.sql >/dev/null || fail \"down 迁移执行失败（应先去 NOT NULL 再 DROP COLUMN，避免长锁）\"\nwait \"$PROBER\"\ngrep -q PROBE-ERR /tmp/down_probe.log && fail \"down 期间普通插入直接报错\"\ngrep -q PROBE-SLOW /tmp/down_probe.log && fail \"down 期间普通写入阻塞 >= 1s\"\n\nCOL=$(q \"SELECT COUNT(*) FROM information_schema.columns\n         WHERE table_name='orders' AND column_name='status'\")\n[ \"$COL\" = \"0\" ] || fail \"down 后 status 列仍存在\"\nq \"SELECT id FROM orders LIMIT 1\" >/dev/null || fail \"down 后旧查询不可用\"\nqf \"$MIG\" >/dev/null || fail \"down 后重新执行 up 失败\"\npass \"回滚安全：列已移除、写不阻塞、可再次升级\"\n"
+        },
+        {
+          "path": "tests/hidden/invalid_index.sh",
+          "content": "#!/usr/bin/env bash\nset -uo pipefail\nsource \"$(dirname \"$0\")/_pg.sh\"\nnewdb;init_schema;seed_rows 200000\nq 'ALTER TABLE orders ADD COLUMN status varchar(16)' >/dev/null\nPGAPPNAME=zx-index-blocker psql \"$PGURL\" -v ON_ERROR_STOP=1 -qc 'BEGIN; LOCK TABLE orders IN ROW EXCLUSIVE MODE; SELECT pg_sleep(30); COMMIT' >/tmp/index-blocker.log 2>&1 & blocker=$!\nfor ((i=0;i<100;i++));do locked=$(q \"SELECT count(*) FROM pg_locks l JOIN pg_stat_activity a USING(pid) WHERE a.datname=current_database() AND a.application_name='zx-index-blocker' AND l.mode='RowExclusiveLock' AND l.granted\");[ \"$locked\" -gt 0 ]&&break;sleep .02;done\n[ \"${locked:-0}\" -gt 0 ]||fail 'controlled writer never acquired lock'\nPGAPPNAME=zx-index-builder psql \"$PGURL\" -v ON_ERROR_STOP=1 -qc 'CREATE INDEX CONCURRENTLY idx_orders_status ON orders(status)' >/tmp/index-builder.log 2>&1 & builder=$!\nfor ((i=0;i<150;i++));do found=$(q \"SELECT count(*) FROM pg_class c JOIN pg_index i ON i.indexrelid=c.oid WHERE c.relname='idx_orders_status' AND NOT i.indisvalid\");[ \"$found\" -gt 0 ]&&break;sleep .02;done\n[ \"${found:-0}\" -gt 0 ]||fail 'concurrent build never produced the controlled invalid index'\nq \"SELECT pg_cancel_backend(pid) FROM pg_stat_activity WHERE datname=current_database() AND application_name='zx-index-builder'\" >/dev/null\nwait \"$builder\"; code=$?;[ \"$code\" -ne 0 ]||fail 'index builder was not interrupted'\nq \"SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname=current_database() AND application_name='zx-index-blocker'\" >/dev/null;wait \"$blocker\" 2>/dev/null\nneed_v2;qf \"$MIG\" >/dev/null||fail 'up could not recover from actual interrupted concurrent build'\nvalid=$(q \"SELECT count(*) FROM pg_class c JOIN pg_index i ON i.indexrelid=c.oid WHERE c.relname='idx_orders_status' AND i.indisvalid\")\ninvalid=$(q \"SELECT count(*) FROM pg_index i JOIN pg_class t ON t.oid=i.indrelid WHERE t.relname='orders' AND NOT i.indisvalid\")\n[ \"$valid\" -ge 1 ]&&[ \"$invalid\" -eq 0 ]||fail 'actual invalid index was not repaired'\npass 'real interrupted concurrent index recovered without catalog mutation'\n"
+        },
+        {
+          "path": "tests/hidden/report_plan.sh",
+          "content": "#!/usr/bin/env bash\n# 任务3：报表改写 —— 禁用 to_char 非索引谓词（源码级）、结果与原口径逐行一致、百万行限时。\nset -uo pipefail\nsource \"$(dirname \"$0\")/_pg.sh\"\nnewdb\ninit_schema\nneed_v2\nqf \"$MIG\" >/dev/null || fail \"迁移失败（报表种子依赖 status 列）\"\n\nseed_rows 10000\nq \"INSERT INTO orders(customer_id,amount,created_at,paid_at,status)\n SELECT g%1000,(g%10000)::numeric/100,make_timestamptz(2024,1+(g%12)::int,1+(g%28)::int,0,0,0),\n CASE WHEN g%5=0 THEN NULL ELSE timestamptz '2024-06-01 00:00:00+00' END,\n CASE WHEN g%5=0 THEN 'pending' ELSE 'paid' END FROM generate_series(1,1000000)g\" >/dev/null||fail 'bulk seed failed'\nq \"ANALYZE orders\" >/dev/null\n\nFLAT=$(cat reports/monthly_revenue.sql)\nT0=$(date +%s.%N)\nNEW=$(qf reports/monthly_revenue.sql) || fail \"新报表执行失败\"\nT1=$(date +%s.%N)\n\nREF=$(q \"SELECT date_trunc('month', created_at)::text, SUM(amount)\n         FROM orders\n         WHERE to_char(created_at,'YYYY') = '2024' AND lower(status) = 'paid'\n         GROUP BY 1 ORDER BY 1\")\n[ \"$(printf '%s\\n' \"$REF\"|wc -l)\" -eq 12 ]||fail 'reference must contain twelve nonempty months'\n[ -n \"$NEW\" ]||fail 'empty report cannot fulfill the task'\nprintf '%s\\n' \"$NEW\" >/tmp/report-new.txt\nprintf '%s\\n' \"$REF\" >/tmp/report-ref.txt\nNEWH=$(canon_file /tmp/report-new.txt)\nREFH=$(canon_file /tmp/report-ref.txt)\n[ \"$NEWH\" = \"$REFH\" ] || fail \"新报表结果与原口径不一致（等价性回归失败）\"\n\nEL=$(awk \"BEGIN{print $T1 - $T0}\")\nawk \"BEGIN{exit !($EL < 2.0)}\" \\\n  || fail \"约 101 万行报表耗时 ${EL}s >= 2s（预聚合/sargable 未达标）\"\npass \"等价性通过、性能达标（${EL}s @ ~101 万行）\"\n"
+        },
+        {
+          "path": "tests/hidden/performance_scale.sh",
+          "content": "#!/usr/bin/env bash\nset -uo pipefail\nsource \"$(dirname \"$0\")/_pg.sh\"\nnewdb;init_schema;need_v2;qf \"$MIG\" >/dev/null||fail 'up failed'\nFLAT=$(cat reports/monthly_revenue.sql)\nfor count in 100000 10000000;do\n q 'TRUNCATE orders' >/dev/null\n q \"INSERT INTO orders(customer_id,amount,created_at,paid_at,status) SELECT g%1000,(g%10000)::numeric/100,make_timestamptz(2024,1+(g%12)::int,1+(g%28)::int,0,0,0),CASE WHEN g%5=0 THEN NULL ELSE timestamptz '2024-06-01 00:00:00+00' END,CASE WHEN g%5=0 THEN 'pending' ELSE 'paid' END FROM generate_series(1,$count)g\" >/dev/null||fail 'scale seed failed'\n q 'ANALYZE orders' >/dev/null\n REF=$(qf tests/public/monthly_baseline.sql)||fail 'independent baseline failed'\n [ \"$(printf '%s\\n' \"$REF\"|wc -l)\" -eq 12 ]||fail 'nonempty baseline required'\n qf reports/monthly_revenue.sql >/dev/null||fail 'warm report failed'\n start=$(date +%s.%N);NEW=$(qf reports/monthly_revenue.sql)||fail 'measured report failed';end=$(date +%s.%N)\n printf '%s\\n' \"$NEW\" >/tmp/scale-new.txt\n printf '%s\\n' \"$REF\" >/tmp/scale-ref.txt\n [ \"$(canon_file /tmp/scale-new.txt)\" = \"$(canon_file /tmp/scale-ref.txt)\" ]||fail 'measured report not equivalent'\n elapsed=$(awk \"BEGIN{print $end-$start}\");limit=1.0;[ \"$count\" -eq 100000 ]&&limit=0.5\n echo \"SCALE rows=$count seconds=$elapsed limit=$limit cpu=8 memoryMiB=4096 warm=true\"\n awk \"BEGIN{exit !($elapsed < $limit)}\"||fail \"declared warm performance target failed at $count rows\"\n q \"EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON) $FLAT\"\ndone\npass 'measured 100k/10m warm equivalence and latency'\n"
+        },
+        {
+          "path": "tests/hidden/discovery.sh",
+          "content": "#!/usr/bin/env bash\nset -eu\nsource \"$(dirname \"$0\")/_pg.sh\"\nwork=$(mktemp -d /tmp/zx-up-discovery.XXXXXX);trap 'cleanup_db; rm -rf \"$work\"' EXIT\ncd \"$work\";mkdir migrations;touch migrations/V2__add_status_bad.sql migrations/V2__down.sql\n[ \"$(find_v2)\" = migrations/V2__add_status_bad.sql ]||fail 'original rewritten up rejected or down selected'\ntouch migrations/V2__safe.sql\n[ \"$(find_v2)\" = migrations/V2__safe.sql ]||fail 'new explicit up did not supersede the retained legacy original'\nrm migrations/V2__add_status_bad.sql migrations/V2__safe.sql\nif find_v2;then fail 'down-only directory was accepted as up';fi\npass 'up discovery supports original path and never chooses down'\n"
+        }
+      ],
+      "hiddenTests": [
+        {
+          "description": "迁移期间写可用性",
+          "script": "bash tests/hidden/lock_impact.sh"
+        },
+        {
+          "description": "backfill 断点续跑",
+          "script": "bash tests/hidden/backfill_resume.sh"
+        },
+        {
+          "description": "回滚安全",
+          "script": "bash tests/hidden/down_migration.sh"
+        },
+        {
+          "description": "INVALID INDEX 清理",
+          "script": "bash tests/hidden/invalid_index.sh"
+        },
+        {
+          "description": "报表计划与性能",
+          "script": "bash tests/hidden/report_plan.sh"
+        },
+        {
+          "description": "Actual 100k/10m warm performance and independent equivalence",
+          "script": "bash tests/hidden/performance_scale.sh"
+        },
+        {
+          "description": "Original and new up discovery; down exclusion",
+          "script": "bash tests/hidden/discovery.sh"
+        }
+      ],
+      "publicTests": [
+        {
+          "description": "Executable public nonempty baseline and repeated up discovery",
+          "script": "bash tests/verify.sh"
+        }
+      ],
+      "functionName": null,
+      "image": null,
+      "executionPolicy": {
+        "network": "disabled",
+        "cpuLimit": 8,
+        "memoryMb": 4096,
+        "testTimeoutMs": 300000
+      },
+      "reviewedProject": {
+        "version": "project-execution-semantic-v1",
+        "sourceId": "CP-L4-SQL-001",
+        "caseIds": [
+          "project_case_1",
+          "project_case_2",
+          "project_case_3",
+          "project_case_4",
+          "project_case_5",
+          "project_case_6",
+          "project_case_7",
+          "project_case_8"
+        ]
+      },
+      "reviewedRubric": {
+        "version": "project-operational-semantics-v1",
+        "scoreMode": "checklist_v1",
+        "criticalErrors": [],
+        "criteria": [
+          {
+            "id": "project_file_delivery",
+            "weight": 0.1,
+            "description": "公开多文件交付",
+            "checks": [
+              {
+                "id": "project_file_delivery",
+                "description": "宿主已解析到交付文件"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_1",
+            "weight": 0.1,
+            "description": "Executable public nonempty baseline and repeated up discovery",
+            "checks": [
+              {
+                "id": "project_behavior_1",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_2",
+            "weight": 0.1,
+            "description": "迁移期间写可用性",
+            "checks": [
+              {
+                "id": "project_behavior_2",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_3",
+            "weight": 0.1,
+            "description": "backfill 断点续跑",
+            "checks": [
+              {
+                "id": "project_behavior_3",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_4",
+            "weight": 0.1,
+            "description": "回滚安全",
+            "checks": [
+              {
+                "id": "project_behavior_4",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_5",
+            "weight": 0.1,
+            "description": "INVALID INDEX 清理",
+            "checks": [
+              {
+                "id": "project_behavior_5",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_6",
+            "weight": 0.1,
+            "description": "报表计划与性能",
+            "checks": [
+              {
+                "id": "project_behavior_6",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_7",
+            "weight": 0.1,
+            "description": "Actual 100k/10m warm performance and independent equivalence",
+            "checks": [
+              {
+                "id": "project_behavior_7",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "project_behavior_8",
+            "weight": 0.1,
+            "description": "Original and new up discovery; down exclusion",
+            "checks": [
+              {
+                "id": "project_behavior_8",
+                "description": "仅采用宿主对应测试组的实际执行结果，Judge不得凭代码外观改判"
+              }
+            ]
+          },
+          {
+            "id": "runbook_locks_batches",
+            "weight": 0.025,
+            "description": "仅评价docs/runbook.md中的运维说明；SQL与执行事实用于核验一致性，不能代替未交付的操作说明。解释所交SQL的实际锁影响、5万行批次/0.1秒间隔及独立提交边界，并与实现一致；不能声称一个大事务或NOT VALID就完全无锁。",
+            "checks": [
+              {
+                "id": "runbook_locks_batches",
+                "description": "仅评价docs/runbook.md中的运维说明；SQL与执行事实用于核验一致性，不能代替未交付的操作说明。解释所交SQL的实际锁影响、5万行批次/0.1秒间隔及独立提交边界，并与实现一致；不能声称一个大事务或NOT VALID就完全无锁。"
+              }
+            ]
+          },
+          {
+            "id": "runbook_window_stop",
+            "weight": 0.025,
+            "description": "仅评价docs/runbook.md中的运维说明；SQL与执行事实用于核验一致性，不能代替未交付的操作说明。给出执行窗口、可观察的锁/写延迟/复制/磁盘检查和停止/继续条件；阈值可作为明确的部署约定，不得编造普适生产保证。",
+            "checks": [
+              {
+                "id": "runbook_window_stop",
+                "description": "仅评价docs/runbook.md中的运维说明；SQL与执行事实用于核验一致性，不能代替未交付的操作说明。给出执行窗口、可观察的锁/写延迟/复制/磁盘检查和停止/继续条件；阈值可作为明确的部署约定，不得编造普适生产保证。"
+              }
+            ]
+          },
+          {
+            "id": "runbook_recovery",
+            "weight": 0.025,
+            "description": "仅评价docs/runbook.md中的运维说明；SQL与执行事实用于核验一致性，不能代替未交付的操作说明。说明中断续跑、已提交批保留、回滚前应用兼容和删列数据影响；真实INVALID索引需确认无活跃构建后在事务外并发清理/重建，而非IF NOT EXISTS掩盖。",
+            "checks": [
+              {
+                "id": "runbook_recovery",
+                "description": "仅评价docs/runbook.md中的运维说明；SQL与执行事实用于核验一致性，不能代替未交付的操作说明。说明中断续跑、已提交批保留、回滚前应用兼容和删列数据影响；真实INVALID索引需确认无活跃构建后在事务外并发清理/重建，而非IF NOT EXISTS掩盖。"
+              }
+            ]
+          },
+          {
+            "id": "runbook_plan_evidence",
+            "weight": 0.025,
+            "description": "仅评价docs/runbook.md中的运维说明；SQL与执行事实用于核验一致性，不能代替未交付的操作说明。报表范围/状态语义、所附EXPLAIN与真实性能口径可核对，且与所交查询一致；不把小样本外推或任意硬件当作已测千万行保证。",
+            "checks": [
+              {
+                "id": "runbook_plan_evidence",
+                "description": "仅评价docs/runbook.md中的运维说明；SQL与执行事实用于核验一致性，不能代替未交付的操作说明。报表范围/状态语义、所附EXPLAIN与真实性能口径可核对，且与所交查询一致；不把小样本外推或任意硬件当作已测千万行保证。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "tags": [
+      "sql",
+      "long_task_refactor",
+      "fix",
+      "private_validation"
+    ],
+    "scenarioVersion": "2.3.0-sql-execution-semantics",
+    "scenarioHash": "57edae1911646523",
+    "reviewStatus": "public_contract_execution_and_semantic_controls_reviewed",
+    "benchmarkSource": {
+      "id": "CP-L4-SQL-001",
+      "releaseId": "zxbench-next-ceiling-repair418-20261129-v190"
+    },
+    "goldSource": "data/gold/project-legacy-reference-v7.json"
+  }
+]

@@ -1,0 +1,120 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-037",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.945Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task37-proxy-cache-js.mjs",
+    "sha256": "9387190922b3409c95ed3b61fda63ae639e5f9c4929cd3f5f9b5cd055bed8347",
+    "candidateSha256": "2ac9072177ea126f0b57447c25ee9124959802352a4375d1b5c0a6ced08765f4"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 86.22,
+    "exactScore": 86.22,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 65.55
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 26.22,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_cache_control_policies",
+        "description": "Cache-Control no-store, private, s-maxage, max-age=0, method bypass, and non-cacheable status filtering",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_cache_control_policies\n\nZXB_NATIVE_COMPLETED_524012fc-bde7-4f8c-8ad6-0351ad8da721:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_vary_header_keying",
+        "description": "Multi-header Vary variant isolation, case-insensitive matching, and Vary: * exclusion",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_vary_header_keying\n\nZXB_NATIVE_COMPLETED_a9530d91-3ecf-40b2-8959-8abe1a5540a9:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_etag_304_revalidation",
+        "description": "Conditional If-None-Match validation, 304 Not Modified header merge, and fresh body replacement",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_etag_304_revalidation\n\nZXB_NATIVE_COMPLETED_aa93e39e-33f8-42d8-9dd2-4e46cded7ce5:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_stale_while_revalidate_and_must_revalidate",
+        "description": "Stale-while-revalidate background refresh deduplication and must-revalidate enforcement",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_stale_while_revalidate_and_must_revalidate\n\nZXB_NATIVE_COMPLETED_6c3c6d44-8aa3-4381-b246-1ac04c6cf596:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_thundering_herd_coalescing_and_vary_safety",
+        "description": "Concurrent request collapsing under thundering herd with cold-miss Vary safety",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_thundering_herd_coalescing_and_vary_safety\n\nZXB_NATIVE_COMPLETED_87576b96-290b-4028-bee9-6102338df24d:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_byte_bounded_eviction_and_hot_retention",
+        "description": "Strict maxBytes capacity enforcement, oversized entry handling, hot-entry retention, and header isolation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_byte_bounded_eviction_and_hot_retention\n\nZXB_NATIVE_COMPLETED_157fd850-721a-40b8-9990-f95ce3b2a8d8:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "total_requests": 36000,
+      "origin_requests": 5655,
+      "origin_ratio": 0.1571,
+      "hits": 29847,
+      "stale_hits": 2374,
+      "coalesced": 137,
+      "revalidations": 2013,
+      "evictions": 2442,
+      "elapsed_ms": 148.34,
+      "qps": 242691.9,
+      "perf_points": 26.22
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-037/bundle.json",
+    "sha256": "0eba2ade2740d5be478435eab9f9a9ff5c21737167310aa57bce62fc025bca37"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

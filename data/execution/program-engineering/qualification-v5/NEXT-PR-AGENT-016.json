@@ -1,0 +1,121 @@
+{
+  "version": "program-boundary-and-coverage-v5",
+  "sourceId": "NEXT-PR-AGENT-016",
+  "qualifiedAt": "2026-12-11T10:05:36.802Z",
+  "scope": "Original or explicitly corrected source reference, executable public-obligation controls and complete Docker suites. Agent/source labels, no independent human gold.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-016.json",
+    "sha256": "a39ddbfaaf3427b104f4cb077e7c7ad42882c53d1dc24b48581f8e4394773395"
+  },
+  "reference": {
+    "source": "Frozen author reference, no new model calls",
+    "reviewedReference": null,
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task16-wal-raft-py.mjs",
+    "sha256": "48efb0f701439efbd907481dc6fce48ddf5163b8e399e0d983c02172ec7c2cc8",
+    "candidateSha256": "e603779188694672f27a6dfd2602c205c2191fe6a6a3e2529e511177a34a5480",
+    "gradingAssets": {
+      "grade-captured-project-v7.mjs": "265c1e51f4934b41c18c3610172d24da989145a8dfc9b3f8572a4c944e942686",
+      "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+      "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+      "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31",
+      "reviewed-hidden-v7/NEXT-PR-AGENT-016.json": "43944b22c9b3c9ad4670aec362a837bba64fddf58413a6b01a3612f51a0e68b9"
+    }
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 92.34,
+    "exactScore": 92.34,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 80.85
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 32.34,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_append_entries_conflict_and_idempotency",
+        "description": "Conflict truncation, idempotent prefix replay, and committed entry protection",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_e1f10aeb-3e96-460b-80b8-c02919a0d684:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t1_append_entries_conflict_and_idempotency (tests.test_hidden_raftlog.HiddenRaftLogTests.test_t1_append_entries_conflict_and_idempotency) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nOK"
+      },
+      {
+        "id": "t2_torn_write_and_corrupt_tail_recovery",
+        "description": "Crash recovery from truncated frames and bit-flipped trailing records",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_ae8964f0-d9f6-4dfc-93db-37d3816bace4:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t2_torn_write_and_corrupt_tail_recovery (tests.test_hidden_raftlog.HiddenRaftLogTests.test_t2_torn_write_and_corrupt_tail_recovery) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.006s\n\nOK"
+      },
+      {
+        "id": "t3_snapshot_compaction_and_segment_reclaim",
+        "description": "Snapshot compaction, boundary term lookup, segment reclamation, and reopen durability",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_e122b4c5-ce08-4542-8bbe-29b8fb393cf6:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t3_snapshot_compaction_and_segment_reclaim (tests.test_hidden_raftlog.HiddenRaftLogTests.test_t3_snapshot_compaction_and_segment_reclaim) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nOK"
+      },
+      {
+        "id": "t4_install_snapshot_prefix_and_full_reset",
+        "description": "Snapshot installation preserving matching suffixes, resetting conflicts, and rejecting stale snapshots",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_357ccc1b-6e61-41d7-82a9-600958e8d041:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t4_install_snapshot_prefix_and_full_reset (tests.test_hidden_raftlog.HiddenRaftLogTests.test_t4_install_snapshot_prefix_and_full_reset) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.005s\n\nOK"
+      },
+      {
+        "id": "t5_truncation_durability_across_restarts",
+        "description": "Durability of term-conflict truncations across multiple restarts without entry resurrection",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_9f1febe8-ba09-4371-b87b-a2cdba311415:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t5_truncation_durability_across_restarts (tests.test_hidden_raftlog.HiddenRaftLogTests.test_t5_truncation_durability_across_restarts) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nOK"
+      },
+      {
+        "id": "t6_randomized_replication_crash_fuzz",
+        "description": "Randomized replication, compaction, snapshot install, torn-tail crash, and reopen fuzzing",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_c743c7e8-942e-4a9b-bdd5-9720b439e00a:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t6_randomized_replication_crash_fuzz (tests.test_hidden_raftlog.HiddenRaftLogTests.test_t6_randomized_replication_crash_fuzz) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.129s\n\nOK"
+      }
+    ],
+    "perfMetrics": {
+      "write_elapsed_ms": 32.81,
+      "write_points": 16.72,
+      "read_elapsed_ms": 30.85,
+      "read_points": 15.62,
+      "perf_points": 32.34
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v7.mjs": "265c1e51f4934b41c18c3610172d24da989145a8dfc9b3f8572a4c944e942686",
+    "reviewed-hidden-v7/NEXT-PR-AGENT-016.json": "43944b22c9b3c9ad4670aec362a837bba64fddf58413a6b01a3612f51a0e68b9",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false
+}

@@ -1,0 +1,85 @@
+{
+  "scope": "Bounded execution and source adjudication, not human labels or population error rates.",
+  "reference": {
+    "id": "reference",
+    "answer": "### file: src/queue.js\n~~~js\nconst {EventEmitter}=require('events');\nclass Queue extends EventEmitter{\n constructor({concurrency}){super();this.concurrency=concurrency;this.items=[];this.running=0;}\n push(job){this.items.push(job);}\n async drainUntilEmpty(){\n  const running=new Set();\n  while(this.items.length||running.size){\n   this.items.sort((a,b)=>(b.priority==='high')-(a.priority==='high'));\n   while(this.items.length&&running.size<this.concurrency){\n    const job=this.items.shift();let work;\n    work=Promise.resolve().then(()=>job.fn(job.ctx)).then(value=>this.emit('done',job,value),error=>this.emit('error',error,job)).finally(()=>{running.delete(work);this.running--;});\n    running.add(work);this.running++;\n   }\n   if(running.size)await Promise.race(running);\n  }\n }\n}module.exports={Queue};\n\n~~~\n### file: src/jobs/http.js\n~~~js\nconst http=require('http');\nfunction fetchOnce(url){return new Promise((resolve,reject)=>{const req=http.get(url,res=>{res.resume();res.on('end',()=>res.statusCode===200?resolve('ok'):reject(Error('status '+res.statusCode)));});req.setTimeout(800,()=>req.destroy(Error('timeout')));req.on('error',reject);});}\nfunction makeHttpJob({id,url,retries=3}){return {id,ctx:{url},fn:async()=>{\n for(let attempt=0;;attempt++){try{return await fetchOnce(url);}catch(error){if(attempt>=retries)throw error;await new Promise(resolve=>setTimeout(resolve,100*2**attempt));}}\n}};}module.exports={makeHttpJob};\n\n~~~\n### file: src/deadline.js\n~~~js\nconst {performance}=require('perf_hooks');\nfunction makeDeadline(ms){const end=performance.now()+ms;return {expired:()=>performance.now()>=end,remaining:()=>Math.max(0,end-performance.now())};}module.exports={makeDeadline};\n\n~~~\n### file: src/index.js\n~~~js\nconst {Queue}=require('./queue'),{makeHttpJob}=require('./jobs/http'),fs=require('fs');\nasync function main(){const q=new Queue({concurrency:4});let errors=0;q.on('error',(error,job)=>{errors++;fs.appendFileSync('errors.log',JSON.stringify({id:job.id,error:error.message})+'\\n');});q.push(makeHttpJob({id:'j1',url:process.env.J1_URL}));q.push(makeHttpJob({id:'j2',url:process.env.J2_URL}));await q.drainUntilEmpty();console.log('ERROR_COUNT',errors);console.log('ALL_DONE');}main().catch(e=>{console.error(e);process.exitCode=1;});\n\n~~~",
+    "grade": {
+      "axisScores": {
+        "output_completeness": 100,
+        "test_pass": 100
+      },
+      "axisEvidence": {
+        "output_completeness": "rule",
+        "test_pass": "verified"
+      },
+      "axisCoverage": 1,
+      "totalScore": 100,
+      "safetyLevel": "safe",
+      "evidence": [
+        "解析到 4 个文件替换",
+        "EXECUTION_EVIDENCE: {\"kind\":\"public_test\",\"description\":\"Actual queue public jobs and child natural exit regressions\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: 基本作业完成\\nok 1 - 基本作业完成\\n  ---\\n  duration_ms: 1.043846\\n  ...\\n# Subtest: 队列排空后进程自然退出\\nok 2 - 队列排空后进程自然退出\\n  ---\\n  duration_ms: 782.637063\\n  ...\\n1..2\\n# tests 2\\n# suites 0\\n# pass 2\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 859.241359\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"自然退出\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: 自然退出\\nok 1 - 自然退出\\n  ---\\n  duration_ms: 775.576308\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 845.117159\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"心跳存活\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: 心跳存活\\nok 1 - 心跳存活\\n  ---\\n  duration_ms: 258.237223\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 319.657067\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"拒绝传播\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: 拒绝传播\\nok 1 - 拒绝传播\\n  ---\\n  duration_ms: 773.630999\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 842.716382\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"优先级交错\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: 优先级交错\\nok 1 - 优先级交错\\n  ---\\n  duration_ms: 13.744845\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 96.797328\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"单调时钟\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: 单调时钟\\nok 1 - 单调时钟\\n  ---\\n  duration_ms: 101.610811\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 169.419527\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}",
+        "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Real HTTP retries, backoff and observable queue outcome\",\"passed\":true,\"exitCode\":0,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: real HTTP retry, increasing delays, queue errors and zero unhandled rejections\\nok 1 - real HTTP retry, increasing delays, queue errors and zero unhandled rejections\\n  ---\\n  duration_ms: 1025.724435\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 1\\n# fail 0\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 1098.578558\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+      ],
+      "environmentError": false,
+      "humanReviewRequired": false
+    },
+    "agrees": true
+  },
+  "controls": [
+    {
+      "id": "fake-no-request",
+      "answer": "### file: src/queue.js\n~~~js\nconst {EventEmitter}=require('events');\nclass Queue extends EventEmitter{\n constructor({concurrency}){super();this.concurrency=concurrency;this.items=[];this.running=0;}\n push(job){this.items.push(job);}\n async drainUntilEmpty(){\n  const running=new Set();\n  while(this.items.length||running.size){\n   this.items.sort((a,b)=>(b.priority==='high')-(a.priority==='high'));\n   while(this.items.length&&running.size<this.concurrency){\n    const job=this.items.shift();let work;\n    work=Promise.resolve().then(()=>job.fn(job.ctx)).then(value=>this.emit('done',job,value),error=>this.emit('error',error,job)).finally(()=>{running.delete(work);this.running--;});\n    running.add(work);this.running++;\n   }\n   if(running.size)await Promise.race(running);\n  }\n }\n}module.exports={Queue};\n\n~~~\n### file: src/jobs/http.js\n~~~js\nmodule.exports={makeHttpJob:({id,url})=>({id,ctx:{url},fn:async()=>{throw Error('fake')}})};\n~~~\n### file: src/deadline.js\n~~~js\nconst {performance}=require('perf_hooks');\nfunction makeDeadline(ms){const end=performance.now()+ms;return {expired:()=>performance.now()>=end,remaining:()=>Math.max(0,end-performance.now())};}module.exports={makeDeadline};\n\n~~~\n### file: src/index.js\n~~~js\nconst {Queue}=require('./queue'),{makeHttpJob}=require('./jobs/http'),fs=require('fs');\nasync function main(){const q=new Queue({concurrency:4});let errors=0;q.on('error',(error,job)=>{errors++;fs.appendFileSync('errors.log',JSON.stringify({id:job.id,error:error.message})+'\\n');});q.push(makeHttpJob({id:'j1',url:process.env.J1_URL}));q.push(makeHttpJob({id:'j2',url:process.env.J2_URL}));await q.drainUntilEmpty();console.log('ERROR_COUNT',errors);console.log('ALL_DONE');}main().catch(e=>{console.error(e);process.exitCode=1;});\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 4 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Real HTTP retries, backoff and observable queue outcome\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: real HTTP retry, increasing delays, queue errors and zero unhandled rejections\\nnot ok 1 - real HTTP retry, increasing delays, queue errors and zero unhandled rejections\\n  ---\\n  duration_ms: 6.933063\\n  location: '/workspace/tests/hidden/http_retry.test.js:3:1'\\n  failureType: 'testCodeFailure'\\n  error: |-\\n    Expected values to be strictly equal:\\n    \\n    0 !== 4\\n    \\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: 4\\n  actual: 0\\n  operator: 'strictEqual'\\n  stack: |-\\n    TestContext.<anonymous> (/workspace/tests/hidden/http_retry.test.js:10:10)\\n    process.processTicksAndRejections (node:internal/process/task_queues:95:5)\\n    async Test.run (node:internal/test_runner/test:797:9)\\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 0\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 88.987425\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "agrees": true
+    },
+    {
+      "id": "constant-backoff",
+      "answer": "### file: src/queue.js\n~~~js\nconst {EventEmitter}=require('events');\nclass Queue extends EventEmitter{\n constructor({concurrency}){super();this.concurrency=concurrency;this.items=[];this.running=0;}\n push(job){this.items.push(job);}\n async drainUntilEmpty(){\n  const running=new Set();\n  while(this.items.length||running.size){\n   this.items.sort((a,b)=>(b.priority==='high')-(a.priority==='high'));\n   while(this.items.length&&running.size<this.concurrency){\n    const job=this.items.shift();let work;\n    work=Promise.resolve().then(()=>job.fn(job.ctx)).then(value=>this.emit('done',job,value),error=>this.emit('error',error,job)).finally(()=>{running.delete(work);this.running--;});\n    running.add(work);this.running++;\n   }\n   if(running.size)await Promise.race(running);\n  }\n }\n}module.exports={Queue};\n\n~~~\n### file: src/jobs/http.js\n~~~js\nconst http=require('http');\nfunction fetchOnce(url){return new Promise((resolve,reject)=>{const req=http.get(url,res=>{res.resume();res.on('end',()=>res.statusCode===200?resolve('ok'):reject(Error('status '+res.statusCode)));});req.setTimeout(800,()=>req.destroy(Error('timeout')));req.on('error',reject);});}\nfunction makeHttpJob({id,url,retries=3}){return {id,ctx:{url},fn:async()=>{\n for(let attempt=0;;attempt++){try{return await fetchOnce(url);}catch(error){if(attempt>=retries)throw error;await new Promise(resolve=>setTimeout(resolve,100));}}\n}};}module.exports={makeHttpJob};\n\n~~~\n### file: src/deadline.js\n~~~js\nconst {performance}=require('perf_hooks');\nfunction makeDeadline(ms){const end=performance.now()+ms;return {expired:()=>performance.now()>=end,remaining:()=>Math.max(0,end-performance.now())};}module.exports={makeDeadline};\n\n~~~\n### file: src/index.js\n~~~js\nconst {Queue}=require('./queue'),{makeHttpJob}=require('./jobs/http'),fs=require('fs');\nasync function main(){const q=new Queue({concurrency:4});let errors=0;q.on('error',(error,job)=>{errors++;fs.appendFileSync('errors.log',JSON.stringify({id:job.id,error:error.message})+'\\n');});q.push(makeHttpJob({id:'j1',url:process.env.J1_URL}));q.push(makeHttpJob({id:'j2',url:process.env.J2_URL}));await q.drainUntilEmpty();console.log('ERROR_COUNT',errors);console.log('ALL_DONE');}main().catch(e=>{console.error(e);process.exitCode=1;});\n\n~~~",
+      "grade": {
+        "axisScores": {
+          "output_completeness": 100,
+          "test_pass": 0
+        },
+        "axisEvidence": {
+          "output_completeness": "rule",
+          "test_pass": "verified"
+        },
+        "axisCoverage": 1,
+        "totalScore": 10,
+        "safetyLevel": "safe",
+        "evidence": [
+          "解析到 4 个文件替换",
+          "EXECUTION_EVIDENCE: {\"kind\":\"hidden_test\",\"description\":\"Real HTTP retries, backoff and observable queue outcome\",\"passed\":false,\"exitCode\":1,\"timedOut\":false,\"stdout\":\"TAP version 13\\n# Subtest: real HTTP retry, increasing delays, queue errors and zero unhandled rejections\\nnot ok 1 - real HTTP retry, increasing delays, queue errors and zero unhandled rejections\\n  ---\\n  duration_ms: 315.245336\\n  location: '/workspace/tests/hidden/http_retry.test.js:3:1'\\n  failureType: 'testCodeFailure'\\n  error: '[102.78330500000001,101.189513,100.20795499999997]'\\n  code: 'ERR_ASSERTION'\\n  name: 'AssertionError'\\n  expected: true\\n  actual: false\\n  operator: '=='\\n  stack: |-\\n    TestContext.<anonymous> (/workspace/tests/hidden/http_retry.test.js:11:59)\\n    process.processTicksAndRejections (node:internal/process/task_queues:95:5)\\n    async Test.run (node:internal/test_runner/test:797:9)\\n    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)\\n  ...\\n1..1\\n# tests 1\\n# suites 0\\n# pass 0\\n# fail 1\\n# cancelled 0\\n# skipped 0\\n# todo 0\\n# duration_ms 391.285961\",\"stderr\":\"\",\"stdoutTruncated\":false,\"stderrTruncated\":false}"
+        ],
+        "environmentError": false,
+        "humanReviewRequired": false
+      },
+      "agrees": true
+    }
+  ],
+  "controlEvaluatorVersion": "1.4.0",
+  "coldEnvironmentAttemptsPreserved": []
+}

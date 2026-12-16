@@ -1,0 +1,114 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-035",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.941Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task35-event-store-py.mjs",
+    "sha256": "8204551872a237b83e6fd3ba0454d8ffd989048ee304215a0e5d5f2733fe974f",
+    "candidateSha256": "20967e2f7c40c89dd6dd511beb6323b6bd606813ab7445dcb5208e77184b6cc7"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 94.97,
+    "exactScore": 94.97,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 87.42
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 34.97,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_optimistic_concurrency_and_atomic_batch",
+        "description": "Optimistic expected-version guards and strict multi-event batch atomicity",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_fb7a95a6-4885-47e1-8774-1d82762e06d4:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t1_optimistic_concurrency_and_atomic_batch (tests.test_hidden_evstore.HiddenEventStoreTests.test_t1_optimistic_concurrency_and_atomic_batch) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK"
+      },
+      {
+        "id": "t2_idempotency_dedup_and_conflict",
+        "description": "Durable per-stream idempotency deduplication and conflict rejection across restarts",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_54d11133-bb2b-4b1e-b7d9-6cbc753b67e2:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t2_idempotency_dedup_and_conflict (tests.test_hidden_evstore.HiddenEventStoreTests.test_t2_idempotency_dedup_and_conflict) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK"
+      },
+      {
+        "id": "t3_persistence_reopen_and_crash_recovery",
+        "description": "Durable reopen, filtered reads, and truncated trailing frame crash recovery",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_9336af2e-dc1e-40d3-82cc-d7b405d02b12:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t3_persistence_reopen_and_crash_recovery (tests.test_hidden_evstore.HiddenEventStoreTests.test_t3_persistence_reopen_and_crash_recovery) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK"
+      },
+      {
+        "id": "t4_checkpointed_incremental_projection",
+        "description": "Persisted snapshot checkpoints and exact incremental catch-up across restarts",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_14941fed-658e-442f-b05c-e67be2ae4f2b:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t4_checkpointed_incremental_projection (tests.test_hidden_evstore.HiddenEventStoreTests.test_t4_checkpointed_incremental_projection) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.011s\n\nOK"
+      },
+      {
+        "id": "t5_schema_bump_rewind_and_manual_rewind",
+        "description": "Automatic rewind and full rebuild on projection schema version bump plus manual rewind",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_99ac4793-b837-4d67-a10d-24e4eeef5f00:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t5_schema_bump_rewind_and_manual_rewind (tests.test_hidden_evstore.HiddenEventStoreTests.test_t5_schema_bump_rewind_and_manual_rewind) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.004s\n\nOK"
+      },
+      {
+        "id": "t6_large_scale_multistream_consistency",
+        "description": "20,000-event multi-stream consistency with idempotency retries and dual projections",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_73030060-c3d6-4cbc-bc90-37b5d6fa5750:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t6_large_scale_multistream_consistency (tests.test_hidden_evstore.HiddenEventStoreTests.test_t6_large_scale_multistream_consistency) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.124s\n\nOK"
+      }
+    ],
+    "perfMetrics": {
+      "append_read_80k_ms": 300.64,
+      "store_points": 14.97,
+      "proj_80k_inc_ms": 48.45,
+      "proj_points": 20,
+      "perf_points": 34.97
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-035/bundle.json",
+    "sha256": "37f55e523832261dd446f72f581e8f4c6aa811cbf500782680a825cb364fc1c7"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

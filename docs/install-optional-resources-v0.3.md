@@ -8,9 +8,9 @@
 
 ## 办公
 
-将 `OFFICE_STORAGE.example.json` 复制为 `OFFICE_STORAGE.json`，把 `officeDataRoot` 指向有访问权限的办公数据目录。已有 1.1.1 办公资源时，将 `zxbench-office-files-1.2-update.zip` 解压至该办公数据目录。仓库内的 `data/office/file-release-1.2.json` 负责加载新版清单。更新包包含 24 道原创文件任务和 1 道保留的订单分配题，其余 35 道沿用原安装。
+将 `OFFICE_STORAGE.example.json` 复制为 `OFFICE_STORAGE.json`，把 `officeDataRoot` 指向单独存放办公材料的目录。当前套件为 2.1.3。仓库提供清单、构建和验证程序。已有 2.1.2 完整资源的用户按[办公升级说明](evaluation-audit-2.1.3.md)生成新版本，保留父版本目录。
 
-- `GET /api/office/file-results?suite=formal-1.2` 返回文件交付评测清单，完整版本包含 60 项。
+- `GET /api/office/file-results?suite=formal-2.1.3` 返回当前套件的 60 题清单与执行记录。查询旧成绩时指定对应版本。
 - 将 `ZXBENCH_OFFICE_QWEN_MODEL_CONFIG_ID` 和 `ZXBENCH_OFFICE_DEEPSEEK_MODEL_CONFIG_ID` 写入 `apps/server/.env`，双评审就会复用已保存的模型与密钥。也可为每位评审直接提供对应的 `_MODEL`、`_BASE_URL`、`_API_KEY` 环境变量。
 - 手动工作台另需 `data/office/workflow-registry.json` 和其中引用的案例文件。用 `GET /api/office/workflow` 查看加载状态，Python 可通过 `ZXBENCH_OFFICE_PYTHON` 指定。
 - 岗位频率映射来自 O*NET® 31.0，使用 CC BY 4.0。SpreadsheetBench 改编工作簿沿用 CC BY-SA 4.0，公开版已替换 24 道 GDPval 改编题。WorkBuddy Bench 的 28 道保留题适用腾讯专用许可。[O*NET® 许可](https://www.onetcenter.org/license_db.html) · [SpreadsheetBench](https://huggingface.co/datasets/KAKA22/SpreadsheetBench/tree/ab0b742b0fc95b946f212d80ac7771b5531272e4) · [WorkBuddy Bench 许可](https://github.com/Tencent/workbuddy-bench/blob/main/LICENSE)
@@ -27,7 +27,7 @@
 
 The 60 Go tasks ship with the source and are available from **Go** in the sidebar. Ten planning tasks require Python 3.12 and KataGo OpenCL. Run `python scripts/prepare-go-engine.py` on Windows. On Linux or macOS, install KataGo OpenCL and set `ZXBENCH_GO_ENGINE_EXE`, then run `python3 scripts/prepare-go-engine.py`. Start the server from the same environment if you set variables.
 
-For Office, copy `OFFICE_STORAGE.example.json` to `OFFICE_STORAGE.json`, set `officeDataRoot`, and extract `zxbench-office-files-1.2-update.zip` into that data directory alongside your existing 1.1.1 resources. The 1.2 manifest selects 24 new original tasks, one licensed SpreadsheetBench adaptation in the update, and the other 35 tasks from your installation. See NOTICE.md in the update for dataset terms.
+For Office, copy `OFFICE_STORAGE.example.json` to `OFFICE_STORAGE.json` and point `officeDataRoot` at the external materials directory. Existing 2.1.2 installations can [build and verify 2.1.3](evaluation-audit-2.1.3.md#offline-export). Keep the parent directories for unchanged tasks and historical results.
 
 Program has 150 questions, which include all 60 engineering replacements. Start Docker in Linux container mode and run `pnpm runtime:program` before running them.
 

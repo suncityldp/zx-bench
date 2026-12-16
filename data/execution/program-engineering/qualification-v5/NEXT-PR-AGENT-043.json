@@ -1,0 +1,122 @@
+{
+  "version": "program-boundary-and-coverage-v5",
+  "sourceId": "NEXT-PR-AGENT-043",
+  "qualifiedAt": "2026-12-11T10:05:36.808Z",
+  "scope": "Original or explicitly corrected source reference, executable public-obligation controls and complete Docker suites. Agent/source labels, no independent human gold.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-043.json",
+    "sha256": "899a607ded6f882e26c9be6532a8a8d22cac17f2499669c0de118cd8c21ae6b8"
+  },
+  "reference": {
+    "source": "Frozen author reference, no new model calls",
+    "reviewedReference": null,
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task43-linear-applier-go.mjs",
+    "sha256": "5c25ac2421af07b62139f04938bff85d902ace0c41ba87e0368ff91ed8949994",
+    "candidateSha256": "97b7b3e69e53f178692f1cf3da3a2d939f131c2306ec7731bc3603b57e5e3808",
+    "gradingAssets": {
+      "grade-captured-project-v7.mjs": "265c1e51f4934b41c18c3610172d24da989145a8dfc9b3f8572a4c944e942686",
+      "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+      "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+      "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31",
+      "reviewed-hidden-v7/NEXT-PR-AGENT-043.json": "c8d81569a8944d7dec7cec18cd4c57a22cad2480c3cfe306f60859b24d3d9e3e"
+    }
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 100,
+    "exactScore": 100,
+    "full": true,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 100
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 40,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_strict_in_order_contiguous_application",
+        "description": "Out-of-order log buffering and strict contiguous 1..N in-order application with ApplySync waiting",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:49:44.544542189Z\",\"Action\":\"start\",\"Package\":\"applier/applier\"}\n{\"Time\":\"2026-12-11T09:49:44.55194535Z\",\"Action\":\"run\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_StrictInOrderContiguousApplication\"}\n{\"Time\":\"2026-12-11T09:49:44.551964413Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_StrictInOrderContiguousApplication\",\"Output\":\"=== RUN   TestHidden_StrictInOrderContiguousApplication\\n\"}\n{\"Time\":\"2026-12-11T09:49:44.567438315Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_StrictInOrderContiguousApplication\",\"Output\":\"--- PASS: TestHidden_StrictInOrderContiguousApplication (0.02s)\\n\"}\n{\"Time\":\"2026-12-11T09:49:44.567466038Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_StrictInOrderContiguousApplication\",\"Elapsed\":0.02}\n{\"Time\":\"2026-12-11T09:49:44.567473777Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:49:45.569033963Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"ok  \\tapplier/applier\\t1.024s\\n\"}\n{\"Time\":\"2026-12-11T09:49:45.569065755Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Elapsed\":1.025}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_client_session_deduplication",
+        "description": "Idempotent (ClientID, SeqNum) deduplication across retries, stale sequence rejection, and SeqNum=0 bypass",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:49:54.911130658Z\",\"Action\":\"start\",\"Package\":\"applier/applier\"}\n{\"Time\":\"2026-12-11T09:49:54.91815203Z\",\"Action\":\"run\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ClientSessionDeduplication\"}\n{\"Time\":\"2026-12-11T09:49:54.918173313Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ClientSessionDeduplication\",\"Output\":\"=== RUN   TestHidden_ClientSessionDeduplication\\n\"}\n{\"Time\":\"2026-12-11T09:49:54.918236718Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ClientSessionDeduplication\",\"Output\":\"--- PASS: TestHidden_ClientSessionDeduplication (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T09:49:54.918255764Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ClientSessionDeduplication\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T09:49:54.918290533Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:49:55.919436498Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"ok  \\tapplier/applier\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T09:49:55.919469045Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Elapsed\":1.008}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_read_barrier_linearizability_and_cancel",
+        "description": "Linearizable WaitRead barrier waking only when AppliedIndex>=minIndex plus clean context cancellation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:50:05.297570992Z\",\"Action\":\"start\",\"Package\":\"applier/applier\"}\n{\"Time\":\"2026-12-11T09:50:05.30570441Z\",\"Action\":\"run\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ReadBarrierLinearizabilityAndCancel\"}\n{\"Time\":\"2026-12-11T09:50:05.305735551Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ReadBarrierLinearizabilityAndCancel\",\"Output\":\"=== RUN   TestHidden_ReadBarrierLinearizabilityAndCancel\\n\"}\n{\"Time\":\"2026-12-11T09:50:05.336867004Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ReadBarrierLinearizabilityAndCancel\",\"Output\":\"--- PASS: TestHidden_ReadBarrierLinearizabilityAndCancel (0.03s)\\n\"}\n{\"Time\":\"2026-12-11T09:50:05.336898234Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ReadBarrierLinearizabilityAndCancel\",\"Elapsed\":0.03}\n{\"Time\":\"2026-12-11T09:50:05.336905211Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:50:06.338181073Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"ok  \\tapplier/applier\\t1.040s\\n\"}\n{\"Time\":\"2026-12-11T09:50:06.338218107Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Elapsed\":1.041}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_bounded_session_gc_and_ttl",
+        "description": "MaxSessions bounded least-recently-active eviction and SessionTTL expiration via ExpireSessions",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:50:15.982114381Z\",\"Action\":\"start\",\"Package\":\"applier/applier\"}\n{\"Time\":\"2026-12-11T09:50:15.989541928Z\",\"Action\":\"run\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_BoundedSessionGCAndTTL\"}\n{\"Time\":\"2026-12-11T09:50:15.98957884Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_BoundedSessionGCAndTTL\",\"Output\":\"=== RUN   TestHidden_BoundedSessionGCAndTTL\\n\"}\n{\"Time\":\"2026-12-11T09:50:15.990074883Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_BoundedSessionGCAndTTL\",\"Output\":\"--- PASS: TestHidden_BoundedSessionGCAndTTL (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T09:50:15.99009898Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_BoundedSessionGCAndTTL\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T09:50:15.990103006Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:50:16.992576409Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"ok  \\tapplier/applier\\t1.010s\\n\"}\n{\"Time\":\"2026-12-11T09:50:16.992614166Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Elapsed\":1.011}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_all_ops_and_close_unblocks_waiters",
+        "description": "Full OpPut/OpDelete/OpIncr/OpAppend/OpCAS semantics, ErrInvalidIndex, and Close unblocking waiters",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:50:26.348938267Z\",\"Action\":\"start\",\"Package\":\"applier/applier\"}\n{\"Time\":\"2026-12-11T09:50:26.356954743Z\",\"Action\":\"run\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_AllOpsAndCloseUnblocksWaiters\"}\n{\"Time\":\"2026-12-11T09:50:26.356978048Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_AllOpsAndCloseUnblocksWaiters\",\"Output\":\"=== RUN   TestHidden_AllOpsAndCloseUnblocksWaiters\\n\"}\n{\"Time\":\"2026-12-11T09:50:26.372405809Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_AllOpsAndCloseUnblocksWaiters\",\"Output\":\"--- PASS: TestHidden_AllOpsAndCloseUnblocksWaiters (0.02s)\\n\"}\n{\"Time\":\"2026-12-11T09:50:26.372437162Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_AllOpsAndCloseUnblocksWaiters\",\"Elapsed\":0.02}\n{\"Time\":\"2026-12-11T09:50:26.372444971Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:50:27.37388969Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"ok  \\tapplier/applier\\t1.024s\\n\"}\n{\"Time\":\"2026-12-11T09:50:27.37392632Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Elapsed\":1.025}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_concurrent_race_stress",
+        "description": "Concurrent out-of-order Submit, WaitRead, ExpireSessions, and Stats under -race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T09:50:37.090490927Z\",\"Action\":\"start\",\"Package\":\"applier/applier\"}\n{\"Time\":\"2026-12-11T09:50:37.09820951Z\",\"Action\":\"run\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ConcurrentRaceStress\"}\n{\"Time\":\"2026-12-11T09:50:37.09823559Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"=== RUN   TestHidden_ConcurrentRaceStress\\n\"}\n{\"Time\":\"2026-12-11T09:50:37.118965518Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Output\":\"--- PASS: TestHidden_ConcurrentRaceStress (0.02s)\\n\"}\n{\"Time\":\"2026-12-11T09:50:37.118998041Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Test\":\"TestHidden_ConcurrentRaceStress\",\"Elapsed\":0.02}\n{\"Time\":\"2026-12-11T09:50:37.119002482Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T09:50:38.12072443Z\",\"Action\":\"output\",\"Package\":\"applier/applier\",\"Output\":\"ok  \\tapplier/applier\\t1.030s\\n\"}\n{\"Time\":\"2026-12-11T09:50:38.120759936Z\",\"Action\":\"pass\",\"Package\":\"applier/applier\",\"Elapsed\":1.03}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "ops_per_sec": 10485177.77,
+      "perf_points": 40,
+      "tps_elapsed_ms": 20.98,
+      "tps_points": 25,
+      "wake_elapsed_ms": 2.22,
+      "wake_points": 15
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v7.mjs": "265c1e51f4934b41c18c3610172d24da989145a8dfc9b3f8572a4c944e942686",
+    "reviewed-hidden-v7/NEXT-PR-AGENT-043.json": "c8d81569a8944d7dec7cec18cd4c57a22cad2480c3cfe306f60859b24d3d9e3e",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false
+}

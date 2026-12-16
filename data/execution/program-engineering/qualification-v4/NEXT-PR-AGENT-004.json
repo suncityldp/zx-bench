@@ -1,0 +1,115 @@
+{
+  "version": "program-public-contract-review-v4",
+  "sourceId": "NEXT-PR-AGENT-004",
+  "qualifiedAt": "2026-12-11T09:18:19.834Z",
+  "scope": "Public-obligation and valid-alternative controls, original author reference, actual container completion; not independent human gold or external performance certification.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-004.json",
+    "sha256": "203dfcc43c5c8a8f29701c5f724da2163bc0b0f7b47ff8a486484c0e93eaed84"
+  },
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task04-btree-py.mjs",
+    "sha256": "b1207817c994295a31ddad7a726b669c4a9224a4a8704b576dac92ea1821ce18",
+    "candidateSha256": "9dbf32a19458fbca5f0ebf9c1caef432ca281df60ad7a96e2604e3718db181f6"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 92.31,
+    "exactScore": 92.31,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 80.78
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 32.31,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_deep_splits_and_updates",
+        "description": "Multi-level node splits, updates, range scans, and reopen persistence",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_d4bea92f-3269-4ce8-9fff-a6216873d718:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t1_deep_splits_and_updates (tests.test_hidden_btree.HiddenBTreeTests.test_t1_deep_splits_and_updates) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.027s\n\nOK"
+      },
+      {
+        "id": "t2_delete_rebalance_and_range_scan",
+        "description": "Heavy deletions, structural rebalancing, root collapse, and re-insertion",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_e42d12c0-ffe3-47f5-a615-9e64e905f708:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t2_delete_rebalance_and_range_scan (tests.test_hidden_btree.HiddenBTreeTests.test_t2_delete_rebalance_and_range_scan) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.021s\n\nOK"
+      },
+      {
+        "id": "t3_buffer_pool_eviction_and_reopen",
+        "description": "Small buffer pool dirty eviction durability and pin accounting",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_c70c1fe0-693d-4960-aa40-1f23066e8db1:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t3_buffer_pool_eviction_and_reopen (tests.test_hidden_btree.HiddenBTreeTests.test_t3_buffer_pool_eviction_and_reopen) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.020s\n\nOK"
+      },
+      {
+        "id": "t4_wal_crash_recovery",
+        "description": "Log replay and truncated trailing record recovery after crash",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_c4a4616d-2068-497b-8cf2-d7434f88c860:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t4_wal_crash_recovery (tests.test_hidden_btree.HiddenBTreeTests.test_t4_wal_crash_recovery) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.251s\n\nOK"
+      },
+      {
+        "id": "t5_range_scan_boundaries_and_edge_cases",
+        "description": "Boundary conditions, negative keys, empty scans, and single-key ranges",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_89b3779f-dee0-47d1-bd9e-d112289e48cf:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t5_range_scan_boundaries_and_edge_cases (tests.test_hidden_btree.HiddenBTreeTests.test_t5_range_scan_boundaries_and_edge_cases) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.005s\n\nOK"
+      },
+      {
+        "id": "t6_multi_session_fuzz_consistency",
+        "description": "Multi-session randomized mutations, scans, and reopen consistency",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "unittest",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "ZXB_NATIVE_COMPLETED_6b49ef2a-8354-46a0-aa28-f11c10be2c6d:{\"completed\": true, \"testsRun\": 1, \"successful\": true}",
+        "stderr": "test_t6_multi_session_fuzz_consistency (tests.test_hidden_btree.HiddenBTreeTests.test_t6_multi_session_fuzz_consistency) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.028s\n\nOK"
+      }
+    ],
+    "perfMetrics": {
+      "reads_per_lookup": 0.2647,
+      "page_reads": 794,
+      "cache_hits": 39133,
+      "io_points": 16.04,
+      "mixed_elapsed_ms": 37.37,
+      "speed_points": 16.26,
+      "perf_points": 32.31
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v4.mjs": "8fb91b3115f8324f045fc9082c7d69678d061d530a6a00a25fd1601c7de8e73b",
+    "reviewed-hidden-v4/NEXT-PR-AGENT-004.json": "9c93afce8458ab35551ec0c93f43a41b3f6ae7ba0ddf3788c786eda3aecaf5cd",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false,
+  "controls": "Positive author reference, old-rule control and new-rule control retained in the audit directory."
+}

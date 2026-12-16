@@ -34,7 +34,7 @@ export async function collectRunCandidates(prisma: PrismaClient, runId: string, 
   const candidates: CalibrationCandidate[] = [];
   for (const row of [...run.results].sort((a, b) => a.id.localeCompare(b.id, 'en'))) {
     const scenario = scenarios.get(row.scenarioId);
-    if (!scenario) continue;
+    if (!scenario || (scenario as Scenario & { holdoutPartition?: string }).holdoutPartition === 'private') continue;
     const meta = parse<OutputMetadata>(row.outputMetadata, {} as OutputMetadata);
     const attempts = meta.evaluationAudit?.attempts ?? [{ ...row, outputMetadata: meta,
       evidence: parse<string[]>(row.evidence, []), criterionResults: meta.evaluationAudit?.criterionResults,

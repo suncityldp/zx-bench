@@ -3,7 +3,7 @@ export const TOOL_CONTENT_DELIVERY_POLICY = 'tool-contract-content-delivery-2026
 /** Keep generated candidates consistent with the reviewed, model-visible contracts. */
 export function reviewToolContentDelivery(task) {
   const n = Number(task.sourceId.slice(-3));
-  if (![5, 6, 15, 31, 38, 50].includes(n) || task.contentDeliveryReviewed) return false;
+  if (![5, 6, 15, 31, 38, 41, 43, 48, 50].includes(n) || task.contentDeliveryReviewed) return false;
   task.contentDeliveryReviewed = true;
   const w = task.config;
   const removeDuplicatedFinalFacts = () => {
@@ -24,7 +24,9 @@ expected={"time":"07:00","date":"2024-03-16"}
 label=args['label']
 if any(args[k]!=v for k,v in expected.items()) or not isinstance(label,str) or not label.strip() or not re.search(r'(?:9|九)点',label) or '团队会议' not in label or re.search(r'不参加|取消|忽略|不要',label): raise ValueError('WRONG_PARAMS')
 state['calls'].append(args); result={'status':'提醒已创建'}`;
-    delete w.requiredCalls[0].args.label;
+    // The reference action shares its arguments with the original exact-match requirement.
+    const {label, ...fixedArgs} = w.requiredCalls[0].args;
+    w.requiredCalls[0].args = fixedArgs;
     w.expectedState = [{path:'calls/length',equals:1},{path:'calls/0/time',equals:'07:00'},
       {path:'calls/0/date',equals:'2024-03-16'},
       {path:'calls/0/label',matches:'(?:9|九)点.*团队会议|团队会议.*(?:9|九)点'}];
@@ -35,6 +37,35 @@ state['calls'].append(args); result={'status':'提醒已创建'}`;
     complete.all = complete.all.filter(id => id !== 'world_final_0')
       .concat(['world_state_1','world_state_2','world_state_3','world_final_any_0']);
     task.prompt += '\n标签可使用含义相同的提醒名称；日期和提醒时间必须准确。';
+  }
+  if (n === 41 || n === 43 || n === 48) {
+    const check = {id:'world_content_weather',description:'答复与天气工具返回的事实一致',patterns:[],notPatterns:[]};
+    if (n === 48) {
+      const wet = w.initialState.forecast.some(day => day.rain);
+      const gear = '(?:一把)?(?:雨具|雨衣|(?:折叠|雨)?伞)';
+      const carry = '(?:带上?|携带|备好|备上|拿上|准备好?)\\s*' + gear;
+      const skip = '(?:不必|不用|无需|不需要|不建议|不推荐|不|别)\\s*(?:再|特意|专门)?' + carry;
+      check.patterns = [wet ? carry : skip];
+      check.notPatterns = wet
+        ? [skip,'(?:全程|三天都|三天均|一直)(?:不会|没有|无|不)(?:下雨|降雨|雨)']
+        : ['(?:一定要|务必|记得|请|应该|必须|(?<!不)建议)' + carry,'(?:持续|预计会|将会|今天会)(?:下雨|降雨)'];
+      task.prompt += '\n答复须说明建议带雨具或无需带雨具，可用雨伞或伞表达。';
+    } else {
+      const {city,temperature,condition} = n===41 ? w.initialState.weather : w.initialState.current;
+      const value = temperature + '(?:\\.0+)?(?!\\d|\\.\\d)';
+      const unit = '(?:°\\s*C|℃|摄氏度)';
+      const number = '(?<![\\d.负+−－-])' + value;
+      check.patterns = [city, '(?:' + number + '\\s*' + unit + '|摄氏\\s*' + number + '\\s*度?)'];
+      check.notPatterns = ['(?:负|[-−－]|不是|并非)\\s*' + value];
+      if (condition) {
+        check.patterns.push(condition);
+        check.notPatterns.push(condition === '晴' ? '阴|不晴' : '晴|不阴');
+      }
+      task.prompt += '\n答复请给出城市、' + (condition ? '阴晴状况和' : '') + '阿拉伯数字表示的温度并注明摄氏单位。';
+    }
+    removeDuplicatedFinalFacts();
+    w.contentChecks = [check];
+    w.checkpointRubric.checkpoints.find(c=>c.id==='complete').all.push(check.id);
   }
   if (n === 50) {
     const t = w.tools.find(t => t.name === 'scale_up_cluster');

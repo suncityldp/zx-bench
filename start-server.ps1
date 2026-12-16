@@ -3,7 +3,7 @@
 # 带健康检查、自动重启、日志轮转
 # ============================================================
 param(
-    [int]$Port = 3001,
+    [int]$Port = 3306,
     [int]$HealthCheckInterval = 10,
     [int]$MaxRestarts = 20,
     # 0 = never terminate a live server solely because an HTTP health probe timed out.

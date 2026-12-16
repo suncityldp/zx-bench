@@ -60,6 +60,20 @@ function stubNativeWorkerAndGrader() {
 afterEach(()=>vi.unstubAllEnvs());
 
 describe('qualified native artifact and Python availability', ()=>{
+ it('selects qualified physical-tree replay for a fresh serializer project without replacing the old registry',async()=>{
+  vi.stubEnv('ZXBENCH_LOCAL_BENCHMARK_ROOT',undefined);
+  const pack=await selectQualifiedNativePack({...config,scenarioIds:['NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001']});
+  expect((pack!.scenarios[0].requirements as any).nativeSource.binding.path).toBe('data/execution/native-artifacts-v2.json');
+  expect(pack!.scenarios[0].scenarioVersion).toContain('+physical-tree-v2');
+ });
+ it('selects the current reviewed program registry for a fresh development selection',async()=>{
+  vi.stubEnv('ZXBENCH_LOCAL_BENCHMARK_ROOT',undefined);
+  const pack=await selectQualifiedNativePack({...config,scenarioIds:['NEXT-PR-AGENT-031']});
+  const s=pack!.scenarios[0];
+  expect((s.requirements as any).nativeSource.binding.path).toBe('data/execution/program-native-artifacts-v5.json');
+  expect(s.scenarioVersion).toBe('2.2.0-program-contract-v5');
+  expect(s.goldSource).toBe('data/execution/program-engineering/qualification-v4/NEXT-PR-AGENT-031.json');
+ });
  it.each(['neither alias','invalid explicit','python3 only'] as const)('preserves physical delivery and finalizes when %s',async mode=>{
   stubNativeWorkerAndGrader();
   const explicit=path.resolve('fixture-missing-python');
@@ -87,5 +101,40 @@ describe('qualified native artifact and Python availability', ()=>{
    expect(result.evidence).toContain('GRADING_UNAVAILABLE: PYTHON_RUNTIME_UNAVAILABLE');
    expect(spawn).toHaveBeenCalledTimes(1);
   }
+ });
+});
+
+
+describe('saved physical delivery replay',()=>{
+ it('regrades the verified saved artifact without a worker or candidate call',async()=>{
+  stubNativeWorkerAndGrader();
+  vi.stubEnv('ZXBENCH_PYTHON',undefined);
+  vi.stubEnv('ZXBENCH_LOCAL_BENCHMARK_ROOT',undefined);
+  probe.mockReset().mockImplementation((cmd:string)=>cmd==='python3'?version():missing());
+  const pack=await selectQualifiedNativePack(config);
+  const options={scenario:pack!.scenarios[0],evalConfig:config,modelConfig:{id:'fixture',name:'fixture',baseUrl:'https://example.invalid',apiKey:null},modelParams:{}} as OrchestrateOptions;
+  const first=await runSource11Native(options);
+  candidate.mockClear();spawn.mockClear();
+  const detail=first.outputMetadata.nativeSource as any;
+  const savedBytes=fs.readFileSync(detail.artifact.path);
+  const solver=path.join(detail.outputDirectory,'physical-solution.json');
+  fs.writeFileSync(solver,'{"files":{"solver.py":"cHJpbnQoMSk="}}');
+  detail.artifactCapture.capture.original=ref(solver);
+  const replay=await runSource11Native({...options,savedCandidate:{response:{content:first.modelOutput,finishReason:'stop',usage:{inputTokens:0,outputTokens:0,totalTokens:0},latencyMs:0},metadata:first.outputMetadata}});
+  expect(replay.totalScore).toBe(75);
+  expect(candidate).not.toHaveBeenCalled();
+  expect(spawn).toHaveBeenCalledTimes(1);
+  expect(replay.outputMetadata.executionWorldTrace).toMatchObject({replayed:true,newModelCalls:0});
+  expect(fs.readFileSync(detail.artifact.path)).toEqual(savedBytes);
+  const copied=(replay.outputMetadata.nativeSource as any).artifactCapture.capture.original;
+  expect(path.dirname(copied.path)).toBe((replay.outputMetadata.nativeSource as any).outputDirectory);
+  expect(fs.readFileSync(copied.path)).toEqual(fs.readFileSync(solver));
+  expect(copied.sha256).toBe(ref(solver).sha256);
+  const changedCompanion=structuredClone(first.outputMetadata) as any;
+  changedCompanion.nativeSource.artifactCapture.capture.original.sha256='0'.repeat(64);
+  await expect(runSource11Native({...options,savedCandidate:{response:{content:first.modelOutput,finishReason:'stop',usage:{inputTokens:0,outputTokens:0,totalTokens:0},latencyMs:0},metadata:changedCompanion}})).rejects.toThrow('SAVED_PHYSICAL_COMPANION_CHANGED');
+  const tampered=structuredClone(first.outputMetadata) as any;
+  tampered.nativeSource.artifactCapture.capture.artifact.sha256='0'.repeat(64);
+  await expect(runSource11Native({...options,savedCandidate:{response:{content:first.modelOutput,finishReason:'stop',usage:{inputTokens:0,outputTokens:0,totalTokens:0},latencyMs:0},metadata:tampered}})).rejects.toThrow('SAVED_PHYSICAL_DELIVERY_CHANGED');
  });
 });

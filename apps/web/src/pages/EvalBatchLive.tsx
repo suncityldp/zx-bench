@@ -4,7 +4,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import type { BatchProgressResponse, BatchRunStatus } from '@zxbench/types';
 
 import { dimLabel, useLanguage } from '../i18n';
-import { formatScore } from '../utils/formatScore';
+import { formatScore, roundScore } from '../utils/formatScore';
 import { mergeLiveDimensionAverages, mergeLiveDimensionProgress } from '../utils/liveDimensions';
 
 const { Text, Title } = Typography;
@@ -279,7 +279,7 @@ export default function EvalBatchLive() {
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                 <span>{run.modelName || run.name}</span>
                 <Tag color={STATUS_COLOR[run.status] || 'default'} style={{ marginInlineEnd: 0 }}>
-                  {run.status === 'running' ? `${run.percentage}%` : (STATUS_LABEL[run.status] || run.status)}
+                  {run.status === 'running' ? `${formatScore(run.percentage)}%` : (STATUS_LABEL[run.status] || run.status)}
                 </Tag>
               </span>
             ),
@@ -308,7 +308,7 @@ function BatchRunPanel({ run, now, anchor, anchorTotal }: {
   const passTotal = anchor ? anchorTotal : run.summary?.totalScenarios;
   const dimensionAverages = mergeLiveDimensionAverages(anchor?.dimensionAverages ?? run.summary?.dimensionAverages);
   const dimensionProgress = mergeLiveDimensionProgress(run.dimensionProgress ?? []);
-  const progressPercent = run.total > 0 ? Math.round((run.completed / run.total) * 100) : (run.percentage || 0);
+  const progressPercent = run.total > 0 ? Math.round((run.completed / run.total) * 100) : roundScore(run.percentage || 0);
 
   const strokeColor = run.status === 'failed' ? '#ff4d4f' : run.status === 'completed' ? '#52c41a' : '#1677ff';
 
@@ -380,7 +380,7 @@ function BatchRunPanel({ run, now, anchor, anchorTotal }: {
                     <div style={{ display: 'flex', gap: 10, fontSize: 12, marginTop: 6 }}>
                       <Text type="success">通过 {dimension.passed}</Text>
                       <Text type="danger">未通过 {dimension.failed}</Text>
-                      <Text type="secondary">均分 {Number(dimension.avgScore.toFixed(1))}</Text>
+                      <Text type="secondary">均分 {formatScore(dimension.avgScore)}</Text>
                     </div>
                   </Card>
                 </Col>

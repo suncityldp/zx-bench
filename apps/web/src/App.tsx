@@ -21,24 +21,25 @@ import { useTheme } from './theme';
 import { useLanguage } from './i18n';
 import MonitorHome from './pages/MonitorHome';
 import PageIntro from './components/PageIntro';
+const preload: Record<string, () => Promise<unknown>> = {};
 const Dashboard = lazy(() => import('./pages/Dashboard'));
-const EvalCreate = lazy(() => import('./pages/EvalCreate'));
-const EvalHistory = lazy(() => import('./pages/EvalHistory'));
+const EvalCreate = lazy(preload['/eval/create'] = () => import('./pages/EvalCreate'));
+const EvalHistory = lazy(preload['/eval/history'] = () => import('./pages/EvalHistory'));
 const EvalDetail = lazy(() => import('./pages/EvalDetail'));
 const ReviewedTreeRun = lazy(() => import('./pages/ReviewedTreeRun'));
-const EvalLive = lazy(() => import('./pages/EvalLive'));
+const EvalLive = lazy(preload['/eval/live'] = () => import('./pages/EvalLive'));
 const EvalBatchLive = lazy(() => import('./pages/EvalBatchLive'));
-const Scenarios = lazy(() => import('./pages/Scenarios'));
-const Calibration = lazy(() => import('./pages/Calibration'));
-const ModelConfig = lazy(() => import('./pages/ModelConfig'));
-const ModelCompare = lazy(() => import('./pages/CompareModels'));
+const Scenarios = lazy(preload['/scenarios'] = () => import('./pages/Scenarios'));
+const Calibration = lazy(preload['/calibration'] = () => import('./pages/Calibration'));
+const ModelConfig = lazy(preload['/settings'] = () => import('./pages/ModelConfig'));
+const ModelCompare = lazy(preload['/compare'] = () => import('./pages/CompareModels'));
 const Report = lazy(() => import('./pages/Report'));
-const ReportList = lazy(() => import('./pages/ReportList'));
-const Leaderboard = lazy(() => import('./pages/Leaderboard'));
-const ModelValue = lazy(() => import('./pages/ModelValue'));
+const ReportList = lazy(preload['/reports'] = () => import('./pages/ReportList'));
+const Leaderboard = lazy(preload['/leaderboard'] = () => import('./pages/Leaderboard'));
+const ModelValue = lazy(preload['/value'] = () => import('./pages/ModelValue'));
 const GoExperiments=lazy(()=>import('./pages/GoExperiments'));
-const GoSix60=lazy(()=>import('./pages/GoSix60'));
-const Office=lazy(()=>import('./pages/Office'));
+const GoSix60 = lazy(preload['/go'] = ()=>import('./pages/GoSix60'));
+const Office = lazy(preload['/office'] = ()=>import('./pages/Office'));
 
 const navigation = [
   { title: ['工作台', 'Workspace'], items: [
@@ -112,7 +113,7 @@ export default function App() {
   const menu = <nav className="workspace-navigation" aria-label={lang === 'zh' ? '主导航' : 'Main navigation'}>
     {navigation.map(group => <div className="navigation-group" key={group.title[1]}>
       <p>{group.title[lang === 'zh' ? 0 : 1]}</p>
-      {group.items.map(item => <Link key={item.key} to={item.key} title={t(item.label)} aria-label={t(item.label)}
+      {group.items.map(item => <Link key={item.key} to={item.key} onPointerEnter={() => void preload[item.key]?.()} onFocus={() => void preload[item.key]?.()} title={t(item.label)} aria-label={t(item.label)}
         className="workspace-link" aria-current={selectedKey === item.key ? 'page' : undefined}
         onClick={() => setMenuOpen(false)}>
         <span className="workspace-nav-icon" aria-hidden="true">{item.icon}</span><span>{t(item.label)}</span>

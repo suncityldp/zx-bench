@@ -7,11 +7,13 @@ import { classifyEngineeringFailure } from './scoring.js';
 import { candidateQuestionPrompt } from './execution/budget.js';
 import { registerEvaluator } from './evaluators/index.js';
 import { instructionChecklistEvaluator } from './evaluators/instructionChecklist.js';
+import {reviewedInstructionEvaluator} from './evaluators/reviewedInstructionsV7.js';
 import { legacyHallucinationResistanceEvaluator } from './evaluators/hallucinationResistance.js';
 import { ultraBatchPartEvaluator } from './evaluators/ultraBatchPart.js';
 
 registerEvaluator(ultraBatchPartEvaluator);
 registerEvaluator(instructionChecklistEvaluator);
+registerEvaluator(reviewedInstructionEvaluator);
 registerEvaluator(legacyHallucinationResistanceEvaluator);
 
 const bank = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8')) as Scenario[];
@@ -121,16 +123,19 @@ describe('Issue #20 offline replay', () => {
     expect(classifyEngineeringFailure(result)).toBeNull();
   });
 
-  it('scores a complete record before 600s and ignores an incomplete revision after waiting the full hour', async () => {
+  it('scores a complete record from an active stream and ignores an incomplete revision at the full-hour deadline', async () => {
     vi.useFakeTimers();
     const id = 'HX3-03-P2';
     const reference = referenceOutput(part(id));
     const transcript = `${reference}\n{"item":"result","answer":`;
-    const cancel = vi.fn();
+    let heartbeat: ReturnType<typeof setInterval>;
+    let finalRecord: ReturnType<typeof setTimeout>;
+    const cancel = vi.fn(() => { clearInterval(heartbeat); clearTimeout(finalRecord); });
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(new ReadableStream({
       start(controller) {
         controller.enqueue(encode({ reasoning_content: 'private thinking' }));
-        setTimeout(() => controller.enqueue(encode({ content: transcript })), 3_590_000);
+        heartbeat = setInterval(() => controller.enqueue(encode({ reasoning_content: ' active work' })), 60_000);
+        finalRecord = setTimeout(() => controller.enqueue(encode({ content: transcript })), 3_590_000);
       },
       cancel,
     }))));

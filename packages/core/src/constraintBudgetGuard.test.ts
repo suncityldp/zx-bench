@@ -117,10 +117,10 @@ it('默认策略独立保留思考限制，不发送固定总输出上限', asyn
 
 it('keeps archived reasoning budgets and leaves a new run unbounded unless configured', () => {
   const scenario = bank[0];
-  expect(resolveConstraints(scenario).maxReasoningTokens).toBe(98000);
-  expect(resolveConstraints(scenario, undefined, undefined, undefined, 'configured').maxReasoningTokens).toBeUndefined();
-  expect(resolveConstraints(scenario, { maxReasoningTokens: 32000 }, undefined, undefined, 'configured').maxReasoningTokens)
-    .toBe(32000);
+  const archived = { ...scenario, maxReasoningTokens: 98000 };
+  expect(resolveConstraints(archived, undefined, 'legacy-dimension-no-think-v1').maxReasoningTokens).toBe(98000);
+  expect(resolveConstraints(archived).maxReasoningTokens).toBeUndefined();
+  expect(resolveConstraints(archived, { maxReasoningTokens: 32000 }).maxReasoningTokens).toBe(32000);
 });
 
 describe('题库 token 上限数据守卫', () => {

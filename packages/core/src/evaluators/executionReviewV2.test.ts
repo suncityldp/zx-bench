@@ -40,8 +40,8 @@ describe('frozen instruction v5 contracts',()=>{
       expect(s.scenarioHash,s.id).toBe(hashScenarioShort(s));
     }
   });
-  it('measures the Markdown list rules of the released IF-CN-002', async () => {
-    const released = JSON.parse(readFileSync('data/scenarios/benchmark.json', 'utf8')) as Scenario[];
+  it('replays the frozen pre-v7 Markdown list rules of IF-CN-002', async () => {
+    const released = JSON.parse(readFileSync('data/scenarios/archive/pre-instruction-evidence-v7/benchmark.json', 'utf8')) as Scenario[];
     const scenario = released.find(s => s.id === 'IF-CN-002')!;
     const sections = ['搜索', '同步', '备份'].map(name => `## ${name}\n- 一\n- 二\n- 三`).join('\n\n');
     const steps = '1. 准备\n2. 下载\n3. 安装\n4. 核对';

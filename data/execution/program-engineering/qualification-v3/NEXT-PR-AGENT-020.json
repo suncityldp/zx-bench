@@ -1,0 +1,116 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-020",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.918Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task20-rpc-hpack-js.mjs",
+    "sha256": "e981fcdb101a03f6c10d794e6aecf00b79564d83b0070b6d4735955e7554b965",
+    "candidateSha256": "be284da2e5296fa85fa5213603ae29fb2a81a6c558f4ea2055dbe5d8822a5ac3"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 79.21,
+    "exactScore": 79.21,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 48.02
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 19.21,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_varint_and_chunked_framing",
+        "description": "Safe-integer varint encoding/decoding and arbitrary chunk-split frame reassembly",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_varint_and_chunked_framing\n\nZXB_NATIVE_COMPLETED_f60e1038-cc41-4670-bbf7-fedc259790ac:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_interleaved_multistream_reassembly",
+        "description": "Interleaved concurrent streams, HEADERS+CONTINUATION reassembly, and empty END_STREAM",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_interleaved_multistream_reassembly\n\nZXB_NATIVE_COMPLETED_c59fa717-72ea-443d-879b-3254d03a23a4:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_dynamic_header_table_eviction_and_sync",
+        "description": "Bounded dynamic header table FIFO eviction, oversized entries, and resize sync",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_dynamic_header_table_eviction_and_sync\n\nZXB_NATIVE_COMPLETED_c32173f9-a66b-4e70-a1b5-80515f696d93:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_flow_control_backpressure_and_window_update",
+        "description": "Per-stream and connection send windows, queueing, WINDOW_UPDATE resume, and HOL-free progress",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_flow_control_backpressure_and_window_update\n\nZXB_NATIVE_COMPLETED_7cbf078b-b121-4ab1-b5e8-363668189030:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_flow_control_violations_and_reset",
+        "description": "Receive-window violation detection, invalid WINDOW_UPDATE rejection, and RST_STREAM cleanup",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_flow_control_violations_and_reset\n\nZXB_NATIVE_COMPLETED_7f8ee5b3-3d8e-4027-a9e0-3f29afa3a38c:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_header_compression_and_utf8_edge_cases",
+        "description": "UTF-8 headers, duplicate names, empty values, and repeated header wire compression ratio",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_header_compression_and_utf8_edge_cases\n\nZXB_NATIVE_COMPLETED_552e6552-daed-43c8-97b6-680fc23912a5:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "streams_completed": 5000,
+      "elapsed_ms": 204.94,
+      "streams_per_sec": 24397.9,
+      "header_bytes_raw": 1187140,
+      "header_bytes_wire": 147987,
+      "header_compression_ratio": 0.1247,
+      "perf_points": 19.21
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-020/bundle.json",
+    "sha256": "848784f0f4542b172ec47fef0961f560b6dcbafd6e3511df3bbe2159939885af"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

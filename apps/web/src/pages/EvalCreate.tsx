@@ -147,6 +147,7 @@ export default function EvalCreate() {
       const fixedSettings = useSpecialPack || useGo || useReviewedTree;
       const config = {
         evaluationMode: useSpecialPack ? 'official' : useGo || useReviewedTree ? 'development' : values.evaluationMode || 'official',
+        maxTokens: values.maxTokens || 8192,
         temperature: values.temperature ?? null,
         runsPerQuestion: fixedSettings ? 1 : values.runsPerQuestion || 1,
         judgeEnabled: fixedSettings ? useOfficeAnchor && values.judgeEnabled === true : values.judgeEnabled || false,
@@ -163,6 +164,7 @@ export default function EvalCreate() {
         ...(useReviewedTree ? {
           scenarioIds: ['SOC3-B-TREE', 'SOC3-B-FOREST'],
           reasoningPolicy: 'preserve',
+          constraints,
           reviewedTreeRevision: { revision: 'absolute-root-paths-v1', sourceIds: ['SOC3-B-TREE', 'SOC3-B-FOREST'], exposureRevision: 'public-development-v1' },
         } : {}),
         ...(useGo ? { benchmarkSuite: values.structuredPack === 'go-freeboard' ? 'go_freeboard' : values.structuredPack === 'go-six' ? 'go_six' : 'go_iter17' } : {}),
@@ -188,6 +190,7 @@ export default function EvalCreate() {
         });
         const data = await res.json();
         if (data.success) {
+          if(data.data.imageNotice) message.warning(data.data.imageNotice,12);
           message.success(`已并发启动 ${data.data.runs.length} 个模型的评测，正在跳转统一监控...`);
           navigate(`/eval/batch/${data.data.groupName}`);
         } else {
@@ -208,6 +211,7 @@ export default function EvalCreate() {
         });
         const data = await res.json();
         if (data.success) {
+          if(data.data.imageNotice) message.warning(data.data.imageNotice,12);
           message.success(useReviewedTree?'开发快照已保存，未调用模型':'评测已创建，正在跳转实时监控...');
           navigate(useReviewedTree?`/eval/development/${data.data.id}`:`/eval/live/${data.data.id}`);
         } else {
@@ -279,6 +283,9 @@ export default function EvalCreate() {
                       setSelectedBatchModelIds(ids);
                       const includesReasoningModel = ids.some((id) => testedModels.find((model) => model.id === id)?.reasoningModel);
                       setSelectedModelReasoning(includesReasoningModel);
+                      if (includesReasoningModel) {
+                        form.setFieldValue('maxTokens', 49152);
+                      }
                     }}
                   >
                     {testedModels.map((m) => (
@@ -295,6 +302,9 @@ export default function EvalCreate() {
                       const model = testedModels.find(m => m.id === id);
                       const isReasoning = model?.reasoningModel === true;
                       setSelectedModelReasoning(isReasoning);
+                      if (isReasoning) {
+                        form.setFieldValue('maxTokens', 49152);
+                      }
                     }}>
                     {testedModels.map((m) => (
                       <Select.Option key={m.id} value={m.id}>
@@ -316,7 +326,7 @@ export default function EvalCreate() {
           <h2 className="eval-form-heading">{zh ? '题组与评测范围' : 'Task suite and scope'}</h2>
           <Form.Item label="专项题组" name="structuredPack" initialValue="default">
             <Select onChange={(value)=>{if(value==='reviewed-tree-public'){
-              setMode('single');setJudgeEnabled(false);form.setFieldsValue({evaluationMode:'development',dimensionIds:['structured_output'],runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false});
+              setMode('single');setJudgeEnabled(false);form.setFieldsValue({evaluationMode:'development',dimensionIds:['structured_output'],runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false,maxReasoningTokens:form.getFieldValue('maxReasoningTokens')});
             }else if(value==='go-iter17'||value==='go-six'||value==='go-freeboard'){
               setJudgeEnabled(false);
               form.setFieldsValue({evaluationMode:'development',runsPerQuestion:1,judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false});
@@ -364,7 +374,7 @@ export default function EvalCreate() {
           {selectedModelReasoning && (
             <Alert
               message={mode === 'batch' ? '已选模型中包含推理模型' : '推理模型已选择'}
-              description="独立思考预算留空时，ZXBench 不设置上限。"
+              description={unboundedThinking ? "当前模型的独立思考预算不限。" : "独立思考预算默认关闭。需要限制时，在下方填写本次运行的预算。"}
               type="info"
               showIcon
               style={{ marginBottom: 16 }}
@@ -372,6 +382,10 @@ export default function EvalCreate() {
           )}
 
           <div className="eval-parameters">
+            <Form.Item label={zh ? 'Token 调度值' : 'Token scheduling'} name="maxTokens" initialValue={8192}
+              tooltip="仅用于内部调度，与上下文容量和实际输出上限无关。">
+              <InputNumber min={256} max={131072} step={256} style={{ width: '100%' }} />
+            </Form.Item>
             <Form.Item label="Temperature" name="temperature" tooltip="控制生成随机性，0=完全确定，2=高度随机。留空则使用模型默认值">
               <InputNumber min={0} max={2} step={0.1} style={{ width: '100%' }} placeholder="留空使用默认值" />
             </Form.Item>
@@ -543,9 +557,9 @@ export default function EvalCreate() {
               {unboundedThinking ? <Form.Item label={t('eval.maxReasoningTokens')}><Text>不限</Text></Form.Item> : <Form.Item
                 label={t('eval.maxReasoningTokens')}
                 name="maxReasoningTokens"
-                tooltip="按需填写独立思考的 token 上限。留空时，ZXBench 不设置上限。"
+                tooltip="仅在本次运行填写时启用独立思考预算；留空关闭。实际请求和终止原因记录在运行证据中。"
               >
-                <InputNumber min={1} step={1000} style={{ width: '100%' }} placeholder="留空即不限" />
+                <InputNumber min={1} step={1000} style={{ width: '100%' }} placeholder="留空关闭独立思考预算" />
               </Form.Item>}
             </Col>
             <Col span={6}>

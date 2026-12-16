@@ -10,6 +10,7 @@ import FrozenPanelBoundsPanel from '../components/FrozenPanelBoundsPanel';
 import CloudDiscriminationPanel from '../components/CloudDiscriminationPanel';
 import RegisteredCasesPanel from '../components/RegisteredCasesPanel';
 import { dimLabel, useLanguage } from '../i18n';
+import { formatScore } from '../utils/formatScore';
 
 interface ModelEntry {
   modelId: string;
@@ -23,6 +24,21 @@ interface ModelEntry {
   redLineCount: number;
   latestRunId: string;
   evaluatedAt: string;
+  measuredScore?: number | null;
+  penalizedScore?: number;
+  effectiveCoverage?: number;
+  coverageStatus?: string;
+  bootstrapCi95?: { mean: number; lower: number; upper: number; iterations: number; seed: string };
+  passPowK?: { runsPerQuestion: number; scenarioCount: number; byK: Record<number, number>; passPowK: number } | null;
+  reliabilityMetrics?: {
+    totalDurationMs: number;
+    activeDurationMs: number;
+    effectiveTokens: number | null;
+    retryCount: number;
+    envErrorRate: number;
+    judgeErrorRate: number;
+    effectiveDeliveryRate: number;
+  };
   comparison?: { status: string; cohort: string | null; missing?: string[]; warnings?: string[] };
 }
 
@@ -145,6 +161,122 @@ function DimensionComparison({ left, right }: { left: ModelEntry; right: ModelEn
       {dimensions.size === 0 && <p>{zh ? '所选报告暂无维度成绩。' : 'The selected reports have no dimension results.'}</p>}
     </div>}
   </Card>;
+}
+
+interface PairedCompareStatsResponse {
+  runs: Array<{
+    runId: string;
+    modelName: string;
+    measuredScore: number | null;
+    penalizedScore: number;
+    effectiveCoverage: number;
+    coverageStatus: string;
+    bootstrapCi95: { mean: number; lower: number; upper: number; iterations: number };
+    passPowK?: { runsPerQuestion: number; passPowK: number; byK: Record<number, number> } | null;
+    reliabilityMetrics: {
+      totalDurationMs: number;
+      activeDurationMs: number;
+      effectiveTokens: number | null;
+      retryCount: number;
+      envErrorRate: number;
+      judgeErrorRate: number;
+      effectiveDeliveryRate: number;
+    };
+  }>;
+  primaryPair: {
+    modelA: string;
+    modelB: string;
+    matchedCount: number;
+    overall: {
+      diffMean: number;
+      ciLower: number;
+      ciUpper: number;
+      pValue: number;
+      significance: 'Significant' | 'Tie';
+      sampleSize: number;
+    };
+  } | null;
+}
+
+function PairedStatsPanel({ runIds }: { runIds: string[] }) {
+  const { lang } = useLanguage();
+  const zh = lang === 'zh';
+  const [stats, setStats] = useState<PairedCompareStatsResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (runIds.length < 2) { setStats(null); return; }
+    const controller = new AbortController();
+    setLoading(true);
+    fetch(`/api/compare/stats?runIds=${encodeURIComponent(runIds.join(','))}`, { signal: controller.signal })
+      .then((r) => r.json())
+      .then((res) => {
+        if (!controller.signal.aborted) {
+          setStats(res.success ? res.data : null);
+        }
+      })
+      .catch(() => { if (!controller.signal.aborted) setStats(null); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [runIds.join(',')]);
+
+  if (runIds.length < 2) return null;
+  return (
+    <Card className="swiss-card" style={{ marginBottom: 16 }}>
+      <div className="swiss-card-title">
+        <span>{zh ? '配对统计显著性与成本可靠性对比（分层 Bootstrap）' : 'Paired Bootstrap Significance & Reliability'}</span>
+      </div>
+      {loading && <Skeleton active paragraph={{ rows: 3 }} />}
+      {!loading && stats && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {stats.primaryPair && (
+            <Alert
+              type={stats.primaryPair.overall.significance === 'Significant' ? 'success' : 'info'}
+              showIcon
+              message={
+                <span>
+                  {stats.primaryPair.modelA} vs {stats.primaryPair.modelB}（n={stats.primaryPair.matchedCount}）：
+                  {' '}Δ = {stats.primaryPair.overall.diffMean >= 0 ? '+' : ''}{stats.primaryPair.overall.diffMean.toFixed(2)}，
+                  95% CI [{stats.primaryPair.overall.ciLower.toFixed(2)}, {stats.primaryPair.overall.ciUpper.toFixed(2)}]，
+                  p = {stats.primaryPair.overall.pValue.toFixed(4)}{' '}
+                  <Tag color={stats.primaryPair.overall.significance === 'Significant' ? 'green' : 'default'}>
+                    {stats.primaryPair.overall.significance === 'Significant'
+                      ? (zh ? '统计显著差异 (Significant)' : 'Significant')
+                      : (zh ? '无统计显著差异 (Tie)' : 'Tie')}
+                  </Tag>
+                </span>
+              }
+            />
+          )}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
+            {stats.runs.map((r) => (
+              <Card key={r.runId} size="small" title={r.modelName}>
+                <div style={{ fontSize: 13, lineHeight: 1.8 }}>
+                  <div>{zh ? '惩罚全集分' : 'Penalized Score'}: <b>{r.penalizedScore.toFixed(2)}</b> ({zh ? '有效覆盖' : 'Coverage'} {(r.effectiveCoverage * 100).toFixed(1)}%)</div>
+                  {r.coverageStatus === 'incomplete_coverage' && r.measuredScore != null && (
+                    <div style={{ color: 'var(--warning-ink)' }}>{zh ? '未惩罚已测均分' : 'Measured Only'}: {r.measuredScore.toFixed(2)} <Tag color="red">incomplete_coverage</Tag></div>
+                  )}
+                  <div>95% Bootstrap CI: [{r.bootstrapCi95.lower.toFixed(2)}, {r.bootstrapCi95.upper.toFixed(2)}]</div>
+                  {r.passPowK && (
+                    <div>pass^{r.passPowK.runsPerQuestion}: <b>{(r.passPowK.passPowK * 100).toFixed(1)}%</b></div>
+                  )}
+                  <div>
+                    {zh ? '总耗时' : 'Duration'}: {(r.reliabilityMetrics.totalDurationMs / 1000).toFixed(1)}s ·
+                    {' '}{zh ? '有效 Token' : 'Tokens'}: {r.reliabilityMetrics.effectiveTokens != null ? r.reliabilityMetrics.effectiveTokens.toLocaleString() : '—'}
+                  </div>
+                  <div>
+                    {zh ? '重试' : 'Retries'}: {r.reliabilityMetrics.retryCount} ·
+                    {' '}{zh ? '有效交付率' : 'Delivery'}: {(r.reliabilityMetrics.effectiveDeliveryRate * 100).toFixed(1)}% ·
+                    {' '}{zh ? '环境/裁判异常' : 'Env/Judge Err'}: {(r.reliabilityMetrics.envErrorRate * 100).toFixed(1)}% / {(r.reliabilityMetrics.judgeErrorRate * 100).toFixed(1)}%
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+    </Card>
+  );
 }
 
 function RunComparison() {
@@ -316,7 +448,7 @@ function RunComparison() {
     },
     {
       title: lang === 'en' ? 'Pass Rate' : '通过率', dataIndex: 'passRate', key: 'passRate', width: 84,
-      render: (v: number) => `${v}%`,
+      render: (v: number) => `${formatScore(v)}%`,
     },
     {
       title: lang === 'en' ? 'Questions' : '题数', dataIndex: 'totalScenarios', key: 'total', width: 72,
@@ -398,6 +530,10 @@ function RunComparison() {
           <Empty description={lang === 'en' ? 'No models with completed evaluations yet' : '暂无已完成评测的模型'} style={{ padding: 40 }} />
         )}
       </Card>
+
+      {selectedModels.length >= 2 && (
+        <PairedStatsPanel runIds={selectedModels.map((m) => m.latestRunId)} />
+      )}
 
       {scope === 'latest' && sameFrozenCohort && selectedModels.length === 2 &&
         <DimensionComparison key={selectedModels.map(model => model.latestRunId).join('/')} left={selectedModels[0]} right={selectedModels[1]} />}

@@ -1,0 +1,112 @@
+{
+  "version": "program-public-contract-review-v4",
+  "sourceId": "NEXT-PR-AGENT-002",
+  "qualifiedAt": "2026-12-11T09:18:19.833Z",
+  "scope": "Public-obligation and valid-alternative controls, original author reference, actual container completion; not independent human gold or external performance certification.",
+  "previousQualification": {
+    "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-002.json",
+    "sha256": "996bc56a6f526b57e6aa98b18d9467dbb9cc948b0eaf0e3f899e5028665d51ca"
+  },
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task2-sql-js.mjs",
+    "sha256": "fa8a18a98323dd0ec7df241b550e93328ee6bd65ccfe643cab877047a513d23b",
+    "candidateSha256": "30011548c8858d096cc21d24463f9b09aa955a8a66862255241d21ff9f20e843"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 97.44,
+    "exactScore": 97.44,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 93.6
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 37.44,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_left_join_and_anti_join",
+        "description": "LEFT JOIN NULL preservation and anti-join pushdown safety",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_left_join_and_anti_join\n\nZXB_NATIVE_COMPLETED_0728e7e0-00e8-428b-a72a-7644ad516862:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_three_valued_null_logic",
+        "description": "SQL three-valued NULL comparison and boolean logic",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_three_valued_null_logic\n\nZXB_NATIVE_COMPLETED_6e4d4e77-91ef-43ce-bbb4-74d55e7f2d63:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_aggregates_and_null_groups",
+        "description": "COUNT/SUM/AVG/MIN/MAX, DISTINCT, NULL group separation, empty ungrouped agg, HAVING",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_aggregates_and_null_groups\n\nZXB_NATIVE_COMPLETED_7c3c3d21-b986-4b75-a637-c9f1077e8f26:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_multi_way_join_and_aliases",
+        "description": "Multi-way joins with aliases, arithmetic projections, and GROUP BY",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_multi_way_join_and_aliases\n\nZXB_NATIVE_COMPLETED_b51093af-d0b1-44f1-bf46-151704f3aca8:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_sort_nulls_and_pagination",
+        "description": "Numeric ORDER BY, NULLS LAST/FIRST contract, LIMIT and OFFSET pagination",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_sort_nulls_and_pagination\n\nZXB_NATIVE_COMPLETED_5f11261c-e166-4a76-9792-cf6af198b24b:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_predicate_pushdown_safety_and_self_join",
+        "description": "Self LEFT JOIN and outer-join pushdown boundary correctness",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_predicate_pushdown_safety_and_self_join\n\nZXB_NATIVE_COMPLETED_708af1f1-5669-4da1-9944-35e909e68d45:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "total_elapsed_ms": 148.85,
+      "q1_top_rev": 33664,
+      "q2_total_kept": 12000,
+      "perf_points": 37.44
+    }
+  },
+  "gradingAssets": {
+    "grade-captured-project-v4.mjs": "8fb91b3115f8324f045fc9082c7d69678d061d530a6a00a25fd1601c7de8e73b",
+    "reviewed-hidden-v4/NEXT-PR-AGENT-002.json": "7bf420abf56390763b7c0ea416abab9b31005590ce9b54e5001d02a533765987",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "publicInputChanged": false,
+  "controls": "Positive author reference, old-rule control and new-rule control retained in the audit directory."
+}

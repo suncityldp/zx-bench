@@ -9,6 +9,7 @@ import { completionToken, completed } from './completion.js';
 
 export interface CFixture {
   memoryCheck?: 'valgrind';
+  renameCandidateMain?: boolean;
   /** 额外 #include（如 <stdint.h> / <cstddef>） */
   includes?: string[];
   helpers?: string;
@@ -43,7 +44,7 @@ export function buildCHarness(
   const parts = [
     incBlock,
     '',
-    sourceCode.trim(),
+    fixture.renameCandidateMain ? '#define main zxbench_candidate_example_main\n' + sourceCode.trim() + '\n#undef main' : sourceCode.trim(),
   ];
   const helpers = (fixture.helpers || '').trim();
   if (helpers) parts.push('', helpers);

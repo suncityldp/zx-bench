@@ -963,11 +963,274 @@
   "programEngineeringReplacements": 60,
   "executionScope": {
     "path": "released-execution-ids.json",
-    "sha256": "7b1635814b426eb5e47e2403ac9947f93ca0fabc9a1ab6233148c494b2684526"
+    "sha256": "9ac9f0b7e627abc7723d8c255392db347dd66e9b16aaf05efae66bae0484dd39"
   },
   "publicRuntime": {
     "bundledQuestions": 973,
     "localMaterialQuestions": 0,
     "restrictedQuestions": 0
+  },
+  "receiptScoringRevision": {
+    "version": "json-types-v2",
+    "executionCount": 48,
+    "historicalScorerRetained": true
+  },
+  "independentNumberRevision": {
+    "version": "json-number-equivalence-v2",
+    "executionCount": 28,
+    "historicalScorerRetained": true
+  },
+  "semanticRubricRevision": {
+    "version": "6.1",
+    "scoreMode": "checklist_v1",
+    "executionCount": 24,
+    "criterionWeightsPreserved": true
+  },
+  "loopCommunicationRevision": {
+    "version": "communication-facts-v1",
+    "executionCount": 4,
+    "legacyDefinitionsPreserved": true
+  },
+  "cliContractRevision": {
+    "version": "cli-contracts-v2",
+    "executionCount": 48,
+    "historyPreserved": true
+  },
+  "jsonValueRevision": {
+    "version": "json-values-v3",
+    "executionCount": 39,
+    "historicalArtifactsRetained": true
+  },
+  "mathProtocolRevision": {
+    "version": "math-content-protocol-20261211-v2",
+    "executionCount": 50,
+    "clarifiedInputs": [
+      "MX3-11-P1",
+      "MX3-11-P4"
+    ],
+    "criterionWeightsPreserved": true
+  },
+  "filesystemEvidenceRevision": {
+    "version": "kernel-filesystem-v2",
+    "executionCases": 48,
+    "shellInvestigations": 6,
+    "filesystemPolicyCases": 11,
+    "scriptCarrierCases": 48
+  },
+  "workflowStateRevision": {
+    "version": "workflow-state-v2",
+    "executionCount": 10
+  },
+  "publicContractRevision": {
+    "version": "public-output-schema-v2",
+    "executionCount": 29,
+    "answersAndWeightsChanged": false
+  },
+  "semanticContractRevision": {
+    "version": "semantic-contracts-v2",
+    "noBugTasks": 12,
+    "safetyTasks": 3,
+    "clarifiedPublicPercentTasks": 1,
+    "oldScorersAndRowsRetained": true
+  },
+  "formatFieldRevision": {
+    "version": "format-fields-v7",
+    "tasks": 7,
+    "publicInputsChanged": false,
+    "legacyV6Retained": true
+  },
+  "instructionEvidenceRevision": {
+    "version": "instruction-evidence-v7",
+    "tasks": 14,
+    "explicitRequirementsUniformWeights": true,
+    "oldScorersRetained": true
+  },
+  "programProjectRevision": {
+    "version": "program-project-v3",
+    "tasks": 60,
+    "referenceCorrectnessQualified": 60,
+    "legacyBindingsRetained": true,
+    "publicInputsChanged": false
+  },
+  "repairExecutionRevision": {
+    "version": "repair-execution-evidence-v1",
+    "tasks": 39,
+    "behaviorOnly": 36,
+    "semanticDelivery": 3,
+    "historicalVersionsRetained": true
+  },
+  "nativePublicContractRevision": {
+    "version": "program-public-contract-v4",
+    "members": 60,
+    "behaviorChanged": 20,
+    "otherMembersBindingUpdated": 40,
+    "historicalScorersRetained": true,
+    "publicInputChanged": false
+  },
+  "standardFenceAndRegexRevision": {
+    "version": "fence-regex-v3",
+    "noBug": 12,
+    "regexBasicFormat": 1,
+    "historicalRulesRetained": true
+  },
+  "nativeBoundaryRevision": {
+    "version": "program-boundary-and-coverage-v5",
+    "members": 60,
+    "behaviorChanged": 10,
+    "otherMembersBindingUpdated": 50,
+    "historicalScorersRetained": true
+  },
+  "projectExecutionRevision": {
+    "version": "project-execution-v2",
+    "tasks": 6,
+    "previousScorersRetained": true,
+    "otherLegacyProjectsPending": 20
+  },
+  "repairEquivalenceRevision": {
+    "version": "repair-equivalence-v2",
+    "tasks": 4,
+    "historicalScorersRetained": true
+  },
+  "progressivePublicContractRevision": {
+    "version": "1.4.0-public-v3",
+    "changes": 49,
+    "goldChanged": 1,
+    "originalPaperRetained": true,
+    "cumulativeProductionContextVerified": true,
+    "numericWitnessValidation": true,
+    "sourceAdjudicatedAlternativeCitations": true
+  },
+  "projectLegacyExecutionReview": {
+    "version": "project-legacy-reference-v3",
+    "ids": [
+      "CP-L4-CC-001",
+      "CP-L4-CS-001",
+      "CP-L4-PY-003",
+      "CP-L4-RS-002",
+      "CP-L4-TS-002",
+      "CP-L4-GO-001",
+      "CP-L4-PY-004",
+      "CP-L4-TS-003",
+      "CP-L4-TS-001"
+    ],
+    "independentHumanGold": false,
+    "logRecoveryReferenceCorrection": true
+  },
+  "serializerPhysicalReplayRevision": {
+    "version": "physical-tree-v2",
+    "oldFunctionalContractRetained": true
+  },
+  "provisionRollbackRevision": {
+    "version": "3.0.0-provision-gnu-rollback",
+    "sourceId": "CP-L3-SH-004",
+    "qualification": {
+      "path": "data/gold/provision-rollback-qualification-v3.json",
+      "sha256": "0fba419bd34c62076ca1b0b4718be3c2727ba88dd2b9545a2e030daaebfea62d"
+    }
+  },
+  "phase6ProjectRevision": {
+    "version": "project-legacy-reference-v4",
+    "ids": [
+      "CP-L4-TS-002",
+      "CP-L4-PY-001",
+      "CP-L4-JS-001",
+      "CP-L4-GO-002",
+      "CP-L4-PY-002"
+    ],
+    "boundedControlValidation": true,
+    "independentHumanGold": false
+  },
+  "progressiveAnnotationRevision": {
+    "id": "HX3-09-P4",
+    "version": "1.4.1-public-v3.1",
+    "publicInputChanged": false
+  },
+  "phase6AdditionalProjects": {
+    "version": "project-legacy-reference-v5",
+    "ids": [
+      "CP-L4-CS-002",
+      "CP-L4-SH-001",
+      "CP-L4-JV-002"
+    ]
+  },
+  "projectExecutionAuthorityV17": {
+    "version": "1.7.0",
+    "ids": [
+      "NEXT-PR-MULTI-GO-001",
+      "NEXT-PR-MULTI-JS-001",
+      "NEXT-PR-MULTI-GO-002",
+      "NEXT-PR-MULTI-PY-001",
+      "NEXT-PR-MULTI-PY-002",
+      "NEXT-PR-MULTI-JS-002",
+      "CP-L4-CC-001",
+      "CP-L4-CS-001",
+      "CP-L4-CS-002",
+      "CP-L4-GO-001",
+      "CP-L4-GO-002",
+      "CP-L4-JS-001",
+      "CP-L4-JS-002",
+      "CP-L4-JV-002",
+      "CP-L4-PY-001",
+      "CP-L4-PY-002",
+      "CP-L4-PY-003",
+      "CP-L4-PY-004",
+      "CP-L4-RS-001",
+      "CP-L4-RS-002",
+      "CP-L4-SH-001",
+      "CP-L4-TS-001",
+      "CP-L4-TS-002",
+      "CP-L4-TS-003"
+    ],
+    "genericJudgeCannotOverrideExecution": true,
+    "preflightCacheRetainedThroughGeneration": true,
+    "unavailableRemainsUnmeasured": true
+  },
+  "projectSemanticExecutionV18": {
+    "version": "1.8.0",
+    "ids": [
+      "CP-L4-JV-001",
+      "CP-L4-SQL-001"
+    ],
+    "executionFactsHostAuthoritative": true,
+    "semanticJudgeRequired": true,
+    "controls": "data/gold/project-legacy-reference-v7.json"
+  },
+  "publicClarificationV7": {
+    "ids": [
+      "ZX-PUBLIC-RM-002",
+      "ZX-PUBLIC-HR-006"
+    ],
+    "originalAnswersPreserved": true
+  },
+  "provisionRawShellV420": {
+    "id": "CP-L3-SH-004",
+    "version": "4.20.0",
+    "publicInputChanged": false,
+    "qualification": {
+      "path": "data/gold/provision-raw-shell-qualification-v420.json",
+      "sha256": "d4001519b159a83d8aa5b6ac3b2772f6f2db11b4cb8030f2bb06eda0f8ac490d"
+    }
+  },
+  "springConfigCorrectionV60": {
+    "id": "CP-L4-JV-001",
+    "qualification": {
+      "path": "data/gold/project-legacy-qualification-v8/CP-L4-JV-001.json",
+      "sha256": "216be441a9edec9d1a15d847083f5de3c0d7ec03744478e56adb83ec937e7bf0"
+    },
+    "oldAnswersPreserved": true,
+    "publicObligationsChanged": false,
+    "publicWeightTextClarified": true
+  },
+  "real27ClosureRevision": {
+    "packHash": "c58994e64afa99aa18671860f538d6aaeea822a6a40650e982b02b75822ffc91",
+    "baseCommit": "d953e68",
+    "mergedAt": "2026-12-13",
+    "revised6FreshRerunApplied": true,
+    "difficultyCounts": {
+      "easy": 647,
+      "medium": 124,
+      "hard": 135,
+      "adversarial": 67
+    }
   }
 }

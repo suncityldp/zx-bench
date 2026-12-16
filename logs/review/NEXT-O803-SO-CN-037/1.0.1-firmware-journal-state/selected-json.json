@@ -1,0 +1,61 @@
+{
+  "sources": [
+    {
+      "sourceId": "NEXT-O803-SO-CN-037",
+      "sourceVersion": "1.0.1-firmware-journal-state",
+      "originalSourceId": "SO-CN-037",
+      "dimension": "structured_output",
+      "motherGroupId": "original803:source:SO-CN-037",
+      "answerFormat": "structured",
+      "structuredFormat": "text",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "candidate",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/offline-scoring/NEXT-O803-SO-CN-037/messages.json",
+        "sha256": "4648803154668606aad3832421488e2ca9c3498ef47d8b60f56bfecdc64af3af"
+      },
+      "publicInput": {
+        "path": "data/execution/offline-scoring/NEXT-O803-SO-CN-037/task.txt",
+        "sha256": "d1f78105fe7d2dcb29355008c64258a95198b2e126c1766dbbd73f70e4d22907"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-O803-SO-CN-037/task.txt",
+          "sha256": "d1f78105fe7d2dcb29355008c64258a95198b2e126c1766dbbd73f70e4d22907"
+        }
+      ],
+      "outputRoot": "logs/review/NEXT-O803-SO-CN-037/1.0.1-firmware-journal-state/runs",
+      "qualification": {
+        "path": "data/execution/offline-scoring/NEXT-O803-SO-CN-037/contract.json",
+        "sha256": "72a9f11c0c02b9e1d239e51f5fae4a0c1f7eeff528ccb818cd840c49576bddfc"
+      },
+      "sourceScope": {
+        "path": "data/execution/offline-scoring/NEXT-O803-SO-CN-037/contract.json",
+        "sha256": "72a9f11c0c02b9e1d239e51f5fae4a0c1f7eeff528ccb818cd840c49576bddfc"
+      },
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "logs/review/NEXT-O803-SO-CN-037/1.0.1-firmware-journal-state/grade.py",
+        "logs/review/NEXT-O803-SO-CN-037/1.0.1-firmware-journal-state/contract.json",
+        "{answer}",
+        "{output}"
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "logs/review/NEXT-O803-SO-CN-037/1.0.1-firmware-journal-state/contract.json",
+          "sha256": "73c0a8cf7ee9a8b8add0eb0e1d73a15d3ab37acef293bfe58d1a8b780a851323"
+        },
+        {
+          "path": "logs/review/NEXT-O803-SO-CN-037/1.0.1-firmware-journal-state/grade.py",
+          "sha256": "ff8f08d55bdab3241304d6044134def81133e973bb1097e16ad3d757ec61a430"
+        }
+      ]
+    }
+  ]
+}

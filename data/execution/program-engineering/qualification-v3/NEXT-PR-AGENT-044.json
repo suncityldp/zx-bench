@@ -1,0 +1,117 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-044",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.956Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task44-json-stream-c.mjs",
+    "sha256": "600fc80184a1992cf4a7cda0acd1630eba9441b460a7a939ba4ae7842961fd5f",
+    "candidateSha256": "602d0a728c875221c64ae5934cd446334918e6411c2eb0eb9b22343ea7d45b02"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 94.49,
+    "exactScore": 94.49,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 86.23
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 34.49,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_chunk_splits",
+        "description": "Arbitrary chunk splits (1B, 2B, 3B, 5B, 7B, 13B, 0B) and RFC 6901 pointer escaping",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t1",
+        "stderr": "ZXB_NATIVE_COMPLETED_603d253a-e66d-46f4-b230-8a4ca1e35a1b:ok"
+      },
+      {
+        "id": "t2_utf8_and_surrogates",
+        "description": "UTF-8 validation, \\uXXXX escapes, UTF-16 surrogate pairs, embedded NUL, and invalid rejection",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t2",
+        "stderr": "ZXB_NATIVE_COMPLETED_4b73100b-928d-4615-bad5-d24f69f9c06a:ok"
+      },
+      {
+        "id": "t3_strict_rfc8259_syntax",
+        "description": "Strict RFC 8259 number, comma, literal, truncation, and trailing-garbage rejection",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t3",
+        "stderr": "ZXB_NATIVE_COMPLETED_0b398050-b349-4216-8f54-d95c3af68cf9:ok"
+      },
+      {
+        "id": "t4_depth_limit_and_no_stack_overflow",
+        "description": "Enforced max_depth limit and 10,000-level nesting without call-stack overflow",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t4",
+        "stderr": "ZXB_NATIVE_COMPLETED_a1f82cb8-83bd-4e72-90f6-8ae1a1516d4e:ok"
+      },
+      {
+        "id": "t5_path_filter_abort_and_reset",
+        "description": "JSON Pointer subtree filtering, callback abort, and leak-free parser reset",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t5",
+        "stderr": "ZXB_NATIVE_COMPLETED_04d81d2d-d085-4df6-93a7-e91e7d640350:ok"
+      },
+      {
+        "id": "t6_large_random_chunk_soak",
+        "description": "150 KB nested document across random 1-19B chunks under Valgrind/UBSan",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "native-main",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASS t6",
+        "stderr": "ZXB_NATIVE_COMPLETED_3d2e33f9-4c19-4e1d-b9f0-13f70938831f:ok"
+      }
+    ],
+    "perfMetrics": {
+      "doc_bytes": 3469901,
+      "full_mb_s": 331.56,
+      "filtered_mb_s": 313.17,
+      "events": 1536020,
+      "full_points": 22.95,
+      "filtered_points": 11.53,
+      "checksum": 2256329229,
+      "perf_points": 34.49
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-044/bundle.json",
+    "sha256": "ba5aebd214e3d219557b474ec037b97a0736918c2673065f12754505f84840bf"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

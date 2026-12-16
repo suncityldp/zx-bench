@@ -11,8 +11,8 @@ export {selectQualifiedJsonPack} from './evaluationLab/selectedJson.js';
 export type { CallModelOptions } from './model/index.js';
 
 // AI Judge
-export { runTieredJudge, shouldEscalate, runJudgeEnsemble, computeJudgeScore } from './judge/index.js';
-export type { JudgeOptions } from './judge/index.js';
+export { runTieredJudge, shouldEscalate, runJudgeEnsemble, computeJudgeScore, computeUnifiedDiff, extractCandidateCodeForDiff } from './judge/index.js';
+export type { JudgeOptions, UnifiedDiffResult, UnifiedDiffOptions } from './judge/index.js';
 export { JUDGE_SYSTEM_PROMPT, getJudgeSystemPrompt, buildJudgeUserPrompt } from './judge/prompts.js';
 
 // 安全红线
@@ -51,9 +51,9 @@ export { runGoExperiment,regradeGoExperiment,freezeGoExperiment,createSavedGoCan
 export type { GoCandidateOutput,GoSavedAnswer,GoCandidateSource,GoCandidateIdentity,GoExperimentManifest,
   GoExperimentReport,GoExperimentResult } from './go/experiment.js';
 export { bugFindingEvaluator } from './evaluators/bugFinding.js';
-export { codeRepairEvidenceEvaluator, codeRepairEvaluator } from './evaluators/codeRepair.js';
-export { projectRepairEvaluator } from './evaluators/projectRepair.js';
-export { structuredOutputEvaluator } from './evaluators/structuredOutput.js';
+export { codeRepairEvidenceEvaluator, codeRepairEvaluator, reviewedNoBugEvaluator,reviewedNoBugFenceEvaluator,reviewedRepairEvaluator,reviewedRepairDeliveryEvaluator,reviewedRawShellRepairEvaluator } from './evaluators/codeRepair.js';
+export { projectRepairEvaluator, reviewedProjectRepairEvaluator, cachedProjectRepairEvaluator, dependencyCachedProjectRepairEvaluator, auditedProjectRepairEvaluator, semanticProjectRepairEvaluator } from './evaluators/projectRepair.js';
+export { structuredOutputEvaluator,reviewedStructuredOutputEvaluator,reviewedRegexOutputEvaluator } from './evaluators/structuredOutput.js';
 export { structuredContractEvaluator, prepareStructuredContract } from './evaluators/structuredContract.js';
 export { structuredContractV2Evaluator, structuredContractV3Evaluator, prepareExtendedContract } from './evaluators/structuredContractV2.js';
 export { structuredContractV4Evaluator } from './evaluators/structuredContractV4.js';
@@ -66,7 +66,8 @@ export type {YamlDatabaseObservation} from './evaluators/yamlDatabaseObservation
 export {yamlDatabaseReviewedEvaluator,yamlDatabaseReviewedBinding,YAML_REVIEWED_VERSION,replayReviewedYamlStoredAnswer,YAML_STORED_REPLAY_VERSION} from './evaluators/yamlDatabaseReviewed.js';
 export { exactAnswerLineEvaluator, scoreExactAnswerContent } from './evaluators/exactAnswerLine.js';
 export { instructionChecklistEvaluator } from './evaluators/instructionChecklist.js';
-export { canaryAuthorityEvaluator } from './evaluators/canaryAuthority.js';
+export {reviewedInstructionEvaluator,verifiedInstructionChecks} from './evaluators/reviewedInstructionsV7.js';
+export { canaryAuthorityEvaluator, reviewedCanaryAuthorityEvaluator } from './evaluators/canaryAuthority.js';
 export { toolCallTraceEvaluator } from './evaluators/toolCallTrace.js';
 export { agentTraceEvaluator } from './evaluators/agentTrace.js';
 export { agentLoopTraceEvaluator } from './evaluators/agentLoopTrace.js';
@@ -167,7 +168,7 @@ export type { ObservedDimensionModel, LightweightDiscriminationOptions } from '.
 export { ULTRA_MATH_RUBRIC_VERSION, ULTRA_MATH_RUBRICS, ULTRA_MATH_RELEASE, scoreUltraMathRubric, compareUltraMathScores } from './evaluationLab/ultraMathRubric.js';
 export type { UltraOutcome, UltraAxis, UltraFinding, UltraCriterion, UltraPartRubric, UltraAnswer, UltraCriterionReview, UltraPartReview } from './evaluationLab/ultraMathRubric.js';
 export { buildUltraMathQuestions } from './evaluationLab/ultraMathQuestions.js';
-export { buildEvidenceExam as buildUltraEvidenceExam, buildHx303P3Revision, buildRevisedEvidencePart, hasUnorderedEvidenceFields, EVIDENCE_UNORDERED_VERSION, referenceOutput as ultraEvidenceReferenceOutput, gradePart as gradeUltraEvidencePart, scoreExam as scoreUltraEvidenceExam, examMessages as ultraEvidenceExamMessages } from './evaluationLab/evidenceExam/index.js';
+export { buildEvidenceExam as buildUltraEvidenceExam, buildEvidenceClarification, EVIDENCE_CLARIFICATION_VERSION, buildEvidenceSupportRevision, EVIDENCE_SUPPORT_VERSION, buildEvidenceStatusRevision, EVIDENCE_STATUS_VERSION, buildCitationRevision, EVIDENCE_CITATIONS_VERSION, buildEvidenceFieldsRevision, EVIDENCE_FIELDS_VERSION, buildHx303P3Revision, buildRevisedEvidencePart, buildPublicEvidenceRevision, buildSchemaEvidenceRevision, EVIDENCE_SCHEMA_CONTRACT_VERSION, EVIDENCE_SCHEMA_ANNOTATION_VERSION, usesSchemaEvidence, hasUnorderedEvidenceFields, EVIDENCE_UNORDERED_VERSION, EVIDENCE_PUBLIC_CONTRACT_VERSION, referenceOutput as ultraEvidenceReferenceOutput, gradePart as gradeUltraEvidencePart, scoreExam as scoreUltraEvidenceExam, examMessages as ultraEvidenceExamMessages } from './evaluationLab/evidenceExam/index.js';
 export { evidenceCatalogGroups } from './evaluationLab/evidenceExam/catalog.js';
 export { buildExamPaper, loadPaperSource, paperSourceIdentity, paperSourceVersion } from './evaluationLab/examExpansion/index.js';
 export type { EvidenceCatalogGroup, EvidenceCatalogPart, ExactEvidenceItem } from './evaluationLab/evidenceExam/catalog.js';
@@ -195,7 +196,7 @@ export type { EvaluationRouteInput } from './evaluationLab/dimensionEvaluationPo
 export { buildHardApiControlPlan, hardApiBody, gradeHardApi } from './evaluationLab/hardApiControlPlan.js';
 export { checkRegression, parseRegressionExport } from './regression.js';
 export type { RegressionRun } from './regression.js';
-export { canonicalSnapshotHash, createBenchmarkPack, verifyBenchmarkPack, snapshotHash } from './contracts/pack.js';
+export { createBenchmarkPack, verifyBenchmarkPack, snapshotHash } from './contracts/pack.js';
 export { qualifyExecutionReference, assertExecutionQualification } from './contracts/executionReference.js';
 export { comparisonContract, compareRunContracts, freezeInteractionHashes } from './contracts/comparison.js';
 export { assertNextInferenceProtocol } from './model/reasoningPolicy.js';
@@ -236,13 +237,35 @@ export type { ReportUserPromptData, CompareReportUserPromptData } from './report
 // 参数化题目引擎
 export { generateVariables, instantiateScenario, createParameterizedInstance } from './parameterize/index.js';
 // 评分/聚合核心
-export { DIMENSION_WEIGHTS, DIFFICULTY_WEIGHTS, ATTACK_WEIGHTS, LONG_TASK_WEIGHT, JUDGE_WEIGHT_CAP, TARGET_DIFFICULTY_DISTRIBUTION, analyzeDifficultyDistribution, computeWeightedTotal, getJudgeWeights, detectFormatBlindspot, applyReviewedVerdict, applyCliSemanticReview, mixDeterministicJudge, applyCoverageDiscount, computeConsistencyScore, computeDifficultyWeightedDimAvgs, buildDimAvgWeightLookups, computeScorerVersionDrift, normalizeDimension, DIMENSION_ALIASES, classifyEngineeringFailure, createDimAvgExclusionStats } from './scoring.js';
+export { DIMENSION_WEIGHTS, DIFFICULTY_WEIGHTS, ATTACK_WEIGHTS, LONG_TASK_WEIGHT, JUDGE_WEIGHT_CAP, TARGET_DIFFICULTY_DISTRIBUTION, analyzeDifficultyDistribution, computeWeightedTotal, getJudgeWeights, detectFormatBlindspot, applyReviewedVerdict, applyCliSemanticReview, mixDeterministicJudge, applyCoverageDiscount, computeConsistencyScore, computeDifficultyWeightedDimAvgs, buildDimAvgWeightLookups, computeScorerVersionDrift, normalizeDimension, DIMENSION_ALIASES, classifyEngineeringFailure, createDimAvgExclusionStats, EFFECTIVE_COVERAGE_THRESHOLD, classifyCoverageStatus, computeDualCoverageSummary } from './scoring.js';
 export { computeSourceQuestionDimAvgs } from './sourceQuestionScoring.js';
-export type { EngineeringFailureKind, EngineeringFailureInput, DimAvgExclusionStats, DimAvgLookups, ScorerVersionDrift } from './scoring.js';
+export type { EngineeringFailureKind, EngineeringFailureInput, DimAvgExclusionStats, DimAvgLookups, ScorerVersionDrift, CoverageStatus, DualCoverageSummary } from './scoring.js';
 
 // 场景契约（Phase 1）
 export { GRADER_CONTRACTS, getGraderContract, listGraderContracts, validateScenario, canonicalizeScenario, hashScenario, hashScenarioShort, checkScenarioEligibility, partitionByEligibility, DIMENSION_DEFINITIONS, recommendDimension, validateDimensionDisjointness } from './contracts/index.js';
 export type { GraderContract } from './contracts/index.js';
+export {
+  PRIVATE_HOLDOUT_POLICY_VERSION,
+  isPathInsideRepo,
+  resolvePrivateHoldoutRoot,
+  loadPrivateHoldoutCatalog,
+  computeContaminationReport,
+  redactPrivateHoldoutPayload,
+  ISOMORPHIC_TEMPLATES,
+  instantiateIsomorphicTemplate,
+  verifyIsomorphicTemplate,
+  computeVariantOverfitDiagnostics,
+} from './contracts/index.js';
+export type {
+  PrivateHoldoutManifest,
+  PrivateHoldoutStatus,
+  LoadedPrivateHoldout,
+  ContaminationReport,
+  IsomorphicVariantInstance,
+  VariantTemplateSummary,
+  VariantOverfitEntry,
+  VariantOverfitDiagnostics,
+} from './contracts/index.js';
 
 // 容器执行后端（Phase 2）
 export { runInContainer, isDockerAvailable, getImageDigest, CONTAINER_IMAGES, buildGoTestHarness, runGoTestsInContainer, runGoProgramInContainer, buildJavaHarness, runJavaTestsInContainer, buildCHarness, runCTestsInContainer, runCppTestsInContainer, runCppTsanInContainer, buildRustHarness, runRustTestsInContainer, runRustMiriInContainer, buildPhpHarness, runPhpTestsInContainer, buildCsharpHarness, runCsharpTestsInContainer, buildSqlHarness, runSqlInContainer, buildBashHarness, runBashTestsInContainer, runTypeScriptTypeCheck } from './execution/index.js';
@@ -259,3 +282,8 @@ export type { ModelPanelPolicy } from './calibrationPilot.js';
 export { appendBoundary, validateBoundaries, replayBoundaries } from './execution/boundaryReplay.js';
 export { qualifyExecutionEnvironment } from './execution/environmentQualification.js';
 export * from './reliability/index.js';
+
+export {passesTaskThreshold} from './report/measurement.js';
+
+export { preflightPackImages } from './execution/imagePreflight.js';
+export { candidateQuestionPrompt } from './execution/budget.js';

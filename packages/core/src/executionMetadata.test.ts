@@ -22,6 +22,25 @@ beforeEach(() => {
   vi.mocked(runTieredJudge).mockResolvedValue({ finalJudge: { confidence: 1, verdict: 'correct', bug_detection: 1,
     root_cause: 1, patch_correctness: 1, scope_discipline: 1, output_completeness: 1, notes: [], evidence: [] }, escalated: false } as any);
 });
+it.each([
+  ['provider-context', 'stop', 10335, undefined, false],
+  [undefined, 'stop', 10335, 65536, false],
+  ['provider-context', 'length', 10335, undefined, true],
+  ['explicit-cap', 'stop', 7850, undefined, true],
+  ['explicit-cap', 'stop', 3990, 4096, true],
+  ['legacy-fixed', 'stop', 7850, undefined, true],
+] as const)('checks the serialized cap for policy %s, finish %s, output %i and run limit %s', async (outputLimitPolicy, finishReason, outputTokens, maxTotalTokens, truncated) => {
+  const result = await orchestrateEvaluation({
+    scenario: { ...scenario, maxAnswerTokens: 393216 },
+    modelConfig: model, modelParams: { outputLimitPolicy, maxTokens: 8192 },
+    constraints: { maxTotalTokens }, evalConfig: { judgeEnabled: false } as EvalRunConfig,
+    savedCandidate: { response: { content: 'complete answer', finishReason, latencyMs: 1,
+      usage: { inputTokens: 1, outputTokens, totalTokens: outputTokens + 1 } } as ModelResponse,
+      metadata: {} as any },
+  });
+  expect(result.outputMetadata.truncated).toBe(truncated);
+  expect(result.outputMetadata.incomplete).toBe(truncated);
+});
 it.each([false, true])('persists actual execution and scorer identity with Judge=%s', async judgeEnabled => {
   const result = await orchestrateEvaluation({ scenario, modelConfig: model, modelParams: {},
     evalConfig: { judgeEnabled, judgeEnsembleRuns: 1, safetyCheckEnabled: false } as EvalRunConfig,

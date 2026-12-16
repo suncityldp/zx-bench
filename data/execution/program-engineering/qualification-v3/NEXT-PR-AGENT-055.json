@@ -1,0 +1,111 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-055",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.972Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task55-snapshot-router-go.mjs",
+    "sha256": "bf11717d444716824da27ab04a8a7694edef228092382e499ddaab06c322943c",
+    "candidateSha256": "479e5a64a45547c2c63d2eeaa0ae203bab6f74678f7beb520dff3215ab3ce543"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 96,
+    "exactScore": 96,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 90
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 36,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1",
+        "description": "precedence_backtracking_tail",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:59:31.443077941Z\",\"Action\":\"start\",\"Package\":\"snapshotrouter/router\"}\n{\"Time\":\"2026-12-11T07:59:31.450205608Z\",\"Action\":\"run\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestOne\"}\n{\"Time\":\"2026-12-11T07:59:31.450243203Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestOne\",\"Output\":\"=== RUN   TestOne\\n\"}\n{\"Time\":\"2026-12-11T07:59:31.450256129Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestOne\",\"Output\":\"--- PASS: TestOne (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:59:31.450262438Z\",\"Action\":\"pass\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestOne\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:59:31.450267129Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:59:32.451309166Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Output\":\"ok  \\tsnapshotrouter/router\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T07:59:32.451365021Z\",\"Action\":\"pass\",\"Package\":\"snapshotrouter/router\",\"Elapsed\":1.008}",
+        "stderr": ""
+      },
+      {
+        "id": "t2",
+        "description": "host_method_fallback",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:59:41.673056155Z\",\"Action\":\"start\",\"Package\":\"snapshotrouter/router\"}\n{\"Time\":\"2026-12-11T07:59:41.679781123Z\",\"Action\":\"run\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestTwo\"}\n{\"Time\":\"2026-12-11T07:59:41.679812717Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestTwo\",\"Output\":\"=== RUN   TestTwo\\n\"}\n{\"Time\":\"2026-12-11T07:59:41.679874074Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestTwo\",\"Output\":\"--- PASS: TestTwo (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:59:41.679894039Z\",\"Action\":\"pass\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestTwo\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:59:41.67989809Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:59:42.682356884Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Output\":\"ok  \\tsnapshotrouter/router\\t1.009s\\n\"}\n{\"Time\":\"2026-12-11T07:59:42.682390259Z\",\"Action\":\"pass\",\"Package\":\"snapshotrouter/router\",\"Elapsed\":1.009}",
+        "stderr": ""
+      },
+      {
+        "id": "t3",
+        "description": "atomic_conflicts_and_validation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T07:59:51.794038609Z\",\"Action\":\"start\",\"Package\":\"snapshotrouter/router\"}\n{\"Time\":\"2026-12-11T07:59:51.801097775Z\",\"Action\":\"run\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestThree\"}\n{\"Time\":\"2026-12-11T07:59:51.801136662Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestThree\",\"Output\":\"=== RUN   TestThree\\n\"}\n{\"Time\":\"2026-12-11T07:59:51.8011713Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestThree\",\"Output\":\"--- PASS: TestThree (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T07:59:51.801222234Z\",\"Action\":\"pass\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestThree\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T07:59:51.801260573Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T07:59:52.802494676Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Output\":\"ok  \\tsnapshotrouter/router\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T07:59:52.802529655Z\",\"Action\":\"pass\",\"Package\":\"snapshotrouter/router\",\"Elapsed\":1.008}",
+        "stderr": ""
+      },
+      {
+        "id": "t4",
+        "description": "historical_snapshot_isolation",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:00:01.985534989Z\",\"Action\":\"start\",\"Package\":\"snapshotrouter/router\"}\n{\"Time\":\"2026-12-11T08:00:01.992119945Z\",\"Action\":\"run\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestFour\"}\n{\"Time\":\"2026-12-11T08:00:01.992143146Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestFour\",\"Output\":\"=== RUN   TestFour\\n\"}\n{\"Time\":\"2026-12-11T08:00:01.992199864Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestFour\",\"Output\":\"--- PASS: TestFour (0.00s)\\n\"}\n{\"Time\":\"2026-12-11T08:00:01.992218531Z\",\"Action\":\"pass\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestFour\",\"Elapsed\":0}\n{\"Time\":\"2026-12-11T08:00:01.992223016Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:00:02.993451234Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Output\":\"ok  \\tsnapshotrouter/router\\t1.008s\\n\"}\n{\"Time\":\"2026-12-11T08:00:02.993487502Z\",\"Action\":\"pass\",\"Package\":\"snapshotrouter/router\",\"Elapsed\":1.008}",
+        "stderr": ""
+      },
+      {
+        "id": "t5",
+        "description": "large_route_delete_oracle",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:00:12.22047134Z\",\"Action\":\"start\",\"Package\":\"snapshotrouter/router\"}\n{\"Time\":\"2026-12-11T08:00:12.228326267Z\",\"Action\":\"run\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestFive\"}\n{\"Time\":\"2026-12-11T08:00:12.22835227Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestFive\",\"Output\":\"=== RUN   TestFive\\n\"}\n{\"Time\":\"2026-12-11T08:00:12.237949116Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestFive\",\"Output\":\"--- PASS: TestFive (0.01s)\\n\"}\n{\"Time\":\"2026-12-11T08:00:12.237989838Z\",\"Action\":\"pass\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestFive\",\"Elapsed\":0.01}\n{\"Time\":\"2026-12-11T08:00:12.237997044Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:00:13.239593813Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Output\":\"ok  \\tsnapshotrouter/router\\t1.019s\\n\"}\n{\"Time\":\"2026-12-11T08:00:13.239624975Z\",\"Action\":\"pass\",\"Package\":\"snapshotrouter/router\",\"Elapsed\":1.019}",
+        "stderr": ""
+      },
+      {
+        "id": "t6",
+        "description": "concurrent_registry_snapshot_race",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "go-test",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "{\"Time\":\"2026-12-11T08:00:22.338205547Z\",\"Action\":\"start\",\"Package\":\"snapshotrouter/router\"}\n{\"Time\":\"2026-12-11T08:00:22.345449042Z\",\"Action\":\"run\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestSix\"}\n{\"Time\":\"2026-12-11T08:00:22.34547211Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestSix\",\"Output\":\"=== RUN   TestSix\\n\"}\n{\"Time\":\"2026-12-11T08:00:22.381955145Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestSix\",\"Output\":\"--- PASS: TestSix (0.04s)\\n\"}\n{\"Time\":\"2026-12-11T08:00:22.382026062Z\",\"Action\":\"pass\",\"Package\":\"snapshotrouter/router\",\"Test\":\"TestSix\",\"Elapsed\":0.04}\n{\"Time\":\"2026-12-11T08:00:22.382034599Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Output\":\"PASS\\n\"}\n{\"Time\":\"2026-12-11T08:00:23.383659288Z\",\"Action\":\"output\",\"Package\":\"snapshotrouter/router\",\"Output\":\"ok  \\tsnapshotrouter/router\\t1.045s\\n\"}\n{\"Time\":\"2026-12-11T08:00:23.383691975Z\",\"Action\":\"pass\",\"Package\":\"snapshotrouter/router\",\"Elapsed\":1.045}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "matches_per_sec": 2805854.1678059604,
+      "perf_points": 36
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-055/bundle.json",
+    "sha256": "88332af6828f9f63feab1772c95ffadf0bc792544e5443f15590acda36ce4716"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

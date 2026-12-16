@@ -1,0 +1,117 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-039",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.948Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task39-subword-tok-js.mjs",
+    "sha256": "8e65a26ffd581126041e9d1f1f814c1ad4d44f0cb2904ec337b6e2db7caeacc0",
+    "candidateSha256": "a635249e38b710967a9225c6e6c75bbea039891adb1af271afcd71723130e3de"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 85.83,
+    "exactScore": 85.83,
+    "full": false,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 64.57
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 25.83,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_utf8_and_invalid_bytes_roundtrip",
+        "description": "Exact UTF-8 string roundtrip (ASCII/CJK/ZWJ emoji) and raw invalid-UTF-8 byte buffer roundtrip",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_utf8_and_invalid_bytes_roundtrip\n\nZXB_NATIVE_COMPLETED_8f17f4d3-f9f9-47cf-90ae-8a51eb9b89c4:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_deterministic_merge_tie_breaking",
+        "description": "Order-independent deterministic (leftId, rightId) merge tie-breaking and non-overlapping repeat merges",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_deterministic_merge_tie_breaking\n\nZXB_NATIVE_COMPLETED_c50f7fd2-7fa0-4321-b29f-4c06c54a2186:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_special_tokens_atomic_and_longest_match",
+        "description": "Atomic special-token preservation, longest-match prefix resolution, allowSpecial and skipSpecial flags",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_special_tokens_atomic_and_longest_match\n\nZXB_NATIVE_COMPLETED_ec871d18-ffe2-43bc-a8c5-e5e4f3f53422:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_streaming_decoder_split_multibyte_utf8",
+        "description": "Streaming token-by-token UTF-8 decoding across split multi-byte CJK/emoji sequences without U+FFFD",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_streaming_decoder_split_multibyte_utf8\n\nZXB_NATIVE_COMPLETED_b1684c73-29d2-4be2-ad2a-bc366ca9180c:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_streaming_encoder_arbitrary_chunk_parity",
+        "description": "Exact token-for-token streaming vs batch encode parity across arbitrary 1-7 char chunk boundaries",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_streaming_encoder_arbitrary_chunk_parity\n\nZXB_NATIVE_COMPLETED_464fd4f6-812f-44c8-b6ff-0b4a59d4342c:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_serialization_and_validation",
+        "description": "Parameter validation errors and lossless JSON serialize/deserialize roundtrip",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_serialization_and_validation\n\nZXB_NATIVE_COMPLETED_89dab5d5-ae45-4a8a-9037-d6f2f69c45e9:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "vocab_size": 600,
+      "stream_bytes": 1957680,
+      "total_tokens": 463465,
+      "train_ms": 18.35,
+      "stream_ms": 152.44,
+      "total_ms": 170.79,
+      "stream_mb_per_sec": 12.25,
+      "perf_points": 25.83
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-039/bundle.json",
+    "sha256": "960b503b169c9094eb10f8589e6d74b002ef8c7128b085e4ab3644be1ace1805"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

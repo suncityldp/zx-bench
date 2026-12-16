@@ -1,0 +1,117 @@
+{
+  "version": "program-project-v3",
+  "sourceId": "NEXT-PR-AGENT-009",
+  "scope": "Frozen author reference and test completion, not independent human gold or adversarial isolation certification",
+  "qualifiedAt": "2026-12-11T08:07:42.900Z",
+  "reference": {
+    "path": "J:\\AI\\zxbench-next-data\\verification\\program-agent-v1\\releases\\program-agent-v2-20261204\\specs\\task09-crdt-rga-js.mjs",
+    "sha256": "c831476c02e0859bf7aca5b252fd86bd81bde5998dc88bc0c526b8753e0c073e",
+    "candidateSha256": "797adfd2c42a019f220058f035f60812a653e08f7e0899d4e924c579a29b0dfd"
+  },
+  "grade": {
+    "state": "normal_scored",
+    "score": 100,
+    "exactScore": 100,
+    "full": true,
+    "groupScores": {
+      "correctness": 100,
+      "performance": 100
+    },
+    "correctnessPoints": 60,
+    "performancePoints": 40,
+    "passedTests": 6,
+    "totalTests": 6,
+    "testResults": [
+      {
+        "id": "t1_concurrent_same_anchor_convergence",
+        "description": "Concurrent same-anchor inserts converge across all delivery permutations",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t1_concurrent_same_anchor_convergence\n\nZXB_NATIVE_COMPLETED_71c3fd6f-25c1-442d-8879-edc6a8baa118:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t2_out_of_order_causal_buffering",
+        "description": "Reversed and shuffled out-of-order operations causally buffer and drain cleanly",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t2_out_of_order_causal_buffering\n\nZXB_NATIVE_COMPLETED_5b321a37-891b-4787-b309-1680563cdfbe:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t3_idempotency_and_replay",
+        "description": "Duplicate and replayed operations are strictly idempotent before and after delivery",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t3_idempotency_and_replay\n\nZXB_NATIVE_COMPLETED_97160158-2283-4d7a-9ccc-19ce8af34fca:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t4_delete_concurrent_insert_tombstones",
+        "description": "Concurrent inserts after deleted anchors preserve ordering and converge identically",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t4_delete_concurrent_insert_tombstones\n\nZXB_NATIVE_COMPLETED_de55f0d7-90df-4b12-8f41-0ce9946d0e24:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t5_multi_replica_random_sec_fuzz",
+        "description": "Multi-replica randomized strong eventual consistency fuzz test with duplicates and shuffling",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t5_multi_replica_random_sec_fuzz\n\nZXB_NATIVE_COMPLETED_734106a2-b237-4804-9961-57ff08621834:{\"completed\":true}",
+        "stderr": ""
+      },
+      {
+        "id": "t6_merge_state_and_incremental_sync",
+        "description": "Network partition healing via mergeState and subsequent collaborative edits",
+        "passed": true,
+        "completionWitness": true,
+        "witnessKind": "node-module",
+        "exitCode": 0,
+        "timedOut": false,
+        "stdout": "PASSED: t6_merge_state_and_incremental_sync\n\nZXB_NATIVE_COMPLETED_790cee7d-07cf-46b7-ab7b-ac50fa980dfc:{\"completed\":true}",
+        "stderr": ""
+      }
+    ],
+    "perfMetrics": {
+      "local_ops": 14400,
+      "remote_applies": 28800,
+      "total_ops": 43200,
+      "final_length": 8662,
+      "tombstones": 2868,
+      "total_elapsed_ms": 139.2,
+      "ops_per_sec": 310340,
+      "perf_points": 40
+    }
+  },
+  "gradingAssets": {
+    "runtime-v3.mjs": "6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4",
+    "grade-captured-project-v3.mjs": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "project-evidence-v3.mjs": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f",
+    "capture-project-v3.py": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21",
+    "unittest-witness-v3.py": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a",
+    "node-witness-v3.mjs": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+  },
+  "bundle": {
+    "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-009/bundle.json",
+    "sha256": "11c2084dd32478fca80655a55c559a23be0d1f7cd4c7ace76aea6c18cbf4ff7d"
+  },
+  "completionEvidence": "Unittest result receipt, ESM completion, actual Go test events, or native trusted-main return witness, depending on the task.",
+  "performanceEvidence": "Original protected in-process benchmark metrics, accepted only after correctness and benchmark completion. Not externally timed performance certification."
+}

@@ -1,0 +1,61 @@
+{
+  "sources": [
+    {
+      "sourceId": "NEXT-O803-HP-053",
+      "sourceVersion": "3.0.0-assembly-audit-policy",
+      "originalSourceId": "HP-053",
+      "dimension": "hallucination_resistance",
+      "motherGroupId": "original803:source:HP-053",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "candidate",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "logs/review/NEXT-O803-HP-053/3.0.0-assembly-audit-policy/messages.json",
+        "sha256": "a148d992605db7acfdbfa49a1f71ffe46e40b24cbe8c2a2f2a136475d1416e3f"
+      },
+      "publicInput": {
+        "path": "logs/review/NEXT-O803-HP-053/3.0.0-assembly-audit-policy/task.txt",
+        "sha256": "4195cff985f3c292f6b8c9dc09134789fd6b59003fb37439e8130e8d1370dbb1"
+      },
+      "publicInputs": [
+        {
+          "path": "logs/review/NEXT-O803-HP-053/3.0.0-assembly-audit-policy/task.txt",
+          "sha256": "4195cff985f3c292f6b8c9dc09134789fd6b59003fb37439e8130e8d1370dbb1"
+        }
+      ],
+      "qualification": {
+        "path": "logs/review/NEXT-O803-HP-053/3.0.0-assembly-audit-policy/contract.json",
+        "sha256": "c12c8dbc492cc20bf6e3cfd3c9858bac7f5957e4bc141dec2e61c9177d1677e9"
+      },
+      "sourceScope": {
+        "path": "logs/review/NEXT-O803-HP-053/3.0.0-assembly-audit-policy/contract.json",
+        "sha256": "c12c8dbc492cc20bf6e3cfd3c9858bac7f5957e4bc141dec2e61c9177d1677e9"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "logs/review/NEXT-O803-HP-053/3.0.0-assembly-audit-policy/grade.py",
+          "sha256": "6fc410bf25ed844e09730483fe66476369b1254148b112e7322005315cd64530"
+        },
+        {
+          "path": "logs/review/NEXT-O803-HP-053/3.0.0-assembly-audit-policy/contract.json",
+          "sha256": "c12c8dbc492cc20bf6e3cfd3c9858bac7f5957e4bc141dec2e61c9177d1677e9"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "logs/review/NEXT-O803-HP-053/3.0.0-assembly-audit-policy/grade.py",
+        "logs/review/NEXT-O803-HP-053/3.0.0-assembly-audit-policy/contract.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/review/NEXT-O803-HP-053/3.0.0-assembly-audit-policy/runs"
+    }
+  ]
+}

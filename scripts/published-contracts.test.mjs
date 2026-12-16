@@ -48,7 +48,10 @@ test('the public selection, scenario definitions, and execution bindings ship to
 });
 
 test('the Office formula calculator keeps its frozen release bytes', () => {
-  assert.equal(digest(read('scripts/office_calc_values.py')),
+  const canonical = read('scripts/office_calc_values.py');
+  assert.equal(digest(canonical), '8381a32e433af11f958e3c46dc5fd2568e8ba1c3bbceb3989adc70fbcead206b');
+  // The original 1.2 calculator was frozen with one CRLF at EOF.
+  assert.equal(digest(Buffer.concat([canonical.subarray(0,-1),Buffer.from('\r\n')])),
     'cc1373162dce2877a63020031569e2260e2a3eff039e0f99b74de926ae36249f');
 });
 
