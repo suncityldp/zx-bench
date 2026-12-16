@@ -18,7 +18,7 @@ vi.mock('../calibration/intake.js', () => ({ intakeRuns: vi.fn() }));
 vi.mock('../goIter17Pack.js', async original => ({ ...await original<object>(), selectGoIter17Pack: vi.fn() }));
 vi.mock('@zxbench/core', async importOriginal => {
   const actual=await importOriginal<typeof import('@zxbench/core')>();
-  return {...actual,callModel:vi.fn(actual.callModel),runMultipleEvaluations:vi.fn()};
+  return {...actual,callModel:vi.fn(actual.callModel),runMultipleEvaluations:vi.fn(),preflightPackImages:vi.fn(async()=>null)};
 });
 const model = { id: 'mock', name: 'mock', provider: 'openai', baseUrl: 'https://example.invalid', defaultParams: '{}', apiKey: null };
 const releasedFixture = JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8'))

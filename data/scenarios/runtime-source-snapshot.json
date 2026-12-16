@@ -275,7 +275,7 @@
     "scripts/check-deployment.mjs": "530a1c1cf7e22d686bc898609d16e782dbbf548f0f612f8c3d885e9284cbf36b",
     "scripts/check-docker-images.mjs": "563f5cf426a6516cfdd3132462300acd6b063f4c5ac918e7e80ed471b10bc69e",
     "scripts/configure-server-env.mjs": "f62c5fe558f50da8d083896c298ff4991ca10fdf49acfe53f78cf3aacce70f9b",
-    "scripts/copy-core-assets.mjs": "99823404c7808d7a44204d298ff836b917f2c6d203e865ccd5680ac7c0cc0165",
+    "scripts/copy-core-assets.mjs": "9e777082593fa0be2fed8e5c74c7edc3895f1a8f4e4007c954ef182f6096ca29",
     "scripts/export-docker-images.mjs": "43fb199e56470690f3a887dc19841ea1a6ee0ce823610360f2b70015eaddcc3d",
     "scripts/freeze-runtime-source-snapshot.mjs": "be7b15146269426c728c951da709b103b58e983fc0ddb568a6748f3a42738336",
     "scripts/go-freeboard.py": "9b42f9b0a2c9104613157741291a8ae2bf88290f662146643967f35c096624b7",

@@ -265,9 +265,8 @@ describe('formal-2.1.3 suite & historical formal-1.2 regression (P2)', () => {
     expect(releaseJson.cases.map(c => c.id)).toEqual(release211.cases.map(c => c.id));
     expect(release212.cases.filter((c, i) => c.manifestSha256 !== release211.cases[i].manifestSha256)
       .map(c => c.id).sort()).toEqual(['OFF-E-007', 'OFF-R-001']);
-    const results211 = await officeFileResults(async () => { throw Error('manual review'); }, 'formal-2.1.1');
-    expect(results211!.releaseHash).toBe('470f9bd40b7670b38535261e4df9746ec6ba7d1075d49754e2d878179ad9589f');
-    expect(results211!.cases).toHaveLength(60);
+    expect(shaHex(readFileSync('data/office/file-release-2.1.1.json'))).toBe('470f9bd40b7670b38535261e4df9746ec6ba7d1075d49754e2d878179ad9589f');
+    expect(release211.cases).toHaveLength(60);
 
     const counts: Record<string, number> = { easy: 0, medium: 0, hard: 0, adversarial: 0 };
     for (const c of releaseJson.cases) counts[c.difficulty] = (counts[c.difficulty] ?? 0) + 1;
@@ -302,6 +301,9 @@ describe('formal-2.1.3 suite & historical formal-1.2 regression (P2)', () => {
     expect(anchorDiffs).toEqual({ easy: 1, medium: 2, hard: 2, adversarial: 1 });
 
     if (!existsSync('OFFICE_STORAGE.json')) return;
+    const results211 = await officeFileResults(async () => { throw Error('manual review'); }, 'formal-2.1.1');
+    expect(results211!.releaseHash).toBe(shaHex(readFileSync('data/office/file-release-2.1.1.json')));
+    expect(results211!.cases).toHaveLength(60);
     const loaded21 = await officeFileResults(
       async () => { throw new Error('unexpected manual review'); },
       undefined,

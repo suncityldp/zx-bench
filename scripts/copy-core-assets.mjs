@@ -10,7 +10,7 @@
 //
 // 用法：packages/core 的 build 脚本会在 tsc 之后调用本脚本。幂等。
 // ============================================================
-import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -41,7 +41,12 @@ for (const rel of RUNTIME_ASSETS) {
   const to = join(outputRoot, rel.replace(/^src\//, ''));
   if (!existsSync(from)) { missing.push(rel); continue; }
   mkdirSync(dirname(to), { recursive: true });
-  copyFileSync(from, to);
+  // CLI v10 qualification receipts bind the CRLF tracer bytes, including for LF-only source archives.
+  if (rel === 'src/execution/execTrace.py') {
+    writeFileSync(to, readFileSync(from, 'utf8').replace(/\r?\n/g, '\r\n'));
+  } else {
+    copyFileSync(from, to);
+  }
   copied += 1;
   console.log(`  asset ${rel} -> dist (${statSync(to).size} bytes)`);
 }
