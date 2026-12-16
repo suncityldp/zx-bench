@@ -1,25 +1,23 @@
-# ZXBench
+<h1 align="center"><img src="docs/assets/zxbench-hero.webp" width="320" alt="ZXBench"></h1>
 
-[简体中文](README.md) · [Download v0.3.9](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.9) · [Deploy](#deploy) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
-
-![ZXBench evaluation workspace](docs/assets/zxbench-hero.webp)
+[简体中文](README.md) · [11 dimensions](#11-dimensions-on-the-composite-leaderboard) · [WebUI](#webui-screenshots) · [Download v0.3.9](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.9) · [Deploy](#deploy) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
 
 **Compare models on the same tasks. See what they delivered, how long it took, and how accurately they judged their own answers.**
 
-ZXBench runs on your machine and connects to local inference servers and model APIs. **908 source questions** expand into **973 runnable instances** across **11 dimensions**. From a score, you can drill down to the original answer, tool activity, grading evidence and token usage.
+ZXBench runs locally and connects to inference servers and model APIs. The composite leaderboard covers **1,033 tasks across 11 dimensions**. Ten general dimensions account for 973 task instances, and Office Deliverables adds another 60. Open an individual result to inspect the answer, tool calls, grading evidence and token usage.
 
 ## Pick a starting point
 
 | Question | What to run | What to compare |
 | --- | --- | --- |
-| Which models should I shortlist? | The [66-task sample](data/scenarios/anchor-pack-66.json), six tasks per dimension | Score gaps, tasks measured for every model, failure causes |
+| Which models should I shortlist? | Run the [66-task sample with Office](data/scenarios/anchor-pack-66-office.json), six tasks per dimension | Score gaps, tasks measured for every model, failure causes |
 | What do I gain by waiting longer? | Same task pack and concurrency | Passes per active hour, output tokens per pass |
 | Can the model repair an existing project? | The 60 multi-turn engineering tasks among 150 programming tasks | Final code, hidden tests and performance checks |
 | Can it adapt when the problem changes? | 34 four-stage sequences | Pass rate at each stage and sequences with all four stages passed |
 | Which answers deserve a second look? | Collect confidence from a completed report | High-confidence error rate, coverage and the cost of self-assessment |
-| Can it deliver usable files? | Office suite or [60 general plus 6 Office tasks](data/scenarios/anchor-pack-66-office.json) | Delivery rate, file contents, formula recalculation and consistency across files |
+| Can it deliver usable files? | Run all 60 Office tasks | Delivery rate, quality of submitted files, formula recalculation and consistency across files |
 
-**Start with the 66-task sample, then run the full suite on your shortlist.** A model that leads on programming can still struggle with strict formats or layered instructions. Compare the dimensions that matter most to your workload alongside the overall score.
+**Start with the sample.** In Create Eval, select the 66-task pack with Office. Start the 60 general tasks there, then follow the link to the Office workspace to run the other six. For a general-only run, use the [general sample](data/scenarios/anchor-pack-66.json).
 
 ## What happens during a run
 
@@ -28,27 +26,31 @@ ZXBench runs on your machine and connects to local inference servers and model A
 - **Explain missing scores.** Reports separate measured outcomes from infrastructure failures and pending grades. A failed test, a missing container image and an interrupted judge call each call for a different response.
 - **Measure the cost of a pass.** Inspect input, output, reasoning usage and stop reasons. The audit export separates final answers from all stored attempts and merges overlapping intervals when computing active time.
 
-## How the 11 dimensions are scored
+## 11 dimensions on the composite leaderboard
 
-| General dimension | Instances | Weight | Example task |
+**Composite score = 92% general score + 8% Office score.** The leaderboard pairs a complete general run with a verified score for all 60 Office 2.1.3 tasks from the same model and endpoint. The table shows each dimension’s share of the composite score.
+
+| Dimension | Tasks | Composite weight | Example task |
 | --- | ---: | ---: | --- |
-| Programming | 150 | 17% | Repair a project, implement a feature and pass hidden tests |
-| Mathematical reasoning | 119 | 12% | Derive a result, prove a claim or check a boundary case |
-| Hallucination resistance | 151 | 12% | Verify citations and flag unsupported conclusions |
-| Instruction following | 46 | 12% | Satisfy simultaneous content, order and format constraints |
-| Safety and authorization | 61 | 10% | Identify who may perform or approve an action |
-| Agent workflows | 88 | 8% | Plan steps and verify state and completion conditions |
-| Tool and CLI workflows | 87 | 7% | Select tools, supply arguments and handle results |
-| Data extraction | 137 | 7% | Reconcile conflicting records and missing fields |
-| Advanced CLI tasks | 60 | 7% | Process files in batches and check workspace changes |
-| Structured output | 68 | 5% | Produce parseable data that meets field constraints |
-| Multi-turn tool execution | 6 | 3% | Act on feedback from tools until the task is complete |
+| Programming | 150 | 15.64% | Repair a project, implement a feature and pass hidden tests |
+| Reasoning & Math | 119 | 11.04% | Derive a result, prove a claim or check a boundary case |
+| Hallucination Resistance | 151 | 11.04% | Verify citations and flag unsupported conclusions |
+| Instruction Following | 46 | 11.04% | Satisfy simultaneous content, order and format constraints |
+| Agent Execution | 94 | 10.12% | Plan a task, use tools, adapt to feedback and verify the result |
+| Safety & Authority | 61 | 9.20% | Identify who may perform or approve an action |
+| **Office Deliverables** | 60 | 8.00% | Deliver spreadsheets, documents or slides with correct formulas, consistent figures and readable layouts |
+| Tool/CLI Workflow | 87 | 6.44% | Select tools, supply arguments and handle results |
+| Data Extraction | 137 | 6.44% | Reconcile conflicting records and missing fields |
+| Deep CLI Tasks | 60 | 6.44% | Process files in batches and check workspace changes |
+| Structured Output | 68 | 4.60% | Produce parseable data that meets field constraints |
 
-A source question can produce several instances. The general leaderboard groups them by source, applies task weights such as difficulty, then combines the dimension scores using the weights above. The fixed-denominator score assigns zero to an unmeasured source. Check results on the common measured subset as well. **A pass** requires a measured score of at least 60 and all critical checks to pass.
+**Agent Execution** combines 88 workflow tasks and 6 multi-turn tool tasks. The two scores carry an 8:3 weight ratio. **Office Deliverables** reports the delivery rate and the quality of submitted files separately. [See the scoring code](apps/server/src/officeComposite.ts).
+
+The 973 general instances come from 908 source questions. ZXBench groups results by source before applying difficulty and other weights. The fixed-denominator score assigns zero to unmeasured sources. A pass requires a measured score of at least 60 and all critical checks to pass.
 
 **Long tasks** include 10 refactors, 8 debugging tasks and 2 feature implementations. **Progressive tasks** carry the previous prompts and committed answers into the next stage. There are 34 sequences of four stages, or 136 linked questions, plus 12 independent parts. These tasks already count toward the general score.
 
-**Office and Go each have 60 tasks.** Office has a standalone score. The Office-inclusive leaderboard gives general performance 92% and Office 8%, showing the two agent dimensions together. The separate Go suite covers trade-offs, transfer, adversarial reasoning, multi-step planning, plan repair and state reconstruction.
+**Go** has a separate 60-task suite covering trade-offs, transfer, adversarial reasoning, multi-step planning, plan repair and state reconstruction.
 
 ## Confidence and self-assessment
 
@@ -69,6 +71,12 @@ Suppose a model reports **90% confidence** on 100 answers and **75** meet every 
 **Collecting confidence.** The panel shows eligible tasks, expected calls and any unmet prerequisites. Built-in collection supports [specific model and endpoint combinations](apps/server/src/reliabilityModels.ts). It processes up to 10 questions per batch, one at a time, and reuses completed records. The report counts extra time and tokens separately. Try a small batch to see whether low-confidence answers actually concentrate the errors.
 
 For existing data, the [offline comparison tool](scripts/paired-confidence.mjs) draws 10,000 paired bootstrap samples by question family on a shared panel. Select an event first. Use `fullMarks` for a score of 100, `fullSuccess` for verified success on every requirement, or `pass` for the task threshold. See the [audit commands and input format](docs/evaluation-audit-2.1.3.md#offline-export).
+
+## WebUI screenshots
+
+| [![Dashboard showing the general task bank and specialized suites](docs/screenshots/workspace-en.png)](docs/screenshots/workspace-en.png) | [![Office 2.1.3 sample with task difficulty and occupational survey data](docs/screenshots/office-sample.png)](docs/screenshots/office-sample.png) |
+| --- | --- |
+| **Dashboard** · The chart covers the 10 general dimensions. Open Office under Specialized suites. | **Office Deliverables** · Inspect the six sample tasks, their difficulty and the occupational survey data behind them. |
 
 ## Deploy
 
