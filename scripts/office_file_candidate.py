@@ -52,7 +52,11 @@ def run(case_id, product, candidate, image, provenance, suite='development', mod
                 or request.get('fileReleaseSha256') != release_hash):
             raise ValueError('File submission and model request differ')
         deadline_at = request.get('deadlineAt')
-        batch_id = batch_id or request.get('batchId')
+        if batch_id and batch_id != request.get('batchId'):
+            raise ValueError('Office batch differs from original request')
+        batch_id = request.get('batchId')
+        if suite in ('formal-2.1', 'formal-2.1.1', 'formal-2.1.2', 'formal-2.1.3') and not batch_id:
+            raise ValueError('Formal office request requires a batch ID')
         if recover_saved_answer:
             response_path = request_dir/'response.json'
             response = json.loads(response_path.read_bytes())
@@ -70,7 +74,7 @@ def run(case_id, product, candidate, image, provenance, suite='development', mod
     env = directory / 'environment.json'
     env.write_text(json.dumps({'mode': 'docker-file-candidate', 'imageId': image_id,
                                'candidateSha256': sha(candidate), 'network': 'none',
-                             'fileReleaseSha256': release_hash, 'fileSuite':suite, 'formalReady': False}), encoding='utf-8')
+                             'fileReleaseSha256': release_hash, 'fileSuite':suite, 'batchId':batch_id, 'formalReady': False}), encoding='utf-8')
     packet = directory / 'packet'
     export(case, packet, product, directory.name, env, mode='file-benchmark' if release_hash else 'development',
            bound_model_label=bool(model_request))
@@ -318,7 +322,7 @@ if __name__ == '__main__':
     parser.add_argument('--candidate', required=True, type=Path)
     parser.add_argument('--image', required=True, help='Locally installed office-capable Docker image')
     parser.add_argument('--provenance', choices=['control','candidate'], required=True)
-    parser.add_argument('--suite', choices=['development','formal','formal-1.1','formal-1.1.1','formal-1.2','formal-2.0'], default='development')
+    parser.add_argument('--suite', choices=['development','formal','formal-1.1','formal-1.1.1','formal-1.2','formal-2.0','formal-2.1','formal-2.1.1','formal-2.1.2', 'formal-2.1.3'], default='development')
     parser.add_argument('--model-request', help='Name of the matching request directory under office storage')
     parser.add_argument('--batch', help='Optional explicit evaluation batch identifier')
     parser.add_argument('--defer-panel',action='store_true',help='Seal the model delivery for separate blind review')

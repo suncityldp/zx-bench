@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "packId": "cross-family-anchor-66-office-public-v1",
   "sourcePackSha256": "819ea4621b10f5ce1b1b6ae79845b0f07ab860d019de6788f29f2791609c395d",
-  "officeSuite": "formal-2.0",
-  "officeReleaseSha256": "5cec7426093a83620359e36a2b4425fa549d200af047b9ff3cebcb0a23ae9d51",
+  "officeSuite": "formal-2.1.3",
+  "officeReleaseSha256": "8d8780265750c9db9a0482fe2efcebcbc4ce086e97d3b44bae7ee86268802387",
   "totalTasks": 66,
   "generalIds": [
     "NEXT-O803-AL-CN-005",
@@ -572,8 +572,8 @@
       "displayDimension": "office",
       "title": "周转箱跨库盘点和责任移交",
       "difficulty": "easy",
-      "packetSha256": "5587e0716eb704bd521c1f3714638494ceb883d888975efe69cf611d236fdb92",
-      "rubricSha256": "d63a67153bbc10f6445c1ac48680169aa8e7db3f275ae4f5c32d35cdbc41f57e"
+      "packetSha256": "8e71a7ed75214f467ae3f34a06be5feb28cd0cb120ec5624efd14f34a6a87b6f",
+      "rubricSha256": "e413ea4ee9d423a8f7b28801f0da9f84a0f1d039ce4a343bf39d1a795e7b9d2e"
     },
     {
       "id": "OFF-V2-020",
@@ -590,8 +590,8 @@
       "displayDimension": "office",
       "title": "工资扣补余额滚动核算",
       "difficulty": "medium",
-      "packetSha256": "22bdc56b7391f4bd5f9643e8d013a6d964de3444fb9a962dbdf5a81d7cf3a33b",
-      "rubricSha256": "8c157ee8202d136ae137cd30e85375a3eff73c31efd1e7e3a02fef91cb2f4862"
+      "packetSha256": "32a5a03d00b97a3f3ba1b8624c646459ef64755f12d1418a7fa2f1fd70cee338",
+      "rubricSha256": "5043219887f7a6c33edddb6a8435d9d0968f4f46ed2679aa447ed95ba1bd0699"
     },
     {
       "id": "OFF-N-011",
@@ -608,8 +608,8 @@
       "displayDimension": "office",
       "title": "并购尽调 EV-Equity 估值桥接与 WACC/g 敏感性路演稿",
       "difficulty": "hard",
-      "packetSha256": "e5bd38c0155eb05d5baefeb636f318b2be1a84bbf9f4017750ebb0e549bd7335",
-      "rubricSha256": "94da0dbe6d9b703002fdbc80d103d21efaea6ce092d0881dd39ca31d705fa5d1"
+      "packetSha256": "2835aaf15e3ae92fe17eb7660e8f31bbc51a79071fb5fc6feab9f594d3297e58",
+      "rubricSha256": "0f8e4b4f9f44391a074f696933dcf3fa3d003c496169cd25178adfbc8923ede1"
     },
     {
       "id": "OFF-E-010",
@@ -617,8 +617,8 @@
       "displayDimension": "office",
       "title": "年度预算滚动预测模型与审批备忘录",
       "difficulty": "adversarial",
-      "packetSha256": "02198884990c317d5bd54a0faa2b88fad93bccc40907eed4e595e720aa853b3f",
-      "rubricSha256": "2e62b1fac2ea71a42de5119175d9ee9f63be6cf0bccac98314758b7140c2258d"
+      "packetSha256": "caa402b525ca6b244845ba0ef7e02b849dc14073a3aa664d25d56a3540b6f4eb",
+      "rubricSha256": "9c458bead8d2a5429baa7c54d1dc27a75016510fa103d063b3dc5403fcd76eac"
     }
   ]
 }

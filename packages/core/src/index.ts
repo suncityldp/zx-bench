@@ -284,3 +284,6 @@ export { qualifyExecutionEnvironment } from './execution/environmentQualificatio
 export * from './reliability/index.js';
 
 export {passesTaskThreshold} from './report/measurement.js';
+
+export { preflightPackImages } from './execution/imagePreflight.js';
+export { candidateQuestionPrompt } from './execution/budget.js';

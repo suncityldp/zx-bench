@@ -70,7 +70,7 @@ def receive(run_directory,destination):
         if sha(target)!=expected:raise ValueError('Provenance snapshot changed during collection')
         snapshots[name]=expected
     receipt={'schemaVersion':1,'purpose':'office-original-delivery-receipt','createdAt':datetime.now(timezone.utc).isoformat(),
-        'sourceRun':str(run_directory),'runIdentity':{key:profile[key] for key in ['caseId','contract','product','attempt','mode']},
+        'sourceRun':str(run_directory),'runIdentity':{key:profile[key] for key in ['caseId','contract','product','attempt','mode','batchId'] if key != 'batchId' or key in profile},
         'runDefinitionSha256':profile_hash,'sealedEventsSha256':events_hash,'provenanceSnapshots':snapshots,
         'binaryBundle':frozen,'collectionScope':'all regular output files present at collection; no implicit chat or screen capture',
         'chatResponseFilePresent':any(Path(p).name=='final-response.txt' for p in paths),

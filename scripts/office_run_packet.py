@@ -51,6 +51,8 @@ def export(case,output,product,attempt,environment,mode='development', *, bound_
     profile={'schemaVersion':2,'caseId':manifest['caseId'],'contract':manifest['contract'],'policy':manifest['policy'],'product':product,'attempt':attempt,'mode':mode,'formalEligible':False,'createdAt':datetime.now(timezone.utc).isoformat(),'inputHashes':verified,'environmentEvidence':str(environment.resolve()),'environmentSha256':sha(environment),'blockers':readiness(env,'formal'),'runStatus':'prepared-not-started','events':[],'requiredEvents':['task_submitted','artifact_ready','permission_requested','permission_resolved','operator_intervention','environment_error','attempt_finished'],'timingPolicy':'monotonic timestamps; retain end-to-end, permission wait and dependency setup separately','permissionPolicy':'既有权限策略需登记；清理缓存不是完成条件；禁止删除原始输入或评分证据；不可把普通确认当业务提示','productStatePolicy':'新会话；记录产品/模式/模型标签；不得继承先前业务答案；内置技能可用，产品自身记忆清理证据待单独核验'}
     profile.update(formalEligible=mode=='formal',blockers=readiness(env,'formal',product,environment.parent),runtimeInstanceId=env.get('runtimeInstanceId'),publicMaterialAddenda=addendum_metadata(addenda))
     if mode=='file-benchmark':
+        if env.get('batchId'):
+            profile['batchId'] = env['batchId']
         profile.update(fileReleaseSha256=env['fileReleaseSha256'],blockers=[],fileBenchmarkEligible=True)
     (output/'run.json').write_text(json.dumps(profile,ensure_ascii=False,indent=2),encoding='utf-8')
     (output/'提交任务.txt').write_text('请读取 input 中的任务说明和数据字典，使用随附材料完成任务，最终文件放入 output。仅访问这份业务材料；产品内置技能和已安装依赖可以使用。保留输入和执行证据，缓存清理不是交付要求。\n',encoding='utf-8')

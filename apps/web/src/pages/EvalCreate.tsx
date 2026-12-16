@@ -190,6 +190,7 @@ export default function EvalCreate() {
         });
         const data = await res.json();
         if (data.success) {
+          if(data.data.imageNotice) message.warning(data.data.imageNotice,12);
           message.success(`已并发启动 ${data.data.runs.length} 个模型的评测，正在跳转统一监控...`);
           navigate(`/eval/batch/${data.data.groupName}`);
         } else {
@@ -210,6 +211,7 @@ export default function EvalCreate() {
         });
         const data = await res.json();
         if (data.success) {
+          if(data.data.imageNotice) message.warning(data.data.imageNotice,12);
           message.success(useReviewedTree?'开发快照已保存，未调用模型':'评测已创建，正在跳转实时监控...');
           navigate(useReviewedTree?`/eval/development/${data.data.id}`:`/eval/live/${data.data.id}`);
         } else {

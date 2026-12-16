@@ -1,5 +1,5 @@
 import {releaseQuality} from '../releaseQuality.js';
-import {passesTaskThreshold} from '@zxbench/core';
+import {passesTaskThreshold,preflightPackImages} from '@zxbench/core';
 import { claimPlannedGeneration } from '../generationLedger.js';
 import {registerReferenceSuccessorRoutes} from '../referenceSuccessors.js';
 import {selectReviewedTreePack,hasReviewedTreeRevision,assertReviewedTreeInactive,assertReviewedTreePausedCreation} from '../reviewedTreeIntake.js';
@@ -33,7 +33,7 @@ import { registerGoRoutes } from '../go/routes.js';
 import { registerOfficeRoutes } from '../office/routes.js';
 import { officeFileResults, type FileSuite } from '../office/file-results.js';
 import { OfficeWorkflow } from '../office/workflow.js';
-import { OFFICE_COMPOSITE_VERSION, OFFICE_COMPOSITE_SUITE, OFFICE_COMPOSITE_RELEASE, isCompatibleOfficeReleaseHash, officeComposite, officeProfile, combineAgentExecution, projectAnchorScenarios } from '../officeComposite.js';
+import { OFFICE_COMPOSITE_VERSION, OFFICE_COMPOSITE_SUITE, OFFICE_COMPOSITE_RELEASE, isCompatibleOfficeReleaseHash, officeAnchorBatch, officeComposite, officeProfile, combineAgentExecution, projectAnchorScenarios } from '../officeComposite.js';
 import { registerOfficeWorkflowRoutes } from '../office/workflow-routes.js';
 import {registerGoCounterfactualRoutes} from '../go/counterfactualRoutes.js';
 import { getCalibrationStore } from '../calibration/store.js';
@@ -1025,12 +1025,15 @@ async function verifyJudgeRecoveryConfigs(
         params: { maxTokens: 16, temperature: row.reasoningModel ? 1 : 0, timeout: probeTimeoutMs },
         userPrompt: 'Reply with exactly: OK',
       });
-      return { id: row.id, ok: Boolean(response.content || response.reasoningContent) };
-    } catch {
-      return { id: row.id, ok: false };
+      return { id: row.id, ok: Boolean(response.content || response.reasoningContent), reason: 'empty_response' };
+    } catch (error) {
+      const message=String(error);
+      const reason=/insufficient_quota|quota exceeded|insufficient balance|余额不足/i.test(message)?'quota':
+        /401|403/.test(message)?'authentication':/429/.test(message)?'rate_limit':'unavailable';
+      return { id: row.id, ok: false, reason };
     }
   }));
-  const failed = probes.filter((probe) => !probe.ok).map((probe) => probe.id);
+  const failed = probes.filter((probe) => !probe.ok).map((probe) => probe.id+' ('+probe.reason+')');
   if (failed.length > 0) {
     throw new Error(`Judge connectivity preflight failed for configuration(s): ${failed.join(', ')}`);
   }
@@ -1140,7 +1143,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   await registerCalibrationRoutes(app, prisma);
   await registerReliabilityRoutes(app, prisma);
   await registerDifficultyRoutes(app, prisma);
-  const officeRelease = () => ['2.0', '1.2', '1.1.1']
+  const officeRelease = () => ['2.1.3', '2.1.2', '2.1.1', '2.1', '2.0', '1.2', '1.1.1']
     .map(version => new URL('../../../../data/office/file-release-' + version + '.json', import.meta.url))
     .find(file => fs.existsSync(file));
   const resources = () => ({
@@ -1751,7 +1754,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     const officeCompatible = Boolean(archive) && (
       archive!.releaseHash === pack.officeReleaseSha256
       || Boolean(archive!.releaseHashes?.includes(pack.officeReleaseSha256))
-      || (pack.officeSuite === OFFICE_COMPOSITE_SUITE && isCompatibleOfficeReleaseHash(archive!.releaseHash))
+
     );
     const officeRows = officeCompatible ? archive!.runs : [];
     const generalIds = new Set(pack.generalIds);
@@ -1769,16 +1772,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const anchorLoop = dimensions.get('agent_loop');
       const agentScore = anchorWorkflow == null || anchorLoop == null ? null : combineAgentExecution(anchorWorkflow, anchorLoop);
       const profile = officeProfile(run.modelConfig.name,run.modelConfig.baseUrl);
-      const office = pack.officeIds.map(id => {
-        const attempts = officeRows.filter(row => row.caseId === id && row.profile === profile
-          && row.provenance === 'candidate' && !row.measurementIssue && row.score.totalScore != null);
-        const score = !attempts.length
-          ? null
-          : pack.officeSuite === 'formal-2.0'
-            ? attempts[0].score.totalScore!
-            : attempts.reduce((sum,row) => sum + row.score.totalScore!,0)/attempts.length;
-        return {id, score};
-      });
+      const batch = officeAnchorBatch(officeRows,pack.officeIds,profile);
+      const office = pack.officeIds.map(id => ({id, score:batch?.scores.get(id)??null}));
       const officeScores = office.filter(row => row.score != null);
       const officeDifficulty = new Map(pack.entries.filter(entry => entry.dimension === 'office')
         .map(entry => [entry.id,entry.difficulty]));
@@ -1796,7 +1791,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const passCount = measured.filter(passesTaskThreshold).length
         + officeScores.filter(row => row.score! >= 60).length;
       return {runId:run.id, name:run.modelConfig.displayName || run.modelConfig.name,
-        generalCompleted:selected.length, generalMeasured:measured.length, officeCompleted:officeScores.length, office,
+        generalCompleted:selected.length, generalMeasured:measured.length, officeCompleted:officeScores.length, office, officeBatchId:batch?.batchId,
         originalAgentCount:legacyAgentResults.length,
         originalAgentScore:legacyWorkflow==null||legacyLoop==null?null:combineAgentExecution(legacyWorkflow,legacyLoop),
         agentScore, officeScore, compositeScore:combined?.averageScore ?? null, dimensionAverages, passCount};
@@ -1859,6 +1854,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       }
       // Bind any available Judge for semantic final-answer review, even when
       // generic mixed Judge scoring is disabled.
+      const imageNotice = await preflightPackImages(pack.scenarios);
       const judgeOptions = await resolveJudgeOptionsForNewRun(config, body.judgeModelConfigId, pack);
       if (config.judgeEnabled && !judgeOptions) return reply.status(400).send({ success: false, error: 'Judge enabled but no Judge model configured' });
       const run = await prisma.evalRun.create({
@@ -1875,7 +1871,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         },
       });
 
-      reply.send({ success: true, data: { id: run.id, status: run.status, configNotice } });
+      reply.send({ success: true, data: { id: run.id, status: run.status, configNotice, imageNotice } });
 
       // A prerequisite-context binding must exist before the first worker can run.
       if (body.startPaused === true) return;
@@ -1967,6 +1963,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         pack = applyHoldoutToPack(selected, config, body.dimensionIds).pack;
       }
       catch (err) { return reply.status(400).send({ success: false, error: String(err) }); }
+      const imageNotice = await preflightPackImages(pack.scenarios);
       const judgeOptions = await resolveJudgeOptionsForNewRun(config, body.judgeModelConfigId, pack);
       if (config.judgeEnabled && !judgeOptions) return reply.status(400).send({ success: false, error: 'Judge enabled but no Judge model configured' });
 
@@ -2023,7 +2020,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
 
       // 立即返回批量任务信息，随后并发启动（不串行 await，保证各模型并行而非排队）
       const resp: CreateBatchEvalRunResponse = { groupName, runs, skipped };
-      reply.send({ success: true, data: resp });
+      reply.send({ success: true, data: { ...resp, imageNotice } });
 
       // ===== 并发启动：每个模型独立的 runEvaluation，错误相互隔离 =====
       for (const item of pendingLaunch) {

@@ -2,13 +2,13 @@ import { DIMENSION_WEIGHTS, snapshotHash } from '@zxbench/core';
 import type { Scenario } from '@zxbench/types';
 
 export const OFFICE_COMPOSITE_VERSION = 'office-composite-v1';
-export const OFFICE_COMPOSITE_SUITE = 'formal-2.0';
-export const OFFICE_COMPOSITE_RELEASE = '5cec7426093a83620359e36a2b4425fa549d200af047b9ff3cebcb0a23ae9d51';
+export const OFFICE_COMPOSITE_SUITE = 'formal-2.1.3';
+export const OFFICE_COMPOSITE_RELEASE = '8d8780265750c9db9a0482fe2efcebcbc4ce086e97d3b44bae7ee86268802387';
 export const OFFICE_COMPOSITE_RELEASES = new Set([
   OFFICE_COMPOSITE_RELEASE,
 ]);
 
-/** Checks whether a loaded office release hash matches the active formal-2.0 suite. */
+/** Checks whether a loaded office release hash matches the active formal-2.1.3 suite. */
 export function isCompatibleOfficeReleaseHash(hash?: string | null): boolean {
   return typeof hash === 'string' && OFFICE_COMPOSITE_RELEASES.has(hash);
 }
@@ -51,4 +51,25 @@ export function officeComposite(scores: Record<string, number>, office: number) 
     averageScore: Math.round((legacy * 0.92 + office * 0.08) * 100) / 100,
     agentExecution: combineAgentExecution(scores.agent_workflow, scores.agent_loop),
   };
+}
+
+
+type OfficeAnchorRun = {
+  caseId:string; batchId?:string|null; imageId:string; profile?:string; cohort?:string;
+  measurementIssue?:string; score:{totalScore:number|null}|null;
+};
+
+// Rows arrive in chronological order. An incomplete first attempt must not be replaced by a higher score.
+export function officeAnchorBatch(rows:OfficeAnchorRun[], ids:string[], profile:string) {
+  const groups = new Map<string, {batchId:string; scores:Map<string,number|null>}>();
+  for (const row of rows) {
+    if (row.profile!==profile || row.cohort!=='formal' || !row.batchId || row.measurementIssue || !ids.includes(row.caseId)) continue;
+    const key = JSON.stringify([row.batchId,row.imageId]);
+    const group = groups.get(key) ?? {batchId:row.batchId,scores:new Map<string,number|null>()};
+    if (!group.scores.has(row.caseId)) group.scores.set(row.caseId,row.score?.totalScore ?? null);
+    groups.set(key, group);
+  }
+  const complete = [...groups.values()].filter(group=>ids.every(id=>group.scores.get(id)!=null));
+  if (complete.length===1) return complete[0];
+  return groups.size===1 ? [...groups.values()][0] : undefined;
 }

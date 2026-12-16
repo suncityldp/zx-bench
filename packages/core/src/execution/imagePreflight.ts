@@ -42,3 +42,36 @@ export async function assertScenarioImagesReady(contracts: ScenarioImageContract
     }
   }
 }
+
+/** Verify the selected images once before dispatch. A sh-only contract never asks for Bash. */
+export async function preflightPackImages(scenarios: readonly { id:string; requirements?:unknown; holdoutPartition?:string }[],
+  inspect: (args:string[])=>Promise<AsyncExecResult> = args=>execAsync('docker',args,{timeout:15_000})) {
+  const contracts=scenarios.flatMap(s=>scenarioImageContracts(s.requirements));
+  await assertScenarioImagesReady(contracts,inspect);
+  const checked=new Map<string,boolean>();
+  const warnings=new Map<string,string[]>();
+  for(const scenario of scenarios){
+    const req=scenario.requirements as {executionImage?:string;executionImageId?:string;executionCases?:unknown[];executionInterpreter?:string};
+    if(!req?.executionCases?.length||req.executionInterpreter==='sh')continue;
+    const image=req.executionImageId??req.executionImage??'python:3.12-alpine';
+    if(!checked.has(image)){
+      const probe=await inspect(['run','--rm','--pull=never','--network=none','--read-only','--cap-drop=ALL',
+        '--security-opt=no-new-privileges','--entrypoint=/bin/sh',image,'-c',
+        'if [ ! -x /bin/bash ]; then exit 42; fi; exec /bin/bash -c "exit 0"']);
+      if(probe.error||![0,42].includes(probe.status??-1))
+        throw Error(DOCKER_NOT_READY+': CLI interpreter probe failed: '+image);
+      checked.set(image,probe.status===0);
+    }
+    if(!checked.get(image)){
+      const label=scenario.holdoutPartition==='private'?'留出题':scenario.id;
+      if(req.executionInterpreter==='shebang')throw Error(DOCKER_NOT_READY+': Bash unavailable: '+label+' '+image);
+      // Legacy tasks permit plain sh. Flag the conditional failure without rejecting valid sh answers.
+      const labels=warnings.get(image)??[];
+      labels.push(label);
+      warnings.set(image,labels);
+    }
+  }
+  if(!warnings.size)return null;
+  return '执行镜像缺少 Bash。sh 可运行，Bash 答卷需单独复判。'+
+    [...warnings].map(([image,ids])=>image.slice(0,19)+' 影响 '+ids.length+' 题（'+ids.join('、')+'）').join('。');
+}

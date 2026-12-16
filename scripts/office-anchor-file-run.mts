@@ -6,6 +6,8 @@ import {spawnSync} from 'node:child_process';
 import {callModel, DEFAULT_EVALUATION_TIME_LIMIT_MS} from '../packages/core/dist/index.js';
 import {createRequire} from 'node:module';
 import {decryptApiKey} from '../apps/server/dist/modelSecrets.js';
+import {OfficeLoopGuard,officeLoopPolicy,officeContextWindow,budgetObservation} from './office-loop-guard.mts';
+import {shouldUseOpenAIResponsesApi} from '../packages/core/dist/model/caller.js';
 import {officeFileProgram, parsesAsPython} from './office-file-program.mts';
 import type {ModelChatMessage, ModelParams, ModelToolDefinition} from '@zxbench/types';
 
@@ -22,11 +24,13 @@ const flagValue=(prefix:string)=>flagArgs.find(arg=>arg.startsWith(prefix+'='))?
 const caseId=positional[0];
 const modelId=positional[1];
 if(!modelId)throw Error('Usage: tsx scripts/office-anchor-file-run.mts <case ID> <model configuration ID> [suite] [--batch=<id>] [--max-reasoning-tokens=<n>]');
-const suite=positional[2]??'formal-2.0';
-if(!['development','formal','formal-1.1','formal-1.1.1','formal-1.2','formal-2.0'].includes(suite))throw Error('Unknown office file suite');
+const suite=positional[2]??'formal-2.1.3';
+if(!['development','formal','formal-1.1','formal-1.1.1','formal-1.2','formal-2.0','formal-2.1','formal-2.1.1','formal-2.1.2','formal-2.1.3'].includes(suite))throw Error('Unknown office file suite');
 
 const batchIdRaw=flagValue('--batch')??process.env.ZXBENCH_OFFICE_BATCH_ID?.trim();
 const batchId=batchIdRaw && batchIdRaw.trim() ? batchIdRaw.trim() : undefined;
+const requiresBatch=suite==='formal-2.1'||suite==='formal-2.1.1'||suite==='formal-2.1.2'||suite==='formal-2.1.3';
+if(requiresBatch&&!batchId)throw Error('Use --batch=<id> for this office run, shared across its cases');
 if(batchId && !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(batchId))throw Error('Invalid --batch identifier');
 
 const maxReasoningRaw=flagValue('--max-reasoning-tokens')??process.env.ZXBENCH_OFFICE_MAX_REASONING_TOKENS;
@@ -67,6 +71,11 @@ const imageId=inspection.stdout.trim();
 if(release&&(release.candidateImageId!==imageId||hash(await fs.readFile(path.join(store,entry.rubric.file)))!==entry.rubric.sha256))
   throw Error('Runtime or rubric differs from the frozen office release');
 
+if(requiresBatch){
+  const check=spawnSync(python,['-B','-X','utf8',path.join(root,'scripts/verify_office_2_1.py'),'--preflight','--suite',suite],
+    {cwd:root,encoding:'utf8',windowsHide:true});
+  if(check.status!==0)throw Error('Office preflight failed: '+(check.error?.message??check.stderr));
+}
 const {PrismaClient}=createRequire(new URL('../apps/server/package.json',import.meta.url))('@prisma/client');
 const db=new PrismaClient();
 const model=await db.modelConfig.findUniqueOrThrow({where:{id:modelId}}).finally(()=>db.$disconnect());
@@ -132,8 +141,10 @@ const params={...storedParams,timeout:allowance,hardTimeoutMs:allowance,retryCou
 const tools:ModelToolDefinition[]=[{type:'function',function:{name:'inspect_files',description:'Run Python against read-only /input and persistent read-write /workspace (preserved across turns; /tmp is discarded). Print relevant observations.',
   parameters:{type:'object',properties:{code:{type:'string'}},required:['code'],additionalProperties:false}}}];
 const save=(file:string,data:unknown)=>fs.writeFile(path.join(directory,file),JSON.stringify(data,null,2),{flag:'wx'});
+const contextWindow=await officeContextWindow(baseUrl,name,key);
 const deadline=Date.now()+allowance;
 await save('request.json',{
+  officeLoopPolicy,contextWindow,
   modelConfigId:model.id,deadlineAt:deadline,caseId:entry.id,manifestSha256:entry.manifestSha256,fileReleaseSha256:releaseHash,
   name,product,baseUrl,imageId,params:{hardTimeoutMs:allowance},userPrompt,tools,
   ...(batchId?{batchId}:{}),
@@ -143,6 +154,9 @@ await save('request.json',{
 console.log(directory);
 try {
   const messages:ModelChatMessage[]=[{role:'user',content:userPrompt}];
+  const loop=new OfficeLoopGuard();
+  const config={id:model.id,name,baseUrl,provider:'openai' as const,apiKey:key,defaultParams:storedParams};
+  const useResponses=shouldUseOpenAIResponsesApi({config,params,tools});
   let response;
   let toolTruncationRetried=false;
   let answerTruncationRetried=false;
@@ -155,8 +169,10 @@ try {
       if(remaining<=0)throw Error('Office task deadline reached');
       const traceName='turn-'+turn+(attempt?'-'+retryKind+'-retry-'+attempt:'');
       try{
-        response=await callModel({config:{id:model.id,name,baseUrl,provider:'openai',apiKey:key,defaultParams:storedParams},
-          params:{...params,timeout:remaining,hardTimeoutMs:remaining},userPrompt,messages,tools,parallelToolCalls:false,
+        response=await callModel({config,
+          params:{...params,timeout:remaining,hardTimeoutMs:remaining,
+            ...(loop.finalizing&&useResponses?{extra:{...params.extra,apiProtocol:'responses'}}:{})},
+          userPrompt,messages,tools:loop.finalizing?undefined:tools,parallelToolCalls:false,
           exactNativeMessages:true,stream:true,retryUnsupportedStreamOptions:false,httpTimeoutMs:remaining,
           constraints:{hardTimeLimitMs:remaining,...(explicitMaxReasoning!=null?{maxReasoningTokens:explicitMaxReasoning}:{})},
           traceDirectory:path.join(directory,traceName)});
@@ -186,11 +202,23 @@ try {
         await new Promise(resolve=>setTimeout(resolve,waitMs));
       }
     }
-    if(response.toolCalls?.length){
+    if(response.toolCalls?.length && !loop.finalizing){
       messages.push({role:'assistant',content:response.content,
         ...(omitPriorToolReasoning?{}:{reasoning_content:response.reasoningContent??''}),tool_calls:response.toolCalls});
+      let used=response.usage.inputTokens+response.usage.outputTokens;
+      if(omitPriorToolReasoning)used-=response.usage.reasoningTokens??0;
       for(const call of response.toolCalls){
         if(call.function.name!=='inspect_files')throw Error('Unknown office tool');
+        if(loop.finalizing || !loop.toolTime(deadline-Date.now())){
+          if(!loop.finalizing){
+            loop.finalizing=true;
+            await fs.appendFile(path.join(directory,'office-loop.jsonl'),JSON.stringify({
+              turn,remainingMs:deadline-Date.now(),reason:'time-reserve',skipped:true,finalizing:true,
+            })+'\n');
+          }
+          messages.push({role:'tool',tool_call_id:call.id,content:'已进入交卷阶段，不再执行工具。'});
+          continue;
+        }
         let code:string;
         try{
           const parsed=JSON.parse(call.function.arguments);
@@ -214,7 +242,7 @@ try {
           '--mount','type=bind,src='+publicInputs+',dst=/input,readonly',
           '--mount','type=bind,src='+workspaceDir+',dst=/workspace',
           '-i','--entrypoint','python',imageId,'-'],
-          {input:code,encoding:'utf8',timeout:Math.max(1,deadline-Date.now()),maxBuffer:1024*1024,windowsHide:true});
+          {input:code,encoding:'utf8',timeout:Math.max(1,loop.toolTime(deadline-Date.now())),maxBuffer:1024*1024,windowsHide:true});
         if(read.error)spawnSync('docker',['rm','--force',container],{stdio:'ignore'});
         if((read.error as NodeJS.ErrnoException|undefined)?.code==='ETIMEDOUT'&&Date.now()>=deadline){
           await save('inspection-timeout.json',{container,turn,toolCallId:call.id,deadline,observedAt:Date.now(),code:'ETIMEDOUT'});
@@ -222,16 +250,26 @@ try {
         }
         if(read.status===125)throw Error('Office file inspection container unavailable');
         const observation=(read.stdout??'')+(read.stderr??'')+(read.error?.message??'');
+        const files=loop.scan(python,workspaceDir,loop.toolTime(deadline-Date.now()));
         const remMs=Math.max(0,deadline-Date.now());
+        const {output,truncated,context}=budgetObservation(contextWindow,used,observation);
+        used+=context.bytes+officeLoopPolicy.framingTokens;
+        const decision=loop.observe(code,observation,read.status,files,remMs);
+        if(context.finalize)loop.finalizing=true;
+        await fs.appendFile(path.join(directory,'office-loop.jsonl'),JSON.stringify({
+          turn,remainingMs:remMs,...decision,context,
+          ...(context.finalize?{reason:'context-reserve',finalizing:true,guidance:officeLoopPolicy.finalInstruction}:{}),
+        })+'\n');
         const remainingSeconds=Math.floor(remMs/1000);
         const budget={
           turn,
           remainingSeconds,
           remainingMinutes:Number((remMs/60000).toFixed(1)),
-          ...(remMs<=8*60*1000?{deadlineWarning:'剩余作答时间不足 8 分钟：请立即收敛并输出可直接运行的 Python 交付程序写入 /output，避免超时未交卷。'}:{}),
+          guidance:loop.finalizing?officeLoopPolicy.finalInstruction:decision.guidance,
         };
-        messages.push({role:'tool',tool_call_id:call.id,content:JSON.stringify({exitCode:read.status,output:observation.slice(0,32000),truncated:observation.length>32000,budget})});
+        messages.push({role:'tool',tool_call_id:call.id,content:JSON.stringify({exitCode:read.status,output,truncated,budget})});
       }
+      if(loop.finalizing)messages.push({role:'user',content:officeLoopPolicy.finalInstruction});
       continue;
     }
 
@@ -241,7 +279,8 @@ try {
     if(response.finishReason==='length'&&!validPython){
       if(!answerTruncationRetried&&deadline-Date.now()>15000){
         answerTruncationRetried=true;
-        messages.push({role:'assistant',content:response.content});
+        // Re-sending an incomplete program can overflow the next request.
+        loop.finalizing=true;
         messages.push({role:'user',content:'上一条回复因输出长度限制被截断，代码不完整。请结合你已在 /workspace 中验证过的思路，直接输出一个精简、完整且通过语法检查的独立 Python 代码块（从 /input 读取原件并写入 /output），不要附带冗长说明。'});
         continue;
       }

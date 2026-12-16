@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { PrismaClient } from '@prisma/client';
 import type { CalibrationRecord, FrozenConfidenceSubmission, ModelConfig, ModelParams, ReliabilityObservation, RunManifest, Scenario } from '@zxbench/types';
-import { CALIBRATION_FAMILY_SEED, buildCalibrationPartition, CONFIDENCE_PROTOCOL, RELIABILITY_CONTRACT, buildConfidenceRequest, collectConfidence, confidenceCost, confidenceKey,
+import { buildProgressiveHistory, progressiveMemberIds, candidateQuestionPrompt, CALIBRATION_FAMILY_SEED, buildCalibrationPartition, CONFIDENCE_PROTOCOL, RELIABILITY_CONTRACT, buildConfidenceRequest, collectConfidence, confidenceCost, confidenceKey,
   confidenceModelIdentity, renderReliabilityMarkdown, snapshotHash, summarizeReliability, verifyBenchmarkPack } from '@zxbench/core';
 import type { CallModelOptions } from '@zxbench/core';
 import type { ModelResponse } from '@zxbench/types';
@@ -15,12 +15,26 @@ type SavedRun = { id: string; status: string; config: string; manifest: string |
   results: Array<{ id: string; scenarioId: string; modelOutput: string; environmentError: boolean; humanReviewRequired: boolean;
     graderVersion?: string; axisScores?: string; axisEvidence?: string | null; runCount: number }> };
 
-function publicTask(scenario: Scenario) {
+export function publicTask(scenario: Scenario, scenarios: Scenario[], rows: SavedRun['results']) {
+  if (scenario.category === 'ultra_progressive_exam') {
+    const {prior} = progressiveMemberIds(scenario,scenarios);
+    if(prior.length !== (scenario.requirements as {partNumber:number}).partNumber-1)return null;
+    const historyRows = new Map<string, SavedRun['results'][number]>();
+    for (const id of prior) {
+      const previous = scenarios.find(s=>s.id===id) as (Scenario & {holdoutPartition?:string})|undefined;
+      const matches = rows.filter(row=>row.scenarioId===id);
+      if (!previous || previous.holdoutPartition==='private' || matches.length!==1 || matches[0].runCount!==1) return null;
+      historyRows.set(id,matches[0]);
+    }
+    const history=buildProgressiveHistory(scenario,scenarios,historyRows);
+    return {prompt:JSON.stringify([...history,{role:'user',content:candidateQuestionPrompt(scenario)}])};
+  }
   return { prompt: scenario.promptTemplate, ...(scenario.sourceCode !== undefined ? { sourceCode: scenario.sourceCode } : {}),
     ...(scenario.schema !== undefined ? { schema: scenario.schema } : {}), ...(scenario.publicTests !== undefined ? { publicTests: scenario.publicTests } : {}) };
 }
 function eligibleScenario(s: Scenario) {
   if ((s as Scenario & { holdoutPartition?: string }).holdoutPartition === 'private') return false;
+  if (s.category==='ultra_progressive_exam' && s.grader==='ultra_batch_part') return true;
   const req = s.requirements as Record<string, unknown> | undefined;
   return ['reasoning_math', 'structured_output', 'data_extraction'].includes(s.dimension)
     && ['exact_answer_line', 'exact_answer_v3', 'json_atomic_fields', 'schema_compliance', 'structured_output_v2', 'structured_contract'].includes(s.grader)
@@ -43,7 +57,8 @@ export function prepareReliabilityRun(run: SavedRun, reviews: CalibrationRecord[
   for (const row of run.results) {
     const scenario = pack?.scenarios.find(s => s.id === row.scenarioId), answerHash = snapshotHash(row.modelOutput);
     const isPrivate = (scenario as (Scenario & { holdoutPartition?: string }) | undefined)?.holdoutPartition === 'private';
-    const task = scenario && !isPrivate ? publicTask(scenario) : { prompt: '' };
+    const visible = scenario && !isPrivate ? publicTask(scenario,pack!.scenarios,run.results) : null;
+    const task = visible ?? { prompt: '' };
     // Once captured, retain the measurement identity even if the saved connection later changes.
     const captured = stored.find(r => r.identity.resultId === row.id && r.identity.answerHash === answerHash
       && r.identity.taskHash === snapshotHash(task) && r.identity.datasetVersion === pack?.hash
@@ -78,7 +93,7 @@ export function prepareReliabilityRun(run: SavedRun, reviews: CalibrationRecord[
           `format_valid=${axes.format_valid};answer_accuracy=${answerMeasured ? axes.answer_accuracy : 'unmeasured'}`];
       }
     }
-    const eligible = !!scenario && eligibleScenario(scenario) && row.runCount === 1;
+    const eligible = !!visible && !!scenario && eligibleScenario(scenario) && row.runCount === 1;
     observations.push({ identity, eligible,
       ineligibleReason: !scenario ? 'missing_frozen_pack' : row.runCount !== 1 ? 'requires_individual_attempt_snapshot' : 'unsupported_event_or_public_context',
       purpose: 'representative', partition: 'original_run',

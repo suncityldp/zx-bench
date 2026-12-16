@@ -96,7 +96,7 @@ describe('officeFileResults batch isolation and LF/CRLF double hash (P0.2)', () 
       const verifierImage = 'sha256:' + 'b'.repeat(64);
       const candidateImage = 'sha256:' + 'a'.repeat(64);
       const releaseCrlf = JSON.stringify({
-        version: 'Synthetic 1.2',
+        version: 'Synthetic 2.1',
         candidateImageId: candidateImage,
         frequencyFile: 'releases/office-files-1.2/occupations.json',
         frequencySha256: freqSha,
@@ -114,7 +114,7 @@ describe('officeFileResults batch isolation and LF/CRLF double hash (P0.2)', () 
           rubric: { file: 'releases/office-files-1.2/rubric.json', sha256: rubricSha, possible: 1 },
         }],
       }, null, 2).replaceAll('\n', '\r\n');
-      await fs.writeFile(path.join(dataDir, 'file-release-1.2.json'), releaseCrlf, 'utf8');
+      await fs.writeFile(path.join(dataDir, 'file-release-2.1.2.json'), releaseCrlf, 'utf8');
       const lfHash = shaHex(releaseCrlf.replaceAll('\r\n', '\n'));
 
       const makeReq = async (reqId: string, batchId: string) => {
@@ -141,7 +141,7 @@ describe('officeFileResults batch isolation and LF/CRLF double hash (P0.2)', () 
         await fs.writeFile(path.join(reqDir, 'execution-link.json'), JSON.stringify({ status: 0, stdout: runDir }));
 
         const receiptObj = {
-          runIdentity: { attempt: runName, caseId: 'OFF-TEST-001', product: 'Candidate_X', mode: 'file-benchmark' },
+          runIdentity: { batchId, attempt: runName, caseId: 'OFF-TEST-001', product: 'Candidate_X', mode: 'file-benchmark' },
         };
         const receiptBytes = JSON.stringify(receiptObj);
         const receiptSha = shaHex(receiptBytes);
@@ -206,7 +206,7 @@ describe('officeFileResults batch isolation and LF/CRLF double hash (P0.2)', () 
 
       const res = await officeFileResults(
         async () => { throw new Error('unexpected'); },
-        'formal-1.2',
+        'formal-2.1.2',
         true,
         { officeDataRoot: storeDir, dataDir },
       );
@@ -224,20 +224,50 @@ describe('officeFileResults batch isolation and LF/CRLF double hash (P0.2)', () 
       expect(batchB.measuredSubsetScore).toBe(100);
       expect(batchB.officeScore).toBe(100);
       expect(batchB.verifiedProfile).toBeDefined();
+      const requestPath=path.join(storeDir,'agentx-file-reqB1','request.json');
+      const originalRequest=JSON.parse(await fs.readFile(requestPath,'utf8'));
+      // A reused batch label on another endpoint must not turn two measurements into a retry.
+      await makeReq('agentx-file-reqB2', 'batch-B');
+      const otherRequest=path.join(storeDir,'agentx-file-reqB2','request.json');
+      await fs.writeFile(otherRequest,JSON.stringify({...originalRequest,baseUrl:'http://127.0.0.1:8281/v1'}));
+      await makeFailRun('file-20261215T040000-dddddddd', 'agentx-file-reqB2', 'batch-B');
+      for (const composite of [false,true]) {
+        const result=await officeFileResults(async()=>{throw Error('manual review');},'formal-2.1.2',composite,
+          {officeDataRoot:storeDir,dataDir});
+        const split=result!.modelScores.filter(m=>m.batchId==='batch-B');
+        expect(split.map(m=>m.officeScore)).toEqual([100,0]);
+        expect(split.every(m=>m.repeatedCases===0)).toBe(true);
+      }
+      await fs.writeFile(requestPath,JSON.stringify({...originalRequest,batchId:'batch-A'}));
+      await expect(officeFileResults(async()=>{throw Error('manual review');},'formal-2.1.2',true,
+        {officeDataRoot:storeDir,dataDir})).rejects.toThrow('Office request and execution identities differ');
     } finally {
       await fs.rm(tmp, { recursive: true, force: true });
     }
   });
 });
 
-describe('formal-2.0 suite & historical formal-1.2 regression (P2)', () => {
-  it('loads 60-case formal-2.0 with exact 12/24/18/6 difficulty stratification and valid 6-case anchor pack', async () => {
-    const releaseBytes = readFileSync('data/office/file-release-2.0.json');
+describe('formal-2.1.3 suite & historical formal-1.2 regression (P2)', () => {
+  it('loads 60-case formal-2.1.3 with exact 12/24/18/6 difficulty stratification and valid 6-case anchor pack', async () => {
+    const releaseBytes = readFileSync('data/office/file-release-2.1.3.json');
     const releaseSha = shaHex(releaseBytes);
     const releaseJson = JSON.parse(releaseBytes.toString('utf8')) as {
       cases: Array<{ id: string; difficulty: string; manifestSha256: string; rubric: { sha256: string } }>;
     };
     expect(releaseJson.cases).toHaveLength(60);
+    const prior = readFileSync('data/office/file-release-2.1.2.json');
+    expect(shaHex(prior)).toBe('15d3f7b6905efdac08a70aef8d6cb7aac80fc4fe856d829d62be6f1a049030e8');
+    const release212 = JSON.parse(prior.toString()) as typeof releaseJson;
+    expect(releaseJson.cases.map(c => c.id)).toEqual(release212.cases.map(c => c.id));
+    expect(releaseJson.cases.filter((c, i) => c.manifestSha256 !== release212.cases[i].manifestSha256)
+      .map(c => c.id).sort()).toEqual(['OFF-E-004', 'OFF-E-005', 'OFF-E-006']);
+    const release211 = JSON.parse(readFileSync('data/office/file-release-2.1.1.json', 'utf8')) as typeof releaseJson;
+    expect(releaseJson.cases.map(c => c.id)).toEqual(release211.cases.map(c => c.id));
+    expect(release212.cases.filter((c, i) => c.manifestSha256 !== release211.cases[i].manifestSha256)
+      .map(c => c.id).sort()).toEqual(['OFF-E-007', 'OFF-R-001']);
+    const results211 = await officeFileResults(async () => { throw Error('manual review'); }, 'formal-2.1.1');
+    expect(results211!.releaseHash).toBe('470f9bd40b7670b38535261e4df9746ec6ba7d1075d49754e2d878179ad9589f');
+    expect(results211!.cases).toHaveLength(60);
 
     const counts: Record<string, number> = { easy: 0, medium: 0, hard: 0, adversarial: 0 };
     for (const c of releaseJson.cases) counts[c.difficulty] = (counts[c.difficulty] ?? 0) + 1;
@@ -253,7 +283,7 @@ describe('formal-2.0 suite & historical formal-1.2 regression (P2)', () => {
       officeIds: string[];
       entries: Array<{ id: string; dimension: string; difficulty: string; packetSha256?: string; rubricSha256?: string }>;
     };
-    expect(anchorPack.officeSuite).toBe('formal-2.0');
+    expect(anchorPack.officeSuite).toBe('formal-2.1.3');
     expect(anchorPack.officeReleaseSha256).toBe(releaseSha);
     expect(anchorPack.officeIds).toHaveLength(6);
 
@@ -272,15 +302,21 @@ describe('formal-2.0 suite & historical formal-1.2 regression (P2)', () => {
     expect(anchorDiffs).toEqual({ easy: 1, medium: 2, hard: 2, adversarial: 1 });
 
     if (!existsSync('OFFICE_STORAGE.json')) return;
-    const loaded20 = await officeFileResults(
+    const loaded21 = await officeFileResults(
       async () => { throw new Error('unexpected manual review'); },
       undefined,
       true,
     );
-    expect(loaded20).not.toBeNull();
-    expect(loaded20!.suite).toBe('formal-2.0');
-    expect(loaded20!.cases).toHaveLength(60);
-    expect(loaded20!.releaseHash).toBe(releaseSha);
+    expect(loaded21).not.toBeNull();
+    expect(loaded21!.suite).toBe('formal-2.1.3');
+    expect(loaded21!.cases).toHaveLength(60);
+    expect(loaded21!.releaseHash).toBe(releaseSha);
+    const parent=await officeFileResults(async()=>{throw Error('manual review');},'formal-2.1');
+    expect(parent!.releaseHash).toBe('1b8d0ae5f60997a6c823ac1b41670d7133a6fc832334bbe428bcedec24196b2f');
+    expect(parent!.cases).toHaveLength(60);
+    const previous=await officeFileResults(async()=>{throw Error('manual review');},'formal-2.0');
+    expect(previous!.cases).toHaveLength(60);
+    expect(previous!.releaseHash).toBe('5cec7426093a83620359e36a2b4425fa549d200af047b9ff3cebcb0a23ae9d51');
   });
 
   it('preserves exact historical formal-1.2 60 cases, 62 runs, and 4 model scores', async () => {

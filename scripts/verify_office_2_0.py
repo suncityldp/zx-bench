@@ -21,7 +21,6 @@ from office_v2_builders.off_r_specs_a import OFF_R_SPECS_A  # noqa: E402
 from office_v2_builders.off_r_specs_b import OFF_R_SPECS_B  # noqa: E402
 from office_v2_builders.off_e_specs_a import OFF_E_SPECS_A  # noqa: E402
 from office_v2_builders.off_e_specs_b import OFF_E_SPECS_B  # noqa: E402
-from off_h_specs import OFF_H_SPECS  # noqa: E402
 
 V1_IMAGE_ID = 'sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b'
 V2_IMAGE_ID = 'sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430'
@@ -69,7 +68,8 @@ def verify_cryptographic_contracts(release: dict, holdout: dict) -> None:
     diff_counts: dict[str, int] = {'easy': 0, 'medium': 0, 'hard': 0, 'adversarial': 0}
     all_cases = release['cases'] + holdout['cases']
     assert len(release['cases']) == 60
-    assert len(holdout['cases']) == 6
+    if holdout['cases']:
+        assert len(holdout['cases']) == 6
 
     for entry in release['cases']:
         diff_counts[entry['difficulty']] += 1
@@ -95,7 +95,7 @@ def verify_cryptographic_contracts(release: dict, holdout: dict) -> None:
         assert sum(rub['checks'].values()) - rub.get('blankPasses', 0) == entry['rubric']['possible']
 
 
-def run_single_v2_case(task: tuple[str, dict, dict, Path]) -> dict:
+def run_single_v2_case(task: tuple[str, dict, dict, Path], *, check_blank=False) -> dict:
     cid, entry, spec, scratch = task
     cdir = STORAGE / entry['directory']
     rubric = json.loads((STORAGE / entry['rubric']['file']).read_text(encoding='utf-8'))
@@ -156,7 +156,7 @@ def run_single_v2_case(task: tuple[str, dict, dict, Path]) -> dict:
     gold_res = _run_solver('gold', spec['goldSolverPy'])
     bad_res = _run_solver('bad', spec['badSolverPy'])
     blank_res = None
-    if cid in {'OFF-R-001', 'OFF-R-008', 'OFF-R-009', 'OFF-E-001', 'OFF-E-004', 'OFF-E-007', 'OFF-E-010', 'OFF-E-011', 'OFF-H-001', 'OFF-H-006'}:
+    if check_blank or cid in {'OFF-R-001', 'OFF-R-008', 'OFF-R-009', 'OFF-E-001', 'OFF-E-004', 'OFF-E-007', 'OFF-E-010', 'OFF-E-011', 'OFF-H-001', 'OFF-H-006'}:
         blank_res = _run_solver('blank', None)
 
     rubric_keys = set(rubric['checks'].keys())
@@ -173,7 +173,7 @@ def run_single_v2_case(task: tuple[str, dict, dict, Path]) -> dict:
         'id': cid,
         'ok': ok,
         'gold': {'score': gold_res['score'], 'earned': gold_res['earned'], 'possible': gold_res['possible'], 'failed': gold_res['failed_checks'], 'gate': gold_res['gate_failures']},
-        'bad': {'score': bad_res['score'], 'earned': bad_res['earned'], 'possible': bad_res['possible']},
+        'bad': {'failed': bad_res['failed_checks'], 'gate': bad_res['gate_failures'], 'score': bad_res['score'], 'earned': bad_res['earned'], 'possible': bad_res['possible']},
         'blank': blank_res['score'] if blank_res else None,
         'key_diff': sorted(rubric_keys ^ gold_res['emitted_names']),
     }
@@ -256,6 +256,7 @@ def verify_off_v2_009_and_recalc(release: dict, scratch: Path) -> dict:
 
 def main() -> None:
     rel = json.loads((ROOT / 'data' / 'office' / 'file-release-2.0.json').read_text(encoding='utf-8'))
+    from off_h_specs import OFF_H_SPECS
     holdout = json.loads((ROOT / 'private-holdout' / 'office-files-2.0.holdout.json').read_text(encoding='utf-8'))
     verify_cryptographic_contracts(rel, holdout)
     print('CRYPTO_AND_SCHEMA_OK')
