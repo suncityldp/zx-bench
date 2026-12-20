@@ -23,7 +23,8 @@ export const prExecutableEvidenceEvaluator: Evaluator = {
       };
     }
     if (scenario.id === 'PR-ELITE-013') {
-      const result = evaluatePrShardingWitness(output);
+      const typed = (scenario.requirements as {witnessPolicy?:string} | undefined)?.witnessPolicy === 'typed-v2';
+      const result = evaluatePrShardingWitness(output, undefined, typed);
       const witness = result.checks.filter(c => c.phase === 'witness');
       const repairs = result.checks.filter(c => c.phase === 'regression');
       return {

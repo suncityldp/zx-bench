@@ -46,7 +46,9 @@ export async function main(args = process.argv.slice(2)) {
   const envFile = path.join(root,'apps/server/.env');
   const local = process.env.ZXBENCH_LOCAL_BENCHMARK_ROOT ?? (existsSync(envFile)
     ? parseEnv(readFileSync(envFile,'utf8')).ZXBENCH_LOCAL_BENCHMARK_ROOT : undefined);
-  const publicDirectory = path.join(root,'data/scenarios');
+  const edition = process.env.ZXBENCH_EDITION ?? (existsSync(envFile) ? parseEnv(readFileSync(envFile,'utf8')).ZXBENCH_EDITION : undefined);
+  if(edition==='040' && local?.trim()) throw Error('0.4.0 uses the bundled catalogue. Remove the legacy local root first.');
+  const publicDirectory = path.join(root,edition==='040'?'data/release040':'data/scenarios');
   let { scenarios } = loadBenchmarkImportScope(publicDirectory);
   if(local?.trim()){
     const scope=JSON.parse(readFileSync(path.join(publicDirectory,'released-execution-ids.json'),'utf8'));

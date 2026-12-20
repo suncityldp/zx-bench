@@ -1,4 +1,5 @@
 import { DEFAULT_EVALUATION_TIME_LIMIT_MS } from '../model/timeBudget.js';
+import {reviewRoute,review040} from '../evaluators/release040.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -316,6 +317,13 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
    if(result.code===0&&fs.existsSync(output))graded=read(output);else failure??='SOURCE11_UNIQUE_GRADER_FAILED';
   }catch(error){failure??=String((error as Error).message);save(path.join(out,'grader-error.json'),{name:(error as Error).name,error:failure});}
   finally{if(stdoutFd!==undefined)fs.closeSync(stdoutFd);if(stderrFd!==undefined)fs.closeSync(stderrFd);}
+ }
+ const revision=reviewRoute(scenario);
+ if((revision==='go'||revision==='durability')&&graded&&capture?.available&&capture.parseSucceeded&&capture.protectedInput&&!failure){
+  const snapshot=JSON.parse(checked(capture.capture.artifact).toString('utf8'));
+  const verified=await review040(scenario,snapshot);
+  save(path.join(out,'verified040.json'),verified);
+  graded={...graded,score:verified.score,full:verified.full,state:verified.score===null?'unresolved':(binding.normalScoredState??'normal_scored')};
  }
  const infraFailure=isSource11InfraFailure(termination,failure);
  const observed=!infraFailure&&graded?.state===(binding.normalScoredState??'normal_scored')&&typeof graded.score==='number',score=observed?graded.score:0;

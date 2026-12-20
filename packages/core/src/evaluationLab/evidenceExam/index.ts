@@ -100,10 +100,30 @@ const leaves=(value:unknown,path:(string|number)[]=[],out=new Map<string,FieldLe
   }
   return out;
 };
-export function gradeExact(expected:JsonValue,answer:unknown,points:number){
+export function gradeExact(expected:JsonValue,answer:unknown,points:number,citationId?:string){
+  if(citationId==='DX3-01-P3') answer=withoutOptionalSources(answer,'S02');
   const gold=leaves(expected),submitted=leaves(answer),same=(a:unknown,b:unknown)=>Object.is(a,b)||JSON.stringify(a)===JSON.stringify(b);
+  const credited=new Set<string>();
   let correct=0,statusErrors=0,contentErrors=0;
   for(const [path,field] of gold){
+    if(citationId && field.source && typeof field.value==='string'){
+      const keys=JSON.parse(path) as Array<string|number>;
+      if(keys.at(-2)==='sources' && typeof keys.at(-1)==='number'){
+        const prefix=keys.slice(0,-1);
+        const parent=JSON.stringify(prefix);
+        if(credited.has(parent))continue;
+        credited.add(parent);
+        const at=(object:unknown)=>prefix.reduce<unknown>((obj,k)=>
+          obj && typeof obj==='object' && Object.hasOwn(obj,k) ? (obj as Record<string,unknown>)[k] : undefined,object);
+        const expectedIds=at(expected),ids=at(answer);
+        if(Array.isArray(ids)&&Array.isArray(expectedIds)){
+          const present=new Set(ids.filter(s=>typeof s==='string'));
+          const inversion=ids.every(s=>typeof s==='string')&&ids.some((s,j)=>j>0&&s<ids[j-1]);
+          correct+=Math.max(0,expectedIds.filter(s=>present.has(s)).length-Number(inversion));
+        }
+        continue;
+      }
+    }
     const actual=submitted.get(path);
     if(actual&&same(actual.value,field.value))correct++;
     else if(field.status)statusErrors++;
@@ -410,7 +430,7 @@ function normalizeReviewedArrays(expected: JsonValue, answer: unknown, paths: re
   }
   return normalized;
 }
-export function gradePart(part:EvidenceExam['parts'][number],output:string, scenarioVersion?:string){
+export function gradePart(part:EvidenceExam['parts'][number],output:string, scenarioVersion?:string,citations=false){
   const unordered = [EVIDENCE_CLARIFICATION_VERSION, EVIDENCE_CITATIONS_VERSION, EVIDENCE_FIELDS_VERSION, EVIDENCE_UNORDERED_VERSION, EVIDENCE_PUBLIC_CONTRACT_VERSION, EVIDENCE_SCHEMA_CONTRACT_VERSION, EVIDENCE_SCHEMA_ANNOTATION_VERSION].includes(scenarioVersion ?? '') && hasUnorderedEvidenceFields(part.id)
     ? reviewedUnorderedPaths[part.id] : [];
   const schema=hasEvidenceSchema(part.id,scenarioVersion);
@@ -423,7 +443,7 @@ export function gradePart(part:EvidenceExam['parts'][number],output:string, scen
     const answer = scenarioVersion === EVIDENCE_STATUS_VERSION || scenarioVersion === EVIDENCE_SUPPORT_VERSION || scenarioVersion === EVIDENCE_CITATIONS_VERSION || scenarioVersion === EVIDENCE_CLARIFICATION_VERSION
       ? normalizeOptionalCitation(part.id, raw, scenarioVersion) : raw;
     const normalized=i.kind==='exact'&&schema?normalizeSchemaEvidenceAnswer(part.id,i.expected,answer,annotations):answer;
-    const result=i.kind==='snapshot'?gradeSnapshot(i.slot,answer,i.points):i.kind==='rule'?gradeRule(i.rules,i.variable,answer,i.points):gradeExact(i.expected,normalizeReviewedArrays(i.expected,normalized,paths),i.points);
+    const result=i.kind==='snapshot'?gradeSnapshot(i.slot,answer,i.points):i.kind==='rule'?gradeRule(i.rules,i.variable,answer,i.points):gradeExact(i.expected,normalizeReviewedArrays(i.expected,normalized,paths),i.points,citations?part.id:undefined);
     return {key:i.key,points:i.points,submitted,...result,earned:round(result.earned)};
   });
   return {items,points:part.points,earned:round(items.reduce((s,x)=>s+x.earned,0)),incompleteTail:parsed.incompleteTail,rejectedRecords:parsed.rejected,overflow:parsed.overflow};

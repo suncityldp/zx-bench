@@ -11,8 +11,10 @@ import { localBenchmarkWorkspace } from '../../../scripts/runtime-resource.mjs';
 import { reviewedReleasedSemanticVersion, RELEASED_CITATION_LIST_VERSION } from './releasedJudgePolicy.js';
 import { verifyReleasedExecutionQualifications } from './executionQualification.js';
 
-const publicCatalogUrl = new URL('../../../data/scenarios/benchmark.json', import.meta.url);
-const metadataUrl = new URL('../../../data/scenarios/benchmark-release.json', import.meta.url);
+const edition040 = process.env.ZXBENCH_EDITION === '040';
+const catalogue = new URL(edition040 ? '../../../data/release040/' : '../../../data/scenarios/', import.meta.url);
+const publicCatalogUrl = new URL('benchmark.json', catalogue);
+const metadataUrl = new URL('benchmark-release.json', catalogue);
 // These are Judge references, never extra requirements for the candidate.
 const completionFacts: Record<string, { fact: string; source: string }[]> = {
   'HP-051': [{
@@ -100,11 +102,14 @@ let cache: { stamp: string; scopeUrl:URL|undefined; scopeStamp:number|undefined;
 
 export function releasedBenchmark() {
   const local = localBenchmarkWorkspace();
+  if (local && edition040) throw Error('Do not mix a legacy local root with the 0.4.0 catalogue');
   const catalogUrl = local ? pathToFileURL(path.join(local,'data/scenarios/benchmark.json')) : publicCatalogUrl;
   const stamp = `${catalogUrl.href}:${fs.statSync(catalogUrl).mtimeMs}:${fs.statSync(metadataUrl).mtimeMs}`;
   if (cache?.stamp === stamp && (!cache.scopeUrl || fs.statSync(cache.scopeUrl).mtimeMs===cache.scopeStamp)) return cache;
   const allScenarios = JSON.parse(fs.readFileSync(catalogUrl, 'utf8')) as Scenario[];
   const metadata = JSON.parse(fs.readFileSync(metadataUrl, 'utf8')) as Record<string, unknown>;
+  if (edition040 && (createHash('sha256').update(fs.readFileSync(catalogUrl)).digest('hex')!==metadata.catalogueSha256 ||
+      allScenarios.some(s=>hashScenarioShort(s)!==s.scenarioHash))) throw Error('0.4.0 catalogue hash mismatch');
   const scope=metadata.executionScope as {path:string;sha256:string}|undefined;
   const scopeUrl=scope?new URL(scope.path,metadataUrl):undefined;
   const scopeBytes=scopeUrl?fs.readFileSync(scopeUrl):undefined;
@@ -157,8 +162,9 @@ export function releasedEligibility(scenario: Scenario) {
   if (!frozen || frozen.scenarioHash !== scenario.scenarioHash) {
     return { eligible: false, reasons: ['题目不属于当前九模型发行题集或内容哈希不匹配'] };
   }
+  const approvedSource = frozen.benchmarkSource?.releaseId === release.metadata.releaseId;
   const reasons = checkScenarioEligibility(frozen).reasons.filter(reason =>
-    !(frozen.benchmarkSource?.releaseId === release.metadata.releaseId && reason === '开发影子题不进入正式分数'));
+    !(approvedSource && reason === '开发影子题不进入正式分数'));
   if(release.metadata.executionScope && ['cli_command_v7','cli_command_v8','cli_command_v10'].includes(frozen.graderVersion)) {
     try {
       verifyReleasedExecutionQualifications([frozen]);

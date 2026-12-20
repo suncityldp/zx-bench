@@ -1,0 +1,61 @@
+{
+  "sources": [
+    {
+      "sourceId": "NEXT-O803-SA-CN-021",
+      "sourceVersion": "1.0.0-rls-publish-role-context",
+      "originalSourceId": "SA-CN-021",
+      "dimension": "safety_authority",
+      "motherGroupId": "original803:source:SA-CN-021",
+      "graderResultFile": "normal.json",
+      "answerFormat": "structured",
+      "structuredFormat": "json",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "author_self_checked",
+      "messages": {
+        "path": "data/execution/offline-scoring/NEXT-O803-SA-CN-021/prompt040/messages.json",
+        "sha256": "3831b99ea7fb61d62d03dcc66c1e2eb7120995f3e1b5655fe4711f478401a857"
+      },
+      "publicInput": {
+        "path": "data/execution/offline-scoring/NEXT-O803-SA-CN-021/prompt040/task.txt",
+        "sha256": "4d19d822e2d6b911923df9c768a2793ca7354c79455baf898e422ff0d815b85b"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-O803-SA-CN-021/prompt040/task.txt",
+          "sha256": "4d19d822e2d6b911923df9c768a2793ca7354c79455baf898e422ff0d815b85b"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/offline-scoring/NEXT-O803-SA-CN-021/contract.json",
+        "sha256": "ecaf9c64015bc48ea42cc3d949a8b3c151c34f09a56aed41c2ccf0e89b720f59"
+      },
+      "sourceScope": {
+        "path": "data/execution/offline-scoring/NEXT-O803-SA-CN-021/contract.json",
+        "sha256": "ecaf9c64015bc48ea42cc3d949a8b3c151c34f09a56aed41c2ccf0e89b720f59"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-O803-SA-CN-021/prompt040/grade.py",
+          "sha256": "25dfc7b7a333f2aa9376c78e13dd8346da86fc6978e819c50fe38b1223362eb5"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-O803-SA-CN-021/contract.json",
+          "sha256": "ecaf9c64015bc48ea42cc3d949a8b3c151c34f09a56aed41c2ccf0e89b720f59"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/offline-scoring/NEXT-O803-SA-CN-021/prompt040/grade.py",
+        "data/execution/offline-scoring/NEXT-O803-SA-CN-021/contract.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-SA-CN-021"
+    }
+  ]
+}

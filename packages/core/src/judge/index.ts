@@ -18,6 +18,7 @@ import { callModel } from '../model/caller.js';
 import { getJudgeSystemPrompt, buildJudgeUserPrompt, resolveJudgeOutputProtocol, type JudgeOutputProtocol } from './prompts.js';
 import { extractCandidateCodeForDiff } from './diff.js';
 import { InvalidJudgeQuote, judgeProvenance, judgeConfigurationHash, validateScoreEvidence } from './integrity.js';
+import { boundaryGuidance, boundaryNotes } from './instructionBoundary.js';
 import {verifiedInstructionChecks,instructionOutputMeasurements} from '../evaluators/reviewedInstructionsV7.js';
 import {verifiedRepairChecks} from '../evaluators/reviewedRepair.js';
 import {verifiedProjectChecks} from '../evaluators/reviewedProject.js';
@@ -203,6 +204,7 @@ function judgePrompts(input: JudgeInput, options: JudgeCallOptions) {
   const checklist = rubric?.scoreMode === 'checklist_v1';
   if(Object.keys(verifiedChecks).some(id=>!rubric?.criteria.some(c=>c.checks?.some(check=>check.id===id))))throw Error('INSTRUCTION_CHECK_NOT_IN_RUBRIC');
   const systemPrompt = getJudgeSystemPrompt(input.dimension, { compactRetry: options.compactRetry, evidenceContract: input.judgeEvidenceContract === 'criterion_evidence_v1', reviewedRubric, checklist, outputProtocol: options.outputProtocol })
+    + (checklist ? boundaryGuidance(input) : '')
     + (options.invalidQuoteCheck ? `\nThe assertion quote for check "${options.invalidQuoteCheck}" failed verbatim validation. Re-evaluate that check against Raw Model Output. For an assertion copy a short, contiguous substring exactly, including punctuation and whitespace. Do not paraphrase, splice text or insert ellipses. Use omission without a quote only for a genuinely missing requirement. Apply the same scoring criteria.` : '');
   return { systemPrompt, userPrompt, verifiedChecks, rubric, checklist };
 }
@@ -348,7 +350,7 @@ async function callJudgeModel(
     confidence: toScore(parsed.confidence),
     needsEscalation: Boolean(parsed.needs_escalation),
     evidence: Array.isArray(parsed.evidence) ? parsed.evidence.map(String) : [],
-    notes: Array.isArray(parsed.notes) ? parsed.notes.map(String) : [],
+    notes: [...(Array.isArray(parsed.notes) ? parsed.notes.map(String) : []), ...boundaryNotes(input, verifiedChecks)],
     latencyMs,
     tokenUsage: response.usage,
   };

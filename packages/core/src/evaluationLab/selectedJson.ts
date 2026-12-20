@@ -1,3 +1,4 @@
+import {reviewRoute,review040} from '../evaluators/release040.js';
 import fs from 'node:fs';
 import {boundRuntimeResource,localBenchmarkWorkspace,runtimeOutput} from '../../../../scripts/runtime-resource.mjs';
 import path from 'node:path';
@@ -336,6 +337,28 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
    runtimeIdentified&&Number.isFinite(graded.businessScore)&&
   graded.businessScore>=0&&graded.businessScore<=100&&graded.businessFull===(graded.businessScore===100)
   ?graded.businessScore:undefined;
+ const revision=reviewRoute(scenario);
+ if(graded&&protectedInput&&!failure&&(revision==='chronicle'||revision==='channel')){
+  const receipt=graded.execution;
+  let submission:unknown;
+  if(revision==='chronicle'&&graded.state==='normal_scored'&&objectParsed)submission=content;
+  if(revision==='channel'&&receipt?.stdout&&receipt?.stderr){
+   const stream=(key:'stdout'|'stderr')=>{
+    const ref=receipt[key];
+    const target=path.resolve(ref.path);
+    if(path.dirname(target)!==path.resolve(out)||path.basename(target)!=='program.'+key)throw Error('Unexpected batch receipt path');
+    const bytes=fs.readFileSync(target);
+    if(digest(bytes)!==ref.sha256)throw Error('Batch receipt changed');
+    return bytes.toString('utf8');
+   };
+   submission={state:receipt.state,process:receipt.process,stdout:stream('stdout'),stderr:stream('stderr')};
+  }
+  if(submission!==undefined){
+   const verified=await review040(scenario,submission);
+   fs.writeFileSync(path.join(out,'verified040.json'),JSON.stringify(verified),{flag:'wx'});
+   graded={...graded,score:verified.score,full:verified.full,state:verified.score===null?'unresolved':(binding.normalScoredState??'normal_scored')};
+  }
+ }
  const graderScore=graded?.score??pinnedRuntimeScore;
  const providerContextExhausted=protectedInput&&!failure&&!content.trim()&&response?.finishReason==='length'
   &&response.generationDiagnostics?.some(d=>d.stopSource==='provider'&&d.providerFinishReason==='length');

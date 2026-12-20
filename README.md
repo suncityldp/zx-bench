@@ -1,10 +1,12 @@
 <h1 align="center"><img src="docs/assets/zxbench-hero.webp" width="320" alt="ZXBench"></h1>
 
-[English](README.en.md) · [综合榜 11 维度](#综合榜的-11-个维度) · [WebUI 截图](#webui-截图) · [下载 v0.3.9](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.9) · [部署](#部署) · [置信度与自评](#置信度与自评) · [更新记录](CHANGELOG.md)
+[English](README.en.md) · [综合榜 11 维度](#综合榜的-11-个维度) · [WebUI 截图](#webui-截图) · [下载 v0.4.0](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.0) · [部署](#部署) · [置信度与自评](#置信度与自评) · [更新记录](CHANGELOG.md)
 
 **用同一批真实任务比较大模型，看它做对多少、交付了什么、花了多久，以及它对自己的判断有多准。**
 
-ZXBench 在本机运行，可连接本地推理服务和模型 API。**综合榜覆盖 11 个维度**，包括 10 个通用维度和办公文件交付。全量评测共 **1,033 项任务**，其中 973 个通用实例、60 道办公题。点击报告中的单题，就能查看原答、工具记录、评分依据和 token 用量。
+ZXBench 在本机运行，可连接本地推理服务和模型 API。**综合榜覆盖 11 个维度**，包括 10 个通用维度和办公文件交付。全量评测共 **1,100 项任务**，其中 1,040 个通用实例、60 道办公题。点击报告中的单题，就能查看原答、工具记录、评分依据和 token 用量。
+
+**v0.4.0** 合并题面歧义修复、渐进题引用核对、程序与工具执行校验，以及 13 道指令题和安全裁判的评分修订。新安装默认使用新版题库。已有安装请先阅读[切换和验证说明](docs/release-v0.4.0.md)，不同题包的分数应分开比较。
 
 ## 先选你要回答的问题
 
@@ -46,7 +48,7 @@ ZXBench 在本机运行，可连接本地推理服务和模型 API。**综合榜
 
 **智能体任务执行**合并了 88 道工作流题和 6 道多轮工具题，两项得分按 8∶3 加权。**办公文件交付**独立验收，分别列出交付率和已交付文件的质量分。[查看综合榜计分代码](apps/server/src/officeComposite.ts)
 
-通用题库的 908 道来源题展开为 973 个执行实例。评分时先合并同一来源的作答，再按难度等因素加权。固定分母榜把缺测来源题计为零分。单题通过需有实测结果、至少 60 分且通过所有关键项。
+通用题库的 975 道来源题展开为 1,040 个执行实例。评分时先合并同一来源的作答，再按难度等因素加权。固定分母榜把缺测来源题计为零分。单题通过需有实测结果、至少 60 分且通过所有关键项。
 
 **长任务**有 20 道编程题，含 10 道重构、8 道排错、2 道功能实现。**渐进题**每组四问，后续问可见先前题面和已提交的答案。34 组共 136 问，另有 12 道独立分问。这两类都已计入通用榜。
 
@@ -80,7 +82,7 @@ ZXBench 在本机运行，可连接本地推理服务和模型 API。**综合榜
 
 ## 部署
 
-准备 Node.js 22.13+、pnpm 11.21.0 和 Python 3.12+。解压 [v0.3.9 源码包](https://github.com/suncityldp/zx-bench/releases/download/v0.3.9/zxbench-0.3.9.zip)，在含有 `package.json` 的根目录执行以下命令。
+准备 Node.js 22.15+、pnpm 11.21.0 和 Python 3.12+。解压 [v0.4.0 源码包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.0/zxbench-0.4.0.zip)，在含有 `package.json` 的根目录执行以下命令。
 
 ```sh
 python -m pip install -r data/execution/requirements.txt
@@ -109,4 +111,4 @@ pnpm bank:sync
 
 升级前备份 SQLite 数据库、校准库、`apps/server/.env` 和加密密钥。先用数据库副本完成迁移，核对历史答卷后再切换服务。
 
-[发布说明](docs/release-v0.3.9.md) · [题源与实测](docs/question-origins-v0.3.md) · [可选资源](docs/install-optional-resources-v0.3.md) · [许可证](LICENSE)
+[发布说明](docs/release-v0.4.0.md) · [题源与实测](docs/question-origins-v0.3.md) · [可选资源](docs/install-optional-resources-v0.3.md) · [许可证](LICENSE)

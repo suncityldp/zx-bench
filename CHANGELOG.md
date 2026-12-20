@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.0] — 2026-12-21
+
+The new general catalogue contains 1,040 instances from 975 sources. This release integrates prompt clarifications, evidence attribution, program checks, CLI execution receipts and narrower Judge veto rules. Office stays on 2.1.3. [Upgrade and validation notes](docs/release-v0.4.0.md).
+
 ## [0.3.9] — 2026-12-16
 
 Restore progressive context during confidence collection, compare matched question families, correct Office 2.1.3 slide counts, and trace attempts from requests to receipts. Add interpreter checks and restore six frozen task bundles. [Release notes](docs/release-v0.3.9.md)

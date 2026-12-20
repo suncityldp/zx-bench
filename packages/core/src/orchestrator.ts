@@ -1,4 +1,5 @@
 import { qualifyExecutionEnvironment, type EnvironmentContract } from './execution/environmentQualification.js';
+import {reviewRoute,review040,reviewed040} from './evaluators/release040.js';
 import {runSource11Native} from './evaluationLab/source11Native.js';
 import {runQualifiedJson} from './evaluationLab/selectedJson.js';
 import { resolveReasoningPrompt } from './model/reasoningPolicy.js';
@@ -865,7 +866,21 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   let result: Partial<ScenarioResult>;
 
   if (evaluator) {
-    result = await evaluator.evaluate(evaluationScenario, modelResponse.content, outputMetadata, modelResponse);
+    const route=reviewRoute(scenario);
+    if(route==='java'||route==='sql'||route==='document'){
+      result=reviewed040(await review040(scenario,modelResponse.content));
+      formatParseSuccess=result.formatParseSuccess??formatParseSuccess;
+    }else{
+      result = await evaluator.evaluate(evaluationScenario, modelResponse.content, outputMetadata, modelResponse);
+      if(!result.environmentError&&modelResponse.executionWorld&&(route==='sequence'||route==='consistency')){
+        const receipt=await review040(scenario,modelResponse.executionWorld);
+        result=reviewed040(receipt,result);
+      }
+      if(!result.environmentError&&route==='progressive'){
+        const receipt=await review040(scenario,modelResponse.content);
+        if(receipt.score!==result.totalScore)result=reviewed040(receipt,result);
+      }
+    }
     const toolTrace = (outputMetadata.executionWorldTrace ?? outputMetadata.shellExecutionTrace ?? outputMetadata.agentLoopTrace) as {terminationReason?: string} | undefined;
     if (toolTrace && ['protocol_error', 'turn_limit'].includes(toolTrace.terminationReason ?? '')) {
       const marker = `TOOL_EXECUTION_TERMINATION: ${toolTrace.terminationReason}`;

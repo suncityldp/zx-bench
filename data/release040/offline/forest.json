@@ -1,0 +1,23 @@
+{
+  "protocol": {
+    "seed": 20261220,
+    "rows": 100000,
+    "rounds": 3,
+    "limitNsExclusive": 2000000000,
+    "workerBudgetSeconds": 8,
+    "aggregate": "all-correct; report each and median",
+    "data": "1% independent roots, otherwise uniform earlier parent; shuffled labels",
+    "timed": "prepare to last fetched row",
+    "scoreEffect": "diagnostic only",
+    "image": "sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32",
+    "cpu": 2,
+    "memoryMiB": 1024
+  },
+  "input": {
+    "roots": 981,
+    "maxDepth": 23,
+    "meanDepth": 10.00202,
+    "edgesSha256": "8861629ffe83197210f00d7d28c13f8be834250fb51761fcc5fdb614123ac6e4",
+    "expected": "9cc218d36916b41b0aa29f8239ee6c5d35a92a423b232b89e4acb40ed788ba66"
+  }
+}

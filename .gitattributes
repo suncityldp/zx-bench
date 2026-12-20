@@ -48,3 +48,7 @@ scripts/office_calc_values.py text eol=lf
 scripts/office_v2_lib.py text eol=lf
 scripts/office_v2_builders/relations.py text eol=lf
 logs/review/** -text
+
+data/release040/** -text
+data/execution/program-native-prompt040.json text eol=lf
+data/execution/selected-json-prompt040.json text eol=lf

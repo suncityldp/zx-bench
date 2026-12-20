@@ -18,7 +18,15 @@ export function verifyReleasedExecutionQualifications(scenarios:Scenario[]) {
       artifactHash = snapshotHash(selected.map(f=>fs.readFileSync(new URL(f, base),'utf8')));
       artifactHashes.set(s.graderVersion, artifactHash);
     }
+    const current=new URL(`../../../data/release040/qualification/${s.id}.json`,import.meta.url);
     const folder=s.graderVersion==='cli_command_v10'?'qualification-v10':'qualification';
+    if (process.env.ZXBENCH_EDITION==='040' && fs.existsSync(current)) {
+      const updated=JSON.parse(fs.readFileSync(current,'utf8'));
+      if(updated.scenarioHash===s.scenarioHash) {
+        assertExecutionQualification(s,updated,artifactHash);
+        continue;
+      }
+    }
     const receipt=JSON.parse(fs.readFileSync(new URL(`../../../data/execution/${folder}/${s.id}.json`,import.meta.url),'utf8'));
     let candidate = s;
     const origDifficulty = s.benchmarkSource?.difficulty;

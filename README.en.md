@@ -1,10 +1,12 @@
 <h1 align="center"><img src="docs/assets/zxbench-hero.webp" width="320" alt="ZXBench"></h1>
 
-[简体中文](README.md) · [11 dimensions](#11-dimensions-on-the-composite-leaderboard) · [WebUI](#webui-screenshots) · [Download v0.3.9](https://github.com/suncityldp/zx-bench/releases/tag/v0.3.9) · [Deploy](#deploy) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
+[简体中文](README.md) · [11 dimensions](#11-dimensions-on-the-composite-leaderboard) · [WebUI](#webui-screenshots) · [Download v0.4.0](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.0) · [Deploy](#deploy) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
 
 **Compare models on the same tasks. See what they delivered, how long it took, and how accurately they judged their own answers.**
 
-ZXBench runs locally and connects to inference servers and model APIs. The composite leaderboard covers **1,033 tasks across 11 dimensions**. Ten general dimensions account for 973 task instances, and Office Deliverables adds another 60. Open an individual result to inspect the answer, tool calls, grading evidence and token usage.
+ZXBench runs locally and connects to inference servers and model APIs. The composite leaderboard covers **1,100 tasks across 11 dimensions**. Ten general dimensions account for 1,040 task instances, and Office Deliverables adds another 60. Open an individual result to inspect the answer, tool calls, grading evidence and token usage.
+
+**v0.4.0** updates task wording, source attribution, program and tool checks, and Judge evidence requirements. Fresh installs use the new catalogue. Existing installations should back up the database, set `ZXBENCH_EDITION=040` in a separate installation with its own database, remove the legacy local root, rebuild and sync. [Release notes](docs/release-v0.4.0.md).
 
 ## Pick a starting point
 
@@ -46,7 +48,7 @@ ZXBench runs locally and connects to inference servers and model APIs. The compo
 
 **Agent Execution** combines 88 workflow tasks and 6 multi-turn tool tasks. The two scores carry an 8:3 weight ratio. **Office Deliverables** reports the delivery rate and the quality of submitted files separately. [See the scoring code](apps/server/src/officeComposite.ts).
 
-The 973 general instances come from 908 source questions. ZXBench groups results by source before applying difficulty and other weights. The fixed-denominator score assigns zero to unmeasured sources. A pass requires a measured score of at least 60 and all critical checks to pass.
+The 1,040 general instances come from 975 source questions. ZXBench groups results by source before applying difficulty and other weights. The fixed-denominator score assigns zero to unmeasured sources. A pass requires a measured score of at least 60 and all critical checks to pass.
 
 **Long tasks** include 10 refactors, 8 debugging tasks and 2 feature implementations. **Progressive tasks** carry the previous prompts and committed answers into the next stage. There are 34 sequences of four stages, or 136 linked questions, plus 12 independent parts. These tasks already count toward the general score.
 
@@ -80,7 +82,7 @@ For existing data, the [offline comparison tool](scripts/paired-confidence.mjs) 
 
 ## Deploy
 
-Use Node.js 22.13+, pnpm 11.21.0 and Python 3.12+. Extract the [v0.3.9 source archive](https://github.com/suncityldp/zx-bench/releases/download/v0.3.9/zxbench-0.3.9.zip). Run these commands in the directory containing the root `package.json`.
+Use Node.js 22.15+, pnpm 11.21.0 and Python 3.12+. Extract the [v0.4.0 source archive](https://github.com/suncityldp/zx-bench/releases/download/v0.4.0/zxbench-0.4.0.zip). Run these commands in the directory containing the root `package.json`.
 
 ```sh
 python -m pip install -r data/execution/requirements.txt
@@ -109,4 +111,4 @@ Open <http://127.0.0.1:3001>. In Settings, add the model name, endpoint and any 
 
 Before upgrading, back up the SQLite and calibration databases, `apps/server/.env` and encryption keys. Migrate a copy and check historical answers before switching the service.
 
-[Release notes](docs/release-v0.3.9.md) · [Task origins and validation](docs/question-origins-v0.3.md) · [Optional resources](docs/install-optional-resources-v0.3.md) · [License](LICENSE)
+[Release notes](docs/release-v0.4.0.md) · [Task origins and validation](docs/question-origins-v0.3.md) · [Optional resources](docs/install-optional-resources-v0.3.md) · [License](LICENSE)

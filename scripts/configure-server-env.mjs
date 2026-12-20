@@ -8,7 +8,7 @@ export function configureServerEnv(path, port = 3001) {
   if (existsSync(path)) return { created: false, path, note: 'Existing configuration preserved, including encryption key' };
   mkdirSync(dirname(path), { recursive: true });
   const text = `DATABASE_URL="file:../../data/zxbench.db"\nPORT=${port}\nZXBENCH_HOST=127.0.0.1\nZXBENCH_CORS_ORIGIN=\nZXBENCH_ENCRYPTION_KEY=${randomBytes(32).toString('hex')}\n`;
-  writeFileSync(path, text, { flag: 'wx', mode: 0o600 });
+  writeFileSync(path, text + 'ZXBENCH_EDITION=040\n', { flag: 'wx', mode: 0o600 });
   return { created: true, path, note: 'Local configuration created; encryption key is not printed' };
 }
 

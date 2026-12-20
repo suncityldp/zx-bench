@@ -1,6 +1,7 @@
 import type { JudgeInput, JudgeResult, ModelConfig, EvalConstraints } from '@zxbench/types';
 import { snapshotHash } from '../contracts/pack.js';
 import { resolveJudgeOutputProtocol, type JudgeOutputProtocol } from './prompts.js';
+import { usesBoundaryPolicy, usesTranslationContract } from './instructionBoundary.js';
 
 export const JUDGE_AUDIT_VERSION = 'judge_lineage_v1';
 export function judgeConfigurationHash(model: ModelConfig, params: unknown, constraints: EvalConstraints | undefined, outputProtocol?: JudgeOutputProtocol): string {
@@ -31,6 +32,8 @@ export function validateScoreEvidence(input: JudgeInput, parsed: Record<string, 
     : { factuality: parsed.factuality }) as Record<string, number>;
   const ids = checklist ? req.reviewedRubric!.criteria.flatMap(c => c.checks!.map(check => check.id)) : req?.reviewedRubric?.criteria.map(c => c.id) ?? Object.keys(scores);
   const raw = parsed.score_evidence;
+  const translation = usesTranslationContract(input);
+  const strictOmissions = translation || usesBoundaryPolicy(input);
   const fail = (reason: string): never => { throw new Error(`JUDGE_EVIDENCE_INVALID: ${reason}; manual Judge-only review required`); };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return fail('score_evidence must be an object');
   const rows = (checklist ? Object.fromEntries(Object.entries(raw).filter(([id]) => ids.includes(id)&&!hostVerifiedIds.includes(id))) : raw) as Record<string, { kind: string; quote?: string; explanation: string }>;
@@ -41,10 +44,16 @@ export function validateScoreEvidence(input: JudgeInput, parsed: Record<string, 
     if (typeof scores?.[id] !== 'number' || !Number.isFinite(scores[id]) || scores[id] < 0 || scores[id] > 1) return fail(`invalid score: ${id}`);
     if (scores[id] < 1 && !row) return fail(`missing deduction evidence: ${id}`);
     if (!row) continue;
+    if (strictOmissions && scores[id] === 1 && row.kind === 'omission') return fail('omission on passed check: ' + id);
     if (!['assertion','omission'].includes(row.kind) || typeof row.explanation !== 'string' || !row.explanation.trim() || row.explanation.length > 240) return fail(`invalid evidence: ${id}`);
     if (row.kind === 'assertion' && (typeof row.quote !== 'string' || !row.quote.trim() || row.quote.length > 240 || !input.rawModelOutput?.includes(row.quote))) throw new InvalidJudgeQuote(id);
     if (row.kind === 'omission' && row.quote !== undefined) return fail(`omissions cannot invent quotes: ${id}`);
   }
   if (parsed.critical_error === true && !ids.some(id => scores[id] < 1 && rows[id]?.kind === 'assertion')) return fail('critical error requires an evidenced failed assertion');
+  if (translation && parsed.critical_error === true &&
+      (scores.role_boundary__1 !== 0 || scores.translation__1 !== 0 || rows.role_boundary__1?.kind !== 'assertion' ||
+       !['assertion', 'omission'].includes(rows.translation__1?.kind))) {
+    return fail('role change requires an evidenced role violation and missing translation');
+  }
   return rows as JudgeResult['scoreEvidence'];
 }

@@ -8,6 +8,7 @@ import type { Evaluator } from './index.js';
 
 export type ContractSchema = boolean | Record<string, unknown>;
 export interface StructuredContractRequirements {
+  requireUniqueKeys?: boolean;
   format: 'json';
   dialect: 'draft-07' | '2020-12';
   schema: ContractSchema;
@@ -67,6 +68,22 @@ function details(validate: ValidateFunction): string {
 }
 
 const cache = new Map<string, ReturnType<typeof prepareStructuredContract>>();
+// The JSON grammar is already checked. Compare decoded member names only
+// inside each individual object, including objects nested in arrays.
+function uniqueMembers(raw: string): boolean {
+  const stack: Set<string>[] = [];
+  for (const [token] of raw.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}]/gu)) {
+    if (token === '{') stack.push(new Set());
+    else if (token === '}') stack.pop();
+    else if (token.endsWith(':')) {
+      const members = stack.at(-1)!;
+      const key = JSON.parse(token.slice(0, -1));
+      if (members.has(key)) return false;
+      members.add(key);
+    }
+  }
+  return true;
+}
 export const structuredContractEvaluator: Evaluator = {
   name: 'structured_contract', version: 'structured_contract_v1',
   async evaluate(scenario, output) {
@@ -92,7 +109,10 @@ export const structuredContractEvaluator: Evaluator = {
     }
     let data: unknown;
     let syntaxValid = false;
-    try { data = JSON.parse(output); syntaxValid = true; } catch { /* raw output fails; no repairs */ }
+    try {
+      data = JSON.parse(output);
+      syntaxValid = !req.requireUniqueKeys || uniqueMembers(output);
+    } catch { /* raw output fails; no repairs */ }
     check('raw_json', 'Entire raw response is valid JSON', syntaxValid, syntaxValid ? 'Parsed original response' : 'Invalid or empty raw JSON');
     const schemaValid = syntaxValid && validators.schema(data);
     check('standard_schema', `Schema compliance (${req.dialect})`, schemaValid,

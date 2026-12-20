@@ -17,6 +17,12 @@ const semanticPaths = ['packages/core/src/evaluators/semanticMeaningReview.ts','
 const deploymentPaths = ['packages/core/src/execution/imagePreflight.ts','packages/core/src/execution/sessionRunner.ts','packages/core/src/orchestrator.ts','apps/server/src/index.ts','apps/server/src/registerEvaluators.ts','apps/server/src/applicationVersion.ts','scripts/check-docker-images.mjs','scripts/prepare-docker-images.mjs','scripts/export-docker-images.mjs','scripts/configure-server-env.mjs','scripts/check-deployment.mjs','docker/execution-images/runtime.json'];
 const bugfixPaths = ["apps/server/src/candidateConnection.ts","packages/core/src/evaluators/reviewedHallucination.ts","packages/core/src/evaluators/hallucinationResistance.ts","apps/server/src/modelSecrets.ts","packages/core/src/model/caller.ts","packages/core/src/evaluators/codeRepair.ts","packages/core/src/evaluators/reviewedWorldFacts.ts","scripts/lib/safety-contract-repairs.mjs"];
 const optionalResourcePaths = [
+  'packages/core/src/evaluators/release040.ts','packages/core/src/evaluationLab/source11Native.ts','packages/core/src/evaluationLab/selectedJson.ts',
+  'packages/core/src/judge/instructionBoundary.ts','packages/core/src/judge/integrity.ts',
+  'packages/core/src/judge/index.ts','packages/core/src/evaluationLab/prompt040.ts',
+  'apps/server/src/releasedBenchmark.ts','apps/server/src/executionQualification.ts',
+  'data/release040/benchmark-release.json','data/release040/offline/manifest.json',
+  'packages/core/src/evaluators/structuredOutput.ts',
   'scripts/lib/atomic-runtime-json.mjs',
   'data/gold/project-legacy-reference-v8.json',
   'data/gold/project-legacy-qualification-v8/CP-L4-JV-001.json',

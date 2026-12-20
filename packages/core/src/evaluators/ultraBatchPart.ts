@@ -1,5 +1,6 @@
 import type { OutputMetadata, Scenario, ScenarioResult } from '@zxbench/types';
 import type { Evaluator } from './index.js';
+import { resolvePrompt040 } from '../evaluationLab/prompt040.js';
 import { EVIDENCE_FIELDS_VERSION, buildEvidenceClarification, EVIDENCE_CLARIFICATION_VERSION, buildEvidenceSupportRevision, EVIDENCE_SUPPORT_VERSION, buildEvidenceStatusRevision, EVIDENCE_STATUS_VERSION, buildCitationRevision, EVIDENCE_CITATIONS_VERSION, buildEvidenceFieldsRevision, buildEvidenceExam, buildRevisedEvidencePart, buildPublicEvidenceRevision, buildSchemaEvidenceRevision, EVIDENCE_SCHEMA_CONTRACT_VERSION, EVIDENCE_SCHEMA_ANNOTATION_VERSION, usesSchemaEvidence, EVIDENCE_PUBLIC_CONTRACT_VERSION, gradePart as gradeEvidencePart } from '../evaluationLab/evidenceExam/index.js';
 import { buildExamPaper, mathPartForSnapshot, gradePart as gradeMathPart, gradeReviewedMathPart, gradeReviewedMathPartV2, paperSourceIdentity, paperSourceVersion } from '../evaluationLab/examExpansion/index.js';
 import {committedItems} from '../evaluationLab/examPaper/index.js';
@@ -66,12 +67,21 @@ export const ultraBatchPartEvaluator: Evaluator = {
       if(reviewedTemporal.sourceId!==scenario.id)return {totalScore:0,environmentError:true,evidence:['Staged temporal source binding mismatch']};
       return evaluateReviewedTemporal(modelOutput,reviewedTemporal);
     }
+    const revision=(scenario.requirements as {offlineRevision?:{policy?:string,graderVersion?:string,notice?:string}})?.offlineRevision;
+    const citations=revision?.policy==='citation-membership-v1';
+    if(citations) {
+      const suffix=revision?.notice;
+      if(!suffix||!scenario.promptTemplate?.endsWith(suffix)||!revision.graderVersion)
+        return {totalScore:0,environmentError:true,evidence:['Citation binding mismatch']};
+      scenario={...scenario,scenarioVersion:revision.graderVersion,promptTemplate:scenario.promptTemplate.slice(0,-suffix.length)};
+    }
     const resolved = resolvePart(scenario.id, scenario.scenarioVersion, (scenario.requirements as {questionHash?: unknown}|undefined)?.questionHash);
     if (!resolved) throw new Error(`Unknown ultra-batch part: ${scenario.id}`);
-    const { part, kind } = resolved;
+    const { kind } = resolved;
 
     // ---- 评卷表一致性守卫（fail-closed）----
     const recorded = (scenario.requirements as { questionHash?: unknown } | undefined)?.questionHash;
+    const part=resolvePrompt040(resolved.part,recorded,scenario.promptTemplate);
     const currentPrompt = part.question.messages.length === 1 && part.question.messages[0].role === 'user'
       ? part.question.messages[0].content : '';
     const safeLegacyTimeLimit = scenario.dimension === part.question.dimension
@@ -100,7 +110,7 @@ export const ultraBatchPartEvaluator: Evaluator = {
     }
 
     const result = kind === 'evidence'
-      ? gradeEvidencePart(part as ReturnType<typeof buildEvidenceExam>['parts'][number], modelOutput, scenario.scenarioVersion)
+      ? gradeEvidencePart(part as ReturnType<typeof buildEvidenceExam>['parts'][number], modelOutput, scenario.scenarioVersion,citations)
       : (scenario.scoring as unknown as Record<string,unknown>)?.mathReviewPolicy === 'math-content-protocol-20261211-v2'
         ? gradeReviewedMathPartV2(part as ReturnType<typeof buildExamPaper>['parts'][number],modelOutput)
       : (scenario.scoring as unknown as Record<string,unknown>)?.mathReviewPolicy === 'math-content-protocol-20261007-v1'

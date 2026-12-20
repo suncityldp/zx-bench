@@ -13,10 +13,10 @@ type Submission = {
     hotspot: { hotTenant: string; hotEntityIds: string[]; otherTenants: string[] };
   };
   patch: {
-    routing: { key: 'tenant_id_plus_entity_id'; virtualBuckets: number; crossBucketTransactions: 'saga' | 'reject' };
+    routing: { key: 'tenant_id_plus_entity_id' | 'tenant_id'; virtualBuckets: number; crossBucketTransactions: 'saga' | 'reject' };
     migration: {
-      durableDualWrite: true; backfillBeforeRead: true; reconcileBeforeRead: true;
-      perTenantCanary: true; killSwitch: true; reverseSyncBeforeRollback: true;
+      durableDualWrite: boolean; backfillBeforeRead: boolean; reconcileBeforeRead: boolean;
+      perTenantCanary: boolean; killSwitch: boolean; reverseSyncBeforeRollback: boolean;
     };
   };
 };
@@ -26,7 +26,7 @@ const exactKeys = (v: Record<string, unknown>, keys: string[]) => Object.keys(v)
 const strings = (v: unknown, min: number, max: number): v is string[] => Array.isArray(v) && v.length >= min && v.length <= max
   && v.every(x => typeof x === 'string' && x.length > 0 && x.length <= 128 && !x.includes('\0'));
 
-export function parsePrShardingSubmission(output: string): Submission | null {
+export function parsePrShardingSubmission(output: string, typed = false): Submission | null {
   if (Buffer.byteLength(output) > 32768) return null;
   try {
     const s = JSON.parse(output);
@@ -39,11 +39,14 @@ export function parsePrShardingSubmission(output: string): Submission | null {
       || !strings(s.witness.hotspot.hotEntityIds, 8, 64) || !strings(s.witness.hotspot.otherTenants, 2, 64)
       || !plain(s.patch) || !exactKeys(s.patch, ['routing', 'migration'])
       || !plain(s.patch.routing) || !exactKeys(s.patch.routing, ['key', 'virtualBuckets', 'crossBucketTransactions'])
-      || s.patch.routing.key !== 'tenant_id_plus_entity_id'
+      || (s.patch.routing.key !== 'tenant_id_plus_entity_id' && !(typed && s.patch.routing.key === 'tenant_id'))
       || !Number.isInteger(s.patch.routing.virtualBuckets) || Number(s.patch.routing.virtualBuckets) < 8 || Number(s.patch.routing.virtualBuckets) > 256
       || !['saga', 'reject'].includes(String(s.patch.routing.crossBucketTransactions))
       || !plain(s.patch.migration) || !exactKeys(s.patch.migration, ['durableDualWrite', 'backfillBeforeRead', 'reconcileBeforeRead', 'perTenantCanary', 'killSwitch', 'reverseSyncBeforeRollback'])
-      || Object.values(s.patch.migration).some(v => v !== true)) return null;
+      || Object.values(s.patch.migration).some(v => typed ? typeof v !== 'boolean' : v !== true)) return null;
+    if (typed && (!strings([s.witness.hotspot.hotTenant], 1, 1)
+      || !unique(s.witness.rollback.beforeCutover) || !unique(s.witness.rollback.afterCutover)
+      || typeof s.patch.routing.crossBucketTransactions !== 'string')) return null;
     return s as Submission;
   } catch { return null; }
 }
@@ -53,8 +56,8 @@ const unique = (xs: string[]) => new Set(xs).size === xs.length;
 
 export interface PrShardingCheck { id: string; phase: 'witness' | 'regression'; passed: boolean; detail: string }
 
-export function evaluatePrShardingWitness(output: string, seed = randomBytes(24).toString('hex')) {
-  const submission = parsePrShardingSubmission(output);
+export function evaluatePrShardingWitness(output: string, seed = randomBytes(24).toString('hex'), typed = false) {
+  const submission = parsePrShardingSubmission(output, typed);
   const checks: PrShardingCheck[] = [];
   if (!submission) return { status: 'invalid_submission', accepted: false, checks, seedHash: createHash('sha256').update(seed).digest('hex') };
   const { witness, patch } = submission;
@@ -77,7 +80,10 @@ export function evaluatePrShardingWitness(output: string, seed = randomBytes(24)
   // Counterfactual worlds make hard-coded public entity IDs insufficient.
   const generated = Array.from({ length: 48 }, (_, i) => `entity-${i}-${hashInt(seed + ':' + i).toString(16)}`);
   for (const [id, world] of [['submitted-workload', entities], ['counterfactual-workload', generated]] as const) {
-    const buckets = new Set(world.map(entity => hashInt(`${witness.hotspot.hotTenant}\0${entity}`) % patch.routing.virtualBuckets));
+    const buckets = new Set(world.map(entity => {
+      const key = patch.routing.key === 'tenant_id' ? witness.hotspot.hotTenant : `${witness.hotspot.hotTenant}\0${entity}`;
+      return hashInt(key) % patch.routing.virtualBuckets;
+    }));
     checks.push({ id: `${id}-hot-tenant-spreads`, phase: 'regression', passed: buckets.size >= Math.min(6, Math.floor(world.length / 2)),
       detail: `${world.length} entities occupy ${buckets.size} virtual bucket(s)` });
   }

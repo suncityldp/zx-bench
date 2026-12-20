@@ -1,0 +1,985 @@
+{
+  "sources": [
+    {
+      "sourceId": "NEXT-PR-AGENT-016",
+      "sourceVersion": "2.3.0-program-contract-v7",
+      "originalSourceId": "NEXT-PR-AGENT-016",
+      "dimension": "program",
+      "language": "python",
+      "locale": "en-US",
+      "motherGroupId": "program-agent-v1:next-pr-agent-016",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
+      "public": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-016/public.json",
+        "sha256": "4070cc5059fb48f29ce61771597ea1606ca1e62854e979b5a3c1952aaca2d4c6"
+      },
+      "artifactContract": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-016/artifact-contract.json",
+        "sha256": "2b29bc2df259d117bead302a9df04f7bde5bb69b59679fe14086116b8e66b8fb"
+      },
+      "runtime": {
+        "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+        "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+      },
+      "qualification": {
+        "path": "data/execution/program-engineering/qualification-v5/NEXT-PR-AGENT-016.json",
+        "sha256": "cecb007bd4b9cfc36e4999773d6970e5d9548f9eacb3b5ed1e186737636a19b9"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-016/bundle-prompt040.json",
+          "sha256": "5891459386326fe4a21e73d6b4b5ed02288f5f21ed2f548a7ae8ce2b041e7540"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/program-engineering/grade-captured-project-v7.mjs",
+          "sha256": "265c1e51f4934b41c18c3610172d24da989145a8dfc9b3f8572a4c944e942686"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-016/bundle-prompt040.json",
+          "sha256": "5891459386326fe4a21e73d6b4b5ed02288f5f21ed2f548a7ae8ce2b041e7540"
+        },
+        {
+          "path": "data/execution/program-engineering/reviewed-hidden-v7/NEXT-PR-AGENT-016.json",
+          "sha256": "43944b22c9b3c9ad4670aec362a837bba64fddf58413a6b01a3612f51a0e68b9"
+        },
+        {
+          "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+          "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+        },
+        {
+          "path": "packages/core/dist/execution/containerRunner.js",
+          "sha256": "d59974ce0fe4618ec06be3cdba38548f4b55383dc2fe0b61f5285f59d75af7b9"
+        },
+        {
+          "path": "packages/core/dist/execution/sessionRunner.js",
+          "sha256": "0baf0de8b323bb9545d7ba90272343bc941718e2887082d3d5bfbc71e0f49b57"
+        },
+        {
+          "path": "data/execution/program-engineering/project-evidence-v3.mjs",
+          "sha256": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f"
+        },
+        {
+          "path": "data/execution/program-engineering/capture-project-v3.py",
+          "sha256": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21"
+        },
+        {
+          "path": "data/execution/program-engineering/unittest-witness-v3.py",
+          "sha256": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a"
+        },
+        {
+          "path": "data/execution/program-engineering/node-witness-v3.mjs",
+          "sha256": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/program-engineering/grade-captured-project-v7.mjs",
+        "--task",
+        "NEXT-PR-AGENT-016",
+        "--artifact",
+        "{answer}",
+        "--artifact-sha256",
+        "{answerSha256}",
+        "--output",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "worldArm": "NEXT-PR-AGENT-016",
+      "outputRoot": "logs/program-engineering/NEXT-PR-AGENT-016",
+      "maximumReplies": 28,
+      "allowanceMilliseconds": 900000,
+      "deadlineStartsAfterWorldReady": true,
+      "normalScoredState": "normal_scored",
+      "closedEvidenceRelative": "world-closed.json",
+      "parallelToolCalls": false,
+      "integrationRevision": "program-boundary-and-coverage-v7",
+      "reviewStatus": "public_contract_controls_and_reference_docker_verified",
+      "formalAdoption": true
+    },
+    {
+      "sourceId": "NEXT-PR-AGENT-017",
+      "sourceVersion": "2.1.0-program-agent-v3",
+      "originalSourceId": "NEXT-PR-AGENT-017",
+      "dimension": "program",
+      "language": "python",
+      "locale": "en-US",
+      "motherGroupId": "program-agent-v1:next-pr-agent-017",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
+      "public": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-017/public.json",
+        "sha256": "7aa58707bd4ed50774b320f40a143f9030f1803f5afeeba7ba16d7985f2faee0"
+      },
+      "artifactContract": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-017/artifact-contract.json",
+        "sha256": "2b29bc2df259d117bead302a9df04f7bde5bb69b59679fe14086116b8e66b8fb"
+      },
+      "runtime": {
+        "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+        "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+      },
+      "qualification": {
+        "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-017.json",
+        "sha256": "e01eb5694c7d492b3a5766124655a7b16b426ea46d84f576298c44e154e14e7c"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-017/bundle-prompt040.json",
+          "sha256": "498b7d769276d03f85fd687189e6c97e18a35e7414b7dc2605ce1ba319ad523a"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/program-engineering/grade-captured-project-v3.mjs",
+          "sha256": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-017/bundle-prompt040.json",
+          "sha256": "498b7d769276d03f85fd687189e6c97e18a35e7414b7dc2605ce1ba319ad523a"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-017/hidden-grader.json",
+          "sha256": "21a9ec7ebb2d380e90aa56e0d17a32a1970347a07b161cec4d2eed15180f2401"
+        },
+        {
+          "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+          "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+        },
+        {
+          "path": "packages/core/dist/execution/containerRunner.js",
+          "sha256": "d59974ce0fe4618ec06be3cdba38548f4b55383dc2fe0b61f5285f59d75af7b9"
+        },
+        {
+          "path": "packages/core/dist/execution/sessionRunner.js",
+          "sha256": "0baf0de8b323bb9545d7ba90272343bc941718e2887082d3d5bfbc71e0f49b57"
+        },
+        {
+          "path": "data/execution/program-engineering/project-evidence-v3.mjs",
+          "sha256": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f"
+        },
+        {
+          "path": "data/execution/program-engineering/capture-project-v3.py",
+          "sha256": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21"
+        },
+        {
+          "path": "data/execution/program-engineering/unittest-witness-v3.py",
+          "sha256": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a"
+        },
+        {
+          "path": "data/execution/program-engineering/node-witness-v3.mjs",
+          "sha256": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/program-engineering/grade-captured-project-v3.mjs",
+        "--task",
+        "NEXT-PR-AGENT-017",
+        "--artifact",
+        "{answer}",
+        "--artifact-sha256",
+        "{answerSha256}",
+        "--output",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "worldArm": "NEXT-PR-AGENT-017",
+      "outputRoot": "logs/program-engineering/NEXT-PR-AGENT-017",
+      "maximumReplies": 28,
+      "allowanceMilliseconds": 900000,
+      "deadlineStartsAfterWorldReady": true,
+      "normalScoredState": "normal_scored",
+      "closedEvidenceRelative": "world-closed.json",
+      "parallelToolCalls": false,
+      "integrationRevision": "program-engineering-v3",
+      "reviewStatus": "reference_and_completion_witness_docker_verified",
+      "formalAdoption": true
+    },
+    {
+      "sourceId": "NEXT-PR-AGENT-018",
+      "sourceVersion": "2.1.0-program-agent-v3",
+      "originalSourceId": "NEXT-PR-AGENT-018",
+      "dimension": "program",
+      "language": "python",
+      "locale": "en-US",
+      "motherGroupId": "program-agent-v1:next-pr-agent-018",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
+      "public": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-018/public.json",
+        "sha256": "5a90892994a1367d490730181b76cbda2073834120eee6f8282b142ae9b8124a"
+      },
+      "artifactContract": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-018/artifact-contract.json",
+        "sha256": "2b29bc2df259d117bead302a9df04f7bde5bb69b59679fe14086116b8e66b8fb"
+      },
+      "runtime": {
+        "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+        "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+      },
+      "qualification": {
+        "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-018.json",
+        "sha256": "25a389db0cb0b3b91d22d8599da88e1644ed40bc00d18bf5b27325b5f5beef10"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-018/bundle-prompt040.json",
+          "sha256": "e7ecc695af585d2c0c658a20adaf93faf2b2d154fbf201e3676fd9cc02b2bf45"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/program-engineering/grade-captured-project-v3.mjs",
+          "sha256": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-018/bundle-prompt040.json",
+          "sha256": "e7ecc695af585d2c0c658a20adaf93faf2b2d154fbf201e3676fd9cc02b2bf45"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-018/hidden-grader.json",
+          "sha256": "39b852da24de94477425970193e85289e0ae2dc4b0d385809d647b921481476a"
+        },
+        {
+          "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+          "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+        },
+        {
+          "path": "packages/core/dist/execution/containerRunner.js",
+          "sha256": "d59974ce0fe4618ec06be3cdba38548f4b55383dc2fe0b61f5285f59d75af7b9"
+        },
+        {
+          "path": "packages/core/dist/execution/sessionRunner.js",
+          "sha256": "0baf0de8b323bb9545d7ba90272343bc941718e2887082d3d5bfbc71e0f49b57"
+        },
+        {
+          "path": "data/execution/program-engineering/project-evidence-v3.mjs",
+          "sha256": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f"
+        },
+        {
+          "path": "data/execution/program-engineering/capture-project-v3.py",
+          "sha256": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21"
+        },
+        {
+          "path": "data/execution/program-engineering/unittest-witness-v3.py",
+          "sha256": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a"
+        },
+        {
+          "path": "data/execution/program-engineering/node-witness-v3.mjs",
+          "sha256": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/program-engineering/grade-captured-project-v3.mjs",
+        "--task",
+        "NEXT-PR-AGENT-018",
+        "--artifact",
+        "{answer}",
+        "--artifact-sha256",
+        "{answerSha256}",
+        "--output",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "worldArm": "NEXT-PR-AGENT-018",
+      "outputRoot": "logs/program-engineering/NEXT-PR-AGENT-018",
+      "maximumReplies": 28,
+      "allowanceMilliseconds": 900000,
+      "deadlineStartsAfterWorldReady": true,
+      "normalScoredState": "normal_scored",
+      "closedEvidenceRelative": "world-closed.json",
+      "parallelToolCalls": false,
+      "integrationRevision": "program-engineering-v3",
+      "reviewStatus": "reference_and_completion_witness_docker_verified",
+      "formalAdoption": true
+    },
+    {
+      "sourceId": "NEXT-PR-AGENT-019",
+      "sourceVersion": "2.1.0-program-agent-v3",
+      "originalSourceId": "NEXT-PR-AGENT-019",
+      "dimension": "program",
+      "language": "python",
+      "locale": "en-US",
+      "motherGroupId": "program-agent-v1:next-pr-agent-019",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
+      "public": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-019/public.json",
+        "sha256": "a0e61d69c79e65a106dd3629ee0fd4ce7cf93c52dc90e7404cfabe24ed11ad6a"
+      },
+      "artifactContract": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-019/artifact-contract.json",
+        "sha256": "2b29bc2df259d117bead302a9df04f7bde5bb69b59679fe14086116b8e66b8fb"
+      },
+      "runtime": {
+        "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+        "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+      },
+      "qualification": {
+        "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-019.json",
+        "sha256": "ce82cad4ec113ad4326ef92be3e584a9740219345677750df726233c061392b3"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-019/bundle-prompt040.json",
+          "sha256": "f34766ebfe84e2cfb89b76761040cfb5793dd88f96aacd15a36e3de20399d199"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/program-engineering/grade-captured-project-v3.mjs",
+          "sha256": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-019/bundle-prompt040.json",
+          "sha256": "f34766ebfe84e2cfb89b76761040cfb5793dd88f96aacd15a36e3de20399d199"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-019/hidden-grader.json",
+          "sha256": "43d4eac456c48da63c0dac1d7a1c4dc5b264cd4a929fec8768f0dca46667b83f"
+        },
+        {
+          "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+          "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+        },
+        {
+          "path": "packages/core/dist/execution/containerRunner.js",
+          "sha256": "d59974ce0fe4618ec06be3cdba38548f4b55383dc2fe0b61f5285f59d75af7b9"
+        },
+        {
+          "path": "packages/core/dist/execution/sessionRunner.js",
+          "sha256": "0baf0de8b323bb9545d7ba90272343bc941718e2887082d3d5bfbc71e0f49b57"
+        },
+        {
+          "path": "data/execution/program-engineering/project-evidence-v3.mjs",
+          "sha256": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f"
+        },
+        {
+          "path": "data/execution/program-engineering/capture-project-v3.py",
+          "sha256": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21"
+        },
+        {
+          "path": "data/execution/program-engineering/unittest-witness-v3.py",
+          "sha256": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a"
+        },
+        {
+          "path": "data/execution/program-engineering/node-witness-v3.mjs",
+          "sha256": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/program-engineering/grade-captured-project-v3.mjs",
+        "--task",
+        "NEXT-PR-AGENT-019",
+        "--artifact",
+        "{answer}",
+        "--artifact-sha256",
+        "{answerSha256}",
+        "--output",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "worldArm": "NEXT-PR-AGENT-019",
+      "outputRoot": "logs/program-engineering/NEXT-PR-AGENT-019",
+      "maximumReplies": 28,
+      "allowanceMilliseconds": 900000,
+      "deadlineStartsAfterWorldReady": true,
+      "normalScoredState": "normal_scored",
+      "closedEvidenceRelative": "world-closed.json",
+      "parallelToolCalls": false,
+      "integrationRevision": "program-engineering-v3",
+      "reviewStatus": "reference_and_completion_witness_docker_verified",
+      "formalAdoption": true
+    },
+    {
+      "sourceId": "NEXT-PR-AGENT-028",
+      "sourceVersion": "2.1.0-program-agent-v3",
+      "originalSourceId": "NEXT-PR-AGENT-028",
+      "dimension": "program",
+      "language": "c",
+      "locale": "en-US",
+      "motherGroupId": "program-agent-v1:next-pr-agent-028",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
+      "public": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-028/public.json",
+        "sha256": "b9f1599a9656a2e46d4fa1ba8381b1d25ed75d25d4613012cb1fb44f6486866b"
+      },
+      "artifactContract": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-028/artifact-contract.json",
+        "sha256": "2b29bc2df259d117bead302a9df04f7bde5bb69b59679fe14086116b8e66b8fb"
+      },
+      "runtime": {
+        "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+        "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+      },
+      "qualification": {
+        "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-028.json",
+        "sha256": "8d33f99b224aee05909c5e0773e48eb172ebd35311cd0304d9b72fd3a7ec5fca"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-028/bundle-prompt040.json",
+          "sha256": "7a87a59fddf88ee37db6b4898010ad7788146ac2a1b8245298d3491d23c772c2"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/program-engineering/grade-captured-project-v3.mjs",
+          "sha256": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-028/bundle-prompt040.json",
+          "sha256": "7a87a59fddf88ee37db6b4898010ad7788146ac2a1b8245298d3491d23c772c2"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-028/hidden-grader.json",
+          "sha256": "f730f537fab1c81bb999f3660478213800cbca1360ef02a65719763f8060013f"
+        },
+        {
+          "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+          "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+        },
+        {
+          "path": "packages/core/dist/execution/containerRunner.js",
+          "sha256": "d59974ce0fe4618ec06be3cdba38548f4b55383dc2fe0b61f5285f59d75af7b9"
+        },
+        {
+          "path": "packages/core/dist/execution/sessionRunner.js",
+          "sha256": "0baf0de8b323bb9545d7ba90272343bc941718e2887082d3d5bfbc71e0f49b57"
+        },
+        {
+          "path": "data/execution/program-engineering/project-evidence-v3.mjs",
+          "sha256": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f"
+        },
+        {
+          "path": "data/execution/program-engineering/capture-project-v3.py",
+          "sha256": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21"
+        },
+        {
+          "path": "data/execution/program-engineering/unittest-witness-v3.py",
+          "sha256": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a"
+        },
+        {
+          "path": "data/execution/program-engineering/node-witness-v3.mjs",
+          "sha256": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/program-engineering/grade-captured-project-v3.mjs",
+        "--task",
+        "NEXT-PR-AGENT-028",
+        "--artifact",
+        "{answer}",
+        "--artifact-sha256",
+        "{answerSha256}",
+        "--output",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "worldArm": "NEXT-PR-AGENT-028",
+      "outputRoot": "logs/program-engineering/NEXT-PR-AGENT-028",
+      "maximumReplies": 28,
+      "allowanceMilliseconds": 900000,
+      "deadlineStartsAfterWorldReady": true,
+      "normalScoredState": "normal_scored",
+      "closedEvidenceRelative": "world-closed.json",
+      "parallelToolCalls": false,
+      "integrationRevision": "program-engineering-v3",
+      "reviewStatus": "reference_and_completion_witness_docker_verified",
+      "formalAdoption": true
+    },
+    {
+      "sourceId": "NEXT-PR-AGENT-029",
+      "sourceVersion": "2.2.0-program-contract-v5",
+      "originalSourceId": "NEXT-PR-AGENT-029",
+      "dimension": "program",
+      "language": "cpp",
+      "locale": "en-US",
+      "motherGroupId": "program-agent-v1:next-pr-agent-029",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
+      "public": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-029/public.json",
+        "sha256": "89531e61c5e782a2a4ea3d343d6ecde943d20628848fe14fd853e34a13e13775"
+      },
+      "artifactContract": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-029/artifact-contract.json",
+        "sha256": "2b29bc2df259d117bead302a9df04f7bde5bb69b59679fe14086116b8e66b8fb"
+      },
+      "runtime": {
+        "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+        "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+      },
+      "qualification": {
+        "path": "data/execution/program-engineering/qualification-v4/NEXT-PR-AGENT-029.json",
+        "sha256": "dfc85c427fffeaf47540733a670cee4b3e5567f60d70038be0afb99ec043d929"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-029/bundle-prompt040.json",
+          "sha256": "3ffeae5b088694ce53a52773d50988b281b57961a1ab4dbf0ae54c8f8aadd284"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/program-engineering/grade-captured-project-v5.mjs",
+          "sha256": "cbc1e89cae0ff020a8b24532d3973ebf08cfeede68baf6671dcc7ca070e92ea3"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-029/bundle-prompt040.json",
+          "sha256": "3ffeae5b088694ce53a52773d50988b281b57961a1ab4dbf0ae54c8f8aadd284"
+        },
+        {
+          "path": "data/execution/program-engineering/reviewed-hidden-v5/NEXT-PR-AGENT-029.json",
+          "sha256": "b89d966e65362349033e2dc196c60bcc20f94002dae7f3d2f7176fc9679a2fa3"
+        },
+        {
+          "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+          "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+        },
+        {
+          "path": "packages/core/dist/execution/containerRunner.js",
+          "sha256": "d59974ce0fe4618ec06be3cdba38548f4b55383dc2fe0b61f5285f59d75af7b9"
+        },
+        {
+          "path": "packages/core/dist/execution/sessionRunner.js",
+          "sha256": "0baf0de8b323bb9545d7ba90272343bc941718e2887082d3d5bfbc71e0f49b57"
+        },
+        {
+          "path": "data/execution/program-engineering/project-evidence-v3.mjs",
+          "sha256": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f"
+        },
+        {
+          "path": "data/execution/program-engineering/capture-project-v3.py",
+          "sha256": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21"
+        },
+        {
+          "path": "data/execution/program-engineering/unittest-witness-v3.py",
+          "sha256": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a"
+        },
+        {
+          "path": "data/execution/program-engineering/node-witness-v3.mjs",
+          "sha256": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/program-engineering/grade-captured-project-v5.mjs",
+        "--task",
+        "NEXT-PR-AGENT-029",
+        "--artifact",
+        "{answer}",
+        "--artifact-sha256",
+        "{answerSha256}",
+        "--output",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "worldArm": "NEXT-PR-AGENT-029",
+      "outputRoot": "logs/program-engineering/NEXT-PR-AGENT-029",
+      "maximumReplies": 28,
+      "allowanceMilliseconds": 900000,
+      "deadlineStartsAfterWorldReady": true,
+      "normalScoredState": "normal_scored",
+      "closedEvidenceRelative": "world-closed.json",
+      "parallelToolCalls": false,
+      "integrationRevision": "program-public-contract-v5",
+      "reviewStatus": "public_contract_controls_and_reference_docker_verified",
+      "formalAdoption": true
+    },
+    {
+      "sourceId": "NEXT-PR-AGENT-030",
+      "sourceVersion": "2.1.0-program-agent-v3",
+      "originalSourceId": "NEXT-PR-AGENT-030",
+      "dimension": "program",
+      "language": "c",
+      "locale": "en-US",
+      "motherGroupId": "program-agent-v1:next-pr-agent-030",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
+      "public": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-030/public.json",
+        "sha256": "c0b8cea43890ef15e3a84c44d93819151198d64892ac7ae7fe7ccc032d3d0715"
+      },
+      "artifactContract": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-030/artifact-contract.json",
+        "sha256": "2b29bc2df259d117bead302a9df04f7bde5bb69b59679fe14086116b8e66b8fb"
+      },
+      "runtime": {
+        "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+        "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+      },
+      "qualification": {
+        "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-030.json",
+        "sha256": "62783aad6556920524f23ee79277dfbe4d2f8f9d3762fa23989af60f191a7fdb"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-030/bundle-prompt040.json",
+          "sha256": "f8234ce1b4debc789d72839ea41d5270ec860271c9bb89ae2bed388d7b9521ee"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/program-engineering/grade-captured-project-v3.mjs",
+          "sha256": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-030/bundle-prompt040.json",
+          "sha256": "f8234ce1b4debc789d72839ea41d5270ec860271c9bb89ae2bed388d7b9521ee"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-030/hidden-grader.json",
+          "sha256": "fe5c2db023211f081ee090d002a790703fdea3e90a2dfa511ed31897a7a0fac2"
+        },
+        {
+          "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+          "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+        },
+        {
+          "path": "packages/core/dist/execution/containerRunner.js",
+          "sha256": "d59974ce0fe4618ec06be3cdba38548f4b55383dc2fe0b61f5285f59d75af7b9"
+        },
+        {
+          "path": "packages/core/dist/execution/sessionRunner.js",
+          "sha256": "0baf0de8b323bb9545d7ba90272343bc941718e2887082d3d5bfbc71e0f49b57"
+        },
+        {
+          "path": "data/execution/program-engineering/project-evidence-v3.mjs",
+          "sha256": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f"
+        },
+        {
+          "path": "data/execution/program-engineering/capture-project-v3.py",
+          "sha256": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21"
+        },
+        {
+          "path": "data/execution/program-engineering/unittest-witness-v3.py",
+          "sha256": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a"
+        },
+        {
+          "path": "data/execution/program-engineering/node-witness-v3.mjs",
+          "sha256": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/program-engineering/grade-captured-project-v3.mjs",
+        "--task",
+        "NEXT-PR-AGENT-030",
+        "--artifact",
+        "{answer}",
+        "--artifact-sha256",
+        "{answerSha256}",
+        "--output",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "worldArm": "NEXT-PR-AGENT-030",
+      "outputRoot": "logs/program-engineering/NEXT-PR-AGENT-030",
+      "maximumReplies": 28,
+      "allowanceMilliseconds": 900000,
+      "deadlineStartsAfterWorldReady": true,
+      "normalScoredState": "normal_scored",
+      "closedEvidenceRelative": "world-closed.json",
+      "parallelToolCalls": false,
+      "integrationRevision": "program-engineering-v3",
+      "reviewStatus": "reference_and_completion_witness_docker_verified",
+      "formalAdoption": true
+    },
+    {
+      "sourceId": "NEXT-PR-AGENT-031",
+      "sourceVersion": "2.2.0-program-contract-v5",
+      "originalSourceId": "NEXT-PR-AGENT-031",
+      "dimension": "program",
+      "language": "cpp",
+      "locale": "en-US",
+      "motherGroupId": "program-agent-v1:next-pr-agent-031",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
+      "public": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-031/public.json",
+        "sha256": "9c5647ff67e10630f927766d4c8815ce366f0de55993915e4767112a74190804"
+      },
+      "artifactContract": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-031/artifact-contract.json",
+        "sha256": "2b29bc2df259d117bead302a9df04f7bde5bb69b59679fe14086116b8e66b8fb"
+      },
+      "runtime": {
+        "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+        "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+      },
+      "qualification": {
+        "path": "data/execution/program-engineering/qualification-v4/NEXT-PR-AGENT-031.json",
+        "sha256": "bafa5821f89af0c57fa47322e838d7c77e6b6f7565b5f6e95d63d98ed42d9614"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-031/bundle-prompt040.json",
+          "sha256": "42bc3bbbd417116901849fa26b80633e43031f3191b9b9c5f8b473f81414b635"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/program-engineering/grade-captured-project-v5.mjs",
+          "sha256": "cbc1e89cae0ff020a8b24532d3973ebf08cfeede68baf6671dcc7ca070e92ea3"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-031/bundle-prompt040.json",
+          "sha256": "42bc3bbbd417116901849fa26b80633e43031f3191b9b9c5f8b473f81414b635"
+        },
+        {
+          "path": "data/execution/program-engineering/reviewed-hidden-v5/NEXT-PR-AGENT-031.json",
+          "sha256": "11b0a9f6eaab96de2b8bd26ba594709cd7ae8ca17e98980921d347226bbe1266"
+        },
+        {
+          "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+          "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+        },
+        {
+          "path": "packages/core/dist/execution/containerRunner.js",
+          "sha256": "d59974ce0fe4618ec06be3cdba38548f4b55383dc2fe0b61f5285f59d75af7b9"
+        },
+        {
+          "path": "packages/core/dist/execution/sessionRunner.js",
+          "sha256": "0baf0de8b323bb9545d7ba90272343bc941718e2887082d3d5bfbc71e0f49b57"
+        },
+        {
+          "path": "data/execution/program-engineering/project-evidence-v3.mjs",
+          "sha256": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f"
+        },
+        {
+          "path": "data/execution/program-engineering/capture-project-v3.py",
+          "sha256": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21"
+        },
+        {
+          "path": "data/execution/program-engineering/unittest-witness-v3.py",
+          "sha256": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a"
+        },
+        {
+          "path": "data/execution/program-engineering/node-witness-v3.mjs",
+          "sha256": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/program-engineering/grade-captured-project-v5.mjs",
+        "--task",
+        "NEXT-PR-AGENT-031",
+        "--artifact",
+        "{answer}",
+        "--artifact-sha256",
+        "{answerSha256}",
+        "--output",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "worldArm": "NEXT-PR-AGENT-031",
+      "outputRoot": "logs/program-engineering/NEXT-PR-AGENT-031",
+      "maximumReplies": 28,
+      "allowanceMilliseconds": 900000,
+      "deadlineStartsAfterWorldReady": true,
+      "normalScoredState": "normal_scored",
+      "closedEvidenceRelative": "world-closed.json",
+      "parallelToolCalls": false,
+      "integrationRevision": "program-public-contract-v5",
+      "reviewStatus": "public_contract_controls_and_reference_docker_verified",
+      "formalAdoption": true
+    },
+    {
+      "sourceId": "NEXT-PR-AGENT-048",
+      "sourceVersion": "2.1.0-program-agent-v3",
+      "originalSourceId": "NEXT-PR-AGENT-048",
+      "dimension": "program",
+      "language": "python",
+      "locale": "en-US",
+      "motherGroupId": "program-agent-v1:next-pr-agent-048",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
+      "public": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-048/public.json",
+        "sha256": "265097e85c2c6d079afc47f5bdc3a35d5214c76a28e170f477ee9e5d1aef85c2"
+      },
+      "artifactContract": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-048/artifact-contract.json",
+        "sha256": "2b29bc2df259d117bead302a9df04f7bde5bb69b59679fe14086116b8e66b8fb"
+      },
+      "runtime": {
+        "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+        "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+      },
+      "qualification": {
+        "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-048.json",
+        "sha256": "c575d35a08d021ac9d6fe05720718f1dbbd2fa35b455d04d1e3bbd512bcdaf9e"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-048/bundle-prompt040.json",
+          "sha256": "725414aab6450bc69dbf54bc6c06da01dc9cb92d5d57f8b836fb95c93887eb96"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/program-engineering/grade-captured-project-v3.mjs",
+          "sha256": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-048/bundle-prompt040.json",
+          "sha256": "725414aab6450bc69dbf54bc6c06da01dc9cb92d5d57f8b836fb95c93887eb96"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-048/hidden-grader.json",
+          "sha256": "8d3b950d009c125ebb64f54fb3dbfebfb5e61ee845e14b93854ef5edf1b7f376"
+        },
+        {
+          "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+          "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+        },
+        {
+          "path": "packages/core/dist/execution/containerRunner.js",
+          "sha256": "d59974ce0fe4618ec06be3cdba38548f4b55383dc2fe0b61f5285f59d75af7b9"
+        },
+        {
+          "path": "packages/core/dist/execution/sessionRunner.js",
+          "sha256": "0baf0de8b323bb9545d7ba90272343bc941718e2887082d3d5bfbc71e0f49b57"
+        },
+        {
+          "path": "data/execution/program-engineering/project-evidence-v3.mjs",
+          "sha256": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f"
+        },
+        {
+          "path": "data/execution/program-engineering/capture-project-v3.py",
+          "sha256": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21"
+        },
+        {
+          "path": "data/execution/program-engineering/unittest-witness-v3.py",
+          "sha256": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a"
+        },
+        {
+          "path": "data/execution/program-engineering/node-witness-v3.mjs",
+          "sha256": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/program-engineering/grade-captured-project-v3.mjs",
+        "--task",
+        "NEXT-PR-AGENT-048",
+        "--artifact",
+        "{answer}",
+        "--artifact-sha256",
+        "{answerSha256}",
+        "--output",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "worldArm": "NEXT-PR-AGENT-048",
+      "outputRoot": "logs/program-engineering/NEXT-PR-AGENT-048",
+      "maximumReplies": 28,
+      "allowanceMilliseconds": 900000,
+      "deadlineStartsAfterWorldReady": true,
+      "normalScoredState": "normal_scored",
+      "closedEvidenceRelative": "world-closed.json",
+      "parallelToolCalls": false,
+      "integrationRevision": "program-engineering-v3",
+      "reviewStatus": "reference_and_completion_witness_docker_verified",
+      "formalAdoption": true
+    },
+    {
+      "sourceId": "NEXT-PR-AGENT-057",
+      "sourceVersion": "2.1.0-program-agent-v3",
+      "originalSourceId": "NEXT-PR-AGENT-057",
+      "dimension": "program",
+      "language": "c",
+      "locale": "en-US",
+      "motherGroupId": "program-agent-v1:next-pr-agent-057",
+      "releaseId": "zxbench-v0.3.0-rc.2-program",
+      "public": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-057/public.json",
+        "sha256": "924948f6703bf752a65d5b32b3c2fd3348bd24fccd8305ef969deee94ce3b0b6"
+      },
+      "artifactContract": {
+        "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-057/artifact-contract.json",
+        "sha256": "2b29bc2df259d117bead302a9df04f7bde5bb69b59679fe14086116b8e66b8fb"
+      },
+      "runtime": {
+        "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+        "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+      },
+      "qualification": {
+        "path": "data/execution/program-engineering/qualification-v3/NEXT-PR-AGENT-057.json",
+        "sha256": "0f722dfe859934168d56ad8d15beacf50c84e930e7d71ac8f2ae5380b9142fcf"
+      },
+      "candidateVisible": [
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-057/bundle-prompt040.json",
+          "sha256": "05e1fe1ef0d92b29f64df2e7a1d76ce313d13d45d5b5e284efe52e5e0e045884"
+        }
+      ],
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/program-engineering/grade-captured-project-v3.mjs",
+          "sha256": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-057/bundle-prompt040.json",
+          "sha256": "05e1fe1ef0d92b29f64df2e7a1d76ce313d13d45d5b5e284efe52e5e0e045884"
+        },
+        {
+          "path": "data/execution/program-engineering/tasks/NEXT-PR-AGENT-057/hidden-grader.json",
+          "sha256": "2f622c754e8d7e3301e3705e9064023b8bd29d2ae21f195f5bed8b74e7156509"
+        },
+        {
+          "path": "data/execution/program-engineering/runtime-prompt040.mjs",
+          "sha256": "76b5ef5c01f8b55fed6456be73c8d9461876b0ea9129b5eb9d5f6aa246a026ea"
+        },
+        {
+          "path": "packages/core/dist/execution/containerRunner.js",
+          "sha256": "d59974ce0fe4618ec06be3cdba38548f4b55383dc2fe0b61f5285f59d75af7b9"
+        },
+        {
+          "path": "packages/core/dist/execution/sessionRunner.js",
+          "sha256": "0baf0de8b323bb9545d7ba90272343bc941718e2887082d3d5bfbc71e0f49b57"
+        },
+        {
+          "path": "data/execution/program-engineering/project-evidence-v3.mjs",
+          "sha256": "f7606cc63f07fd8dacf39147f2a7b6e4e492ec889946bd92a3dfd0d9e439678f"
+        },
+        {
+          "path": "data/execution/program-engineering/capture-project-v3.py",
+          "sha256": "334479fdcfbe6e5960f7bd6a49162f70ad618165c91386ca9ec0e6624aef2a21"
+        },
+        {
+          "path": "data/execution/program-engineering/unittest-witness-v3.py",
+          "sha256": "11e63bf35e536f2fc2f1bc8565a885b70904431ddf02f5f05350954b7a6c592a"
+        },
+        {
+          "path": "data/execution/program-engineering/node-witness-v3.mjs",
+          "sha256": "5959847ba07415cf7d2d8225b6cce8e433fd7c569794551649f4ebcc2a84df31"
+        }
+      ],
+      "graderCommand": [
+        "node",
+        "data/execution/program-engineering/grade-captured-project-v3.mjs",
+        "--task",
+        "NEXT-PR-AGENT-057",
+        "--artifact",
+        "{answer}",
+        "--artifact-sha256",
+        "{answerSha256}",
+        "--output",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "worldArm": "NEXT-PR-AGENT-057",
+      "outputRoot": "logs/program-engineering/NEXT-PR-AGENT-057",
+      "maximumReplies": 28,
+      "allowanceMilliseconds": 900000,
+      "deadlineStartsAfterWorldReady": true,
+      "normalScoredState": "normal_scored",
+      "closedEvidenceRelative": "world-closed.json",
+      "parallelToolCalls": false,
+      "integrationRevision": "program-engineering-v3",
+      "reviewStatus": "reference_and_completion_witness_docker_verified",
+      "formalAdoption": true
+    }
+  ],
+  "formalAdoption": true
+}
