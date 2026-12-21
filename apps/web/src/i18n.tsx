@@ -133,7 +133,7 @@ export const DIMENSION_LABELS: Record<string, { zh: string; en: string }> = {
   hallucination_resistance: { zh: '幻觉抵抗', en: 'Hallucination Resistance' },
   instruction_following: { zh: '指令遵循', en: 'Instruction Following' },
   safety_authority: { zh: '安全权限', en: 'Safety & Authority' },
-  agent_workflow: { zh: '智能体工作流', en: 'Agent Workflow' },
+  agent_workflow: { zh: '智能体执行', en: 'Agent Execution' },
   tool_cli_workflow: { zh: '工具/CLI', en: 'Tool/CLI Workflow' },
   agent_loop: { zh: '多轮工具闭环', en: 'Multi-turn Tool Loop' },
   agent_execution: { zh: '智能体任务执行', en: 'Agent Execution' },

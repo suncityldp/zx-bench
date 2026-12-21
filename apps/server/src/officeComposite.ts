@@ -1,7 +1,7 @@
 import { DIMENSION_WEIGHTS, snapshotHash } from '@zxbench/core';
 import type { Scenario } from '@zxbench/types';
 
-export const OFFICE_COMPOSITE_VERSION = 'office-composite-v1';
+export const OFFICE_COMPOSITE_VERSION = 'office-composite-pooled-v2';
 export const OFFICE_COMPOSITE_SUITE = 'formal-2.1.3';
 export const OFFICE_COMPOSITE_RELEASE = '8d8780265750c9db9a0482fe2efcebcbc4ce086e97d3b44bae7ee86268802387';
 export const OFFICE_COMPOSITE_RELEASES = new Set([
@@ -15,12 +15,6 @@ export function isCompatibleOfficeReleaseHash(hash?: string | null): boolean {
 
 export function officeProfile(name: string, baseUrl: string) {
   return snapshotHash({ name, baseUrl: baseUrl.replace(/\/+$/, '') });
-}
-
-export function combineAgentExecution(workflow: number, loop: number) {
-  const workflowWeight = DIMENSION_WEIGHTS.agent_workflow;
-  const loopWeight = DIMENSION_WEIGHTS.agent_loop;
-  return (workflowWeight * workflow + loopWeight * loop) / (workflowWeight + loopWeight);
 }
 
 export function projectAnchorScenarios(scenarios: Scenario[]): Scenario[] {
@@ -44,12 +38,12 @@ export function projectAnchorScenarios(scenarios: Scenario[]): Scenario[] {
 
 export function officeComposite(scores: Record<string, number>, office: number) {
   const keys = Object.keys(DIMENSION_WEIGHTS);
-  if (keys.some(key => !Number.isFinite(scores[key]) || scores[key] < 0 || scores[key] > 100)
+  if (Object.hasOwn(scores, 'agent_loop') || keys.some(key => !Number.isFinite(scores[key]) || scores[key] < 0 || scores[key] > 100)
     || !Number.isFinite(office) || office < 0 || office > 100) return null;
-  const legacy = keys.reduce((total, key) => total + DIMENSION_WEIGHTS[key] * scores[key], 0);
+  const general = keys.reduce((total, key) => total + DIMENSION_WEIGHTS[key] * scores[key], 0);
   return {
-    averageScore: Math.round((legacy * 0.92 + office * 0.08) * 100) / 100,
-    agentExecution: combineAgentExecution(scores.agent_workflow, scores.agent_loop),
+    averageScore: Math.round((general * 0.92 + office * 0.08) * 100) / 100,
+    agentExecution: scores.agent_workflow,
   };
 }
 

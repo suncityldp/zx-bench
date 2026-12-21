@@ -12,25 +12,9 @@ import type { Difficulty, OutputMetadata, OutputPolicy, QuestionStatus, Scenario
 
 const prisma = new PrismaClient();
 
-const DIMENSION_WEIGHTS: Record<string, number> = {
-  program: 0.20,
-  reasoning_math: 0.12,
-  hallucination_resistance: 0.12,
-  instruction_following: 0.12,
-  safety_authority: 0.10,
-  agent_workflow: 0.08,
-  tool_cli_workflow: 0.07,
-  data_extraction: 0.07,
-  cli_deep_tasks: 0.07,
-  structured_output: 0.05,
-};
-
-const DIFFICULTY_WEIGHTS: Record<string, number> = {
-  easy: 1,
-  medium: 1.5,
-  hard: 2,
-  adversarial: 2.5,
-};
+import { computeDifficultyWeightedDimAvgs, computeWeightedTotal, verifyBenchmarkPack, SCORING_VERSION } from '@zxbench/core';
+import { completeAssessment } from '../reportFinalization.js';
+import { selectLatestScenarioResults } from '../resultSelection.js';
 
 function parseJson<T>(value: string | null | undefined, fallback: T): T {
   try { return value ? JSON.parse(value) as T : fallback; } catch { return fallback; }
@@ -72,13 +56,14 @@ function deserializeScenario(row: {
 }
 
 async function refreshRunSummary(runId: string, dryRun: boolean): Promise<void> {
-  const [run, results] = await Promise.all([
+  const [run, attempts] = await Promise.all([
     prisma.evalRun.findUnique({ where: { id: runId } }),
     prisma.scenarioResult.findMany({
       where: { evalRunId: runId },
-      select: { scenarioId: true, dimension: true, totalScore: true, safetyLevel: true, environmentError: true },
+
     }),
   ]);
+  const results = selectLatestScenarioResults(attempts);
   if (!run || results.length === 0) return;
 
   const scenarioIds = [...new Set(results.map((result) => result.scenarioId))];
@@ -87,27 +72,12 @@ async function refreshRunSummary(runId: string, dryRun: boolean): Promise<void> 
     select: { id: true, difficulty: true },
   });
   const difficultyByScenario = new Map(scenarios.map((scenario) => [scenario.id, scenario.difficulty]));
-  const weightedSums = new Map<string, number>();
-  const weightTotals = new Map<string, number>();
-
-  for (const result of results) {
-    if (result.environmentError) continue;
-    const weight = DIFFICULTY_WEIGHTS[difficultyByScenario.get(result.scenarioId) || 'medium'] ?? 1;
-    weightedSums.set(result.dimension, (weightedSums.get(result.dimension) || 0) + result.totalScore * weight);
-    weightTotals.set(result.dimension, (weightTotals.get(result.dimension) || 0) + weight);
-  }
-  const dimensionAverages = new Map([...weightedSums].map(([dimension, sum]) => [
-    dimension,
-    sum / (weightTotals.get(dimension) || 1),
-  ]));
-  let weightedTotal = 0;
-  let totalWeight = 0;
-  for (const [dimension, score] of dimensionAverages) {
-    const weight = DIMENSION_WEIGHTS[dimension] ?? 0;
-    weightedTotal += score * weight;
-    totalWeight += weight;
-  }
-  const averageScore = totalWeight > 0 ? Math.round((weightedTotal / totalWeight) * 100) / 100 : 0;
+  const pack = run.manifest && JSON.parse(run.manifest).benchmarkPack;
+  if (pack) verifyBenchmarkPack(pack);
+  const assessment = pack ? completeAssessment(results, pack.scenarios) : null;
+  const dimensionAverages = assessment ? new Map(Object.entries(assessment.dimensionScores))
+    : computeDifficultyWeightedDimAvgs(results, difficultyByScenario);
+  const averageScore = assessment?.averageScore ?? computeWeightedTotal(dimensionAverages);
   const measured = results.filter((result) => !result.environmentError);
   const passSeen = new Set<string>();
   const passCount = measured.filter((result) => {
@@ -118,6 +88,7 @@ async function refreshRunSummary(runId: string, dryRun: boolean): Promise<void> 
   const oldSummary = parseJson<Record<string, unknown>>(run.summary, {});
   const summary = {
     ...oldSummary,
+    scoringVersion: SCORING_VERSION,
     completedScenarios: results.length,
     averageScore,
     passCount,

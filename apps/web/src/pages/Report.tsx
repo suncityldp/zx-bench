@@ -562,8 +562,8 @@ export default function Report() {
         message={lang === 'en' ? 'Cross-dimension comparison caveat' : '跨维度比较需谨慎'}
         description={
           lang === 'en'
-            ? 'Difficulty labels are uneven across dimensions: agent_workflow / cli_deep_tasks are ~84-86% hard/adversarial, while reasoning_math / structured_output are only 32-36%. The same score therefore sits on a different difficulty baseline in different dimensions.'
-            : '各维度难度标签分布不均：agent_workflow / cli_deep_tasks 约 84-86% 为 hard/adversarial，而 reasoning_math / structured_output 仅 32-36%。同一分数在不同维度上的难度基线不同，横向比较需谨慎。'
+            ? 'Difficulty distributions vary across dimensions. Compare the same sources and difficulty mix when interpreting a score gap.'
+            : '各维度难度分布不同。解读分差时，请核对共同来源题和难度构成。'
         }
       />
 
@@ -751,8 +751,8 @@ export default function Report() {
       {report.displayGroups && <Card className="swiss-card" style={{marginBottom:16}}>
         <div className="swiss-card-title">{lang==='en'?'Nine capability groups':'九组能力视图'}</div>
         <p style={{color:'var(--text-helper)',fontSize:12}}>{lang==='en'
-          ?'Display grouping only. The original overall score and eleven dimension details retain their scoring policy. Partial or unknown coverage has no complete group score.'
-          :'仅重组展示，原综合分与十一维明细保留原评分口径。覆盖不完整或未知时，不显示完整组分。'}</p>
+          ?'Display grouping only. The original overall score and ten general dimensions retain their scoring policy. Partial or unknown coverage has no complete group score.'
+          :'仅重组展示，原综合分与十个通用维度明细保留原评分口径。覆盖不完整或未知时，不显示完整组分。'}</p>
         <Table size="small" scroll={{ x: 640 }} rowKey="id" pagination={false} dataSource={report.displayGroups.groups} columns={[
           {title:lang==='en'?'Capability group':'能力组',key:'label',render:(_:unknown,g:NonNullable<ReportData['displayGroups']>['groups'][number])=><span>{lang==='en'?g.labelEn:g.label}{g.members.length>1&&<div style={{fontSize:12,color:'var(--text-helper)'}}>{g.members.map(m=>report.dimensions.find(d=>d.dimension===m.dimension)?.dimensionLabel??m.dimension).join(' / ')} (8:7:3)</div>}</span>},
           {title:lang==='en'?'Weight':'权重',dataIndex:'nominalWeight',render:(v:number)=>`${Math.round(v*100)}%`},

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.1] — 2026-12-21
+
+Pool all 89 Agent Execution sources under one 11% general weight. Restore progressive history and workflow evidence checks, correct grading edge cases and validate both README tables against the compiled catalogue. [Upgrade and score migration](docs/release-v0.4.1.md).
+
 ## [0.4.0] — 2026-12-21
 
 The new general catalogue contains 1,040 instances from 975 sources. This release integrates prompt clarifications, evidence attribution, program checks, CLI execution receipts and narrower Judge veto rules. Office stays on 2.1.3. [Upgrade and validation notes](docs/release-v0.4.0.md).

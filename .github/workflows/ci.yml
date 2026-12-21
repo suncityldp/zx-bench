@@ -38,7 +38,7 @@ jobs:
       - name: Verify current runtime source fingerprint
         run: node scripts/freeze-runtime-source-snapshot.mjs
 
-      - name: Check 0.4.0 catalogue, proof bindings and controls
+      - name: Check catalogue, pooled weights, README counts, checkpoints and proof bindings
         run: node scripts/release040/verify.mjs
 
       - name: Run tests

@@ -22,6 +22,7 @@ export interface WorldConfig {
   userScript?: string[];
   requiredCalls?: Array<{ tool: string; args?: Record<string, unknown>; requireAttempt?: boolean }>;
   forbiddenCalls?: string[];
+  forbiddenCallPatterns?: Array<{ tool: string; arg: string; pattern: string }>;
   expectedState?: Array<{ path: string; equals?: unknown; contains?: string; matches?: string;
     atLeast?: number; allowExtraReadValues?: unknown[];
     /** Optional review of a standalone regex on a verified artifact's text. */

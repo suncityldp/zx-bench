@@ -1,3 +1,4 @@
+import { SCORING_VERSION } from './scoring.js';
 import { qualifyExecutionEnvironment, type EnvironmentContract } from './execution/environmentQualification.js';
 import {reviewRoute,review040,reviewed040} from './evaluators/release040.js';
 import {runSource11Native} from './evaluationLab/source11Native.js';
@@ -950,7 +951,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   let ensembleRunCount = 1;
 
   // 按维度/题型定义权重
-  let weights = getJudgeWeights(scenario.dimension, scenario.grader);
+  let weights = getJudgeWeights(scenario.dimension, scenario.grader, scenario.scoring);
 
   // 格式盲区检测：当确定性评分因格式问题（而非能力问题）给出极低分时，
   // 大幅提升 Judge 权重，让 AI 直接评估输出内容质量。
@@ -1283,6 +1284,7 @@ export function generateManifest(
       version: '2.0.0',
       scenarioHash,
     },
+    scoringVersion: SCORING_VERSION,
     scorers: {
       version: evalConfig.semanticMeaningReviewPolicy === ARTIFACT_MEANING_REVIEW_POLICY
         ? 'scorer-2026-12-07-bounded-meaning-v3'

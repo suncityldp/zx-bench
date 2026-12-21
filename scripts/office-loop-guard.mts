@@ -76,7 +76,7 @@ export async function officeContextWindow(baseUrl:string,name:string,key?:string
   if(!reply?.ok)return null;
   const body=await reply.json().catch(()=>null);
   const item=Array.isArray(body?.data)?body.data.find((row:{id:string})=>row.id===name):null;
-  const size=item?.meta?.n_ctx??item?.context_length;
+  const size=item?.meta?.n_ctx??item?.context_length??item?.max_model_len;
   return Number.isSafeInteger(size)&&size>0?size:null;
 }
 

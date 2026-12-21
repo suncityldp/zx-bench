@@ -217,7 +217,7 @@ function checkConstraint(text: string, constraint: Constraint): ConstraintResult
     case 'line_structure':
       return checkLineStructure(text, id, type, description, check);
     case 'markdown_lists':
-      return checkMarkdownLists(text, constraint);
+      return constraint.check.mode === 'named' ? checkMarkdownStructure(text, constraint) : checkMarkdownLists(text, constraint);
     case 'markdown_table':
     case 'announcement_body':
       return checkMarkdownStructure(text, constraint);
@@ -505,11 +505,19 @@ function checkRelationalStructure(text: string, id: string, type: string, descri
     return pass();
   }
   if (type === 'sentence_structure') {
-    if (!Number.isInteger(check.count) || !Number.isInteger(check.hanChars)) return fail('CONFIG_ERROR: count/hanChars required');
+    const hansOnly = check.hanChars !== undefined;
+    const width = check.hanChars ?? check.charactersPerSentence;
+    if (!Number.isInteger(check.count) || !Number.isInteger(width)) return fail('CONFIG_ERROR: count and sentence length required');
     const sentences = text.trim().split('。');
     if (sentences.pop()?.trim() !== '' || sentences.length !== check.count) return fail('Expected period-terminated sentences');
     const content = sentences.map(s => s.replace(/[\p{P}\s]/gu, ''));
-    if (content.some(s => !/^\p{Script=Han}+$/u.test(s) || [...s].length !== check.hanChars)) return fail('Incorrect Han character count or non-Han content');
+    const characters = content.map(s => [...s]);
+    if (content.some((s, i) => (hansOnly && !/^\p{Script=Han}+$/u.test(s)) || characters[i].length !== width)) {
+      return fail(`Expected ${width} characters per sentence, got ${characters.map(s => s.length).join(', ')}`);
+    }
+    if (check.linkAdjacent === true && characters.slice(1).some((letters, i) => characters[i].at(-1) !== letters[0])) {
+      return fail('A sentence does not start with the preceding sentence’s last character');
+    }
     if (check.lastSuffix && !content.at(-1)?.endsWith(String(check.lastSuffix))) return fail('Incorrect final sentence suffix');
     if (check.secondContainsFourthFirst === true && !content[1]?.includes([...content[3] ?? ''][0] ?? '\0')) return fail('Sentence 2 does not contain sentence 4 first character');
     return pass();

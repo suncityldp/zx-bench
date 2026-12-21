@@ -32,6 +32,11 @@ export function storedObject(value: unknown): Record<string, any> {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, any> : {};
 }
 /** Evidence first: a low score or empty answer alone never establishes infrastructure causation. */
+// node:sqlite returns SQLite booleans as integers. Prisma converts them before reading.
+export function measurementFlag(value: unknown): boolean {
+  return value === true || value === 1;
+}
+
 export function inspectMeasurement(row: MeasurementRow) {
   const meta = storedObject(row.outputMetadata);
   const trace = storedObject(meta.executionWorldTrace ?? meta.shellExecutionTrace ?? meta.agentLoopTrace ?? meta.agentLoop);
@@ -56,12 +61,12 @@ export function inspectMeasurement(row: MeasurementRow) {
   const noCode=markers.some(e=>/^No code found in output$|^INVALID_SUBMISSION:/.test(e));
   const blocker = scoringBlocker(markers);
   const explicitInfrastructure = markers.some(e => /^(?:ENVIRONMENT_ERROR:|Evaluation failed:)/i.test(e));
-  const environmentFailure = explicitInfrastructure || row.environmentError === true && !blocker;
+  const environmentFailure = explicitInfrastructure || measurementFlag(row.environmentError) && !blocker;
   const gradingUnavailable = Boolean(blocker) || markers.some(e => /^(?:No evaluator found|GRADING_UNAVAILABLE:|EXECUTION_VERIFIER_UNAVAILABLE:)/i.test(e));
   const noAnswer=typeof row.modelOutput==='string'&&!row.modelOutput.trim()&&!executed;
   // A completed grader finding no submission is a measured failure even when no code could execute.
   const invalid=!missing&&!environmentFailure&&!gradingUnavailable&&!interrupted&&!limited&&(noCode||noAnswer);
-  const unmeasured = !invalid&&(gradingUnavailable||interrupted || row.humanReviewRequired === true || meta.humanReviewRequired === true
+  const unmeasured = !invalid&&(gradingUnavailable||interrupted || measurementFlag(row.humanReviewRequired) || meta.humanReviewRequired === true
     || criteria.some(c=>c.critical===true&&c.status==='unmeasured')
     || (axis.length > 0 && axis.every(a => a === 'unmeasured')));
   const toolFailures = events.filter(e => e.ok === false || (e.exitCode != null && e.exitCode !== 0) || e.timedOut || e.outputLimitExceeded).length;

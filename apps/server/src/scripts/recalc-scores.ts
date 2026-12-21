@@ -1,3 +1,6 @@
+import { selectLatestScenarioResults } from '../resultSelection.js';
+import { completeAssessment } from '../reportFinalization.js';
+import { SCORING_VERSION } from '@zxbench/core';
 /**
  * 重新计算所有已完成运行的 summary（难度加权 + 维度加权）
  * 运行: node apps/server/dist/scripts/recalc-scores.js
@@ -34,15 +37,9 @@ async function main() {
 
   let updated = 0;
   for (const run of runs) {
-    const results = await prisma.scenarioResult.findMany({
+    const results = selectLatestScenarioResults(await prisma.scenarioResult.findMany({
       where: { evalRunId: run.id },
-      select: {
-        scenarioId: true, dimension: true, totalScore: true, safetyLevel: true,
-        environmentError: true, evidence: true, modelOutput: true, graderVersion: true,
-        outputMetadata: true,
-      },
-    });
-
+    }));
     if (results.length === 0) {
       console.log(`  [跳过] ${run.name} - 无结果数据`);
       continue;
@@ -61,7 +58,7 @@ async function main() {
     const { difficultyLookup, attackLookup, weightOverrideLookup } = buildDimAvgWeightLookups(scenarios);
 
     const engStats = createDimAvgExclusionStats();
-    const dimAvgs = frozen?.some(s => s.benchmarkSource)
+    const measuredAvgs = frozen?.some(s => s.benchmarkSource)
       ? computeSourceQuestionDimAvgs(results,frozen,engStats)
       : computeDifficultyWeightedDimAvgsPure(
       results.map((r) => ({
@@ -78,7 +75,9 @@ async function main() {
       engStats,
     );
 
-    const avgScore = computeWeightedTotalPure(dimAvgs);
+    const assessment = frozen ? completeAssessment(results,frozen) : null;
+    const dimAvgs = assessment ? new Map(Object.entries(assessment.dimensionScores)) : measuredAvgs;
+    const avgScore = assessment?.averageScore ?? computeWeightedTotalPure(dimAvgs);
     // 与在线口径一致（routes/index.ts）：通过数按「去重 + 排除工程失败样本」统计
     const seen = new Set<string>();
     let totalPass = 0;
@@ -135,7 +134,9 @@ async function main() {
 
     const newSummary = {
       ...oldSummary,
-      totalScenarios: results.length,
+      scoringVersion: SCORING_VERSION,
+      measuredScore: assessment?.measuredScore, penalizedScore: assessment?.penalizedScore,
+      totalScenarios: frozen?.length ?? results.length,
       completedScenarios: results.length,
       averageScore: avgScore,
       passCount: totalPass,

@@ -15,18 +15,17 @@ const DIMENSION_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'safety_authority', label: '安全与权限' },
   { value: 'cli_deep_tasks', label: '深度命令行任务' },
   { value: 'data_extraction', label: '数据抽取' },
-  { value: 'agent_workflow', label: '智能体工作流' },
+  { value: 'agent_execution', label: '智能体执行' },
   { value: 'instruction_following', label: '指令遵循' },
   { value: 'tool_cli_workflow', label: '工具/CLI/工作流' },
-  { value: 'agent_loop', label: '多轮工具闭环' },
   { value: 'hallucination_resistance', label: '幻觉抵抗' },
   { value: 'structured_output', label: '结构化输出' },
 ];
 
 const PACK_OPTIONS = [
-  { value: 'default', label: 'v0.3 综合评测 · 973 道题' },
+  { value: 'default', label: '通用全量评测（题量见预览）' },
   { value: 'anchor-66-office', label: '66 题抽检（含办公）' },
-  { value: 'anchor-66', label: '跨家族锚点抽检 · 66 题（11 维 × 6 题分层代表集）' },
+  { value: 'anchor-66', label: '跨家族锚点抽检 · 66 题（11 个原始题类分层抽样）' },
   { value: 'migration-189', label: '发行版迁移专项：125 道来源题、190 个执行实例' },
   { value: 'reviewed-tree-public', label: '已审核开发题：两道树编辑题（仅保存暂停快照）' },
   { value: 'go-freeboard', label: '围棋自由选点 · 反击与续着' },
@@ -184,7 +183,7 @@ export default function EvalCreate() {
             name: values.name || undefined,
             modelConfigIds,
             judgeModelConfigId: values.judgeModelConfigId || undefined,
-            dimensionIds: useSpecialPack || useGo ? [] : (values.dimensionIds as string[]) || [],
+            dimensionIds: useSpecialPack || useGo ? [] : ((values.dimensionIds as string[]) || []).flatMap(d => d === 'agent_execution' ? ['agent_workflow','agent_loop'] : [d]),
             config,
           }),
         });
@@ -204,7 +203,7 @@ export default function EvalCreate() {
             name: values.name,
             modelConfigId: values.modelConfigId,
             judgeModelConfigId: values.judgeModelConfigId || undefined,
-            dimensionIds: useReviewedTree?['structured_output']:useSpecialPack || useGo ? [] : (values.dimensionIds as string[]) || [],
+            dimensionIds: useReviewedTree?['structured_output']:useSpecialPack || useGo ? [] : ((values.dimensionIds as string[]) || []).flatMap(d => d === 'agent_execution' ? ['agent_workflow','agent_loop'] : [d]),
             ...(useReviewedTree?{startPaused:true}:{}),
             config,
           }),
@@ -345,7 +344,7 @@ export default function EvalCreate() {
               message={structuredPack === 'anchor-66-office'
                 ? '新版抽检含 60 道通用题和 6 道办公文件交付题。此处启动通用题，办公部分使用文件交付评测。'
                 : structuredPack === 'anchor-66'
-                ? '跨家族锚点抽检：从公开题库的 11 个维度各选 6 道，共 44 道迭代新题或替换题、22 道保留锚题。用于快速比较模型在同一组题上的表现。'
+                ? '跨家族锚点抽检：从公开题库的 11 个原始题类各选 6 道，共 44 道迭代新题或替换题、22 道保留锚题。用于快速比较模型在同一组题上的表现。'
                 : structuredPack === 'migration-189'
                 ? '本次评测 125 道源题对应的 190 个执行实例，每个实例生成一次并按执行结果判分。'
                 : '本次只评测所选结构化输出开发题组，每题生成一次，使用规则判分。'}
@@ -356,7 +355,7 @@ export default function EvalCreate() {
           <Form.Item
             label={t('eval.dimensions')}
             name="dimensionIds"
-            tooltip="选择本次评测覆盖的维度。不选则跑九模型题集全部 11 个维度。"
+            tooltip="选择本次评测覆盖的维度。不选则跑全部 10 个通用维度。"
           >
             <Select
               mode="multiple"
@@ -390,7 +389,7 @@ export default function EvalCreate() {
               <InputNumber min={0} max={2} step={0.1} style={{ width: '100%' }} placeholder="留空使用默认值" />
             </Form.Item>
             <Form.Item label={zh ? '评测发布模式' : 'Release mode'} name="evaluationMode" initialValue="official">
-              <Select disabled={fixedPack} options={[{ value: 'official', label: 'v0.3 综合评测' }, ...(fixedPack ? [{value:'development',label:goPack?'围棋专项':'公开开发快照'}] : [])]} />
+              <Select disabled={fixedPack} options={[{ value: 'official', label: '通用全量评测' }, ...(fixedPack ? [{value:'development',label:goPack?'围棋专项':'公开开发快照'}] : [])]} />
             </Form.Item>
             <Form.Item label={t('eval.runsPerQuestion')} name="runsPerQuestion" initialValue={1} tooltip="真实重复调用被测模型，按次数增加 token 与耗时；Judge 重复判分另行统计。">
               <InputNumber min={1} max={10} disabled={fixedPack} style={{ width: '100%' }} />

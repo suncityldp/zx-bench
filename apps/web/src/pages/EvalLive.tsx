@@ -27,7 +27,6 @@ const DIMENSION_KEYS: string[] = [
   'reasoning_math',
   'structured_output',
   'tool_cli_workflow',
-  'agent_loop',
   'safety_authority',
   'agent_workflow',
   'cli_deep_tasks',
@@ -366,7 +365,7 @@ export default function EvalLive() {
       const res = await fetch(`/api/runs/${id}/fork`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dimensionIds: forkDimensions }),
+        body: JSON.stringify({ dimensionIds: forkDimensions.flatMap(d => d === 'agent_workflow' ? ['agent_workflow','agent_loop'] : [d]) }),
       });
       const json = await res.json();
       if (json.success) {

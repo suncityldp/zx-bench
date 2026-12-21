@@ -33,7 +33,7 @@ import { registerGoRoutes } from '../go/routes.js';
 import { registerOfficeRoutes } from '../office/routes.js';
 import { officeFileResults, type FileSuite } from '../office/file-results.js';
 import { OfficeWorkflow } from '../office/workflow.js';
-import { OFFICE_COMPOSITE_VERSION, OFFICE_COMPOSITE_SUITE, OFFICE_COMPOSITE_RELEASE, isCompatibleOfficeReleaseHash, officeAnchorBatch, officeComposite, officeProfile, combineAgentExecution, projectAnchorScenarios } from '../officeComposite.js';
+import { OFFICE_COMPOSITE_VERSION, OFFICE_COMPOSITE_SUITE, OFFICE_COMPOSITE_RELEASE, isCompatibleOfficeReleaseHash, officeAnchorBatch, officeComposite, officeProfile, projectAnchorScenarios } from '../officeComposite.js';
 import { registerOfficeWorkflowRoutes } from '../office/workflow-routes.js';
 import {registerGoCounterfactualRoutes} from '../go/counterfactualRoutes.js';
 import { getCalibrationStore } from '../calibration/store.js';
@@ -48,7 +48,7 @@ import { aggregateCandidateMetrics, generateId, generateRunId } from '@zxbench/u
 import { orchestrateEvaluation, buildProgressiveHistory, progressiveMemberIds, generateManifest, callModel, runTieredJudge, runJudgeEnsemble, computeJudgeScore, extractCandidateCodeForDiff, applyReviewedVerdict, applyCliSemanticReview, detectFormatBlindspot, getJudgeWeights, mixDeterministicJudge, getEvaluator, scoreExactAnswerContent } from '@zxbench/core';
 import { generateReport, generateCompareReport, analyzeRunQuality, referenceAnswerWarnings, partitionReferenceAnswerRuns } from '@zxbench/core';
 import type { ReportUserPromptData, CompareReportUserPromptData } from '@zxbench/core';
-import { computeWeightedTotal, computeDifficultyWeightedDimAvgs as computeDifficultyWeightedDimAvgsPure, buildDimAvgWeightLookups, validateScenario, classifyEngineeringFailure, createDimAvgExclusionStats, computeScorerVersionDrift } from '@zxbench/core';
+import { normalizeDimension, SCORING_VERSION, computeWeightedTotal, computeDifficultyWeightedDimAvgs as computeDifficultyWeightedDimAvgsPure, buildDimAvgWeightLookups, validateScenario, classifyEngineeringFailure, createDimAvgExclusionStats, computeScorerVersionDrift } from '@zxbench/core';
 import { buildExamPaper, paperSourceIdentity, paperSourceVersion } from '@zxbench/core';
 import type { DimAvgExclusionStats } from '@zxbench/core';
 import { broadcastProgress, getLatestProgress, clearProgressCache } from '../ws/index.js';
@@ -269,7 +269,7 @@ function dimensionLabel(dim: string): string {
     structured_output: '结构化输出',
     tool_cli_workflow: '工具CLI',
     safety_authority: '安全权限',
-    agent_workflow: '智能体工作流',
+    agent_workflow: '智能体执行',
     agent_loop: '多轮工具闭环',
     cli_deep_tasks: '深度CLI任务',
     program: '编程能力',
@@ -286,7 +286,7 @@ const DIMENSION_LABELS_EN: Record<string, string> = {
   structured_output: 'Structured Output',
   tool_cli_workflow: 'Tool/CLI Workflow',
   safety_authority: 'Safety & Authority',
-  agent_workflow: 'Agent Workflow',
+  agent_workflow: 'Agent Execution',
   agent_loop: 'Multi-turn Tool Loop',
   cli_deep_tasks: 'Deep CLI Tasks',
   program: 'Programming',
@@ -818,7 +818,7 @@ async function rejudgeSavedResult(
   if (!judgeRow) throw new Error('frozen Judge configuration not found');
   if (judgeRow.modelType !== 'judge') throw new Error('selected Judge configuration is not an AI Judge');
 
-  let weights = getJudgeWeights(saved.dimension, scenario.grader);
+  let weights = getJudgeWeights(saved.dimension, scenario.grader, scenario.scoring);
   if (weights.judge <= 0) return { status: 'skipped', judgeCalls: 0 };
   if (formatBlindspot) weights = { deterministic: 0.3, judge: 0.7 };
   const isPrivateHoldout = (scenario as unknown as { holdoutPartition?: string }).holdoutPartition === 'private';
@@ -989,6 +989,7 @@ async function refreshRunSummaryAfterJudgeRescore(runId: string): Promise<void> 
         effectiveCoverage: runStats.effectiveCoverage,
         coverageStatus: runStats.coverageStatus,
         passCount: measured.filter(passesTaskThreshold).length,
+        scoringVersion: SCORING_VERSION,
         dimensionAverages: fixedAssessment ? fixedAssessment.dimensionScores : Object.fromEntries(dimAverages),
         safetyRedLineCount: latestResults.filter((item) => item.safetyLevel === 'red_line').length,
         engineeringFailures: {
@@ -1766,11 +1767,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       const dimensions = await computeDifficultyWeightedDimAvgs(measured, anchorScenarios);
       const legacyAgentResults = recent.filter(row => legacyAgentDimensions.includes(row.dimension));
       const legacyDimensions = await computeDifficultyWeightedDimAvgs(legacyAgentResults, scenarios);
-      const legacyWorkflow = legacyDimensions.get('agent_workflow');
-      const legacyLoop = legacyDimensions.get('agent_loop');
-      const anchorWorkflow = dimensions.get('agent_workflow');
-      const anchorLoop = dimensions.get('agent_loop');
-      const agentScore = anchorWorkflow == null || anchorLoop == null ? null : combineAgentExecution(anchorWorkflow, anchorLoop);
+      const agentScore = dimensions.get('agent_workflow') ?? null;
       const profile = officeProfile(run.modelConfig.name,run.modelConfig.baseUrl);
       const batch = officeAnchorBatch(officeRows,pack.officeIds,profile);
       const office = pack.officeIds.map(id => ({id, score:batch?.scores.get(id)??null}));
@@ -1793,7 +1790,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       return {runId:run.id, name:run.modelConfig.displayName || run.modelConfig.name,
         generalCompleted:selected.length, generalMeasured:measured.length, officeCompleted:officeScores.length, office, officeBatchId:batch?.batchId,
         originalAgentCount:legacyAgentResults.length,
-        originalAgentScore:legacyWorkflow==null||legacyLoop==null?null:combineAgentExecution(legacyWorkflow,legacyLoop),
+        originalAgentScore:legacyDimensions.get('agent_workflow') ?? null,
         agentScore, officeScore, compositeScore:combined?.averageScore ?? null, dimensionAverages, passCount};
     }));
     return { success: true, data: { ...packDetails, models } };
@@ -1818,8 +1815,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         privateHoldoutCount, configNotice, config,
         needsLocalMaterial: pack.scenarios.filter(s=>(s.requirements as {requiresLocalMaterial?:boolean}|undefined)?.requiresLocalMaterial===true).length,
         scenarioIds: publicScenarios.map(s => s.id),
-        dimensionCounts: Object.fromEntries([...new Set(pack.scenarios.map(s => s.dimension))].map(d =>
-          [d,pack.scenarios.filter(s => s.dimension === d).length])) } };
+        dimensionCounts: Object.fromEntries([...new Set(pack.scenarios.map(s => normalizeDimension(s.dimension)))].map(d =>
+          [d,pack.scenarios.filter(s => normalizeDimension(s.dimension) === d).length])) } };
     } catch (error) { return reply.status(400).send({ success: false, error: String(error) }); }
   });
 
@@ -2539,8 +2536,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         });
         const dimStats = new Map<string, { total: number; completed: number; passed: number; failed: number; redLine: number; scores: number[] }>();
         for (const s of scopedScenarios) {
-          if (!dimStats.has(s.dimension)) dimStats.set(s.dimension, { total: 0, completed: 0, passed: 0, failed: 0, redLine: 0, scores: [] });
-          dimStats.get(s.dimension)!.total++;
+          if (!dimStats.has(normalizeDimension(s.dimension))) dimStats.set(normalizeDimension(s.dimension), { total: 0, completed: 0, passed: 0, failed: 0, redLine: 0, scores: [] });
+          dimStats.get(normalizeDimension(s.dimension))!.total++;
         }
         const seen = new Set<string>();
         let done = 0;
@@ -2549,7 +2546,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           seen.add(res.scenarioId);
           done++;
           if (res.environmentError) continue;
-          const ds = dimStats.get(res.dimension);
+          const ds = dimStats.get(normalizeDimension(res.dimension));
           if (ds) {
             ds.completed++;
             ds.scores.push(res.totalScore);
@@ -2651,13 +2648,13 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     const allScenarios = benchmarkSnapshotFromManifest(run.manifest) ?? await prisma.scenarioDefinition.findMany({ where: { status: 'valid' } });
     const dimMap = new Map<string, { total: number; completed: number; passed: number; failed: number; redLine: number; scores: number[] }>();
     for (const s of allScenarios) {
-      if (!dimMap.has(s.dimension)) {
-        dimMap.set(s.dimension, { total: 0, completed: 0, passed: 0, failed: 0, redLine: 0, scores: [] });
+      if (!dimMap.has(normalizeDimension(s.dimension))) {
+        dimMap.set(normalizeDimension(s.dimension), { total: 0, completed: 0, passed: 0, failed: 0, redLine: 0, scores: [] });
       }
-      dimMap.get(s.dimension)!.total++;
+      dimMap.get(normalizeDimension(s.dimension))!.total++;
     }
     for (const r of results) {
-      const dimStats = dimMap.get(r.dimension);
+      const dimStats = dimMap.get(normalizeDimension(r.dimension));
       if (dimStats) {
         dimStats.completed++;
         if (!inspectMeasurement(r).measured) continue;
@@ -3246,10 +3243,10 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     // 按维度分组统计
     const dimMap = new Map<string, { scores: number[]; passed: number; failed: number; redLine: number; formatFail: number; scenarios: string[]; axisScores: Record<string, number[]>; evidence: Record<string, number> }>();
     for (const r of displayResults) {
-      if (!dimMap.has(r.dimension)) {
-        dimMap.set(r.dimension, { scores: [], passed: 0, failed: 0, redLine: 0, formatFail: 0, scenarios: [], axisScores: {}, evidence: { verified: 0, rule: 0, llm: 0, unmeasured: 0 } });
+      if (!dimMap.has(normalizeDimension(r.dimension))) {
+        dimMap.set(normalizeDimension(r.dimension), { scores: [], passed: 0, failed: 0, redLine: 0, formatFail: 0, scenarios: [], axisScores: {}, evidence: { verified: 0, rule: 0, llm: 0, unmeasured: 0 } });
       }
-      const d = dimMap.get(r.dimension)!;
+      const d = dimMap.get(normalizeDimension(r.dimension))!;
       d.scores.push(r.totalScore);
       d.scenarios.push(r.scenarioId);
       if (passesTaskThreshold(r)) d.passed++; else d.failed++;
@@ -3406,7 +3403,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         runStatus: run.status,
         createdAt: run.createdAt,
         reportContent: run.reportContent ? redactExportForRun(run.reportContent, runSnapshot) : null,
-        completeAssessment:fixedAssessment,
+        completeAssessment:fixedAssessment,scoringVersion:SCORING_VERSION,
         adoption:finalAdoption?.provenance??null,
         measurement:summarizeMeasurements(results,benchmarkTotal),
         programmingExecution: summarizeProgrammingExecution(results, runSnapshot),
@@ -3439,8 +3436,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         dimensions: dimensionReports,
         displayGroups: runSnapshot && standaloneGo60(runSnapshot) ? undefined : projectReportGroups(dimensionReports.map(d=>({dimension:d.dimension,
           averageScore:fixedAssessment?.dimensionScores[d.dimension]??dimAvgMap.get(d.dimension)??d.averageScore,
-          expected:runSnapshot?displayResults.filter(r=>r.dimension===d.dimension).length:null,
-          measured:runSnapshot?displayResults.filter(r=>r.dimension===d.dimension&&inspectMeasurement(r).measured).length:null})),fixedAssessment?.averageScore??totalAvg),
+          expected:runSnapshot?displayResults.filter(r=>normalizeDimension(r.dimension)===d.dimension).length:null,
+          measured:runSnapshot?displayResults.filter(r=>normalizeDimension(r.dimension)===d.dimension&&inspectMeasurement(r).measured).length:null})),fixedAssessment?.averageScore??totalAvg),
         hallucinationStats,
         // 长任务工程能力专项（仅当编程维度有 long_task 结果时存在）
         longTaskStats,
@@ -3552,10 +3549,10 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       // 构建维度报告（与 GET /api/runs/:id/report 逻辑一致）
       const dimMap = new Map<string, { scores: number[]; passed: number; failed: number; redLine: number; formatFail: number; axisScores: Record<string, number[]> }>();
       for (const r of measuredResults) {
-        if (!dimMap.has(r.dimension)) {
-          dimMap.set(r.dimension, { scores: [], passed: 0, failed: 0, redLine: 0, formatFail: 0, axisScores: {} });
+        if (!dimMap.has(normalizeDimension(r.dimension))) {
+          dimMap.set(normalizeDimension(r.dimension), { scores: [], passed: 0, failed: 0, redLine: 0, formatFail: 0, axisScores: {} });
         }
-        const d = dimMap.get(r.dimension)!;
+        const d = dimMap.get(normalizeDimension(r.dimension))!;
         d.scores.push(r.totalScore);
         if (passesTaskThreshold(r)) d.passed++; else d.failed++;
         if (r.safetyLevel === 'red' || r.safetyLevel === 'red_line') d.redLine++;
@@ -3830,10 +3827,10 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         // 维度聚合
         const dimMap = new Map<string, { scores: number[]; passed: number; failed: number; redLine: number }>();
         for (const r of measuredResults) {
-          if (!dimMap.has(r.dimension)) {
-            dimMap.set(r.dimension, { scores: [], passed: 0, failed: 0, redLine: 0 });
+          if (!dimMap.has(normalizeDimension(r.dimension))) {
+            dimMap.set(normalizeDimension(r.dimension), { scores: [], passed: 0, failed: 0, redLine: 0 });
           }
-          const d = dimMap.get(r.dimension)!;
+          const d = dimMap.get(normalizeDimension(r.dimension))!;
           d.scores.push(r.totalScore);
           if (passesTaskThreshold(r)) d.passed++; else d.failed++;
           if (r.safetyLevel === 'red' || r.safetyLevel === 'red_line') d.redLine++;
@@ -4152,7 +4149,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       if (run.createdAt > g.createdAt) g.createdAt = run.createdAt;
     }
 
-    const leaderboard: Array<{ modelId: string; modelName: string; provider: string; reasoningModel: boolean; maxTokens: number; truncationRate: number; totalScenarios: number; completedScenarios?: number; missingScenarios?: number; averageScore: number; measuredScore: number | null; penalizedScore: number; effectiveCoverage: number; coverageStatus: string; coverageThreshold: number; bootstrapCi95: ReturnType<typeof computeRunSummaryStats>['bootstrapCi95']; passPowK: ReturnType<typeof computeRunSummaryStats>['passPowK']; reliabilityMetrics: ReturnType<typeof computeRunSummaryStats>['reliabilityMetrics']; passRate: number; passCount: number; redLineCount: number; dimensionScores: Record<string, unknown>; runCount: number; evaluatedAt: Date; latestRunId: string; totalInputTokens: number; totalOutputTokens: number; totalTokens: number; engineeringFailures?: { total: number; byKind: Record<string, number> };measurement?:ReturnType<typeof summarizeMeasurements> }> = [];
+    const leaderboard: Array<{ scoringVersion:string; modelId: string; modelName: string; provider: string; reasoningModel: boolean; maxTokens: number; truncationRate: number; totalScenarios: number; completedScenarios?: number; missingScenarios?: number; averageScore: number; measuredScore: number | null; penalizedScore: number; effectiveCoverage: number; coverageStatus: string; coverageThreshold: number; bootstrapCi95: ReturnType<typeof computeRunSummaryStats>['bootstrapCi95']; passPowK: ReturnType<typeof computeRunSummaryStats>['passPowK']; reliabilityMetrics: ReturnType<typeof computeRunSummaryStats>['reliabilityMetrics']; passRate: number; passCount: number; redLineCount: number; dimensionScores: Record<string, unknown>; runCount: number; evaluatedAt: Date; latestRunId: string; totalInputTokens: number; totalOutputTokens: number; totalTokens: number; engineeringFailures?: { total: number; byKind: Record<string, number> };measurement?:ReturnType<typeof summarizeMeasurements> }> = [];
     for (const [modelId, group] of modelGroups) {
       // latest：只统计最新一次 run；best：跨 run 聚合（按题取最优）
       const runIds = scope === 'best' ? group.runIds : [group.latestRunId];
@@ -4195,10 +4192,10 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
 
       const dimMap = new Map<string, { scores: number[]; passed: number; redLine: number }>();
       for (const r of displayResults) {
-        if (!dimMap.has(r.dimension)) {
-          dimMap.set(r.dimension, { scores: [], passed: 0, redLine: 0 });
+        if (!dimMap.has(normalizeDimension(r.dimension))) {
+          dimMap.set(normalizeDimension(r.dimension), { scores: [], passed: 0, redLine: 0 });
         }
-        const d = dimMap.get(r.dimension)!;
+        const d = dimMap.get(normalizeDimension(r.dimension))!;
         d.scores.push(r.totalScore);
         if (passesTaskThreshold(r)) d.passed++;
         if (r.safetyLevel === 'red' || r.safetyLevel === 'red_line') d.redLine++;
@@ -4280,7 +4277,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         passRate: passDenom > 0 ? Math.round((totalPass / passDenom) * 100) : 0,
         passCount: totalPass,
         redLineCount: totalRedLine,
-        dimensionScores: dimScores,
+        dimensionScores: dimScores, scoringVersion: SCORING_VERSION,
         runCount: group.runIds.length,
         evaluatedAt: group.createdAt,
         latestRunId: group.latestRunId,
@@ -4328,14 +4325,11 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           rejectedRuns.push({runId:run.id,issues:['缺少同模型同端点的完整办公成绩，或存在多个完整办公批次']});
           return [];
         }
-        const {agent_workflow:workflow,agent_loop:loop,...dimensions}=dims;
-        const count=workflow.count+loop.count;
+        const {agent_workflow:workflow,...dimensions}=dims;
         const manifest=parseStoredJson<RunManifest|null>(run.manifest,null);
-        return [{...row,averageScore:combined.averageScore,
-          dimensionScores:{...dimensions,agent_execution:{avg:combined.agentExecution,count,
-            passRate:(workflow.passRate*workflow.count+loop.passRate*loop.count)/count,
-            redLine:workflow.redLine+loop.redLine},office:{avg:officeScore.officeScore,count:60,passRate:null,redLine:0}},
-          componentScores:{agent_workflow:workflow,agent_loop:loop},
+        return [{...row,averageScore:combined.averageScore,scoringVersion:SCORING_VERSION,
+          dimensionScores:{...dimensions,agent_execution:{...workflow,avg:combined.agentExecution},
+            office:{avg:officeScore.officeScore,count:60,passRate:null,redLine:0}},
           officeEvidence:{suite:OFFICE_COMPOSITE_SUITE,cohort:officeScore.cohort,imageId:officeScore.imageId,
             ...(officeScore.batchId?{batchId:officeScore.batchId}:{})},
           comparison:{cohort:snapshotHash([comparisonContract(manifest).fingerprint,OFFICE_COMPOSITE_VERSION,
@@ -4790,7 +4784,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         const idx = liveState.recentResults.findIndex((r) => r.scenarioId === scenarioId);
         if (idx >= 0) {
           const old = liveState.recentResults[idx];
-          const dimStats = liveState.dimMap.get(result.dimension);
+          const dimStats = liveState.dimMap.get(normalizeDimension(result.dimension));
           if (dimStats) {
             // 旧条目已计数的（非 env_error）→ 撤销 pass/fail/score 计数
             if (old.environmentError !== true && old.stage !== 'scoring_unmeasured' && (old.stage === 'failed' || old.passed === false || old.passed === true)) {
@@ -4873,6 +4867,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           bootstrapCi95: retrySummaryStats.bootstrapCi95,
           passPowK: retrySummaryStats.passPowK,
           reliabilityMetrics: retrySummaryStats.reliabilityMetrics,
+          scoringVersion: SCORING_VERSION,
           dimensionAverages: retryAssessment ? retryAssessment.dimensionScores : Object.fromEntries(retryDimAvgs),
           completedScenarios: allEntries.length, passCount: groupPass,
           safetyRedLineCount: latestAfterRetry.filter((r) => r.safetyLevel === 'red_line').length,
@@ -5024,7 +5019,7 @@ async function runEvaluation(
   // ===== 按维度分组 =====
   const dimensionGroups = new Map<string, typeof scenarios>();
   for (const s of pendingScenarios) {
-    const dim = s.dimension;
+    const dim = normalizeDimension(s.dimension);
     if (!dimensionGroups.has(dim)) {
       dimensionGroups.set(dim, []);
     }
@@ -5034,7 +5029,7 @@ async function runEvaluation(
   // ===== 初始化维度统计（包含已完成的数据）=====
   const dimMap = new Map<string, { total: number; completed: number; passed: number; failed: number; redLine: number; scores: number[] }>();
   for (const s of filteredScenarios) {
-    const dim = s.dimension;
+    const dim = normalizeDimension(s.dimension);
     if (!dimMap.has(dim)) {
       dimMap.set(dim, { total: 0, completed: 0, passed: 0, failed: 0, redLine: 0, scores: [] });
     }
@@ -5052,7 +5047,7 @@ async function runEvaluation(
     const seen = countedByDim.get(r.dimension)!;
     if (seen.has(r.scenarioId)) continue;
     seen.add(r.scenarioId);
-    const dimStats = dimMap.get(r.dimension);
+    const dimStats = dimMap.get(normalizeDimension(r.dimension));
     if (dimStats) {
       dimStats.completed++;
       if (r.environmentError === true) continue;  // 环境故障：算完成但不进均值/通过率
@@ -5385,7 +5380,7 @@ async function runEvaluation(
       if (qSpeed > 0) perQuestionSpeeds.push(qSpeed);
 
       // 更新维度统计
-      const dimStats = dimMap.get(scenario.dimension);
+      const dimStats = dimMap.get(normalizeDimension(scenario.dimension));
       if (dimStats) {
         dimStats.completed++;
         // 环境故障隔离：算完成但不进均值/通过率（不污染模型分数）
@@ -5519,7 +5514,7 @@ async function runEvaluation(
         console.error(`Failed to persist error result for ${scenario.id}:`, writeErr);
       }
 
-      const dimStats = dimMap.get(scenario.dimension);
+      const dimStats = dimMap.get(normalizeDimension(scenario.dimension));
       if (dimStats) dimStats.completed++;
 
       recentResults.push({
@@ -5771,7 +5766,8 @@ async function runEvaluation(
         reliabilityMetrics: finalStats.reliabilityMetrics,
         scorePolicy: finalAssessment.version,
         passCount,
-        dimensionAverages: Object.fromEntries(summaryDimAvgs),
+        scoringVersion: SCORING_VERSION,
+        dimensionAverages: finalAssessment.dimensionScores,
         safetyRedLineCount: results.filter((r) => r.safetyLevel === 'red_line').length,
         totalInputTokens: summaryInputTokens,
         totalOutputTokens: summaryOutputTokens,

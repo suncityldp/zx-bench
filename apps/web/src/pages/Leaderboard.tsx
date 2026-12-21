@@ -17,7 +17,7 @@ const DIMENSION_LABELS: Record<string, string> = {
   safety_authority: '安全与权限',
   cli_deep_tasks: '深度命令行任务',
   data_extraction: '数据抽取',
-  agent_workflow: '智能体工作流',
+  agent_workflow: '智能体执行',
   instruction_following: '指令遵循',
   tool_cli_workflow: '工具/CLI/工作流',
   agent_loop: '多轮工具闭环',

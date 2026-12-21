@@ -4,12 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 
 const DB_PATH = (process.env.ZXBENCH_DB_PATH || path.resolve(import.meta.dirname, '../../../data/zxbench.db'));
-const DIMENSION_WEIGHTS = {
-  program: 0.20, reasoning_math: 0.12, hallucination_resistance: 0.12,
-  instruction_following: 0.12, safety_authority: 0.10, agent_workflow: 0.08,
-  tool_cli_workflow: 0.07, data_extraction: 0.07, cli_deep_tasks: 0.07, structured_output: 0.05,
-};
-const DIFFICULTY_WEIGHTS = { easy: 1, medium: 1.5, hard: 2, adversarial: 2.5 };
+import { savedAssessment } from './saved-assessment.mjs';
 
 const arg = process.argv[2];
 const db = new DatabaseSync(DB_PATH);
@@ -25,33 +20,10 @@ if (!arg || arg === 'glm') {
 if (!run) { console.error('run not found'); process.exit(1); }
 console.log('run:', run.id, '| name:', run.name);
 
-const results = db.prepare("SELECT scenarioId, dimension, totalScore, safetyLevel FROM ScenarioResult WHERE evalRunId = ?").all(run.id);
+const results = db.prepare("SELECT * FROM ScenarioResult WHERE evalRunId = ?").all(run.id);
 console.log('results:', results.length);
 
-// difficulty lookup
-const sids = [...new Set(results.map(r => r.scenarioId))];
-const diffLookup = {};
-for (const sid of sids) {
-  const sd = db.prepare("SELECT difficulty FROM ScenarioDefinition WHERE id = ?").get(sid);
-  diffLookup[sid] = sd ? sd.difficulty : 'medium';
-}
-
-const dimSums = {}, dimTotals = {};
-for (const r of results) {
-  const w = DIFFICULTY_WEIGHTS[diffLookup[r.scenarioId]] ?? 1;
-  dimSums[r.dimension] = (dimSums[r.dimension] || 0) + r.totalScore * w;
-  dimTotals[r.dimension] = (dimTotals[r.dimension] || 0) + w;
-}
-const dimAvgs = {};
-for (const d of Object.keys(dimSums)) dimAvgs[d] = Math.round((dimSums[d] / dimTotals[d]) * 100) / 100;
-
-let wsum = 0, wtotal = 0;
-for (const [d, avg] of Object.entries(dimAvgs)) {
-  const w = DIMENSION_WEIGHTS[d] ?? 0;
-  wsum += avg * w; wtotal += w;
-}
-const avgScore = wtotal > 0 ? Math.round((wsum / wtotal) * 100) / 100 : 0;
-
+const {averageScore:avgScore,dimensionScores:dimAvgs,scoringVersion} = savedAssessment(db,run.id,results);
 const passSeen = new Set(); let passCount = 0;
 for (const r of results) {
   if (passSeen.has(r.scenarioId)) continue;
@@ -65,7 +37,7 @@ const newSummary = {
   ...old,
   totalScenarios: old.totalScenarios ?? results.length,
   completedScenarios: results.length,
-  averageScore: avgScore,
+  scoringVersion, averageScore: avgScore,
   passCount,
   dimensionAverages: dimAvgs,
   safetyRedLineCount: redLine,

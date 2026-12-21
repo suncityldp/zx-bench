@@ -7,7 +7,6 @@ import {
   OFFICE_COMPOSITE_RELEASE,
   OFFICE_COMPOSITE_RELEASES,
   OFFICE_COMPOSITE_SUITE,
-  combineAgentExecution,
   isCompatibleOfficeReleaseHash,
   officeAnchorBatch,
   officeComposite,
@@ -50,11 +49,9 @@ describe('officeComposite formal-2.1.3 adapter', () => {
     const scores = Object.fromEntries(
       Object.keys(DIMENSION_WEIGHTS).map((key, idx) => [key, 60 + idx * 2]),
     );
-    const wWorkflow = DIMENSION_WEIGHTS.agent_workflow;
-    const wLoop = DIMENSION_WEIGHTS.agent_loop;
-    const expectedAgentExecution = (wWorkflow * scores.agent_workflow + wLoop * scores.agent_loop) / (wWorkflow + wLoop);
-    expect(combineAgentExecution(scores.agent_workflow, scores.agent_loop)).toBeCloseTo(expectedAgentExecution, 10);
-
+    const expectedAgentExecution = scores.agent_workflow;
+    expect(officeComposite({...scores,agent_loop:100},75)).toBeNull();
+    expect(officeComposite(Object.fromEntries(Object.keys(scores).map(k => [k,k==='agent_workflow'?100:0])),0)?.averageScore).toBe(10.12);
     const legacy = Object.entries(DIMENSION_WEIGHTS).reduce((total, [key, weight]) => total + weight * scores[key], 0);
     const expectedAvg = Math.round((legacy * 0.92 + 75 * 0.08) * 100) / 100;
     const result = officeComposite(scores, 75);

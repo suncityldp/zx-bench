@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { adoptCompleteResults, verifyBenchmarkPack, snapshotHash, computeSourceQuestionDimAvgs, computeWeightedTotal, summarizeMeasurements, inspectMeasurement, readMeasurementEvidence, computeDualCoverageSummary } from '@zxbench/core';
+import { SCORING_VERSION, adoptCompleteResults, verifyBenchmarkPack, snapshotHash, computeSourceQuestionDimAvgs, computeWeightedTotal, summarizeMeasurements, inspectMeasurement, readMeasurementEvidence, computeDualCoverageSummary } from '@zxbench/core';
 import type { AdoptionPolicy } from '@zxbench/core';
 import type { FastifyInstance } from 'fastify';
 import type { PrismaClient } from '@prisma/client';
@@ -78,7 +78,7 @@ export function completeAssessment(rows:any[],scenarios:any[]) {
     measuredCount: measurement.measured,
     expectedCount: measurement.expected,
   });
-  return {version:'complete-fixed-denominator-v3',averageScore:penalizedScore,
+  return {version:'complete-fixed-denominator-v3',scoringVersion:SCORING_VERSION,averageScore:penalizedScore,
     measuredScore,
     penalizedScore:coverage.penalizedScore,
     effectiveCoverage:coverage.effectiveCoverage,

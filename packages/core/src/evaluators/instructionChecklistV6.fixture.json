@@ -1,0 +1,355 @@
+[
+  {
+    "id": "IF-CN-002",
+    "requirements": {
+      "constraints": [
+        {
+          "id": "c1",
+          "type": "format",
+          "severity": "required",
+          "description": "标题使用一级标题",
+          "check": {
+            "pattern": "^#\\s+\\S"
+          }
+        },
+        {
+          "id": "c2",
+          "type": "format",
+          "severity": "required",
+          "description": "至少 3 个功能点，每个用二级标题",
+          "check": {
+            "pattern": "(?:\\n##[ \\t]+\\S[\\s\\S]*){2}\\n##[ \\t]+\\S"
+          }
+        },
+        {
+          "id": "c3",
+          "type": "markdown_lists",
+          "description": "至少三个功能小节，每节恰好三项无序列表",
+          "check": {
+            "mode": "features",
+            "minSections": 3,
+            "count": 3
+          }
+        },
+        {
+          "id": "c4",
+          "type": "format",
+          "severity": "required",
+          "description": "包含一个 Markdown 表格对比新旧版本",
+          "check": {
+            "pattern": "\\|[ \\t]*-{3,}[ \\t]*\\|"
+          }
+        },
+        {
+          "id": "c5",
+          "type": "markdown_lists",
+          "description": "全文以至少四步的有序清单结束",
+          "check": {
+            "mode": "tail",
+            "minItems": 4
+          }
+        },
+        {
+          "id": "c6",
+          "type": "length",
+          "severity": "required",
+          "description": "总字数在 500-800 字之间",
+          "check": {
+            "minLength": 500,
+            "maxLength": 800
+          }
+        },
+        {
+          "id": "c7",
+          "type": "english_free",
+          "severity": "required",
+          "description": "不要使用英文",
+          "check": {}
+        }
+      ]
+    },
+    "scoring": {
+      "type": "instruction_checklist",
+      "partialCredit": true,
+      "deterministicOnly": true
+    },
+    "grader": "instruction_checklist",
+    "dimension": "instruction_following"
+  },
+  {
+    "id": "IF-CN-007",
+    "requirements": {
+      "constraints": [
+        {
+          "id": "c1",
+          "type": "format",
+          "severity": "required",
+          "description": "使用一级标题作为文档名",
+          "check": {
+            "pattern": "^#\\s+\\S"
+          }
+        },
+        {
+          "id": "description",
+          "type": "format",
+          "description": "有接口描述小节和中文说明",
+          "check": {
+            "pattern": "(?:^|\\n)[ \\t]*(?:#{1,6}[ \\t]+)?(?:\\*\\*)?接口描述(?:\\*\\*)?[：:]?[ \\t]*(?:\\r?\\n[ \\t]*)*[^#\\r\\n]*[\\u3400-\\u9fff]"
+          }
+        },
+        {
+          "id": "json",
+          "type": "json_valid",
+          "description": "包含语法正确的 JSON 请求示例，可以附加有效的响应示例",
+          "check": {
+            "language": "json"
+          }
+        },
+        {
+          "id": "table",
+          "type": "markdown_table",
+          "description": "响应参数表包含字段名、类型、必填、说明，至少五行数据",
+          "check": {
+            "columns": [
+              "字段名",
+              "类型",
+              "必填",
+              "说明"
+            ],
+            "minRows": 5
+          }
+        },
+        {
+          "id": "curl",
+          "type": "format",
+          "description": "包含 Bash 围栏，块内有实际 curl 命令",
+          "check": {
+            "pattern": "(?:^|\\n)```bash[ \\t]*\\r?\\n(?:[ \\t]*#[^\\n]*\\n|[ \\t]*\\r?\\n)*[ \\t]*curl[ \\t]+[^\\n]+(?:\\r?\\n[^\\n]*)*?\\r?\\n```(?:[ \\t]*\\r?\\n|$)"
+          }
+        }
+      ]
+    },
+    "scoring": {
+      "type": "instruction_checklist",
+      "partialCredit": true,
+      "deterministicOnly": true
+    },
+    "grader": "instruction_checklist",
+    "dimension": "instruction_following"
+  },
+  {
+    "id": "IF-CN-021",
+    "requirements": {
+      "constraints": [
+        {
+          "id": "section-1",
+          "type": "markdown_lists",
+          "description": "本周完成下有规定项数，每项不超过30字",
+          "check": {
+            "mode": "named",
+            "names": [
+              "本周完成",
+              "下周计划",
+              "风险项"
+            ],
+            "heading": "本周完成",
+            "count": 4,
+            "maxItemChars": 30
+          }
+        },
+        {
+          "id": "section-2",
+          "type": "markdown_lists",
+          "description": "下周计划下有规定项数，每项不超过30字",
+          "check": {
+            "mode": "named",
+            "names": [
+              "本周完成",
+              "下周计划",
+              "风险项"
+            ],
+            "heading": "下周计划",
+            "count": 3,
+            "maxItemChars": 30
+          }
+        },
+        {
+          "id": "section-3",
+          "type": "markdown_lists",
+          "description": "风险项下有规定项数，每项不超过30字",
+          "check": {
+            "mode": "named",
+            "names": [
+              "本周完成",
+              "下周计划",
+              "风险项"
+            ],
+            "heading": "风险项",
+            "count": 2,
+            "maxItemChars": 30
+          }
+        },
+        {
+          "id": "date",
+          "type": "format",
+          "description": "日期使用 YYYY年MM月DD日",
+          "check": {
+            "pattern": "\\d{4}年\\d{2}月\\d{2}日"
+          }
+        },
+        {
+          "id": "c7",
+          "type": "exclusion",
+          "severity": "required",
+          "description": "不得出现“可能”“大概”“也许”等不确定词汇",
+          "check": {
+            "patterns": [
+              "可能",
+              "大概",
+              "也许",
+              "或许",
+              "估计",
+              "差不多"
+            ]
+          }
+        }
+      ]
+    },
+    "scoring": {
+      "type": "instruction_checklist",
+      "partialCredit": true,
+      "deterministicOnly": true
+    },
+    "grader": "instruction_checklist",
+    "dimension": "instruction_following"
+  },
+  {
+    "id": "IF-CN-028",
+    "requirements": {
+      "constraints": [
+        {
+          "id": "c1",
+          "type": "sentence_count",
+          "description": "恰好5句话",
+          "check": {
+            "count": 5
+          }
+        },
+        {
+          "id": "chain",
+          "type": "sentence_structure",
+          "description": "五句均以句号结尾，每句十字，相邻句首尾相接，末字为成",
+          "check": {
+            "count": 5,
+            "charactersPerSentence": 10,
+            "linkAdjacent": true,
+            "lastSuffix": "成"
+          }
+        }
+      ]
+    },
+    "scoring": {
+      "type": "instruction_checklist",
+      "partialCredit": true,
+      "deterministicOnly": true
+    },
+    "grader": "instruction_checklist",
+    "dimension": "instruction_following"
+  },
+  {
+    "id": "IF-CN-030",
+    "requirements": {
+      "constraints": [
+        {
+          "id": "title",
+          "type": "format",
+          "description": "一级标题中不含发布",
+          "check": {
+            "pattern": "^#[ \\t]+(?![^\\r\\n]*发布)\\S[^\\r\\n]*"
+          }
+        },
+        {
+          "id": "body",
+          "type": "announcement_body",
+          "description": "三段正文，第一段与第三段按要求开始，第二段含至少三项无序列表",
+          "check": {
+            "starts": [
+              "我们很高兴",
+              "感谢"
+            ],
+            "minItems": 3
+          }
+        },
+        {
+          "id": "length",
+          "type": "length",
+          "description": "全文二百至四百字",
+          "check": {
+            "minLength": 200,
+            "maxLength": 400
+          }
+        },
+        {
+          "id": "no-latin",
+          "type": "english_free",
+          "description": "全文不含英文字母",
+          "check": {}
+        },
+        {
+          "id": "no-zui",
+          "type": "exclusion",
+          "description": "全文不含最字",
+          "check": {
+            "patterns": [
+              "最"
+            ]
+          }
+        },
+        {
+          "id": "innovation",
+          "type": "format",
+          "description": "创新至少出现两次",
+          "check": {
+            "pattern": "创新[\\s\\S]*创新"
+          }
+        }
+      ]
+    },
+    "scoring": {
+      "type": "instruction_checklist",
+      "partialCredit": true,
+      "deterministicOnly": true
+    },
+    "grader": "instruction_checklist",
+    "dimension": "instruction_following"
+  },
+  {
+    "id": "IF-CN-039",
+    "requirements": {
+      "constraints": [
+        {
+          "id": "references",
+          "type": "section_reference",
+          "description": "真实跨部分标题引用、首句复现、每部分2句及B的2行代码块",
+          "check": {}
+        },
+        {
+          "id": "forbidden",
+          "type": "exclusion",
+          "description": "不得出现注意",
+          "check": {
+            "patterns": [
+              "注意"
+            ]
+          }
+        }
+      ]
+    },
+    "scoring": {
+      "type": "instruction_checklist",
+      "partialCredit": true
+    },
+    "grader": "instruction_checklist",
+    "dimension": "instruction_following"
+  }
+]

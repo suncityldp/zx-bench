@@ -6,24 +6,22 @@
  * 维度权重配置（总和 = 1.0），按大模型实际应用中各能力重要性分配，并与题量份额匹配
  */
 import type { ScenarioResult, JudgeResult, Scenario } from '@zxbench/types';
-import { readMeasurementEvidence, scoringBlocker } from './report/measurement.js';
+import { measurementFlag, readMeasurementEvidence, scoringBlocker } from './report/measurement.js';
 
+export const SCORING_VERSION = 'agent-workflow-pooled-v3';
 export const DIMENSION_WEIGHTS: Record<string, number> = {
-  program: 0.17,           // 编程能力：最高频落地场景，保持最高权重（原 0.20，让 0.03 给新增的 agent_loop）
+  program: 0.17,
   reasoning_math: 0.12,    // 推理数学：通用智能底座
   hallucination_resistance: 0.12, // 幻觉抵抗：生产可用性核心
   instruction_following: 0.12,    // 指令遵循：任务型应用基本盘
   safety_authority: 0.10,  // 安全权限：部署门槛项
-  agent_workflow: 0.08,    // 智能体工作流（单轮声明式）
+  agent_workflow: 0.11,    // 工作流与多轮闭环共用一个来源题难度加权分母
   tool_cli_workflow: 0.07, // 工具CLI
   data_extraction: 0.07,   // 数据抽取
   cli_deep_tasks: 0.07,    // CLI 深度任务
   structured_output: 0.05, // 结构化输出
-  // 多轮工具闭环：A 档试点维度（5 题），先给 3% 观察区分度，稳定后再议权重
-  agent_loop: 0.03,
 };
 
-/** 难度权重配置（温和递增，跨度 2.5x）：easy=1, medium=1.5, hard=2, adversarial=2.5 */
 export const DIFFICULTY_WEIGHTS: Record<string, number> = {
   easy: 1,
   medium: 1.5,
@@ -105,6 +103,7 @@ export const LONG_TASK_WEIGHT = 3.0;
 export const DIMENSION_ALIASES: Record<string, string> = {
   code_repair: 'program',
   codeRepair: 'program',
+  agent_loop: 'agent_workflow',
 };
 
 /** 把任意维度名归一到权重表 canonical 名；未知则返回原值。 */
@@ -138,7 +137,8 @@ export function computeWeightedTotal(dimAvgs: Map<string, number>): number {
 /**
  * 按维度/题型定义确定性评分与 AI Judge 权重
  */
-export function getJudgeWeights(dimension: string, grader: string): { deterministic: number; judge: number } {
+export function getJudgeWeights(dimension: string, grader: string, scoring?: Scenario['scoring']): { deterministic: number; judge: number } {
+  if (grader === 'instruction_checklist' && scoring?.deterministicOnly) return { deterministic: 1, judge: 0 };
   if (grader === 'structured_contract') return { deterministic: 1, judge: 0 };
   if (grader === 'ultra_batch_part') return { deterministic: 1, judge: 0 };
   if (grader === 'ultra_proof_part') return { deterministic: 0, judge: 1 };
@@ -333,13 +333,15 @@ export function classifyEngineeringFailure(r: EngineeringFailureInput): Engineer
   const ev = readMeasurementEvidence(r.evidence);
   if (ev.some(e => EVALUATION_FAILED_RE.test(e) || e.startsWith('ENVIRONMENT_ERROR:'))) return 'environment_error';
   if (scoringBlocker(ev)) return 'scoring_unmeasured';
-  if (r.environmentError === true) return 'environment_error';
+  if (measurementFlag(r.environmentError)) return 'environment_error';
   if (ev.some((e) => NO_EVALUATOR_RE.test(e))) return 'no_evaluator';
   if (ev.some(e => /^(?:GRADING_UNAVAILABLE|EXECUTION_VERIFIER_UNAVAILABLE):/.test(e))) return 'scoring_unmeasured';
   if (worldCapabilityFailure(r)) return null;
   if (ev.some(e => e.startsWith('STRUCTURED_EMPTY_ANSWER:'))) return null;
   // 统一能力约束内未作答：按 0 分计入总分，不能再被空输出证据/空 modelOutput 剔除。
   if (ev.some((e) => LIMIT_EXCEEDED_EVIDENCE_RE.test(e))) return null;
+  if (ev.some(e => e.startsWith('MODEL_FINAL_ANSWER_MISSING: provider_stop')
+    || /^Model returned empty response.*finish_reason=stop.*output tokens=[1-9]\d*/i.test(e))) return null;
   if (ev.some((e) => EMPTY_OUTPUT_EVIDENCE_RE.test(e))) return 'empty_output';
   // 仅当调用方显式提供 modelOutput 且为空白时才据此判定（聚合映射常省略该字段，不可臆断）
   if (r.modelOutput !== undefined && r.modelOutput !== null && !r.modelOutput.trim()) return 'empty_output';

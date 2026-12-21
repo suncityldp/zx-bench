@@ -32,7 +32,7 @@ export function mergeLiveDimensionAverages(averages: Record<string, number | nul
   if (!averages) return undefined;
   const { agent_workflow: workflow, agent_loop: loop, ...display } = averages;
   if (display.agent_execution === undefined && (workflow !== undefined || loop !== undefined)) {
-    display.agent_execution = workflow != null && loop != null ? (workflow * 8 + loop * 3) / 11 : workflow ?? loop ?? null;
+    display.agent_execution = workflow != null && loop != null ? null : workflow ?? loop ?? null;
   }
   return display;
 }

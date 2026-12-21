@@ -392,7 +392,9 @@ function makeProjectRepairEvaluator(reviewed: boolean, cachedNuget=false, cached
         envErrorReason = envInfo.reason ?? 'test environment unavailable';
         break;
       }
-      if (!reviewed && r.timedOut && executionPolicy?.coldStartTimeoutIsEnvironmentError === true) {
+      // A verdict emitted before shutdown is evidence even if the runner hangs.
+      const testVerdictObserved = /(?:^|\n)not ok \d+\b|\bAssertionError\b|\bFAIL: test_/m.test(streams);
+      if (!reviewed && r.timedOut && !testVerdictObserved && executionPolicy?.coldStartTimeoutIsEnvironmentError === true) {
         envErrorReason = 'network-required cold container test timed out';
         break;
       }

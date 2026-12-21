@@ -1,8 +1,8 @@
+import { completeAssessment } from '../reportFinalization.js';
 import { PrismaClient } from '@prisma/client';
 import {
   computeDifficultyWeightedDimAvgs,
   computeSourceQuestionDimAvgs,
-  computeWeightedTotal,
   LONG_TASK_WEIGHT,
   analyzeRunQuality,
   classifyEngineeringFailure,
@@ -58,7 +58,7 @@ try {
   }
 
   const engineeringStats = createDimAvgExclusionStats();
-  const dimensionAverages = pack.scenarios.some(s => s.benchmarkSource)
+  const measuredDimensions = pack.scenarios.some(s => s.benchmarkSource)
     ? computeSourceQuestionDimAvgs(selected,pack.scenarios,engineeringStats)
     : computeDifficultyWeightedDimAvgs(
     selected.map((row) => ({
@@ -74,7 +74,9 @@ try {
     overrides,
     engineeringStats,
   );
-  const calculatedScore = computeWeightedTotal(dimensionAverages);
+  const assessment = completeAssessment(selected,pack.scenarios);
+  const dimensionAverages = new Map(Object.entries(assessment.dimensionScores));
+  const calculatedScore = assessment.averageScore;
   let storedSummary: { averageScore?: number; completedScenarios?: number } = {};
   try { storedSummary = run.summary ? JSON.parse(run.summary) : {}; } catch { /* reported below */ }
 
@@ -88,6 +90,8 @@ try {
     selectedScenarios: selected.length,
     environmentErrors: selected.filter((row) => row.environmentError).length,
     calculatedScore,
+    scoringVersion: assessment.scoringVersion,
+    measuredDimensions: Object.fromEntries(measuredDimensions),
     dimensionAverages: Object.fromEntries(dimensionAverages),
     storedSummary: {
       averageScore: storedSummary.averageScore ?? null,
@@ -117,6 +121,9 @@ try {
     const repairedSummary = {
       ...storedSummary,
       averageScore: calculatedScore,
+      scoringVersion: assessment.scoringVersion,
+      measuredScore: assessment.measuredScore,
+      penalizedScore: assessment.penalizedScore,
       dimensionAverages: Object.fromEntries(dimensionAverages),
       completedScenarios: selected.length,
       passCount: measured.filter((row) => row.totalScore >= 60).length,

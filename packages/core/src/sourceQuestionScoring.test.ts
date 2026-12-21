@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Scenario } from '@zxbench/types';
 import { computeSourceQuestionDimAvgs } from './sourceQuestionScoring.js';
-import { createDimAvgExclusionStats } from './scoring.js';
+import { normalizeDimension, createDimAvgExclusionStats } from './scoring.js';
 
 const source = (id: string,taskCount: number) => ({ releaseId:'nine-model-adopted-2026-09-29',id,
   scenarioHash:'frozen',dimension:'agent_workflow',difficulty:'medium' as const,category:'test',taskCount });
@@ -54,7 +54,7 @@ describe('frozen selection completeness', () => {
     for(const ids of keys.values()) {
       const selected = new Set(ids);
       const changed=computeSourceQuestionDimAvgs(rows.map(row=>selected.has(row.scenarioId)?{...row,totalScore:0}:row),released);
-      const dimension=released.find(s=>s.id===ids[0])!.dimension;
+      const dimension=normalizeDimension(released.find(s=>s.id===ids[0])!.dimension);
       expect(changed.get(dimension),ids.join(',')).toBeLessThan(full.get(dimension)!);
     }
   });
@@ -73,7 +73,9 @@ describe('frozen selection completeness', () => {
     const avgs = computeSourceQuestionDimAvgs(rows, selected, stats);
     expect(stats.excludedByKind.get('incomplete_source')).toBeUndefined();
     expect(stats.excludedTotal).toBe(0);
-    expect(avgs.size).toBe(11);
+    expect(avgs.size).toBe(10);
+    expect(avgs.has('agent_workflow')).toBe(true);
+    expect(avgs.has('agent_loop')).toBe(false);
     for (const value of avgs.values()) expect(value).toBeCloseTo(100, 6);
   });
   it('still excludes a multi-instance subset source when one selected instance has an engineering failure', () => {

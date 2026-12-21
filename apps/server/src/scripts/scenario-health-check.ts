@@ -85,13 +85,7 @@ const EXECUTABLE_LANGS = new Set(['javascript', 'typescript', 'python', 'py']);
 /** codeRepair.ts 可编译检查的语言 */
 const COMPILE_CHECK_LANGS = new Set(['python', 'py', 'java', 'go', 'golang', 'rust', 'rs', 'c', 'cpp', 'c++']);
 
-/** 维度总分权重（副本：routes/index.ts + scripts/recalc-scores.ts） */
-const DIMENSION_WEIGHTS: Record<string, number> = {
-  program: 0.20, reasoning_math: 0.12, hallucination_resistance: 0.12,
-  instruction_following: 0.12, safety_authority: 0.10, agent_workflow: 0.08,
-  tool_cli_workflow: 0.07, data_extraction: 0.07, cli_deep_tasks: 0.07,
-  structured_output: 0.05,
-};
+import { DIMENSION_WEIGHTS, normalizeDimension } from '@zxbench/core';
 
 const ALL_DIMENSIONS = Object.keys(DIMENSION_WEIGHTS);
 
@@ -177,10 +171,10 @@ async function main() {
   const promptNormIndex = new Map<string, string[]>();
 
   for (const r of rows) {
-    dimCounts.set(r.dimension, (dimCounts.get(r.dimension) || 0) + 1);
-    const dd = dimDiff.get(r.dimension) || {};
+    dimCounts.set(normalizeDimension(r.dimension), (dimCounts.get(normalizeDimension(r.dimension)) || 0) + 1);
+    const dd = dimDiff.get(normalizeDimension(r.dimension)) || {};
     dd[r.difficulty] = (dd[r.difficulty] || 0) + 1;
-    dimDiff.set(r.dimension, dd);
+    dimDiff.set(normalizeDimension(r.dimension), dd);
 
     // 解析 requirements
     let req: Record<string, unknown> | unknown[] | null = null;

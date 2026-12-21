@@ -3,6 +3,7 @@ import type { Scenario } from '@zxbench/types';
 import { committedItems } from './evaluationLab/examPaper/index.js';
 import { EVIDENCE_FIELDS_VERSION, buildEvidenceClarification, EVIDENCE_CLARIFICATION_VERSION, buildEvidenceSupportRevision, EVIDENCE_SUPPORT_VERSION, buildEvidenceStatusRevision, EVIDENCE_STATUS_VERSION, buildCitationRevision, EVIDENCE_CITATIONS_VERSION, buildEvidenceFieldsRevision, buildEvidenceExam, buildRevisedEvidencePart, buildPublicEvidenceRevision, buildSchemaEvidenceRevision, usesSchemaEvidence, EVIDENCE_PUBLIC_CONTRACT_VERSION } from './evaluationLab/evidenceExam/index.js';
 import { buildExamPaper, mathPartForSnapshot } from './evaluationLab/examExpansion/index.js';
+import { resolvePrompt040 } from './evaluationLab/prompt040.js';
 import { differsOnlyByHardTimeLimit } from './evaluationLab/questionHashCompatibility.js';
 
 export interface PriorProgressiveResult {
@@ -91,10 +92,18 @@ export function buildProgressiveHistory(
   const paperParts = reviewedStage(requirements) ? [] : [...buildEvidenceExam().parts, ...buildExamPaper().parts];
   const messages: ProgressiveMessage[] = [];
   for (const id of prior) {
-    const scenario = frozenScenarios.find(item => item.id === id);
+    const priorScenario = frozenScenarios.find(item => item.id === id);
+    let scenario = priorScenario;
     const result = results.get(id);
     if (!scenario || !result) throw new Error(`Missing frozen prior part or result: ${current.id} needs ${id}`);
     const frozen = progressiveRequirements(scenario)!;
+    const revision=(scenario.requirements as {offlineRevision?:{policy?:string;notice?:string;graderVersion?:string}})?.offlineRevision;
+    const citation=revision?.policy==='citation-membership-v1';
+    if(citation){
+      if(!revision.notice||!revision.graderVersion||!scenario.promptTemplate.endsWith(revision.notice))
+        throw new Error(`Progressive paper drift: ${id}`);
+      scenario={...scenario,scenarioVersion:revision.graderVersion,promptTemplate:scenario.promptTemplate.slice(0,-revision.notice.length)};
+    }
     let keys: string[];
     if (frozen.reviewedMathStage) {
       keys = frozen.reviewedMathStage.items.map(item => item.key);
@@ -112,7 +121,7 @@ export function buildProgressiveHistory(
         : scenario.scenarioVersion === EVIDENCE_CLARIFICATION_VERSION ? buildEvidenceClarification
         : scenario.scenarioVersion === EVIDENCE_CITATIONS_VERSION ? buildCitationRevision
         : scenario.scenarioVersion === EVIDENCE_FIELDS_VERSION ? buildEvidenceFieldsRevision : undefined;
-      const part = revise && original
+      let part = revise && original
         ? revise(buildEvidenceExam().parts.find(item => item.id === id)!)
         : revisedSchema
         ? buildSchemaEvidenceRevision(buildEvidenceExam().parts.find(item => item.id === id)!)
@@ -122,6 +131,9 @@ export function buildProgressiveHistory(
         ? buildRevisedEvidencePart(buildEvidenceExam().parts.find(item => item.id === id)!)
         : original;
       if (!part) throw new Error(`Missing frozen prior part or result: ${current.id} needs ${id}`);
+      part=resolvePrompt040(part,frozen.questionHash,scenario.promptTemplate);
+      if(citation && (frozen.questionHash!==part.question.questionHash || scenario.promptTemplate!==part.question.messages[0].content))
+        throw new Error(`Progressive paper drift: ${id}`);
       if ((revisedP3 || revisedPublic || revisedSchema || revise) && (frozen.questionHash !== part.question.questionHash
           || scenario.promptTemplate !== part.question.messages[0].content)) {
         throw new Error(`Progressive paper drift: ${id}`);
@@ -139,7 +151,7 @@ export function buildProgressiveHistory(
     }
     const committed = result.environmentError ? new Map<string, unknown>()
       : committedItems(result.modelOutput, keys).items;
-    messages.push({ role: 'user', content: candidateQuestionPrompt(scenario) });
+    messages.push({ role: 'user', content: candidateQuestionPrompt(priorScenario!) });
     messages.push({ role: 'assistant', content: committed.size
       ? [...committed].map(([item, answer]) => JSON.stringify({ item, answer })).join('\n')
       : '本问未提交完整答案。' });

@@ -1,3 +1,4 @@
+import { SCORING_VERSION } from '../scoring.js';
 import { resolveReasoningPrompt } from '../model/reasoningPolicy.js';
 import type { RunManifest, Scenario, EvalRunConfig } from '@zxbench/types';
 import { snapshotHash } from './pack.js';
@@ -15,7 +16,8 @@ export function comparisonContract(manifest?: RunManifest | null) {
   if (manifest.config?.parallelism == null) missing.push('parallelism');
   if (!manifest.models?.[0]?.parameters) missing.push('modelParameters');
   if (!manifest.scorers?.version)missing.push('scorerVersion');
-  const fields = { scenarios:manifest.benchmarkPack?.scenarios?.map(s=>({id:s.id,hash:s.scenarioHash,version:s.scenarioVersion,grader:s.graderVersion})).sort((a,b)=>a.id.localeCompare(b.id)),
+  if (manifest.scoringVersion != null && manifest.scoringVersion !== SCORING_VERSION) missing.push('scoringVersion');
+  const fields = { ...(manifest.scoringVersion != null ? {scoringVersion:manifest.scoringVersion} : {}), scenarios:manifest.benchmarkPack?.scenarios?.map(s=>({id:s.id,hash:s.scenarioHash,version:s.scenarioVersion,grader:s.graderVersion})).sort((a,b)=>a.id.localeCompare(b.id)),
     scorer:manifest.scorers?.version,...(manifest.artifactIdentity?{artifactIdentity:manifest.artifactIdentity.hash}:{}), config:manifest.config, systemPromptHash:manifest.systemPromptHash,
     toolSchemaHash:manifest.toolSchemaHash, judge:manifest.judgeModels,
     parameters:manifest.models?.[0]?.parameters, environment:manifest.environment,

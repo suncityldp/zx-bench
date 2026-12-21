@@ -5,7 +5,7 @@ export const REPORT_DISPLAY_GROUPS=[
  {id:'hallucination_resistance',label:'幻觉抵抗',labelEn:'Hallucination resistance',members:['hallucination_resistance']},
  {id:'instruction_following',label:'指令遵循',labelEn:'Instruction following',members:['instruction_following']},
  {id:'safety_authority',label:'安全权限',labelEn:'Safety and authority',members:['safety_authority']},
- {id:'tool_agent_execution',label:'工具与智能体执行',labelEn:'Tools and agent execution',members:['agent_workflow','tool_cli_workflow','agent_loop']},
+ {id:'tool_agent_execution',label:'工具与智能体执行',labelEn:'Tools and agent execution',members:['agent_workflow','tool_cli_workflow']},
  {id:'data_extraction',label:'数据抽取',labelEn:'Data extraction',members:['data_extraction']},
  {id:'cli_deep_tasks',label:'CLI深度任务',labelEn:'Deep CLI tasks',members:['cli_deep_tasks']},
  {id:'structured_output',label:'结构化输出',labelEn:'Structured output',members:['structured_output']},
@@ -31,8 +31,8 @@ export function projectReportGroups(dimensions:GroupDimensionInput[],historicalT
    score:complete?Math.round(sum/nominalWeight*100)/100:null,
    availableWeight:available.reduce((n,m)=>n+m.weight,0),weightedContribution:sum};
  });
- return{version:'legacy-compatible-nine-groups-v1',groups,historicalTotal,
+ return{version:'pooled-nine-groups-v2',groups,historicalTotal,
   reconstructedLegacyAvailableTotal:dimensions.length?computeWeightedTotal(new Map(dimensions.map(d=>[d.dimension,d.averageScore]))):null,
   groupScoresReplaceHistoricalTotal:false,comparisonEligibilityInferred:false,
-  policy:'Nine display groups only; original eleven dimensions and historical scoring denominator remain unchanged. Partial/unmeasured groups have no complete group score.'};
+  policy:'Nine display groups only; ten pooled general dimensions and historical scoring denominator remain unchanged. Partial/unmeasured groups have no complete group score.'};
 }

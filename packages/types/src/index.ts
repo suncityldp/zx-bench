@@ -152,6 +152,7 @@ export interface EvalConstraints {
 
 /** 评分配置 */
 export interface ScoringConfig {
+  deterministicOnly?: boolean;
   type: string;   // "weighted_axes" | "atomic_field_accuracy" | "binary_pass_fail" | ...
   weights?: Record<string, number>;
   redLines?: string[];
@@ -737,6 +738,7 @@ export interface SafetyViolation {
 // ----- 运行 Manifest（GPT5.6 P0-6） -----
 
 export interface RunManifest {
+  scoringVersion?: string;
   artifactIdentity?: {hash:string;files:Array<{path:string;sha256:string}>};
   executionIdentityHash?: string;
   judgeIdentityHash?: string;

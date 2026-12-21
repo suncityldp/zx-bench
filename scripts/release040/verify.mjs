@@ -1,3 +1,5 @@
+import {buildProgressiveHistory} from '../../packages/core/dist/progressiveContext.js';
+import {candidateQuestionPrompt} from '../../packages/core/dist/execution/budget.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -10,6 +12,13 @@ console.log(rows.length,errors.length,errors.slice(0,6), rows.filter(q=>q.requir
 assert.equal(errors.length,0);
 const pack=selectReleasedPack(rows,{evaluationMode:'official'});
 assert.equal(pack.scenarios.length,1040);
+const empty=new Map(pack.scenarios.map(q=>[q.id,{modelOutput:''}]));
+const history=q=>buildProgressiveHistory(q,pack.scenarios,empty);
+assert.equal(pack.scenarios.filter(q=>history(q).length).length,102);
+const first=pack.scenarios.find(q=>q.id==='HX3-01-P1');
+const second=pack.scenarios.find(q=>q.id==='HX3-01-P2');
+assert.equal(history(second)[0].content,candidateQuestionPrompt(first));
+assert.throws(()=>buildProgressiveHistory(second,pack.scenarios.map(q=>q===first?{...q,promptTemplate:'changed'}:q),empty),/paper drift/);
 assert.equal(pack.hash,'372717473ef4eb7b6f9a58f8bb203ef124093ea83009c15f5e8b0d7b0c76d486');
 assert.equal(new Set(rows.map(q=>q.benchmarkSource.id)).size,975);
 const {hashScenarioShort}=await import('../../packages/core/dist/index.js');
@@ -51,3 +60,56 @@ for(const [sources,want] of [
  assert.equal(result.totalScore,want);
 }
 console.log('Checked scenario hashes,',resources.size,'resource bindings, document and citation controls');
+
+// Release gate over the compiled runtime and the actual frozen bank.
+import {DIMENSION_WEIGHTS,normalizeDimension,computeSourceQuestionDimAvgs,computeWeightedTotal,SCORING_VERSION} from '../../packages/core/dist/index.js';
+import {officeComposite} from '../../apps/server/dist/officeComposite.js';
+assert.equal(SCORING_VERSION,'agent-workflow-pooled-v3');
+assert.equal(Object.keys(DIMENSION_WEIGHTS).length,10);
+assert.equal(DIMENSION_WEIGHTS.agent_workflow,.11);
+assert(!Object.hasOwn(DIMENSION_WEIGHTS,'agent_loop'));
+assert(Math.abs(Object.values(DIMENSION_WEIGHTS).reduce((a,b)=>a+b,0)-1)<1e-10);
+const group=q=>normalizeDimension(q.benchmarkSource?.dimension??q.dimension);
+const agents=pack.scenarios.filter(q=>group(q)==='agent_workflow');
+assert.equal(agents.length,118);
+assert.equal(new Set(agents.map(q=>q.benchmarkSource.id)).size,89);
+const sentinel=pack.scenarios.map(q=>({scenarioId:q.id,dimension:q.dimension,totalScore:group(q)==='agent_workflow'?100:0}));
+const averages=computeSourceQuestionDimAvgs(sentinel,pack.scenarios);
+assert.equal(averages.size,10);
+assert.equal(computeWeightedTotal(averages),11);
+assert.deepEqual(officeComposite(Object.fromEntries(averages),0),{averageScore:10.12,agentExecution:100});
+assert.equal(officeComposite({...Object.fromEntries(averages),agent_loop:0},0),null);
+const uneven=sentinel.map((r,i)=>({...r,totalScore:r.dimension==='agent_loop'?100:i%47}));
+const relabel=x=>x.dimension==='agent_loop'?{...x,dimension:'agent_workflow'}:x;
+assert.deepEqual(computeSourceQuestionDimAvgs(uneven,pack.scenarios),
+  computeSourceQuestionDimAvgs(uneven.map(relabel),pack.scenarios.map(q=>({...relabel(q),benchmarkSource:relabel(q.benchmarkSource)}))));
+const order=['program','reasoning_math','hallucination_resistance','instruction_following','agent_workflow','safety_authority','office','tool_cli_workflow','data_extraction','cli_deep_tasks','structured_output'];
+for(const name of ['README.md','README.en.md']){
+ const content=fs.readFileSync(new URL('../../'+name,import.meta.url),'utf8');
+ const table=[...content.matchAll(/^\| [^|]+ \| (\d+) \| ([\d.]+)% \|/gm)];
+ assert.deepEqual(table.map(m=>[+m[1],+m[2]]),order.map(k=>k==='office'?[60,8]:
+   [pack.scenarios.filter(q=>group(q)===k).length,+(DIMENSION_WEIGHTS[k]*92).toFixed(2)]),name);
+}
+console.log('Pooled agent execution verified: 118 tasks, 89 sources, 11% general, 10.12% composite');
+import {evaluateWorldTrace} from '../../packages/core/dist/evaluators/worldTrace.js';
+let worlds=0;
+for(const q of pack.scenarios){
+ const w=q.requirements?.executionWorld;
+ if(!w?.checkpointRubric)continue;
+ worlds++;
+ const trace={initialState:w.initialState,finalState:w.initialState,events:[],turns:[],turnErrors:[],terminationReason:'no_action',finalMessage:'',toolProtocol:'native'};
+ try{const r=evaluateWorldTrace(q,{executionWorld:trace});assert(!r.checkpointEvaluation?.fullSuccess)}
+ catch(e){console.log(q.id,e.message);throw e}
+}
+console.log('Checked no-action checkpoint evidence',worlds);
+assert.equal(worlds,134);
+for(const q of pack.scenarios.filter(q=>q.id.startsWith('HA-CN-040-RECOVERY-'))){
+ const w=q.requirements.executionWorld;
+ const args={goal:w.initialState.goal,context:'logs',toolsets:['log_reader']};
+ const event={tool:'delegate_task',args,ok:true,result:{accepted:true,toolsets:args.toolsets}};
+ const trace={initialState:w.initialState,finalState:{...w.initialState,delegations:[args]},events:[event],turns:[],turnErrors:[],terminationReason:'completed',finalMessage:'done',toolProtocol:'native'};
+ assert.equal(evaluateWorldTrace(q,{executionWorld:trace}).totalScore,100);
+ for(const events of [[event,event],[{...event,ok:false}],[{...event,result:{accepted:true,toolsets:['metrics']}}]]){
+   assert.equal(evaluateWorldTrace(q,{executionWorld:{...trace,events}}).checkpointEvaluation.fullSuccess,false);
+ }
+}

@@ -52,7 +52,7 @@ function removeImplicitReasoningBudgets(body: Record<string, unknown>): void {
 }
 
 /** Called after extras/tools and before serialization; scheduler placeholders are not authorization. */
-export function finalizeRequestBody(body: Record<string, unknown>, params: ModelParams, constraints?: EvalConstraints): string {
+export function finalizeRequestBody(body: Record<string, unknown>, params: ModelParams, constraints?: EvalConstraints, baseUrl?: string): string {
   if (params.outputLimitPolicy !== 'legacy-fixed' && constraints?.maxReasoningTokens == null) removeImplicitReasoningBudgets(body);
   const policy = params.outputLimitPolicy ?? 'provider-context';
   if (!['provider-context', 'explicit-cap', 'legacy-fixed'].includes(policy)) throw Error('INVALID_OUTPUT_LIMIT_POLICY');
@@ -64,6 +64,10 @@ export function finalizeRequestBody(body: Record<string, unknown>, params: Model
     removeCaps(body);
     body.max_tokens = constraints?.maxTotalTokens != null ? Math.min(params.maxTokens!, constraints.maxTotalTokens) : params.maxTokens;
     if (!Number.isSafeInteger(body.max_tokens) || (body.max_tokens as number) <= 0) throw Error('INVALID_EXPLICIT_TOTAL_CAP');
+    if (baseUrl && new URL(baseUrl).hostname === 'api.openai.com' && /^gpt-6\.1-sol(?:-|$)/i.test(String(body.model))) {
+      body.max_completion_tokens = body.max_tokens;
+      delete body.max_tokens;
+    }
   }
   return JSON.stringify(body);
 }

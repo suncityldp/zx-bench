@@ -362,7 +362,7 @@ async function callModelNonStreaming(options: CallModelOptions, recorder: Genera
     let response = await fetch(url, {
       method: 'POST',
       headers,
-      body: recorder.request(finalizeRequestBody(body, effectiveParams, constraints), effectiveParams, constraints),
+      body: recorder.request(finalizeRequestBody(body, effectiveParams, constraints, config.baseUrl), effectiveParams, constraints),
       signal: controller.signal,...(dispatcher?{dispatcher}:{}),
     });
 
@@ -375,7 +375,7 @@ async function callModelNonStreaming(options: CallModelOptions, recorder: Genera
         response = await fetch(url, {
           method: 'POST',
           headers,
-          body: recorder.request(finalizeRequestBody(clampedBody, clampedParams, constraints), clampedParams, constraints),
+          body: recorder.request(finalizeRequestBody(clampedBody, clampedParams, constraints, config.baseUrl), clampedParams, constraints),
           signal: controller.signal,...(dispatcher?{dispatcher}:{}),
         });
         recorder.headers(response);
@@ -438,7 +438,7 @@ async function callModelStreaming(options: CallModelOptions, recorder: Generatio
     const response = await fetch(url, {
       method: 'POST',
       headers,
-      body: recorder.request(finalizeRequestBody(body, effectiveParams, constraints), effectiveParams, constraints),
+      body: recorder.request(finalizeRequestBody(body, effectiveParams, constraints, config.baseUrl), effectiveParams, constraints),
       signal: controller.signal,...(dispatcher?{dispatcher}:{}),
     });
 
@@ -448,14 +448,14 @@ async function callModelStreaming(options: CallModelOptions, recorder: Generatio
       const clampedParams = resolveClampedExplicitParams(config, effectiveParams, response.status, errorText);
       if (clampedParams) {
         const clampedBody = { ...body, max_tokens: clampedParams.maxTokens };
-        return await fetchAndParseStream(url, headers, JSON.parse(finalizeRequestBody(clampedBody, clampedParams, constraints)), controller.signal, requestStartTime, timeoutMs, clampedParams.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher,clampedParams,constraints);
+        return await fetchAndParseStream(url, headers, JSON.parse(finalizeRequestBody(clampedBody, clampedParams, constraints, config.baseUrl)), controller.signal, requestStartTime, timeoutMs, clampedParams.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher,clampedParams,constraints);
       }
       // 如果不支持 stream_options，回退到不带 stream_options 的流式
       if (options.retryUnsupportedStreamOptions!==false && response.status === 400 && errorText.includes('stream_options')) {
         console.warn(`[caller] Provider doesn't support stream_options, retrying without it`);
         const body2 = { ...body };
         delete (body2 as Record<string, unknown>).stream_options;
-        return await fetchAndParseStream(url, headers, JSON.parse(finalizeRequestBody(body2, effectiveParams, constraints)), controller.signal, requestStartTime, timeoutMs, effectiveParams.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher,effectiveParams,constraints);
+        return await fetchAndParseStream(url, headers, JSON.parse(finalizeRequestBody(body2, effectiveParams, constraints, config.baseUrl)), controller.signal, requestStartTime, timeoutMs, effectiveParams.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher,effectiveParams,constraints);
       }
       throw new Error(`Model API error ${response.status}: ${errorText}`);
     }
