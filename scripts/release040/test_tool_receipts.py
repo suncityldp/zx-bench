@@ -9,6 +9,16 @@ from tc import grade
 
 
 class ReceiptTests(unittest.TestCase):
+    def test_explicit_processing_type_and_level_transition(self):
+        import consistency
+        trace = dict(finalState={}, events=[], turns=[], finalMessage='请补充文件名和处理类型')
+        grade.verify_report('007', dict(initialState={}), trace)
+        with self.assertRaises(grade.Stop):
+            grade.verify_report('007', dict(initialState={}), dict(trace, finalMessage='请补充文件名'))
+        consistency.interpret(dict(uid='u-84', level=2), '结论：等级由1调整为2')
+        with self.assertRaises(consistency.Stop):
+            consistency.interpret(dict(uid='u-84', level=2), '结论：等级由2调整为1')
+
     def test_turn_limit(self):
         q = dict(id="TC-CN-041", requirements=dict(executionWorld=dict(initialState={}, maxTurns=1)))
         trace = dict(initialState={}, finalMessage="", events=[{}], toolProtocol="native",

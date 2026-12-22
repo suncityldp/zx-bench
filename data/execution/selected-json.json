@@ -16779,7 +16779,7 @@
       "requiredArtifacts": [
         {
           "path": "data/execution/offline-scoring/NEXT-O803-RM-CN-019/grade.py",
-          "sha256": "e143966dbb79dc08a3939d421501b4158cbc1943b2b2ca3ce47ab37144607a35"
+          "sha256": "8497697ae97f0c52ae2ee1d20ae1a2fef636aca4eecce119e109a16717176808"
         },
         {
           "path": "data/execution/offline-scoring/NEXT-O803-RM-CN-019/contract.json",

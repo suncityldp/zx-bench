@@ -102,7 +102,7 @@ def interpret(x,text):
         if len(parts)>1 and not re.search(r'(?:等级|level|升至|升级为|更新为).{0,8}\d',last):
             last=parts[-2]
         last=re.sub(r'(?:原|旧)(?:等级|level)[:=]?\d+', '', last)
-        matches=re.findall(r'(?:等级(?:level)?|level|更新为|升至|升级为|设为)(?:已(?:从|由)\d更新为|均为|判定为|应为|为|是|[:=])?(并非|不是|不为)?(\d+)',last)
+        matches=re.findall(r'(?:等级(?:level)?|level|更新为|升至|升级为|设为)(?:(?:已)?(?:从|由)\d+(?:更新|调整)为|均为|判定为|应为|为|是|[:=])?(并非|不是|不为)?(\d+)',last)
         if not matches:
             matches=re.findall(r'(?:更新为|升至|升级为|设为)(并非|不是)?(\d+)',s)
         check(all((int(n)==x['level'])!=bool(neg) for neg,n in matches),'最终等级相反')

@@ -2,6 +2,21 @@ import {describe,expect,it} from 'vitest'
 import {recoverDelivery,deliveryFailure} from './recoverDelivery.js'
 
 describe('detached delivery evidence',()=>{
+ it('unwraps a single complete portfolio without inventing a closing JSON brace',()=>{
+  const get=(s:string)=>recoverDelivery('NEXT-O803-RM-CN-004',s,'unresolved_portfolio')
+  expect(get('```json\n{"cash":"1/2"}')).toBe('{"cash":"1/2"}')
+  expect(get('```json\n{"cash":1')).toBeUndefined()
+  expect(get('```json\n{} {}')).toBeUndefined()
+ })
+ it('requires explicit matching language annotations on title literals',()=>{
+  const title='https://records.example/vocab/core#title'
+  const get=(v:unknown)=>recoverDelivery('NEXT-SO-LINKED-ARCHIVE-DATASET-WHOLE105-001',JSON.stringify({expanded:[{[title]:{en:v}}]}),'delivery_unknown')
+  const item={'@language':'en','@value':'hello'}
+  expect(JSON.parse(get(item)!).expanded[0][title]).toEqual([item])
+  expect(get({...item,'@language':'fr'})).toBeUndefined()
+  expect(get({...item,extra:1})).toBeUndefined()
+  expect(get('hello')).toBeUndefined()
+ })
  it('rejects competing submissions and recovers one fenced report',()=>{
   const reply='## 报告\n\n```json\n{"completed":[]}\n```\n说明'
   const recover=(s:string)=>recoverDelivery('NEXT-O803-IF-CN-021',s,'answer_unknown')
