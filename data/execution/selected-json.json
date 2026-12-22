@@ -15524,7 +15524,7 @@
         },
         {
           "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/grade.py",
-          "sha256": "fdbebd3f0f68c4cff6491d672fd0b1508d0a68aca4acf2b7a5a4f6384c664654"
+          "sha256": "f960b515f7ceb75a018474921e72f934061c958dbadebeed7fe964359dfaff05"
         },
         {
           "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/program_batch.py",
