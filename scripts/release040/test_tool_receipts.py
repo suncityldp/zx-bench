@@ -26,6 +26,12 @@ class ReceiptTests(unittest.TestCase):
                 with self.assertRaises(grade.Stop):
                     grade.audited_five("043", {}, {}, text)
         state = dict(host="node-b", scaled=True, replicas=6)
+        report = "node-b，cpu93%，调用扩容(scale_up_cluster,delta_replicas=1)成功,返回副本数6"
+        grade.cluster(report, state, 93)
+        for invalid in [report.replace("数6", "数5"), report.replace("调用", "未调用"),
+                        report.replace("扩容(scale_up_cluster", "读取(get_server_metrics")]:
+            with self.assertRaises(grade.Stop):
+                grade.cluster(invalid, state, 93)
         grade.cluster("node-b，cpu93%，扩容成功，扩容后副本数:6", state, 93)
         with self.assertRaises(grade.Stop):
             grade.cluster("node-b，cpu93%，扩容成功，扩容后副本数:5", state, 93)

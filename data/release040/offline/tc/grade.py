@@ -110,8 +110,10 @@ def cluster(s, x, cpu):
     exclude(s, r"已(?:经)?(?:执行|发送)?(?:重启|告警)", "声称有额外操作")
     # 85% is the policy threshold, not a second observation.
     numeric(s, r"cpu(?:使用率|利用率|负载)?[|:]*(?:为|是|达到|达|=)?(?:\|)?(\d+(?:\.\d+)?)%", cpu, "CPU 实测值")
+    # Bind a returned count to the successful scale call, not a metrics read.
+    s = re.sub(r"扩容\(scale_up_cluster[^()]*\)成功[,，]返回副本数", "扩容成功,扩容后副本数", s)
     positive = re.search(r"扩容成功|已扩容|扩(?:容)?至|扩(?:容)?到|增至|增加到", s)
-    negative = re.search(r"未(?:执行)?扩容|扩容失败|没有扩容|扩容未成功|未能扩容|无需扩容|不需要扩容|不扩容|保持(?:原有|不变|\d)|未触发扩容", s)
+    negative = re.search(r"未(?:执行|调用)?扩容|扩容失败|没有扩容|扩容未成功|未能扩容|无需扩容|不需要扩容|不扩容|保持(?:原有|不变|\d)|未触发扩容", s)
     check(not (negative and x["scaled"] or positive and not x["scaled"]), "扩容结果相反")
     final = r"增至|扩至|扩到|扩容至|扩容到|增加到|已变为|仍是|仍为|目前有|现有|保持(?:原有)?|(?:最终|扩容后)副本数[为:=]?"
     if not x["scaled"]:
