@@ -1,3 +1,4 @@
+import {recoverDelivery,deliveryFailure} from './recoverDelivery.js';
 import {reviewRoute,review040} from '../evaluators/release040.js';
 import fs from 'node:fs';
 import {boundRuntimeResource,localBenchmarkWorkspace,runtimeOutput} from '../../../../scripts/runtime-resource.mjs';
@@ -308,6 +309,20 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  let carrierExtracted=false, recoveredMalformedPolicy=false;
  if(eligibleDelivery&&!binding.semanticReviewCaseId){
   try{graded=await grade(binding,answer,out);}catch(error){failure??=String((error as Error).message);}
+  if(responseComplete && graded && graded.score==null && !graded.infrastructureError){
+   const recovered=recoverDelivery(binding.sourceId,content,graded.state);
+   if(recovered){
+    const recoveredAnswer=path.join(out,'recovered-answer.txt');
+    fs.writeFileSync(recoveredAnswer,recovered,{flag:'wx'});
+    try{
+     const result=await grade(binding,recoveredAnswer,out,'recovered');
+     if(result.state===(binding.normalScoredState??'normal_scored') && Number.isFinite(result.score)){
+      graded=result;
+      carrierExtracted=true;
+     }
+    }catch(error){failure??=String((error as Error).message);}
+   }
+  }
   const unparsedCarrier=!program&&graded&&graded.businessObserved!==true&&(graded.state==='carrier_unknown'||graded.state==='unknown_unparseable_answer');
   const recoverDegradedDiagnosis=structured&&binding.sourceId==='NEXT-O803-CP-L3-AW-PLAN-002'&&graded?.state==='unreadable_policy';
   const needsSoCn034RowNorm=binding.sourceId==='NEXT-O803-SO-CN-034'&&graded?.state==='normal_scored'&&Array.isArray(graded?.cases)&&graded.cases.some((c:any)=>Array.isArray(c?.actual)&&c.actual.some((r:any)=>r&&typeof r==='object'&&!Array.isArray(r)));
@@ -377,7 +392,8 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  // a complete response violating its explicit JSON delivery contract is measured failure.
  const invalidRosterDelivery=responseComplete&&protectedInput&&binding.sourceId==='NEXT-O803-GC-068'
   &&graded?.state==='unresolved_roster_exports'&&graded.parseSucceeded===false&&!objectParsed;
- const observed=normalScoreObserved||candidateTimeout||!!providerContextExhausted||explicitNoSubmission||invalidRosterDelivery,score=normalScoreObserved?graderScore:0;
+ const invalidDelivery=responseComplete&&protectedInput&&!failure&&deliveryFailure(binding.sourceId,content,graded);
+ const observed=invalidDelivery||normalScoreObserved||candidateTimeout||!!providerContextExhausted||explicitNoSubmission||invalidRosterDelivery,score=normalScoreObserved?graderScore:0;
  const pendingSemanticReview=binding.semanticReviewCaseId&&eligibleDelivery?
   {caseId:binding.semanticReviewCaseId,state:'awaiting_certificate',sourceVersion:binding.sourceVersion}:undefined;
  const usage=responses.reduce((sum,r)=>({inputTokens:sum.inputTokens+r.usage.inputTokens,outputTokens:sum.outputTokens+r.usage.outputTokens,totalTokens:sum.totalTokens+r.usage.totalTokens}),{inputTokens:0,outputTokens:0,totalTokens:0});
@@ -416,6 +432,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
    pendingSemanticReview?'GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE':
    isPythonRuntimeFailure(failure)?'GRADING_UNAVAILABLE: PYTHON_RUNTIME_UNAVAILABLE':
    'GRADING_UNAVAILABLE: '+(program?'SELECTED_PROGRAM':structured?'SELECTED_STRUCTURED':'SELECTED_JSON')+'_NO_COMPLETE_MEASUREMENT',
+   ...(invalidDelivery?['INVALID_DELIVERY: '+graded.state]:[]),
    ...(carrierExtracted?['SELECTED_JSON_CARRIER_EXTRACTED: true']:[]),
    ...(providerContextExhausted?['STRUCTURED_EMPTY_ANSWER: provider context limit yielded no final answer']:[]),
    ...(explicitNoSubmission?['MODEL_DELIVERY_FAILURE: candidate reported an error without supplying the requested object']:[]),

@@ -326,6 +326,10 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
   graded={...graded,score:verified.score,full:verified.full,state:verified.score===null?'unresolved':(binding.normalScoredState??'normal_scored')};
  }
  const infraFailure=isSource11InfraFailure(termination,failure);
+ const missingPlan=scenario.id==='NEXT-O803-TC-CN-033' && !failure && !infraFailure && termination==='turn_limit'
+  && capture?.protectedInput===true && capture?.available && capture?.parseSucceeded && capture?.physicalHandoffAvailable===false
+  && graded?.state==='unknown_no_physical_handoff' && toolEvents.some(e=>e.ok===false && e.errorClass==='PROBE_ORDER');
+ if(missingPlan)graded={...graded,score:0,state:binding.normalScoredState??'normal_scored',businessFull:false,businessScore:0};
  const observed=!infraFailure&&graded?.state===(binding.normalScoredState??'normal_scored')&&typeof graded.score==='number',score=observed?graded.score:0;
  const modelOutput=capture?.capture?.artifact?fs.readFileSync(capture.capture.artifact.path,'utf8'):finalMessage;
  const usage=responses.reduce((a,r)=>({inputTokens:a.inputTokens+r.usage.inputTokens,outputTokens:a.outputTokens+r.usage.outputTokens,totalTokens:a.totalTokens+r.usage.totalTokens}),{inputTokens:0,outputTokens:0,totalTokens:0});

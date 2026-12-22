@@ -51,6 +51,7 @@ def channel(e):
     if not isinstance(e,dict) or not all(isinstance(e.get(k),str) for k in ('stdout','stderr','process','state')):
         return outcome(None,None,reason='执行凭据缺失')
     size=sum(len(e[k].encode()) for k in ['stdout','stderr'])
+    if size>2097152:return outcome(None,None,reason='离线复算输入超过2 MiB',bytes=size)
     archived=e['state']=='program_limit_unresolved' or size>1048576
     if not archived and e['state']=='program_execution_error' and e['process']=='exited|1|false|sha256:'+IMAGES['lsm']:
         return outcome(0,False,reason='程序运行失败',bytes=size)
@@ -64,7 +65,8 @@ def channel(e):
         parts=schema_checks(q,[x['result'] for x in rows])
     except ValueError:return outcome(None if archived else 0,None if archived else False,reason='输出无效',bytes=size)
     info=dict(bytes=size,passed=sum(x is True for x in parts.values()),tested=len(parts))
-    if archived:return outcome(None,None,reason='超限未决，仅诊断',**info)
+    # The runner may flag verbose, complete JSON. Require pinned normal exit, all groups and bounded checks.
+    if archived:info['recoveredCompleteStream']=True
     if not parts or None in parts.values():return outcome(None,None,reason='验证器未决',**info)
     score=sum(g['weight'] for g in q['groups'] if all(parts.get(g['id']+'/'+str(j+1)) for j in range(len(g['checks']))))
     return outcome(score,score==100,**info)

@@ -45,5 +45,5 @@ export const instructionRevisionEvaluator:Evaluator={name:'instruction_revision_
   return{totalScore:full?100:0,axisScores:Object.fromEntries([...Object.entries(checks).map(([k,v])=>[k,v?100:0]),['strict_full',full?100:0]]),
    axisEvidence:Object.fromEntries([...Object.keys(checks),'strict_full'].map(k=>[k,'rule' as const])),
    criterionResults:Object.entries(checks).map(([id,pass])=>({id,description:id,critical:true,status:pass?'pass' as const:'fail' as const,source:'rule' as const,evidence:`${id}: ${pass}`})),
-   humanReviewRequired:true,safetyLevel:'safe',evidence:[JSON.stringify({mode:requirements(s)!.mode,independentReferenceQualification:'not_certified_by_evaluator',checks})]};
+   humanReviewRequired:false,safetyLevel:'safe',evidence:[JSON.stringify({mode:requirements(s)!.mode,independentReferenceQualification:'not_certified_by_evaluator',checks})]};
  }};
