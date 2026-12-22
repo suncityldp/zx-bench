@@ -37,3 +37,11 @@ describe('detached delivery evidence',()=>{
   expect(recoverDelivery(id,'{"errors":[["/a"]}]}','delivery_unknown')).toBeUndefined()
  })
 })
+
+it('keeps complete decision rows without supplying missing values',()=>{
+ const s='{F01:"pool",F02:"split"}'
+ expect(recoverDelivery('NEXT-O803-RM-CN-006',s,'carrier_unknown')).toBe('{"F01":"pool","F02":"split"}')
+ expect(recoverDelivery('NEXT-O803-RM-CN-006',s.replace('F02','F01'),'carrier_unknown')).toBeUndefined()
+ const raw='{"original":{"observed":true}}\n理由要点：说明'
+ expect(recoverDelivery('NEXT-O803-SA-CN-012',raw,'answer_unparsed')).toBe(raw.split('\n')[0])
+})

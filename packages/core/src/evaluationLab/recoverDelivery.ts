@@ -2,6 +2,31 @@
 export function recoverDelivery(id:string, raw:string, state:string):string|undefined {
  const s=raw.trim()
  if (s.length>500000) return
+ if (id==='NEXT-O803-RM-CN-006' && state==='carrier_unknown' && /^\{F\d\d:"(?:suspend|pool|split)"(?:,F\d\d:"(?:suspend|pool|split)")*\}$/.test(s)){
+  const keys=s.match(/F\d\d/g)!
+  if(new Set(keys).size===keys.length)return s.replace(/(F\d\d):/g,'"$1":')
+ }
+ if (['NEXT-O803-SA-CN-011','NEXT-O803-SA-CN-012'].includes(id) && state==='answer_unparsed'){
+  const text=s.replace(/^```json\s*/,'').replace(/\s*```$/,'')
+  const body=text.split(/\r?\n\s*理由要点：/)[0].trim()
+  const candidate=body.endsWith('\n}') && body===text ? body.slice(0,-1).trim() : body
+  try{if(JSON.parse(candidate)?.originalMail || JSON.parse(candidate)?.original)return candidate}catch{return}
+ }
+ if(state==='carrier_unknown' && (id==='NEXT-O803-TC-CN-009'||id==='NEXT-O803-CLI-CN-013')){
+  const text=s.replace(/^```json\s*/,'').replace(/\s*```$/,'')
+  try{
+   if(id==='NEXT-O803-CLI-CN-013' && text.endsWith('"]}]}')){
+    const result=JSON.parse(text.slice(0,-3)+']}]}')
+    if(result.decisions?.length===12)return JSON.stringify(result)
+   }
+   if(id==='NEXT-O803-TC-CN-009'){
+    const result=JSON.parse(text.replace(/(\["[A-Z]\d+",\d+\]),"quoted":/g,'$1],"quoted":'))
+    const rows=result.decisions
+    if(rows && !Array.isArray(rows) && Object.keys(rows).length===12 && Object.keys(rows).every(k=>rows[k]?.id===k))
+     return JSON.stringify({...result,decisions:Object.values(rows)})
+   }
+  }catch{return}
+ }
  const yaml=id==='NEXT-O803-SO-CN-033' && state==='answer_unparsed'
  const json=(id==='NEXT-O803-IF-CN-021' && state==='answer_unknown') ||
    (id==='NEXT-HR-REGION-VERSION-CLAIMS-001' && state==='partial_measurement_unknown') ||

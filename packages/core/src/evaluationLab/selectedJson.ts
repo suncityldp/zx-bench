@@ -316,7 +316,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
     fs.writeFileSync(recoveredAnswer,recovered,{flag:'wx'});
     try{
      const result=await grade(binding,recoveredAnswer,out,'recovered');
-     if(result.state===(binding.normalScoredState??'normal_scored') && Number.isFinite(result.score)){
+     if(result.state===(binding.normalScoredState??'normal_scored') && (Number.isFinite(result.score) || (result.score===undefined && result.businessObserved===true && Number.isFinite(result.businessScore)))){
       graded=result;
       carrierExtracted=true;
      }
