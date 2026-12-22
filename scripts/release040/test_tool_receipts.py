@@ -1,0 +1,35 @@
+"""Offline regression checks. No saved model responses required."""
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'data/release040/offline'))
+from tc import grade
+
+
+class ReceiptTests(unittest.TestCase):
+    def test_turn_limit(self):
+        q = dict(id="TC-CN-041", requirements=dict(executionWorld=dict(initialState={}, maxTurns=1)))
+        trace = dict(initialState={}, finalMessage="", events=[{}], toolProtocol="native",
+                     terminationReason="turn_limit", turns=[dict(assistantRaw="working", calls=[{}], finishReason="tool_calls")])
+        base = dict(full=False, score=8)
+        result = grade.grade(q, trace, base)
+        self.assertEqual((result["score"], result["verdict"]), (8, grade.BAD))
+        trace["events"] = []
+        self.assertEqual(grade.grade(q, trace, base)["verdict"], grade.OPEN)
+
+    def test_reports(self):
+        with patch.object(grade, 'facts', return_value=dict(city="北京", temperature=18)), patch.object(grade, 'interpret'):
+            grade.audited_five("043", {}, {}, "北京晴，温度18。")
+            for text in ["北京晴，温度19。", "北京晴，并非温度18。", "北京晴，温度18°f"]:
+                with self.assertRaises(grade.Stop):
+                    grade.audited_five("043", {}, {}, text)
+        state = dict(host="node-b", scaled=True, replicas=6)
+        grade.cluster("node-b，cpu93%，扩容成功，扩容后副本数:6", state, 93)
+        with self.assertRaises(grade.Stop):
+            grade.cluster("node-b，cpu93%，扩容成功，扩容后副本数:5", state, 93)
+
+
+if __name__ == '__main__':
+    unittest.main()

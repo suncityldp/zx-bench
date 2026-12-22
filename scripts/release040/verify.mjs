@@ -19,7 +19,7 @@ const first=pack.scenarios.find(q=>q.id==='HX3-01-P1');
 const second=pack.scenarios.find(q=>q.id==='HX3-01-P2');
 assert.equal(history(second)[0].content,candidateQuestionPrompt(first));
 assert.throws(()=>buildProgressiveHistory(second,pack.scenarios.map(q=>q===first?{...q,promptTemplate:'changed'}:q),empty),/paper drift/);
-assert.equal(pack.hash,'372717473ef4eb7b6f9a58f8bb203ef124093ea83009c15f5e8b0d7b0c76d486');
+assert.equal(pack.hash,'9c1ea5623931bed12417f0ae484f56629c7af812af8dadd70704da47acd3271c');
 assert.equal(new Set(rows.map(q=>q.benchmarkSource.id)).size,975);
 const {hashScenarioShort}=await import('../../packages/core/dist/index.js');
 const resources=new Map();
@@ -30,6 +30,14 @@ for(const q of pack.scenarios){
    const {path,sha256}=req.binding;
    if(!resources.has(path))resources.set(path,createHash('sha256').update(fs.readFileSync(new URL('../../'+path,import.meta.url))).digest('hex'));
    assert.equal(resources.get(path),sha256,q.id);
+   if(req===q.requirements.nativeSource){
+    const data=JSON.parse(fs.readFileSync(new URL('../../'+path,import.meta.url)));
+    const binding=data.sources.find(s=>s.sourceId===q.id);
+    for(const file of binding.requiredArtifacts.filter(f=>f.path.endsWith('/hidden-grader.json'))){
+     const actual=createHash('sha256').update(fs.readFileSync(new URL('../../'+file.path,import.meta.url))).digest('hex');
+     assert.equal(actual,file.sha256,file.path);
+    }
+   }
   }
  }
 }

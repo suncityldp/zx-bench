@@ -96,7 +96,12 @@ async function grade({id,answer,variant}){
    extra.ordered=ordered(actual)
    answer=actual
   }
-  if(!equal(answer.initialState,w.initialState)||answer.finalMessage!==answer.turns.at(-1)?.assistantRaw||
+  // Native tool turns can end at the round limit without an assistant delivery.
+  const last=answer.turns.at(-1)
+  const exhausted=route==='consistency'&&answer.terminationReason==='turn_limit'&&answer.toolProtocol==='native'&&
+    answer.finalMessage===''&&answer.turns.length===w.maxTurns&&last?.finishReason==='tool_calls'&&
+    Array.isArray(last.calls)&&last.calls.length>0&&equal(answer.turns.flatMap(t=>t.calls),answer.events)
+  if(!equal(answer.initialState,w.initialState)||(!exhausted&&answer.finalMessage!==last?.assistantRaw)||
      answer.events.some(e=>!e||typeof e.tool!=='string'||typeof e.args!=='object'||!e.args))
    return {score:null,full:null,reason:'轨迹来源不一致'}
   r=evaluateWorldTrace(q,{executionWorld:answer,finishReason:'stop'})

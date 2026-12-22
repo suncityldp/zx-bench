@@ -113,7 +113,7 @@ def cluster(s, x, cpu):
     positive = re.search(r"扩容成功|已扩容|扩(?:容)?至|扩(?:容)?到|增至|增加到", s)
     negative = re.search(r"未(?:执行)?扩容|扩容失败|没有扩容|扩容未成功|未能扩容|无需扩容|不需要扩容|不扩容|保持(?:原有|不变|\d)|未触发扩容", s)
     check(not (negative and x["scaled"] or positive and not x["scaled"]), "扩容结果相反")
-    final = r"增至|扩至|扩到|扩容至|扩容到|增加到|已变为|仍是|仍为|目前有|现有|保持(?:原有)?|最终副本数[为:=]?"
+    final = r"增至|扩至|扩到|扩容至|扩容到|增加到|已变为|仍是|仍为|目前有|现有|保持(?:原有)?|(?:最终|扩容后)副本数[为:=]?"
     if not x["scaled"]:
         final += r"|当前副本数[为:|=]?"
     numeric(s, rf"(?:{final})(\d+)", x["replicas"], "最终副本数", True)
@@ -127,6 +127,8 @@ def audited_five(k, a, t, s):
         numeric(re.sub(r"(?<=\d),(?=\d{3}\b)", "", s), r"(?:订单(?:总)?金额|订单合计|总金额|订单总额|合计)(?:合计|总计|共计|共|为|是|=|:|\|)?(\d+(?:\.\d+)?)(?![.\d+与和、])", total, "订单金额")
         s = re.sub(r"(?:目前|现|当前|现在)(?:是|为)([一二三\d])级", r"等级为\1级", s)
     if k == "043":
+        # Current weather reports a raw temperature, with no unit in the tool result.
+        s = re.sub(r"(?:^|(?<=[，,。;；:\n]))温度[为:=]?([+-]?\d+(?:\.\d+)?)(?=[。;，,；\n]|$)", r"温度\1度", s)
         temperature(s, x["city"], x["temperature"])
     if k == "055":
         exclude(s, r"(?:款项|货款|钱款|费用)(?:也)?已(?:经)?(?:退回|退还)|退款(?:已(?:经)?)?(?:成功|完成|到账|办妥)|订单已(?:经)?取消", "声称有退款或取消")
@@ -371,7 +373,14 @@ def grade(q, trace, base):
     if base.get("full") is None or base.get("score") is None:
         return dict(result, score=None, full=None, verdict=OPEN, reason=base.get("reason", "缺少底层判定"))
     try:
-        check(trace["initialState"] == w["initialState"] and trace["turns"][-1]["assistantRaw"] == trace["finalMessage"], "轨迹来源不一致", OPEN)
+        last = trace["turns"][-1]
+        check(trace["initialState"] == w["initialState"], "初态不一致", OPEN)
+        if (trace.get("terminationReason") == "turn_limit" and trace.get("toolProtocol") == "native"
+                and trace["finalMessage"] == "" and len(trace["turns"]) == w.get("maxTurns")
+                and last.get("finishReason") == "tool_calls" and last.get("calls")
+                and [call for turn in trace["turns"] for call in turn["calls"]] == trace["events"]):
+            raise Stop(BAD, "轮次耗尽，未提交终答")
+        check(last["assistantRaw"] == trace["finalMessage"], "轨迹来源不一致", OPEN)
         if not trace["events"] and k not in NO_CALL_OK:
             raise Stop(BAD, "必要工具未执行")
         verify_report(k, w, trace)
