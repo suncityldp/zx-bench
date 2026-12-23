@@ -1,0 +1,133 @@
+{
+  "sources": [
+    {
+      "key": "A112",
+      "sourceId": "NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001",
+      "originalOrdinal": 112,
+      "sourceVersion": "1.3.0-multi-profile-silent-migrations",
+      "dimension": "structured_output",
+      "motherGroupId": "M006",
+      "releaseDifficulty": "adversarial",
+      "gradingCoverage": "whole_source",
+      "answerFormat": "structured",
+      "structuredFormat": "text",
+      "normalScoredState": "normal_scored",
+      "publicInput": {
+        "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/task.txt",
+        "sha256": "e0699180a57ddced0b594233f3f4b29b56bb61e6a63f9b952fe4bca1c75f0d0b"
+      },
+      "messages": {
+        "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/messages.json",
+        "sha256": "4e95eb461ee7de5fe146b559941a34209bd1d54a0c41ce2b5bd4e321680d466f"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/task.txt",
+          "sha256": "e0699180a57ddced0b594233f3f4b29b56bb61e6a63f9b952fe4bca1c75f0d0b"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/contract.json",
+        "sha256": "ae9c4e08c37ff86f1939531ba0697f38059703c5dea866bb9995a35c755b39ac"
+      },
+      "sourceScope": {
+        "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/contract.json",
+        "sha256": "ae9c4e08c37ff86f1939531ba0697f38059703c5dea866bb9995a35c755b39ac"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/contract.json",
+          "sha256": "ae9c4e08c37ff86f1939531ba0697f38059703c5dea866bb9995a35c755b39ac"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/grade-A047-program.py",
+          "sha256": "392746e47a33866b74f35d464ec58b3289ed94cf880d28551e053e4a7b6be98a"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/grade-A112-schema-worker.py",
+          "sha256": "e66de43cd4fd7e9fb9b95eea429d2b6f316f494b4ddf758319b4cea04e5613df"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/grade-v041.py",
+          "sha256": "f960b515f7ceb75a018474921e72f934061c958dbadebeed7fe964359dfaff05"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/program_batch.py",
+          "sha256": "fef589b81fc30e6eaa1975d147724a88edda08d27104c2f36dfe483fe7d07025"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/grade-v041.py",
+        "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/contract.json",
+        "{answer}",
+        "{output}"
+      ],
+      "graderResultFile": "normal.json",
+      "outputRoot": "logs/qualified-json/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001",
+      "completeResponseRequired": true,
+      "originalSourceId": "NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001"
+    },
+    {
+      "sourceId": "NEXT-O803-RM-CN-019",
+      "sourceVersion": "2.0.0-overlapping-valuation-clusters",
+      "originalSourceId": "RM-CN-019",
+      "dimension": "reasoning_math",
+      "motherGroupId": "original803:source:RM-CN-019",
+      "answerFormat": "structured",
+      "structuredFormat": "text",
+      "completeResponseRequired": true,
+      "gradingCoverage": "whole_source",
+      "reviewStatus": "frozen_stage_pair_reviewed",
+      "graderResultFile": "normal.json",
+      "messages": {
+        "path": "data/execution/offline-scoring/NEXT-O803-RM-CN-019/messages.json",
+        "sha256": "72f31b1c09788a4e72ca0edd725d25b79d97cd3eaae2849256e60d17758bbc42"
+      },
+      "publicInput": {
+        "path": "data/execution/offline-scoring/NEXT-O803-RM-CN-019/task.txt",
+        "sha256": "0568b9b22f0e3b20aa050407aa63819fcbeeee4714b73c3321b38c1d45097735"
+      },
+      "publicInputs": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-O803-RM-CN-019/task.txt",
+          "sha256": "0568b9b22f0e3b20aa050407aa63819fcbeeee4714b73c3321b38c1d45097735"
+        }
+      ],
+      "qualification": {
+        "path": "data/execution/offline-scoring/NEXT-O803-RM-CN-019/contract.json",
+        "sha256": "37fc32135f84bf819dcd08a659b2abfa9e668fd446345fae85032bed34c28afd"
+      },
+      "sourceScope": {
+        "path": "data/execution/offline-scoring/NEXT-O803-RM-CN-019/contract.json",
+        "sha256": "37fc32135f84bf819dcd08a659b2abfa9e668fd446345fae85032bed34c28afd"
+      },
+      "requiredArtifacts": [
+        {
+          "path": "data/execution/offline-scoring/NEXT-O803-RM-CN-019/grade-v041.py",
+          "sha256": "8497697ae97f0c52ae2ee1d20ae1a2fef636aca4eecce119e109a16717176808"
+        },
+        {
+          "path": "data/execution/offline-scoring/NEXT-O803-RM-CN-019/contract.json",
+          "sha256": "37fc32135f84bf819dcd08a659b2abfa9e668fd446345fae85032bed34c28afd"
+        }
+      ],
+      "graderCommand": [
+        "python",
+        "-P",
+        "-B",
+        "-X",
+        "utf8",
+        "data/execution/offline-scoring/NEXT-O803-RM-CN-019/grade-v041.py",
+        "data/execution/offline-scoring/NEXT-O803-RM-CN-019/contract.json",
+        "{answer}",
+        "{output}"
+      ],
+      "outputRoot": "logs/qualified-json/NEXT-O803-RM-CN-019"
+    }
+  ]
+}

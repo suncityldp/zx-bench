@@ -1,3 +1,4 @@
+import {recoverDelivery,deliveryFailure} from './recoverDelivery.js';
 import {reviewRoute,review040} from '../evaluators/release040.js';
 import fs from 'node:fs';
 import {boundRuntimeResource,localBenchmarkWorkspace,runtimeOutput} from '../../../../scripts/runtime-resource.mjs';
@@ -201,6 +202,12 @@ async function grade(binding:Binding,answer:string,out:string,suffix=''){
 function runtimeJsonConfig(config:EvalRunConfig){
  if(config.constraints?.maxTotalTokens!=null||config.constraints?.maxAnswerTokens!=null)throw Error('SELECTED_JSON_FIXED_OUTPUT_CAP_FORBIDDEN');
 }
+export function reasoningDeadlineReached(response:ModelResponse|undefined,elapsed:number,limit:number|undefined):boolean {
+ const d=response?.generationDiagnostics?.at(-1);
+ return limit!=null&&limit>0&&elapsed>=limit&&d?.stopSource==='hard_timeout'&&d.phase==='reasoning'
+  &&d.observedChars.reasoning>0&&d.observedChars.answer===0&&!response?.content?.trim()&&!response?.toolCalls?.length;
+}
+
 export async function runQualifiedJson(options:OrchestrateOptions):Promise<ScenarioResult>{
  const {scenario,modelConfig}=options;
  const requirement=scenario.grader==='selected_complete_program'?'selectedProgram':scenario.grader==='selected_complete_structured'?'selectedStructured':'selectedJson';
@@ -302,6 +309,20 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  let carrierExtracted=false, recoveredMalformedPolicy=false;
  if(eligibleDelivery&&!binding.semanticReviewCaseId){
   try{graded=await grade(binding,answer,out);}catch(error){failure??=String((error as Error).message);}
+  if(responseComplete && graded && graded.score==null && !graded.infrastructureError){
+   const recovered=recoverDelivery(binding.sourceId,content,graded.state);
+   if(recovered){
+    const recoveredAnswer=path.join(out,'recovered-answer.txt');
+    fs.writeFileSync(recoveredAnswer,recovered,{flag:'wx'});
+    try{
+     const result=await grade(binding,recoveredAnswer,out,'recovered');
+     if(result.state===(binding.normalScoredState??'normal_scored') && (Number.isFinite(result.score) || (result.score===undefined && result.businessObserved===true && Number.isFinite(result.businessScore)))){
+      graded=result;
+      carrierExtracted=true;
+     }
+    }catch(error){failure??=String((error as Error).message);}
+   }
+  }
   const unparsedCarrier=!program&&graded&&graded.businessObserved!==true&&(graded.state==='carrier_unknown'||graded.state==='unknown_unparseable_answer');
   const recoverDegradedDiagnosis=structured&&binding.sourceId==='NEXT-O803-CP-L3-AW-PLAN-002'&&graded?.state==='unreadable_policy';
   const needsSoCn034RowNorm=binding.sourceId==='NEXT-O803-SO-CN-034'&&graded?.state==='normal_scored'&&Array.isArray(graded?.cases)&&graded.cases.some((c:any)=>Array.isArray(c?.actual)&&c.actual.some((r:any)=>r&&typeof r==='object'&&!Array.isArray(r)));
@@ -360,6 +381,8 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
   }
  }
  const graderScore=graded?.score??pinnedRuntimeScore;
+ const candidateTimeout=protectedInput&&!options.savedCandidate&&!!failure&&!content.trim()
+  &&reasoningDeadlineReached(response,Date.now()-started,runLimit);
  const providerContextExhausted=protectedInput&&!failure&&!content.trim()&&response?.finishReason==='length'
   &&response.generationDiagnostics?.some(d=>d.stopSource==='provider'&&d.providerFinishReason==='length');
  const explicitNoSubmission=responseComplete&&protectedInput&&graded?.state==='carrier_unknown'
@@ -369,11 +392,12 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  // a complete response violating its explicit JSON delivery contract is measured failure.
  const invalidRosterDelivery=responseComplete&&protectedInput&&binding.sourceId==='NEXT-O803-GC-068'
   &&graded?.state==='unresolved_roster_exports'&&graded.parseSucceeded===false&&!objectParsed;
- const observed=normalScoreObserved||!!providerContextExhausted||explicitNoSubmission||invalidRosterDelivery,score=normalScoreObserved?graderScore:0;
+ const invalidDelivery=responseComplete&&protectedInput&&!failure&&deliveryFailure(binding.sourceId,content,graded);
+ const observed=invalidDelivery||normalScoreObserved||candidateTimeout||!!providerContextExhausted||explicitNoSubmission||invalidRosterDelivery,score=normalScoreObserved?graderScore:0;
  const pendingSemanticReview=binding.semanticReviewCaseId&&eligibleDelivery?
   {caseId:binding.semanticReviewCaseId,state:'awaiting_certificate',sourceVersion:binding.sourceVersion}:undefined;
  const usage=responses.reduce((sum,r)=>({inputTokens:sum.inputTokens+r.usage.inputTokens,outputTokens:sum.outputTokens+r.usage.outputTokens,totalTokens:sum.totalTokens+r.usage.totalTokens}),{inputTokens:0,outputTokens:0,totalTokens:0});
- const trace={version:binding.dialogueUserTurns?'publication31-three-turn-v1':program?'selected-complete-program-v1':structured?'selected-structured-file-v1':'selected-complete-json-v1',events:[],terminationReason:failure?'execution_error':response?.finishReason??'no_response',failure,
+ const trace={version:binding.dialogueUserTurns?'publication31-three-turn-v1':program?'selected-complete-program-v1':structured?'selected-structured-file-v1':'selected-complete-json-v1',events:[],terminationReason:candidateTimeout?'timeout':failure?'execution_error':response?.finishReason??'no_response',failure,
   ...(binding.dialogueUserTurns?{requiredUserTurns:3,completedUserTurns:responses.filter(r=>r.finishReason==='stop'&&r.content.trim()&&!r.toolCalls?.length).length}:{}),
   attemptedModelCalls:attempts,replayed:!!options.savedCandidate,toolsAllowed:0,protectedInput,physicalDeliveryAvailable:!!content.trim(),responseComplete,completeResponseRequired:binding.completeResponseRequired??false,businessScoreObserved:observed,recordDirectory:out};
  save(path.join(out,'execution-trace.json'),trace);save(path.join(out,'closed.json'),{at:new Date().toISOString(),...trace,graderInvoked:eligibleDelivery&&!binding.semanticReviewCaseId});
@@ -404,10 +428,11 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
     secondaryArithmeticFacts:graded?.secondaryClockUnionArithmeticFacts??null,carrierExtracted,artifact:{path:answer,sha256:digest(fs.readFileSync(answer))},protectedInput,parseError,failure}} as any,
   totalScore:score,deterministicScore:score,axisCoverage:observed?1:0,axisScores:{},environmentError:!observed&&(!protectedInput||failure!==null),humanReviewRequired:!observed,
   formatParseSuccess:!recoveredMalformedPolicy&&(objectParsed||carrierExtracted),safetyLevel:'safe',escalated:false,runCount:1,scoreHistory:observed?[score]:[],verdictHistory:[],
-  evidence:[observed?(program?'SELECTED_PROGRAM_FROZEN_NORMAL_GRADE: ':structured?'SELECTED_STRUCTURED_FROZEN_NORMAL_GRADE: ':'SELECTED_JSON_FROZEN_NORMAL_GRADE: ')+score:
+  evidence:[candidateTimeout?'HARD_TIME_LIMIT: no answer at candidate deadline':observed?(program?'SELECTED_PROGRAM_FROZEN_NORMAL_GRADE: ':structured?'SELECTED_STRUCTURED_FROZEN_NORMAL_GRADE: ':'SELECTED_JSON_FROZEN_NORMAL_GRADE: ')+score:
    pendingSemanticReview?'GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE':
    isPythonRuntimeFailure(failure)?'GRADING_UNAVAILABLE: PYTHON_RUNTIME_UNAVAILABLE':
    'GRADING_UNAVAILABLE: '+(program?'SELECTED_PROGRAM':structured?'SELECTED_STRUCTURED':'SELECTED_JSON')+'_NO_COMPLETE_MEASUREMENT',
+   ...(invalidDelivery?['INVALID_DELIVERY: '+graded.state]:[]),
    ...(carrierExtracted?['SELECTED_JSON_CARRIER_EXTRACTED: true']:[]),
    ...(providerContextExhausted?['STRUCTURED_EMPTY_ANSWER: provider context limit yielded no final answer']:[]),
    ...(explicitNoSubmission?['MODEL_DELIVERY_FAILURE: candidate reported an error without supplying the requested object']:[]),

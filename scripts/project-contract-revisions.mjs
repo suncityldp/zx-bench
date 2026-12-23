@@ -12,6 +12,17 @@ const revisions = [
 export const projectIds = [...revisions.map(([id]) => id), 'CP-L4-TS-002', 'CP-L4-SQL-001'];
 
 export function reviseProject(source, hashScenarioShort) {
+  if (source.id === 'NEXT-PR-AGENT-040' && source.scenarioHash === '6748251f1b80cd55') {
+    if (hashScenarioShort(source) !== source.scenarioHash) throw new Error('Unexpected source ' + source.id);
+    const scenario = structuredClone(source);
+    scenario.requirements.nativeSource.binding = {
+      path: 'data/execution/program-native-membership-v1.json',
+      sha256: 'a96f5b50f35c2f92079584e69b0df21237da655ed73d23c0f766c8c774bd1921'
+    };
+    scenario.scenarioVersion += '+membership-fixture-v1';
+    scenario.scenarioHash = hashScenarioShort(scenario);
+    return scenario;
+  }
   if (source.id === 'CP-L4-SQL-001') {
     if (source.scenarioHash !== '886b05938a170e1c') return;
     if (hashScenarioShort(source) !== source.scenarioHash) throw new Error('Unexpected source ' + source.id);
@@ -52,4 +63,18 @@ pass 'Selected up migration initializes the schema and can be repeated'
   }
   scenario.scenarioHash = hashScenarioShort(scenario);
   return scenario;
+}
+
+// Only project newly selected papers. Keep old run manifests and catalogue rows intact.
+export function bindCorrectedGraders(source, hashScenarioShort) {
+  if (!['NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001', 'NEXT-O803-RM-CN-019'].includes(source.id)) return source;
+  for (const key of ['selectedJson', 'selectedStructured']) {
+    const req = source.requirements[key];
+    if (req?.binding?.path !== 'data/execution/selected-json.json' ||
+        req.binding.sha256 !== '71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f') continue;
+    const binding = { path: 'data/execution/selected-json-v041.json', sha256: '107931d19d72c9db51128f1a57007e96da166b1ddf8c35ed89d709e5001116b4' };
+    const revised = { ...source, requirements: { ...source.requirements, [key]: { ...req, binding } } };
+    return { ...revised, scenarioHash: hashScenarioShort(revised) };
+  }
+  return source;
 }

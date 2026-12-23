@@ -291,7 +291,10 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
   if(modelConfig.apiKey)failure=failure.split(modelConfig.apiKey).join('[redacted]');
   save(path.join(out,'execution-error.json'),{name:(error as Error).name,error:failure});
  }finally{
-  try{capture=await world.request({action:'capture',finalMessage,finishReason:responses.at(-1)?.finishReason,termination,failure});save(path.join(out,'artifact-capture.json'),capture);}
+  try{capture=await world.request({action:'capture',finalMessage,finishReason:responses.at(-1)?.finishReason,termination,failure});
+   // The pinned serializer worker stores its raw process result in artifact-capture.json.
+   const name=scenario.id==='NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001'?'artifact-envelope.json':'artifact-capture.json';
+   save(path.join(out,name),capture);}
   catch(error){failure??=String((error as Error).message);}
   try{await world.close();}catch(error){failure??=String((error as Error).message);}
  }
@@ -326,6 +329,14 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
   graded={...graded,score:verified.score,full:verified.full,state:verified.score===null?'unresolved':(binding.normalScoredState??'normal_scored')};
  }
  const infraFailure=isSource11InfraFailure(termination,failure);
+ const missingPlan=scenario.id==='NEXT-O803-TC-CN-033' && !failure && !infraFailure && termination==='turn_limit'
+  && capture?.protectedInput===true && capture?.available && capture?.parseSucceeded && capture?.physicalHandoffAvailable===false
+  && graded?.state==='unknown_no_physical_handoff' && toolEvents.some(e=>e.ok===false && e.errorClass==='PROBE_ORDER');
+ const invalidSerializer=scenario.id==='NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001' && !failure && !infraFailure
+  && capture?.protectedInput===true && graded?.state==='normal_process_unknown' && graded.process?.exitCode===1
+  && !graded.process.timedOut && !graded.process.outputLimitExceeded
+  && /^\/workspace\/project\/index\.js:\d+\r?\n[^\n]*\n[ ^\t\r]*\n\r?\nSyntaxError:/u.test(graded.process.stderr);
+ if(missingPlan||invalidSerializer)graded={...graded,score:0,state:binding.normalScoredState??'normal_scored',businessFull:false,businessScore:0};
  const observed=!infraFailure&&graded?.state===(binding.normalScoredState??'normal_scored')&&typeof graded.score==='number',score=observed?graded.score:0;
  const modelOutput=capture?.capture?.artifact?fs.readFileSync(capture.capture.artifact.path,'utf8'):finalMessage;
  const usage=responses.reduce((a,r)=>({inputTokens:a.inputTokens+r.usage.inputTokens,outputTokens:a.outputTokens+r.usage.outputTokens,totalTokens:a.totalTokens+r.usage.totalTokens}),{inputTokens:0,outputTokens:0,totalTokens:0});
