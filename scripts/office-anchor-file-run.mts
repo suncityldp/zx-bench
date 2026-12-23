@@ -227,10 +227,15 @@ try {
         }catch(error){
           if(error instanceof SyntaxError && suite.startsWith('formal-') && !toolTruncationRetried && deadline-Date.now()>15000){
             toolTruncationRetried=true;
-            messages.push({role:'tool',tool_call_id:call.id||'truncated',content:JSON.stringify({
-              error:'TOOL_ARGUMENTS_TRUNCATED',
-              detail:'上一轮 inspect_files 参数过长被截断导致 JSON 不完整。请改写简短的增量探测脚本，并将大段草稿脚本拆分写入 /workspace 后再测试。',
-            })});
+            messages.push({role:'tool',tool_call_id:call.id||'truncated',content:JSON.stringify(
+              error.message==='Expected JSON object with string code' ? {
+                error:'INVALID_TOOL_ARGUMENTS',
+                detail:'inspect_files 参数必须是 JSON 对象，且 code 字段必须是字符串。',
+              } : {
+                error:'TOOL_ARGUMENTS_TRUNCATED',
+                detail:'上一轮 inspect_files 参数过长被截断导致 JSON 不完整。请改写简短的增量探测脚本，并将大段草稿脚本拆分写入 /workspace 后再测试。',
+              }
+            )});
             continue;
           }
           throw error;
