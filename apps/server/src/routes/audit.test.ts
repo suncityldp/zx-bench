@@ -407,11 +407,11 @@ describe('audited run API without network or real database', () => {
     const base = { dimension: row.dimension, totalScore: 0, modelOutput: '', scenarioVersion: '1',
       safetyLevel: 'safe', startedAt: date, finishedAt: date, judgeScore: null, deterministicScore: null };
     const rows = [
-      { ...base, scenarioId: releasedFixture.id, environmentError: true, graderVersion: 'n/a', outputMetadata: JSON.stringify({
+      { ...base, id: 'refusal-row', scenarioId: releasedFixture.id, environmentError: true, graderVersion: 'n/a', outputMetadata: JSON.stringify({
         error: 'Model request failed: fetch failed (ECONNREFUSED: connect ECONNREFUSED 127.0.0.1:8080)',
         hadPartialOutput: false, outputTokens: 0, finishReason: 'error',
       }) },
-      { ...base, scenarioId: preserved.id, environmentError: false, graderVersion: preserved.graderVersion, outputMetadata: '{}' },
+      { ...base, id: 'graded-row', scenarioId: preserved.id, environmentError: false, graderVersion: preserved.graderVersion, outputMetadata: '{}' },
     ];
     db.scenarioResult.findMany.mockResolvedValue(rows);
     saved.set(runId, { id: runId, status: 'completed', config: JSON.stringify({ inferenceProtocolVersion: 1, parallelism: 1 }),

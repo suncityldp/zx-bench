@@ -34,6 +34,34 @@ class OfficeToolFailure(unittest.TestCase):
                               json.dumps(dict(event="terminal", diagnostic=diag)))
         return self.runner.invalid_tool_call(self.root)
 
+    def test_only_verified_provider_wait_is_excluded_from_timeout(self):
+        request = self.root / "request.json"
+        data = json.loads(request.read_bytes())
+        data.update(quotaPolicy="same-turn-429-v1", deadlineAt=3600000, params={"hardTimeoutMs":3600000})
+        request.write_text(json.dumps(data))
+        denied = self.root / "turn-1"
+        denied.mkdir()
+        diag = dict(httpStatus=429, callId="id", observedChars={"answer":0, "reasoning":0},
+                    startedAtMs=0, elapsedMs=100)
+        (denied / "denied.jsonl").write_text(json.dumps(dict(event="terminal", diagnostic=diag)))
+        wait = self.root / "turn-1-rate-limit.json"
+        receipt = dict(httpStatus=429,callId="wrong",start=100,end=900100,waitMs=900000)
+        wait.write_text(json.dumps(receipt))
+        with self.assertRaises(ValueError):
+            self.runner.quota_waits(self.root, data)
+        receipt["callId"]="id"
+        wait.write_text(json.dumps(receipt))
+        (self.root/"failure.json").write_text(json.dumps(dict(message="Model call timed out")))
+        def timed_out(elapsed):
+            end = dict(httpStatus=200, startedAtMs=900100, elapsedMs=elapsed, stopSource="hard_timeout")
+            self.trace.write_text(json.dumps(dict(event="terminal",diagnostic=end)))
+            return self.runner.seal(self.root)
+        self.assertIsNone(timed_out(2700000))
+        run = timed_out(3599900)
+        proof = json.loads((run/"task-time-limit.json").read_bytes())
+        self.assertEqual(proof["elapsedMs"],3600000)
+        self.assertEqual(proof["quotaWaitMs"],900000)
+
     def test_missing_code_is_a_reproducible_model_failure(self):
         run = self.replay("{}")
         self.assertIsNotNone(run)

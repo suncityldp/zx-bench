@@ -258,6 +258,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  const runLimit=options.evalConfig.constraints?.hardTimeLimitMs;
  const allowance=runLimit??2400000,directory=runtimeOutput(binding.outputRoot);
  fs.mkdirSync(directory,{recursive:true});const out=fs.mkdtempSync(path.join(directory,'run-'));fs.mkdirSync(path.join(out,'temp'));
+ let quotaWaitMs=0;
  const started=Date.now(),startedAt=new Date(started).toISOString(),responses:ModelResponse[]=[];let response:ModelResponse|undefined,failure:string|null=null,graded:any=null,attempts=0;
  const userTurns=binding.dialogueUserTurns?.map(turn=>checked(turn).toString('utf8'))??[String(messages[0].content)];
  save(path.join(out,'frozen-contract.json'),{scenario,modelId:modelConfig.id,modelName:modelConfig.name,qualification:binding.qualification,
@@ -273,12 +274,14 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
    options.signal?.throwIfAborted();attempts++;options.onProgress?.(binding.dialogueUserTurns?'publication31_turn_'+(turn+1):'selected_json_response');
    if(turn)history.push({role:'user',content:userTurns[turn]});
    if(binding.dialogueUserTurns)save(path.join(out,'dialogue','turn-'+(turn+1),'history-before.json'),history);
-   const remaining=runLimit!=null?allowance-(Date.now()-started):allowance;
+   const remaining=runLimit!=null?allowance-(Date.now()-started-quotaWaitMs):allowance;
    if(remaining<=0)throw Error('SELECTED_JSON_TASK_TIME_LIMIT');
    const params=selectedCloudModelParams(modelConfig,options.modelParams,remaining,undefined,options.constraints?.maxReasoningTokens??options.evalConfig.constraints?.maxReasoningTokens);
-   response=await callModel({...options,config:modelConfig,params,constraints:{maxReasoningTokens:options.constraints?.maxReasoningTokens??options.evalConfig.constraints?.maxReasoningTokens,hardTimeLimitMs:remaining},
+   response=await callModel({...options,config:modelConfig,
+    retryRejectedQuota:!options.evalConfig.candidatePlan && options.modelParams.retryCount!==0,
+    onQuotaWait:ms=>{quotaWaitMs+=ms;},params,constraints:{maxReasoningTokens:options.constraints?.maxReasoningTokens??options.evalConfig.constraints?.maxReasoningTokens,hardTimeLimitMs:remaining},
     systemPrompt:undefined,userPrompt:userTurns[turn],messages:history,exactNativeMessages:true,httpTimeoutMs:remaining,stream:true,
-    tools:undefined,retryUnsupportedStreamOptions:false,traceDirectory:path.join(out,binding.dialogueUserTurns?'dialogue/turn-'+(turn+1)+'/generation':'generation'),traceContext:options.traceContext});
+    tools:undefined,retryUnsupportedStreamOptions:false,traceDirectory:path.join(out,binding.dialogueUserTurns?'dialogue/turn-'+(turn+1)+'/generation':'generation'),traceContext:{...options.traceContext,role:'candidate'}});
    responses.push(response);
    if(binding.dialogueUserTurns){
     save(path.join(out,'dialogue','turn-'+(turn+1),'response.json'),response);
@@ -382,7 +385,7 @@ export async function runQualifiedJson(options:OrchestrateOptions):Promise<Scena
  }
  const graderScore=graded?.score??pinnedRuntimeScore;
  const candidateTimeout=protectedInput&&!options.savedCandidate&&!!failure&&!content.trim()
-  &&reasoningDeadlineReached(response,Date.now()-started,runLimit);
+  &&reasoningDeadlineReached(response,Date.now()-started-quotaWaitMs,runLimit);
  const providerContextExhausted=protectedInput&&!failure&&!content.trim()&&response?.finishReason==='length'
   &&response.generationDiagnostics?.some(d=>d.stopSource==='provider'&&d.providerFinishReason==='length');
  const explicitNoSubmission=responseComplete&&protectedInput&&graded?.state==='carrier_unknown'

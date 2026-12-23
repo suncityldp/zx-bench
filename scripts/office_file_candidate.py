@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 from uuid import uuid4
 
+from office_quota import quota_waits
 from office_evaluate_receipt import evaluate, receipt_context
 from office_receive_delivery import receive
 from office_run_events import append
@@ -52,6 +53,8 @@ def run(case_id, product, candidate, image, provenance, suite='development', mod
                 or request.get('fileReleaseSha256') != release_hash):
             raise ValueError('File submission and model request differ')
         deadline_at = request.get('deadlineAt')
+        if deadline_at:
+            deadline_at += sum(quota_waits(request_dir, request).values())
         if batch_id and batch_id != request.get('batchId'):
             raise ValueError('Office batch differs from original request')
         batch_id = request.get('batchId')

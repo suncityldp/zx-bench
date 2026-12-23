@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
+import {waitForOfficeQuota,officeCacheOptions} from './office-quota.mts';
 import {callModel, DEFAULT_EVALUATION_TIME_LIMIT_MS} from '../packages/core/dist/index.js';
 import {createRequire} from 'node:module';
 import {decryptApiKey} from '../apps/server/dist/modelSecrets.js';
@@ -137,14 +138,15 @@ const promptParts=[
 ];
 const userPrompt=promptParts.join('\n\n');
 const allowance=DEFAULT_EVALUATION_TIME_LIMIT_MS;
-const params={...storedParams,timeout:allowance,hardTimeoutMs:allowance,retryCount:0,outputLimitPolicy:'provider-context' as const};
+const cacheOptions=officeCacheOptions(flagArgs.includes('--cache-prompt'),baseUrl);
+const params={...storedParams,extra:{...storedParams.extra,...cacheOptions},timeout:allowance,hardTimeoutMs:allowance,retryCount:0,outputLimitPolicy:'provider-context' as const};
 const tools:ModelToolDefinition[]=[{type:'function',function:{name:'inspect_files',description:'Run Python against read-only /input and persistent read-write /workspace (preserved across turns; /tmp is discarded). Print relevant observations.',
   parameters:{type:'object',properties:{code:{type:'string'}},required:['code'],additionalProperties:false}}}];
 const save=(file:string,data:unknown)=>fs.writeFile(path.join(directory,file),JSON.stringify(data,null,2),{flag:'wx'});
 const contextWindow=await officeContextWindow(baseUrl,name,key);
-const deadline=Date.now()+allowance;
+let deadline=Date.now()+allowance;
 await save('request.json',{
-  officeLoopPolicy,contextWindow,
+  officeLoopPolicy,contextWindow,quotaPolicy:'same-turn-429-v1',...cacheOptions,
   modelConfigId:model.id,deadlineAt:deadline,caseId:entry.id,manifestSha256:entry.manifestSha256,fileReleaseSha256:releaseHash,
   name,product,baseUrl,imageId,params:{hardTimeoutMs:allowance},userPrompt,tools,
   ...(batchId?{batchId}:{}),
@@ -177,6 +179,9 @@ try {
           constraints:{hardTimeLimitMs:remaining,...(explicitMaxReasoning!=null?{maxReasoningTokens:explicitMaxReasoning}:{})},
           traceDirectory:path.join(directory,traceName)});
         const terminal=response.generationDiagnostics?.at(-1);
+        await fs.appendFile(path.join(directory,'turn-usage.jsonl'),JSON.stringify({
+          turn,attempt,callId:terminal?.callId,...response.usage,
+        })+'\n');
         if(suite.startsWith('formal-')&&terminal?.stopSource==='stream_eof'&&!terminal.providerFinishReason){
           if(streamRetried)throw Error('Provider stream ended before the finish marker in turn '+turn);
           streamRetried=true;retryKind='stream';
@@ -186,19 +191,19 @@ try {
         break;
       }catch(error){
         const text=error instanceof Error?error.message:String(error);
-        const isRateLimit=text.includes('Model API error 429')&&/Allocated quota exceeded|Throttling\.BurstRate/.test(text);
-        const isTransientProvider=/Model API error 5\d\d|STOP_ENGINE_ERROR|internal_server_error|ECONNRESET|socket hang up/i.test(text);
-        if(!isRateLimit&&!(isTransientProvider&&providerRetries<2))throw error;
-        const waitMs=isRateLimit?Math.min(240000,65000*2**attempt):Math.min(30000,5000*2**providerRetries);
-        if(deadline-Date.now()<=waitMs)throw error;
-        if(isRateLimit){
+        const cooldown=await waitForOfficeQuota(error,traceName,save);
+        if(cooldown){
+          deadline+=cooldown;
           retryKind='rate';
-          await save(traceName+'-rate-limit.json',{turn,attempt,waitMs,httpStatus:429,at:new Date().toISOString()});
-        }else{
-          providerRetries+=1;
-          retryKind='provider';
-          await save(traceName+'-provider-error.json',{turn,attempt,providerRetries,waitMs,message:redact(text),at:new Date().toISOString()});
+          continue;
         }
+        const isTransientProvider=/Model API error 5\d\d|STOP_ENGINE_ERROR|internal_server_error|ECONNRESET|socket hang up/i.test(text);
+        if(!isTransientProvider||providerRetries>=2)throw error;
+        const waitMs=Math.min(30000,5000*2**providerRetries);
+        if(deadline-Date.now()<=waitMs)throw error;
+        providerRetries+=1;
+        retryKind='provider';
+        await save(traceName+'-provider-error.json',{turn,attempt,providerRetries,waitMs,message:redact(text),at:new Date().toISOString()});
         await new Promise(resolve=>setTimeout(resolve,waitMs));
       }
     }

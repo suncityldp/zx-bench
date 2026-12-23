@@ -165,7 +165,7 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
  const directory=runtimeOutput(binding.outputRoot);
  fs.mkdirSync(directory,{recursive:true});const out=fs.mkdtempSync(path.join(directory,'run-'));fs.mkdirSync(path.join(out,'temp'));
  const started=Date.now(),startedAt=new Date(started).toISOString(),world=options.savedCandidate?undefined:startWorld(out,boundRuntimeResource(bindingRef),scenario.id);
- let trajectoryStarted=started;
+ let trajectoryStarted=started,quotaWaitMs=0;
  const messages:ModelChatMessage[]=[{role:'user',content:scenario.promptTemplate}],responses:ModelResponse[]=[];
  const toolEvents:{sequence:number;tool:string;ok:boolean|null;errorClass:string|null}[]=[];
  const historyViews:any[]=[];
@@ -231,7 +231,7 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
    save(path.join(out,'own-prefix-continuation.json'),{prefix:options.sourceOwnPrefixContinuation,inheritedAttempts,originalStartedAt:prefix.originalStartedAt,historyView:next.metadata});
   }
   for(let turn=attempts+1;turn<=replyLimit;turn++){
-   const remaining=allowance-(Date.now()-trajectoryStarted);if(remaining<=0){termination='time_limit';break;}
+   const remaining=allowance-(Date.now()-trajectoryStarted-quotaWaitMs);if(remaining<=0){termination='time_limit';break;}
    options.signal?.throwIfAborted();options.onProgress?.('source11_turn_'+turn);
    save(path.join(out,'turn-'+turn,'history-before.json'),messages);
    attempts++;save(path.join(out,'turn-'+turn,'request-started.json'),{at:new Date().toISOString(),attempt:attempts,remainingMs:remaining,
@@ -239,10 +239,12 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
    const priorRaw=responses.at(-1)?.raw as {object?:string;id?:string}|undefined;
    const previousResponseId=!binding.historyViewTool&&!binding.continuityResponseHandling&&historyViews.length===0
     &&priorRaw?.object==='response'&&typeof priorRaw.id==='string'?priorRaw.id:undefined;
-   const response=await callModel({...options,config:modelConfig,params:selectedCloudModelParams(modelConfig,options.modelParams,remaining,previousResponseId,options.constraints?.maxReasoningTokens??options.evalConfig.constraints?.maxReasoningTokens),
+   const response=await callModel({...options,config:modelConfig,
+    retryRejectedQuota:!options.evalConfig.candidatePlan && options.modelParams.retryCount!==0,
+    onQuotaWait:ms=>{quotaWaitMs+=ms;},params:selectedCloudModelParams(modelConfig,options.modelParams,remaining,previousResponseId,options.constraints?.maxReasoningTokens??options.evalConfig.constraints?.maxReasoningTokens),
     constraints:{maxReasoningTokens:options.constraints?.maxReasoningTokens??options.evalConfig.constraints?.maxReasoningTokens,hardTimeLimitMs:remaining},systemPrompt:contract.systemPrompt,userPrompt:scenario.promptTemplate,
     messages,tools:frozen.tools,parallelToolCalls:binding.parallelToolCalls??false,exactNativeMessages:true,httpTimeoutMs:remaining,stream:true,retryUnsupportedStreamOptions:false,
-    traceDirectory:path.join(out,'turn-'+turn,'generation'),traceContext:options.traceContext});
+    traceDirectory:path.join(out,'turn-'+turn,'generation'),traceContext:{...options.traceContext,role:'candidate'}});
    responses.push(response);save(path.join(out,'turn-'+turn,'response.json'),response);
    let toolCalls=response.toolCalls;
    if(!toolCalls?.length&&response.finishReason==='stop'&&frozen.tools.length===1
@@ -270,8 +272,8 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
    if(response.finishReason==='length'){termination='truncated';break;}
    for(const call of toolCalls){
     if(!frozen.tools.some((tool:ModelToolDefinition)=>tool.function.name===call.function.name))throw Error('SOURCE11_TOOL_NOT_ALLOWED');
-    const remainingTool=allowance-(Date.now()-trajectoryStarted);if(remainingTool<=0)throw Error('QUALIFIED_NATIVE_TRAJECTORY_TIME_LIMIT');
-    const result=await world.request({action:'call',name:call.function.name,args:JSON.parse(call.function.arguments),remainingMs:remainingTool,deadlineAt:trajectoryStarted+allowance,remainingReplies:replyLimit-turn});
+    const remainingTool=allowance-(Date.now()-trajectoryStarted-quotaWaitMs);if(remainingTool<=0)throw Error('QUALIFIED_NATIVE_TRAJECTORY_TIME_LIMIT');
+    const result=await world.request({action:'call',name:call.function.name,args:JSON.parse(call.function.arguments),remainingMs:remainingTool,deadlineAt:trajectoryStarted+allowance+quotaWaitMs,remainingReplies:replyLimit-turn});
     toolEvents.push({sequence:toolEvents.length+1,tool:call.function.name,ok:result.ok??null,errorClass:result.errorClass??null});
     messages.push({role:'tool',tool_call_id:call.id,content:boundNativeToolContent(result)});
     if(call.function.name===binding.historyViewTool&&result.memorySaved===true){
