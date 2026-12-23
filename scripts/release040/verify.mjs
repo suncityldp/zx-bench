@@ -19,7 +19,7 @@ const first=pack.scenarios.find(q=>q.id==='HX3-01-P1');
 const second=pack.scenarios.find(q=>q.id==='HX3-01-P2');
 assert.equal(history(second)[0].content,candidateQuestionPrompt(first));
 assert.throws(()=>buildProgressiveHistory(second,pack.scenarios.map(q=>q===first?{...q,promptTemplate:'changed'}:q),empty),/paper drift/);
-assert.equal(pack.hash,'9c1ea5623931bed12417f0ae484f56629c7af812af8dadd70704da47acd3271c');
+assert.equal(pack.hash,'ee6ba331f4738a2f79388962537046d2cfe73636548990a5623fd275d0056f2f');
 assert.equal(new Set(rows.map(q=>q.benchmarkSource.id)).size,975);
 const {hashScenarioShort}=await import('../../packages/core/dist/index.js');
 const resources=new Map();

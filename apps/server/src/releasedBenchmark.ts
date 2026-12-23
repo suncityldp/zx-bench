@@ -5,7 +5,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import type { Scenario, EvalRunConfig, BenchmarkPack } from '@zxbench/types';
 import { buildEvidenceClarification, EVIDENCE_CLARIFICATION_VERSION, buildEvidenceSupportRevision, EVIDENCE_SUPPORT_VERSION, buildEvidenceStatusRevision, EVIDENCE_STATUS_VERSION, buildCitationRevision, EVIDENCE_CITATIONS_VERSION, buildEvidenceFieldsRevision, buildSchemaEvidenceRevision, EVIDENCE_FIELDS_VERSION, usesSchemaEvidence, buildRevisedEvidencePart, buildUltraEvidenceExam, EVIDENCE_UNORDERED_VERSION, hasUnorderedEvidenceFields, checkScenarioEligibility, createBenchmarkPack, hashScenarioShort } from '@zxbench/core';
-import { reviseProject } from '../../../scripts/project-contract-revisions.mjs';
+import { reviseProject, bindCorrectedGraders } from '../../../scripts/project-contract-revisions.mjs';
 import { recoveryWorldTasks } from '../../../scripts/lib/recovery-world-tasks.mjs';
 import { localBenchmarkWorkspace } from '../../../scripts/runtime-resource.mjs';
 import { reviewedReleasedSemanticVersion, RELEASED_CITATION_LIST_VERSION } from './releasedJudgePolicy.js';
@@ -360,5 +360,5 @@ export function selectReleasedPack(
       requirements: { ...s.requirements, releasedScoringRevision: version },
       graderVersion: patchCitation ? 'hallucination_v8_citation_context' : s.graderVersion };
     return { ...revised, scenarioHash: hashScenarioShort(revised) };
-  }), 'development');
+  }).map(s => bindCorrectedGraders(s, hashScenarioShort)), 'development');
 }

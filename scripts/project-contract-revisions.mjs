@@ -64,3 +64,16 @@ pass 'Selected up migration initializes the schema and can be repeated'
   scenario.scenarioHash = hashScenarioShort(scenario);
   return scenario;
 }
+
+// Only project newly selected papers. Keep old run manifests and catalogue rows intact.
+export function bindCorrectedGraders(source, hashScenarioShort) {
+  for (const key of ['selectedJson', 'selectedStructured']) {
+    const req = source.requirements[key];
+    if (req?.binding?.path !== 'data/execution/selected-json.json' ||
+        req.binding.sha256 !== '71371a2a0c9c44924f7d6cffb0be8d8f0da4871b2a53e390073bc3f0fa6df30f') continue;
+    const binding = { ...req.binding, sha256: 'fccb104a670057795d19e34b513139969d625c3d03fd23c6a4521c21f1d81a46' };
+    const revised = { ...source, requirements: { ...source.requirements, [key]: { ...req, binding } } };
+    return { ...revised, scenarioHash: hashScenarioShort(revised) };
+  }
+  return source;
+}

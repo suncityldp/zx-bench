@@ -30,7 +30,7 @@
     "apps/server/src/officeComposite.ts": "b36f22288a0b579b48088f9cefa70c711c3da698d2db05cb13177273e1b26808",
     "apps/server/src/registerEvaluators.ts": "4bbe2754e065bc932c0544e16c4d725e69386bc99d0826806ac2a09a8bcf593e",
     "apps/server/src/registeredCases.ts": "b7aac910a344242c5b60d2017c403fab2488f0138e03a53471a59c2e72da3ba3",
-    "apps/server/src/releasedBenchmark.ts": "82421dbb957b483eea83949fc5aa20a3b5fbdd27d09dbd6be108b91ef9ba76eb",
+    "apps/server/src/releasedBenchmark.ts": "12a3451c164e917b94931699729f46915bbb48ccce5ab081a62679b513f2da4b",
     "apps/server/src/releasedJudgePolicy.ts": "b4e6f508d34da83e88c552ce2fea948711d3f89a87d2c56027d19f593f35c2a5",
     "apps/server/src/reliability.ts": "2db582ebe3d4be469b4b7246d460035865343f0f0ce4fc5fb50989c3f8af12a0",
     "apps/server/src/routes/index.ts": "0a799f1c6db62ca25c581cd8613c8aaf4130a933850608c40e2a418db8d3761c",
