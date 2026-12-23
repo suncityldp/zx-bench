@@ -64,6 +64,7 @@ export default function EvalCreate() {
     setParams(next, { replace: true });
   }
   const answerFirstEnabled = Form.useWatch('answerFirst', form);
+  const selectedDimensions = Form.useWatch('dimensionIds', form);
   const structuredPack = Form.useWatch('structuredPack', form);
   const selectedId = Form.useWatch('modelConfigId', form);
   const parallelism = Form.useWatch('parallelism', form);
@@ -84,15 +85,6 @@ export default function EvalCreate() {
         const loadedModels = res.data as ModelOption[];
         setModels(current => [...loadedModels, ...current.filter(model => !loadedModels.some(loaded => loaded.id === model.id))]);
         setModelsState('loaded');
-
-        // 当前推荐 Judge：腾讯 MaaS 的 DeepSeek V4 Pro。用户仍可在下拉框覆盖。
-        // 显式带上 ID，避免后端 findFirst() 误选历史遗留 Judge 配置。
-        const preferredJudge = loadedModels.find((model) =>
-          model.modelType === 'judge'
-          && model.name === 'deepseek-v4-pro-0813'
-          && model.baseUrl.replace(/\/$/, '') === 'https://tokenhub.tencentmaas.com/v1',
-        );
-        if (preferredJudge) form.setFieldValue('judgeModelConfigId', preferredJudge.id);
       })
       .catch(() => setModelsState('error'));
   }, []);
@@ -182,7 +174,7 @@ export default function EvalCreate() {
           body: JSON.stringify({
             name: values.name || undefined,
             modelConfigIds,
-            judgeModelConfigId: values.judgeModelConfigId || undefined,
+            judgeModelConfigId: config.judgeEnabled ? values.judgeModelConfigId : undefined,
             dimensionIds: useSpecialPack || useGo ? [] : ((values.dimensionIds as string[]) || []).flatMap(d => d === 'agent_execution' ? ['agent_workflow','agent_loop'] : [d]),
             config,
           }),
@@ -202,7 +194,7 @@ export default function EvalCreate() {
           body: JSON.stringify({
             name: values.name,
             modelConfigId: values.modelConfigId,
-            judgeModelConfigId: values.judgeModelConfigId || undefined,
+            judgeModelConfigId: config.judgeEnabled ? values.judgeModelConfigId : undefined,
             dimensionIds: useReviewedTree?['structured_output']:useSpecialPack || useGo ? [] : ((values.dimensionIds as string[]) || []).flatMap(d => d === 'agent_execution' ? ['agent_workflow','agent_loop'] : [d]),
             ...(useReviewedTree?{startPaused:true}:{}),
             config,
@@ -458,9 +450,10 @@ export default function EvalCreate() {
                   label={t('eval.judgeModel')}
                   name="judgeModelConfigId"
                   preserve
-                  tooltip="选择用于评分复核的模型。若不选择，系统会自动使用第一个配置的 Judge 模型"
+                  rules={[{ required: true, message: zh ? '请选择 AI Judge 模型' : 'Select a Judge model' }]}
+                  tooltip="评测和续测均使用本次选定的 AI Judge"
                 >
-                  <Select placeholder="选择 Judge 模型（可选）" allowClear>
+                  <Select placeholder="选择 Judge 模型" allowClear>
                     {judgeModels.map((m) => (
                       <Select.Option key={m.id} value={m.id}>{m.name} ({m.provider})</Select.Option>
                     ))}
@@ -470,8 +463,12 @@ export default function EvalCreate() {
             )}
           </Row>
 
+          {!judgeEnabled && (!structuredPack || structuredPack === 'default') && !selectedDimensions?.length && (
+            <Alert type="warning" showIcon style={{ marginBottom: 16 }}
+              message={zh ? '全量正式评测需要启用并选择 AI Judge，以免留下未判题目。' : 'Enable and select an AI Judge for a full official evaluation.'} />
+          )}
           {judgeEnabled && judgeModels.length === 0 && (
-            <Alert message="未配置 AI Judge 模型，将跳过 Judge 复核" type="info" showIcon style={{ marginBottom: 16 }} />
+            <Alert message="请先添加 AI Judge 模型，再创建评测" type="warning" showIcon style={{ marginBottom: 16 }} />
           )}
 
           <Divider />

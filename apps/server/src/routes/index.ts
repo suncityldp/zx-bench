@@ -66,7 +66,7 @@ import { URL } from 'node:url';
 import { encryptApiKey,decryptApiKey,maskApiKey } from '../modelSecrets.js';
 import { listRunOverviews } from '../runOverview.js';
 import { selectLatestResultsByKey, selectLatestScenarioResults } from '../resultSelection.js';
-import { ScenarioSelectionError, selectionConfig } from '../scenarioSelection.js';
+import { newJudgeId, ScenarioSelectionError, selectionConfig } from '../scenarioSelection.js';
 import { releasedJudgeConfig } from '../releasedJudgePolicy.js';
 import { hasReleasedMaterial, releasedBenchmark, releasedEligibility, selectReleasedPack } from '../releasedBenchmark.js';
 import { go60Axes, go60Pack, selectGoIter17Pack } from '../goIter17Pack.js';
@@ -1849,11 +1849,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         config.maxTokens = 49152;
         configNotice = `推理模型 ${modelConfig.name} 的 maxTokens 低于 32768，已自动提升至 49152（拉齐评测配置，避免思考链截断压低分数）`;
       }
-      // Bind any available Judge for semantic final-answer review, even when
-      // generic mixed Judge scoring is disabled.
       const imageNotice = await preflightPackImages(pack.scenarios);
       const judgeOptions = await resolveJudgeOptionsForNewRun(config, body.judgeModelConfigId, pack);
-      if (config.judgeEnabled && !judgeOptions) return reply.status(400).send({ success: false, error: 'Judge enabled but no Judge model configured' });
       const run = await prisma.evalRun.create({
         data: {
           id: runId,
@@ -1893,30 +1890,34 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   });
 
   // ===== 多模型并行评测：一次请求并发启动多个不同模型的评测任务 =====
-  /** Bind the selected Judge, or any available Judge, for final-answer review. */
+  /** Freeze the selected Judge before creating any single or batch run. */
   async function resolveJudgeOptionsForNewRun(config: EvalRunConfig, judgeModelConfigId: string | undefined, pack: BenchmarkPack): Promise<import('@zxbench/core').JudgeOptions | undefined> {
     // Freeze the new scope only on newly created runs; historical flags retain v1.
     config.semanticMeaningReviewPolicy = 'bounded-meaning-v3';
-    const hasWorld = pack.scenarios.some(s => ((s.requirements as Record<string, unknown> | undefined)
-      ?.executionWorld as { scoreMode?: string } | undefined)?.scoreMode === 'strict');
-    const hasSafetyText = pack.scenarios.some(s => s.grader === 'canary_authority');
-    if (!config.judgeEnabled && !hasWorld && !hasSafetyText) {
-      config.semanticFinalReviewEnabled = false;
-      return undefined;
+    const selected = newJudgeId(config, judgeModelConfigId, pack.scenarios);
+    if (!selected) return undefined;
+    return resolveBoundJudge(config, selected, true);
+  }
+
+  async function resolveFrozenJudge(config: EvalRunConfig) {
+    if (!config.judgeEnabled && !config.semanticFinalReviewEnabled) return undefined;
+    if (!config.judgeModelConfigId) throw Object.assign(new Error('原评测缺少已绑定的 Judge ID，无法安全续测'), {statusCode:409});
+    return resolveBoundJudge(config, config.judgeModelConfigId, false);
+  }
+
+  async function resolveBoundJudge(config: EvalRunConfig, id: string, creating: boolean): Promise<import('@zxbench/core').JudgeOptions> {
+    const judgeRow = await prisma.modelConfig.findUnique({ where: { id } });
+    if (!judgeRow || judgeRow.modelType !== 'judge') {
+      const message = '选定的 AI Judge 配置不存在或类型错误';
+      if (!creating) throw Object.assign(new Error(message), {statusCode:409});
+      throw new ScenarioSelectionError(message);
     }
-    const judgeRow = judgeModelConfigId
-      ? await prisma.modelConfig.findUnique({ where: { id: judgeModelConfigId } })
-      : await prisma.modelConfig.findFirst({ where: { modelType: 'judge' } });
-    if (!judgeRow) {
-      if (judgeModelConfigId) throw new Error('选定的 Judge 配置不存在');
-      config.semanticFinalReviewEnabled = false;
-      return undefined;
+    if (creating) {
+      await verifyJudgeRecoveryConfigs([judgeRow], 60_000);
+      config.judgeModelConfigId = judgeRow.id;
+      config.semanticFinalReviewEnabled = true;
+      console.log(`[Eval] Judge 模型已绑定: ${judgeRow.name} (${judgeRow.id})`);
     }
-    if (judgeRow.modelType !== 'judge') throw new Error('选定的 Judge 配置不是 AI Judge 模型');
-    await verifyJudgeRecoveryConfigs([judgeRow], 60_000);
-    config.judgeModelConfigId = judgeRow.id;
-    config.semanticFinalReviewEnabled = true;
-    console.log(`[Eval] Judge 模型已绑定: ${judgeRow.name} (${judgeRow.id})`);
     return {
       localModel: {
         id: judgeRow.id,
@@ -1962,7 +1963,6 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       catch (err) { return reply.status(400).send({ success: false, error: String(err) }); }
       const imageNotice = await preflightPackImages(pack.scenarios);
       const judgeOptions = await resolveJudgeOptionsForNewRun(config, body.judgeModelConfigId, pack);
-      if (config.judgeEnabled && !judgeOptions) return reply.status(400).send({ success: false, error: 'Judge enabled but no Judge model configured' });
 
       // 预校验所有模型配置（缺失的加入 skipped，不阻断其他模型启动）
       const modelRows = await prisma.modelConfig.findMany({ where: { id: { in: modelConfigIds } } });
@@ -2137,6 +2137,11 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     if (run.status !== 'paused' && run.status !== 'failed' && run.status !== 'running' && !recoveryIds?.size) {
       return reply.status(400).send({ success: false, error: `当前状态 ${run.status} 不可恢复` });
     }
+    const config = JSON.parse(run.config) as EvalRunConfig;
+
+    // 只使用创建时绑定的 Judge。
+    const judgeOptions = await resolveFrozenJudge(config);
+
     // running 状态但无控制器 → 孤儿运行，标记 failed 后允许恢复
     if (run.status === 'running') {
       await prisma.evalRun.update({ where: { id }, data: { status: 'failed' } });
@@ -2152,34 +2157,6 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         success: false,
         error: `数据库写入失败（可能被其他进程锁定）：${msg}。请先停止所有服务器实例后重试。`,
       });
-    }
-
-    const config = JSON.parse(run.config) as EvalRunConfig;
-
-    // 构建 Judge 配置（优先还原 run 创建时固化的 Judge，避免重启后 findFirst 选错）
-    let judgeOptions: import('@zxbench/core').JudgeOptions | undefined;
-    if (config.judgeEnabled || config.semanticFinalReviewEnabled) {
-      const judgeRow = config.judgeModelConfigId
-        ? await prisma.modelConfig.findUnique({ where: { id: config.judgeModelConfigId } })
-        : await prisma.modelConfig.findFirst({ where: { modelType: 'judge' } });
-      if (config.semanticFinalReviewEnabled && !judgeRow) throw new Error('Frozen semantic Judge configuration is missing');
-      if (judgeRow && judgeRow.modelType !== 'judge') throw new Error('Frozen semantic Judge is not a Judge model');
-      if (judgeRow) {
-        judgeOptions = {
-          localModel: {
-            id: judgeRow.id,
-            name: judgeRow.name,
-            provider: judgeRow.provider,
-            baseUrl: judgeRow.baseUrl,
-            apiKey: judgeRow.apiKey ? decryptApiKey(judgeRow.apiKey) : undefined,
-            defaultParams: { outputLimitPolicy: 'provider-context' as const, ...JSON.parse(judgeRow.defaultParams) },
-            reasoningModel: judgeRow.reasoningModel,
-            modelType: 'judge',
-          },
-          escalationThreshold: config.escalationThreshold || 0.85,
-          outputProtocol: 'judge_json_unbounded_v1',
-        };
-      }
     }
 
     // 注册新控制器（替换可能存在的旧控制器）
@@ -2237,36 +2214,13 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
           return mergedFilter.length >= allDimensions.length ? null : JSON.stringify(mergedFilter);
         })();
 
+    // 构建 Judge 配置（优先还原父运行固化的 Judge）
+    const judgeOptions = await resolveFrozenJudge(config);
+
     await prisma.evalRun.update({
       where: { id },
       data: { dimensionFilter: newDimensionFilter },
     });
-
-    // 构建 Judge 配置（优先还原父运行固化的 Judge）
-    let judgeOptions: import('@zxbench/core').JudgeOptions | undefined;
-    if (config.judgeEnabled || config.semanticFinalReviewEnabled) {
-      const judgeRow = config.judgeModelConfigId
-        ? await prisma.modelConfig.findUnique({ where: { id: config.judgeModelConfigId } })
-        : await prisma.modelConfig.findFirst({ where: { modelType: 'judge' } });
-      if (config.semanticFinalReviewEnabled && !judgeRow) throw new Error('Frozen semantic Judge configuration is missing');
-      if (judgeRow && judgeRow.modelType !== 'judge') throw new Error('Frozen semantic Judge is not a Judge model');
-      if (judgeRow) {
-        judgeOptions = {
-          localModel: {
-            id: judgeRow.id,
-            name: judgeRow.name,
-            provider: judgeRow.provider,
-            baseUrl: judgeRow.baseUrl,
-            apiKey: judgeRow.apiKey ? decryptApiKey(judgeRow.apiKey) : undefined,
-            defaultParams: { outputLimitPolicy: 'provider-context' as const, ...JSON.parse(judgeRow.defaultParams) },
-            reasoningModel: judgeRow.reasoningModel,
-            modelType: 'judge',
-          },
-          escalationThreshold: config.escalationThreshold || 0.85,
-          outputProtocol: 'judge_json_unbounded_v1',
-        };
-      }
-    }
 
     // 如果当前有评测在运行，先停止它（restart 模式）
     const existingCtrl = evalControllers.get(id);
@@ -4633,30 +4587,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     const evalConfig: EvalRunConfig = JSON.parse(run.config);
 
     // 构建 Judge 配置（优先还原 run 创建时固化的 Judge，保证重跑与首跑条件一致）
-    let judgeOptions: import('@zxbench/core').JudgeOptions | undefined;
-    if (evalConfig.judgeEnabled || evalConfig.semanticFinalReviewEnabled) {
-      const judgeRow = evalConfig.judgeModelConfigId
-        ? await prisma.modelConfig.findUnique({ where: { id: evalConfig.judgeModelConfigId } })
-        : await prisma.modelConfig.findFirst({ where: { modelType: 'judge' } });
-      if (evalConfig.semanticFinalReviewEnabled && !judgeRow) throw new Error('Frozen semantic Judge configuration is missing');
-      if (judgeRow && judgeRow.modelType !== 'judge') throw new Error('Frozen semantic Judge is not a Judge model');
-      if (judgeRow) {
-        judgeOptions = {
-          localModel: {
-            id: judgeRow.id,
-            name: judgeRow.name,
-            provider: judgeRow.provider,
-            baseUrl: judgeRow.baseUrl,
-            apiKey: judgeRow.apiKey ? decryptApiKey(judgeRow.apiKey) : undefined,
-            defaultParams: { outputLimitPolicy: 'provider-context' as const, ...JSON.parse(judgeRow.defaultParams) },
-            reasoningModel: judgeRow.reasoningModel,
-            modelType: 'judge',
-          },
-          escalationThreshold: evalConfig.escalationThreshold || 0.85,
-          outputProtocol: 'judge_json_unbounded_v1',
-        };
-      }
-    }
+    const judgeOptions = await resolveFrozenJudge(evalConfig);
 
     // 反序列化 scenario
     assertExecutionIdentity(run.manifest ? JSON.parse(run.manifest) as RunManifest : undefined, modelConfig, evalConfig, judgeOptions);
