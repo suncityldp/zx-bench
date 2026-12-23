@@ -18,7 +18,7 @@ class IndependentExpressions(unittest.TestCase):
                     answer[key] = '1/(1-t'
                 src, out = Path(tmp) / 'answer', Path(tmp) / 'score'
                 src.write_text(json.dumps(answer), encoding='utf8')
-                subprocess.run([sys.executable, '-B', str(task / 'grade.py'), str(contract), str(src), str(out)],
+                subprocess.run([sys.executable, '-B', str(task / 'grade-v041.py'), str(contract), str(src), str(out)],
                                check=True, capture_output=True, timeout=60)
                 result = json.loads(out.read_bytes())
                 self.assertEqual(result['score'], 50 if key else 100)

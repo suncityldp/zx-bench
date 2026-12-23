@@ -37,7 +37,7 @@ def score(groups,observed,receipt):
     values=[r if isinstance(r,dict) else {} for r in values]
     response=subprocess.run([sys.executable,'-B','-X','utf8',str(Path(__file__).with_name('grade-A112-schema-worker.py'))],
       input=json.dumps([{'schema':v.get('schema'),'checks':g['checks']} for v,g in zip(values,groups)]),
-      capture_output=True,text=True,encoding='utf-8',timeout=85,check=True)
+      capture_output=True,text=True,encoding='utf-8',timeout=40,check=True)
     check=json.loads(response.stdout)
     facts={}
     for g,run,out,cell in zip(groups,check,values,observed):

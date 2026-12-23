@@ -49,14 +49,7 @@ try:
     if not candidates:raise ValueError('no complete two-target object decoded')
     values=max(candidates,key=lambda x:x[0])[1];cases=[]
     for name,value in zip(['all','primitive'],values):
-        expected=rational(k['reference'][name])
-        try:
-            actual=rational(value)
-        except SyntaxError:
-            # Independent targets: a malformed expression cannot invalidate its sibling.
-            cases.append(dict(target=name,passed=False,error='invalid_expression_syntax',weight=k['weights'][name]))
-            continue
-        passed=sp.cancel(actual-expected)==0
+        actual=rational(value);expected=rational(k['reference'][name]);passed=sp.cancel(actual-expected)==0
         cases.append(dict(target=name,actual=str(actual),expected=str(expected),passed=passed,weight=k['weights'][name]))
     score=sum(c['weight'] for c in cases if c['passed'])
     out.update(state='normal_scored',score=score,businessScore=score,businessFull=score==100,parseSucceeded=True,cases=cases,formatOnlyNonFull=False,formatIssues=[],interpretation='Exact rational function equality for the two all-k counting targets, not text or finite coefficient matching. Safe AST constructs SymPy expressions; candidate code is never evaluated. Root must bind an actual structural lifting/valuation/branch conclusion in the complete answer before conditional DeepSeek; a coefficient discrepancy alone, pure arithmetic, transcription, optional proof or unsupported carrier is not automatic admission.')

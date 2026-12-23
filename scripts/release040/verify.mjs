@@ -19,7 +19,7 @@ const first=pack.scenarios.find(q=>q.id==='HX3-01-P1');
 const second=pack.scenarios.find(q=>q.id==='HX3-01-P2');
 assert.equal(history(second)[0].content,candidateQuestionPrompt(first));
 assert.throws(()=>buildProgressiveHistory(second,pack.scenarios.map(q=>q===first?{...q,promptTemplate:'changed'}:q),empty),/paper drift/);
-assert.equal(pack.hash,'ee6ba331f4738a2f79388962537046d2cfe73636548990a5623fd275d0056f2f');
+assert.equal(pack.hash,'74390ac655f1fb63be71598049aec71fdac8839039b3ba77ae590844bb838689');
 assert.equal(new Set(rows.map(q=>q.benchmarkSource.id)).size,975);
 const {hashScenarioShort}=await import('../../packages/core/dist/index.js');
 const resources=new Map();
@@ -30,6 +30,13 @@ for(const q of pack.scenarios){
    const {path,sha256}=req.binding;
    if(!resources.has(path))resources.set(path,createHash('sha256').update(fs.readFileSync(new URL('../../'+path,import.meta.url))).digest('hex'));
    assert.equal(resources.get(path),sha256,q.id);
+   if(path==='data/execution/selected-json-v041.json'){
+    const data=JSON.parse(fs.readFileSync(new URL('../../'+path,import.meta.url)));
+    const binding=data.sources.find(s=>s.sourceId===q.id);
+    const grade=binding.requiredArtifacts.find(f=>f.path.endsWith('/grade-v041.py'));
+    assert(binding.graderCommand.includes(grade.path));
+    assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../../'+grade.path,import.meta.url))).digest('hex'),grade.sha256,q.id);
+   }
    if(req===q.requirements.nativeSource){
     const data=JSON.parse(fs.readFileSync(new URL('../../'+path,import.meta.url)));
     const binding=data.sources.find(s=>s.sourceId===q.id);

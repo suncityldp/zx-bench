@@ -228,7 +228,7 @@ export function selectReleasedPack(
         requirements: { ...s.requirements, reviewedInstruction: { ...reviewedInstruction, notationPolicy: 'public-notation-v1' } } };
       return { ...revised, scenarioHash: hashScenarioShort(revised) };
     }
-    const project = reviseProject(s, hashScenarioShort);
+    const project = s.id === 'NEXT-PR-AGENT-040' && !edition040 ? undefined : reviseProject(s, hashScenarioShort);
     if (project) return project;
     if (s.id === 'HA-CN-031-RECOVERY-1' && s.scenarioHash === '10a0f45ebb42816a') {
       const task = recoveryWorldTasks.find(t => t.sourceId === 'HA-CN-031' && t.variant === 1);
@@ -360,5 +360,5 @@ export function selectReleasedPack(
       requirements: { ...s.requirements, releasedScoringRevision: version },
       graderVersion: patchCitation ? 'hallucination_v8_citation_context' : s.graderVersion };
     return { ...revised, scenarioHash: hashScenarioShort(revised) };
-  }).map(s => bindCorrectedGraders(s, hashScenarioShort)), 'development');
+  }).map(s => edition040 ? bindCorrectedGraders(s, hashScenarioShort) : s), 'development');
 }

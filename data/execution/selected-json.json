@@ -15524,7 +15524,7 @@
         },
         {
           "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/grade.py",
-          "sha256": "f960b515f7ceb75a018474921e72f934061c958dbadebeed7fe964359dfaff05"
+          "sha256": "fdbebd3f0f68c4cff6491d672fd0b1508d0a68aca4acf2b7a5a4f6384c664654"
         },
         {
           "path": "data/execution/offline-scoring/NEXT-SC-VERSIONED-EVENT-PAYLOAD-SCHEMA-001/program_batch.py",
@@ -16779,7 +16779,7 @@
       "requiredArtifacts": [
         {
           "path": "data/execution/offline-scoring/NEXT-O803-RM-CN-019/grade.py",
-          "sha256": "8497697ae97f0c52ae2ee1d20ae1a2fef636aca4eecce119e109a16717176808"
+          "sha256": "e143966dbb79dc08a3939d421501b4158cbc1943b2b2ca3ce47ab37144607a35"
         },
         {
           "path": "data/execution/offline-scoring/NEXT-O803-RM-CN-019/contract.json",
