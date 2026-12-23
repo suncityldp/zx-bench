@@ -1,3 +1,4 @@
+import {loadResumeState} from '../runRecovery.js';
 import {releaseQuality} from '../releaseQuality.js';
 import {passesTaskThreshold,preflightPackImages} from '@zxbench/core';
 import { claimPlannedGeneration } from '../generationLedger.js';
@@ -2124,8 +2125,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         success: false, error: 'Recovery requires the current inference protocol and a frozen benchmark without a reserved candidate plan.',
       });
       verifyBenchmarkPack(frozen);
-      const priorRows = await prisma.scenarioResult.findMany({ where: { evalRunId: id } });
-      recoveryIds = recoverableCandidateRefusalIds(priorRows);
+      recoveryIds = (await loadResumeState(prisma,id)).eligible;
       const safeScope = new Set(frozen.scenarios.filter(s => !s.category?.includes('progressive') &&
         !(s.requirements as { groupId?: string } | undefined)?.groupId).map(s => s.id));
       recoveryIds = new Set([...recoveryIds].filter(s => safeScope.has(s)));
@@ -4864,8 +4864,9 @@ async function runEvaluation(
   dimensionFilterOverride?: string[],
   recoveryIds?: ReadonlySet<string>,
 ): Promise<void> {
-  const intakeGuardRun=await prisma.evalRun.findUnique({where:{id:runId}});
-  assertReviewedTreeInactive(config,intakeGuardRun?.manifest?JSON.parse(intakeGuardRun.manifest):null);
+  const savedRun = await prisma.evalRun.findUniqueOrThrow({where:{id:runId},select:{manifest:true,dimensionFilter:true,id:true,parentRunId:true,modelConfigId:true,status:true,config:true}});
+  let manifest = savedRun.manifest ? JSON.parse(savedRun.manifest) as RunManifest : undefined;
+  assertReviewedTreeInactive(config, manifest);
   const modelConfig: ModelConfig = {
     id: modelConfigRow.id,
     name: modelConfigRow.name,
@@ -4885,29 +4886,14 @@ async function runEvaluation(
   // 挂载配置引用：实时监控 PATCH 修改 maxTokens 时，后续题目立即读到新值
   activeController.config = config;
 
-  await prisma.evalRun.update({ where: { id: runId }, data: { status: 'running' } });
+  await prisma.evalRun.update({ where: { id: runId }, select: {id:true}, data: { status: 'running' } });
 
-  // 读取维度过滤配置（优先使用 override，用于 fork 场景）
-  let dimensionFilter: string[] | null = null;
-  if (dimensionFilterOverride && dimensionFilterOverride.length > 0) {
-    dimensionFilter = dimensionFilterOverride;
-  } else {
-    const runRecord = await prisma.evalRun.findUnique({
-      where: { id: runId },
-      select: { dimensionFilter: true },
-    });
-    if (runRecord?.dimensionFilter) {
-      try { dimensionFilter = JSON.parse(runRecord.dimensionFilter); } catch { /* ignore */ }
-    }
-  }
-
-  const savedRun = await prisma.evalRun.findUniqueOrThrow({ where: { id: runId } });
-  let manifest = savedRun.manifest ? JSON.parse(savedRun.manifest) as RunManifest : undefined;
+  const dimensionFilter = dimensionFilterOverride ?? parseStoredJson<string[] | undefined>(savedRun.dimensionFilter, undefined);
   if (!manifest?.benchmarkPack) {
     // Legacy runs freeze current definitions, not a historical reconstruction.
     const pack = await selectBenchmarkPack({ ...config, runsPerQuestion: 1 }, dimensionFilter ?? undefined);
     manifest = manifestForPack(runId, modelConfigRow, config, pack);
-    await prisma.evalRun.update({ where: { id: runId }, data: { manifest: JSON.stringify(manifest) } });
+    await prisma.evalRun.update({ where: { id: runId }, select: {id:true}, data: { manifest: JSON.stringify(manifest) } });
   }
   verifyBenchmarkPack(manifest.benchmarkPack!);
   assertExecutionIdentity(manifest, modelConfig, config, judgeOptions);
@@ -4930,15 +4916,10 @@ async function runEvaluation(
   })();
 
   // ===== 恢复机制：查询已完成的题目，跳过 =====
-  const existingResults = await prisma.scenarioResult.findMany({
-    where: { evalRunId: runId },
-    select: { scenarioId: true, dimension: true, totalScore: true, safetyLevel: true, environmentError: true,
-      graderVersion: true, modelOutput: true, reasoningContent: true, outputMetadata: true },
-  });
-  const completedScenarioIds = new Set(existingResults.map((r) => r.scenarioId));
+  const {progress, eligible} = await loadResumeState(prisma, runId);
+  const completedScenarioIds = new Set(progress.keys());
   const eligibleRefusals = !config.candidatePlan && savedRun.manifest
-    ? recoveryIds ?? recoverableCandidateRefusalIds(existingResults)
-    : new Set<string>();
+    ? recoveryIds ?? eligible : new Set<string>();
   const retryable = (s: typeof scenarios[number]) => eligibleRefusals.has(s.id) &&
     !s.category?.includes('progressive') && !(s.requirements as { groupId?: string } | undefined)?.groupId;
   const pendingScenarios = filteredScenarios.filter(s => retryable(s) || (!recoveryIds && !completedScenarioIds.has(s.id)));
@@ -4968,23 +4949,16 @@ async function runEvaluation(
   }
 
   // 恢复已完成题目的统计数据（按 scenarioId 去重，避免重试产生的重复行导致计数虚高）
-  const existingFullResults = existingResults;
   const retriedIds = new Set(pendingScenarios.map(s => s.id));
-  const countedByDim = new Map<string, Set<string>>();
-  for (const r of existingFullResults) {
+  for (const r of progress.values()) {
     if (retriedIds.has(r.scenarioId)) continue;
-    // 同一 scenarioId 可能因重试产生多行，每个题目只统计一次
-    if (!countedByDim.has(r.dimension)) countedByDim.set(r.dimension, new Set());
-    const seen = countedByDim.get(r.dimension)!;
-    if (seen.has(r.scenarioId)) continue;
-    seen.add(r.scenarioId);
     const dimStats = dimMap.get(normalizeDimension(r.dimension));
     if (dimStats) {
       dimStats.completed++;
       if (r.environmentError === true) continue;  // 环境故障：算完成但不进均值/通过率
       dimStats.scores.push(r.totalScore);
       if (r.safetyLevel === 'red_line') dimStats.redLine++;
-      if (passesTaskThreshold(r)) dimStats.passed++;
+      if (r.passed) dimStats.passed++;
       else dimStats.failed++;
     }
   }
@@ -5003,7 +4977,7 @@ async function runEvaluation(
   // controller disappeared rather than pretending a stale DB row is live.
   const heartbeatTimer = setInterval(() => {
     if (evalControllers.get(runId) !== activeController || activeController.state === 'cancelled') return;
-    prisma.evalRun.update({ where: { id: runId }, data: { updatedAt: new Date() } })
+    prisma.evalRun.update({ where: { id: runId }, select: {id:true}, data: { updatedAt: new Date() } })
       .catch((err) => console.warn(`[Eval ${runId}] heartbeat update failed: ${String(err)}`));
   }, 10_000);
   heartbeatTimer.unref?.();
@@ -5204,6 +5178,16 @@ async function runEvaluation(
         traceDirectory: isPrivateScenario ? false : undefined,
         traceContext: isPrivateScenario ? { runId, role: 'candidate' } : { runId },
         onGenerationDiagnostic: diagnostic => {
+          const active = currentScenariosMap.get(trackingKey);
+          if (active && diagnostic.role === 'candidate' && !diagnostic.journalError) {
+            if (diagnostic.httpStatus === 429 && !config.candidatePlan) {
+              active.generationWarning = 'HTTP 429 限流，等待原线路恢复';
+              broadcastFullProgress();
+            } else if (active.generationWarning?.startsWith('HTTP 429')) {
+              delete active.generationWarning;
+              broadcastFullProgress();
+            }
+          }
           if (!diagnostic.repetitions.length && !diagnostic.journalError) return;
           const entry = currentScenariosMap.get(trackingKey);
           if (entry) entry.generationWarning = diagnostic.journalError ? '生成证据写入失败，需检查磁盘'
@@ -5267,6 +5251,7 @@ async function runEvaluation(
       }
 
       await prisma.scenarioResult.create({
+        select: {id:true},
         data: {
           id: generateId(),
           evalRunId: runId,
@@ -5343,8 +5328,8 @@ async function runEvaluation(
       if (isDockerInfrastructureFailure(result.evidence)) {
         infrastructurePauseReason = 'Docker 引擎失联，已保存原答案并隔离本题。恢复 Docker 后请补执行原答案测试。';
         pauseEvaluation(runId);
-        const latestRun = await prisma.evalRun.findUnique({ where: { id: runId } });
-        await prisma.evalRun.update({ where: { id: runId }, data: { status: 'paused', summary: JSON.stringify({
+        const latestRun = await prisma.evalRun.findUnique({ where: { id: runId }, select: {summary:true} });
+        await prisma.evalRun.update({ where: { id: runId }, select: {id:true}, data: { status: 'paused', summary: JSON.stringify({
           ...parseStoredJson<Record<string, unknown>>(latestRun?.summary, {}),
           pauseReason: infrastructurePauseReason,
         }) } });
@@ -5375,8 +5360,8 @@ async function runEvaluation(
         infrastructurePauseReason = errMsg;
         console.error(`[Eval ${runId}] 硬性错误，暂停评测（避免烧 token）: ${errMsg}`);
         pauseEvaluation(runId);
-        const latestRun = await prisma.evalRun.findUnique({ where: { id: runId } });
-        await prisma.evalRun.update({ where: { id: runId }, data: { status: 'paused', summary: JSON.stringify({
+        const latestRun = await prisma.evalRun.findUnique({ where: { id: runId }, select: {summary:true} });
+        await prisma.evalRun.update({ where: { id: runId }, select: {id:true}, data: { status: 'paused', summary: JSON.stringify({
           ...parseStoredJson<Record<string, unknown>>(latestRun?.summary, {}), pauseReason: errMsg,
         }) } }).catch(() => {});
         const dimCnt = (dimensionActiveCount.get(dimension) || 1) - 1;
@@ -5409,6 +5394,7 @@ async function runEvaluation(
       // 而非静默丢弃导致"缺失 N 题"。标记为需人工复核。
       try {
         await prisma.scenarioResult.create({
+        select: {id:true},
           data: {
             id: generateId(),
             evalRunId: runId,
@@ -5553,7 +5539,7 @@ async function runEvaluation(
       if (ctrl.completionResolve) ctrl.completionResolve();
       return;
     }
-    await prisma.evalRun.update({ where: { id: runId }, data: { status: 'cancelled' } });
+    await prisma.evalRun.update({ where: { id: runId }, select: {id:true}, data: { status: 'cancelled' } });
     evalControllers.delete(runId);
     runLiveStates.delete(runId);
     if (ctrl.completionResolve) ctrl.completionResolve();
@@ -5568,7 +5554,12 @@ async function runEvaluation(
   // 计算类别加权维度均分摘要（三级计算：类别内平均 → 类别等权维度均分 → 维度加权总分）
   // 环境故障行（environmentError）由 computeDifficultyWeightedDimAvgs 内部隔离，不计入均值
   // P0（2026-09-14）：空输出/评分器缺失等工程失败样本同样隔离，剔除数写入 summary.engineeringFailures
-  const allResultRows = await prisma.scenarioResult.findMany({ where: { evalRunId: runId } });
+  const allResultRows = await prisma.scenarioResult.findMany({ where: { evalRunId: runId },
+    select: {id:true, scenarioId:true, scenarioVersion:true, dimension:true, modelOutput:true,
+      outputMetadata:true, axisEvidence:true, totalScore:true, deterministicScore:true, judgeScore:true,
+      safetyLevel:true, finalJudge:true, runCount:true, scoreHistory:true, graderVersion:true,
+      evidence:true, humanReviewRequired:true, environmentError:true, startedAt:true, finishedAt:true},
+  });
   const results = selectLatestScenarioResults(allResultRows);
   const summaryEngStats = createDimAvgExclusionStats();
   const summaryDimAvgs = await computeDifficultyWeightedDimAvgs(
@@ -5677,7 +5668,7 @@ async function runEvaluation(
     summary: { durationMs, activeMs },
   });
   await prisma.evalRun.update({
-    where: { id: runId },
+    where: { id: runId },select: {id:true},
     data: {
       status: 'completed',
       ...(manifest ? { manifest: JSON.stringify(manifest) } : {}),

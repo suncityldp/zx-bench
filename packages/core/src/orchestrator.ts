@@ -561,6 +561,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       directDeadline = Date.now() + loopHardTimeoutMs;
       const request = {
         ...generationTrace,
+        onQuotaWait: (ms:number) => { directDeadline += ms; },
         config: modelConfig,
         params: { ...modelParams, maxTokens: effectiveMaxTokens, hardTimeoutMs: loopHardTimeoutMs },
         systemPrompt: cliTextSubmission ? [systemPrompt, cliOutputInstruction].filter(Boolean).join('\n\n') : systemPrompt,
@@ -665,6 +666,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       );
       try { modelResponse = await callModelWithRetry({
         ...generationTrace,
+        onQuotaWait: (ms:number) => { directDeadline += ms; },
         config: modelConfig,
         params: { ...modelParams, maxTokens: effectiveMaxTokens, hardTimeoutMs: Math.max(1, directDeadline - Date.now()) },
         systemPrompt,

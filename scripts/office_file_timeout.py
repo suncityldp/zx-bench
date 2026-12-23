@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from office_storage import STORAGE
+from office_quota import quota_waits
 
 
 REQUEST_DIR_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]*-file-[A-Za-z0-9]+')
@@ -26,8 +27,9 @@ def seal(directory):
     req=json.loads((directory/'request.json').read_bytes())
     failure=json.loads((directory/'failure.json').read_bytes())
     tool_deadline=failure['message']=='Office task deadline reached'
+    waits=quota_waits(directory,req)
     if (('timed out' not in failure['message'] and not tool_deadline) or (directory/'response.json').exists()
-            or any(directory.glob('*-rate-limit.json'))):
+            or (not waits and any(directory.glob('*-rate-limit.json')))):
         return None
     traces=sorted(directory.glob('turn-*/*.jsonl'),key=lambda p:int(p.parent.name.split('-')[1]))
     events=[]
@@ -36,7 +38,9 @@ def seal(directory):
             terminal=[row['diagnostic'] for line in stream if (row:=json.loads(line))['event']=='terminal']
         if len(terminal)!=1:
             return None
-        events.append(terminal[0])
+        if trace.parent.name not in waits:
+            events.append(terminal[0])
+    events.sort(key=lambda r:r['startedAtMs'])
     if not events or any(r.get('httpStatus')!=200 or r.get('stopSource')!='provider' or r.get('providerFinishReason')!='tool_calls' for r in events[:-1]):
         return None
     last=events[-1]
@@ -52,7 +56,10 @@ def seal(directory):
         stop='hard_timeout'
     else:
         return None
-    elapsed=ended-events[0]['startedAtMs']
+    started=min(r['startedAtMs'] for r in events)
+    if waits:
+        started=req['deadlineAt']-req['params']['hardTimeoutMs']
+    elapsed=ended-started-sum(waits.values())
     limit=req['params']['hardTimeoutMs']
     if limit not in (2400000,3600000) or elapsed<limit-1000:
         return None
@@ -63,6 +70,9 @@ def seal(directory):
            'failureSha256':sha(directory/'failure.json'),'elapsedMs':elapsed,'limitMs':limit,'httpStatus':200,
            'successfulToolTurns':len(events) if tool_deadline else len(events)-1,'stopSource':stop,
            'traceHashes':{f.relative_to(directory).as_posix():sha(f) for f in traces}}
+    if waits:
+        proof['quotaWaitMs']=sum(waits.values())
+        proof['quotaHashes']={f.name:sha(f) for f in directory.glob('*-rate-limit.json')}
     inspection=directory/'inspection-timeout.json'
     if inspection.is_file():
         proof['inspectionEvidenceSha256']=sha(inspection)

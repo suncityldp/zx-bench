@@ -354,6 +354,8 @@ export interface ModelResponse {
 
 export interface TokenUsage {
   inputTokens: number;
+  /** Included in inputTokens. Missing when the provider did not report cache usage. */
+  cachedInputTokens?: number;
   /** Total generated tokens, including reasoning when supplied by the provider. */
   outputTokens: number;
   totalTokens: number;

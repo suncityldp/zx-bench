@@ -9,6 +9,7 @@ import { finalizeRequestBody, requestPolicyImplementation } from './requestEvide
 // ============================================================
 
 import type { ModelConfig, ModelParams, ModelResponse, TokenUsage, FinishReason, EvalConstraints, ModelChatMessage, ModelToolDefinition, ModelToolCall } from '@zxbench/types';
+import { withCandidateQuota, rejectedBeforeGeneration } from './quota.js';
 import { GenerationRecorder, combineGenerationResponses, type GenerationError, type GenerationTraceOptions } from './generationDiagnostics.js';
 
 const candidateDispatcher = new Agent({ headersTimeout: 0, bodyTimeout: 0 });
@@ -28,6 +29,10 @@ export class ModelDeadlineError extends Error {
 }
 
 export interface CallModelOptions extends GenerationTraceOptions {
+  /** Exclude verified provider cooldowns from enclosing tool-loop deadlines. */
+  onQuotaWait?: (ms:number) => void;
+  /** Source-owned runners disable generic retries, but can accept a confirmed rejection. */
+  retryRejectedQuota?: boolean;
   config: ModelConfig;
   params: ModelParams;
   systemPrompt?: string;
@@ -58,6 +63,15 @@ export interface CallModelOptions extends GenerationTraceOptions {
 
 /** 调用模型（OpenAI Chat Completions / Responses API 兼容） */
 export async function callModel(options: CallModelOptions): Promise<ModelResponse> {
+  // Plans that forbid retries, judges and externally timed clients own their retry policy.
+  if (options.traceContext?.role !== 'candidate' || !(options.retryRejectedQuota ?? options.params.retryCount !== 0) || options.externalTimeout) {
+    return callOnce(options);
+  }
+  const key = JSON.stringify([options.config.baseUrl, options.config.id, options.config.name]);
+  return withCandidateQuota(key, options.signal, () => callOnce(options), options.onQuotaWait);
+}
+
+async function callOnce(options: CallModelOptions): Promise<ModelResponse> {
   options.signal?.throwIfAborted();
   if (options.config.name.trim().toLowerCase() === 'kimi-k3.1-pro') {
     const extra = { ...options.params.extra };
@@ -230,6 +244,7 @@ export function parseOpenAIResponsesResult(data: Record<string, unknown>, latenc
   const content = textParts.join('') || (typeof data.output_text === 'string' ? data.output_text : '');
   const u = (data.usage ?? {}) as {
     input_tokens?: number;
+    input_tokens_details?: { cached_tokens?: number };
     output_tokens?: number;
     total_tokens?: number;
     output_tokens_details?: { reasoning_tokens?: number };
@@ -240,6 +255,7 @@ export function parseOpenAIResponsesResult(data: Record<string, unknown>, latenc
     inputTokens,
     outputTokens,
     totalTokens: u.total_tokens ?? (inputTokens + outputTokens),
+    ...reportedCache(inputTokens, u.input_tokens_details?.cached_tokens),
     reasoningTokens: u.output_tokens_details?.reasoning_tokens,
     source: typeof u.input_tokens === 'number' || typeof u.output_tokens === 'number' ? 'provider' : undefined,
   };
@@ -277,6 +293,7 @@ async function callModelOpenAIResponses(options: CallModelOptions, recorder: Gen
   try {
     const serialized = JSON.stringify(body);
     const response = await fetch(url, {
+      redirect: 'error',
       method: 'POST',
       headers,
       body: recorder.request(serialized, params, constraints),
@@ -360,6 +377,7 @@ async function callModelNonStreaming(options: CallModelOptions, recorder: Genera
 
   try {
     let response = await fetch(url, {
+      redirect: 'error',
       method: 'POST',
       headers,
       body: recorder.request(finalizeRequestBody(body, effectiveParams, constraints, config.baseUrl), effectiveParams, constraints),
@@ -373,6 +391,7 @@ async function callModelNonStreaming(options: CallModelOptions, recorder: Genera
       if (clampedParams) {
         const clampedBody = { ...body, max_tokens: clampedParams.maxTokens };
         response = await fetch(url, {
+          redirect: 'error',
           method: 'POST',
           headers,
           body: recorder.request(finalizeRequestBody(clampedBody, clampedParams, constraints, config.baseUrl), clampedParams, constraints),
@@ -436,6 +455,7 @@ async function callModelStreaming(options: CallModelOptions, recorder: Generatio
 
   try {
     const response = await fetch(url, {
+      redirect: 'error',
       method: 'POST',
       headers,
       body: recorder.request(finalizeRequestBody(body, effectiveParams, constraints, config.baseUrl), effectiveParams, constraints),
@@ -485,6 +505,7 @@ async function fetchAndParseStream(
   constraints?: EvalConstraints,
 ): Promise<ModelResponse> {
   const response = await fetch(url, {
+    redirect: 'error',
     method: 'POST',
     headers,
     body: recorder ? recorder.request(JSON.stringify(body), params, constraints) : JSON.stringify(body),
@@ -882,14 +903,20 @@ function buildHeaders(config: ModelConfig): Record<string, string> {
  * 而 timings 里的 prompt_n + cache_n（完整输入）与 predicted_n（完整输出）始终准确，
  * 因此取两者的较大值兜底，确保输入/输出 token 完整统计。
  */
+function reportedCache(input: number, cached: unknown): Pick<TokenUsage,'cachedInputTokens'> {
+  return typeof cached === 'number' && Number.isSafeInteger(cached) && cached >= 0 && cached <= input
+    ? {cachedInputTokens: cached} : {};
+}
+
 function extractTokenUsage(chunk: Record<string, unknown>): TokenUsage {
-  const u = (chunk.usage ?? {}) as { prompt_tokens?: number; completion_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } };
+  const u = (chunk.usage ?? {}) as { prompt_tokens?: number; prompt_tokens_details?: { cached_tokens?: number }; completion_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } };
   const t = (chunk.timings ?? {}) as Record<string, number>;
   const timingsInput = (t.prompt_n ?? 0) + (t.cache_n ?? 0);
   const inputTokens = Math.max(u.prompt_tokens ?? 0, timingsInput);
   const outputTokens = Math.max(u.completion_tokens ?? 0, t.predicted_n ?? 0);
   const details = u.completion_tokens_details;
   return { inputTokens, outputTokens, totalTokens: inputTokens + outputTokens,
+    ...reportedCache(inputTokens, u.prompt_tokens_details?.cached_tokens ?? t.cache_n),
     reasoningTokens: details?.reasoning_tokens,
     source: [u.prompt_tokens, u.completion_tokens, t.prompt_n, t.cache_n, t.predicted_n].some(value => typeof value === 'number') ? 'provider' : undefined };
 }
@@ -969,7 +996,7 @@ export async function callModelWithRetry(
   if(options.params.retryCount===0)maxRetries=0;
   let lastError: Error | null = null;
   const limit = resolveCallTimeBudget(options.constraints, options.params, options.externalTimeout).effectiveLimitMs;
-  const deadline = Date.now() + (limit ?? Infinity);
+  let deadline = Date.now() + (limit ?? Infinity);
   const failed: ModelResponse[] = [];
   const includeAttempts = (response: ModelResponse): ModelResponse => combineGenerationResponses([...failed, response]);
 
@@ -988,13 +1015,16 @@ export async function callModelWithRetry(
     }
     try {
       const request = limit === null ? options : { ...options, params: { ...options.params, hardTimeoutMs: remaining } };
-      return includeAttempts(await callModel(request));
+      return includeAttempts(await callModel({...request,onQuotaWait:ms=>{
+        deadline+=ms;
+        options.onQuotaWait?.(ms);
+      }}));
     } catch (err) {
       lastError = err as Error;
       const generationError = err as GenerationError;
       const partial = generationError.partialResponse;
       if (partial) { generationError.partialResponse = includeAttempts(partial); failed.push(partial); }
-      if (options.signal?.aborted) throw err;
+      if (options.signal?.aborted || rejectedBeforeGeneration(err)) throw err;
       // A timeout establishes a limit, not its cause. Preserve evidence and avoid multiplying the cost.
       const isTimeout =
         (err as Error)?.name === 'AbortError'

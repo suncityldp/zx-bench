@@ -221,6 +221,7 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
   const state = cloneState(config.state);
   const initialState = cloneState(config.state);
   const startedAt = Date.now();
+  let quotaWaitMs = 0;
   const turns: AgentTurnRecord[] = [];
   const turnErrors: string[] = [];
   const usage = emptyUsage();
@@ -245,13 +246,13 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
 
     let response: ModelResponse;
     try {
-      response = await callModelWithRetry({
+      response = await callModelWithRetry({ onQuotaWait: ms => { quotaWaitMs += ms; },
         traceDirectory: options.traceDirectory, traceContext: options.traceContext,
         taskTimeBudget: options.taskTimeBudget,
         onGenerationDiagnostic: options.onGenerationDiagnostic,
         config: modelConfig,
         params: { ...(options.modelParams ?? modelConfig.defaultParams), maxTokens,
-          hardTimeoutMs: Math.max(1, hardTimeoutMs - (Date.now() - startedAt)) },
+          hardTimeoutMs: Math.max(1, hardTimeoutMs - (Date.now() - startedAt - quotaWaitMs)) },
         constraints: options.constraints,
         systemPrompt,
         userPrompt,
@@ -302,7 +303,7 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
     } catch (error) { protocolError=String(error); }
     if(truncated){turns.push({turn:turnNo,userMessage:pendingUser,assistantRaw,calls:[],usage:response.usage});terminationReason='truncated';break;}
     if(protocolError) {
-      const offered=attempts.length<corrections&&Date.now()-startedAt<hardTimeoutMs;
+      const offered=attempts.length<corrections&&Date.now()-startedAt-quotaWaitMs<hardTimeoutMs;
       attempts.push({turn:turnNo,error:protocolError,correctionOffered:offered});
       turns.push({turn:turnNo,userMessage:pendingUser,assistantRaw,calls:[],usage:response.usage});
       if(!offered){turnErrors.push(`TURN_${turnNo}_PROTOCOL_ERROR: ${protocolError}`);terminationReason='protocol_error';break;}

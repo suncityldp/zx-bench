@@ -153,6 +153,7 @@ export async function runWorldLoop(options: GenerationTraceOptions & {
   const world = await DockerToolWorld.create(config.initialState, config.tools,
     config.image, config.expectedImageId, hardTimeoutMs + 30_000);
   const started = Date.now();
+  let quotaWaitMs = 0;
   const turns: WorldTurn[] = [];
   const turnErrors: string[] = [];
   const transcript: string[] = [];
@@ -195,12 +196,12 @@ export async function runWorldLoop(options: GenerationTraceOptions & {
     let turnNo = 0;
     while (actionTurn < maxTurns && turnNo < maxTurns + correctionLimit) {
       turnNo++;
-      const remaining = hardTimeoutMs - (Date.now() - started);
+      const remaining = hardTimeoutMs - (Date.now() - started - quotaWaitMs);
       if (remaining <= 0) { turnErrors.push('WORLD_TOTAL_TIMEOUT'); terminationReason = 'timeout'; break; }
       const userPrompt = [transcript.join('\n'), `【本轮用户】\n${pendingUser}`].filter(Boolean).join('\n\n');
       let response: ModelResponse;
       try {
-        response = await callModelWithRetry({ traceDirectory: options.traceDirectory, traceContext: options.traceContext,
+        response = await callModelWithRetry({ onQuotaWait: ms => { quotaWaitMs += ms; }, traceDirectory: options.traceDirectory, traceContext: options.traceContext,
         taskTimeBudget: options.taskTimeBudget,
           onGenerationDiagnostic: options.onGenerationDiagnostic, config: modelConfig,
           params: { ...(options.modelParams ?? modelConfig.defaultParams), maxTokens,

@@ -45,6 +45,7 @@ export class GenerationRecorder {
   private pending: Array<{ channel: 'reasoning' | 'answer'; text: string; elapsedMs: number }> = [];
   private flushedAt = 0;
   private pendingChars = 0;
+  private scanTail = {answer:'', reasoning:''};
   private usageWrittenAt?: number;
   private scanned = { reasoning: 0, answer: 0 };
   private boundaryTail = {reasoning:'',answer:''};
@@ -100,7 +101,9 @@ export class GenerationRecorder {
   providerId(id: unknown) { if (typeof id === 'string') this.diagnostics.providerResponseId = id; }
   providerFingerprint(value: unknown) { if(typeof value==='string')this.diagnostics.providerFingerprint=value; }
   observeTools(calls:ModelToolCall[]) {
-    this.toolCalls=structuredClone(calls);
+    // Snapshot the mutable envelopes, share immutable strings. structuredClone
+    // would serialize the whole growing argument on every streamed fragment.
+    this.toolCalls=calls.map(call=>({...call,function:{...call.function}}));
     this.diagnostics.observedToolArgumentChars=calls.reduce((n,c)=>n+c.function.arguments.length,0);
     if(Date.now()-this.toolWrittenAt>=2000) {
       this.write({event:'tool_calls',elapsedMs:this.elapsed(),toolCalls:this.toolCalls});this.toolWrittenAt=Date.now();
@@ -117,6 +120,8 @@ export class GenerationRecorder {
     const full = channel === 'reasoning' ? this.reasoningContent : this.content;
     this.diagnostics.observedChars[channel] = full.length;
     this.diagnostics.observedNonWhitespaceChars![channel] += text.replace(/\s/g,'').length;
+    // Slice only the bounded scan buffer, never flatten the complete transcript.
+    this.scanTail[channel] += text;
     const boundaryText=this.boundaryTail[channel]+text;
     this.boundaryCount[channel]+=(boundaryText.match(/<\/think>/g)?.length??0)-(this.boundaryTail[channel].match(/<\/think>/g)?.length??0);
     this.boundaryTail[channel]=boundaryText.slice(-16);
@@ -129,8 +134,12 @@ export class GenerationRecorder {
     if (Date.now() - this.flushedAt >= 2000 || this.pending.length >= 512 || this.pendingChars >= 32768) this.flush();
   }
   private scan(channel: 'reasoning' | 'answer') {
-    const evidence = findRepeatedSuffix(channel === 'reasoning' ? this.reasoningContent : this.content, channel);
+    const tail = this.scanTail[channel] = this.scanTail[channel].slice(-16_384);
+    const evidence = findRepeatedSuffix(tail, channel);
     if (!evidence) return;
+    const offset = this.diagnostics.observedChars[channel] - tail.length;
+    evidence.startChar += offset;
+    evidence.endChar += offset;
     evidence.observedAtMs = this.elapsed();
     const existing = this.diagnostics.repetitions.find(e => e.channel === channel && e.periodChars === evidence.periodChars && e.endChar >= evidence.startChar);
     if (existing) { existing.endChar = evidence.endChar; existing.repetitions = Math.floor((existing.endChar - existing.startChar) / existing.periodChars); existing.lastObservedAtMs = this.elapsed(); }
@@ -222,6 +231,8 @@ export function combineGenerationResponses(responses: ModelResponse[]): ModelRes
   return { ...last, generationDiagnostics: responses.flatMap(r => r.generationDiagnostics ?? []),
     latencyMs: responses.reduce((n, r) => n + r.latencyMs, 0), tokensPerSecond: undefined,
     usage: { inputTokens: responses.reduce((n, r) => n + r.usage.inputTokens, 0),
+      ...(responses.every(r => r.usage.cachedInputTokens != null)
+        ? {cachedInputTokens: responses.reduce((n,r) => n + r.usage.cachedInputTokens!, 0)} : {}),
       outputTokens: responses.reduce((n, r) => n + r.usage.outputTokens, 0),
       totalTokens: responses.reduce((n, r) => n + r.usage.totalTokens, 0),
       reasoningTokens: responses.some(r => r.usage.reasoningTokens != null) ? responses.reduce((n, r) => n + (r.usage.reasoningTokens ?? 0), 0) : undefined,
