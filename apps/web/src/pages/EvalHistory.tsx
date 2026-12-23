@@ -2,23 +2,16 @@ import PageIntro from '../components/PageIntro';
 import { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import { Alert, Button, Empty, Input, Modal, Pagination, Select, Skeleton, Tag, Tooltip, message } from 'antd';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { DeleteOutlined, DownOutlined, FileSearchOutlined, InfoCircleOutlined, MonitorOutlined, PlayCircleOutlined, SearchOutlined } from '@ant-design/icons';
+import { DeleteOutlined, InfoCircleOutlined, MonitorOutlined, SearchOutlined } from '@ant-design/icons';
 import { useLanguage } from '../i18n';
 import { formatScore } from '../utils/formatScore';
 import './EvalHistory.css';
 
 import type { RunOverview as RunItem } from '@zxbench/types';
 
-interface GroupedRun {
-  groupKey: string;
-  mainRun: RunItem;
-  allRuns: RunItem[];
-  avgScore: number | null;
-  status: string;
-  createdAt: string;
-  finishedAt: string | null;
-  avgTokensPerSecond: number | null;
-}
+import {combineHistory,modelGroups,type HistoryRun} from './historyModels'
+import HistoryEvidence,{points} from './HistoryEvidence'
+import {Drawer} from 'antd'
 
 const statusColors: Record<string, string> = {
   pending: 'default',
@@ -60,7 +53,24 @@ export default function EvalHistory() {
   const requestedPage = Number(params.get('page'));
   const size = Number(params.get('size'));
   const pageSize = [10, 20, 50, 100].includes(size) ? size : 10;
-  const expanded = params.getAll('expanded');
+  const [archive,setArchive]=useState<HistoryRun[]>([])
+  const [archiveError,setArchiveError]=useState(false)
+  const [selected,setSelected]=useState('')
+  const model=params.get('model')
+  useEffect(()=>{
+    const controller=new AbortController()
+    const load=async()=>{
+      try{
+        const res=await fetch('/history-v1/index.json',{cache:'no-cache',signal:controller.signal})
+        const body=await res.json()
+        if(!res.ok||body.version!==1||!Array.isArray(body.runs))throw Error()
+        if(!controller.signal.aborted){setArchive(body.runs);setArchiveError(res.headers.has('X-History-Stale'))}
+      }catch{if(!controller.signal.aborted)setArchiveError(true)}
+    }
+    void load()
+    const timer=setInterval(()=>{if(!document.hidden)void load()},60000)
+    return ()=>{controller.abort();clearInterval(timer)}
+  },[])
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const activeRequest = useRef<AbortController>();
@@ -77,13 +87,6 @@ export default function EvalHistory() {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    setParams(next, { replace: true });
-  }
-
-  function toggleGroup(key: string) {
-    const next = new URLSearchParams(params);
-    if (expanded.includes(key)) next.delete('expanded', key);
-    else next.append('expanded', key);
     setParams(next, { replace: true });
   }
 
@@ -124,64 +127,24 @@ export default function EvalHistory() {
     };
   }, [fetchRuns]);
 
-  // 保留已取消记录，让用户能够查看及删除。
-  const groupedRuns = useMemo<GroupedRun[]>(() => {
-    const groups = new Map<string, RunItem[]>();
-    for (const run of runs) {
-      const key = run.groupName || `solo-${run.id}`;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key)!.push(run);
-    }
-
-    const result: GroupedRun[] = [];
-    for (const [key, groupRuns] of groups) {
-      // 主运行：取最新的 completed，否则取最新的
-      const main = groupRuns.find((r) => r.status === 'completed') || groupRuns[0];
-      // 组状态：有 running/pending → running；有 paused → paused；全 failed → failed；否则取主运行状态
-      let groupStatus = main.status;
-      if (groupRuns.some((r) => r.status === 'running' || r.status === 'pending')) groupStatus = 'running';
-      else if (groupRuns.some((r) => r.status === 'paused')) groupStatus = 'paused';
-
-      // 聚合分数：取「最新一次」completed 运行的加权综合分（重测/重试后实时跟随最新结果，而非历史最高）
-      const completedRuns = groupRuns.filter((r) => r.status === 'completed' && r.summary);
-      const latestCompleted = completedRuns.length > 0
-        ? completedRuns.reduce((a, b) => (new Date(b.updatedAt).getTime() > new Date(a.updatedAt).getTime() ? b : a))
-        : null;
-      const latestScore = (latestCompleted ?? main).summary?.averageScore ?? null;
-
-      // 完成时间：取所有子运行中最大的 updatedAt（仅 completed 运行）
-      const completedRunsAll = groupRuns.filter((r) => r.status === 'completed');
-      const finishedAt = completedRunsAll.length > 0
-        ? completedRunsAll.map((r) => r.updatedAt).sort((a, b) => new Date(b).getTime() - new Date(a).getTime())[0]
-        : null;
-
-      // Token 速度：取所有 completed 运行中最高的 avgTokensPerSecond
-      const completedWithTokens = completedRuns.filter((r) => r.summary?.avgTokensPerSecond != null);
-      const bestTps = completedWithTokens.length > 0
-        ? Math.max(...completedWithTokens.map((r) => r.summary!.avgTokensPerSecond!))
-        : null;
-
-      result.push({
-        groupKey: key,
-        mainRun: main,
-        allRuns: groupRuns.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
-        avgScore: latestScore,
-        status: groupStatus,
-        createdAt: main.createdAt,
-        finishedAt,
-        avgTokensPerSecond: bestTps,
-      });
-    }
-    return result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [runs]);
+  const groupedRuns=useMemo(()=>modelGroups(combineHistory(archive,runs)),[archive,runs])
+  const focused=groupedRuns.find(g=>g.key===model)
+  const evidence=focused?.items.find(item=>item.id===selected)
+  const showModel=(key?:string)=>{
+    const next=new URLSearchParams(params)
+    if(key)next.set('model',key)
+    else next.delete('model')
+    setSelected('')
+    setParams(next)
+  }
 
   const confirmDelete = (items: RunItem[]) => {
     Modal.confirm({
       title: lang === 'en' ? `Delete ${items.length} evaluation record(s)?` : `删除 ${items.length} 条评测记录？`,
       content: <div>
         <p>{lang === 'en'
-          ? 'This permanently deletes the selected runs, answers, scores and saved per-run reports. Model settings, questions and separately exported files are kept.'
-          : '将永久删除所选运行、模型回答、评分及运行内保存的报告，不可撤销。不会删除模型配置、题库或单独导出的文件。'}</p>
+          ? 'This permanently deletes the selected runs, answers, scores and saved per-run reports. The independent history archive and exports are kept.'
+          : '将删除当前工作库中的运行、答卷、评分及报告。独立历史库和导出文件仍会保留。'}</p>
         <div style={{ maxHeight: 180, overflow: 'auto' }}>{items.map(item => <div key={item.id}>{item.name}<br /><small>{item.id}</small></div>)}</div>
       </div>,
       okText: lang === 'en' ? 'Delete permanently' : '确认永久删除',
@@ -223,83 +186,64 @@ export default function EvalHistory() {
   };
 
   const needle = search.trim().toLocaleLowerCase();
-  const visible = groupedRuns.filter(group => (!statusFilter || group.status === statusFilter)
-    && (!needle || group.allRuns.some(run =>
+  const visible = groupedRuns.filter(group => (!statusFilter || group.items.some(r=>r.status===statusFilter))
+    && (!needle || group.title.toLowerCase().includes(needle)|| group.items.some(run =>
       [run.name, run.modelConfig?.name, run.id].some(value => value?.toLocaleLowerCase().includes(needle)))));
   if (order === 'fastest' || order === 'slowest') {
     visible.sort((a, b) => {
-      if (a.avgTokensPerSecond == null) return b.avgTokensPerSecond == null ? 0 : 1;
-      if (b.avgTokensPerSecond == null) return -1;
-      return (a.avgTokensPerSecond - b.avgTokensPerSecond) * (order === 'fastest' ? -1 : 1);
+      if (a.speed == null) return b.speed == null ? 0 : 1;
+      if (b.speed == null) return -1;
+      return (a.speed - b.speed) * (order === 'fastest' ? -1 : 1);
     });
   }
   const lastPage = Math.max(1, Math.ceil(visible.length / pageSize));
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, lastPage) : 1;
   const pageGroups = visible.slice((page - 1) * pageSize, page * pageSize);
 
-  const scoreLabel = (
-    <Tooltip title={zh
-      ? '最近一次完成的运行所保存的摘要。打开报告查看当前固定分母分数和测量覆盖率。'
-      : 'Saved summary of the latest completed run. Open the report for current fixed-denominator scores and coverage.'}>
-      <span className="history-score-label" tabIndex={0}>{zh ? '存档摘要' : 'Archived score'} <InfoCircleOutlined /></span>
-    </Tooltip>
-  );
+  const scoreLabel = <Tooltip title={zh?'优先展示复核后综合成绩。其余取完成题数最多的已完成批次，同题数取最近一次。':'Reviewed score or most recent completed run with largest coverage.'}>
+    <span>{zh?'综合 / 存档分':'Score'} <InfoCircleOutlined /></span>
+  </Tooltip>
 
-  const renderRun = (run: RunItem, group?: GroupedRun) => {
-    const items = group?.allRuns ?? [run];
-    const active = items.find(item => item.status === 'running' || item.status === 'pending');
-    const resumable = items.find(item => item.status === 'paused') ?? items.find(item => item.status === 'failed');
-    const status = group?.status ?? run.status;
-    const score = group ? group.avgScore : run.summary?.averageScore;
-    const speed = group ? group.avgTokensPerSecond : run.summary?.avgTokensPerSecond;
-    const id = encodeURIComponent(run.id);
-    const open = group && expanded.includes(group.groupKey);
-    const deletionLabel = items.length > 1 ? (zh ? '删除整组' : 'Delete group') : (zh ? '删除' : 'Delete');
-
-    return <div className="history-row">
-      <div className="history-name">
-        <Link to={'/eval/' + id}>{run.name}</Link>
-        <span>{run.modelConfig?.name || '—'}</span>
-        {!group && <code>{run.id}</code>}
-        {group && items.length > 1 && (
-          <button type="button" className="history-toggle" aria-expanded={open} onClick={() => toggleGroup(group.groupKey)}>
-            <DownOutlined />{zh ? `${items.length} 次运行` : `${items.length} runs`}
-          </button>
-        )}
-      </div>
-      <div className="history-status"><Tag color={statusColors[status]}>{statusLabel(status, lang)}</Tag></div>
-      <div className="history-data">
-        <span className="history-mobile-label">{scoreLabel}</span>
-        <strong>{score == null ? '—' : score.toFixed(2)}</strong>
-      </div>
-      <div className="history-data">
-        <span className="history-mobile-label">{zh ? '生成速度' : 'Speed'}</span>
-        <span>{speed == null ? '—' : `${speed >= 1000 ? (speed / 1000).toFixed(1) + 'K' : formatScore(speed)} t/s`}</span>
-      </div>
-      <div className="history-dates">
-        <time dateTime={run.createdAt}><span className="history-date-label">{zh ? '开始 ' : 'Start '}</span>{formatTimeShort(run.createdAt)}</time>
-        {group ? <span><span className="history-date-label">{zh ? '完成 ' : 'End '}</span>{formatTimeShort(group.finishedAt)}</span>
-          : <span>{zh ? '题数' : 'Questions'} {run.summary?.completedScenarios ?? '—'}</span>}
-      </div>
-      <div className="history-actions">
-        {active && <Button type="primary" size="small" icon={<MonitorOutlined />}
-          onClick={() => navigate('/eval/live/' + encodeURIComponent(active.id))}>{zh ? '实时监控' : 'Monitor'}</Button>}
-        {!active && resumable && <Button type="primary" size="small" icon={<PlayCircleOutlined />}
-          onClick={() => handleResume(resumable.id)}>{zh ? (resumable.status === 'paused' ? '继续' : '恢复') : 'Resume'}</Button>}
-        <Link to={'/report/' + id}><FileSearchOutlined />{zh ? '报告' : 'Report'}</Link>
-        <Link to={'/eval/' + id}>{zh ? '详情' : 'Details'}</Link>
-        <Tooltip title={deletionLabel}>
-          <Button type="text" danger size="small" icon={<DeleteOutlined />} aria-label={deletionLabel}
-            disabled={deleting || !!active} onClick={() => confirmDelete(items)} />
-        </Tooltip>
-      </div>
-    </div>;
-  };
+  if(focused)return <section className="section-surface hist-model">
+    <Button onClick={()=>showModel()}>{zh?'← 全部模型':'← All models'}</Button>
+    <h2>{focused.title}</h2>
+    <p>{focused.key} · {focused.items.length} {zh?'次运行':'runs'}</p>
+    {focused.items.filter(r=>r.review).slice(0,1).map(run=><HistoryEvidence key={run.id} run={run} zh={zh}/>)}
+    <h3>{zh?'测试记录':'Run history'}</h3>
+    <div className="hist-scroll"><table>
+      <thead><tr>{(zh?['测试名称 / 运行 ID','时间','状态','原测题数','原库分','复核综合','操作']:['Run','Start','Status','Items','Stored','Reviewed','Actions']).map(x=><th key={x}>{x}</th>)}</tr></thead>
+      <tbody>{focused.items.map(run=>{
+        const id=encodeURIComponent(run.id)
+        const active=['pending','running'].includes(run.status)
+        return <tr key={id}>
+          <td>{run.parentRunId&&<Tag>{zh?'复测':'Retest'}</Tag>}{run.name}<small>{run.id}</small>
+            {run.review&&<small>{run.batch} · {zh?'本轮':'Current'} {run.review.current} · {zh?'复用':'Reused'} {run.review.reuse}</small>}
+          </td>
+          <td>{new Date(run.createdAt).toLocaleString()}</td>
+          <td><Tag color={statusColors[run.status]}>{statusLabel(run.status,lang)}</Tag></td>
+          <td>{run.summary?.completedScenarios??'—'}</td><td>{points(run.summary?.averageScore)}</td>
+          <td>{points(run.review?.after?.composite.averageScore)}</td>
+          <td><div className="history-actions">
+            {run.detail && <Button size="small" onClick={()=>setSelected(run.id)}>{zh?'逐题':'Scores'}</Button>}
+            {run.live && <>
+              {active && <Link to={'/eval/live/'+id}>{zh?'监控':'Live'}</Link>}
+              {['paused','failed'].includes(run.status)&&<Button size="small" onClick={()=>handleResume(run.id)}>{zh?'继续':'Resume'}</Button>}
+              <Link to={'/report/'+id}>{zh?'报告':'Report'}</Link>
+              <Link to={'/eval/'+id}>{zh?'详情':'Details'}</Link>
+              <Button type="text" danger size="small" icon={<DeleteOutlined/>} aria-label={zh?'删除':'Delete'} disabled={deleting||active} onClick={()=>confirmDelete([run])}/>
+            </>}
+          </div></td>
+        </tr>
+      })}</tbody></table></div>
+    <Drawer width="min(1080px,96vw)" title={focused.title} open={!!evidence} onClose={()=>setSelected('')}>
+      {evidence && <HistoryEvidence key={evidence.id} run={evidence} zh={zh}/>}
+    </Drawer>
+  </section>
 
   return (
     <div>
       <PageIntro title={zh ? '评测历史' : 'Evaluation history'}
-        description={zh ? '按模型、评测名称或状态找回运行，查看详情和报告。' : 'Find past evaluations, check progress or open a completed report.'} />
+        description={zh ? '每个模型一行。进入模型查看原测、复测、AI Judge 补判和逐题成绩。' : 'Find past evaluations, check progress or open a completed report.'} />
       <section className="section-surface history-results" aria-busy={loading}>
         <div className="history-filters">
           <Input allowClear prefix={<SearchOutlined />} value={search} onChange={event => changeFilters({ q: event.target.value })}
@@ -314,28 +258,43 @@ export default function EvalHistory() {
               { value: 'slowest', label: zh ? '速度从低到高' : 'Slowest first' },
             ]} />
           {!loading && !loadError && <span className="data-caption" aria-live="polite">
-            {zh ? `${visible.length} 条记录` : `${visible.length} entries`}
+            {zh ? `${visible.length} 个模型` : `${visible.length} models`}
           </span>}
         </div>
+        {archiveError && <Alert type="warning" showIcon message={zh?"历史库暂不可用，仅显示上次载入的归档和当前实例。":"Archive unavailable"}/>}
         {loadError && <Alert showIcon type="error" message={zh ? '评测历史更新失败' : 'Could not refresh evaluation history'}
           action={<Button size="small" onClick={() => fetchRuns()}>{zh ? '重试' : 'Retry'}</Button>} />}
         {loading ? <Skeleton active paragraph={{ rows: 6 }} /> : pageGroups.length ? <>
           <div className="history-heading">
-            <span>{zh ? '评测名称 / 模型' : 'Evaluation / Model'}</span>
+            <span>{zh ? '模型 / 测试次数' : 'Evaluation / Model'}</span>
             <span>{zh ? '状态' : 'Status'}</span>
             {scoreLabel}
             <span>{zh ? '生成速度' : 'Speed'}</span>
-            <span>{zh ? '开始 / 完成' : 'Start / Finish'}</span>
+            <span>{zh ? '最近测试' : 'Last run'}</span>
             <span>{zh ? '操作' : 'Actions'}</span>
           </div>
           <ul className="history-groups">
-            {pageGroups.map(group => <li key={group.groupKey}>
-              {renderRun(group.mainRun, group)}
-              {group.allRuns.length > 1 && expanded.includes(group.groupKey) &&
-                <ul className="history-children">
-                  {group.allRuns.map(run => <li key={run.id}>{renderRun(run)}</li>)}
-                </ul>}
-            </li>)}
+            {pageGroups.map(g=>{
+              const status=g.active?.status ?? (g.main.review?.after?'completed':g.latest.status)
+              const review=g.main.review
+              const url=new URLSearchParams(params)
+              url.set('model',g.key)
+              return <li key={g.key} className="history-row">
+                <div className="history-name">
+                  <Link to={'?'+url.toString()}>{g.title}</Link>
+                  <span>{g.items.length} {zh?'次运行':'runs'} · {review?.after?`${review.coverage} ${zh?'题 · AI Judge 已复核':'reviewed'}`:g.active?zh?'测评中':'Live':zh?'历史存档':'Archived'}</span>
+                </div>
+                <div className="history-status"><Tag color={statusColors[status]}>{statusLabel(status,lang)}</Tag></div>
+                <div className="history-data"><span className="history-mobile-label">{scoreLabel}</span><strong>{points(g.score)}</strong>
+                  {g.score!=null&&<small>{review?.after?zh?'复核后':'Reviewed':zh?'历史原分':'Stored'}</small>}</div>
+                <div className="history-data">{g.speed==null?'—':formatScore(g.speed)+' t/s'}</div>
+                <div className="history-dates">{formatTimeShort(g.latest.createdAt)}</div>
+                <div className="history-actions">
+                  {g.active&&<Link to={'/eval/live/'+encodeURIComponent(g.active.id)}><MonitorOutlined/>{zh?'实时监控':'Monitor'}</Link>}
+                  <Button size="small" onClick={()=>showModel(g.key)}>{zh?'测试详情':'Tests'}</Button>
+                </div>
+              </li>
+            })}
           </ul>
           <Pagination current={page} total={visible.length} pageSize={pageSize} responsive showSizeChanger showLessItems
             onChange={(value, nextSize) => {

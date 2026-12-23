@@ -166,3 +166,20 @@
   .history-dates { font-size: 12px; }
   .history-mobile-label { font-size: 11px; }
 }
+.history-data small,.hist-scroll small {display:block;color:var(--text-secondary);font-size:12px;overflow-wrap:anywhere}
+.hist-model h2,.hist-model h3,.hist-model p,.hist-evidence code {overflow-wrap:anywhere}
+.hist-model h2,.hist-model h3 {margin:20px 0 6px}
+.hist-model p,.hist-evidence p {color:var(--text-secondary);font-size:13px}
+.hist-scroll {overflow-x:auto}
+.hist-scroll table {width:100%;border-collapse:collapse;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}
+.hist-scroll th,.hist-scroll td {padding:12px 10px;border-bottom:1px solid var(--border-subtle);min-width:72px}
+.hist-scroll th {background:var(--surface-wash);white-space:nowrap}
+.hist-scroll td:first-child {min-width:200px;overflow-wrap:anywhere}
+.hist-scroll td:last-child {min-width:150px}
+.hist-bar,.hist-metrics {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+.hist-bar .ant-input-affix-wrapper {max-width:340px}
+.hist-metrics>div {padding:12px 16px;background:var(--surface-wash);border-radius:8px;flex:1;min-width:112px;font-size:13px}
+.hist-metrics strong {display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.hist-metrics>div:nth-child(3) {color:var(--accent)}
+.hist-evidence .ant-tag {margin-block:3px}
+.hist-evidence .ant-pagination {margin-top:16px}

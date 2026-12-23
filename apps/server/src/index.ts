@@ -1,3 +1,4 @@
+import { registerHistory } from './historyStore.js';
 // ============================================================
 // 智秀大模型评测 WebUI — 后端服务入口
 // Fastify + Prisma + WebSocket
@@ -100,6 +101,8 @@ async function main() {
 
   registerEvaluators();
 
+  const files = await prisma.$queryRawUnsafe<Array<{name:string;file:string}>>('PRAGMA database_list');
+  registerHistory(app, workspace, files.find(row=>row.name==='main')?.file ?? '');
   await installReadSnapshots(app, prisma);
   // API 路由
   await registerRoutes(app);
