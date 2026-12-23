@@ -100,7 +100,7 @@ Leave the server running. In a second terminal, sync the task bank from the same
 pnpm bank:sync
 ```
 
-Open <http://127.0.0.1:3001>. In Settings, add the model name, endpoint and any required API key. Create an evaluation and select the model and task pack. Configure a separate judge for tasks that require semantic review.
+Open <http://127.0.0.1:3001>. In Settings, add the model name, endpoint and any required API key. Create an evaluation and select the model and task pack. For a full official run, configure a separate judge, enable AI Judge and select that model before starting. Resumes and retries use the judge bound to the original run.
 
 | Optional runtime | Setup |
 | --- | --- |
