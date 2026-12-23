@@ -9,6 +9,11 @@ import {officeProfile} from '../officeComposite.js';
 const storage = new URL('../../../../OFFICE_STORAGE.json',import.meta.url);
 const REQUEST_DIR_RE = /^[a-z0-9][a-z0-9_-]*-file-[a-zA-Z0-9]+$/;
 
+// Match the trace directories emitted by office-anchor-file-run.mts.
+export function isOfficeTurnTrace(trace: unknown): trace is string {
+  return typeof trace === 'string' && /^turn-\d+(?:-(?:rate|stream|provider)-retry-\d+)?\/[\da-f-]+\.jsonl$/.test(trace);
+}
+
 function releaseHashVariants(bytes: Buffer): Set<string> {
   const raw = createHash('sha256').update(bytes).digest('hex');
   const lf = createHash('sha256').update(bytes.toString('utf8').replaceAll('\r\n', '\n')).digest('hex');
@@ -149,7 +154,7 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
       const proof=await checkedJSON(path.join(base,'invalid-tool-call.json'),record.invalidToolCallSha256);
       if(proof.fileRun!==dir.name||proof.requestId!==record.modelRequestId||proof.httpStatus!==200||proof.stopSource!=='provider'||
         !['tool_calls','length'].includes(proof.providerFinishReason)||!proof.invalidToolCallIds?.length||!REQUEST_DIR_RE.test(proof.requestId)||
-        !/^turn-\d+(?:-(?:rate|stream)-retry-\d+)?\/[\da-f-]+\.jsonl$/.test(proof.trace))throw Error('Invalid office tool failure evidence');
+        !isOfficeTurnTrace(proof.trace))throw Error('Invalid office tool failure evidence');
       const reqDir=path.join(config.officeDataRoot,proof.requestId);
       const request=await checkedJSON(path.join(reqDir,'request.json'),proof.requestSha256);
       await checkedJSON(path.join(reqDir,'failure.json'),proof.failureSha256);
@@ -161,7 +166,7 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
     if(record.truncatedAnswerSha256){
       const proof=await checkedJSON(path.join(base,'truncated-answer.json'),record.truncatedAnswerSha256);
       if(proof.fileRun!==dir.name||proof.requestId!==record.modelRequestId||proof.httpStatus!==200||proof.providerFinishReason!=='length'||
-        !REQUEST_DIR_RE.test(proof.requestId)||!/^turn-\d+(?:-(?:rate|stream)-retry-\d+)?\/[\da-f-]+\.jsonl$/.test(proof.trace))
+        !REQUEST_DIR_RE.test(proof.requestId)||!isOfficeTurnTrace(proof.trace))
         throw Error('Invalid office truncated answer evidence');
       const reqDir=path.join(config.officeDataRoot,proof.requestId);
       const request=await checkedJSON(path.join(reqDir,'request.json'),proof.requestSha256);

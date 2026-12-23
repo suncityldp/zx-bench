@@ -1,5 +1,6 @@
 import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
-import { selectReleasedPack } from './releasedBenchmark.js';
+import { hasReviewedReleasedRubric } from './releasedJudgePolicy.js';
+import { hasReleasedMaterial, releasedBenchmark, selectReleasedPack } from './releasedBenchmark.js';
 import type { BenchmarkPack, Difficulty, EvalRunConfig, Scenario } from '@zxbench/types';
 import { decodeScenario } from './evaluationSnapshot.js';
 
@@ -47,4 +48,33 @@ export function selectScenarioPack(rows: Parameters<typeof decodeScenario>[0][],
   if (!specialPacks.includes(special)) throw new ScenarioSelectionError('Invalid specialPack');
   try { return selectReleasedPack(rows,config,config.dimensionFilter); }
   catch (error) { throw new ScenarioSelectionError(error instanceof Error ? error.message : String(error)); }
+}
+
+// Use the resolved pack so explicitly selecting every dimension cannot skip preflight.
+function needsOfficialJudge(config: EvalRunConfig, scenarios: Scenario[]): boolean {
+  if (config.evaluationMode !== 'official' || config.benchmarkSuite || config.specialPack === 'migration-189') return false;
+  if (!scenarios.some(s => s.benchmarkSource && hasReviewedReleasedRubric(s))) return false;
+  const selected = new Set(scenarios.map(s => s.id));
+  for (const scenario of releasedBenchmark().byId.values()) {
+    if (hasReleasedMaterial(scenario) && !selected.has(scenario.id)) return false;
+  }
+  return true;
+}
+
+/** A hidden or stale selector must never authorize a call to another provider. */
+export function newJudgeId(config: EvalRunConfig, requested: string | undefined, scenarios: Scenario[]): string | undefined {
+  if (config.judgeEnabled !== true && needsOfficialJudge(config, scenarios)) {
+    throw new ScenarioSelectionError('全量正式评测包含需要复核的题目，请启用并选择 AI Judge');
+  }
+  if (config.judgeEnabled !== true && config.semanticFinalReviewEnabled !== true) {
+    config.semanticFinalReviewEnabled = false;
+    delete config.judgeModelConfigId;
+    return undefined;
+  }
+  if (requested && config.judgeModelConfigId && requested !== config.judgeModelConfigId) {
+    throw new ScenarioSelectionError('AI Judge 配置冲突');
+  }
+  const id = requested ?? config.judgeModelConfigId;
+  if (typeof id !== 'string' || !id.trim()) throw new ScenarioSelectionError('请选择 AI Judge 模型');
+  return id;
 }

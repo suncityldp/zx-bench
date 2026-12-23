@@ -41,6 +41,9 @@ jobs:
       - name: Check catalogue, pooled weights, README counts, checkpoints and proof bindings
         run: node scripts/release040/verify.mjs
 
+      - name: Verify Office tool failure receipts
+        run: python -B scripts/test_office_tool_failure.py
+
       - name: Run tests
         run: pnpm test
 

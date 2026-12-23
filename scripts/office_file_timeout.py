@@ -120,8 +120,16 @@ def invalid_tool_call(directory):
     broken=[]
     for call in calls[-1]:
         if call['function']['name']!='inspect_files':return None
-        try:json.loads(call['function']['arguments'])
-        except json.JSONDecodeError:broken.append(call)
+        # Match both checks in office-anchor-file-run.mts, including valid JSON
+        # that fails the inspect_files argument contract.
+        try:
+            args=json.loads(call['function']['arguments'])
+        except json.JSONDecodeError:
+            broken.append(call)
+        else:
+            if failure=='Expected JSON object with string code' and (
+                    not isinstance(args,dict) or not isinstance(args.get('code'),str)):
+                broken.append(call)
     if not broken:return None
     stamp=datetime.fromtimestamp(diag['startedAtMs']/1000,timezone.utc).strftime('%Y%m%dT%H%M%S')
     target=STORAGE/'runs'/('file-'+stamp+'-'+hashlib.sha256(directory.name.encode()).hexdigest()[:8])
