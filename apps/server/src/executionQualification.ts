@@ -8,9 +8,7 @@ const quotaReceipts: Record<string,unknown> = JSON.parse(fs.readFileSync(
 // evidence bound to the original build until the Docker rerun passes.
 const pendingNative=new Set([
   '5560f998149b076c', // CLI-CN-019-DOCKER
-  '79486618f0c02b02', // CLI-CN-029-DOCKER
   '4e135251327868ec', // NEXT-O803-CLI-CN-007
-  '5ab1206bd9e23bb6', // TC-CN-026-DOCKER
 ]);
 /** Verify each receipt against the build used to produce its observations. */
 export function verifyReleasedExecutionQualifications(scenarios:Scenario[]) {

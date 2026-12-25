@@ -19,8 +19,8 @@ it('checks both catalogues independently even when task IDs overlap',()=>{
   expect(edition).toHaveLength(54);
   for(const s of [...primary,...edition])expect(hashScenarioShort(s)).toBe(s.scenarioHash);
   const receipts=JSON.parse(fs.readFileSync(new URL('../../../data/execution/qualified-quota-v10.json',import.meta.url),'utf8'));
-  expect(primary.filter(s=>receipts[s.scenarioHash])).toHaveLength(50);
-  expect(edition.filter(s=>receipts[s.scenarioHash])).toHaveLength(26);
+  expect(primary.filter(s=>receipts[s.scenarioHash])).toHaveLength(52);
+  expect(edition.filter(s=>receipts[s.scenarioHash])).toHaveLength(27);
   verifyReleasedExecutionQualifications(primary);
   expect(()=>verifyReleasedExecutionQualifications([private040])).toThrow('EXECUTION_QUALIFICATION_STALE');
   vi.stubEnv('ZXBENCH_EDITION','040');
@@ -39,7 +39,7 @@ it.each(['packages/core/dist/execution/sessionRunner.js','data/execution/offline
       return read(path,opts);
     }) as typeof read);
     expect(()=>verifyReleasedExecutionQualifications([private040])).toThrow('EXECUTION_QUALIFICATION_STALE');
-    const pending=primary.find(s=>s.id==='CLI-CN-029-DOCKER')!;
+    const pending=primary.find(s=>s.id==='CLI-CN-019-DOCKER')!;
     expect(()=>verifyReleasedExecutionQualifications([pending])).toThrow('EXECUTION_QUALIFICATION_STALE');
     if(file.startsWith('packages/')){
       expect(()=>verifyReleasedExecutionQualifications([primary[0]])).toThrow('EXECUTION_QUALIFICATION_STALE');
