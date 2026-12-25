@@ -10,6 +10,7 @@ export interface AsyncExecResult {
 export interface AsyncExecOptions {
   cwd?: string;
   timeout?: number;
+  signal?: AbortSignal;
   maxBuffer?: number;
   stdio?: 'pipe' | 'ignore';
   env?: NodeJS.ProcessEnv;
@@ -24,6 +25,7 @@ export function execAsync(command: string, args: string[], options: AsyncExecOpt
       cwd,
       env,
       shell: false,
+      signal: options.signal,
       windowsHide: true,
       stdio: stdio === 'ignore' ? 'ignore' : [input !== undefined ? 'pipe' : 'ignore', 'pipe', 'pipe'],
     });

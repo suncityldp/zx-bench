@@ -223,6 +223,7 @@ export default function EvalDetail() {
   if (!data) return <div style={{ padding: 80, textAlign: 'center', color: 'var(--text-helper)' }}>{lang === 'en' ? 'No evaluation record found' : '未找到评测记录'}</div>;
 
   // 统计数据 — 优先使用后端难度加权计算的均分
+  const graderFailures=allResults.filter(r=>['grader_process_failed','python_runtime_unavailable'].includes(r.measurement?.reason??''));
   const measuredResults=allResults.filter(r=>r.measurement?.measured!==false);
   const unmeasuredCount=allResults.length-measuredResults.length;
   const avgScore = data.summary?.averageScore ?? (measuredResults.length ? measuredResults.reduce((s,r)=>s+r.totalScore,0)/measuredResults.length : null);
@@ -399,6 +400,11 @@ export default function EvalDetail() {
         </Descriptions>
       </div>
 
+      {graderFailures.length>0&&<Alert style={{marginBottom:16}} type="error" showIcon
+        message={lang==='en'?`Grader failure left ${graderFailures.length} questions unmeasured`:`${graderFailures.length} 道题因评分器故障未测量`}
+        description={graderFailures.map(r=><div key={r.scenarioId} style={{overflowWrap:'anywhere'}}>
+          {r.scenarioId} · {r.evidence.filter(e=>/^(GRADING_UNAVAILABLE:|GRADER_STDERR:)/.test(e)).join(' · ')}
+        </div>)}/>}
       {data.measurement && data.measurement.measured < data.measurement.expected && (
         <Alert style={{ marginBottom: 16 }} type="warning" showIcon
           message={lang === 'en' ? `Valid scores: ${data.measurement.measured}/${data.measurement.expected}`

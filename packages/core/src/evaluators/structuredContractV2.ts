@@ -7,7 +7,7 @@ import type {ScenarioResult,CriterionResult} from '@zxbench/types';
 import {prepareStructuredContract,structuredContractEvaluator,type StructuredContractRequirements} from './structuredContract.js';
 import {requireStructuredPython} from './structuredPythonRuntime.js';
 // @ts-ignore Local runtime asset copied with the build; never contains model code.
-import {renderStructuredSvg} from './structuredSvg.mjs';
+import {renderStructuredSvg,chromiumPath} from './structuredSvg.mjs';
 
 export interface ExtendedContract extends Omit<StructuredContractRequirements,'format'> {
   format:'json'|'csv'|'xml'|'toml'|'yaml'|'svg';
@@ -15,7 +15,7 @@ export interface ExtendedContract extends Omit<StructuredContractRequirements,'f
   svg?:{width:number;height:number;elements:Array<{id:string;tag:string;attrs:Record<string,unknown>;text?:string}>;
     samples:Array<{x:number;y:number;rgba:number[]}>};
 }
-const chrome=process.env.ZXBENCH_CHROME_PATH??'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const chrome=chromiumPath();
 export function prepareExtendedContract(req:ExtendedContract){
   if(!['json','csv','xml','toml','yaml','svg'].includes(req.format))throw Error('Unsupported extended format');
   prepareStructuredContract({...req,format:'json'});

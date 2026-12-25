@@ -191,7 +191,15 @@ try {
         break;
       }catch(error){
         const text=error instanceof Error?error.message:String(error);
-        const cooldown=await waitForOfficeQuota(error,traceName,save);
+        if(Date.now()>=deadline)throw error;
+        const controller = new AbortController();
+        const cancel = () => controller.abort();
+        process.once('SIGINT', cancel);
+        process.once('SIGTERM', cancel);
+        let cooldown: number;
+        try { cooldown=await waitForOfficeQuota(error,traceName,save,controller.signal); }
+        finally { process.off('SIGINT', cancel); process.off('SIGTERM', cancel); }
+        controller.signal.throwIfAborted();
         if(cooldown){
           deadline+=cooldown;
           retryKind='rate';

@@ -62,6 +62,27 @@ class OfficeToolFailure(unittest.TestCase):
         self.assertEqual(proof["elapsedMs"],3600000)
         self.assertEqual(proof["quotaWaitMs"],900000)
 
+    def test_multiple_denials_need_distinct_nonoverlapping_empty_receipts(self):
+        request = dict(quotaPolicy='same-turn-429-v1', deadlineAt=3600000, params={'hardTimeoutMs':3600000})
+
+        def denial(name, call_id, start, tokens=0):
+            folder = self.root / name
+            folder.mkdir(exist_ok=True)
+            diag = dict(httpStatus=429, callId=call_id, observedChars={'answer':0, 'reasoning':0},
+                        startedAtMs=start-100, elapsedMs=100, usage={'outputTokens':tokens})
+            (folder/'denied.jsonl').write_text(json.dumps(dict(event='terminal', diagnostic=diag)))
+            row = dict(httpStatus=429, callId=call_id, start=start, end=start+900000, waitMs=900000)
+            (self.root/(name+'-rate-limit.json')).write_text(json.dumps(row))
+
+        denial('turn-1', 'a', 3300000)
+        retry = 'turn-1-rate-retry-1'
+        denial(retry, 'b', 4200100)
+        self.assertEqual(sum(self.runner.quota_waits(self.root, request).values()), 1800000)
+        for invalid in [('a',4200100,0), ('b',4200099,0), ('b',4500000,0), ('b',4200100,1)]:
+            denial(retry, *invalid)
+            with self.assertRaises(ValueError):
+                self.runner.quota_waits(self.root, request)
+
     def test_missing_code_is_a_reproducible_model_failure(self):
         run = self.replay("{}")
         self.assertIsNotNone(run)

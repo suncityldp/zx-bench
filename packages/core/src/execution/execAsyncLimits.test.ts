@@ -16,3 +16,10 @@ it('delivers payloads larger than Windows command-line limits cleanly over stdin
   expect(r.status).toBe(0);
   expect(r.stdout).toBe(String(Buffer.byteLength(large)));
 });
+
+it('aborts a live local child instead of waiting for its command timeout',async()=>{
+  const controller = new AbortController();
+  const work = execAsync(process.execPath,['-e','setInterval(()=>{},1000)'],{signal:controller.signal,timeout:30000});
+  controller.abort();
+  expect((await work).error?.code).toBe('ABORT_ERR');
+});

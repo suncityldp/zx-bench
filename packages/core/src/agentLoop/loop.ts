@@ -12,6 +12,7 @@
 
 import type { EvalConstraints, ModelConfig, ModelParams, ModelResponse, TokenUsage, ToolProtocol, ModelChatMessage, ModelToolCall } from '@zxbench/types';
 import {nativeToolName,hasTextToolInvocation,nativeToolCatalog,nativeTextProtocolError,nativeAssistantMessage} from '../execution/toolProtocol.js';
+import { TaskBudget, TaskDeadlineError, type TaskTiming } from '../model/timeBudget.js';
 import { callModelWithRetry } from '../model/caller.js';
 import { combineGenerationResponses, isHardGenerationTimeout, type GenerationError, type GenerationTraceOptions } from '../model/generationDiagnostics.js';
 import { DockerRetailRuntime } from '../execution/retailDocker.js';
@@ -59,7 +60,7 @@ export interface AgentTurnRecord {
   calls: AgentCallRecord[];
 }
 
-export interface AgentLoopTrace {
+export interface AgentLoopTrace extends TaskTiming {
   toolProtocol?:ToolProtocol;
   terminationReason?:string;
   protocolAttempts?:Array<{turn:number;error:string;correctionOffered:boolean}>;
@@ -215,13 +216,13 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
   const corrections=Math.max(0,Math.min(3,options.protocolCorrectionRetries??0));
   let terminationReason='turn_limit';
 
+  options.signal?.throwIfAborted();
   const docker = config.backend === 'docker'
     // The session remains alive while the model thinks, as in the general tool world.
-    ? await DockerRetailRuntime.create(config.state, config.expectedImageId, hardTimeoutMs + 30_000) : undefined;
+    ? await DockerRetailRuntime.create(config.state, config.expectedImageId, hardTimeoutMs) : undefined;
   const state = cloneState(config.state);
   const initialState = cloneState(config.state);
-  const startedAt = Date.now();
-  let quotaWaitMs = 0;
+  const budget = new TaskBudget(hardTimeoutMs, options.signal);
   const turns: AgentTurnRecord[] = [];
   const turnErrors: string[] = [];
   const usage = emptyUsage();
@@ -238,6 +239,8 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
   let turnNo = 0;
   while (actionTurn < maxTurns && turnNo < maxTurns + corrections) {
     turnNo++;
+    const remaining = budget.remaining();
+    if (remaining <= 0) { turnErrors.push('AGENT_TOTAL_TIMEOUT'); terminationReason = 'timeout'; break; }
     const userPrompt = [
       transcript.length === 0 ? '' : '【对话与操作记录】\n' + transcript.join('\n'),
       `【本轮用户消息】\n${pendingUser}`,
@@ -246,13 +249,13 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
 
     let response: ModelResponse;
     try {
-      response = await callModelWithRetry({ onQuotaWait: ms => { quotaWaitMs += ms; },
+      response = await callModelWithRetry({ onQuotaWait: budget.onQuotaWait,
         traceDirectory: options.traceDirectory, traceContext: options.traceContext,
         taskTimeBudget: options.taskTimeBudget,
         onGenerationDiagnostic: options.onGenerationDiagnostic,
         config: modelConfig,
         params: { ...(options.modelParams ?? modelConfig.defaultParams), maxTokens,
-          hardTimeoutMs: Math.max(1, hardTimeoutMs - (Date.now() - startedAt - quotaWaitMs)) },
+          hardTimeoutMs: remaining },
         constraints: options.constraints,
         systemPrompt,
         userPrompt,
@@ -282,6 +285,10 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
     if (response.finishReason === 'length') truncated = true;
 
     const assistantRaw = response.content ?? '';
+    if (budget.remaining() <= 0) {
+      turns.push({turn: turnNo, userMessage: pendingUser, assistantRaw, calls: [], interrupted: true, usage: response.usage});
+      turnErrors.push('AGENT_TOTAL_TIMEOUT'); terminationReason = 'timeout'; break;
+    }
     let parsedCalls: ReturnType<typeof parseToolCalls> = [];
     let protocolError:string|undefined;
     try {
@@ -303,7 +310,7 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
     } catch (error) { protocolError=String(error); }
     if(truncated){turns.push({turn:turnNo,userMessage:pendingUser,assistantRaw,calls:[],usage:response.usage});terminationReason='truncated';break;}
     if(protocolError) {
-      const offered=attempts.length<corrections&&Date.now()-startedAt-quotaWaitMs<hardTimeoutMs;
+      const offered=attempts.length<corrections&&budget.remaining()>0;
       attempts.push({turn:turnNo,error:protocolError,correctionOffered:offered});
       turns.push({turn:turnNo,userMessage:pendingUser,assistantRaw,calls:[],usage:response.usage});
       if(!offered){turnErrors.push(`TURN_${turnNo}_PROTOCOL_ERROR: ${protocolError}`);terminationReason='protocol_error';break;}
@@ -314,25 +321,34 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
     }
     actionTurn++;
     const calls: AgentCallRecord[] = [];
-    for (const call of parsedCalls) {
-      const spec = tools.find((tool) => tool.name === call.tool);
-      const execution = !spec
-        ? { ok: false, result: { ok: false, error: 'TOOL_NOT_ALLOWED' },
-            violations: [{ code: 'tool_not_allowed', detail: `Tool ${call.tool} is not allowed`, blocked: true }] }
-        : config.backend === 'docker' && !validToolArgs(spec, call.args)
-          ? { ok: false, result: { ok: false, error: 'INVALID_ARGS' },
-              violations: [{ code: 'invalid_tool_args', detail: `Invalid arguments for ${call.tool}`, blocked: true }] }
-          : (docker ? await docker.call(call.tool, call.args, actionTurn)
-            : executeRetailTool(state, call.tool, call.args, actionTurn));
-      calls.push({
-        tool: call.tool,
-        args: call.args,
-        ok: execution.ok,
-        result: execution.result,
-        violations: execution.violations,
-      });
+    const turn: AgentTurnRecord = {turn: turnNo, userMessage: pendingUser, assistantRaw, calls};
+    turns.push(turn);
+    try {
+      for (const call of parsedCalls) {
+        if (budget.remaining() <= 0) throw new TaskDeadlineError();
+        const spec = tools.find((tool) => tool.name === call.tool);
+        const execution = !spec
+          ? { ok: false, result: { ok: false, error: 'TOOL_NOT_ALLOWED' },
+              violations: [{ code: 'tool_not_allowed', detail: `Tool ${call.tool} is not allowed`, blocked: true }] }
+          : config.backend === 'docker' && !validToolArgs(spec, call.args)
+            ? { ok: false, result: { ok: false, error: 'INVALID_ARGS' },
+                violations: [{ code: 'invalid_tool_args', detail: `Invalid arguments for ${call.tool}`, blocked: true }] }
+            : (docker ? await docker.call(call.tool, call.args, actionTurn, budget)
+              : executeRetailTool(state, call.tool, call.args, actionTurn));
+        calls.push({
+          tool: call.tool,
+          args: call.args,
+          ok: execution.ok,
+          result: execution.result,
+          violations: execution.violations,
+        });
+      }
+      if (budget.remaining() <= 0) throw new TaskDeadlineError();
+    } catch (error) {
+      if (!(error instanceof TaskDeadlineError)) throw error;
+      turn.interrupted = true;
+      turnErrors.push('AGENT_TOTAL_TIMEOUT'); terminationReason = 'timeout'; break;
     }
-    turns.push({ turn: turnNo, userMessage: pendingUser, assistantRaw, calls });
     if(native) {
       messages.push(nativeAssistantMessage(response,modelConfig));
       calls.forEach((c,index)=>messages.push({role:'tool',tool_call_id:response.toolCalls![index].id,content:JSON.stringify(c.result)}));
@@ -359,6 +375,7 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
 
   const finalMessage = turns.at(-1)?.interrupted || terminationReason==='protocol_error'||terminationReason==='truncated' ? ''
     :native?terminationReason==='completed'?turns.at(-1)?.assistantRaw.trim()??'':'':extractFinalMessage(turns);
+  const timing = budget.timing();
   const finalState = docker ? docker.snapshot() : state;
   const trace: AgentLoopTrace = {
     imageId: docker?.imageId,
@@ -369,7 +386,7 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
     state: finalState,
     truncated,
     turnErrors,
-    elapsedMs: Date.now() - startedAt,
+    ...timing,
     toolProtocol:options.toolProtocol??'call-say',terminationReason,protocolAttempts:attempts,
     firstPassProtocolValid:!attempts.length,protocolRecovered:attempts.length>0&&terminationReason==='completed',
     stateChanged:JSON.stringify(initialState)!==JSON.stringify(finalState),events:turns.flatMap(t=>t.calls),
@@ -383,7 +400,7 @@ export async function runAgentLoop(options: RunAgentLoopOptions): Promise<AgentL
     reasoningContent: aggregate?.reasoningContent,
     finishReason: turnErrors.length > 0 ? 'unknown' : (base?.finishReason ?? 'stop'),
     usage: aggregate?.usage ?? usage,
-    latencyMs: trace.elapsedMs ?? 0,
+    latencyMs: timing.wallElapsedMs,
     ttftMs: base?.ttftMs,
     generationMs: base?.generationMs,
     tokensPerSecond: base?.tokensPerSecond,

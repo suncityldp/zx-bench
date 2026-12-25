@@ -1,6 +1,6 @@
 import { Agent, EnvHttpProxyAgent } from 'undici';
 import { CANDIDATE_QUESTION_TIMEOUT_MS } from '@zxbench/types';
-import { resolveCallTimeBudget } from './timeBudget.js';
+import { resolveCallTimeBudget, type QuotaWait } from './timeBudget.js';
 import { finalizeRequestBody, requestPolicyImplementation } from './requestEvidence.js';
 // ============================================================
 // 模型调用模块 — OpenAI API 兼容
@@ -30,7 +30,7 @@ export class ModelDeadlineError extends Error {
 
 export interface CallModelOptions extends GenerationTraceOptions {
   /** Exclude verified provider cooldowns from enclosing tool-loop deadlines. */
-  onQuotaWait?: (ms:number) => void;
+  onQuotaWait?: (ms:number, receipt:QuotaWait) => void;
   /** Source-owned runners disable generic retries, but can accept a confirmed rejection. */
   retryRejectedQuota?: boolean;
   config: ModelConfig;
@@ -68,7 +68,23 @@ export async function callModel(options: CallModelOptions): Promise<ModelRespons
     return callOnce(options);
   }
   const key = JSON.stringify([options.config.baseUrl, options.config.id, options.config.name]);
-  return withCandidateQuota(key, options.signal, () => callOnce(options), options.onQuotaWait);
+  // Rejections still cost request time. Never restart the entire call timer after a 429.
+  const limit = resolveCallTimeBudget(options.constraints, options.params).effectiveLimitMs!;
+  let deadline = Date.now() + limit;
+  return withCandidateQuota(key, options.signal, async () => {
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) throw new ModelDeadlineError(limit);
+    try {
+      return await callOnce({...options, params: {...options.params, hardTimeoutMs: remaining},
+        httpTimeoutMs: options.httpTimeoutMs == null ? undefined : Math.min(options.httpTimeoutMs, remaining)});
+    } catch (error) {
+      if (rejectedBeforeGeneration(error) && Date.now() >= deadline) throw new ModelDeadlineError(limit);
+      throw error;
+    }
+  }, (ms, receipt) => {
+    deadline += ms;
+    options.onQuotaWait?.(ms, receipt);
+  });
 }
 
 async function callOnce(options: CallModelOptions): Promise<ModelResponse> {
@@ -1015,16 +1031,16 @@ export async function callModelWithRetry(
     }
     try {
       const request = limit === null ? options : { ...options, params: { ...options.params, hardTimeoutMs: remaining } };
-      return includeAttempts(await callModel({...request,onQuotaWait:ms=>{
+      return includeAttempts(await callModel({...request,onQuotaWait:(ms, receipt)=>{
         deadline+=ms;
-        options.onQuotaWait?.(ms);
+        options.onQuotaWait?.(ms, receipt);
       }}));
     } catch (err) {
       lastError = err as Error;
       const generationError = err as GenerationError;
       const partial = generationError.partialResponse;
       if (partial) { generationError.partialResponse = includeAttempts(partial); failed.push(partial); }
-      if (options.signal?.aborted || rejectedBeforeGeneration(err)) throw err;
+      if (options.signal?.aborted || partial?.generationDiagnostics?.at(-1)?.httpStatus === 429) throw err;
       // A timeout establishes a limit, not its cause. Preserve evidence and avoid multiplying the cost.
       const isTimeout =
         (err as Error)?.name === 'AbortError'

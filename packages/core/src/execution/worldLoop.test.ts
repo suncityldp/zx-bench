@@ -78,8 +78,10 @@ describe('world reply and termination contract', () => {
     expect(trace.events).toHaveLength(1);
     expect(trace.terminationReason).toBe('timeout');
     const controller = new AbortController(); controller.abort();
-    mocks.call.mockRejectedValueOnce(new Error('aborted'));
-    await expect(run(3, controller.signal)).rejects.toThrow('aborted');
+    mocks.create.mockClear(); mocks.call.mockClear();
+    await expect(run(3, controller.signal)).rejects.toBe(controller.signal.reason);
+    expect(mocks.create).not.toHaveBeenCalled();
+    expect(mocks.call).not.toHaveBeenCalled();
   });
   it('forwards sampling and the remaining loop budget', async () => {
     mocks.call.mockResolvedValue(response('SAY ok'));

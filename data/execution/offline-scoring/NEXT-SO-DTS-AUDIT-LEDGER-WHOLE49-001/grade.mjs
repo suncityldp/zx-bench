@@ -7,6 +7,6 @@ import {fileURLToPath} from 'node:url';
 
 
 export function score(text) {
- const p=spawnSync('python',['-B','-X','utf8',R+'/score-ledger.py'],{input:text,encoding:'utf8',windowsHide:true,timeout:120000});assert.equal(p.status,0,p.stderr);return JSON.parse(p.stdout);
+ const p=spawnSync(process.env.ZXBENCH_PYTHON,['-I','-B','-X','utf8',R+'/score-ledger.py'],{input:text,encoding:'utf8',windowsHide:true,timeout:120000});if(p.error)throw p.error;assert.equal(p.status,0,p.stderr);return JSON.parse(p.stdout);
 }
 

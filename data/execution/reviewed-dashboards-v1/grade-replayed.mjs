@@ -10,7 +10,7 @@ const cases=read(path.join(folder,'replay-inputs.json'));const results=[];
 function physicalScore(i,instance,reference,svg){
  const p=path.join(out,'day-'+i+'-public.json'),g=path.join(out,'day-'+i+'-gold.json'),f=path.join(out,'day-'+i+'-svg.xml'),o=path.join(out,'day-'+i+'-score.json');
  fs.writeFileSync(p,JSON.stringify({...pub,instance}),{flag:'wx'});fs.writeFileSync(g,JSON.stringify(reference),{flag:'wx'});fs.writeFileSync(f,svg,{flag:'wx'});
- execFileSync('python',['-I','-B','-X','utf8',path.join(folder,'grade.py'),p,g,f,o],{windowsHide:true});return read(o);
+ execFileSync(process.env.ZXBENCH_PYTHON,['-I','-B','-X','utf8',path.join(folder,'grade.py'),p,g,f,o],{windowsHide:true});return read(o);
 }
 results.push(physicalScore(0,pub.instance,gold,fs.readFileSync(answer)));
 const source=Buffer.from(files['solver.py'],'base64').toString('utf8');

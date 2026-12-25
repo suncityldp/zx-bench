@@ -15,7 +15,13 @@ const reviewPaths = ['packages/core/src/scoring.ts','packages/core/src/quality.t
 const programPaths = ['packages/core/src/evaluators/repairSubmission.ts','packages/core/src/execution/goSubmission.ts','packages/core/src/execution/isolatedGoJson.ts','packages/core/src/execution/typescriptTypeWorker.ts','scripts/revise-program-contracts.mjs','data/scenarios/program-revision-manifest.json'];
 const semanticPaths = ['packages/core/src/evaluators/semanticMeaningReview.ts','packages/core/src/evaluators/semanticMeaningReview.test.ts','docs/semantic-meaning-review-v2.md','scripts/freeze-runtime-source-snapshot.mjs'];
 const deploymentPaths = ['packages/core/src/execution/imagePreflight.ts','packages/core/src/execution/sessionRunner.ts','packages/core/src/orchestrator.ts','apps/server/src/index.ts','apps/server/src/registerEvaluators.ts','apps/server/src/applicationVersion.ts','scripts/check-docker-images.mjs','scripts/prepare-docker-images.mjs','scripts/export-docker-images.mjs','scripts/configure-server-env.mjs','scripts/check-deployment.mjs','docker/execution-images/runtime.json'];
-const bugfixPaths = ["apps/server/src/runRecovery.ts","packages/core/src/model/quota.ts","scripts/office_quota.py","scripts/office-quota.mts","apps/server/src/candidateConnection.ts","packages/core/src/evaluators/reviewedHallucination.ts","packages/core/src/evaluators/hallucinationResistance.ts","apps/server/src/modelSecrets.ts","packages/core/src/model/caller.ts","packages/core/src/evaluators/codeRepair.ts","packages/core/src/evaluators/reviewedWorldFacts.ts","scripts/lib/safety-contract-repairs.mjs"];
+const bugfixPaths = [
+  'packages/core/src/execution/toolWorld.ts','packages/core/src/execution/retailDocker.ts',
+  'packages/core/src/agentLoop/loop.ts',
+  'data/execution/qualified-quota-v10.json',
+  'data/execution/qualified-release-cli-v10/shellLoop.js','data/execution/qualified-release-cli-v10/filesystemAudit.js',
+  'data/execution/offline-scoring/execution/sessionRunner.js',
+  "apps/server/src/runRecovery.ts","packages/core/src/model/quota.ts","scripts/office_quota.py","scripts/office-quota.mts","apps/server/src/candidateConnection.ts","packages/core/src/evaluators/reviewedHallucination.ts","packages/core/src/evaluators/hallucinationResistance.ts","apps/server/src/modelSecrets.ts","packages/core/src/model/caller.ts","packages/core/src/evaluators/codeRepair.ts","packages/core/src/evaluators/reviewedWorldFacts.ts","scripts/lib/safety-contract-repairs.mjs"];
 const optionalResourcePaths = [
   'packages/core/src/evaluators/release040.ts','packages/core/src/evaluationLab/source11Native.ts','packages/core/src/evaluationLab/selectedJson.ts',
   'packages/core/src/judge/instructionBoundary.ts','packages/core/src/judge/integrity.ts',
@@ -74,6 +80,11 @@ const optionalResourcePaths = [
   'data/execution/program-engineering/grade-captured-project-v3.1.mjs','data/execution/program-engineering/reviewed-hidden-v3/NEXT-PR-AGENT-025.json',
   'scripts/runtime-resource.mjs',
   'scripts/qualified-native-worker.mjs',
+  'packages/core/src/evaluationLab/frozenAssets.ts','packages/core/src/evaluationLab/graderProcess.ts',
+  'scripts/link-graders.mjs','scripts/verify-grader.py','data/execution/portable-graders.json',
+  'scripts/replay-saved-run.mjs','packages/core/src/report/measurement.ts',
+  'data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/candidate-budget.mjs',
+  'data/execution/reviewed-dashboards-v2/candidate-budget.mjs',
   'packages/core/src/evaluationLab/source11Native.ts',
   'packages/core/src/evaluators/structuredPythonRuntime.ts',
   'packages/core/src/evaluators/generatedFileOps.ts', 'packages/core/src/evaluators/generatedHtml.ts',

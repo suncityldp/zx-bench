@@ -13,17 +13,17 @@ export async function createWorld(out) {
   fs.mkdirSync(out + '/temp', { recursive: true });
   process.env.TEMP = out + '/temp'; process.env.TMP = out + '/temp';
   const S = await sessionClass();
-  const s = await S.create({ image: 'node:22-alpine', expectedImageId: 'sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32', memoryMb: 512, workspaceMb: 128, timeoutMs: 2430000, maxOutputBytes: 67108864, files: [{ path: 'bundle.json', content: fs.readFileSync(R + '/bundle.json', 'utf8') }] });
-  save(out + '/owned-world.json', { containerName: s.containerName, workspaceRoot: s.workspaceRoot, imageId: s.imageId, memoryMb: 512, timeoutMs: 2430000, sourceSpecific: true, goldMounted: false });
+  const s = await S.create({ image: 'node:22-alpine', expectedImageId: 'sha256:c610fcdfb1d5b4740dd70c284ed3cb16bb857e0f7166196e36a5501df7a3aa32', memoryMb: 512, workspaceMb: 128, timeoutMs: 3630000, maxOutputBytes: 67108864, files: [{ path: 'bundle.json', content: fs.readFileSync(R + '/bundle.json', 'utf8') }] });
+  save(out + '/owned-world.json', { containerName: s.containerName, workspaceRoot: s.workspaceRoot, imageId: s.imageId, memoryMb: 512, timeoutMs: 3630000, sourceSpecific: true, goldMounted: false });
   const setup = String.raw`const fs=require('fs'),path=require('path'),b=JSON.parse(fs.readFileSync('/seed/bundle.json','utf8'));for(const[p,v]of Object.entries(b.files)){const q=path.resolve('/workspace',p);if(!q.startsWith('/workspace/'))throw Error('unsafe path');fs.mkdirSync(path.dirname(q),{recursive:true});fs.writeFileSync(q,Buffer.from(v,'base64'));}for(const l of b.links){const p='/workspace/'+l.path;fs.mkdirSync(path.dirname(p),{recursive:true});fs.symlinkSync(path.relative(path.dirname(p),'/workspace/'+l.target),p,'dir');}process.chdir('/workspace');console.log(JSON.stringify({ready:true,files:Object.keys(b.files).length,node:process.version}));`;
   const boot = await execute(s.containerName, ['node', '-e', setup], 120000);
   save(out + '/setup.json', boot);
   if (boot.exitCode !== 0) { await s.close(); save(out + '/world-closed.json', { containerName: s.containerName, closeReturned: true }); throw Error('Source setup failed before candidate calls'); }
   const start = Date.now(); let closed = false, ordinal = 0;
   return { session: s,
-    async call(tool, args) {
+    async call(tool, args, remainingMs, context) {
       assert.equal(tool, 'run_js'); assert.equal(typeof args.code, 'string');
-      const left = 2400000 - (Date.now() - start); assert(left > 0);
+      const left = (context?.deadlineAt ?? start + 3600000) - Date.now(); assert(left > 0);
       const i = ++ordinal, name = 'tool-program-' + i + '.txt';
       fs.writeFileSync(s.workspaceRoot + '/' + name, args.code, { flag: 'wx' });
       save(out + '/tool-' + i + '.request.json', { tool, args, at: new Date().toISOString(), remainingMs: left });

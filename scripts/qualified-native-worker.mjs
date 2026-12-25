@@ -4,13 +4,23 @@ import path from 'node:path';
 import readline from 'node:readline';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
+import {candidateRuntime,checkedAsset} from '../packages/core/dist/evaluationLab/frozenAssets.js';
 import {boundRuntimeResource} from './runtime-resource.mjs';
-const [bindingPath,out,sourceId]=process.argv.slice(2),data=JSON.parse(fs.readFileSync(bindingPath,'utf8'));
+const [bindingPath,out,sourceId,limitMs]=process.argv.slice(2),data=JSON.parse(fs.readFileSync(bindingPath,'utf8'));
 const binding=data.sources?data.sources.find(item=>item.sourceId===sourceId):data;
 const runtimeFile=boundRuntimeResource(binding.runtime);
-if(createHash('sha256').update(fs.readFileSync(runtimeFile)).digest('hex')!==binding.runtime.sha256)throw Error('NATIVE_WORLD_RUNTIME_CHANGED');
-const {createWorld}=await import(pathToFileURL(runtimeFile).href);
-const world=await createWorld(binding.worldArm??'normal-application',out);
+checkedAsset(binding.runtime,'NATIVE_WORLD_RUNTIME_CHANGED');
+const live=candidateRuntime(binding.runtime);
+if(live)checkedAsset(live,'NATIVE_CANDIDATE_RUNTIME_CHANGED');
+const liveFile=live?boundRuntimeResource(live):runtimeFile;
+function programTimeout(deadlineAt){
+ const remaining=deadlineAt-Date.now();
+ if(!Number.isFinite(remaining)||remaining<=0)throw Error('QUALIFIED_NATIVE_TRAJECTORY_TIME_LIMIT');
+ return Math.min(120000,remaining);
+}
+const {createWorld}=await import(pathToFileURL(liveFile).href);
+const arm=binding.worldArm??'normal-application';
+const world=live?await createWorld(arm,out,Number(limitMs),programTimeout):await createWorld(arm,out);
 const ref=p=>({path:p,sha256:createHash('sha256').update(fs.readFileSync(p)).digest('hex')});
 async function capture(finalMessage,metadata){
  if(!binding.artifactKind)return world.capture(finalMessage,metadata);

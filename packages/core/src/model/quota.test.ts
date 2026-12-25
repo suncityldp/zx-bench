@@ -57,3 +57,31 @@ it('keeps exact streamed tool snapshots and absolute repetition offsets past the
   expect(recorder.partial().content).toBe(text);
   expect(recorder.diagnostics.repetitions[0]).toMatchObject({startChar:0,endChar:text.length});
 });
+
+it('never credits model text, output-bearing or untraceable refusals',()=>{
+  const diagnostic={httpStatus:429,callId:'id'};
+  const empty={usage:{outputTokens:0},content:'',generationDiagnostics:[diagnostic]};
+  for(const partialResponse of [
+    {...empty,content:'429'}, {...empty,reasoningContent:'work'}, {...empty,toolCalls:[{}]},
+    {...empty,usage:{outputTokens:1}},
+    ...[{httpStatus:503},{callId:''},{journalError:'disk'},{observedToolArgumentChars:1},{observedChars:{reasoning:4}}]
+      .map(change=>({...empty,generationDiagnostics:[{...diagnostic,...change}]})),
+  ]) expect(rejectedBeforeGeneration({partialResponse})).toBe(false);
+});
+
+it('credits a late joiner only for its gate wait and the active probe',async()=>{
+  vi.useFakeTimers();
+  const config={...options.config,id:'shared-quota'};
+  const send=vi.fn().mockResolvedValueOnce(denied())
+    .mockImplementationOnce(()=>new Promise(resolve=>setTimeout(()=>resolve(ok()),4000)))
+    .mockResolvedValueOnce(ok());
+  vi.stubGlobal('fetch',send);
+  const waited=vi.fn();
+  const first=callModel({...options,config});
+  await vi.advanceTimersByTimeAsync(600000);
+  const second=callModel({...options,config,onQuotaWait:waited});
+  await vi.advanceTimersByTimeAsync(304000);
+  await Promise.all([first,second]);
+  expect(waited.mock.calls.map(([ms,w])=>[ms,w.kind])).toEqual([[300000,'cooldown'],[4000,'probe']]);
+  expect(waited.mock.calls[0][1].callId).toBe(waited.mock.calls[1][1].callId);
+});

@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 import time
 
 import fitz
@@ -133,7 +134,7 @@ def run_program(args, context, output, trajectory_remaining):
     module = output / 'submission.py'
     module.write_text(args['code'], encoding='utf-8')
     started = time.monotonic()
-    process = subprocess.run(['python', '-B', '-X', 'utf8', str(R / 'execute-program-once.py'), str(module), str(output / 'program'), str(remaining)], capture_output=True, encoding='utf-8', creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+    process = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', str(R / 'execute-program-once.py'), str(module), str(output / 'program'), str(remaining)], capture_output=True, encoding='utf-8', creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     elapsed = time.monotonic() - started
     budget['secondsUsed'] += elapsed
     budget['invocations'] += 1

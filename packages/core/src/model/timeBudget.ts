@@ -16,3 +16,47 @@ export function resolveCallTimeBudget(
     timerOwner: external ? 'external' : 'caller',
   };
 }
+
+export interface QuotaWait {
+  callId: string;
+  kind: 'cooldown' | 'probe';
+  start: number;
+  end: number;
+  waitMs: number;
+}
+
+export interface TaskTiming {
+  wallElapsedMs?: number;
+  quotaWaitMs?: number;
+  quotaWaits?: QuotaWait[];
+}
+
+/** Created once after fixture setup. Only the provider gate can credit a wait. */
+export class TaskBudget {
+  private readonly waits: QuotaWait[] = [];
+  private credited = 0;
+
+  constructor(readonly limitMs: number, readonly signal?: AbortSignal, private readonly started = Date.now()) {}
+
+  get deadlineAt(): number { return this.started + this.limitMs + this.credited; }
+
+  readonly onQuotaWait = (ms: number, receipt: QuotaWait) => {
+    this.credited += ms;
+    this.waits.push(receipt);
+  };
+
+  remaining(): number {
+    this.signal?.throwIfAborted();
+    return this.deadlineAt - Date.now();
+  }
+
+  timing() {
+    const wallElapsedMs = Date.now() - this.started;
+    return { elapsedMs: wallElapsedMs - this.credited, wallElapsedMs,
+      quotaWaitMs: this.credited, quotaWaits: this.waits };
+  }
+}
+
+export class TaskDeadlineError extends Error {
+  constructor() { super('Task time budget exhausted'); }
+}

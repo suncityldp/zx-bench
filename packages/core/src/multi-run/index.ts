@@ -1,3 +1,4 @@
+import {graderFailureReason} from '../report/measurement.js';
 // ============================================================
 // 多轮稳定性评测（GPT5.6 P1-2 增强）
 // 日常回归默认 N=5，模型比较默认 N=10
@@ -104,7 +105,7 @@ export async function runMultipleEvaluations(
     }
 
     results.push(result);
-    if (isDockerInfrastructureFailure(result.evidence)) break;
+    if (graderFailureReason(result.evidence)||isDockerInfrastructureFailure(result.evidence)) break;
   }
 
   // 合并多轮结果
@@ -234,6 +235,7 @@ export function mergeMultiRunResults(
     },
     evidence: [
       ...base.evidence,
+      ...results.filter(r=>r!==base&&graderFailureReason(r.evidence)).flatMap(r=>r.evidence),
       `Audit: ${valid.length}/${results.length} valid attempts; truncated attempts included; displayed output is representative only`,
       `Multi-run: ${results.length} runs, mean=${meanScore}, median=${medianScore}, stdDev=${sd.toFixed(2)}`,
       `Bootstrap 95% CI: [${bootstrapCi[0].toFixed(1)}, ${bootstrapCi[1].toFixed(1)}]`,

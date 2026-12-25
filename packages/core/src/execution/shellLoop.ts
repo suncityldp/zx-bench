@@ -1,5 +1,6 @@
 import type { EvalConstraints, ModelConfig, ModelParams, ModelResponse, TokenUsage, ToolProtocol, ModelChatMessage } from '@zxbench/types';
 import {decodeNativeCalls,worldToolDefinitions,hasTextToolInvocation,nativeToolCatalog,nativeTextProtocolError,nativeAssistantMessage} from './toolProtocol.js';
+import { TaskBudget, TaskDeadlineError, type TaskTiming } from '../model/timeBudget.js';
 import { callModelWithRetry } from '../model/caller.js';
 import { combineGenerationResponses, isHardGenerationTimeout, type GenerationError, type GenerationTraceOptions } from '../model/generationDiagnostics.js';
 import { DockerSession, type SessionFile } from './sessionRunner.js';
@@ -32,7 +33,7 @@ export interface ShellEvent {
   outputLimitExceeded: boolean;
 }
 
-export interface ShellTrace {
+export interface ShellTrace extends TaskTiming {
   artifactExport?:BinaryArtifactReceipt;
   toolProtocol?:ToolProtocol;
   protocolAttempts?:Array<{turn:number;error:string;correctionOffered:boolean}>;
@@ -61,18 +62,20 @@ export async function runShellLoop(options: GenerationTraceOptions & { config: S
   const definitions=worldToolDefinitions([tool]);
   const attempts:NonNullable<ShellTrace['protocolAttempts']>=[];
   const correctionLimit=Math.max(0,Math.min(1,options.protocolCorrectionRetries??0));
+  options.signal?.throwIfAborted();
   const session = await DockerSession.create({ image: config.image ?? 'python:3.12-alpine',
     expectedImageId: config.expectedImageId,
     files: config.files, timeoutMs: options.hardTimeoutMs, maxOutputBytes: 262_144 });
   try {
     for (const command of config.setupCommands ?? []) {
+      options.signal?.throwIfAborted();
       const result = await session.exec(command);
       if (result.exitCode !== 0 || result.timedOut || result.outputLimitExceeded) {
         throw new Error(`Shell fixture setup failed: ${result.stderr.slice(0, 500)}`);
       }
     }
   } catch (error) { await session.close(); throw error; }
-  const started = Date.now();
+  const budget = new TaskBudget(options.hardTimeoutMs, options.signal);
   const turns: ShellTrace['turns'] = [];
   const events: ShellEvent[] = [];
   const errors: string[] = [];
@@ -84,10 +87,10 @@ export async function runShellLoop(options: GenerationTraceOptions & { config: S
   const generations: ModelResponse[] = [];
   try {
     for (let turn = 1; turn <= Math.max(1, Math.min(config.maxTurns, 10)); turn++) {
-      const remaining = options.hardTimeoutMs - (Date.now() - started);
+      const remaining = budget.remaining();
       if (remaining <= 0) { errors.push('SHELL_TOTAL_TIMEOUT'); terminationReason = 'timeout'; break; }
       let response: ModelResponse;
-      try { response = await callModelWithRetry({ traceDirectory: options.traceDirectory, traceContext: options.traceContext,
+      try { response = await callModelWithRetry({ onQuotaWait: budget.onQuotaWait, traceDirectory: options.traceDirectory, traceContext: options.traceContext,
         taskTimeBudget: options.taskTimeBudget,
         onGenerationDiagnostic: options.onGenerationDiagnostic, config: options.modelConfig,
         params: { ...(options.modelParams ?? options.modelConfig.defaultParams),
@@ -120,6 +123,10 @@ export async function runShellLoop(options: GenerationTraceOptions & { config: S
       usage.outputTokens += response.usage.outputTokens;
       usage.totalTokens += response.usage.totalTokens;
       const raw = response.content ?? '';
+      if (budget.remaining() <= 0) {
+        turns.push({turn, assistantRaw: raw, events: [], interrupted: true, usage: response.usage});
+        errors.push('SHELL_TOTAL_TIMEOUT'); terminationReason = 'timeout'; break;
+      }
       if (response.finishReason === 'length') {
         turns.push({ turn, assistantRaw: raw, events: [], finishReason: response.finishReason, usage: response.usage });
         errors.push(`TURN_${turn}_OUTPUT_TRUNCATED`); terminationReason = 'truncated'; break;
@@ -146,18 +153,26 @@ export async function runShellLoop(options: GenerationTraceOptions & { config: S
         continue;
       }
       const turnEvents: ShellEvent[] = [];
-      for (const command of commands) {
-        const result: Awaited<ReturnType<DockerSession['exec']>> & {filesystemEvents?:FilesystemEvent[];executionEvents?:ExecutionEvent[]} = config.investigationPolicy ? await execFilesystemAuditedScript(session, command, 'sh') : await session.exec(command);
-        const event: ShellEvent = { turn, command, stdout: result.stdout, stderr: result.stderr,
-          exitCode: result.exitCode, timedOut: result.timedOut,
-          outputLimitExceeded: result.outputLimitExceeded,
-          ...('filesystemEvents' in result ? {filesystemEvents: result.filesystemEvents, executionEvents: result.executionEvents} : {}) };
-        events.push(event);
-        turnEvents.push(event);
-        transcript.push(`[第 ${turn} 轮命令] ${command}\n[退出码] ${result.exitCode}\n[stdout]\n${result.stdout}\n[stderr]\n${result.stderr}`);
-        if (result.timedOut || result.outputLimitExceeded) { errors.push(`TURN_${turn}_EXECUTION_LIMIT`); break; }
+      const current: ShellTrace['turns'][number] = {turn, assistantRaw: raw, events: turnEvents, finishReason: response.finishReason, usage: response.usage};
+      turns.push(current);
+      try {
+        for (const command of commands) {
+          const result: Awaited<ReturnType<DockerSession['exec']>> & {filesystemEvents?:FilesystemEvent[];executionEvents?:ExecutionEvent[]} = config.investigationPolicy ? await execFilesystemAuditedScript(session, command, 'sh', budget) : await session.exec(command, budget);
+          const event: ShellEvent = { turn, command, stdout: result.stdout, stderr: result.stderr,
+            exitCode: result.exitCode, timedOut: result.timedOut,
+            outputLimitExceeded: result.outputLimitExceeded,
+            ...('filesystemEvents' in result ? {filesystemEvents: result.filesystemEvents, executionEvents: result.executionEvents} : {}) };
+          events.push(event);
+          turnEvents.push(event);
+          transcript.push(`[第 ${turn} 轮命令] ${command}\n[退出码] ${result.exitCode}\n[stdout]\n${result.stdout}\n[stderr]\n${result.stderr}`);
+          if (result.timedOut || result.outputLimitExceeded) { errors.push(`TURN_${turn}_EXECUTION_LIMIT`); break; }
+        }
+        if (!errors.length && budget.remaining() <= 0) throw new TaskDeadlineError();
+      } catch (error) {
+        if (!(error instanceof TaskDeadlineError)) throw error;
+        current.interrupted = true;
+        errors.push('SHELL_TOTAL_TIMEOUT'); terminationReason = 'timeout'; break;
       }
-      turns.push({ turn, assistantRaw: raw, events: turnEvents, finishReason: response.finishReason, usage: response.usage });
       if(native) {
         messages.push(nativeAssistantMessage(response,options.modelConfig));
         turnEvents.forEach((event,index)=>messages.push({role:'tool',tool_call_id:response.toolCalls![index].id,content:JSON.stringify(event)}));
@@ -169,14 +184,15 @@ export async function runShellLoop(options: GenerationTraceOptions & { config: S
       if (commands.length === 0) { terminationReason = 'no_action'; break; }
     }
     if (terminationReason === 'turn_limit') errors.push('SHELL_TURN_LIMIT');
-    const artifactExport=options.artifactExport?session.exportBinaryArtifacts(options.artifactExport.paths,options.artifactExport.directory,options.artifactExport.derivedFrom):undefined;
-    const trace: ShellTrace = { imageId: session.imageId, turns, events, answer, errors, elapsedMs: Date.now() - started,
+    const timing = budget.timing();
+    const artifactExport=options.artifactExport && !['timeout','tool_timeout','tool_output_limit'].includes(terminationReason)?session.exportBinaryArtifacts(options.artifactExport.paths,options.artifactExport.directory,options.artifactExport.derivedFrom):undefined;
+    const trace: ShellTrace = { imageId: session.imageId, turns, events, answer, errors, ...timing,
       ...(artifactExport?{artifactExport}:{}),
       terminationReason, hardTimeoutMs: options.hardTimeoutMs,toolProtocol:options.toolProtocol??'call-say',protocolAttempts:attempts,
       firstPassProtocolValid:!attempts.length,protocolRecovered:attempts.length>0&&terminationReason==='completed' };
     const aggregate = generations.length ? combineGenerationResponses(generations) : undefined;
     return { content: answer, generationDiagnostics: aggregate?.generationDiagnostics, reasoningContent: aggregate?.reasoningContent,
       finishReason: lastResponse?.finishReason === 'length' ? 'length' : errors.length ? 'unknown' : 'stop', usage: aggregate?.usage ?? usage,
-      latencyMs: trace.elapsedMs, shellLoop: trace };
+      latencyMs: timing.wallElapsedMs, shellLoop: trace };
   } finally { await session.close(); }
 }

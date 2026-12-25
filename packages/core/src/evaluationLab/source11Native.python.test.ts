@@ -138,3 +138,35 @@ describe('saved physical delivery replay',()=>{
   await expect(runSource11Native({...options,savedCandidate:{response:{content:first.modelOutput,finishReason:'stop',usage:{inputTokens:0,outputTokens:0,totalTokens:0},latencyMs:0},metadata:tampered}})).rejects.toThrow('SAVED_PHYSICAL_DELIVERY_CHANGED');
  });
 });
+
+it.each(['NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001',
+ 'ZX-SO-ROLLING-SERVICE-WALL-010','ZX-SO-INTERCHANGE-LOAD-BOARD-013'])(
+ 'uses one live allowance for the prompt, schema and worker of %s',async id=>{
+  spawn.mockClear();
+  const bank=JSON.parse(fs.readFileSync('data/scenarios/benchmark.json','utf8'));
+  const scenario=bank.find((s:{id:string})=>s.id===id);
+  const archived=JSON.stringify(scenario);
+  stubNativeWorkerAndGrader();
+  const controller=new AbortController();
+  candidate.mockImplementationOnce(async()=>{
+   controller.abort(new Error('stop before grading'));
+   throw controller.signal.reason;
+  });
+  const evalConfig={...config,scenarioIds:[id],constraints:{hardTimeLimitMs:3600000}};
+  await expect(runSource11Native({
+    scenario,evalConfig,signal:controller.signal,modelParams:{},
+    modelConfig:{id:'test',name:'fixture',baseUrl:'https://example.invalid',apiKey:null},
+  } as OrchestrateOptions)).rejects.toThrow('stop before grading');
+  const request=candidate.mock.calls[0][0];
+  expect(request.userPrompt).toBe(request.messages[0].content);
+  expect(request.tools[0].function.description).toContain('60 effective minutes');
+  if(id.startsWith('ZX-SO-')){
+   const prompt=JSON.parse(request.userPrompt);
+   expect([prompt.task.delivery.minutes,prompt.delivery.minutes]).toEqual([60,60]);
+  }else{
+   expect(request.userPrompt).toContain('60 effective minutes');
+   expect(request.systemPrompt).toContain('60 effective minutes');
+  }
+  expect(spawn.mock.calls[0][1].at(-1)).toBe('3600000');
+  expect(JSON.stringify(scenario)).toBe(archived);
+ });

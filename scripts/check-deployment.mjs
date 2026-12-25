@@ -50,7 +50,9 @@ export async function main() {
   const root = fileURLToPath(new URL('../', import.meta.url));
   const version = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).version;
   const { scenarios } = loadBenchmarkImportScope(resolve(root, 'data/scenarios'));
-  console.log(JSON.stringify(await checkDeployment({ base: process.env.BASE_URL ?? 'http://127.0.0.1:3001', version, scenarios }), null, 2));
+  const {preflightFrozenGraders}=await import('../packages/core/dist/evaluationLab/frozenAssets.js');
+  const graders=preflightFrozenGraders(scenarios,true);
+  console.log(JSON.stringify({graders,...await checkDeployment({ base: process.env.BASE_URL ?? 'http://127.0.0.1:3001', version, scenarios })}, null, 2));
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch(error => { console.error(error.message); process.exitCode = 1; });

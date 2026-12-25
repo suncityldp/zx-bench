@@ -5,7 +5,8 @@ import {DockerSession} from '../../../../packages/core/dist/execution/sessionRun
 const [contractFile,answerFile,outputFile]=process.argv.slice(2),contract=JSON.parse(fs.readFileSync(contractFile,'utf8'));
 const root=outputFile+'.execution';fs.mkdirSync(root+'/temp',{recursive:true});process.env.TEMP=root+'/temp';process.env.TMP=root+'/temp';
 const save=(name,x)=>fs.writeFileSync(root+'/'+name,JSON.stringify(x,null,2)+'\n',{flag:'wx'});
-const prepare=spawnSync('python',['-B','-X','utf8',path.join(path.dirname(import.meta.filename),'prepare-next-original803-book-xsd-20261117.py'),answerFile,root+'/candidate.xsd',root+'/parse.json'],{windowsHide:true,encoding:'utf8',timeout:10000});
+const prepare=spawnSync(process.env.ZXBENCH_PYTHON,['-I','-B','-X','utf8',path.join(path.dirname(import.meta.filename),'prepare-next-original803-book-xsd-20261117.py'),answerFile,root+'/candidate.xsd',root+'/parse.json'],{windowsHide:true,encoding:'utf8',timeout:10000});
+if(prepare.error)throw prepare.error;
 if(prepare.status!==0)throw Error('XML_PREPARATION_FAILED: '+prepare.stderr);
 const parsed=JSON.parse(fs.readFileSync(root+'/parse.json','utf8'));
 let session,imageId=null,infrastructureError=null,compile=null,observation=null;const facts=[];

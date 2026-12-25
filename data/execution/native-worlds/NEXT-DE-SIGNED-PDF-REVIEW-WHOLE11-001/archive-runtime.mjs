@@ -30,7 +30,7 @@ export async function createWorld(folder,out){
         const result={ok:true,submitted:true,version:submissions};save(base+'/result.json',result);return result;
       }
       assert(['archive_read','verify_pdf_signatures','run_python'].includes(name),'TOOL_NOT_ALLOWED');
-      const p=spawnSync('python',['-B','-X','utf8',R+'/archive_tool.py','--request',base+'/request.json','--context',root,'--output',base+'/actual'],{encoding:'utf8',windowsHide:true,timeout:name==='run_python'?undefined:remainingMs,env:{...process.env,TEMP:out+'/temp',TMP:out+'/temp'}});
+      const p=spawnSync(process.env.ZXBENCH_PYTHON,['-I','-B','-X','utf8',R+'/archive_tool.py','--request',base+'/request.json','--context',root,'--output',base+'/actual'],{encoding:'utf8',windowsHide:true,timeout:name==='run_python'?undefined:remainingMs,env:{...process.env,TEMP:out+'/temp',TMP:out+'/temp'}});
       fs.writeFileSync(base+'/stdout.txt',p.stdout??'');fs.writeFileSync(base+'/stderr.txt',p.stderr??'');save(base+'/process.json',{status:p.status,signal:p.signal,errorClass:p.error?.name??null,error:p.error?.message??null});
       if(p.status!==0){const error={ok:false,errorClass:p.error?.name??'ToolProcessError',error:p.error?.message??('Actual tool process exited '+p.status),stderr:p.stderr??''};save(base+'/result.json',error);return error;}
       const result=read(base+'/actual/result.json');save(base+'/result.json',result);return result;

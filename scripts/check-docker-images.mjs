@@ -93,6 +93,12 @@ export function main(args = process.argv.slice(2)) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { process.exitCode = main(); }
+  try {
+    const {preflightFrozenGraders}=await import('../packages/core/dist/evaluationLab/frozenAssets.js');
+    const bank=process.argv.includes('--bank')?resolve(process.argv[process.argv.indexOf('--bank')+1]):new URL('../data/scenarios/benchmark.json',import.meta.url);
+    const graders=preflightFrozenGraders(JSON.parse(readFileSync(bank,'utf8')),true);
+    console.error('Frozen graders ready',graders);
+    process.exitCode = main();
+  }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }

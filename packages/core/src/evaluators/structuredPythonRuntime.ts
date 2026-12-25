@@ -1,4 +1,5 @@
 import {spawnSync, type SpawnSyncReturns, type SpawnSyncOptionsWithStringEncoding} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {isAbsolute} from 'node:path';
 
 export type StructuredPythonCapability = 'formats' | 'yaml' | 'jsonschema' | 'grader';
@@ -8,21 +9,28 @@ type Runtime = {executable:string;version:number[]};
 /** Only trusted bootstrap code is retried; candidate schema/format execution keeps its own bounds. */
 export function createStructuredPythonRuntime(run:Runner=spawnSync,configured:()=>string|undefined=()=>process.env.ZXBENCH_PYTHON?.trim()||undefined){
  const verified=new Map<string,Runtime>();
- return function requireRuntime(capability:StructuredPythonCapability='formats'):Runtime {
+ return function requireRuntime(capability:StructuredPythonCapability='formats',refresh=false):Runtime {
   const explicit=configured()?.trim()||undefined;
   const candidates=explicit?[explicit]:['python','python3'];
   const key=JSON.stringify([explicit??null,capability]);
+  if(refresh)verified.delete(key);
   const previous=verified.get(key);if(previous)return previous;
   const imports=capability==='yaml'?'; import yaml; assert yaml.__version__=="6.0.3"'
    :capability==='jsonschema'?'; import importlib.metadata; assert importlib.metadata.version("jsonschema")=="4.26.0"':'';
-  const minimumMinor=capability==='grader'?0:capability==='jsonschema'?10:11;
+  const minimumMinor=capability==='jsonschema'?10:11;
   const script=(capability==='jsonschema'||capability==='grader'?'import sys,json':'import sys,json,csv,tomllib,xml.etree.ElementTree')
    +`; assert sys.version_info >= (3,${minimumMinor})`+imports
+   +(capability==='grader'?'; import runpy; runpy.run_path(sys.argv.pop(1))':'')
    +'; print(json.dumps({"executable":sys.executable,"version":list(sys.version_info[:3])}))';
+  const args=capability==='grader'
+   ? ['-I','-B','-X','utf8','-c',script,
+     fileURLToPath(new URL('../../../../scripts/verify-grader.py',import.meta.url)),
+     fileURLToPath(new URL('../../../../data/execution/requirements.txt',import.meta.url))]
+   : ['-c',script];
   const failures:Array<Record<string,unknown>>=[];
   for(const command of candidates){
    for(let attempt=1;attempt<=2;attempt++){
-    const result=run(command,['-c',script],{encoding:'utf8',timeout:5000,maxBuffer:128*1024,windowsHide:true});
+    const result=run(command,args,{encoding:'utf8',timeout:capability==='grader'?30000:5000,maxBuffer:128*1024,windowsHide:true});
     if(!result.error&&result.status===0){
      try{const runtime=JSON.parse(result.stdout.trim()) as Runtime;
       if(!isAbsolute(runtime.executable)||!Array.isArray(runtime.version)||runtime.version.length!==3

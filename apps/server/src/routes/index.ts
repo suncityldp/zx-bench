@@ -1,4 +1,5 @@
-import {loadResumeState} from '../runRecovery.js';
+import {graderFailureReason,preflightFrozenGraders} from '@zxbench/core';
+import {loadResumeState,savedGraderCandidate,retainCandidateUsage} from '../runRecovery.js';
 import {releaseQuality} from '../releaseQuality.js';
 import {passesTaskThreshold,preflightPackImages} from '@zxbench/core';
 import { claimPlannedGeneration } from '../generationLedger.js';
@@ -243,7 +244,7 @@ function manifestForPack(runId: string, model: { id: string; name: string; provi
       snapshotHash(contracts.map(({id,contract})=>({id,systemPromptHash:contract.systemPromptHash,messagesHash:contract.messagesHash??null})));
     manifest.toolSchemaHash=contracts.length===1?contracts[0].contract.toolSchemaHash:
       snapshotHash(contracts.map(({id,contract})=>({id,toolSchemaHash:contract.toolSchemaHash})));
-    manifest.models[0].parameters={...selectedCloudModelParams(model,{...JSON.parse(model.defaultParams),temperature:config.temperature},config.constraints?.hardTimeLimitMs??2400000)};
+    manifest.models[0].parameters={...selectedCloudModelParams(model,{...JSON.parse(model.defaultParams),temperature:config.temperature},config.constraints?.hardTimeLimitMs??CANDIDATE_QUESTION_TIMEOUT_MS)};
   }
   return manifest;
 }
@@ -1842,6 +1843,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         const selected = await selectBenchmarkPack(config, body.dimensionIds);
         const applied = applyHoldoutToPack(selected, config, body.dimensionIds);
         pack = applied.pack;
+        preflightFrozenGraders(pack.scenarios);
         configNotice = applied.configNotice;
       }
       catch (err) { return reply.status(400).send({ success: false, error: String(err) }); }
@@ -1960,6 +1962,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       try {
         const selected = await selectBenchmarkPack(config, body.dimensionIds);
         pack = applyHoldoutToPack(selected, config, body.dimensionIds).pack;
+        preflightFrozenGraders(pack.scenarios);
       }
       catch (err) { return reply.status(400).send({ success: false, error: String(err) }); }
       const imageNotice = await preflightPackImages(pack.scenarios);
@@ -2086,7 +2089,14 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   app.post('/api/runs/:id/resume', async (request, reply) => {
     const { id } = request.params as { id: string };
     const guardRun=await prisma.evalRun.findUnique({where:{id}});
-    if(guardRun){try{assertReviewedTreeInactive(JSON.parse(guardRun.config),guardRun.manifest?JSON.parse(guardRun.manifest):null);}
+    if(guardRun){try{
+      const frozen=guardRun.manifest?JSON.parse(guardRun.manifest):null;
+      assertReviewedTreeInactive(JSON.parse(guardRun.config),frozen);
+      if(frozen?.benchmarkPack){
+        verifyBenchmarkPack(frozen.benchmarkPack);
+        preflightFrozenGraders(frozen.benchmarkPack.scenarios);
+      }
+    }
       catch(error){return reply.status(409).send({success:false,error:String(error)});}}
 
     // 先检查是否是暂停状态（内存中有 controller）
@@ -2880,10 +2890,13 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         const s = exportData.summary as Record<string, number>;
         md += `- Total Scenarios: ${s.totalScenarios ?? 0}\n- Completed: ${s.completedScenarios ?? 0}\n- Average Score: ${s.averageScore ?? 0}\n- Safety Red Lines: ${s.safetyRedLineCount ?? 0}\n`;
       }
+      const crashes=selectLatestScenarioResults(run.results).filter(r=>['grader_process_failed','python_runtime_unavailable'].includes(inspectMeasurement(r).reason));
+      if(crashes.length)md+=`\nUnmeasured due to grader failure: ${crashes.length}\n`;
       md += `\n## Results\n\n| Scenario | Dimension | Score | Safety |\n|----------|-----------|-------|--------|\n`;
       for (const r of exportData.results) {
         const rr = r as Record<string, unknown>;
-        md += `| ${rr.scenarioId} | ${rr.dimension} | ${rr.totalScore} | ${rr.safetyLevel} |\n`;
+        const cause=readMeasurementEvidence(rr.evidence).find(e=>e.startsWith('GRADING_UNAVAILABLE: GRADER_PROCESS_FAILED')||e.endsWith('PYTHON_RUNTIME_UNAVAILABLE'));
+        md += `| ${rr.scenarioId} | ${rr.dimension} | ${cause??rr.totalScore} | ${rr.safetyLevel} |\n`;
       }
       reply.header('Content-Type', 'text/markdown');
       return reply.send(md);
@@ -4631,7 +4644,13 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
 
     try {
       const isPrivateRetry = (scenario as unknown as { holdoutPartition?: string }).holdoutPartition === 'private';
+      preflightFrozenGraders([scenario]);
+      const previous=await prisma.scenarioResult.findFirst({where:{evalRunId:runId,scenarioId},
+        orderBy:[{finishedAt:'desc'},{startedAt:'desc'},{id:'desc'}]});
+      const savedCandidate=previous&&['grader_process_failed','python_runtime_unavailable'].includes(inspectMeasurement(previous).reason)
+        ?savedGraderCandidate(scenario,previous,evalConfig.auditVersion===1?evalConfig.runsPerQuestion??1:1):undefined;
       const result = await runMultipleEvaluations(scenario, {
+        savedCandidate,
         claimGeneration:attempt=>claimPlannedGeneration(evalConfig,runId,scenario,modelConfig.id,attempt),
         traceContext: { runId },
         traceDirectory: isPrivateRetry ? false : undefined,
@@ -4639,8 +4658,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         scenario,
         modelConfig,
         modelParams: { ...modelConfig.defaultParams, maxTokens: evalConfig.maxTokens, temperature: evalConfig.temperature },
-        evalConfig: releasedJudgeConfig(scenario, evalConfig),
-        judgeOptions,
+        evalConfig: savedCandidate?{...evalConfig,judgeEnabled:false,semanticFinalReviewEnabled:false}:releasedJudgeConfig(scenario, evalConfig),
+        judgeOptions:savedCandidate?undefined:judgeOptions,
         priorMessages,
         constraints: { ...evalConfig.constraints, hardTimeLimitMs: CANDIDATE_QUESTION_TIMEOUT_MS },
         onProgress: (stage) => {
@@ -4651,10 +4670,8 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
         },
       });
 
+      if(savedCandidate)retainCandidateUsage(result,savedCandidate,previous!.id);
       if (classifyEngineeringFailure({ environmentError: result.environmentError, evidence: result.evidence, modelOutput: result.modelOutput })) {
-        const previous = await prisma.scenarioResult.findFirst({ where: { evalRunId: runId, scenarioId }, orderBy: [
-          { finishedAt: 'desc' }, { startedAt: 'desc' }, { id: 'desc' },
-        ] });
         if (previous && !classifyEngineeringFailure(previous)) {
           const reason = result.evidence.find(e => /^(?:GRADING_UNAVAILABLE|ENVIRONMENT_ERROR|EVALUATION_FAILED):/.test(e)) ?? result.evidence[0];
           return reply.status(422).send({ success: false, error: reason || 'Retry could not be scored' });
@@ -4789,7 +4806,9 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
       });
       await prisma.evalRun.update({
         where: { id: runId },
-        data: { summary: JSON.stringify({ ...oldSummary,
+        data: { ...(graderFailureReason(result.evidence)?{status:'paused'}:{}),
+          summary: JSON.stringify({ ...oldSummary,
+          ...(graderFailureReason(result.evidence)?{pauseReason:'评分器故障，已保留答卷。修复后请恢复。'}:{}),
           averageScore: retrySummaryStats.coverageStatus === 'incomplete_coverage' ? retrySummaryStats.penalizedScore : (retryAssessment?.averageScore ?? groupAvg),
           measuredScore: retrySummaryStats.measuredScore,
           penalizedScore: retrySummaryStats.penalizedScore,
@@ -4843,6 +4862,8 @@ function progressOutcome(row: Parameters<typeof inspectMeasurement>[0] & { reaso
     generation_interrupted: '模型生成中断',
     explicit_environment_failure: '执行环境或推理服务故障',
     grading_evidence_incomplete: '评分证据不足',
+    grader_process_failed: '评分器进程失败，已保存答卷',
+    python_runtime_unavailable: '评分器 Python 环境不可用',
   };
   const evidence = readMeasurementEvidence(row.evidence);
   return {
@@ -4892,6 +4913,7 @@ async function runEvaluation(
   if (!manifest?.benchmarkPack) {
     // Legacy runs freeze current definitions, not a historical reconstruction.
     const pack = await selectBenchmarkPack({ ...config, runsPerQuestion: 1 }, dimensionFilter ?? undefined);
+    preflightFrozenGraders(pack.scenarios);
     manifest = manifestForPack(runId, modelConfigRow, config, pack);
     await prisma.evalRun.update({ where: { id: runId }, select: {id:true}, data: { manifest: JSON.stringify(manifest) } });
   }
@@ -4916,13 +4938,13 @@ async function runEvaluation(
   })();
 
   // ===== 恢复机制：查询已完成的题目，跳过 =====
-  const {progress, eligible} = await loadResumeState(prisma, runId);
+  const {progress, eligible, regrade} = await loadResumeState(prisma, runId);
   const completedScenarioIds = new Set(progress.keys());
   const eligibleRefusals = !config.candidatePlan && savedRun.manifest
     ? recoveryIds ?? eligible : new Set<string>();
   const retryable = (s: typeof scenarios[number]) => eligibleRefusals.has(s.id) &&
     !s.category?.includes('progressive') && !(s.requirements as { groupId?: string } | undefined)?.groupId;
-  const pendingScenarios = filteredScenarios.filter(s => retryable(s) || (!recoveryIds && !completedScenarioIds.has(s.id)));
+  const pendingScenarios = filteredScenarios.filter(s => retryable(s) || (!recoveryIds && (regrade.has(s.id)||!completedScenarioIds.has(s.id))));
   const total = filteredScenarios.length;
   const alreadyCompleted = total - pendingScenarios.length;
 
@@ -5130,6 +5152,7 @@ async function runEvaluation(
     });
 
     const scenario = scenarioRow;
+    const replayId = regrade.get(scenario.id);
 
     const questionStartTime = Date.now();
 
@@ -5173,7 +5196,10 @@ async function runEvaluation(
       } catch (error) {
         throw new Error(`PROGRESSIVE_PREREQUISITE: ${error instanceof Error ? error.message : String(error)}`);
       }
+      const saved=replayId?await prisma.scenarioResult.findUniqueOrThrow({where:{id:replayId,evalRunId:runId}}):undefined;
+      const savedCandidate=saved?savedGraderCandidate(scenario,saved,config.auditVersion===1?config.runsPerQuestion??1:1):undefined;
       const result = await runMultipleEvaluations(scenario, {
+        savedCandidate,
         claimGeneration:attempt=>claimPlannedGeneration(config,runId,scenario,modelConfig.id,attempt),
         traceDirectory: isPrivateScenario ? false : undefined,
         traceContext: isPrivateScenario ? { runId, role: 'candidate' } : { runId },
@@ -5200,8 +5226,8 @@ async function runEvaluation(
         scenario,
         modelConfig,
         modelParams: { ...modelConfig.defaultParams, maxTokens: config.maxTokens, temperature: config.temperature },
-        evalConfig: releasedJudgeConfig(scenario, config),
-        judgeOptions,
+        evalConfig: savedCandidate?{...config,judgeEnabled:false,semanticFinalReviewEnabled:false}:releasedJudgeConfig(scenario, config),
+        judgeOptions:savedCandidate?undefined:judgeOptions,
         constraints: { ...config.constraints, hardTimeLimitMs: CANDIDATE_QUESTION_TIMEOUT_MS },
         priorMessages,
         onProgress: (stage) => {
@@ -5233,6 +5259,7 @@ async function runEvaluation(
         },
       });
 
+      if(savedCandidate)retainCandidateUsage(result,savedCandidate,replayId!);
       const modelFailure = (result.outputMetadata.executionWorldTrace as { failure?: string } | undefined)?.failure;
       if (result.environmentError && modelFailure && isBasaltUnavailable(modelFailure)) throw new Error(modelFailure);
       if (result.environmentError && !result.modelOutput?.trim() && !result.reasoningContent?.trim() &&
@@ -5325,8 +5352,11 @@ async function runEvaluation(
         nativeTokensPerSecond: result.outputMetadata?.nativeTokensPerSecond,
         tokenSpeed: result.outputMetadata?.tokenSpeed,
       });
-      if (isDockerInfrastructureFailure(result.evidence)) {
-        infrastructurePauseReason = 'Docker 引擎失联，已保存原答案并隔离本题。恢复 Docker 后请补执行原答案测试。';
+      const graderFailure=graderFailureReason(result.evidence);
+      if (graderFailure||isDockerInfrastructureFailure(result.evidence)) {
+        infrastructurePauseReason = graderFailure
+          ? scenario.id+' 评分器故障，答卷已保存。修复后恢复将优先重评原答卷。'+result.evidence.find(e=>e.startsWith('GRADING_UNAVAILABLE:'))
+          : 'Docker 引擎失联，已保存原答案并隔离本题。恢复 Docker 后请补执行原答案测试。';
         pauseEvaluation(runId);
         const latestRun = await prisma.evalRun.findUnique({ where: { id: runId }, select: {summary:true} });
         await prisma.evalRun.update({ where: { id: runId }, select: {id:true}, data: { status: 'paused', summary: JSON.stringify({
@@ -5356,7 +5386,7 @@ async function runEvaluation(
       }
       // ===== 兜底：硬性配额/鉴权错误（余额不足、401/403 等）→ 暂停评测，避免烧 token =====
       // 不落 0 分：该题保持「未完成」，resume 后会自动重跑；其余 worker 会在 checkPause 处等待。
-      if ((refused && noCandidateEvidence && !config.candidatePlan) || isHardQuotaError(errMsg) || isBasaltUnavailable(errMsg) || errMsg.startsWith(`${DOCKER_NOT_READY}:`) || errMsg.startsWith('PROGRESSIVE_PREREQUISITE:')) {
+      if (replayId || (refused && noCandidateEvidence && !config.candidatePlan) || isHardQuotaError(errMsg) || isBasaltUnavailable(errMsg) || errMsg.startsWith(`${DOCKER_NOT_READY}:`) || errMsg.startsWith('PROGRESSIVE_PREREQUISITE:')) {
         infrastructurePauseReason = errMsg;
         console.error(`[Eval ${runId}] 硬性错误，暂停评测（避免烧 token）: ${errMsg}`);
         pauseEvaluation(runId);
@@ -5660,6 +5690,13 @@ async function runEvaluation(
     };
   }
   const finalAssessment = completeAssessment(results,manifest.benchmarkPack!.scenarios);
+  const blocked=results.filter(r=>['grader_process_failed','python_runtime_unavailable'].includes(inspectMeasurement(r).reason));
+  if(blocked.length){
+    await prisma.evalRun.update({where:{id:runId},data:{status:'paused',summary:JSON.stringify({
+      ...finalAssessment,pauseReason:`${blocked.length} 道题因评分器故障未测量，请修复后恢复。`})}});
+    activeController.completionResolve?.();
+    return;
+  }
   const finalStats = computeRunSummaryStats({
     runId,
     results: results.map((r) => ({ ...r, evidence: JSON.stringify(r.evidence), outputMetadata: r.outputMetadata })),

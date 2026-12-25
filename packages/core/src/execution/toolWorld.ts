@@ -1,5 +1,5 @@
 import { DockerSession } from './sessionRunner.js';
-import { execAsync } from './execAsync.js';
+import type { TaskBudget } from '../model/timeBudget.js';
 
 export interface WorldTool {
   name: string;
@@ -154,41 +154,27 @@ finally:
 /** Stateful business tool runtime, backed by a fresh Docker workspace. */
 export class DockerToolWorld {
   readonly events: WorldEvent[] = [];
-  private readonly startedAt = Date.now();
-  private constructor(private readonly session: DockerSession, private readonly timeoutMs: number) {}
+  private constructor(private readonly session: DockerSession) {}
   get imageId(): string { return this.session.imageId; }
 
   static async create(state: Record<string, unknown>, tools: WorldTool[],
     image = 'python:3.12-alpine', expectedImageId?: string, timeoutMs = 120_000): Promise<DockerToolWorld> {
     if (new Set(tools.map((tool) => tool.name)).size !== tools.length) throw new Error('Duplicate tool names');
     const session = await DockerSession.create({ image, expectedImageId, timeoutMs, memoryMb: 1024,
+      stateFile: '__zx_world_state.json',
       files: [
         { path: '__zx_world.py', content: RUNNER },
         { path: '__zx_world_state.json', content: JSON.stringify(state) },
         { path: '__zx_world_spec.json', content: JSON.stringify(tools) },
         { path: '__zx_world_history.json', content: '[]' },
       ] });
-    return new DockerToolWorld(session, timeoutMs);
+    return new DockerToolWorld(session);
   }
 
-  async call(tool: string, args: Record<string, unknown>): Promise<WorldEvent> {
-    const remaining = this.timeoutMs - (Date.now() - this.startedAt);
-    if (remaining <= 0) {
-      await this.session.close();
-      throw new Error('Tool world execution failed (exit=-1, timedOut=true, outputLimit=false): Session timeout exceeded');
-    }
+  async call(tool: string, args: Record<string, unknown>, budget?: TaskBudget): Promise<WorldEvent> {
     const payload = Buffer.from(JSON.stringify({ tool, args }), 'utf8').toString('base64');
-    const execution = await execAsync('docker', ['exec', '-i', this.session.containerName, 'sh', '-lc', 'python3 __zx_world.py'], {
-      timeout: Math.min(remaining, 30_000),
-      maxBuffer: 1_048_576,
-      input: payload,
-    });
-    const exitCode = execution.status ?? -1;
-    const timedOut = Boolean(execution.error && ((execution.error as NodeJS.ErrnoException & { killed?: boolean }).killed || execution.error.code === 'ETIMEDOUT'));
-    const outputLimitExceeded = String(execution.error?.message ?? '').toLowerCase().includes('maxbuffer');
-    if (timedOut || outputLimitExceeded) {
-      await this.session.close();
-    }
+    const execution = await this.session.exec('python3 __zx_world.py', budget, payload);
+    const {exitCode, timedOut, outputLimitExceeded} = execution;
     if (exitCode !== 0 || timedOut || outputLimitExceeded) {
       throw new Error(`Tool world execution failed (exit=${exitCode}, timedOut=${timedOut}, outputLimit=${outputLimitExceeded}): ${execution.stderr.slice(0, 400)}`);
     }
@@ -200,7 +186,7 @@ export class DockerToolWorld {
   }
 
   snapshot(): Record<string, unknown> {
-    return JSON.parse(this.session.readArtifact('__zx_world_state.json')) as Record<string, unknown>;
+    return JSON.parse(this.session.snapshot()) as Record<string, unknown>;
   }
 
   close(): Promise<void> { return this.session.close(); }

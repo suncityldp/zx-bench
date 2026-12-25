@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import type {TaskBudget} from '../model/timeBudget.js';
 import type {DockerSession} from './sessionRunner.js';
 import type {ExecutionEvent} from '../evaluators/requiredExecution.js';
 
@@ -31,13 +32,13 @@ export function filesystemPolicySatisfied(events: FilesystemEvent[], policy: Fil
 }
 
 /** The parent-owned kernel trace excludes fixture setup and trusted validators. */
-export async function execFilesystemAuditedScript(session: DockerSession, script: string, policy: 'sh' | 'shebang' = 'shebang') {
+export async function execFilesystemAuditedScript(session: DockerSession, script: string, policy: 'sh' | 'shebang' = 'shebang', budget?: TaskBudget) {
   const interpreter = await resolveScriptInterpreter(session, script, policy);
   if (!interpreter) throw Error('Unsupported shell interpreter');
   const id = randomUUID(), candidate = `/tmp/zxbench-fs-candidate-${id}.sh`, trace = `/tmp/zxbench-fs-trace-${id}.py`;
   const payload = Buffer.from(script).toString('base64');
   const tracer = readFileSync(new URL('./execTraceFs.py', import.meta.url)).toString('base64');
-  const result = await session.exec(`printf '%s' '${payload}' | base64 -d > '${candidate}' && printf '%s' '${tracer}' | base64 -d > '${trace}' && python3 -I '${trace}' ${interpreter} '${candidate}'`);
+  const result = await session.exec(`printf '%s' '${payload}' | base64 -d > '${candidate}' && printf '%s' '${tracer}' | base64 -d > '${trace}' && python3 -I '${trace}' ${interpreter} '${candidate}'`, budget);
   if (result.timedOut || result.outputLimitExceeded) throw Error('Filesystem audit execution limit');
   const observed = JSON.parse(result.stdout) as {auditError?: string; stdout: string; stderr: string; exitCode: number; executionEvents: ExecutionEvent[]; filesystemEvents: FilesystemEvent[]};
   if (result.exitCode !== 0 || observed.auditError || !Array.isArray(observed.filesystemEvents) || !Array.isArray(observed.executionEvents)) throw Error(observed.auditError ?? 'Filesystem audit unavailable');

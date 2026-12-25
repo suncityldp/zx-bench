@@ -1,3 +1,4 @@
+import {graderFailureReason} from './report/measurement.js';
 // ============================================================
 // 评分 / 聚合核心（纯函数，便于单元测试与回归）
 // ============================================================
@@ -332,6 +333,7 @@ export function classifyEngineeringFailure(r: EngineeringFailureInput): Engineer
   if(['measurement-v3','measurement-v4'].includes(r.measurement?.version??''))return r.measurement!.measured?null:r.measurement!.state==='environment_error'?'environment_error':'scoring_unmeasured';
   const ev = readMeasurementEvidence(r.evidence);
   if (ev.some(e => EVALUATION_FAILED_RE.test(e) || e.startsWith('ENVIRONMENT_ERROR:'))) return 'environment_error';
+  if (graderFailureReason(ev)) return 'environment_error';
   if (scoringBlocker(ev)) return 'scoring_unmeasured';
   if (measurementFlag(r.environmentError)) return 'environment_error';
   if (ev.some((e) => NO_EVALUATOR_RE.test(e))) return 'no_evaluator';

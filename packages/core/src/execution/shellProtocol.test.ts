@@ -11,7 +11,7 @@ describe('native terminal protocol',()=>{
  it('executes only structured calls and returns tool IDs with real output',async()=>{
   const toolCalls=[{id:'a',type:'function',function:{name:nativeToolName('terminal'),arguments:'{"command":"cat answer"}'}}];
   mocks.call.mockResolvedValueOnce(response('',toolCalls)).mockResolvedValueOnce(response('ANSWER: 42'));
-  const result=await runShellLoop(opts);expect(result.content).toBe('42');expect(mocks.exec).toHaveBeenCalledWith('cat answer');
+  const result=await runShellLoop(opts);expect(result.content).toBe('42');expect(mocks.exec).toHaveBeenCalledWith('cat answer',expect.objectContaining({limitMs:10000}));
   expect(mocks.call.mock.calls[1][0].messages.at(-1)).toMatchObject({role:'tool',tool_call_id:'a'});expect(mocks.close).toHaveBeenCalledOnce();
   expect(mocks.call.mock.calls[0][0].systemPrompt).toContain(`API函数 ${nativeToolName('terminal')}`);
  });

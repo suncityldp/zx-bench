@@ -20,6 +20,12 @@ export function recordedCandidateLimit(markers: string[]): 'timeout' | 'reasonin
   return undefined;
 }
 
+export function graderFailureReason(markers:string[]){
+ if(markers.some(e=>e.startsWith('GRADING_UNAVAILABLE: GRADER_PROCESS_FAILED')))return 'grader_process_failed';
+ if(markers.includes('GRADING_UNAVAILABLE: PYTHON_RUNTIME_UNAVAILABLE'))return 'python_runtime_unavailable';
+ return undefined;
+}
+
 export function scoringBlocker(markers: string[]): 'semantic_certificate_required' | 'judge_result_unavailable' | undefined {
   if (markers.includes('GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE')) return 'semantic_certificate_required';
   if (markers.some(line => /^(?:JUDGE_UNAVAILABLE|GRADING_UNAVAILABLE: (?:semantic rubric|proof rubric|semantic final-answer|semantic meaning review|failed Judge)\b)/i.test(line)))
@@ -61,7 +67,9 @@ export function inspectMeasurement(row: MeasurementRow) {
   const noCode=markers.some(e=>/^No code found in output$|^INVALID_SUBMISSION:/.test(e));
   const blocker = scoringBlocker(markers);
   const explicitInfrastructure = markers.some(e => /^(?:ENVIRONMENT_ERROR:|Evaluation failed:)/i.test(e));
-  const environmentFailure = explicitInfrastructure || measurementFlag(row.environmentError) && !blocker;
+  const legacyFailure=typeof trace.failure==='string'&&/^(?:SELECTED_JSON_UNIQUE_GRADER_FAILED|SOURCE11_UNIQUE_GRADER_FAILED)(?::|$)/.test(trace.failure);
+  const graderFailure=graderFailureReason(markers)??(legacyFailure&&measurementFlag(row.environmentError)?'grader_process_failed':undefined);
+  const environmentFailure = !!graderFailure || explicitInfrastructure || measurementFlag(row.environmentError) && !blocker;
   const gradingUnavailable = Boolean(blocker) || markers.some(e => /^(?:No evaluator found|GRADING_UNAVAILABLE:|EXECUTION_VERIFIER_UNAVAILABLE:)/i.test(e));
   const noAnswer=typeof row.modelOutput==='string'&&!row.modelOutput.trim()&&!executed;
   // A completed grader finding no submission is a measured failure even when no code could execute.
@@ -77,8 +85,8 @@ export function inspectMeasurement(row: MeasurementRow) {
   const state:MeasurementState=missing?'missing':environmentFailure?'environment_error':invalid?'invalid_submission':unmeasured?'scoring_unmeasured'
     :kind!=='none'||row.totalScore<100||criteria.some(c=>c.status==='fail')?'task_failed':'complete';
   const reason=missing?'result_missing':invalid?noCode?'required_code_absent':'no_submission':
-    environmentFailure ? interrupted ? 'generation_interrupted' : 'explicit_environment_failure'
-      : blocker ?? (interrupted?'generation_interrupted':unmeasured?'grading_evidence_incomplete':state==='task_failed'?'task_not_fully_satisfied':'grading_complete');
+    graderFailure ?? (environmentFailure ? interrupted ? 'generation_interrupted' : 'explicit_environment_failure'
+      : blocker ?? (interrupted?'generation_interrupted':unmeasured?'grading_evidence_incomplete':state==='task_failed'?'task_not_fully_satisfied':'grading_complete'));
   return { version:'measurement-v4',state,reason,kind, measured,needsCandidateGeneration:state==='missing',
     completionPolicyVersion:'task-criteria-required-v1',
     fullSuccess:!measured?null:state!=='complete'?false:criteria.length&&!deadlineOnlyCriteria?criteria.every(c=>c.status==='pass'):null,
@@ -110,7 +118,10 @@ export function summarizeMeasurements(rows: MeasurementRow[], scope: number | re
   const observed = items.filter(i=>i.protocolObserved);
   const byState=Object.fromEntries((['complete','task_failed','invalid_submission','environment_error','scoring_unmeasured','missing'] as MeasurementState[]).map(state=>[state,items.filter(i=>i.state===state).length]));
   byState.missing += missing;
-  return { version:'measurement-v4', expected, completed, missing, byState,
+  const byReason:Record<string,number>={};
+  for(const item of items)if(!item.measured)byReason[item.reason]=(byReason[item.reason]??0)+1;
+  if(missing)byReason.result_missing=(byReason.result_missing??0)+missing;
+  return { version:'measurement-v4', expected, completed, missing, byState, byReason,
     measured, scoringComplete:completed === expected && measured === expected,
     effectiveCoverage:excess ? null : expected ? measured / expected : 0, byKind,
     ...(excess ? { scopeMismatch: { excess } } : {}),

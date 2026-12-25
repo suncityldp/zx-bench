@@ -2,7 +2,18 @@
 import {execFileSync} from 'node:child_process';
 import {mkdtempSync,writeFileSync,rmSync,realpathSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join,sep} from 'node:path';
+import {join,sep,delimiter} from 'node:path';
+import {existsSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+export function chromiumPath(){
+  if(process.env.ZXBENCH_CHROME_PATH)return process.env.ZXBENCH_CHROME_PATH;
+  const paths=(process.env.PATH??'').split(delimiter).filter(Boolean);
+  const apps=process.platform==='win32'
+    ?[process.env.ProgramFiles,process.env['ProgramFiles(x86)'],process.env.LOCALAPPDATA].filter(Boolean).map(base=>join(base,'Google','Chrome','Application','chrome.exe'))
+    :process.platform==='darwin'?['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium']:[];
+  const names=process.platform==='win32'?['chrome.exe','chromium.exe']:['google-chrome','chromium','chromium-browser','google-chrome-stable'];
+  return [...apps,...paths.flatMap(dir=>names.map(name=>join(dir,name)))].find(p=>existsSync(p))??'';
+}
 import {randomBytes} from 'node:crypto';
 export function renderStructuredSvg(text, contract, chrome) {
   const root=realpathSync(tmpdir()),dir=mkdtempSync(join(root,'zx-contract-svg-'));
@@ -39,7 +50,7 @@ export function renderStructuredSvg(text, contract, chrome) {
   try {
     const path=join(dir,'render.html');writeFileSync(path,html);
     const dom=execFileSync(chrome,['--headless=new','--disable-gpu','--no-first-run','--disable-extensions','--disable-background-networking',
-      '--host-resolver-rules=MAP * 0.0.0.0','--virtual-time-budget=3000','--dump-dom',`file:///${path.replaceAll('\\','/')}`],
+      '--host-resolver-rules=MAP * 0.0.0.0','--virtual-time-budget=3000','--dump-dom',pathToFileURL(path).href],
       {encoding:'utf8',timeout:10000,maxBuffer:2*1024*1024,windowsHide:true,stdio:['ignore','pipe','ignore']});
     const encoded=/data-result="([^"]+)"/.exec(dom)?.[1];
     if(!encoded)throw Error('SVG runtime produced no result');

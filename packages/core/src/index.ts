@@ -202,7 +202,7 @@ export { comparisonContract, compareRunContracts, freezeInteractionHashes } from
 export { assertNextInferenceProtocol } from './model/reasoningPolicy.js';
 export { adoptCompleteResults } from './report/adoption.js';
 export type { AdoptionPolicy } from './report/adoption.js';
-export { inspectMeasurement, readMeasurementEvidence, summarizeMeasurements } from './report/measurement.js';
+export { graderFailureReason, inspectMeasurement, readMeasurementEvidence, summarizeMeasurements } from './report/measurement.js';
 export { summarizeProgrammingExecution } from './report/programmingExecution.js';
 export { loadedCoreArtifacts, materialInput, resultLineage, planAnswerReuse } from './contracts/lineage.js';
 export { KataGoClient } from './go/katago.js';
@@ -287,3 +287,4 @@ export {passesTaskThreshold} from './report/measurement.js';
 
 export { preflightPackImages } from './execution/imagePreflight.js';
 export { candidateQuestionPrompt } from './execution/budget.js';
+export {preflightFrozenGraders} from './evaluationLab/frozenAssets.js';

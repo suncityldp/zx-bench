@@ -1,16 +1,17 @@
-import {QUOTA_RETRY_MS, rejectedBeforeGeneration} from '../packages/core/dist/model/quota.js';
+import {QUOTA_RETRY_MS, rejectedBeforeGeneration, waitForCooldown} from '../packages/core/dist/model/quota.js';
 import type {ModelResponse} from '@zxbench/types';
 
 /** Keep the same workspace and history. Only a trace-proven, empty rejection
  * can be retried without counting the cooldown as work on the task. */
 export async function waitForOfficeQuota(error: unknown, traceName: string,
-    save: (file:string, data:unknown) => Promise<void>): Promise<number> {
+    save: (file:string, data:unknown) => Promise<void>, signal?: AbortSignal): Promise<number> {
+  signal?.throwIfAborted();
   if (!rejectedBeforeGeneration(error)) return 0;
   const terminal = (error as {partialResponse:ModelResponse}).partialResponse.generationDiagnostics!.at(-1)!;
-  if (terminal.journalError) throw error;
   const start = Date.now();
   console.warn('[office] HTTP 429, retrying the same turn in 15 minutes');
-  await new Promise(resolve => setTimeout(resolve, QUOTA_RETRY_MS));
+  await waitForCooldown(QUOTA_RETRY_MS, signal);
+  signal?.throwIfAborted();
   const end = Date.now();
   if (end - start < QUOTA_RETRY_MS) throw error;
   await save(traceName+'-rate-limit.json', {

@@ -100,8 +100,11 @@ def run(case_id, product, candidate, image, provenance, suite='development', mod
     (directory/'container-command.json').write_text(json.dumps(command,ensure_ascii=False),encoding='utf-8')
     try:
         with (directory / 'execution.log').open('xb') as log:
-            execution = subprocess.run(command, input=source, stdout=log, stderr=subprocess.STDOUT, timeout=max(0.001,(deadline_at/1000-time.time())) if deadline_at else 3600)
-        code = execution.returncode
+            remaining = deadline_at / 1000 - time.time() if deadline_at else 3600
+            if remaining <= 0:
+                code = None
+            else:
+                code = subprocess.run(command, input=source, stdout=log, stderr=subprocess.STDOUT, timeout=remaining).returncode
     except subprocess.TimeoutExpired:
         subprocess.run(['docker', 'rm', '--force', name], check=False, capture_output=True)
         code = None

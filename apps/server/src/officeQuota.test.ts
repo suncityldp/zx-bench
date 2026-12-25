@@ -21,3 +21,15 @@ it('leaves cloud requests untouched and requires explicit local cache support',(
   expect(()=>officeCacheOptions(true,'https://test.invalid')).toThrow();
   expect(officeCacheOptions(true,'http://127.0.0.1:8888/v1')).toEqual({cache_prompt:true});
 });
+
+it('cancels an office cooldown without sealing a partial wait',async()=>{
+  vi.useFakeTimers();
+  const save=vi.fn(),controller=new AbortController();
+  const partialResponse={usage:{outputTokens:0},content:'',generationDiagnostics:[{httpStatus:429,callId:'aborted'}]};
+  const work=waitForOfficeQuota({partialResponse},'turn-1',save,controller.signal);
+  await vi.advanceTimersByTimeAsync(899999);
+  controller.abort();
+  await expect(work).rejects.toBe(controller.signal.reason);
+  expect(vi.getTimerCount()).toBe(0);
+  expect(save).not.toHaveBeenCalled();
+});

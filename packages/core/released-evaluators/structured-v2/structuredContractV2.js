@@ -5,8 +5,8 @@ import { createRequire } from 'node:module';
 import { prepareStructuredContract, structuredContractEvaluator } from './structuredContract.js';
 import { requireStructuredPython } from './structuredPythonRuntime.js';
 // @ts-ignore Local runtime asset copied with the build; never contains model code.
-import { renderStructuredSvg } from './structuredSvg.mjs';
-const chrome = process.env.ZXBENCH_CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+import { renderStructuredSvg, chromiumPath } from './structuredSvg.mjs';
+const chrome=chromiumPath();
 export function prepareExtendedContract(req) {
     if (!['json', 'csv', 'xml', 'toml', 'yaml', 'svg'].includes(req.format))
         throw Error('Unsupported extended format');

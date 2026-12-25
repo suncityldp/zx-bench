@@ -74,10 +74,28 @@ describe('retail Docker lifetime during model generation', () => {
       clockMs += 150_001;
       return response('CALL get_user {"userId":"user"}');
     });
-    await expect(run(budget)).rejects.toThrow('Docker session time budget exhausted');
+    const {trace} = await run(budget);
+    expect(trace.terminationReason).toBe('timeout');
+    expect(trace.turns[0].interrupted).toBe(true);
     expect(mocks.call.mock.calls[0][0].params.hardTimeoutMs).toBe(120_000);
     expect(mocks.exec.mock.calls.some(([, args]) => args[0] === 'exec')).toBe(false);
     expect(mocks.exec.mock.calls.filter(([, args]) => args[0] === 'rm')).toHaveLength(1);
+  });
+
+  it('credits verified waits to the retail session without replenishing model work', async () => {
+    mocks.call.mockImplementationOnce(async ({onQuotaWait}) => {
+      clockMs += 3_300_000;
+      for (const callId of ['first','second']) {
+        const start = clockMs;
+        clockMs += 900_000;
+        onQuotaWait(900_000,{callId,start,end:clockMs,kind:'cooldown',waitMs:900_000});
+      }
+      return response('CALL get_user {"userId":"user"}');
+    }).mockResolvedValueOnce(response('SAY done'));
+    const {trace} = await run(3_600_000);
+    expect(trace).toMatchObject({terminationReason:'completed',quotaWaitMs:1_800_000,elapsedMs:3_300_000,wallElapsedMs:5_100_000});
+    expect(trace.turns[0].calls[0].ok).toBe(true);
+    expect(mocks.call.mock.calls[1][0].params.hardTimeoutMs).toBe(300_000);
   });
 
   it('does not extend the per-command Docker deadline when the session lives longer', async () => {

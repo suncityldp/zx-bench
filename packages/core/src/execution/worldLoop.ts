@@ -1,4 +1,5 @@
 import type { EvalConstraints, ModelChatMessage, ModelConfig, ModelParams, ModelResponse, TokenUsage, ToolProtocol } from '@zxbench/types';
+import { TaskBudget, TaskDeadlineError, type TaskTiming } from '../model/timeBudget.js';
 import { callModelWithRetry } from '../model/caller.js';
 import { combineGenerationResponses, isHardGenerationTimeout, type GenerationError, type GenerationTraceOptions } from '../model/generationDiagnostics.js';
 import { decodeNativeCalls, hasTextToolInvocation, worldToolDefinitions, nativeToolCatalog, nativeTextProtocolError, nativeAssistantMessage } from './toolProtocol.js';
@@ -60,7 +61,7 @@ export interface WorldTurn {
   reasoningContent?: string;
 }
 
-export interface WorldTrace {
+export interface WorldTrace extends TaskTiming {
   /** Optional protocol identity on independently produced traces. */
   toolProtocol?: 'native' | 'call-say';
   protocolAttempts?: Array<{ turn: number; error: string; correctionOffered: boolean }>;
@@ -103,7 +104,7 @@ export function extractWorldFinalMessage(text: string, answerFirstRequested = fa
 
 /** Recover a final reply the old parser dropped; raw calls and state stay intact. */
 export function normalizeWorldFinalTrace(trace: WorldTrace): WorldTrace {
-  if (trace.toolProtocol === 'native') return trace;
+  if (trace.toolProtocol === 'native' || trace.turns?.at(-1)?.interrupted) return trace;
   const last=trace.turns?.at(-1);
   const finalMessage=last?extractWorldFinalMessage(last.assistantRaw,trace.answerFirstRequested):trace.finalMessage;
   if(trace.answerFirstRequested && trace.terminationReason==='no_action' && last
@@ -150,10 +151,7 @@ export async function runWorldLoop(options: GenerationTraceOptions & {
   protocolCorrectionRetries?: number;
 }): Promise<{ response: ModelResponse; trace: WorldTrace }> {
   const { config, task, modelConfig, maxTokens, hardTimeoutMs } = options;
-  const world = await DockerToolWorld.create(config.initialState, config.tools,
-    config.image, config.expectedImageId, hardTimeoutMs + 30_000);
-  const started = Date.now();
-  let quotaWaitMs = 0;
+
   const turns: WorldTurn[] = [];
   const turnErrors: string[] = [];
   const transcript: string[] = [];
@@ -190,18 +188,22 @@ export async function runWorldLoop(options: GenerationTraceOptions & {
     }),
   ].join('\n');
 
+  options.signal?.throwIfAborted();
+  const world = await DockerToolWorld.create(config.initialState, config.tools,
+    config.image, config.expectedImageId, hardTimeoutMs);
+  const budget = new TaskBudget(hardTimeoutMs, options.signal);
   try {
     const maxTurns = Math.max(1, config.maxTurns);
     let actionTurn = 0;
     let turnNo = 0;
     while (actionTurn < maxTurns && turnNo < maxTurns + correctionLimit) {
       turnNo++;
-      const remaining = hardTimeoutMs - (Date.now() - started - quotaWaitMs);
+      const remaining = budget.remaining();
       if (remaining <= 0) { turnErrors.push('WORLD_TOTAL_TIMEOUT'); terminationReason = 'timeout'; break; }
       const userPrompt = [transcript.join('\n'), `【本轮用户】\n${pendingUser}`].filter(Boolean).join('\n\n');
       let response: ModelResponse;
       try {
-        response = await callModelWithRetry({ onQuotaWait: ms => { quotaWaitMs += ms; }, traceDirectory: options.traceDirectory, traceContext: options.traceContext,
+        response = await callModelWithRetry({ onQuotaWait: budget.onQuotaWait, traceDirectory: options.traceDirectory, traceContext: options.traceContext,
         taskTimeBudget: options.taskTimeBudget,
           onGenerationDiagnostic: options.onGenerationDiagnostic, config: modelConfig,
           params: { ...(options.modelParams ?? modelConfig.defaultParams), maxTokens,
@@ -231,6 +233,10 @@ export async function runWorldLoop(options: GenerationTraceOptions & {
       usage.totalTokens += response.usage.totalTokens;
       const assistantRaw = response.content ?? '';
       const events: WorldEvent[] = [];
+      if (budget.remaining() <= 0) {
+        turns.push({turn: turnNo, userMessage: pendingUser, assistantRaw, calls: [], interrupted: true, usage: response.usage});
+        turnErrors.push('WORLD_TOTAL_TIMEOUT'); terminationReason = 'timeout'; break;
+      }
       if (response.finishReason === 'length') {
         turns.push({ turn: turnNo, userMessage: pendingUser, assistantRaw, calls: events,
           finishReason: response.finishReason, usage: response.usage });
@@ -270,9 +276,17 @@ export async function runWorldLoop(options: GenerationTraceOptions & {
       actionTurn++;
       // Infrastructure failures must propagate as execution errors, not be
       // attributed to malformed model protocol.
-      for (const call of calls) events.push(await world.call(call.tool, call.args));
-      turns.push({ turn: turnNo, userMessage: pendingUser, assistantRaw, calls: events,
-        finishReason: response.finishReason, usage: response.usage });
+      const turn: WorldTurn = { turn: turnNo, userMessage: pendingUser, assistantRaw, calls: events,
+        finishReason: response.finishReason, usage: response.usage };
+      turns.push(turn);
+      try {
+        for (const call of calls) events.push(await world.call(call.tool, call.args, budget));
+        if (budget.remaining() <= 0) throw new TaskDeadlineError();
+      } catch (error) {
+        if (!(error instanceof TaskDeadlineError)) throw error;
+        turn.interrupted = true;
+        turnErrors.push('WORLD_TOTAL_TIMEOUT'); terminationReason = 'timeout'; break;
+      }
       if (native) {
         messages.push(nativeAssistantMessage(response,modelConfig));
         events.forEach((event, index) => messages.push({ role: 'tool', tool_call_id: response.toolCalls![index].id, content: JSON.stringify(event) }));
@@ -289,15 +303,17 @@ export async function runWorldLoop(options: GenerationTraceOptions & {
     }
     if (terminationReason === 'turn_limit') turnErrors.push('WORLD_TURN_LIMIT');
     if (!native) finalMessage = turns.at(-1)?.interrupted ? '' : extractWorldFinalMessage(turns.at(-1)?.assistantRaw ?? '', options.constraints?.answerFirst === true);
-    const trace: WorldTrace = { answerFirstRequested:options.constraints?.answerFirst===true,imageId: world.imageId, initialState: config.initialState, finalState: world.snapshot(), turns,
-      events: world.events, finalMessage, turnErrors, elapsedMs: Date.now() - started, terminationReason, hardTimeoutMs,
+    const timing = budget.timing();
+    const finalState = world.snapshot();
+    const trace: WorldTrace = { answerFirstRequested:options.constraints?.answerFirst===true,imageId: world.imageId, initialState: config.initialState, finalState, turns,
+      events: world.events, finalMessage, turnErrors, ...timing, terminationReason, hardTimeoutMs,
       toolProtocol: options.toolProtocol ?? 'call-say', protocolAttempts: attempts,
       firstPassProtocolValid: attempts.length === 0, protocolRecovered: attempts.length > 0 && terminationReason === 'completed',
-      stateChanged: JSON.stringify(world.snapshot()) !== JSON.stringify(config.initialState) };
+      stateChanged: JSON.stringify(finalState) !== JSON.stringify(config.initialState) };
     const aggregate = generations.length ? combineGenerationResponses(generations) : undefined;
     return { response: { content: finalMessage,
       generationDiagnostics: aggregate?.generationDiagnostics, reasoningContent: aggregate?.reasoningContent,
       finishReason: lastResponse?.finishReason === 'length' ? 'length' : turnErrors.length ? 'unknown' : 'stop',
-      usage: aggregate?.usage ?? usage, latencyMs: trace.elapsedMs, executionWorld: trace }, trace };
+      usage: aggregate?.usage ?? usage, latencyMs: timing.wallElapsedMs, executionWorld: trace }, trace };
   } finally { await world.close(); }
 }

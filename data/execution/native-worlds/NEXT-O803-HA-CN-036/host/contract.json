@@ -17,7 +17,11 @@
     },
     {
       "path": "data/execution/native-worlds/NEXT-O803-HA-CN-036/extract-next-original803-submitted-code-20261117.mjs",
-      "sha256": "9a74723e1f80cb76fa804c0c35e58de47f2b709002f4b038404fc7ead65c121d"
+      "sha256": "b7fa605177cc2d3dafcefb74fec81c9d852c27d58bf3c88f94abe3a6974fd51e"
+    },
+    {
+      "path": "data/execution/offline-scoring/scorers/extract-next-original803-submitted-code-20261117.mjs",
+      "sha256": "bcd513251a63fb2365e25df3b55e3cd9ad88e302e9b477996b353fc57be298aa"
     }
   ]
 }

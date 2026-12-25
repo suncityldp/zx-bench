@@ -9,10 +9,8 @@ from pathlib import Path
 from markdown_it import MarkdownIt
 
 
-ROOT = Path('J:/AI/zxbench-next-data/verification/original803-ceiling-repair-20261116/v1')
 SID = 'TD-035'
 VERSION = '1.0.0-longevity-evidence-worlds'
-SOURCE = ROOT / 'sources' / SID
 SCHEMA = {
     'requests': 'request_id TEXT PRIMARY KEY, panel TEXT, study_year INTEGER, cutoff INTEGER, threshold INTEGER',
     'cells': 'panel TEXT, study_year INTEGER, cell TEXT, births INTEGER, baseline INTEGER, lo INTEGER, hi INTEGER',
@@ -250,8 +248,9 @@ def render(fixture, query):
     return '```json\n'+json.dumps(rows, ensure_ascii=False, indent=2)+'\n```\n\n```sql\n'+query+'\n```\n'
 
 
-def author():
-    original = next(r for r in read(Path('J:/AI/zxbench-webui/data/scenarios/benchmark.json')) if r['id'] == SID)
+def author(ROOT: Path, original_bank: Path):
+    SOURCE = ROOT / "sources" / SID
+    original = next(r for r in read(original_bank) if r['id'] == SID)
     ledger_row = next(r for r in read(ROOT/'master-ledger.json')['rows'] if r['sourceId'] == SID)
     assert ledger_row['decision'] == 'replace' and not ledger_row['replacement'] and not SOURCE.exists()
     assert original['scenarioHash'] == ledger_row['originalTaskHashes'][SID]

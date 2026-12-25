@@ -1,9 +1,10 @@
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { utimesSync, chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { createHash } from 'node:crypto';
+import { TaskDeadlineError, type TaskBudget } from '../model/timeBudget.js';
 import { execAsync } from './execAsync.js';
 import type {ExecutionEvent} from '../evaluators/requiredExecution.js';
 import {artifactPath,freezeBinaryRecords,type BinaryArtifactReceipt,type BinaryArtifactDerivation} from './binaryArtifacts.js';
@@ -22,6 +23,7 @@ export interface SessionOptions {
   network?: 'none';
   timeoutMs?: number;
   maxOutputBytes?: number;
+  stateFile?: string;
 }
 export interface SessionCommandResult {
   stdout: string;
@@ -45,6 +47,8 @@ function safeWorkspacePath(root: string, path: string): string {
 /** A persistent, one-scenario Docker workspace. Each command sees earlier changes. */
 export class DockerSession {
   private closed = false;
+  private interruptedState?: string;
+  private heartbeat?: ReturnType<typeof setInterval>;
   private readonly startedAt = Date.now();
   imageId = '';
 
@@ -82,7 +86,7 @@ export class DockerSession {
       session.imageId = imageId;
       const mount = `type=bind,src=${root.replaceAll('\\', '/')},dst=/seed,readonly`;
       const run = await execAsync('docker', [
-        'run', '-d', '--name', name, '--network', 'none',
+        'run', '-d', '--name', name, '--network', 'none', '--rm',
         '--memory', `${options.memoryMb ?? 256}m`, '--cpus', String(options.cpuLimit ?? 1),
         '--pids-limit', String(options.pidsLimit ?? 64), '--cap-drop', 'ALL',
         '--security-opt', 'no-new-privileges', '--read-only',
@@ -91,9 +95,22 @@ export class DockerSession {
         '--user', '65534:65534', '--mount', mount, '-w', '/workspace',
         // /workspace tmpfs is owned by root. Scope Git trust to this isolated workspace.
         '-e', 'GIT_CONFIG_COUNT=1', '-e', 'GIT_CONFIG_KEY_0=safe.directory', '-e', 'GIT_CONFIG_VALUE_0=/workspace',
-        '--entrypoint', 'sh', options.image, '-lc', 'cp -R /seed/. /workspace/ && sleep 3600',
+        '--entrypoint', 'sh', options.image, '-lc',
+        // Only the host can touch the read-only seed directory. An orphan loses
+        // its lease within two checks, even when the owner dies during a cooldown.
+        'set -e; cp -R /seed/. /workspace/; last=$(stat -c %Y /seed); ' +
+        'while sleep 300; do now=$(stat -c %Y /seed); [ "$now" != "$last" ] || exit 0; last=$now; done',
       ], { timeout: 30_000 });
       if (run.status !== 0) throw new Error(`Docker session start failed: ${run.stderr.slice(0, 500)}`);
+      session.heartbeat = setInterval(() => {
+        const now = new Date();
+        try { utimesSync(root, now, now); }
+        catch (error) {
+          clearInterval(session.heartbeat);
+          console.error('Docker session lease renewal failed', name, error);
+        }
+      }, 60_000);
+      session.heartbeat.unref();
       for (const file of options.files ?? []) {
         if (!file.executable) continue;
         safeWorkspacePath(root, file.path);
@@ -107,16 +124,31 @@ export class DockerSession {
     }
   }
 
-  async exec(command: string): Promise<SessionCommandResult> {
+  async exec(command: string, budget?: TaskBudget, input?: string): Promise<SessionCommandResult> {
     if (this.closed) throw new Error('Docker session is closed');
-    const remaining = (this.options.timeoutMs ?? 120_000) - (Date.now() - this.startedAt);
+    let remaining = budget ? budget.remaining() : (this.options.timeoutMs ?? 120_000) - (Date.now() - this.startedAt);
+    // A killed docker exec must be followed by rm -f. Preserve the last
+    // committed state before a command that could exhaust the task budget.
+    let checkpoint: string | undefined;
+    if (budget && remaining > 0 && remaining <= 30_000 && this.options.stateFile) {
+      checkpoint = this.readArtifact(this.options.stateFile);
+      remaining = budget.remaining();
+    }
+    if (budget && remaining <= 0) throw new TaskDeadlineError();
     if (remaining <= 0) { await this.close(); throw new Error('Docker session time budget exhausted'); }
     const started = Date.now();
-    const result = await execAsync('docker', ['exec', this.containerName, 'sh', '-lc', command], {
+    const result = await execAsync('docker', ['exec', ...(input === undefined ? [] : ['-i']), this.containerName, 'sh', '-lc', command], {
+      input, signal: budget?.signal,
       timeout: Math.min(remaining, 30_000), maxBuffer: this.options.maxOutputBytes ?? 1_048_576,
     });
+    budget?.signal?.throwIfAborted();
     const timedOut = result.error?.code === 'ETIMEDOUT';
     const outputLimitExceeded = result.error?.code === 'ENOBUFS';
+    if (timedOut && budget && remaining <= 30_000) {
+      this.interruptedState = checkpoint;
+      await this.close();
+      throw new TaskDeadlineError();
+    }
     if (timedOut || outputLimitExceeded) await this.close();
     return { stdout: result.stdout, stderr: result.stderr, exitCode: result.status,
       timedOut, outputLimitExceeded, durationMs: Date.now() - started };
@@ -142,6 +174,11 @@ export class DockerSession {
         throw Error(observed.auditError??'Malformed execution audit');
       return {...result,stdout:observed.stdout,stderr:observed.stderr,exitCode:observed.exitCode,executionEvents:observed.executionEvents};
     }catch(error){return {...result,auditError:error instanceof Error?error.message:'Execution audit unavailable'};}
+  }
+
+  snapshot(): string {
+    if (!this.options.stateFile) throw Error('No state file configured');
+    return this.interruptedState ?? this.readArtifact(this.options.stateFile);
   }
 
   /** Reads a bounded output from the container tmpfs after checking symlink resolution. */
@@ -211,6 +248,7 @@ export class DockerSession {
   async close(): Promise<void> {
     if (this.closed) return;
     this.closed = true;
+    clearInterval(this.heartbeat);
     await execAsync('docker', ['rm', '-f', this.containerName], { timeout: 15_000 }).catch(() => {});
     const root = resolve(this.workspaceRoot);
     const temp = resolve(tmpdir());

@@ -29,7 +29,9 @@ async function main() {
 
   const taskDir = path.join(DIR, 'tasks', task);
   const bundle = readJson(path.join(taskDir, 'bundle.json'));
-  const hiddenSpec = readJson(path.join(taskDir, 'hidden-grader.json'));
+  const hiddenFile = path.join(taskDir, args['legacy-membership'] === 'v5' && task === 'NEXT-PR-AGENT-040'
+    ? 'hidden-grader-v5.json' : 'hidden-grader.json');
+  const hiddenSpec = readJson(hiddenFile);
   const captured = readJson(artifact);
 
   if (captured.protectedOk !== true) {

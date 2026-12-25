@@ -1,0 +1,82 @@
+{
+  "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/archive-runtime.mjs": {
+    "original": "d9a001e96ac71a1f77ff85ee74f18a30cc4b825d62c11d241001f3d370bd7299",
+    "portable": "c8880cd89b33394298ab9daf51e5f8ecaa3464eac5a4434f7307a0dab9224a8c"
+  },
+  "data/execution/native-worlds/NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001/archive_tool.py": {
+    "original": "a2ab9030f7bcd824e3ac49e5520ed0c3c408b8261f1cc04b3e9d4626365a4f31",
+    "portable": "9b10d626788d2836adf47d914c5c274be2a1673d43eef7e70a956d37876f13d1"
+  },
+  "data/execution/native-worlds/NEXT-O803-HA-CN-036/extract-next-original803-submitted-code-20261117.mjs": {
+    "original": "9a74723e1f80cb76fa804c0c35e58de47f2b709002f4b038404fc7ead65c121d",
+    "portable": "b7fa605177cc2d3dafcefb74fec81c9d852c27d58bf3c88f94abe3a6974fd51e"
+  },
+  "data/execution/native-worlds/NEXT-O803-HA-CN-036/host/contract.json": {
+    "original": "8a04eddde27cc00bb3ffb060cd62e30fbc2588e8d00465e00ba825a53f6fff9f",
+    "portable": "6533fc95aa3cf8db5beba6e38ed4762f1cd13fea0f8babfd6f642d466fce6fbe"
+  },
+  "data/execution/native-worlds/NEXT-SO-SERIALIZER-PROPERTY-IDENTITY-REPAIR-ORIGINAL102-001/pinned-project-runtime.mjs": {
+    "original": "95280b02aeb71a15e1f28a3192dcdf2894ed8b1aaf90d4c00cef461a392e009a",
+    "portable": "511725dabfc41e06dea0cf7a9d0c29c73c60547f0f9e7fa4917748b6176fe534"
+  },
+  "data/execution/offline-scoring/NEXT-O803-SO-CN-035/grade.mjs": {
+    "original": "a2207cc08775c1064ef4224d446882601cd34a7a2060687dadaf510019a9435a",
+    "portable": "6904654ac0cfc6b88401c3ff5ecd986b30bc88d2e0ab05cf73546106da305335"
+  },
+  "data/execution/offline-scoring/NEXT-O803-TC-CN-037/extract-next-original803-submitted-code-20261117.mjs": {
+    "original": "9a74723e1f80cb76fa804c0c35e58de47f2b709002f4b038404fc7ead65c121d",
+    "portable": "b4e72b46ea6fa3218401ebc7ce10a443086fb7ef97d4b16fe6aeb32c3cf865d0"
+  },
+  "data/execution/offline-scoring/NEXT-O803-TD-035/next-original803-longevity-evidence-worlds-20261118.py": {
+    "original": "11d3340f129628d1a7609f170968e28ebc5986fadd6ba09f417db592983e84a6",
+    "portable": "0207ec7f56583d9d041223c86ac3bbed5ccc44dd681ae8eb55232ceaff95143f"
+  },
+  "data/execution/offline-scoring/NEXT-SO-DTS-AUDIT-LEDGER-WHOLE49-001/grade.mjs": {
+    "original": "9e761a69da26087068cbe964be23c88095e107dff5ff5e5b0ef9c026f852682b",
+    "portable": "ec9f340254d099b606a16f7549d869d75d21fc4c396cd886b8fe7cdd47961a59"
+  },
+  "data/execution/offline-scoring/execution/extract-next-original803-submitted-code-20261117.mjs": {
+    "original": "9a74723e1f80cb76fa804c0c35e58de47f2b709002f4b038404fc7ead65c121d",
+    "portable": "b4e72b46ea6fa3218401ebc7ce10a443086fb7ef97d4b16fe6aeb32c3cf865d0"
+  },
+  "data/execution/offline-scoring/scorers/extract-next-original803-submitted-code-20261117.mjs": {
+    "original": "9a74723e1f80cb76fa804c0c35e58de47f2b709002f4b038404fc7ead65c121d",
+    "portable": "bcd513251a63fb2365e25df3b55e3cd9ad88e302e9b477996b353fc57be298aa"
+  },
+  "data/execution/original-dashboards/grade-replayed.mjs": {
+    "original": "0d119ea36b6e0ed1a515f23816402e73b33addcb5fb258c00c73254249c32299",
+    "portable": "3bae5f242be0476c45ad6a796c98e71839a3a0b2a591b20a4bf8a9ce75fb5e00"
+  },
+  "data/execution/original-dashboards/runtime.mjs": {
+    "original": "57db3454bc49e475eba952293a566cb0e71eddd226f15a34bdd986880104e55e",
+    "portable": "42ff2a9808f5965235e11a432b248a7b67629cf47bf7b1bc5aa7a5247bc67542"
+  },
+  "data/execution/program-engineering/grade-captured-project-v3.mjs": {
+    "original": "ee387dbb06c55a670a5cf15cfd04d695b27458264aa88e3bc08eb8fe5e2ef2b4",
+    "portable": "e1fbc0c7f320729200d3e5ef92528caa24e95d0ef1c1ef4aad073958ebadb380"
+  },
+  "data/execution/reviewed-dashboards-v1/grade-replayed.mjs": {
+    "original": "0d119ea36b6e0ed1a515f23816402e73b33addcb5fb258c00c73254249c32299",
+    "portable": "3bae5f242be0476c45ad6a796c98e71839a3a0b2a591b20a4bf8a9ce75fb5e00"
+  },
+  "data/execution/reviewed-dashboards-v1/runtime.mjs": {
+    "original": "57db3454bc49e475eba952293a566cb0e71eddd226f15a34bdd986880104e55e",
+    "portable": "42ff2a9808f5965235e11a432b248a7b67629cf47bf7b1bc5aa7a5247bc67542"
+  },
+  "data/execution/reviewed-dashboards-v2/grade-replayed.mjs": {
+    "original": "0d119ea36b6e0ed1a515f23816402e73b33addcb5fb258c00c73254249c32299",
+    "portable": "3bae5f242be0476c45ad6a796c98e71839a3a0b2a591b20a4bf8a9ce75fb5e00"
+  },
+  "data/execution/reviewed-dashboards-v2/runtime.mjs": {
+    "original": "57db3454bc49e475eba952293a566cb0e71eddd226f15a34bdd986880104e55e",
+    "portable": "42ff2a9808f5965235e11a432b248a7b67629cf47bf7b1bc5aa7a5247bc67542"
+  },
+  "packages/core/released-evaluators/structured-v2/structuredContractV2.js": {
+    "original": "6c9761d9cfe6df9a522fb743cb0631088d791d42788a0073d274bf05c10abf4a",
+    "portable": "2bfece3306b891e8e4c88d13c4522fd945026fe1fbc72daf226eee6b209d5e38"
+  },
+  "packages/core/released-evaluators/structured-v2/structuredSvg.mjs": {
+    "original": "d31f5287144170bcceb8e2f151d53e16fc8a6060d439c17a759eb5be609afa48",
+    "portable": "ce6edac98be3db69b54a67ada337b711dd9fcb6f733a80b981f635113346346e"
+  }
+}
