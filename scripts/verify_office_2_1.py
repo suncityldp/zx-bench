@@ -8,8 +8,7 @@ from pathlib import Path
 
 from office_storage import ROOT, STORAGE
 from office_formula_verifier import frozen_calculator
-from verify_office_2_0 import (OFF_E_SPECS_A, OFF_E_SPECS_B, OFF_R_SPECS_A, OFF_R_SPECS_B,
-                              verify_cryptographic_contracts, run_single_v2_case, sha256_file)
+from verify_office_2_0 import public_specs, verify_cryptographic_contracts, run_single_v2_case, sha256_file
 
 
 def updated_spec(cid, original):
@@ -57,12 +56,16 @@ doc.save('/output/budget_memo.docx')""")
     return spec
 
 
-def preflight(rel):
+def verify_materials(rel):
+    if not __debug__:
+        raise RuntimeError('Office file verification requires Python without -O or PYTHONOPTIMIZE')
     verify_cryptographic_contracts(rel, {'cases': []})
     images = {rel['candidateImageId']}
+    input_count = 0
     for entry in rel['cases']:
         case = STORAGE/entry['directory']
         m = json.loads((case/'manifest.json').read_bytes())
+        input_count += len(m['files'])
         if rel['version'] in ('ZXBench Office Files 2.1.1', 'ZXBench Office Files 2.1.2', 'ZXBench Office Files 2.1.3'):
             checks = json.loads((STORAGE/entry['rubric']['file']).read_bytes())['checks']
             if 'metadata.case_id.value' in checks or 'metadata.case_id' in checks:
@@ -76,7 +79,12 @@ def preflight(rel):
             frozen_calculator(m['calculatorSha256'])
         if 'v2LibSha256' in m and sha256_file(ROOT/'scripts/office_v2_lib.py') != m['v2LibSha256']:
             raise ValueError(entry['id']+' verifier library changed')
-    subprocess.run(['docker','image','inspect','--format','{{.Id}}',*sorted(images)],check=True)
+    return input_count, sorted(images)
+
+
+def preflight(rel):
+    _, images = verify_materials(rel)
+    subprocess.run(['docker','image','inspect','--format','{{.Id}}',*images],check=True)
 
 
 def regression_spec(cid, spec):
@@ -128,7 +136,7 @@ def verify(rel, scratch):
             '--mount', f'type=bind,src={library},dst=/review,readonly',
             '-i', '--entrypoint', 'python', case['verifierImageId'], '-B', '-X', 'utf8', '-',
         ], input=(ROOT/'scripts/verify_office_density.py').read_bytes(), check=True)
-    specs = {**OFF_E_SPECS_A, **OFF_E_SPECS_B, **OFF_R_SPECS_A, **OFF_R_SPECS_B}
+    specs = public_specs()
     def check(cid):
         spec = updated_spec(cid,specs[cid])
         result = run_single_v2_case((cid,entries[cid],spec,scratch),check_blank=True)
@@ -149,11 +157,18 @@ def verify(rel, scratch):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--preflight',action='store_true')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--preflight',action='store_true')
+    mode.add_argument('--materials-only', action='store_true',
+                      help='Verify files and show required image IDs without checking Docker')
     parser.add_argument('--suite', choices=['formal-2.1', 'formal-2.1.1', 'formal-2.1.2', 'formal-2.1.3'], default='formal-2.1.3')
     options = parser.parse_args()
     release = json.loads((ROOT/'data/office'/('file-release-'+options.suite[7:]+'.json')).read_bytes())
-    if options.preflight:
+    if options.materials_only:
+        count, images = verify_materials(release)
+        print(json.dumps({'suite': options.suite, 'cases': len(release['cases']), 'inputs': count,
+                          'materialsVerified': True, 'dockerChecked': False, 'requiredImages': images}))
+    elif options.preflight:
         preflight(release)
     else:
         with tempfile.TemporaryDirectory(dir=STORAGE) as temp:

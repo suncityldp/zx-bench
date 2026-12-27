@@ -124,9 +124,9 @@ def replay(run_id, output, entries):
 
 
 def verify(output, packets):
-    from verify_office_2_1 import (OFF_E_SPECS_A, OFF_E_SPECS_B, updated_spec,
-                                   regression_spec, run_single_v2_case)
-    specs = {**OFF_E_SPECS_A, **OFF_E_SPECS_B}
+    from verify_office_2_1 import updated_spec, regression_spec, run_single_v2_case
+    from verify_office_2_0 import public_specs
+    specs = public_specs()
 
     def check(cid):
         entry = dict(packets[cid], directory=str(output/'cases'/cid))

@@ -115,13 +115,13 @@ describe('audited run API without network or real database', () => {
     db.scenarioDefinition.findMany.mockResolvedValue([row, { ...hard, scoring: JSON.stringify(hard.scoring), requirements: JSON.stringify(hard.requirements) }]);
     const payload = { config: { scenarioIds: [hard.id] }, difficultyIds: ['hard'], dimensionIds: [], modelConfigId: 'mock', modelConfigIds: ['mock', 'mock2'] };
     const preview = await app.inject({ method: 'POST', url: '/api/runs/preview', payload });
-    expect(preview.statusCode).toBe(200);
+    expect(preview.statusCode, preview.body).toBe(200);
     expect(preview.json().data.scenarioIds).toEqual([hard.id]);
     const single = await app.inject({ method: 'POST', url: '/api/runs', payload });
-    expect(single.statusCode).toBe(200);
+    expect(single.statusCode, single.body).toBe(200);
     await vi.waitFor(() => expect(saved.get(single.json().data.id)?.status).toBe('completed'));
     const batch = await app.inject({ method: 'POST', url: '/api/runs/batch', payload });
-    expect(batch.statusCode).toBe(200);
+    expect(batch.statusCode, batch.body).toBe(200);
     await vi.waitFor(() => expect([...saved.values()].every(r => r.status === 'completed')).toBe(true));
     for (const run of saved.values()) {
       expect(JSON.parse(run.config).difficultyFilter).toEqual(['hard']);

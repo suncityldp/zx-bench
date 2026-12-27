@@ -29,8 +29,10 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Install pinned structured-format validators
-        run: python -m pip install PyYAML==6.0.3 jsonschema==4.26.0
+      - name: Install and verify frozen grader dependencies
+        run: |
+          python -m pip install -r data/execution/requirements.txt
+          python -I -B -X utf8 scripts/verify-grader.py data/execution/requirements.txt
 
       - name: Build
         run: pnpm build
@@ -43,6 +45,11 @@ jobs:
 
       - name: Verify Office tool failure receipts
         run: python -B scripts/test_office_tool_failure.py
+
+      - name: Verify Office workspace submission and edits
+        run: |
+          node --test scripts/office-workspace.test.mjs
+          python -B scripts/test_office_workspace.py
 
       - name: Run tests
         run: pnpm test

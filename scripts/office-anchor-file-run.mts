@@ -1,4 +1,6 @@
 import crypto, {createHash} from 'node:crypto';
+import {workspaceInstruction,workspaceTools,workspaceAction,workspaceProtocol,historyPolicy,submissionProof} from './office-workspace.mts';
+import type {Submission} from './office-workspace.mts';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -43,8 +45,8 @@ if(maxReasoningRaw!=null && maxReasoningRaw!==''){
 }
 
 const deferPanel=flagArgs.includes('--defer-panel');
-// Default to folding prior-turn reasoning tokens to prevent multi-turn KV/context bloat.
-const omitPriorToolReasoning=!flagArgs.includes('--keep-prior-tool-reasoning');
+const toolHistoryPolicy=historyPolicy(flagArgs);
+const omitPriorToolReasoning=toolHistoryPolicy==='omit_prior_assistant_reasoning';
 
 const hash=(data:Buffer|string)=>createHash('sha256').update(data).digest('hex');
 const registryNames=suite.startsWith('formal-')?['file-release-'+suite.slice(7)+'.json']:suite==='formal'?['file-release.json']:['workflow-registry.json','file-cases.json','file-expansion.json','file-formulas.json'];
@@ -134,14 +136,15 @@ const promptParts=[
   '请提交一个可直接执行的独立 Python 程序。正式运行时仅挂载只读 /input 与可写 /output，程序须从 /input 读取原件并将全部交付文件写入 /output（切勿依赖 /workspace 中的临时文件，切勿对 /output 根目录本身执行 shutil.rmtree(\'/output\')）。',
   ...(manifest.verifierArgument==='overlay-root'||manifest.verifierArgument==='overlay-file'
     ? ['注意：当前 /input 为只读挂载；所有需新建或更新的工作区相对路径（如 input/... 或 environment/...）请按相同相对路径写入 /output 下（如 /output/input/...）。'] : []),
-  '探索阶段可多次调用 inspect_files（内含只读 /input 与跨轮持久可写的 /workspace，可在 /workspace 中增量编写与调试脚本及中间产物）。最终请仅输出完整独立的 Python 程序（或单个 ```python 代码块）。',
+  '探索阶段可多次调用 inspect_files（内含只读 /input 与跨轮持久可写的 /workspace，可在 /workspace 中增量编写与调试脚本及中间产物）。',
+  workspaceInstruction,
 ];
 const userPrompt=promptParts.join('\n\n');
 const allowance=DEFAULT_EVALUATION_TIME_LIMIT_MS;
 const cacheOptions=officeCacheOptions(flagArgs.includes('--cache-prompt'),baseUrl);
 const params={...storedParams,extra:{...storedParams.extra,...cacheOptions},timeout:allowance,hardTimeoutMs:allowance,retryCount:0,outputLimitPolicy:'provider-context' as const};
 const tools:ModelToolDefinition[]=[{type:'function',function:{name:'inspect_files',description:'Run Python against read-only /input and persistent read-write /workspace (preserved across turns; /tmp is discarded). Print relevant observations.',
-  parameters:{type:'object',properties:{code:{type:'string'}},required:['code'],additionalProperties:false}}}];
+  parameters:{type:'object',properties:{code:{type:'string'}},required:['code'],additionalProperties:false}}},...workspaceTools];
 const save=(file:string,data:unknown)=>fs.writeFile(path.join(directory,file),JSON.stringify(data,null,2),{flag:'wx'});
 const contextWindow=await officeContextWindow(baseUrl,name,key);
 let deadline=Date.now()+allowance;
@@ -151,7 +154,7 @@ await save('request.json',{
   name,product,baseUrl,imageId,params:{hardTimeoutMs:allowance},userPrompt,tools,
   ...(batchId?{batchId}:{}),
   ...(explicitMaxReasoning!=null?{maxReasoningTokens:explicitMaxReasoning}:{}),
-  ...(omitPriorToolReasoning?{toolHistoryPolicy:'omit_prior_assistant_reasoning'}:{}),
+  toolHistoryPolicy,workspaceProtocol,
 });
 console.log(directory);
 try {
@@ -162,7 +165,8 @@ try {
   let response;
   let toolTruncationRetried=false;
   let answerTruncationRetried=false;
-  for(let turn=1;;turn++){
+  let submission:Submission|undefined;
+  turns: for(let turn=1;;turn++){
     let streamRetried=false;
     let providerRetries=0;
     let retryKind='rate';
@@ -221,7 +225,7 @@ try {
       let used=response.usage.inputTokens+response.usage.outputTokens;
       if(omitPriorToolReasoning)used-=response.usage.reasoningTokens??0;
       for(const call of response.toolCalls){
-        if(call.function.name!=='inspect_files')throw Error('Unknown office tool');
+        const action=workspaceAction(call,response.toolCalls.length);
         if(loop.finalizing || !loop.toolTime(deadline-Date.now())){
           if(!loop.finalizing){
             loop.finalizing=true;
@@ -233,7 +237,8 @@ try {
           continue;
         }
         let code:string;
-        try{
+        if(action)code=action.audit;
+        else try{
           const parsed=JSON.parse(call.function.arguments);
           if(typeof parsed?.code!=='string')throw new SyntaxError('Expected JSON object with string code');
           code=parsed.code;
@@ -258,17 +263,25 @@ try {
           '--user','65534:65534','--cap-drop','ALL','--security-opt','no-new-privileges','--memory','1g','--pids-limit','64',
           '--cpus','2','--tmpfs','/tmp:rw,nosuid,nodev,size=128m','--workdir','/tmp',
           '--mount','type=bind,src='+publicInputs+',dst=/input,readonly',
-          '--mount','type=bind,src='+workspaceDir+',dst=/workspace',
-          '-i','--entrypoint','python',imageId,'-'],
-          {input:code,encoding:'utf8',timeout:Math.max(1,loop.toolTime(deadline-Date.now())),maxBuffer:1024*1024,windowsHide:true});
+          '--mount','type=bind,src='+workspaceDir+',dst=/workspace'+(action?.submit?',readonly':''),
+          '-i','--entrypoint','python',imageId,...(action?.entry??['-'])],
+          {input:action?.input??code,encoding:'utf8',timeout:Math.max(1,loop.toolTime(deadline-Date.now())),maxBuffer:(action?.submit?16:1)*1024*1024,windowsHide:true});
         if(read.error)spawnSync('docker',['rm','--force',container],{stdio:'ignore'});
         if((read.error as NodeJS.ErrnoException|undefined)?.code==='ETIMEDOUT'&&Date.now()>=deadline){
           await save('inspection-timeout.json',{container,turn,toolCallId:call.id,deadline,observedAt:Date.now(),code:'ETIMEDOUT'});
           throw Error('Office task deadline reached');
         }
         if(read.status===125)throw Error('Office file inspection container unavailable');
-        const observation=(read.stdout??'')+(read.stderr??'')+(read.error?.message??'');
+        if(action && !read.error && read.status!==0 && read.status!==2)
+          throw Error('Office workspace helper unavailable');
+        if(action?.submit && read.status===0 && !read.error){
+          submission=action.snapshot(read.stdout);
+          break turns;
+        }
         const files=loop.scan(python,workspaceDir,loop.toolTime(deadline-Date.now()));
+        const revisions=Object.entries(files?.changed??{}).filter(([file])=>file.endsWith('.py')).slice(0,4);
+        const observation=(read.stdout??'')+(read.stderr??'')+(read.error?.message??'')+
+          (revisions.length?'\n/workspace SHA-256: '+JSON.stringify(revisions):'');
         const remMs=Math.max(0,deadline-Date.now());
         const {output,truncated,context}=budgetObservation(contextWindow,used,observation);
         used+=context.bytes+officeLoopPolicy.framingTokens;
@@ -309,11 +322,12 @@ try {
   }
   if(Date.now()>=deadline)throw Error('Office task deadline reached');
   const answer=response!.content.trim();
-  await save('response.json',{answer,finishReason:response!.finishReason,usage:response!.usage});
-  if(!answer && response!.generationDiagnostics?.at(-1)?.stopSource==='stream_eof' && response!.finishReason==='unknown')
+  await save('response.json',{answer,finishReason:response!.finishReason,usage:response!.usage,
+    ...(submission?{submission:submissionProof(submission)}:{})});
+  if(!submission && !answer && response!.generationDiagnostics?.at(-1)?.stopSource==='stream_eof' && response!.finishReason==='unknown')
     throw Error('Stream ended without a final answer or provider finish marker');
   const candidate=path.join(directory,'candidate.py');
-  const program=officeFileProgram(answer,python);
+  const program=submission?.program??officeFileProgram(answer,python);
   await fs.writeFile(candidate,program,{flag:'wx'});
   const execution=spawnSync(python,['-B','-X','utf8',path.join(root,'scripts/office_file_candidate.py'),
     '--case',entry.id,'--product',product,'--candidate',candidate,'--image',imageId,'--provenance','candidate','--suite',suite,'--model-request',path.basename(directory),

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { checkedAsset } from './frozenAssets.js';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Scenario } from '@zxbench/types';
@@ -76,8 +76,9 @@ describe('0.4.0 revised prompts', () => {
       if (!value || typeof value !== 'object') return;
       const ref = value as Source['binding'];
       if (ref.path && ref.sha256) {
-        const data=readFileSync(new URL('../../../../' + ref.path,import.meta.url));
-        expect(createHash('sha256').update(data).digest('hex'),ref.path).toBe(ref.sha256);
+        // Registry digests may refer to the archive. The runtime checks both
+        // the archived session runner and its pinned quota-aware replacement.
+        checkedAsset(ref, 'RELEASE_ARTIFACT_CHANGED');
       }
       Object.values(value).forEach(verify);
     }

@@ -17,10 +17,15 @@ sys.path.insert(0, str(ROOT / 'private-holdout'))
 
 from office_recalc_xlsx import recalculate_directory_in_container  # noqa: E402
 from office_storage import STORAGE  # noqa: E402
-from office_v2_builders.off_r_specs_a import OFF_R_SPECS_A  # noqa: E402
-from office_v2_builders.off_r_specs_b import OFF_R_SPECS_B  # noqa: E402
-from office_v2_builders.off_e_specs_a import OFF_E_SPECS_A  # noqa: E402
-from office_v2_builders.off_e_specs_b import OFF_E_SPECS_B  # noqa: E402
+
+
+def public_specs():
+    """Load document generators only for regression runs, never for file checks."""
+    from office_v2_builders.off_r_specs_a import OFF_R_SPECS_A
+    from office_v2_builders.off_r_specs_b import OFF_R_SPECS_B
+    from office_v2_builders.off_e_specs_a import OFF_E_SPECS_A
+    from office_v2_builders.off_e_specs_b import OFF_E_SPECS_B
+    return {**OFF_R_SPECS_A, **OFF_R_SPECS_B, **OFF_E_SPECS_A, **OFF_E_SPECS_B}
 
 V1_IMAGE_ID = 'sha256:76bf508dffecc441beab9f28cf964995129dcc66895ac551b8c68c74efbe792b'
 V2_IMAGE_ID = 'sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430'
@@ -261,7 +266,7 @@ def main() -> None:
     verify_cryptographic_contracts(rel, holdout)
     print('CRYPTO_AND_SCHEMA_OK')
 
-    all_specs = {**OFF_R_SPECS_A, **OFF_R_SPECS_B, **OFF_E_SPECS_A, **OFF_E_SPECS_B, **OFF_H_SPECS}
+    all_specs = {**public_specs(), **OFF_H_SPECS}
     entry_map = {c['id']: c for c in (rel['cases'] + holdout['cases'])}
 
     scratch = STORAGE / 'test-scratch' / f'verify20-{uuid4().hex[:8]}'

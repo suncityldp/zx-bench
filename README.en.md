@@ -1,12 +1,12 @@
 <h1 align="center"><img src="docs/assets/zxbench-hero.webp" width="320" alt="ZXBench"></h1>
 
-[简体中文](README.md) · [11 dimensions](#11-dimensions-on-the-composite-leaderboard) · [WebUI](#webui-screenshots) · [Download v0.4.1](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.1) · [Deploy](#deploy) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
+[简体中文](README.md) · [11 dimensions](#11-dimensions-on-the-composite-leaderboard) · [WebUI](#webui-screenshots) · [Download v0.4.2](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.2) · [Office files](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip) · [Deploy](#deploy) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
 
 **Compare models on the same tasks. See what they delivered, how long it took, and how accurately they judged their own answers.**
 
 ZXBench runs locally and connects to inference servers and model APIs. The composite leaderboard covers **1,100 tasks across 11 dimensions**. Ten general dimensions account for 1,040 task instances, and Office Deliverables adds another 60. Open an individual result to inspect the answer, tool calls, grading evidence and token usage.
 
-**v0.4.1** pools agent execution scores and fixes delegation checkpoints, progressive history and grading edge cases. Recompute from the original answers and frozen scenarios. [Upgrade and verification](docs/release-v0.4.1.md)
+**v0.4.2** adds a separate download for all 60 Office tasks, incremental script editing and submission by file. It also fixes recovery after grading failures and quota waits. [Upgrade and verification](docs/release-v0.4.2.md#english)
 
 ## Pick a starting point
 
@@ -82,7 +82,7 @@ For existing data, the [offline comparison tool](scripts/paired-confidence.mjs) 
 
 ## Deploy
 
-Use Node.js 22.15+, pnpm 11.21.0 and Python 3.12+. Extract the [v0.4.1 source archive](https://github.com/suncityldp/zx-bench/releases/download/v0.4.1/zxbench-0.4.1.zip). Run these commands in the directory containing the root `package.json`.
+Use Node.js 22.15+, pnpm 11.21.0 and Python 3.12+. Extract the [v0.4.2 source archive](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-0.4.2.zip). Run these commands in the directory containing the root `package.json`.
 
 ```sh
 python -m pip install -r data/execution/requirements.txt
@@ -106,9 +106,9 @@ Open <http://127.0.0.1:3001>. In Settings, add the model name, endpoint and any 
 | --- | --- |
 | Docker and engineering | Start Docker in Linux container mode and run `pnpm runtime:prepare`. For engineering tasks, also run `pnpm runtime:program` |
 | Full grading environment | Run `pnpm runtime:scoring`, install Chromium and OpenSSL, and put `openssl` on PATH |
-| Office 2.1.3 | The source archive includes manifests and graders. Supply the external business files separately. See the [upgrade instructions](docs/evaluation-audit-2.1.3.md#offline-export) for existing 2.1.2 installations |
+| Office 2.1.3 | [Download the complete materials](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip) and [configure storage](docs/release-v0.4.2.md#english). Official runs require three pinned Docker images. Third-party terms apply. WorkBuddy Bench is not intended for use within the European Union. |
 | Go | The complete suite requires KataGo and Python. Follow the [optional resource guide](docs/install-optional-resources-v0.3.md) |
 
 Before upgrading, back up the SQLite and calibration databases, `apps/server/.env` and encryption keys. Migrate a copy and check historical answers before switching the service.
 
-[Release notes](docs/release-v0.4.1.md) · [Task origins and validation](docs/question-origins-v0.3.md) · [Optional resources](docs/install-optional-resources-v0.3.md) · [License](LICENSE)
+[Release notes](docs/release-v0.4.2.md) · [Task origins and validation](docs/question-origins-v0.3.md) · [Optional resources](docs/install-optional-resources-v0.3.md) · [License](LICENSE)

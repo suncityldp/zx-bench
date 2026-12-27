@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.2] — 2026-12-28
+
+Download the complete Office 2.1.3 materials separately, check all 60 tasks without Docker and edit or submit a specific workspace script. Group historical retries and Judge results by model. Recover saved answers after a grader failure, preserve Office evidence across quota waits and check both archived and current execution artifacts. [Release notes and installation](docs/release-v0.4.2.md#english).
+
 ## [0.4.1] — 2026-12-21
 
 Pool all 89 Agent Execution sources under one 11% general weight. Restore progressive history and workflow evidence checks, correct grading edge cases and validate both README tables against the compiled catalogue. [Upgrade and score migration](docs/release-v0.4.1.md).

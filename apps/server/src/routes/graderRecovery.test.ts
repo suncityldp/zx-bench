@@ -51,12 +51,14 @@ it('blocks a bad deployment, pauses on the last grader crash, then appends a sav
   axisScores:{},scoreHistory:[],verdictHistory:[],totalScore:0,safetyLevel:'safe',graderVersion:'v1',
   startedAt:new Date(Date.now()-1000).toISOString(),finishedAt:new Date().toISOString()
  } as any);
- expect((await resume()).statusCode).toBe(200);
+  const started=await resume();
+  expect(started.statusCode,started.body).toBe(200);
  await vi.waitFor(()=>expect(JSON.parse(run.summary).pauseReason).toContain('评分器故障'),{timeout:10000});
  expect(run.status).toBe('paused');
  expect(rows).toHaveLength(1);
  const original=JSON.stringify(rows[0]);
- expect((await resume()).statusCode).toBe(200);
+  const replay=await resume();
+  expect(replay.statusCode,replay.body).toBe(200);
  await vi.waitFor(()=>expect(run.status).toBe('completed'),{timeout:15000});
  expect(JSON.stringify(rows[0])).toBe(original);
  expect(rows).toHaveLength(2);
