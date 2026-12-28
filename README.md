@@ -1,6 +1,6 @@
 <h1 align="center"><img src="docs/assets/zxbench-hero.webp" width="320" alt="ZXBench"></h1>
 
-[English](README.en.md) · [综合榜 11 维度](#综合榜的-11-个维度) · [WebUI 截图](#webui-截图) · [下载 v0.4.2](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.2) · [办公材料包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip) · [部署](#部署) · [置信度与自评](#置信度与自评) · [更新记录](CHANGELOG.md)
+[English](README.en.md) · [综合榜 11 维度](#综合榜的-11-个维度) · [WebUI 截图](#webui-截图) · [下载 v0.4.2](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.2) · [办公材料包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip) · [办公镜像包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar) · [部署](#部署) · [置信度与自评](#置信度与自评) · [更新记录](CHANGELOG.md)
 
 **用同一批真实任务比较大模型，看它做对多少、交付了什么、花了多久，以及它对自己的判断有多准。**
 
@@ -106,7 +106,7 @@ pnpm bank:sync
 | --- | --- |
 | Docker 与工程题 | 启动 Docker Linux 引擎，运行 `pnpm runtime:prepare`。工程题另运行 `pnpm runtime:program` |
 | 全套评分器 | 运行 `pnpm runtime:scoring`，安装 Chromium 和 OpenSSL，确保 `openssl` 在 PATH 中 |
-| 办公 2.1.3 | [下载完整材料包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip)，按[安装说明](docs/release-v0.4.2.md)配置数据目录。正式评测另需 3 个指定 Docker 镜像。第三方材料适用原许可，WorkBuddy Bench 不面向欧盟境内使用。 |
+| 办公 2.1.3 | 下载[完整材料](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip)、[三个 Docker 镜像](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar)及[批量脚本](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/run-office-2.1.3.mjs)，按[部署步骤](docs/release-v0.4.2.md)预检并运行 60 题。第三方材料适用原许可，WorkBuddy Bench 不面向欧盟境内使用。 |
 | 围棋 | 完整运行需 KataGo 和 Python。按[可选资源说明](docs/install-optional-resources-v0.3.md)准备引擎 |
 
 升级前备份 SQLite 数据库、校准库、`apps/server/.env` 和加密密钥。先用数据库副本完成迁移，核对历史答卷后再切换服务。

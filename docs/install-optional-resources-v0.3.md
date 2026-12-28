@@ -8,7 +8,7 @@
 
 ## 办公
 
-使用 v0.4.2 时，请[下载办公 2.1.3 完整材料](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip)，按[安装及校验步骤](release-v0.4.2.md)配置 `OFFICE_STORAGE.json`。正式运行另需指定镜像。已有 2.1.2 完整资源的用户也可按[办公升级说明](evaluation-audit-2.1.3.md)生成新版本，保留父版本目录。
+使用 v0.4.2 时，请[下载办公 2.1.3 完整材料](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip)，按[安装及校验步骤](release-v0.4.2.md)配置 `OFFICE_STORAGE.json`。另下载[办公镜像归档](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar)和[批量脚本](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/run-office-2.1.3.mjs)。已有 2.1.2 完整资源的用户也可按[办公升级说明](evaluation-audit-2.1.3.md)生成新版本，保留父版本目录。
 
 - `GET /api/office/file-results?suite=formal-2.1.3` 返回当前套件的 60 题清单与执行记录。查询旧成绩时指定对应版本。
 - 将 `ZXBENCH_OFFICE_QWEN_MODEL_CONFIG_ID` 和 `ZXBENCH_OFFICE_DEEPSEEK_MODEL_CONFIG_ID` 写入 `apps/server/.env`，双评审就会复用已保存的模型与密钥。也可为每位评审直接提供对应的 `_MODEL`、`_BASE_URL`、`_API_KEY` 环境变量。
@@ -27,7 +27,7 @@
 
 The 60 Go tasks ship with the source and are available from **Go** in the sidebar. Ten planning tasks require Python 3.12 and KataGo OpenCL. Run `python scripts/prepare-go-engine.py` on Windows. On Linux or macOS, install KataGo OpenCL and set `ZXBENCH_GO_ENGINE_EXE`, then run `python3 scripts/prepare-go-engine.py`. Start the server from the same environment if you set variables.
 
-For v0.4.2, [download all Office 2.1.3 materials](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip) and follow the [storage and verification instructions](release-v0.4.2.md#english). Official runs require pinned images. Existing 2.1.2 installations can also [build and verify 2.1.3](evaluation-audit-2.1.3.md#offline-export). Keep the parent directories for unchanged tasks and historical results.
+For v0.4.2, [download all Office 2.1.3 materials](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip) and follow the [storage and verification instructions](release-v0.4.2.md#english). Download the [pinned images](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar) and [batch runner](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/run-office-2.1.3.mjs). Existing 2.1.2 installations can also [build and verify 2.1.3](evaluation-audit-2.1.3.md#offline-export). Keep the parent directories for unchanged tasks and historical results.
 
 Program has 150 questions, which include all 60 engineering replacements. Start Docker in Linux container mode and run `pnpm runtime:program` before running them.
 
