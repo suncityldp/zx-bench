@@ -73,7 +73,11 @@ node scripts/run-office-2.1.3.mjs run MODEL_CONFIG_ID office-001
 
 维护者可另装 `openpyxl python-docx python-pptx reportlab`，再运行 `python -B -X utf8 scripts/verify_office_2_1.py --suite formal-2.1.3` 检查 35 题的正反例和空交付。这项回归不产生模型成绩。
 
-[镜像软件来源、许可及对应源码](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-sources.zip) 为配套资料，运行时无需解压到应用目录。
+### 镜像组件的源码与许可
+
+这些资料仅供查阅。**运行评测不用下载任何 `.zip.001` 至 `.zip.008` 分卷。** 如需源文件，请将[下载及合并脚本](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/get-office-sources-2.1.3.py)放到空目录中，在该目录执行 `python get-office-sources-2.1.3.py`。脚本依次核对 8 个分卷的 SHA-256 并合并为 `zxbench-office-images-2.1.3-sources.zip`，总校验值见上方完整校验表。也可以在 [Release 附件](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.2)中手动下载全部 8 卷，放在同一目录后用脚本合并。
+
+解压后可查阅软件清单、构建记录、还原的 Dockerfile 和源码。部分上游源文件以精确版本链接及校验值提供，见 `source-index.json` 和包内 README。
 
 ## 相比 v0.4.1 的变化
 
@@ -100,6 +104,6 @@ node scripts/run-office-2.1.3.mjs models
 node scripts/run-office-2.1.3.mjs run MODEL_CONFIG_ID office-001
 ```
 
-The check tests Docker writes as UID 65534. If it fails, check shared drives and directory permissions. Save an OpenAI-compatible tested model in Settings before listing configuration IDs. Replace MODEL_CONFIG_ID with the listed ID. Only `run` makes model calls and may incur costs. Use one process per batch. Resume with the same command to skip measured cases, including zeros. Use a fresh batch ID for changed settings. Look for 60 measured cases and a numeric Office score. [Image component notices and sources](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-sources.zip) are available separately.
+The check tests Docker writes as UID 65534. If it fails, check shared drives and directory permissions. Save an OpenAI-compatible tested model in Settings before listing configuration IDs. Replace MODEL_CONFIG_ID with the listed ID. Only `run` makes model calls and may incur costs. Use one process per batch. Resume with the same command to skip measured cases, including zeros. Use a fresh batch ID for changed settings. Look for 60 measured cases and a numeric Office score. For optional image component sources and licenses, download [get-office-sources-2.1.3.py](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/get-office-sources-2.1.3.py) and run `python get-office-sources-2.1.3.py` in an empty directory. It fetches and verifies all eight parts before joining the ZIP. The archive also lists exact links and hashes for additional upstream sources. These files are not required for evaluation.
 
 This version groups historical results by model, checks grader dependencies, recovers saved answers after grading failures and preserves Office work across quota waits. Start a new batch for the new workspace tools. Back up databases, keys and configuration before upgrading. Third-party materials retain their own licenses. **WorkBuddy Bench IS NOT INTENDED FOR USE WITHIN THE EUROPEAN UNION.**
