@@ -6,6 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:http';
 import { connect } from 'node:net';
+import { collectImageContracts, defaultDockerBank } from './check-docker-images.mjs';
+import { verifySavedArchive } from './export-docker-images.mjs';
 import { ensureArchive, planPreparation, prepareDockerImages, selectScenarios, validateRuntimeManifest } from './prepare-docker-images.mjs';
 
 const id = `sha256:${'a'.repeat(64)}`, config = `sha256:${'b'.repeat(64)}`;
@@ -162,4 +164,29 @@ test('real archive transport honors proxy environment without external network r
     await Promise.all([new Promise(resolve => proxy.close(resolve)), new Promise(resolve => target.close(resolve))]);
     for (const file of readdirSync(dir)) unlinkSync(join(dir, file)); rmdirSync(dir);
   }
+});
+
+test('040 uses the bundled Bash image for all 26 pinned CLI and tool tasks', async t => {
+  const previous = process.env.ZXBENCH_EDITION;
+  t.after(() => {
+    if (previous === undefined) delete process.env.ZXBENCH_EDITION;
+    else process.env.ZXBENCH_EDITION = previous;
+  });
+  process.env.ZXBENCH_EDITION = '040';
+  const bank = JSON.parse(readFileSync(defaultDockerBank(), 'utf8'));
+  const runtime = JSON.parse(readFileSync(new URL('../docker/execution-images/runtime.json', import.meta.url), 'utf8'));
+  const host = makeHost();
+  const rows = collectImageContracts(bank).filter(row => row.expectedImageId);
+  const plan = await prepareDockerImages({ contracts: rows, manifest: runtime, checkOnly: true }, host);
+  assert.equal(plan.blocked, false);
+  const cli = plan.entries.find(row => row.image === 'zxbench/cli-alpine-bash:audit-v1');
+  assert.equal(cli.action, 'load');
+  assert.equal(cli.scenarioIds.length, 26);
+  const { image, imageId, configDigest, imageIdKind, source } = cli.spec;
+  assert.equal(imageId, cli.expectedImageId);
+  const archive = await ensureArchive(source);
+  const verified = await verifySavedArchive(archive, [{ image, actualImageId: imageId, os: 'linux', architecture: 'amd64' }]);
+  assert.deepEqual(verified.identities, [{ image, imageId, configDigest, idKind: imageIdKind }]);
+  await assert.rejects(ensureArchive({ ...source, sha256: '0'.repeat(64) }), /checksum/);
+  assert.deepEqual(host.mutations, []);
 });

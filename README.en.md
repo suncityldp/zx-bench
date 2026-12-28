@@ -104,7 +104,7 @@ Open <http://127.0.0.1:3001>. In Settings, add the model name, endpoint and any 
 
 | Optional runtime | Setup |
 | --- | --- |
-| Docker and engineering | Start Docker in Linux container mode and run `pnpm runtime:prepare`. For engineering tasks, also run `pnpm runtime:program` |
+| Docker and engineering | Use Linux AMD64 with the containerd image store. For a full setup, run `pnpm runtime:program` before `pnpm runtime:prepare`. [Restore the 26 CLI and tool tasks separately](docs/docker-deployment-troubleshooting.md#cli-040) |
 | Full grading environment | Run `pnpm runtime:scoring`, install Chromium and OpenSSL, and put `openssl` on PATH |
 | Office 2.1.3 | Download the [materials](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip), [three Docker images](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar) and [batch runner](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/run-office-2.1.3.mjs). Follow the [setup guide](docs/release-v0.4.2.md#english). Third-party terms apply. WorkBuddy Bench is not intended for use within the European Union. |
 | Go | The complete suite requires KataGo and Python. Follow the [optional resource guide](docs/install-optional-resources-v0.3.md) |

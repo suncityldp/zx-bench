@@ -3,12 +3,13 @@
 正常部署请先按 [README 的完整步骤](../README.md#部署按顺序执行) 完成配置、构建和题库同步。镜像自动准备入口为：
 
 ```sh
+pnpm runtime:program
 pnpm runtime:prepare --check
 pnpm runtime:prepare
 pnpm runtime:check
 ```
 
-`--check` 只输出计划；实际准备跳过已满足契约的镜像，公共镜像按固定 digest 拉取，自定义镜像按独立 Release 资产下载并校验后导入。可用重复的 `--dimension`、`--scenario`、`--image` 限定范围，`--cache-dir` 指向预先下载的离线资产目录。下载地址、大小和内容摘要见 [运行时清单](../docker/execution-images/runtime.json)。未发布的冻结 ID 或不支持的镜像存储模式会在下载前报告阻断原因，不会修改题库。
+`--check` 只输出计划；实际准备跳过已满足契约的镜像，公共镜像按固定 digest 拉取，自定义镜像从源码附带的归档或 Release 下载包校验后导入。可用重复的 `--dimension`、`--scenario`、`--image` 限定范围，`--cache-dir` 指向预先下载的离线资产目录。下载地址、大小和内容摘要见 [运行时清单](../docker/execution-images/runtime.json)。未发布的冻结 ID 或不支持的镜像存储模式会在下载前报告阻断原因，不会修改题库。
 
 离线目录复用针对 manifest 中的自定义镜像资产。公共镜像需先在联网机器按固定 digest 准备并单镜像导出，在离线机器核对 SHA-256 后 `docker image load`，再运行准备检查；`--cache-dir` 本身不会禁用公共镜像拉取。归档下载支持 HTTP_PROXY/HTTPS_PROXY/NO_PROXY；Docker 拉取另用引擎自己的代理配置。
 
@@ -24,6 +25,20 @@ node scripts/check-docker-images.mjs --json
 命令只读取 Docker 引擎和题库显式声明的镜像，不拉取、不构建、不调用模型、不改数据库或题目哈希。失败返回退出码 1。JSON 包含完整受影响题号；可用 `--bank path/to/benchmark.json` 检查部署版本对应的题库。
 
 检查范围是 `executionCases`、`executionWorld`、`executionShell`、Docker `agentLoop` 和 `requirements.image`。通过只表示这些镜像契约满足；评分器内置的其他语言镜像、目录挂载、编译器与实际容器执行需要另行验证。
+
+<a id="cli-040"></a>
+## 单独恢复 040 题库的 26 道 CLI 和工具题
+
+使用 Linux AMD64 和 Docker 的 containerd 镜像存储。检查、准备和导出命令按服务端配置选择题库。环境变量 `ZXBENCH_EDITION` 优先于 `apps/server/.env`，值为 `040` 时使用 1,040 题版。显式传入 `--bank` 可覆盖默认选择。
+
+在含修复的源码根目录运行下列命令。原版 v0.4.2 ZIP 不含此归档和加载逻辑。若本机同名标签还要用于其他任务，请先为旧镜像保留独立标签。
+
+```sh
+pnpm runtime:prepare --bank data/release040/benchmark.json --image zxbench/cli-alpine-bash:audit-v1
+pnpm runtime:prepare --bank data/release040/benchmark.json --image zxbench/cli-alpine-bash:audit-v1 --check
+```
+
+脚本核对 `docker/execution-images/cli-alpine-bash.tar` 的大小和 SHA-256，再从本地导入并检查镜像 ID。复查应显示 `[skip]` 和 `ready`。该检查覆盖 24 道 CLI 和 2 道工具题，不要求先装其他镜像。若遇到 `IMAGE_STORE_IDENTITY`，确认 Docker 使用 containerd 存储，保留完整 OCI 索引导入，勿用自行构建的同名镜像替换。
 
 ## 如何理解结果
 

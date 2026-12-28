@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "execution-images-2026-10-12",
+  "version": "execution-images-2026-12-28",
   "description": "Frozen explicit image dependencies; public digests and independently verified per-image archives",
   "images": [
     {
@@ -107,6 +107,31 @@
         "url": "https://github.com/suncityldp/zx-bench/releases/download/v0.2.11/workflow.tar",
         "sha256": "288ec0db10bcfb1fb4134524ec99e9e3ecf43ffe84c2af7d3ec424d3e1923729",
         "bytes": 18530304
+      }
+    },
+    {
+      "image": "zxbench/cli-alpine-bash:audit-v1",
+      "imageId": "sha256:8eddba8eab4b4516bee3fbe6294aa2f7d5885bfcccf1570fd24a000803eb4239",
+      "configDigest": "sha256:8a7552848764b40689a8f796c117b7feb460c6873553d95556d7df610ad2eb26",
+      "imageIdKind": "oci_index",
+      "platform": "linux/amd64",
+      "source": {
+        "type": "bundled",
+        "asset": "cli-alpine-bash.tar",
+        "sha256": "08ae2cb6a174b0844b3f09894e76492afcc4eae23b057e8a091a5de86f53622f",
+        "bytes": 20232192
+      }
+    },
+    {
+      "image": "node:20-alpine",
+      "imageId": "sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293",
+      "configDigest": "sha256:11cedc39e663e7c5d5cb9cc77a461a0d2adc25537b94e6831a6108f09cb2001b",
+      "imageIdKind": "oci_index",
+      "platform": "linux/amd64",
+      "source": {
+        "type": "registry",
+        "repository": "node",
+        "digest": "sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293"
       }
     }
   ]

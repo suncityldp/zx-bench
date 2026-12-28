@@ -5,7 +5,7 @@ import { open, stat } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectImageContracts, checkDockerImages } from './check-docker-images.mjs';
+import { defaultDockerBank, collectImageContracts, checkDockerImages } from './check-docker-images.mjs';
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -134,7 +134,7 @@ function saveImages(path, images) {
 }
 
 export async function main(args = process.argv.slice(2)) {
-  let bank = fileURLToPath(new URL('../data/scenarios/benchmark.json', import.meta.url));
+  let bank = defaultDockerBank();
   let output;
   let dryRun = false;
   const selectedImages = [];

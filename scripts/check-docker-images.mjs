@@ -1,8 +1,15 @@
 // Read-only deployment diagnosis. No pulls, builds, model calls or database writes.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
+
+export function defaultDockerBank() {
+  const env = new URL('../apps/server/.env', import.meta.url);
+  const edition = process.env.ZXBENCH_EDITION ?? (existsSync(env) ? parseEnv(readFileSync(env, 'utf8')).ZXBENCH_EDITION : undefined);
+  return fileURLToPath(new URL(`../data/${edition === '040' ? 'release040' : 'scenarios'}/benchmark.json`, import.meta.url));
+}
 
 export function collectImageContracts(scenarios) {
   if (!Array.isArray(scenarios)) throw new Error('Question bank must be an array');
@@ -65,7 +72,7 @@ export function checkDockerImages(contracts, run = dockerCommand) {
 }
 
 export function main(args = process.argv.slice(2)) {
-  let bank = fileURLToPath(new URL('../data/scenarios/benchmark.json', import.meta.url));
+  let bank = defaultDockerBank();
   let json = false;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--json') json = true;
@@ -95,7 +102,7 @@ export function main(args = process.argv.slice(2)) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const {preflightFrozenGraders}=await import('../packages/core/dist/evaluationLab/frozenAssets.js');
-    const bank=process.argv.includes('--bank')?resolve(process.argv[process.argv.indexOf('--bank')+1]):new URL('../data/scenarios/benchmark.json',import.meta.url);
+    const bank=process.argv.includes('--bank')?resolve(process.argv[process.argv.indexOf('--bank')+1]):defaultDockerBank();
     const graders=preflightFrozenGraders(JSON.parse(readFileSync(bank,'utf8')),true);
     console.error('Frozen graders ready',graders);
     process.exitCode = main();

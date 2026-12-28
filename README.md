@@ -104,7 +104,7 @@ pnpm bank:sync
 
 | 按需准备 | 操作 |
 | --- | --- |
-| Docker 与工程题 | 启动 Docker Linux 引擎，运行 `pnpm runtime:prepare`。工程题另运行 `pnpm runtime:program` |
+| Docker 与工程题 | 使用 Linux AMD64 和 containerd 镜像存储。全量部署先运行 `pnpm runtime:program`，再运行 `pnpm runtime:prepare`。[单独恢复 26 道 CLI 和工具题](docs/docker-deployment-troubleshooting.md#cli-040) |
 | 全套评分器 | 运行 `pnpm runtime:scoring`，安装 Chromium 和 OpenSSL，确保 `openssl` 在 PATH 中 |
 | 办公 2.1.3 | 下载[完整材料](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip)、[三个 Docker 镜像](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar)及[批量脚本](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/run-office-2.1.3.mjs)，按[部署步骤](docs/release-v0.4.2.md)预检并运行 60 题。第三方材料适用原许可，WorkBuddy Bench 不面向欧盟境内使用。 |
 | 围棋 | 完整运行需 KataGo 和 Python。按[可选资源说明](docs/install-optional-resources-v0.3.md)准备引擎 |

@@ -1,13 +1,13 @@
 // Prepare only missing explicit question-bank image contracts. Never mutate a frozen bank.
 import { createHash, randomUUID } from 'node:crypto';
-import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { EnvHttpProxyAgent, fetch as fetchThroughDispatcher } from 'undici';
-import { collectImageContracts, checkDockerImages, dockerCommand } from './check-docker-images.mjs';
+import { defaultDockerBank, collectImageContracts, checkDockerImages, dockerCommand } from './check-docker-images.mjs';
 
 export function selectScenarios(bank, { scenarios = [], dimensions = [] } = {}) {
   for (const id of scenarios) if (!bank.some(row => row.id === id)) throw new Error(`Unknown scenario: ${id}`);
@@ -24,9 +24,9 @@ export function validateRuntimeManifest(manifest) {
     seen.add(row.image);
     if (row.source?.type === 'registry') {
       if (!row.source.repository || row.source.digest !== row.imageId) throw new Error('Invalid registry digest');
-    } else if (row.source?.type === 'archive') {
+    } else if (row.source?.type === 'archive' || row.source?.type === 'bundled') {
       if (!/^[\w.-]+$/.test(row.source.asset ?? '') || basename(row.source.asset) !== row.source.asset
-        || !/^https:\/\//.test(row.source.url ?? '') || !/^[a-f0-9]{64}$/.test(row.source.sha256 ?? '')
+        || (row.source.type === 'archive' && !/^https:\/\//.test(row.source.url ?? '')) || !/^[a-f0-9]{64}$/.test(row.source.sha256 ?? '')
         || !Number.isSafeInteger(row.source.bytes) || row.source.bytes <= 0) throw new Error('Invalid archive contract');
     } else throw new Error('Invalid runtime source');
   }
@@ -74,6 +74,7 @@ export function planPreparation(contracts, report, manifest, store, cached = new
     else if (checked?.actualImageId === spec.configDigest && spec.imageId !== spec.configDigest) entry.reason = 'IMAGE_STORE_IDENTITY: configuration exists, but the frozen ID is an OCI target; use a compatible containerd image store';
     else if (spec.imageIdKind !== 'config' && store !== 'containerd') entry.reason = 'IMAGE_STORE_IDENTITY: frozen OCI target IDs require a containerd image store; downloading the same content will not fix this mode';
     else if (report.daemon.architecture !== 'amd64') entry.reason = 'This release was verified for linux/amd64; use a matching engine';
+    else if (spec.source.type === 'bundled') entry.action = 'load';
     else entry.action = spec.source.type === 'registry' ? 'pull' : 'download';
     return entry;
   });
@@ -88,6 +89,12 @@ async function fileSha256(path) {
 }
 
 export async function ensureArchive(source, cacheDir, fetchImpl) {
+  if (source.type === 'bundled') {
+    const path = fileURLToPath(new URL('../docker/execution-images/' + source.asset, import.meta.url));
+    if (statSync(path).size !== source.bytes || await fileSha256(path) !== source.sha256)
+      throw new Error('Bundled image checksum or size mismatch: ' + source.asset);
+    return path;
+  }
   mkdirSync(cacheDir, { recursive: true });
   const archive = resolve(cacheDir, source.asset);
   if (existsSync(archive) && await fileSha256(archive) === source.sha256) return archive;
@@ -154,7 +161,7 @@ export async function prepareDockerImages({ contracts, manifest, cacheDir, check
       if (!pulled.ok) throw new Error(`Pulled image does not satisfy the frozen ID/platform: ${JSON.stringify(pulled.images)}; check Docker image store mode`);
       await command(['image', 'tag', ref, row.image]);
     } else {
-      log(`[download] ${row.image} (${spec.source.bytes} bytes)`);
+      log(`[${current.action}] ${row.image} (${spec.source.bytes} bytes)`);
       const path = await archive(spec.source, cacheDir);
       await command(['image', 'load', '--input', path]);
     }
@@ -166,7 +173,7 @@ export async function prepareDockerImages({ contracts, manifest, cacheDir, check
 
 export async function main(args = process.argv.slice(2)) {
   const root = fileURLToPath(new URL('../', import.meta.url));
-  let bank = resolve(root, 'data/scenarios/benchmark.json');
+  let bank = defaultDockerBank();
   let manifestPath = resolve(root, 'docker/execution-images/runtime.json');
   let cacheDir = resolve(root, 'tmp/runtime');
   let checkOnly = false;
