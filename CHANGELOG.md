@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.4.3] — 2026-12-28
+
+Bundle the pinned Bash image for 24 CLI and 2 tool tasks in edition 040 (#37). Docker preparation, checks and export now select the configured task bank. [Image setup](docs/docker-deployment-troubleshooting.md#cli-040). Office 2.1.3 downloads remain on v0.4.2.
+
 ## [0.4.2] — 2026-12-28
 
 Download the complete Office 2.1.3 materials separately, check all 60 tasks without Docker and edit or submit a specific workspace script. Group historical retries and Judge results by model. Recover saved answers after a grader failure, preserve Office evidence across quota waits and check both archived and current execution artifacts. [Release notes and installation](docs/release-v0.4.2.md#english).

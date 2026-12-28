@@ -1,0 +1,37 @@
+name: Publish ZXBench v0.4.3
+on:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: >-
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_sha == github.sha &&
+      github.event.workflow_run.head_commit.message == 'Release v0.4.3 with the pinned CLI image for edition 040'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify image and publish source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(jq -r .version package.json)" = 0.4.3
+          echo '08ae2cb6a174b0844b3f09894e76492afcc4eae23b057e8a091a5de86f53622f  docker/execution-images/cli-alpine-bash.tar' | sha256sum -c -
+          git archive --format=zip --prefix=zxbench-0.4.3/ -o zxbench-0.4.3.zip HEAD
+          sha256sum zxbench-0.4.3.zip > SHA256SUMS
+          cat > notes.md <<'NOTES'
+          修复 #37。源码包内含 040 题库中 24 道 CLI 和 2 道工具题需要的 Bash 镜像，支持离线导入和校验。[安装与检查](https://github.com/suncityldp/zx-bench/blob/v0.4.3/docs/docker-deployment-troubleshooting.md#cli-040)
+
+          Linux AMD64 Docker 验证覆盖 58 个用例。CLI-CN-046 的两个用例按题意用 chmod u+x 复测通过，旧参考脚本设置 755 不符合最小权限要求。评分规则未改动。
+
+          Includes the pinned Bash image for 26 tasks in edition 040. Office 2.1.3 materials and images remain available from [v0.4.2](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.2).
+          NOTES
+          gh release create v0.4.3 zxbench-0.4.3.zip SHA256SUMS --target "$GITHUB_SHA" --title 'ZXBench v0.4.3' --notes-file notes.md

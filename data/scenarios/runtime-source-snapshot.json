@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "version": "runtime-source-2026-12-11-v0.4.2",
-  "applicationVersion": "0.4.2",
+  "version": "runtime-source-2026-12-11-v0.4.3",
+  "applicationVersion": "0.4.3",
   "baselineCommit": "1772125371bffc48468a9150a8a20bf24c2119e9",
   "purpose": "Current runtime fingerprint; historical audit and production-task snapshots remain unchanged",
   "independentHumanGold": false,
@@ -124,7 +124,7 @@
     "docker/workflow-contracts/runtime.json": "1e1ec0833a1109c7dfcdea55a393be2292c707c8b696febe591dafd349e0d11b",
     "docs/execution-all-single-file-v4.14.md": "bd1aa05cd3e544c6fb11cbf4a4282eb493814a60de19a9d7e4599b9d3b20b0eb",
     "docs/semantic-meaning-review-v2.md": "59b61bd826b2864cb48edd55a3efd2708227c06c29e99f9161356d1167dda780",
-    "packages/core/package.json": "8ceb85c885f939296092ed58837226876765845133d0e207b2a3c4d55da6a335",
+    "packages/core/package.json": "749d0bbb9729b2019e1c9a83c970ee4145e6761ca7fef509cb67bad89bc5fed5",
     "packages/core/src/agentLoop/loop.ts": "5f0f01a16855e9b436bd6be5b46ae2a169e8428095a70c6ee0391547567c70e9",
     "packages/core/src/audit.ts": "152765d0dbb50a802e1559ea7e8cba18835e9569445ef17d36f0b2aadf350fa7",
     "packages/core/src/contracts/canonicalize.ts": "ccd64df33206ed620043981fc974e34313b60703d6b121080e571bd56359bdf6",

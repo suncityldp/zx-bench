@@ -1,12 +1,12 @@
 <h1 align="center"><img src="docs/assets/zxbench-hero.webp" width="320" alt="ZXBench"></h1>
 
-[简体中文](README.md) · [11 dimensions](#11-dimensions-on-the-composite-leaderboard) · [WebUI](#webui-screenshots) · [Download v0.4.2](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.2) · [Office files](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip) · [Office Docker images](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar) · [Deploy](#deploy) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
+[简体中文](README.md) · [11 dimensions](#11-dimensions-on-the-composite-leaderboard) · [WebUI](#webui-screenshots) · [Download v0.4.3](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.3) · [Office files](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip) · [Office Docker images](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar) · [Deploy](#deploy) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
 
 **Compare models on the same tasks. See what they delivered, how long it took, and how accurately they judged their own answers.**
 
 ZXBench runs locally and connects to inference servers and model APIs. The composite leaderboard covers **1,100 tasks across 11 dimensions**. Ten general dimensions account for 1,040 task instances, and Office Deliverables adds another 60. Open an individual result to inspect the answer, tool calls, grading evidence and token usage.
 
-**v0.4.2** adds a separate download for all 60 Office tasks, incremental script editing and submission by file. It also fixes recovery after grading failures and quota waits. [Upgrade and verification](docs/release-v0.4.2.md#english)
+**v0.4.3** includes the pinned Bash image for 24 CLI and 2 tool tasks in edition 040. [Import and verify](docs/docker-deployment-troubleshooting.md#cli-040)
 
 ## Pick a starting point
 
@@ -82,7 +82,7 @@ For existing data, the [offline comparison tool](scripts/paired-confidence.mjs) 
 
 ## Deploy
 
-Use Node.js 22.15+, pnpm 11.21.0 and Python 3.12+. Extract the [v0.4.2 source archive](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-0.4.2.zip). Run these commands in the directory containing the root `package.json`.
+Use Node.js 22.15+, pnpm 11.21.0 and Python 3.12+. Extract the [v0.4.3 source archive](https://github.com/suncityldp/zx-bench/releases/download/v0.4.3/zxbench-0.4.3.zip). Run these commands in the directory containing the root `package.json`.
 
 ```sh
 python -m pip install -r data/execution/requirements.txt

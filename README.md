@@ -1,12 +1,12 @@
 <h1 align="center"><img src="docs/assets/zxbench-hero.webp" width="320" alt="ZXBench"></h1>
 
-[English](README.en.md) · [综合榜 11 维度](#综合榜的-11-个维度) · [WebUI 截图](#webui-截图) · [下载 v0.4.2](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.2) · [办公材料包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip) · [办公镜像包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar) · [部署](#部署) · [置信度与自评](#置信度与自评) · [更新记录](CHANGELOG.md)
+[English](README.en.md) · [综合榜 11 维度](#综合榜的-11-个维度) · [WebUI 截图](#webui-截图) · [下载 v0.4.3](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.3) · [办公材料包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip) · [办公镜像包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar) · [部署](#部署) · [置信度与自评](#置信度与自评) · [更新记录](CHANGELOG.md)
 
 **用同一批真实任务比较大模型，看它做对多少、交付了什么、花了多久，以及它对自己的判断有多准。**
 
 ZXBench 在本机运行，可连接本地推理服务和模型 API。**综合榜覆盖 11 个维度**，包括 10 个通用维度和办公文件交付。全量评测共 **1,100 项任务**，其中 1,040 个通用实例、60 道办公题。点击报告中的单题，就能查看原答、工具记录、评分依据和 token 用量。
 
-**v0.4.2** 提供 60 道办公题的完整材料包，支持局部修改脚本和按文件交卷，修复评分器故障、额度等待后的恢复问题。[更新内容与安装说明](docs/release-v0.4.2.md)
+**v0.4.3** 随源码提供 040 题库中 24 道 CLI 题和 2 道工具题所需的固定 Bash 镜像。[导入和验证](docs/docker-deployment-troubleshooting.md#cli-040)
 
 ## 先选你要回答的问题
 
@@ -82,7 +82,7 @@ ZXBench 在本机运行，可连接本地推理服务和模型 API。**综合榜
 
 ## 部署
 
-准备 Node.js 22.15+、pnpm 11.21.0 和 Python 3.12+。解压 [v0.4.2 源码包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-0.4.2.zip)，在含有 `package.json` 的根目录执行以下命令。
+准备 Node.js 22.15+、pnpm 11.21.0 和 Python 3.12+。解压 [v0.4.3 源码包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.3/zxbench-0.4.3.zip)，在含有 `package.json` 的根目录执行以下命令。
 
 ```sh
 python -m pip install -r data/execution/requirements.txt
