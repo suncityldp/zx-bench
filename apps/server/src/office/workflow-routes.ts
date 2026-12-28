@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { registerOfficeAutomationRoutes, type OfficeAutomation } from './automation.js';
 import { OfficeWorkflow, OfficeWorkflowError } from './workflow.js';
 import {officeFileResults,type FileSuite} from './file-results.js';
 import { officeWorkflowReport, officeWorkflowReportHTML } from './workflow-report.js';
@@ -24,7 +25,7 @@ function unexpected(schema:any,value:any):boolean {
   if(!schema?.properties)return false;
   return Object.keys(value).some(key=>!Object.hasOwn(schema.properties,key)||unexpected(schema.properties[key],value[key]));
 }
-export async function registerOfficeWorkflowRoutes(app:FastifyInstance, workflow=new OfficeWorkflow()) {
+export async function registerOfficeWorkflowRoutes(app:FastifyInstance, workflow=new OfficeWorkflow(), automation?:OfficeAutomation) {
   // Scoped binary parser; do not change upload parsing for other application routes.
   await app.register(async scope=>{
     scope.addContentTypeParser('application/octet-stream',{parseAs:'buffer',bodyLimit:16*1024*1024},(_req,data,done)=>done(null,data));
@@ -48,6 +49,7 @@ export async function registerOfficeWorkflowRoutes(app:FastifyInstance, workflow
           return reply.code(400).send({success:false,error:'OFFICE_WORKFLOW_BAD_REQUEST'});
       }
     });
+    if (automation) registerOfficeAutomationRoutes(scope, automation);
     const handle=async(reply:any,action:string,data:unknown={})=>{
       try{return {success:true,data:await workflow.call(action,data)};}
       catch(error){

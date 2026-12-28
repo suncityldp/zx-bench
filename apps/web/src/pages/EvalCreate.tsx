@@ -324,7 +324,8 @@ export default function EvalCreate() {
             }else{form.setFieldValue('evaluationMode','official');}}} options={PACK_OPTIONS} />
           </Form.Item>
           <Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: -16, marginBottom: 16 }}>
-            办公文件交付专项（Office Files 1.2 · 60 题）独立运行，请前往 <a href="/office">办公文件工作台</a> 查看成绩与执行入口。
+            {zh ? <>办公文件交付专项（2.1.3 · 60 题）可在 <a href="/office">办公智能体评测</a> 中一键启动或断点续跑。</>
+              : <>Start or resume the 60 tasks in Office Files 2.1.3 under <a href="/office">Office agents</a>.</>}
           </Text>
           {reviewedTreePack&&<Alert type="info" showIcon style={{marginBottom:16}} message="仅保存公开开发快照，不启动模型"
             description="两道题属于同一相关题族，不作为盲留出。会固定已审核题面与评分版本；真实生成与正式校准尚未开放。"/>}

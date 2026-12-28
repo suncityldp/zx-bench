@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Alert, Button, Card, Col, Descriptions, Drawer, Empty, Grid, Row, Select, Space, Spin, Table, Tabs, Tag, Typography } from 'antd';
 import { DownloadOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { OfficeDecision, OfficeEvidence, OfficeReport, OfficeReportSummary, OfficeRun } from '@zxbench/types';
 import './Office.css';
 import OfficeWorkflow from './OfficeWorkflow';
+import OfficeAutomation from './OfficeAutomation';
 import OfficeFileScores from './OfficeFileScores';
 import PageIntro from '../components/PageIntro';
+import { useLanguage } from '../i18n';
 
 const labels: Record<OfficeDecision, string> = { pass:'通过', fail:'发现问题', review_required:'待复核', unmeasured:'未测', invalid_measurement:'无效测量' };
 const cases: Record<string,string> = { 'OFF-DEV-01':'采购入库对账', 'OFF-DEV-02':'客服工作周报', 'OFF-DEV-03':'渠道季度比较', 'OFF-DEV-05':'员工手册修订' };
@@ -32,7 +35,12 @@ function Evidence({ files }: { files:OfficeEvidence[] }) {
 }
 
 export default function Office() {
-  const [view, setView] = useState('scores');
+  const { lang } = useLanguage();
+  const zh = lang === 'zh';
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('view');
+  const view = params.get('anchor') === '66' ? 'scores'
+    : tab === 'scores' || tab === 'archive' || tab === 'workflow' ? tab : 'automation';
   const screens = Grid.useBreakpoint();
   const [reports,setReports] = useState<OfficeReportSummary[]>([]), [selected,setSelected] = useState<string>();
   const [report,setReport] = useState<OfficeReport>(), [run,setRun] = useState<OfficeRun>();
@@ -122,12 +130,16 @@ export default function Office() {
     </> : !error && <Empty description="尚无已登记的办公评测记录" />}
   </section>;
   return <div className="office-page">
-    <PageIntro title="办公智能体评测" description="查看文件交付成绩，核验桌面客户端的交付记录，或准备新的办公任务。"
-      actions={<Button type="primary" onClick={() => setView('workflow')}>打开运行工作台</Button>} />
-    <Tabs activeKey={view} onChange={setView} items={[
-      { key: 'scores', label: '文件交付成绩', children: <OfficeFileScores /> },
-      { key: 'archive', label: '客户端执行记录', children: archiveView },
-      { key: 'workflow', label: '运行工作台', children: <OfficeWorkflow /> },
+    <PageIntro title={zh ? '办公智能体评测' : 'Office agents'}
+      description={zh ? '评测模型完成真实办公任务的能力，分别统计文件交付率与交付质量。'
+        : 'Measure how often a model delivers files and how well they meet the task requirements.'} />
+    <Tabs activeKey={view} onChange={key => setParams(key === 'automation' ? {} : {view: key})} items={[
+      { key: 'automation', label: zh ? '一键评测' : 'Run assessment', children: view === 'automation' &&
+        <OfficeAutomation onScores={batch => setParams({view: 'scores', batch})} /> },
+      { key: 'scores', label: zh ? '文件交付成绩' : 'File scores', children: view === 'scores' &&
+        <OfficeFileScores key={params.toString()} /> },
+      { key: 'archive', label: zh ? '客户端执行记录' : 'Client records', children: archiveView },
+      { key: 'workflow', label: zh ? '运行工作台' : 'Workspace', children: <OfficeWorkflow /> },
     ]} />
     <Drawer title={run?`${cases[run.caseId]??run.caseId} · ${products[run.product]??run.product}`:'逐项验收'} open={!!run} onClose={()=>setRun(undefined)} width={960} className="office-drawer">
       {run && <>

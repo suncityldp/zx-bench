@@ -1,4 +1,27 @@
 .office-page { min-width: 0; }
+.office-launch,.office-recent { overflow-wrap:anywhere }
+.office-launch .ant-alert { margin:12px 0 }
+.office-model-field { display:flex; align-items:center; gap:10px; margin:18px 0 6px; font-weight:600 }
+.office-launch-actions { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:10px; margin-bottom:12px }
+.office-launch-actions .ant-select { width:100%; min-width:0 }
+.office-launch-footnote {
+  display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:14px; padding-top:12px;
+  border-top:1px solid var(--border-subtle); color:var(--text-secondary); font-size:12px;
+}
+.office-progress { padding:14px 16px; background:var(--grey-1); border-radius:8px }
+.office-progress p,.office-recent article p { margin:6px 0 0 }
+.office-progress,.office-recent { font-variant-numeric:tabular-nums }
+.office-recent article {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:12px; padding:14px 0; border-top:1px solid var(--border-subtle);
+}
+.office-recent article:last-child { padding-bottom:0 }
+.office-recent article > div:first-child { flex:1 1 330px; min-width:0 }
+@media(max-width:820px){
+  .office-launch-actions { grid-template-columns:repeat(2, minmax(0,1fr)) }
+  .office-launch-actions .ant-select { grid-column:1/-1 }
+}
+@media(max-width:520px){ .office-launch-actions { grid-template-columns:minmax(0,1fr) } }
 .office-heading { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .office-heading h2 { margin-bottom: 6px; }
 .office-heading p { margin-bottom: 0; }

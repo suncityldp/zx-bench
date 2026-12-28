@@ -8,6 +8,7 @@
 import type { GoContract, GoStateEvidence } from './go.js';
 export type * from './go.js';
 export type * from './goApp.js';
+export type * from './officeAutomation.js';
 /** Preserve legacy text lists and object contracts; validate domain objects at runtime. */
 export type ScenarioRequirements = string[] | (Record<string, unknown> & { go?: GoContract });
 export type { ConfidenceStatus, ReliabilityPurpose, ReliabilityIdentity, PublicConfidenceTask, FrozenConfidenceSubmission, ConfidenceRecord, ReliabilityObservation } from './reliability.js';

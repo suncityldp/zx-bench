@@ -8,7 +8,7 @@ type OfficeFileReport = {
   modelRequests:{id:string;caseId:string;model:string;batchId:string|null;state:string;score:number|null;fileRun:string|null}[];
   suite:'v1'|'v2'|'formal'|'formal-1.1'|'formal-1.1.1'|'formal-1.2'|'formal-2.0'|'formal-2.1'|'formal-2.1.1'|'formal-2.1.2'|'formal-2.1.3';release?:{version:string;separateCases:{id:string;title:string;reason:string}[]};cases:{id:string;title:string;difficulty?:string;split?:string;
     calibration?:Record<string,number>;frequency?:{taskId:number;occupation:string;statement:string;date:string;n:number;moreThanWeeklyOrHigherPct:number}}[];
-    heldCases:{id:string;title:string}[];runs:{id:string;caseId?:string;product?:string;provenance?:string;measurementIssue?:string;delivered?:boolean;timeLimited?:boolean;
+    heldCases:{id:string;title:string}[];runs:{id:string;batchId?:string|null;caseId?:string;product?:string;provenance?:string;measurementIssue?:string;delivered?:boolean;timeLimited?:boolean;
     score:{totalScore:number|null;earned?:number;possible?:number}|null}[];modelScores:{
     product:string;imageId:string;cohort?:string;batchId?:string|null;requestProfile?:string;repeatedCases?:number;attempts:number;measuredCases:number;requiredCases:number;
     deliveredCases?:number;timeoutCases?:number;deliveryRate?:number|null;deliveredQualityScore?:number|null;
@@ -21,10 +21,17 @@ export default function OfficeFileScores(){
   const [params] = useSearchParams();
   const compact = Grid.useBreakpoint().sm === false;
   const anchorOnly = params.get('anchor') === '66';
+  const batch = !anchorOnly && params.get('batch');
   const [officeIds, setOfficeIds] = useState<string[]>([]);
   const [suite,setSuite]=useState<Suite>();
   const [anchorSuite,setAnchorSuite]=useState<Suite>('formal-2.1.3');
-  const [fileReport,setReport]=useState<OfficeFileReport>();
+  const [report,setReport]=useState<OfficeFileReport>();
+  const fileReport = batch && report ? {
+    ...report,
+    modelScores: report.modelScores.filter(row => row.batchId === batch),
+    modelRequests: report.modelRequests?.filter(row => row.batchId === batch),
+    runs: report.runs.filter(row => row.batchId === batch),
+  } : report;
   const [error,setError]=useState('');
   const [revision, setRevision] = useState(0);
   useEffect(()=>{
@@ -32,7 +39,7 @@ export default function OfficeFileScores(){
     setReport(undefined);
     setError('');
     async function load(){
-      let targetSuite = suite;
+      let targetSuite: Suite | undefined = batch ? 'formal-2.1.3' : suite;
       if (anchorOnly) {
         const anchor = await fetch('/api/scenarios/anchor-pack/office', {signal:controller.signal});
         const pack = await anchor.json();
@@ -48,7 +55,7 @@ export default function OfficeFileScores(){
     }
     load().catch(e=>{if(!controller.signal.aborted)setError(e.message);});
     return ()=>controller.abort();
-  },[suite,anchorOnly,revision]);
+  },[suite,anchorOnly,revision,batch]);
   const visibleCases = fileReport?.cases.filter(task => !anchorOnly || officeIds.includes(task.id)) ?? [];
   const downloadSuite = anchorOnly ? anchorSuite : (suite ?? fileReport?.suite);
   type ModelScore = OfficeFileReport['modelScores'][number];
@@ -78,17 +85,19 @@ export default function OfficeFileScores(){
   return <section className="section-surface office-score-summary" aria-label="办公文件交付成绩">
     <div className="section-head office-score-head">
       <div><h2>办公文件交付</h2>
-        <p className="data-caption">{anchorOnly ? '66 题抽检中的办公任务' : '独立百分制 · 文件交付率与交付质量分别列出'}</p></div>
+        <p className="data-caption">{anchorOnly ? '66 题抽检中的办公任务' : batch ? '批次 ' + batch : '独立百分制 · 文件交付率与交付质量分别列出'}</p></div>
       <div className="office-score-actions">
-        {anchorOnly ? <Link to="/office" className="workspace-action">查看完整题集</Link> :
+        {anchorOnly || batch ? <Link to="/office?view=scores" className="workspace-action">{batch ? '查看全部批次' : '查看完整题集'}</Link> :
           <Select<Suite> aria-label="办公题集" value={suite ?? fileReport?.suite} onChange={setSuite}
           options={[{value:'formal-2.1.3',label:'办公文件 2.1.3'},{value:'formal-2.1.2',label:'历史成绩 2.1.2'},{value:'formal-2.1.1',label:'历史成绩 2.1.1'},{value:'formal-2.1',label:'历史成绩 2.1'},{value:'formal-2.0',label:'历史成绩 2.0'},{value:'formal-1.2',label:'历史成绩 1.2'},{value:'formal-1.1.1',label:'历史成绩 1.1.1'},{value:'formal-1.1',label:'1.1 勘误前记录'},{value:'formal',label:'正式办公成绩 1.0'},{value:'v2',label:'扩展题库校准成绩'},{value:'v1',label:'六题历史成绩'}]} />}
         {fileReport && <Button href={'/api/office/file-results?suite=' + downloadSuite} icon={<DownloadOutlined />} download>
-          下载成绩与记录 JSON
+          {batch ? '下载本题集全部批次 JSON' : '下载成绩与记录 JSON'}
         </Button>}
       </div>
     </div>
-    {error && <Alert showIcon type="error" message="无法读取文件交付成绩" description={error}
+    {error === 'OFFICE_RESOURCES_NOT_INSTALLED' ?
+      <Alert showIcon type="info" message="尚未安装办公材料" description={<>前往 <Link to="/office">一键评测</Link> 启动评测或仅准备环境，系统会自动下载材料。</>} /> :
+      error && <Alert showIcon type="error" message="无法读取文件交付成绩" description={error}
       action={<Button size="small" onClick={() => setRevision(value => value + 1)}>重试</Button>} />}
     {!error && !fileReport && <Skeleton active paragraph={{ rows: 4 }} />}
     {fileReport && <>

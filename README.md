@@ -94,7 +94,11 @@ pnpm build
 pnpm --filter server start
 ```
 
-保持服务运行，在同一目录另开终端同步题库。
+**只跑办公 60 题**可以直接打开[办公智能体评测](http://127.0.0.1:3001/office)。先启动 Docker（Linux AMD64，首次导入需启用 containerd 镜像存储），确保服务能找到 Python 3.12+。在「一键评测」里添加或选择 OpenAI 兼容的被测模型，点「开始 60 题评测」。系统会自动下载缺失的材料和三个镜像、校验文件、解压导入并预检。点「仅准备环境」可以先完成这些步骤，不调用模型。
+
+浏览器可以关闭，服务需保持运行。点「完成当前题后暂停」会先保存本题成绩。服务重启或运行失败后，在「最近批次」点「断点续跑」，程序按原批次和模型配置跳过所有有效成绩，包括零分。点「查看成绩」可查看本批次的交付率、质量分和逐题记录。[存储、离线安装与故障处理](docs/office-webui.md)
+
+**通用评测**需要同步题库。保持服务运行，在同一目录另开终端执行以下命令。
 
 ```sh
 pnpm bank:sync
@@ -106,7 +110,7 @@ pnpm bank:sync
 | --- | --- |
 | Docker 与工程题 | 使用 Linux AMD64 和 containerd 镜像存储。全量部署先运行 `pnpm runtime:program`，再运行 `pnpm runtime:prepare`。[单独恢复 26 道 CLI 和工具题](docs/docker-deployment-troubleshooting.md#cli-040) |
 | 全套评分器 | 运行 `pnpm runtime:scoring`，安装 Chromium 和 OpenSSL，确保 `openssl` 在 PATH 中 |
-| 办公 2.1.3 | 下载[完整材料](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip)、[三个 Docker 镜像](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar)及[批量脚本](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/run-office-2.1.3.mjs)，按[部署步骤](docs/release-v0.4.2.md)预检并运行 60 题。第三方材料适用原许可，WorkBuddy Bench 不面向欧盟境内使用。 |
+| 办公 2.1.3 | 当前源码提供 [WebUI 自动准备与续跑](docs/office-webui.md)。已发布的 v0.4.2 和 v0.4.3 仍可按[命令行部署步骤](docs/release-v0.4.2.md)运行。第三方材料适用原许可，WorkBuddy Bench 不面向欧盟境内使用。 |
 | 围棋 | 完整运行需 KataGo 和 Python。按[可选资源说明](docs/install-optional-resources-v0.3.md)准备引擎 |
 
 升级前备份 SQLite 数据库、校准库、`apps/server/.env` 和加密密钥。先用数据库副本完成迁移，核对历史答卷后再切换服务。

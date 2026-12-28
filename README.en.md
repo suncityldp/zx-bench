@@ -94,7 +94,11 @@ pnpm build
 pnpm --filter server start
 ```
 
-Leave the server running. In a second terminal, sync the task bank from the same directory.
+**Office only.** Once the server is running, open [Office](http://127.0.0.1:3001/office). Start Docker on Linux AMD64 with the containerd image store enabled for the first import. Make sure Python 3.12+ is available to the server. Add or select an OpenAI-compatible test model and click **Start 60 tasks**. The server downloads missing materials and images, verifies them, installs the files, imports the three images and checks the environment. Use **Set up only** to do this without model calls.
+
+You can close the browser while the server runs. **Pause after this task** saves the current result first. After an interruption or server restart, choose **Resume** in the original batch. It reuses the same model configuration and skips every valid score, including zero. **View scores** opens that batch’s delivery, quality and task records. [Storage and offline setup](docs/office-webui.md#english)
+
+**General evaluation.** Leave the server running. In a second terminal, sync the task bank from the same directory.
 
 ```sh
 pnpm bank:sync
@@ -106,7 +110,7 @@ Open <http://127.0.0.1:3001>. In Settings, add the model name, endpoint and any 
 | --- | --- |
 | Docker and engineering | Use Linux AMD64 with the containerd image store. For a full setup, run `pnpm runtime:program` before `pnpm runtime:prepare`. [Restore the 26 CLI and tool tasks separately](docs/docker-deployment-troubleshooting.md#cli-040) |
 | Full grading environment | Run `pnpm runtime:scoring`, install Chromium and OpenSSL, and put `openssl` on PATH |
-| Office 2.1.3 | Download the [materials](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip), [three Docker images](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar) and [batch runner](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/run-office-2.1.3.mjs). Follow the [setup guide](docs/release-v0.4.2.md#english). Third-party terms apply. WorkBuddy Bench is not intended for use within the European Union. |
+| Office 2.1.3 | The current source includes [automatic setup and resume in the WebUI](docs/office-webui.md#english). For the v0.4.2 and v0.4.3 tags, use the [CLI guide](docs/release-v0.4.2.md#english). Third-party terms apply. WorkBuddy Bench is not intended for use within the European Union. |
 | Go | The complete suite requires KataGo and Python. Follow the [optional resource guide](docs/install-optional-resources-v0.3.md) |
 
 Before upgrading, back up the SQLite and calibration databases, `apps/server/.env` and encryption keys. Migrate a copy and check historical answers before switching the service.

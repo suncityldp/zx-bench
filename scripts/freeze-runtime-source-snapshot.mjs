@@ -91,6 +91,8 @@ const optionalResourcePaths = [
   'packages/core/src/evaluators/generatedXml.ts', 'packages/core/src/evaluators/generatedXsd.ts',
   'packages/core/src/evaluators/yamlDatabaseReviewed.ts',
   'apps/server/src/office/workflow-routes.ts',
+  'apps/server/src/office/automation.ts', 'apps/server/src/office/setup.ts',
+  'scripts/run-office-2.1.3.mjs', 'scripts/office-install.py',
   'apps/server/src/goIter17Pack.ts',
   'apps/server/src/releasedBenchmark.ts',
   'data/execution/program-native-artifacts.json', 'data/execution/native-artifacts.json',

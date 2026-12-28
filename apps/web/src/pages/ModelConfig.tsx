@@ -20,7 +20,10 @@ const MODEL_TYPE_LABELS: Record<string, { label: string; color: string }> = {
 };
 const REASONING_MODEL_TOOLTIP = '推理模型标记不能确认已加载上下文、独立思考预算或实际总输出上限；具体参数请核对本次运行策略和实测记录。';
 
-export default function ModelConfigPage({ onAdded }: { onAdded?: (model: ModelItem) => void }) {
+export default function ModelConfigPage({ onAdded, officeOnly = false }: {
+  onAdded?: (model: ModelItem) => void;
+  officeOnly?: boolean;
+}) {
   const { t } = useLanguage();
   const [models, setModels] = useState<ModelItem[]>([]);
   const [readOnly,setReadOnly]=useState(false);
@@ -176,13 +179,13 @@ export default function ModelConfigPage({ onAdded }: { onAdded?: (model: ModelIt
           <Form.Item label={t('model.displayName')} name="displayName" tooltip="用户友好的显示名称，用于界面展示和区分；不填则默认与模型 ID 相同">
             <Input placeholder="例如：我的 35B 编程模型（不填则同模型 ID）" />
           </Form.Item>
-          <Form.Item label={t('model.type')} name="modelType" initialValue="tested" tooltip="被测模型：参与 9 大维度评测的模型；AI Judge：用于对被测模型的回答进行二次评分复核的模型，自身不参与评测">
+          <Form.Item hidden={officeOnly} label={t('model.type')} name="modelType" initialValue="tested" tooltip="被测模型：参与 9 大维度评测的模型；AI Judge：用于对被测模型的回答进行二次评分复核的模型，自身不参与评测">
             <Select>
               <Select.Option value="tested">被测模型（参与评测的模型）</Select.Option>
               <Select.Option value="judge">AI Judge（评分复核模型）</Select.Option>
             </Select>
           </Form.Item>
-          <Form.Item label={t('model.provider')} name="provider" initialValue="openai" tooltip="选择 API 提供商类型。OpenAI Compatible：兼容 OpenAI 接口格式的服务（如 vLLM、LM Studio 等）；Ollama：本地 Ollama 服务；Local：本地自定义服务">
+          <Form.Item hidden={officeOnly} label={t('model.provider')} name="provider" initialValue="openai" tooltip="选择 API 提供商类型。OpenAI Compatible：兼容 OpenAI 接口格式的服务（如 vLLM、LM Studio 等）；Ollama：本地 Ollama 服务；Local：本地自定义服务">
             <Select>
               <Select.Option value="openai">OpenAI Compatible</Select.Option>
               <Select.Option value="ollama">Ollama</Select.Option>

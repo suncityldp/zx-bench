@@ -37,6 +37,7 @@ import { officeFileResults, type FileSuite } from '../office/file-results.js';
 import { OfficeWorkflow } from '../office/workflow.js';
 import { OFFICE_COMPOSITE_VERSION, OFFICE_COMPOSITE_SUITE, OFFICE_COMPOSITE_RELEASE, isCompatibleOfficeReleaseHash, officeAnchorBatch, officeComposite, officeProfile, projectAnchorScenarios } from '../officeComposite.js';
 import { registerOfficeWorkflowRoutes } from '../office/workflow-routes.js';
+import { OfficeAutomation } from '../office/automation.js';
 import {registerGoCounterfactualRoutes} from '../go/counterfactualRoutes.js';
 import { getCalibrationStore } from '../calibration/store.js';
 import { intakeRuns } from '../calibration/intake.js';
@@ -1150,7 +1151,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     .map(version => new URL('../../../../data/office/file-release-' + version + '.json', import.meta.url))
     .find(file => fs.existsSync(file));
   const resources = () => ({
-    office: Boolean(officeRelease()) && fs.existsSync(new URL('../../../../OFFICE_STORAGE.json', import.meta.url)),
+    office: Boolean(officeRelease()),
     go: ['development-phase5-v4-gpu/public/corpus.json','finite-goal-v1','finite-budget8192-v1',
       'finite-budget16000-v1','finite-budget32000-v1','finite-budget100000-v1'].every(relative =>
         fs.existsSync(new URL('../../../../data/pilots/dsr-go-v1/'+relative,import.meta.url))),
@@ -1162,7 +1163,11 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
     return {success:true,data:{count:pack.scenarios.length,axes}};
   });
   await registerOfficeRoutes(app);
-  await registerOfficeWorkflowRoutes(app);
+  const officeAutomation = new OfficeAutomation(id => prisma.modelConfig.findUnique({
+    where: { id },
+    select: { name: true, displayName: true, baseUrl: true, provider: true, modelType: true, defaultParams: true, reasoningModel: true },
+  }));
+  await registerOfficeWorkflowRoutes(app, undefined, officeAutomation);
   if(resources().go){
     await registerGoRoutes(app, prisma);
     await registerGoCounterfactualRoutes(app);
@@ -1338,6 +1343,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   app.delete('/api/models/:id', async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (officeAutomation.usesModel(id)) return reply.status(409).send({ success: false, error: '办公评测正在使用此模型，请先暂停评测。' });
       const references = await prisma.evalRun.count({ where: { modelConfigId: id } });
       if (references) return reply.status(409).send({ success: false, error: references + ' 条评测记录引用该模型，请先删除相关运行。' });
       const runs = await prisma.evalRun.findMany({ select: { config: true } });
@@ -1356,6 +1362,7 @@ export async function registerRoutes(app: FastifyInstance): Promise<void> {
   app.patch('/api/models/:id', async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (officeAutomation.usesModel(id)) return reply.status(409).send({ success: false, error: '办公评测正在使用此模型，请先暂停评测。' });
       const body = request.body as Partial<ModelConfig> & { modelType?: string; reasoningModel?: boolean };
       const existing = await prisma.modelConfig.findUnique({ where: { id } });
       if (!existing) {
