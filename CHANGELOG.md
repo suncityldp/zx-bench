@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.4] — 2026-12-29
+
+Start all 60 Office 2.1.3 tasks from the WebUI. Add or select an OpenAI-compatible test model, or prepare the environment without model calls. ZXBench downloads missing materials and three Docker images from v0.4.2, checks their hashes, installs the files and verifies the environment before evaluation.
+
+Progress stays on the server. Pause after the current task, resume a saved batch after a restart and inspect its results. Valid scores, including zero, are retained. [Office setup and recovery](docs/office-webui.md#english).
+
 ## [0.4.3] — 2026-12-28
 
 Bundle the pinned Bash image for 24 CLI and 2 tool tasks in edition 040 (#37). Docker preparation, checks and export now select the configured task bank. [Image setup](docs/docker-deployment-troubleshooting.md#cli-040). Office 2.1.3 downloads remain on v0.4.2.

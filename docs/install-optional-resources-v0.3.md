@@ -8,6 +8,8 @@
 
 ## 办公
 
+**v0.4.4** 请从侧栏进入「办公智能体评测」→「一键评测」。选择模型并点击「开始 60 题评测」，系统会自动下载缺失的材料和三个 Docker 镜像，校验、安装并检查环境。也可以先点「仅准备环境」，全程不调用模型。[环境要求、断点续跑与离线缓存](office-webui.md)
+
 使用 v0.4.2 时，请[下载办公 2.1.3 完整材料](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip)，按[安装及校验步骤](release-v0.4.2.md)配置 `OFFICE_STORAGE.json`。另下载[办公镜像归档](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar)和[批量脚本](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/run-office-2.1.3.mjs)。已有 2.1.2 完整资源的用户也可按[办公升级说明](evaluation-audit-2.1.3.md)生成新版本，保留父版本目录。
 
 - `GET /api/office/file-results?suite=formal-2.1.3` 返回当前套件的 60 题清单与执行记录。查询旧成绩时指定对应版本。
@@ -24,6 +26,8 @@
 从 v0.3.1 起，公开包自带全部 973 个综合评测执行实例的题干、输入材料和评分文件（对应 908 道源题）。按 README 安装所需运行环境并执行 `pnpm bank:sync` 后，新建综合评测默认可选中并评分全部 973 个实例，无需额外本机题包。v0.3.0 中缺少材料的 29 个占位题已由新编题替换。
 
 ## English
+
+**Office in v0.4.4.** Open Office from the sidebar, select a test model and click **Start 60 tasks**. The WebUI downloads missing files and three Docker images, verifies them, installs the resources and checks the environment. Choose **Set up only** to prepare without making model calls. [Requirements, resume and offline cache](office-webui.md#english)
 
 The 60 Go tasks ship with the source and are available from **Go** in the sidebar. Ten planning tasks require Python 3.12 and KataGo OpenCL. Run `python scripts/prepare-go-engine.py` on Windows. On Linux or macOS, install KataGo OpenCL and set `ZXBENCH_GO_ENGINE_EXE`, then run `python3 scripts/prepare-go-engine.py`. Start the server from the same environment if you set variables.
 

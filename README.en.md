@@ -1,12 +1,12 @@
 <h1 align="center"><img src="docs/assets/zxbench-hero.webp" width="320" alt="ZXBench"></h1>
 
-[简体中文](README.md) · [11 dimensions](#11-dimensions-on-the-composite-leaderboard) · [WebUI](#webui-screenshots) · [Download v0.4.3](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.3) · [Office files](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-files-2.1.3-full.zip) · [Office Docker images](https://github.com/suncityldp/zx-bench/releases/download/v0.4.2/zxbench-office-images-2.1.3-linux-amd64.tar) · [Deploy](#deploy) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
+[简体中文](README.md) · [Download v0.4.4](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.4) · [Deploy](#deploy) · [60 Office tasks](docs/office-webui.md#english) · [11 dimensions](#11-dimensions-on-the-composite-leaderboard) · [WebUI](#webui-screenshots) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
 
 **Compare models on the same tasks. See what they delivered, how long it took, and how accurately they judged their own answers.**
 
 ZXBench runs locally and connects to inference servers and model APIs. The composite leaderboard covers **1,100 tasks across 11 dimensions**. Ten general dimensions account for 1,040 task instances, and Office Deliverables adds another 60. Open an individual result to inspect the answer, tool calls, grading evidence and token usage.
 
-**v0.4.3** includes the pinned Bash image for 24 CLI and 2 tool tasks in edition 040. [Import and verify](docs/docker-deployment-troubleshooting.md#cli-040)
+**New in v0.4.4.** Select a model in the WebUI and click **Start 60 tasks**. ZXBench downloads missing Office files and Docker images, installs them and checks the environment. If a run stops, resume the same batch. [Office setup guide](docs/office-webui.md#english)
 
 ## Pick a starting point
 
@@ -76,13 +76,13 @@ For existing data, the [offline comparison tool](scripts/paired-confidence.mjs) 
 
 ## WebUI screenshots
 
-| [![Dashboard showing the general task bank and specialized suites](docs/screenshots/workspace-en.png)](docs/screenshots/workspace-en.png) | [![Office 2.1.3 sample with task difficulty and occupational survey data](docs/screenshots/office-sample.png)](docs/screenshots/office-sample.png) |
+| [![Dashboard showing the general task bank and specialized suites](docs/screenshots/workspace-en.png)](docs/screenshots/workspace-en.png) | [![Office setup complete, ready to select a model (Chinese interface)](docs/screenshots/office-webui-zh.png)](docs/screenshots/office-webui-zh.png) |
 | --- | --- |
-| **Dashboard** · The chart covers the 10 general dimensions. Open Office under Specialized suites. | **Office Deliverables** · Inspect the six sample tasks, their difficulty and the occupational survey data behind them. |
+| **Dashboard** · The chart covers the 10 general dimensions. Open Office under Specialized suites. | **Office assessment** · Select a model to run 60 tasks. Resume or view scores under Recent batches. [Six-task sample](docs/screenshots/office-sample.png) |
 
 ## Deploy
 
-Use Node.js 22.15+, pnpm 11.21.0 and Python 3.12+. Extract the [v0.4.3 source archive](https://github.com/suncityldp/zx-bench/releases/download/v0.4.3/zxbench-0.4.3.zip). Run these commands in the directory containing the root `package.json`.
+Use Node.js 22.15+, pnpm 11.21.0 and Python 3.12+. Extract the [v0.4.4 source archive](https://github.com/suncityldp/zx-bench/releases/download/v0.4.4/zxbench-0.4.4.zip). Run these commands in the directory containing the root `package.json`.
 
 ```sh
 python -m pip install -r data/execution/requirements.txt
@@ -94,11 +94,17 @@ pnpm build
 pnpm --filter server start
 ```
 
-**Office only.** Once the server is running, open [Office](http://127.0.0.1:3001/office). Start Docker on Linux AMD64 with the containerd image store enabled for the first import. Make sure Python 3.12+ is available to the server. Add or select an OpenAI-compatible test model and click **Start 60 tasks**. The server downloads missing materials and images, verifies them, installs the files, imports the three images and checks the environment. Use **Set up only** to do this without model calls.
+### 60 Office tasks
 
-You can close the browser while the server runs. **Pause after this task** saves the current result first. After an interruption or server restart, choose **Resume** in the original batch. It reuses the same model configuration and skips every valid score, including zero. **View scores** opens that batch’s delivery, quality and task records. [Storage and offline setup](docs/office-webui.md#english)
+1. Start Docker with a Linux AMD64 engine. Enable the containerd image store before the first import. Open [Office agents](http://127.0.0.1:3001/office) and select **Run assessment**.
+2. Add or select an OpenAI-compatible test model and click **Start 60 tasks**. ZXBench sets up the files and three images before calling the model. The first download can be up to 561 MiB. Model calls may incur charges. Choose **Set up only** to prepare the environment without making any calls.
+3. Under **Recent batches**, choose **View scores** to inspect delivery rate, file quality and individual results. Office runs independently of the general task bank and AI Judge.
 
-**General evaluation.** Leave the server running. In a second terminal, sync the task bank from the same directory.
+You can close the browser while the server runs. Before shutting down, choose **Pause after this task** and wait for the current result to be saved. After an interruption or restart, choose **Resume** on the original batch. Every valid score is preserved, including zero. [Storage, offline setup and troubleshooting](docs/office-webui.md#english)
+
+### General evaluation
+
+Leave the server running. In a second terminal, sync the task bank from the same directory.
 
 ```sh
 pnpm bank:sync
@@ -108,11 +114,11 @@ Open <http://127.0.0.1:3001>. In Settings, add the model name, endpoint and any 
 
 | Optional runtime | Setup |
 | --- | --- |
-| Docker and engineering | Use Linux AMD64 with the containerd image store. For a full setup, run `pnpm runtime:program` before `pnpm runtime:prepare`. [Restore the 26 CLI and tool tasks separately](docs/docker-deployment-troubleshooting.md#cli-040) |
+| Docker and engineering | Use Linux AMD64 with the containerd image store. For a full setup, run `pnpm runtime:program` before `pnpm runtime:prepare`. The source archive includes the pinned Bash image for 24 CLI and 2 tool tasks in edition 040. [Import and verify](docs/docker-deployment-troubleshooting.md#cli-040) |
 | Full grading environment | Run `pnpm runtime:scoring`, install Chromium and OpenSSL, and put `openssl` on PATH |
-| Office 2.1.3 | The current source includes [automatic setup and resume in the WebUI](docs/office-webui.md#english). For the v0.4.2 and v0.4.3 tags, use the [CLI guide](docs/release-v0.4.2.md#english). Third-party terms apply. WorkBuddy Bench is not intended for use within the European Union. |
+| Office 2.1.3 | v0.4.4 supports [automatic setup and resume in the WebUI](docs/office-webui.md#english). For v0.4.2 and v0.4.3, use the [CLI guide](docs/release-v0.4.2.md#english). Third-party terms apply. WorkBuddy Bench is not intended for use within the European Union. |
 | Go | The complete suite requires KataGo and Python. Follow the [optional resource guide](docs/install-optional-resources-v0.3.md) |
 
-Before upgrading, back up the SQLite and calibration databases, `apps/server/.env` and encryption keys. Migrate a copy and check historical answers before switching the service.
+Before upgrading, back up the SQLite and calibration databases, `apps/server/.env` and encryption keys. If you use Office, also keep the [Office data and batch records](docs/office-webui.md#english). Migrate a copy and check historical answers before switching the service.
 
-[Release notes](docs/release-v0.4.2.md) · [Task origins and validation](docs/question-origins-v0.3.md) · [Optional resources](docs/install-optional-resources-v0.3.md) · [License](LICENSE)
+[Release notes](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.4) · [Task origins and validation](docs/question-origins-v0.3.md) · [Optional resources](docs/install-optional-resources-v0.3.md) · [License](LICENSE)
