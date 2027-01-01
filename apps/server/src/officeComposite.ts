@@ -1,7 +1,7 @@
 import { DIMENSION_WEIGHTS, snapshotHash } from '@zxbench/core';
 import type { Scenario } from '@zxbench/types';
 
-export const OFFICE_COMPOSITE_VERSION = 'office-composite-pooled-v2';
+export { OFFICE_COMPOSITE_VERSION } from '@zxbench/types';
 export const OFFICE_COMPOSITE_SUITE = 'formal-2.1.3';
 export const OFFICE_COMPOSITE_RELEASE = '8d8780265750c9db9a0482fe2efcebcbc4ce086e97d3b44bae7ee86268802387';
 export const OFFICE_COMPOSITE_RELEASES = new Set([
@@ -21,7 +21,7 @@ export function projectAnchorScenarios(scenarios: Scenario[]): Scenario[] {
   const selectedCounts = new Map<string, number>();
   const sourceKey = (source: NonNullable<Scenario['benchmarkSource']>) => `${source.releaseId}/${source.id}`;
   for (const { benchmarkSource: source } of scenarios) {
-    if (!source?.dimension || !source.difficulty) continue;
+    if (!source || (!source.continuousDifficulty && (!source.dimension || !source.difficulty))) continue;
     const key = sourceKey(source);
     selectedCounts.set(key, (selectedCounts.get(key) ?? 0) + 1);
   }
@@ -29,7 +29,7 @@ export function projectAnchorScenarios(scenarios: Scenario[]): Scenario[] {
     const source = scenario.benchmarkSource;
     if (!source) return scenario;
     // Older snapshots may contain provenance without a complete source scoring contract.
-    if (!source.dimension || !source.difficulty) return { ...scenario, benchmarkSource: undefined };
+    if (!source.continuousDifficulty && (!source.dimension || !source.difficulty)) return { ...scenario, benchmarkSource: undefined };
     // Completeness is defined by this anchor selection, not the larger source bank.
     return { ...scenario, benchmarkSource: { ...source,
       category: source.category ?? scenario.category, taskCount: selectedCounts.get(sourceKey(source))! } };

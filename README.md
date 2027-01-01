@@ -1,12 +1,14 @@
 <h1 align="center"><img src="docs/assets/zxbench-hero.webp" width="320" alt="ZXBench"></h1>
 
-[English](README.en.md) · [下载 v0.4.4](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.4) · [部署](#部署) · [办公 60 题](docs/office-webui.md) · [综合榜 11 维度](#综合榜的-11-个维度) · [WebUI 截图](#webui-截图) · [置信度与自评](#置信度与自评) · [更新记录](CHANGELOG.md)
+[English](README.en.md) · [下载 v0.4.5](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.5) · [部署](#部署) · [办公 60 题](docs/office-webui.md) · [综合榜 11 维度](#综合榜的-11-个维度) · [WebUI 截图](#webui-截图) · [置信度与自评](#置信度与自评) · [更新记录](CHANGELOG.md)
 
 **用同一批真实任务比较大模型，看它做对多少、交付了什么、花了多久，以及它对自己的判断有多准。**
 
 ZXBench 在本机运行，可连接本地推理服务和模型 API。**综合榜覆盖 11 个维度**，包括 10 个通用维度和办公文件交付。全量评测共 **1,100 项任务**，其中 1,040 个通用实例、60 道办公题。点击报告中的单题，就能查看原答、工具记录、评分依据和 token 用量。
 
-**v0.4.4 新增办公一键评测。** 在 WebUI 选择被测模型，点「开始 60 题评测」。系统会自动下载缺失的办公材料和 Docker 镜像、解压导入并检查环境。中断后可从原批次续跑。[查看操作说明](docs/office-webui.md)
+**v0.4.5 采用连续难度计权。** 1,100 个执行项对应 **1,035 道来源题**。新评测按冻结的逐题难度系数 D 计权，历史成绩保留原口径。[计分与升级说明](docs/continuous-difficulty.md)
+
+**办公一键评测。** 在 WebUI 选择被测模型，点「开始 60 题评测」。系统会自动下载缺失的办公材料和 Docker 镜像、解压导入并检查环境。中断后可从原批次续跑。[查看操作说明](docs/office-webui.md)
 
 ## 先选你要回答的问题
 
@@ -48,7 +50,9 @@ ZXBench 在本机运行，可连接本地推理服务和模型 API。**综合榜
 
 **智能体任务执行**覆盖 88 个工作流实例和 30 个多轮执行实例。两类任务按 89 道来源题统一加权，共占通用分的 11%，多轮执行没有独立权重。**办公文件交付**独立验收，分别列出交付率和已交付文件的质量分。[查看综合榜计分代码](apps/server/src/officeComposite.ts)
 
-通用题库的 975 道来源题展开为 1,040 个执行实例。评分时先合并同一来源的作答，再按难度等因素加权。固定分母榜把缺测来源题计为零分。单题通过需有实测结果、至少 60 分且通过所有关键项。
+通用题库中有 910 道单实例题、65 道双实例题，合计 975 道来源题、1,040 个执行实例。同一来源先取实例均分，再计一次权重。加上办公 60 题，合计 1,035 道来源题。固定分母榜把缺测来源题计为零分。单题通过需有实测结果、至少 60 分且通过所有关键项。
+
+**982 道来源题有完整同版校准数据。** 其中普通题基础权重为 **1 + D**，D 表示预计平均失分比例。20 道长任务固定为 3。其余 53 道同版数据不全的题沿用原权重。幻觉攻击等级乘数仍只应用一次。所有模型共用[冻结系数表](packages/core/src/continuousTable.ts)，综合榜只合并计分版本匹配的通用和办公成绩。
 
 **长任务**有 20 道编程题，含 10 道重构、8 道排错、2 道功能实现。**渐进题**每组四问，后续问可见先前题面和已提交的答案。34 组共 136 问，另有 12 道独立分问。这两类都已计入通用榜。
 
@@ -82,7 +86,7 @@ ZXBench 在本机运行，可连接本地推理服务和模型 API。**综合榜
 
 ## 部署
 
-准备 Node.js 22.15+、pnpm 11.21.0 和 Python 3.12+。解压 [v0.4.4 源码包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.4/zxbench-0.4.4.zip)，在含有 `package.json` 的根目录执行以下命令。
+准备 Node.js 22.15+、pnpm 11.21.0 和 Python 3.12+。解压 [v0.4.5 源码包](https://github.com/suncityldp/zx-bench/releases/download/v0.4.5/zxbench-0.4.5.zip)，在含有 `package.json` 的根目录执行以下命令。
 
 ```sh
 python -m pip install -r data/execution/requirements.txt
@@ -116,9 +120,9 @@ pnpm bank:sync
 | --- | --- |
 | Docker 与工程题 | 使用 Linux AMD64 和 containerd 镜像存储。全量部署先运行 `pnpm runtime:program`，再运行 `pnpm runtime:prepare`。源码包含 040 题库中 24 道 CLI 题和 2 道工具题所需的固定 Bash 镜像。[导入和验证](docs/docker-deployment-troubleshooting.md#cli-040) |
 | 全套评分器 | 运行 `pnpm runtime:scoring`，安装 Chromium 和 OpenSSL，确保 `openssl` 在 PATH 中 |
-| 办公 2.1.3 | v0.4.4 可在 [WebUI 自动准备与续跑](docs/office-webui.md)。v0.4.2 和 v0.4.3 请按[命令行部署步骤](docs/release-v0.4.2.md)运行。第三方材料适用原许可，WorkBuddy Bench 不面向欧盟境内使用。 |
+| 办公 2.1.3 | v0.4.5 可在 [WebUI 自动准备与续跑](docs/office-webui.md)。v0.4.2 和 v0.4.3 请按[命令行部署步骤](docs/release-v0.4.2.md)运行。第三方材料适用原许可，WorkBuddy Bench 不面向欧盟境内使用。 |
 | 围棋 | 完整运行需 KataGo 和 Python。按[可选资源说明](docs/install-optional-resources-v0.3.md)准备引擎 |
 
 升级前备份 SQLite 数据库、校准库、`apps/server/.env` 和加密密钥。使用办公评测时一并保留[办公数据和续跑记录](docs/office-webui.md#中断与恢复)。先用数据库副本完成迁移，核对历史答卷后再切换服务。
 
-[发布说明](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.4) · [题源与实测](docs/question-origins-v0.3.md) · [可选资源](docs/install-optional-resources-v0.3.md) · [许可证](LICENSE)
+[发布说明](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.5) · [题源与实测](docs/question-origins-v0.3.md) · [可选资源](docs/install-optional-resources-v0.3.md) · [许可证](LICENSE)

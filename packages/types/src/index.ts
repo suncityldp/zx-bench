@@ -1,3 +1,6 @@
+export const OFFICE_COMPOSITE_VERSION = 'office-composite-pooled-v2';
+export const OFFICE_COMPOSITE_URL = '/api/leaderboard?scoring=' + OFFICE_COMPOSITE_VERSION;
+export const D1_VERSION = 'continuous-d1-v1';
 // ============================================================
 // @zxbench/types — 全局类型定义
 // 覆盖：题目、评测、评分、AI Judge、Manifest、配置
@@ -58,6 +61,7 @@ export interface Scenario {
     releaseId: string; id: string; scenarioHash: string; dimension: string;
     difficulty: Difficulty; category: string; requirements?: { attackLevel?: string | null };
     taskCount: number;
+    continuousDifficulty?: { version: string; value: number; calibrated: boolean };
   };
   dimension: string;           // 如 "bug_finding", "code_repair", "structured_output"
   category: string;            // 如 "business_logic", "async_concurrency"
@@ -186,8 +190,12 @@ export interface ModelConfig {
   webSearchEnabled?: boolean;  // 默认 false
 }
 
+export type NativeToolHistory = 'keep_prior_assistant_reasoning' | 'omit_prior_assistant_reasoning';
+
 /** 模型调用参数 */
 export interface ModelParams {
+  /** ZXBench native tool history only. Never passed through as a provider parameter. */
+  toolHistoryPolicy?: 'auto' | NativeToolHistory;
   /** Default: no fixed total cap. explicit-cap requires a user-chosen maxTokens;
    * legacy-fixed is reserved for identified historical protocol reproduction. */
   outputLimitPolicy?: 'provider-context' | 'explicit-cap' | 'legacy-fixed';
@@ -283,6 +291,13 @@ export interface RequestWireEvidence {
   capObservations?: Array<{path:string;jsonType:'number'|'string'|'boolean'|'null'|'object'|'array';numericValue:number|null}>;
   /** Client bytes do not independently establish what a relay/provider received. */
   captureScope?: 'client-serialized-request';
+  /** Counts on the serialized Chat Completions request. No reasoning text or server-side claims. */
+  assistantHistory?: {
+    assistantTurns: number;
+    toolCallTurns: number;
+    nonemptyReasoningTurns: number;
+    reasoningBytes: number;
+  };
   requestControls: Record<string, number | boolean>;
   /** Optional in frozen v1 journals; paths observe spellings, not provider capabilities. */
   requestControlObservations?: Array<{
@@ -764,6 +779,8 @@ export interface RunManifest {
     local?: string;
     frontier?: string;
   };
+  /** Frozen only for runs containing native Agent, World or Shell loops. */
+  nativeToolHistory?: NativeToolHistory;
   systemPromptHash?: string;
   toolSchemaHash?: string;
   environment?: {
@@ -878,6 +895,8 @@ export interface EvalRunConfig {
    *  随 config 一起落库，因此断点续跑/重跑可还原同一子集，保证实验可复现。 */
   scenarioIds?: string[];
   benchmarkSuite?: 'go_iter17' | 'go_six' | 'go_freeboard' | 'go_six_60';
+  /** Fixed Go panels. Older runs and callers without a mode retain the original contract. */
+  go60Mode?: 'classic60' | 'diagnostic60' | 'quick24';
   holdoutMode?: 'public_only' | 'public_and_private';
   holdoutFallbackReason?: string;
 }

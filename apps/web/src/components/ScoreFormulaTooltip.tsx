@@ -19,7 +19,7 @@ interface ScoreFormulaTooltipProps {
  *   ② 维度均分 = Σ(来源题均分 × 来源题权重) / Σ(来源题权重)
  *   ③ 综合分 = Σ(维度均分 × 维度权重) / Σ(维度权重)
  *
- * 难度权重：easy=1, medium=1.5, hard=2, adversarial=2.5（温和递增，跨度 2.5x）
+ * 难度权重：D1 连续难度，按冻结版本复现
  * 维度权重与服务端 routes/index.ts DIMENSION_WEIGHTS 一致。
  */
 const FORMULA_CONTENT = (
@@ -31,18 +31,9 @@ const FORMULA_CONTENT = (
     <div style={{ marginBottom: 6 }}>
       <span style={{ opacity: 0.7 }}>②</span> <strong>维度均分 = Σ(来源题均分 × 来源题权重) / Σ(来源题权重)</strong>
       <div style={{ fontSize: 12, opacity: 0.8, marginLeft: 18, marginTop: 2 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', maxWidth: 200 }}>
-          <span>easy</span><span>权重 1</span>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', maxWidth: 200 }}>
-          <span>medium</span><span>权重 1.5</span>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', maxWidth: 200 }}>
-          <span>hard</span><span>权重 2</span>
-        </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', maxWidth: 200 }}>
-          <span>adversarial</span><span>权重 2.5</span>
-        </div>
+        <div>v0.4.5 起，已校准题的基础权重为 1 + D，D 在 0 到 1 之间。多实例先求平均。</div>
+        <div>固定长任务权重为 3。证据不足的题沿用原权重。幻觉攻击题再乘对应等级系数。</div>
+        <div>旧报告沿用当时的计分版本。含办公的综合榜按通用 92% 和办公 8% 合成。</div>
       </div>
     </div>
     <div style={{ marginBottom: 8 }}>

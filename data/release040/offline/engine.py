@@ -9,11 +9,25 @@ from delivery.grade import assess
 from chronicle import inspect_answer
 from shapes import schema_checks
 
+SCORING14_REVISION = 'scoring14.20261231.1'
+SCORING14_ROUTES = {
+    'CP-L3-SQL-005': 'sql',
+    'NEXT-PR-AGENT-001': 'durability',
+    'NEXT-PR-AGENT-027': 'go',
+    'NEXT-PR-AGENT-054': 'go',
+}
+ENGINE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
 def verify():
     manifest=read('manifest.json')
     for group in ['files','dependencies']:
         for name,expected in manifest[group].items():
             if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=expected: raise ValueError('文件漂移 '+name)
+    if manifest['files']['engine.py'] != ENGINE_SHA256:
+        raise ValueError('Loaded engine differs from frozen package')
+    for task, route in SCORING14_ROUTES.items():
+        if manifest['entries'][task]['route'] != route:
+            raise ValueError('Unbound scoring14 route ' + task)
     return manifest['entries']
 
 def decode(body):
@@ -149,7 +163,14 @@ def repair(q,raw,route):
     fence=chr(96)*3
     blocks=re.findall(r'(?ims)^[ \t]*'+fence+route+r'[ \t]*\r?\n(.*?)^[ \t]*'+fence+r'[ \t]*\r?$',raw)
     if len(blocks)==1:code=blocks[0].strip()
-    elif route=='sql' and fence not in raw:code=raw.strip()
+    elif route=='sql' and fence not in raw:
+        # Strip only benchmark answer labels at the beginning of a raw SQL submission.
+        # Keep all trailing input: the read-only sandbox must check the entire statement.
+        code=raw.strip()
+        label=r'(?:ANSWER|答案)[ \t]*[:：]\s*'
+        if q['id'] == 'CP-L3-SQL-005':
+            code=re.sub(r'\A'+label+r'(?:/?'+label+r')?(?=(?:WITH|SELECT)\b|--|/\*)',
+                    '',code,count=1,flags=re.I)
     else:return outcome(0,False,reason='缺少唯一可提取代码块')
     if not code:return outcome(0,False,reason='空代码')
     return java(code) if route=='java' else sql(q,code)
@@ -228,6 +249,9 @@ def grade_many(jobs):
             if r['full'] is True and route not in ('go','durability','channel'):
                 facts.update(business=True,compliance=True,finalAnswer=True)
             r['assessment']=assess(bank[j['id']],r,facts)
+        if j['id'] in SCORING14_ROUTES:
+            r['scoringRevision']=SCORING14_REVISION
+            r['engineSha256']=ENGINE_SHA256
     return [dict(id=j['id'],scenarioHash=entries[j['id']]['hash'],**r) for j,r in zip(jobs,out,strict=True)]
 
 if __name__=='__main__':

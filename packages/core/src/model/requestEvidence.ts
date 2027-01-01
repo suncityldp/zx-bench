@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import type { EvalConstraints, ModelParams, RequestWireEvidence } from '@zxbench/types';
+import type { EvalConstraints, ModelParams, ModelChatMessage, RequestWireEvidence } from '@zxbench/types';
 
 const capFields = ['max_tokens', 'max_completion_tokens', 'n_predict', 'max_output_tokens'] as const;
-const controlFields = ['reasoning_budget_tokens', 'thinking_budget', 'max_thinking_tokens', 'n_ctx', 'num_ctx', 'context_length', 'n_parallel', 'mtp', 'enable_thinking'] as const;
+const controlFields = ['reasoning_budget_tokens', 'thinking_budget', 'max_thinking_tokens', 'n_ctx', 'num_ctx', 'context_length', 'n_parallel', 'mtp', 'enable_thinking', 'preserve_thinking'] as const;
 const budgetFields: ReadonlySet<string> = new Set(['reasoning_budget_tokens', 'thinking_budget', 'max_thinking_tokens']);
 
 // Only documented object wrappers are traversed. Never collect prompt/tool/schema
@@ -95,9 +95,40 @@ function capObservations(body:Record<string,unknown>,prefix=''):NonNullable<Requ
   return found;
 }
 
-export function requestWireEvidence(serialized: string, params: ModelParams, constraints: EvalConstraints | undefined, attempt: number): RequestWireEvidence {
+// Inspect the exact JSON passed to fetch. Check the turn index as well as
+// the count so that a field cannot silently move to another assistant turn.
+function inspectAssistantHistory(
+  messages: unknown, expected?: readonly ModelChatMessage[],
+): RequestWireEvidence['assistantHistory'] {
+  if (expected && (!Array.isArray(messages) || messages.length !== expected.length)) {
+    throw Error('CHAT_HISTORY_LENGTH_MISMATCH');
+  }
+  if (!Array.isArray(messages)) return undefined;
+  const counts = { assistantTurns: 0, toolCallTurns: 0, nonemptyReasoningTurns: 0, reasoningBytes: 0 };
+  for (const [i, message] of messages.entries()) {
+    const source = expected?.[i];
+    if (source && (source.role !== message?.role || source.reasoning_content !== message?.reasoning_content)) {
+      throw Error('CHAT_HISTORY_REASONING_MISMATCH_AT_' + i);
+    }
+    if (message?.role !== 'assistant') continue;
+    counts.assistantTurns++;
+    if (message.tool_calls?.length) counts.toolCallTurns++;
+    const reasoning = message.reasoning_content;
+    if (typeof reasoning === 'string' && reasoning.trim()) {
+      counts.nonemptyReasoningTurns++;
+      counts.reasoningBytes += Buffer.byteLength(reasoning);
+    }
+  }
+  return counts;
+}
+
+export function requestWireEvidence(
+  serialized: string, params: ModelParams, constraints: EvalConstraints | undefined, attempt: number,
+  expectedMessages?: readonly ModelChatMessage[],
+): RequestWireEvidence {
   const body = JSON.parse(serialized);
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw Error('REQUEST_EVIDENCE_BODY_OBJECT_REQUIRED');
+  const assistantHistory = inspectAssistantHistory(body.messages, expectedMessages);
   const fixedCaps: RequestWireEvidence['fixedCaps'] = {};
   for (const field of capFields) if (typeof body[field] === 'number' && Number.isFinite(body[field])) fixedCaps[field] = body[field];
   const requestControls: Record<string, number | boolean> = {};
@@ -118,6 +149,7 @@ export function requestWireEvidence(serialized: string, params: ModelParams, con
     version: 1, sha256: createHash('sha256').update(serialized).digest('hex'), bytes: Buffer.byteLength(serialized), attempt,
     stream: body.stream === true, outputPolicy: params.outputLimitPolicy ?? 'provider-context',
     policySource: params.outputLimitPolicy ? 'model-params' : 'default', fixedCaps, requestControls,
+    ...(assistantHistory ? { assistantHistory } : {}),
     requestControlObservations: observations, budgetParameterEvidence,
     capObservations:capObservations(body),captureScope:'client-serialized-request',
     reasoning: { budgetTokens: constraints?.maxReasoningTokens ?? null,

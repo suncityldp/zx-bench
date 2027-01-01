@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.5] — 2027-01-01
+
+- Freeze continuous source weights for new general and Office 2.1.3 runs. Preserve historical scores, fixed long tasks, attack multipliers and all dimension shares. [Scoring and upgrade guide](docs/continuous-difficulty.md#english)
+- Align the WebUI and server composite leaderboard, retain the legacy URL and label scoring versions in reports. Exclude incompatible Office batches.
+- Correct scoring evidence for one SQL, three engineering and ten Office tasks. Bind revised engineering tasks to their verified grader fixtures.
+- Use the run deadline for the 60 engineering tasks, condense long tool logs, validate native tool history and strengthen prerequisite checks for progressive tasks.
+- Add separate 60-task and 24-task Go diagnostics. Retry brief Windows file locks when saving Office failure receipts.
+
 ## [0.4.4] — 2026-12-29
 
 Start all 60 Office 2.1.3 tasks from the WebUI. Add or select an OpenAI-compatible test model, or prepare the environment without model calls. ZXBench downloads missing materials and three Docker images from v0.4.2, checks their hashes, installs the files and verifies the environment before evaluation.

@@ -1,3 +1,4 @@
+import { D1_VERSION } from '@zxbench/types';
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Spin, Tag, Progress, Row, Col, Card, Statistic, Button, Empty, Tooltip, message, Dropdown, Table, Alert } from 'antd';
@@ -31,6 +32,7 @@ interface DimensionReport {
 }
 
 interface ReportData {
+  scoringVersion?: string;
   displayGroups?:{version:string;historicalTotal:number;groupScoresReplaceHistoricalTotal:false;groups:Array<{
     id:string;label:string;labelEn:string;score:number|null;nominalWeight:number;expected:number|null;measured:number|null;
     status:'complete'|'partial'|'unmeasured'|'coverage_unknown';members:Array<{dimension:string;weight:number}>}>};
@@ -335,6 +337,9 @@ export default function Report() {
         <h2 className="swiss-page-title" style={{ margin: 0, minWidth: 0, flex: '1 1 240px', overflowWrap: 'anywhere' }}>
           {t('report.title')} — {report.model.name}
         </h2>
+        {report.scoringVersion && <Tag>{report.scoringVersion === D1_VERSION
+          ? (lang === 'en' ? 'D1 · continuous' : 'D1 · 连续难度')
+          : (lang === 'en' ? 'Legacy weights' : '原权重')}</Tag>}
         <Tag color={report.runStatus === 'completed' ? 'green' : 'orange'}>{report.runStatus}</Tag>
         <Button href={`/api/runs/${encodeURIComponent(id??'')}/report/export`} icon={<DownloadOutlined />}>
           {lang==='en'?'Export verifiable summary':'导出可校验摘要'}

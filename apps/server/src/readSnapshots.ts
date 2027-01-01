@@ -5,7 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import type { PrismaClient } from '@prisma/client';
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
-const composite = '/api/leaderboard?scoring=office-composite-v1';
+import { OFFICE_COMPOSITE_URL as composite } from '@zxbench/types';
 const views = [composite, '/api/leaderboard?scope=latest', '/api/difficulty-profiles', '/api/leaderboard?scope=best'];
 const adoptions = new URL('../../../data/report-adoptions/', import.meta.url);
 const catalog = new URL('../../../data/calibration/difficulty-profiles-v1-20261020.json', import.meta.url);

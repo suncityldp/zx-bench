@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Scenario } from '@zxbench/types';
+import { candidateQuestionPrompt } from './execution/budget.js';
+import { callModel } from './model/caller.js';
 import { buildCitationRevision, EVIDENCE_CITATIONS_VERSION, buildEvidenceExam, buildEvidenceFieldsRevision, EVIDENCE_FIELDS_VERSION } from './evaluationLab/evidenceExam/index.js';
 import { buildProgressiveHistory } from './progressiveContext.js';
 
@@ -19,6 +21,40 @@ describe('progressive official-run context', () => {
       { role: 'user', content: scenarios[0].promptTemplate.replace('时限300秒', '时限3600秒') },
       { role: 'assistant', content: '{"item":"result","answer":{"value":1}}' },
     ]);
+  });
+
+  it('sends only earlier questions and submitted answers across all four reasoning-model requests', async () => {
+    const answers = parts.map((part, i) => JSON.stringify({ item: part.items[0].key, answer: { value: i } }));
+    const results = new Map(parts.map((part, i) => [part.id, {
+      modelOutput: `PRIVATE_DRAFT\n${answers[i]}\ntruncated {`,
+      environmentError: i === 1, reasoningContent: 'PRIVATE_DB', reasoning_content: 'PRIVATE_API',
+      reasoning: 'PRIVATE_ALT', feedback: 'PRIVATE_GRADER',
+    }]));
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(
+      'data: {"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n',
+      { headers: { 'content-type': 'text/event-stream' } },
+    ));
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      const expected: { role: string; content: string }[] = [];
+      for (const [i, current] of scenarios.entries()) {
+        const userPrompt = candidateQuestionPrompt(current);
+        await callModel({
+          config: { id: 'test', name: 'Qwen4-35B-A3B', provider: 'local', baseUrl: 'http://127.0.0.1:1/v1',
+            defaultParams: {}, reasoningModel: true },
+          params: { outputLimitPolicy: 'provider-context' }, userPrompt, stream: true,
+          priorMessages: buildProgressiveHistory(current, scenarios, results),
+        });
+        const { body } = fetchMock.mock.calls[i][1];
+        expected.push({ role: 'user', content: userPrompt });
+        expect(JSON.parse(body).messages.filter((m: { role: string }) => m.role !== 'system')).toStrictEqual(expected);
+        expect(body).not.toContain('PRIVATE_');
+        expected.push({ role: 'assistant', content: i === 1 ? '本问未提交完整答案。' : answers[i] });
+      }
+      expect(fetchMock).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('fails closed if a previous turn has not completed', () => {

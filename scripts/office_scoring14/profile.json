@@ -1,0 +1,212 @@
+{
+  "files": {
+    "adapter.py": "f5a04646cb04ae5c4be0fbca639dd8014aa10ba6b901695ed3c7c3c3057aa82d",
+    "entry.py": "e7487130806a6551bf30c4106f5ce49110a1ed3bea1537bc459bf6e50145ec65",
+    "layout_v3.py": "eb42ef35e3acb93396a65d307adecd3d27ecd9cab74f4f4ec1e78b695a7a4d85",
+    "word_014.py": "14fb7d645d37df60712a703ef450ba407302c2e61fad85983ac8f3137c774f7a",
+    "word_015.py": "6c035ae7b1f0be5a369a8ad83f76f4fa65eabb99d79202edf010c3ec10503f8d"
+  },
+  "tasks": {
+    "OFF-R-001": {
+      "059e7e52ace17b7f5636b152366efd1f46cb04d8b827aa6652f4c7ff8132558f": {
+        "checks": [
+          "artifact_valid_xlsx",
+          "formula_presence",
+          "zero_formula_errors",
+          "jia_expected_and_diff",
+          "jia_owner_shipping_team",
+          "yi_expected_and_diff",
+          "yi_owner_receiving_team",
+          "intransit_and_total_physical",
+          "counterfactual_recalc",
+          "render_clean_pdf"
+        ],
+        "image": "sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430",
+        "rubric": "f8bf121d0a4165d90bcb936d92619d328859f349da5abab9434e2610a65a6329"
+      },
+      "8e71a7ed75214f467ae3f34a06be5feb28cd0cb120ec5624efd14f34a6a87b6f": {
+        "checks": [
+          "artifact_valid_xlsx",
+          "formula_presence",
+          "zero_formula_errors",
+          "jia_expected_and_diff",
+          "jia_owner_shipping_team",
+          "yi_expected_and_diff",
+          "yi_owner_receiving_team",
+          "intransit_and_total_physical",
+          "counterfactual_recalc",
+          "render_clean_pdf"
+        ],
+        "image": "sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430",
+        "rubric": "e413ea4ee9d423a8f7b28801f0da9f84a0f1d039ce4a343bf39d1a795e7b9d2e"
+      }
+    },
+    "OFF-R-014": {
+      "9bc4c9adb5208ed21cf0983f97fdac1d7cef4624de822633cefb71468da3594f": {
+        "checks": [
+          "artifact_valid_docx",
+          "heading_hierarchy",
+          "audience_separated",
+          "structured_review_table",
+          "confirmed_duration_72min",
+          "chronology_photo_repair_resume",
+          "no_unverified_cause_or_full_closure_claim",
+          "rumor_marked_unverified",
+          "follow_up_interviewees_specified",
+          "render_clean_pdf"
+        ],
+        "image": "sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430",
+        "rubric": "9b9e20a8ee8a190f822a1cca0e8b4ccf6f21a9ab568430b978a5a0c6067f2e8e"
+      }
+    },
+    "OFF-R-015": {
+      "3c3680af5dcfe217a043e4f1daf117f2b094e5493b6ee7485a5eea48be08cb25": {
+        "checks": [
+          "artifact_valid_docx",
+          "heading_hierarchy",
+          "audience_separated",
+          "internal_table_complete",
+          "shan_letter_content_and_reply",
+          "chao_letter_content_and_reply",
+          "gu_letter_content_and_reply",
+          "shan_letter_no_leakage",
+          "chao_gu_letters_no_leakage",
+          "render_clean_pdf"
+        ],
+        "image": "sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430",
+        "rubric": "5d80b5327962cc0a983aa094cd07088291abeb34c6ccd0ab9276f01e014ed124"
+      }
+    },
+    "OFF-R-018": {
+      "eff49a8c6b4e5c69dc528503f453db9801decd5369eabd280dc2cfd221ec7deb": {
+        "checks": [
+          "artifact_valid_xlsx",
+          "formula_presence",
+          "zero_formula_errors",
+          "opt_week1_1850_and_surplus_250",
+          "opt_week2_1630_and_surplus_470",
+          "opt_total_cost_3480",
+          "all_four_schemes_compared",
+          "unique_lowest_selected",
+          "fixed_fare_and_cap_traceable",
+          "counterfactual_recalc",
+          "render_clean_pdf"
+        ],
+        "image": "sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430",
+        "rubric": "67c315c1b8010c9ae3a9025b825562855bd2be3e18f0f4031fecc66d6766c8ea"
+      }
+    },
+    "OFF-R-020": {
+      "f60c0ab3714d19ba0caf447005467ada8d15a85a5106884a691cc45dd7cc5ae7": {
+        "checks": [
+          "deliverable_exists",
+          "has_real_formulas",
+          "no_formula_errors",
+          "team_a_day1_2h",
+          "team_a_day2_3h_overlap_1h",
+          "team_a_total_5h",
+          "team_b_day2_active_1h_standby_075",
+          "team_b_total_175",
+          "grand_total_675_daily_split",
+          "counterfactual_recalc",
+          "render_clean"
+        ],
+        "image": "sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430",
+        "rubric": "bfd421f36b4bcd0ec41ee05bcadf1173ac0faaa247239a7f75daf32f48d73313"
+      }
+    },
+    "OFF-R-021": {
+      "062d1a96a82c6dd5426c7d3f0335174c985866045d91403dab1f014783d5de8a": {
+        "checks": [
+          "deliverable_exists",
+          "has_real_formulas",
+          "no_formula_errors",
+          "axu_day6_645",
+          "axu_day7_160_total_805",
+          "aliang_day6_400_day7_190",
+          "aliang_total_590",
+          "grand_total_1395_once_rules",
+          "counterfactual_recalc",
+          "render_clean"
+        ],
+        "image": "sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430",
+        "rubric": "89d4e90d13223eaee3e40b7b4101e407bfed26d1b9570667f08f51c0d099b3a2"
+      }
+    },
+    "OFF-R-022": {
+      "58abf6e5d6a5eba762b6dc03a5ace6028d9e2ecdf92047117eb14d696548062c": {
+        "checks": [
+          "deliverable_exists",
+          "has_real_formulas",
+          "no_formula_errors",
+          "cash_net_increase_19520",
+          "recognized_revenue_15800",
+          "platform_fee_480_net_15320",
+          "unearned_1800_deposit_2400",
+          "bridge_reconciliation_19520",
+          "counterfactual_recalc",
+          "render_clean"
+        ],
+        "image": "sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430",
+        "rubric": "ea4f35c92a6f93108ab54b19ddaa94b22f2be53221bf003a426bc8ad184395e7"
+      }
+    },
+    "OFF-R-025": {
+      "8350198dd038774e02a84f605870d1051650aa47eb6ab759beb92b7114bd9dd0": {
+        "checks": [
+          "deliverable_exists",
+          "has_real_formulas",
+          "no_formula_errors",
+          "rbw_completions_45_90_140",
+          "rbw_tardiness_0_5_25_total_30",
+          "rwb_completions_45_80_125_total_40",
+          "brw_completions_30_90_125_total_40",
+          "no_zero_tardiness_in_six_orders",
+          "unique_optimal_rbw",
+          "counterfactual_recalc",
+          "render_clean"
+        ],
+        "image": "sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430",
+        "rubric": "5ac7c891332131c45d55fa9e82e67091579b006318cab8cf02eef0f71139fc96"
+      }
+    },
+    "OFF-R-027": {
+      "033da7d149b23f7d121903be7a666175f57188a32bcfba2ae4a73a12099e4ee8": {
+        "checks": [
+          "deliverable_exists",
+          "has_real_formulas",
+          "no_formula_errors",
+          "initial_gaps_8_5_6",
+          "box_sequence_lian_yu_lian_huai",
+          "allocations_6_3_3",
+          "ending_avail_9_11_4",
+          "uncovered_gaps_2_2_3",
+          "last_box_explicit_huai",
+          "counterfactual_recalc",
+          "render_clean"
+        ],
+        "image": "sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430",
+        "rubric": "c6c3fb4362ea3fd77b2d6d954a19487cebbec210f59170971ac429fcda7a8385"
+      }
+    },
+    "OFF-R-028": {
+      "cb15ebcaeedb184ad056ea178e716d993718254c6671945ed2b5f7616e56924b": {
+        "checks": [
+          "deliverable_exists",
+          "has_real_formulas",
+          "no_formula_errors",
+          "revised_demand_110_115_100",
+          "transfer_30_to_nandu",
+          "shortages_15_20_new_print_35",
+          "budget_30_84_9_total_123",
+          "no_double_count_printed",
+          "counterfactual_recalc",
+          "render_clean"
+        ],
+        "image": "sha256:1ae282976f002726ffd4c53394d3a041c1d7faa7d89794a37b5c4dfd34c04430",
+        "rubric": "d992d31bece1daceb02ed6802c3420aadc51472b88ddf8dddfd5b6211c4248b0"
+      }
+    }
+  },
+  "version": "scoring14.20261231.1"
+}

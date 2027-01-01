@@ -2,7 +2,7 @@ import { requestWireEvidence } from './requestEvidence.js';
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
-import type { GenerationDiagnostics, ModelResponse, ModelToolCall, TokenUsage, RepetitionEvidence, ModelParams, EvalConstraints } from '@zxbench/types';
+import type { GenerationDiagnostics, ModelResponse, ModelToolCall, TokenUsage, RepetitionEvidence, ModelParams, EvalConstraints, ModelChatMessage } from '@zxbench/types';
 
 /** Exact repetition is evidence for review, never a grading rule or a stop condition. */
 export function findRepeatedSuffix(text: string, channel: 'reasoning' | 'answer'): RepetitionEvidence | undefined {
@@ -72,12 +72,13 @@ export class GenerationRecorder {
     this.write({ event: 'time_budget', budget: this.diagnostics.timeBudget });
   }
   private elapsed() { return Date.now() - this.diagnostics.startedAtMs; }
-  request(serialized: string, params?: ModelParams, constraints?: EvalConstraints): string {
+  request(serialized: string, params?: ModelParams, constraints?: EvalConstraints,
+    expectedMessages?: readonly ModelChatMessage[]): string {
     const requests = this.diagnostics.requests ??= [];
     const previous = requests.at(-1);
     const requestConstraints = constraints ?? (!params && previous?.reasoning.budgetTokens != null
       ? {maxReasoningTokens: previous.reasoning.budgetTokens} : undefined);
-    const evidence = requestWireEvidence(serialized, params ?? { outputLimitPolicy: previous?.outputPolicy }, requestConstraints, requests.length + 1);
+    const evidence = requestWireEvidence(serialized, params ?? { outputLimitPolicy: previous?.outputPolicy }, requestConstraints, requests.length + 1, expectedMessages);
     if (!params && previous) { evidence.policySource = previous.policySource; evidence.reasoning = previous.reasoning; }
     requests.push(evidence);
     this.options.onRequestBody?.(serialized);

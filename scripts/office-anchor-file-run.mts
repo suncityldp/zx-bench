@@ -6,7 +6,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawnSync} from 'node:child_process';
 import {waitForOfficeQuota,officeCacheOptions} from './office-quota.mts';
-import {callModel, DEFAULT_EVALUATION_TIME_LIMIT_MS} from '../packages/core/dist/index.js';
+import {D1_VERSION,officeDifficultyOverrides,callModel, DEFAULT_EVALUATION_TIME_LIMIT_MS} from '../packages/core/dist/index.js';
 import {createRequire} from 'node:module';
 import {decryptApiKey} from '../apps/server/dist/modelSecrets.js';
 import {OfficeLoopGuard,officeLoopPolicy,officeContextWindow,budgetObservation} from './office-loop-guard.mts';
@@ -100,21 +100,34 @@ for(const fileName of names){
     throw Error('Office input changed: '+fileName);
 }
 const REQUEST_DIR_RE=/^[a-z0-9][a-z0-9_-]*-file-[A-Za-z0-9]+$/i;
-if(deferPanel&&suite.startsWith('formal-')){
-  const claims=path.join(store,'file-expansion-1.1','submission-claims');
-  await fs.mkdir(claims,{recursive:true});
-  const claim=path.join(claims,hash(model.id).slice(0,24)+(batchId?'-'+batchId:'')+'-'+entry.id+'-'+entry.manifestSha256+'.json');
+const useD1=suite==='formal-2.1.3';
+let difficultyVersion:string|undefined=useD1?D1_VERSION:undefined;
+let inherited=false;
+if(useD1||(deferPanel&&suite.startsWith('formal-'))){
   for(const previous of await fs.readdir(store,{withFileTypes:true})){
     if(!previous.isDirectory()||!REQUEST_DIR_RE.test(previous.name))continue;
     let prior;
     try{prior=JSON.parse(await fs.readFile(path.join(store,previous.name,'request.json'),'utf8'));}
     catch(error){if((error as NodeJS.ErrnoException).code==='ENOENT')continue;throw error;}
-    if(prior.modelConfigId===model.id&&prior.caseId===entry.id&&prior.manifestSha256===entry.manifestSha256
+    if(useD1&&prior.modelConfigId===model.id&&prior.fileReleaseSha256===releaseHash&&prior.batchId===batchId){
+      if((inherited&&prior.difficultyVersion!==difficultyVersion)||
+        (prior.difficultyVersion!==undefined&&prior.difficultyVersion!==D1_VERSION))
+        throw Error('Incompatible office difficulty contract in batch');
+      difficultyVersion=prior.difficultyVersion;
+      inherited=true;
+    }
+    if(deferPanel&&prior.modelConfigId===model.id&&prior.caseId===entry.id&&prior.manifestSha256===entry.manifestSha256
       &&prior.fileReleaseSha256===releaseHash&&(prior.batchId??undefined)===batchId){
       console.log('Existing frozen request: '+previous.name);
       process.exit(0);
     }
   }
+}
+if(difficultyVersion)officeDifficultyOverrides(difficultyVersion,release.cases);
+if(deferPanel&&suite.startsWith('formal-')){
+  const claims=path.join(store,'file-expansion-1.1','submission-claims');
+  await fs.mkdir(claims,{recursive:true});
+  const claim=path.join(claims,hash(model.id).slice(0,24)+(batchId?'-'+batchId:'')+'-'+entry.id+'-'+entry.manifestSha256+'.json');
   try{await fs.writeFile(claim,JSON.stringify({pid:process.pid,utc:new Date().toISOString()}),{flag:'wx'});}
   catch(error){if((error as NodeJS.ErrnoException).code!=='EEXIST')throw error;console.log('Scheduled submission already claimed');process.exit(0);}
 }
@@ -153,6 +166,7 @@ await save('request.json',{
   modelConfigId:model.id,deadlineAt:deadline,caseId:entry.id,manifestSha256:entry.manifestSha256,fileReleaseSha256:releaseHash,
   name,product,baseUrl,imageId,params:{hardTimeoutMs:allowance},userPrompt,tools,
   ...(batchId?{batchId}:{}),
+  ...(difficultyVersion?{difficultyVersion}:{}),
   ...(explicitMaxReasoning!=null?{maxReasoningTokens:explicitMaxReasoning}:{}),
   toolHistoryPolicy,workspaceProtocol,
 });

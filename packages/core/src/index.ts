@@ -6,6 +6,7 @@
 export { scoreOfficeDelivery,scoreOfficeRubric,scoreOfficeChecks } from './officeScoring.js';
 export { callModel, callModelWithRetry } from './model/index.js';
 export { DEFAULT_EVALUATION_TIME_LIMIT_MS } from './model/timeBudget.js';
+export { withProgramAgentDeadline } from './evaluationLab/programAgentReplies.js';
 export {selectSource11Pack,selectQualifiedNativePack,source11ModelParams,selectedCloudModelParams} from './evaluationLab/source11Native.js';
 export {selectQualifiedJsonPack} from './evaluationLab/selectedJson.js';
 export type { CallModelOptions } from './model/index.js';
@@ -106,6 +107,7 @@ export { freeboardEvaluator } from './evaluators/goFreeboard.js';
 export { goDecisionProfileEvaluator } from './evaluators/goDecisionProfile.js';
 export { goFrontierEvaluator } from './evaluators/goFrontier.js';
 export { goSix60Evaluator } from './evaluators/goSix60.js';
+export { goSixDiagnosticEvaluator } from './evaluators/goSixDiagnostic.js';
 export { goSixEvaluator } from './evaluators/goSix.js';
 export { reviewedEvidenceEvaluator, makeReviewedEvidenceBinding, REVIEWED_EVIDENCE_REVISION, REVIEWED_EVIDENCE_POLICY_HASH } from './evaluators/reviewedEvidence.js';
 export { ultraBatchPartEvaluator, ultraProofPartEvaluator } from './evaluators/ultraBatchPart.js';
@@ -198,7 +200,7 @@ export { checkRegression, parseRegressionExport } from './regression.js';
 export type { RegressionRun } from './regression.js';
 export { createBenchmarkPack, verifyBenchmarkPack, snapshotHash } from './contracts/pack.js';
 export { qualifyExecutionReference, assertExecutionQualification } from './contracts/executionReference.js';
-export { comparisonContract, compareRunContracts, freezeInteractionHashes } from './contracts/comparison.js';
+export { comparisonContract, compareRunContracts, freezeInteractionHashes, frozenToolParams } from './contracts/comparison.js';
 export { assertNextInferenceProtocol } from './model/reasoningPolicy.js';
 export { adoptCompleteResults } from './report/adoption.js';
 export type { AdoptionPolicy } from './report/adoption.js';
@@ -237,7 +239,8 @@ export type { ReportUserPromptData, CompareReportUserPromptData } from './report
 // 参数化题目引擎
 export { generateVariables, instantiateScenario, createParameterizedInstance } from './parameterize/index.js';
 // 评分/聚合核心
-export { SCORING_VERSION, DIMENSION_WEIGHTS, DIFFICULTY_WEIGHTS, ATTACK_WEIGHTS, LONG_TASK_WEIGHT, JUDGE_WEIGHT_CAP, TARGET_DIFFICULTY_DISTRIBUTION, analyzeDifficultyDistribution, computeWeightedTotal, getJudgeWeights, detectFormatBlindspot, applyReviewedVerdict, applyCliSemanticReview, mixDeterministicJudge, applyCoverageDiscount, computeConsistencyScore, computeDifficultyWeightedDimAvgs, buildDimAvgWeightLookups, computeScorerVersionDrift, normalizeDimension, DIMENSION_ALIASES, classifyEngineeringFailure, createDimAvgExclusionStats, EFFECTIVE_COVERAGE_THRESHOLD, classifyCoverageStatus, computeDualCoverageSummary } from './scoring.js';
+export { D1_VERSION, freezeContinuousDifficulty, officeDifficultyOverrides } from './continuousDifficulty.js';
+export { scoringVersionFor, SCORING_VERSION, DIMENSION_WEIGHTS, DIFFICULTY_WEIGHTS, ATTACK_WEIGHTS, LONG_TASK_WEIGHT, JUDGE_WEIGHT_CAP, TARGET_DIFFICULTY_DISTRIBUTION, analyzeDifficultyDistribution, computeWeightedTotal, getJudgeWeights, detectFormatBlindspot, applyReviewedVerdict, applyCliSemanticReview, mixDeterministicJudge, applyCoverageDiscount, computeConsistencyScore, computeDifficultyWeightedDimAvgs, buildDimAvgWeightLookups, computeScorerVersionDrift, normalizeDimension, DIMENSION_ALIASES, classifyEngineeringFailure, createDimAvgExclusionStats, EFFECTIVE_COVERAGE_THRESHOLD, classifyCoverageStatus, computeDualCoverageSummary } from './scoring.js';
 export { computeSourceQuestionDimAvgs } from './sourceQuestionScoring.js';
 export type { EngineeringFailureKind, EngineeringFailureInput, DimAvgExclusionStats, DimAvgLookups, ScorerVersionDrift, CoverageStatus, DualCoverageSummary } from './scoring.js';
 
@@ -288,3 +291,4 @@ export {passesTaskThreshold} from './report/measurement.js';
 export { preflightPackImages } from './execution/imagePreflight.js';
 export { candidateQuestionPrompt } from './execution/budget.js';
 export {preflightFrozenGraders} from './evaluationLab/frozenAssets.js';
+export { SCORING14_REVISION } from './evaluators/release040.js';

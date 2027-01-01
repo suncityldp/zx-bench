@@ -1,7 +1,8 @@
+import {bindProjectReceipt,requiresProjectReview} from './projectReceipt040.js';
 import {checkedAsset,legacyMembership} from './frozenAssets.js';
 import {GraderFailure,runFrozenGrader,graderEnvironment} from './graderProcess.js';
 import { DEFAULT_EVALUATION_TIME_LIMIT_MS, TaskBudget, type TaskTiming } from '../model/timeBudget.js';
-import {reviewRoute,review040} from '../evaluators/release040.js';
+import {reviewRoute,review040,scoring14GradeVersion} from '../evaluators/release040.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -13,6 +14,7 @@ import type {OrchestrateOptions} from '../orchestrator.js';
 import {callModel} from '../model/caller.js';
 import {isPythonRuntimeFailure} from '../evaluators/structuredPythonRuntime.js';
 import {createBenchmarkPack,snapshotHash} from '../contracts/pack.js';
+import {nativeReplyLimit,programLogRuntime,withProgramAgentDeadline} from './programAgentReplies.js';
 import {hashScenarioShort} from '../contracts/canonicalize.js';
 
 const ID='NEXT-DE-SIGNED-PDF-REVIEW-WHOLE11-001';
@@ -118,7 +120,7 @@ export async function selectSource11Pack(config:EvalRunConfig,dimensionIds?:stri
   benchmarkSource:{id:binding.originalSourceId,familyId:binding.motherGroupId,releaseId:binding.releaseId??'next-selected-original120-development'},
   tags:[sourceScope,'source-qualified-native-tools',formallyReleased?'program-engineering':'development-selection-not-formal-adoption',...(binding.gradingCoverage==='component_only'?['component-only-not-joint-original-score']:[])]} as unknown as Scenario;
  scenario.scenarioHash=hashScenarioShort(scenario);
- return {...createBenchmarkPack([scenario],'development'),developmentRevision:{revision:binding.integrationRevision,
+ return {...createBenchmarkPack([withProgramAgentDeadline(scenario)],'development'),developmentRevision:{revision:binding.integrationRevision,
   sourceScope,executionKind:isSource11?'native_source11':'native_physical_artifact',sourceVersion:binding.sourceVersion,formalAdoption:formallyReleased}};
 }
 export {selectSource11Pack as selectQualifiedNativePack};
@@ -162,15 +164,24 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
   'data/execution/native-artifacts-v2.json','data/execution/reviewed-dashboards-v2.json'
  ].includes(frozen.binding.path);
  const {binding,bindingRef,contract}=source(scenario.id,frozen.binding);
- const replyLimit=binding.maximumReplies??contract.maximumRepliesPerProfile;
  const allowance=options.constraints?.hardTimeLimitMs??options.evalConfig.constraints?.hardTimeLimitMs??DEFAULT_EVALUATION_TIME_LIMIT_MS;
+ const replyLimit=nativeReplyLimit(scenario,binding.maximumReplies??contract.maximumRepliesPerProfile,allowance);
  if(!options.savedCandidate)runtimeConfig(options.evalConfig);
  if(frozen.binding.sha256!==bindingRef.sha256||scenario.scenarioHash!==hashScenarioShort(scenario))throw Error('QUALIFIED_NATIVE_FROZEN_SCENARIO_CHANGED');
  selectedCloudModelParams(modelConfig,options.modelParams,allowance);
  const isDeepSeek=modelConfig.name==='deepseek-flash';
  const directory=runtimeOutput(binding.outputRoot);
  fs.mkdirSync(directory,{recursive:true});const out=fs.mkdtempSync(path.join(directory,'run-'));fs.mkdirSync(path.join(out,'temp'));
- const started=Date.now(),startedAt=new Date(started).toISOString(),world=options.savedCandidate?undefined:startWorld(out,boundRuntimeResource(bindingRef),scenario.id,allowance);
+ let worldBinding=boundRuntimeResource(bindingRef);
+ const runtime=programLogRuntime(scenario);
+ if(runtime && !options.savedCandidate){
+  // Validate both the original task binding and its versioned tool-log override.
+  if(binding.runtime.sha256!=='6454716f0173876f18dc3463639d121e7bcc3af9039edb3ffdf4ad4ef93c51a4')throw Error('UNSUPPORTED_PROGRAM_TOOL_LOG_BASE');
+  checked(runtime);
+  worldBinding=path.join(out,'effective-world-binding.json');
+  save(worldBinding,{sources:[{...binding,runtime}]});
+ }
+ const started=Date.now(),startedAt=new Date(started).toISOString(),world=options.savedCandidate?undefined:startWorld(out,worldBinding,scenario.id,allowance);
  let trajectoryStarted=started, timing: TaskTiming | undefined;
  let budget: TaskBudget | undefined;
  // Archived payloads describe the former 40-minute wall clock. Keep their
@@ -257,7 +268,7 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
    save(path.join(out,'own-prefix-continuation.json'),{prefix:options.sourceOwnPrefixContinuation,inheritedAttempts,originalStartedAt:prefix.originalStartedAt,historyView:next.metadata});
   }
   budget=new TaskBudget(allowance,options.signal,trajectoryStarted);
-  for(let turn=attempts+1;turn<=replyLimit;turn++){
+  for(let turn=attempts+1;replyLimit===null||turn<=replyLimit;turn++){
    const remaining=budget.remaining();if(remaining<=0){termination='time_limit';break;}
    options.onProgress?.('source11_turn_'+turn);
    save(path.join(out,'turn-'+turn,'history-before.json'),messages);
@@ -301,7 +312,7 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
    for(const call of toolCalls){
     if(!frozen.tools.some((tool:ModelToolDefinition)=>tool.function.name===call.function.name))throw Error('SOURCE11_TOOL_NOT_ALLOWED');
     const remainingTool=budget.remaining();if(remainingTool<=0){termination='time_limit';break;}
-    const result=await world.request({action:'call',name:call.function.name,args:JSON.parse(call.function.arguments),remainingMs:remainingTool,deadlineAt:budget.deadlineAt,remainingReplies:replyLimit-turn});
+    const result=await world.request({action:'call',name:call.function.name,args:JSON.parse(call.function.arguments),remainingMs:remainingTool,deadlineAt:budget.deadlineAt,remainingReplies:replyLimit===null?null:replyLimit-turn});
     toolEvents.push({sequence:toolEvents.length+1,tool:call.function.name,ok:result.ok??null,errorClass:result.errorClass??null});
     messages.push({role:'tool',tool_call_id:call.id,content:boundNativeToolContent(result)});
     if(budget.remaining()<=0){termination='time_limit';break;}
@@ -352,11 +363,18 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
   }
  }
  const revision=reviewRoute(scenario);
+ const guardedProject=requiresProjectReview(scenario,revision);
+ let finalProjectReceipt:unknown;
  if((revision==='go'||revision==='durability')&&graded&&capture?.available&&capture.parseSucceeded&&capture.protectedInput&&!failure){
   const snapshot=JSON.parse(checked(capture.capture.artifact).toString('utf8'));
   const verified=await review040(scenario,snapshot);
   save(path.join(out,'verified040.json'),verified);
-  graded={...graded,score:verified.score,full:verified.full,state:verified.score===null?'unresolved':(binding.normalScoredState??'normal_scored')};
+  finalProjectReceipt=verified;
+  if(!guardedProject)graded={...graded,score:verified.score,full:verified.full,state:verified.score===null?'unresolved':(binding.normalScoredState??'normal_scored')};
+ }
+ if(guardedProject){
+  graded=bindProjectReceipt(scenario,revision,graded,finalProjectReceipt,binding.normalScoredState??'normal_scored');
+  if(graded.reviewError)failure??=graded.reviewError;
  }
  const infraFailure=isSource11InfraFailure(termination,failure);
  const missingPlan=scenario.id==='NEXT-O803-TC-CN-033' && !failure && !infraFailure && termination==='turn_limit'
@@ -379,7 +397,7 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
  save(path.join(out,'closed.json'),{at:new Date().toISOString(),termination,failure,captured:!!capture?.available,normalGradeObserved:observed,
   attemptedModelCalls:attempts,workerTerminal:world?.terminal,toolContextClosed:fs.existsSync(path.join(out,binding.closedEvidenceRelative??'tool-context/closed.json'))});
  return {scenarioId:scenario.id,scenarioVersion:scenario.scenarioVersion,scenarioHash:scenario.scenarioHash,dimension:scenario.dimension,
-  graderVersion:scenario.grader+'@'+scenario.graderVersion,modelOutput,
+  graderVersion:scoring14GradeVersion(scenario,scenario.grader+'@'+scenario.graderVersion),modelOutput,
   outputMetadata:{finishReason:options.savedCandidate?.response.finishReason??responses.at(-1)?.finishReason??'unknown',truncated:termination==='truncated',containsCodeBlock:false,
    containsFinalConclusion:!!capture?.available,outputLength:modelOutput.length,outputTokens:usage.outputTokens,inputTokens:usage.inputTokens,
    generationDiagnostics:responses.flatMap(r=>r.generationDiagnostics??[]),
@@ -397,7 +415,8 @@ export async function runSource11Native(options:OrchestrateOptions):Promise<Scen
     attributionScope:graded?.attributionScope??graded?.primaryMeasurement??null}} as any,
   totalScore:score,deterministicScore:score,axisCoverage:observed?1:0,axisScores:observed?(graded.groupScores??{}):{},
   environmentError:!observed&&(failure!==null||capture?.protectedInput===false),humanReviewRequired:!observed,formatParseSuccess:!!capture?.parseSucceeded||(observed&&!graded.parseError),safetyLevel:'safe',escalated:false,runCount:1,
-  scoreHistory:observed?[score]:[],verdictHistory:[],evidence:[...(crash?crash.evidence:[observed?'QUALIFIED_NATIVE_FROZEN_NORMAL_GRADE: '+(graded.exactScore??score):failure?.startsWith('DOCKER_NOT_READY:')?'ENVIRONMENT_ERROR: '+failure:
+  scoreHistory:observed?[score]:[],verdictHistory:[],evidence:[...(crash?crash.evidence:[observed?(guardedProject?'QUALIFIED_NATIVE_REVIEW_040_GRADE: ':'QUALIFIED_NATIVE_FROZEN_NORMAL_GRADE: ')+(graded.exactScore??score):
+   guardedProject&&graded?.reviewError?'GRADING_UNAVAILABLE: '+graded.reviewError:failure?.startsWith('DOCKER_NOT_READY:')?'ENVIRONMENT_ERROR: '+failure:
     pendingSemanticReview?'GRADING_UNAVAILABLE: PENDING_EXACT_ANSWER_CERTIFICATE':isPythonRuntimeFailure(failure)?
     'GRADING_UNAVAILABLE: PYTHON_RUNTIME_UNAVAILABLE':'GRADING_UNAVAILABLE: QUALIFIED_NATIVE_NO_VALID_PHYSICAL_ARTIFACT']),
    'QUALIFIED_NATIVE_EXECUTION_RECORD: '+out],startedAt,finishedAt:new Date().toISOString()};

@@ -38,7 +38,7 @@ export interface CallModelOptions extends GenerationTraceOptions {
   systemPrompt?: string;
   userPrompt: string;
   /** Prior user/assistant turns for a progressive exam; final userPrompt follows them. */
-  priorMessages?: ModelChatMessage[];
+  priorMessages?: Array<{ role: 'user' | 'assistant'; content: string }>;
   /** Complete conversation after the system prompt, including actual tool results. */
   messages?: ModelChatMessage[];
   tools?: ModelToolDefinition[];
@@ -156,7 +156,9 @@ export function buildOpenAIResponsesPayload(
 ): Record<string, unknown> {
   const instructionsParts: string[] = [];
   const input: Array<Record<string, unknown>> = [];
-  const previousResponseId = options.params.extra?.previous_response_id;
+  // Exam parts, including P1 with an empty prior, own their entire transcript.
+  const previousResponseId = options.priorMessages !== undefined && !options.messages
+    ? undefined : options.params.extra?.previous_response_id;
   const continuing = typeof previousResponseId === 'string' && previousResponseId.length > 0;
   let previousAssistant = -1;
   if (continuing) {
@@ -298,9 +300,9 @@ export function parseOpenAIResponsesResult(data: Record<string, unknown>, latenc
 async function callModelOpenAIResponses(options: CallModelOptions, recorder: GenerationRecorder): Promise<ModelResponse> {
   const { config, params, systemPrompt, userPrompt, signal, constraints } = options;
   const startTime = Date.now();
-  const { controller, timeoutId, timeoutMs, cleanup } = buildTimeout(constraints, params, signal);
   const { messages } = buildMessages(config, params, systemPrompt, userPrompt, constraints, options.priorMessages, options.messages, options.exactNativeMessages);
   const body = buildOpenAIResponsesPayload(options, messages);
+  const { controller, timeoutId, timeoutMs, cleanup } = buildTimeout(constraints, params, signal);
 
   const url = `${config.baseUrl.replace(/\/$/, '')}/responses`;
   const headers = buildHeaders(config);
@@ -374,8 +376,8 @@ async function callModelNonStreaming(options: CallModelOptions, recorder: Genera
   const startTime = Date.now();
   const effectiveParams = applyCachedExplicitCeiling(config, params);
 
-  const { controller, timeoutId, timeoutMs,cleanup } = buildTimeout(constraints, effectiveParams, signal);
   const { messages, defaultMaxTokens } = buildMessages(config, effectiveParams, systemPrompt, userPrompt, constraints, options.priorMessages, options.messages,options.exactNativeMessages);
+  const { controller, timeoutId, timeoutMs,cleanup } = buildTimeout(constraints, effectiveParams, signal);
 
   const body: Record<string, unknown> = {
     model: config.name,
@@ -396,7 +398,7 @@ async function callModelNonStreaming(options: CallModelOptions, recorder: Genera
       redirect: 'error',
       method: 'POST',
       headers,
-      body: recorder.request(finalizeRequestBody(body, effectiveParams, constraints, config.baseUrl), effectiveParams, constraints),
+      body: recorder.request(finalizeRequestBody(body, effectiveParams, constraints, config.baseUrl), effectiveParams, constraints, messages),
       signal: controller.signal,...(dispatcher?{dispatcher}:{}),
     });
 
@@ -410,7 +412,7 @@ async function callModelNonStreaming(options: CallModelOptions, recorder: Genera
           redirect: 'error',
           method: 'POST',
           headers,
-          body: recorder.request(finalizeRequestBody(clampedBody, clampedParams, constraints, config.baseUrl), clampedParams, constraints),
+          body: recorder.request(finalizeRequestBody(clampedBody, clampedParams, constraints, config.baseUrl), clampedParams, constraints, messages),
           signal: controller.signal,...(dispatcher?{dispatcher}:{}),
         });
         recorder.headers(response);
@@ -451,8 +453,8 @@ async function callModelStreaming(options: CallModelOptions, recorder: Generatio
   const requestStartTime = Date.now();
   const effectiveParams = applyCachedExplicitCeiling(config, params);
 
-  const { controller, timeoutId, timeoutMs,cleanup } = buildTimeout(constraints, effectiveParams, signal,options.externalTimeout);
   const { messages, defaultMaxTokens } = buildMessages(config, effectiveParams, systemPrompt, userPrompt, constraints, options.priorMessages, options.messages,options.exactNativeMessages);
+  const { controller, timeoutId, timeoutMs,cleanup } = buildTimeout(constraints, effectiveParams, signal,options.externalTimeout);
 
   const body: Record<string, unknown> = {
     model: config.name,
@@ -474,7 +476,7 @@ async function callModelStreaming(options: CallModelOptions, recorder: Generatio
       redirect: 'error',
       method: 'POST',
       headers,
-      body: recorder.request(finalizeRequestBody(body, effectiveParams, constraints, config.baseUrl), effectiveParams, constraints),
+      body: recorder.request(finalizeRequestBody(body, effectiveParams, constraints, config.baseUrl), effectiveParams, constraints, messages),
       signal: controller.signal,...(dispatcher?{dispatcher}:{}),
     });
 
@@ -484,14 +486,14 @@ async function callModelStreaming(options: CallModelOptions, recorder: Generatio
       const clampedParams = resolveClampedExplicitParams(config, effectiveParams, response.status, errorText);
       if (clampedParams) {
         const clampedBody = { ...body, max_tokens: clampedParams.maxTokens };
-        return await fetchAndParseStream(url, headers, JSON.parse(finalizeRequestBody(clampedBody, clampedParams, constraints, config.baseUrl)), controller.signal, requestStartTime, timeoutMs, clampedParams.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher,clampedParams,constraints);
+        return await fetchAndParseStream(url, headers, JSON.parse(finalizeRequestBody(clampedBody, clampedParams, constraints, config.baseUrl)), controller.signal, requestStartTime, timeoutMs, clampedParams.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher,clampedParams,constraints,messages);
       }
       // 如果不支持 stream_options，回退到不带 stream_options 的流式
       if (options.retryUnsupportedStreamOptions!==false && response.status === 400 && errorText.includes('stream_options')) {
         console.warn(`[caller] Provider doesn't support stream_options, retrying without it`);
         const body2 = { ...body };
         delete (body2 as Record<string, unknown>).stream_options;
-        return await fetchAndParseStream(url, headers, JSON.parse(finalizeRequestBody(body2, effectiveParams, constraints, config.baseUrl)), controller.signal, requestStartTime, timeoutMs, effectiveParams.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher,effectiveParams,constraints);
+        return await fetchAndParseStream(url, headers, JSON.parse(finalizeRequestBody(body2, effectiveParams, constraints, config.baseUrl)), controller.signal, requestStartTime, timeoutMs, effectiveParams.reasoningBudgetManagedByProvider ? undefined : constraints?.maxReasoningTokens,options.onGenerationProgress,recorder,dispatcher,effectiveParams,constraints,messages);
       }
       throw new Error(`Model API error ${response.status}: ${errorText}`);
     }
@@ -519,12 +521,13 @@ async function fetchAndParseStream(
   dispatcher?:ReturnType<typeof requestDispatcher>,
   params?: ModelParams,
   constraints?: EvalConstraints,
+  expectedMessages?: readonly ModelChatMessage[],
 ): Promise<ModelResponse> {
   const response = await fetch(url, {
     redirect: 'error',
     method: 'POST',
     headers,
-    body: recorder ? recorder.request(JSON.stringify(body), params, constraints) : JSON.stringify(body),
+    body: recorder ? recorder.request(JSON.stringify(body), params, constraints, expectedMessages) : JSON.stringify(body),
     signal,...(dispatcher?{dispatcher}:{}),
   });
   recorder?.headers(response);
@@ -698,13 +701,13 @@ async function parseStreamResponse(
             onProgress?.({channel:'answer',chars:text.length});
           }
 
-          const rc = delta?.reasoning_content || delta?.reasoning;
+          const rc = readReasoningText(delta);
           if (rc) {
             if (firstTokenTime === 0) firstTokenTime = Date.now();
             lastTokenTime = Date.now();
-            reasoningContent += String(rc);
-            recorder?.observe('reasoning', String(rc));
-            onProgress?.({channel:'reasoning',chars:String(rc).length});
+            reasoningContent += rc;
+            recorder?.observe('reasoning', rc);
+            onProgress?.({channel:'reasoning',chars:rc.length});
             // I3 硬截断：reasoning 估算 token 超预算 → 停止读流，保留已有 content
             if (
               maxReasoningTokens != null &&
@@ -823,7 +826,8 @@ function buildTimeout(
 
 /** Fingerprint the actual message builder and constraint wording for frozen comparisons. */
 export function messageContractImplementation():string {
-  return buildMessages.toString()+'\n'+buildConstraintInstructions.toString()+'\n'+requestPolicyImplementation();
+  return [buildMessages, buildConstraintInstructions, fillExtraParams, fillTools, readReasoningText]
+    .map(fn => fn.toString()).concat(requestPolicyImplementation()).join('\n');
 }
 export function buildMessages(
   config: ModelConfig,
@@ -831,10 +835,13 @@ export function buildMessages(
   systemPrompt: string | undefined,
   userPrompt: string,
   constraints: EvalConstraints | undefined,
-  priorMessages: ModelChatMessage[] = [],
+  priorMessages: NonNullable<CallModelOptions['priorMessages']> = [],
   conversation?: ModelChatMessage[],
   exactNativeMessages=false,
 ): { messages: ModelChatMessage[]; defaultMaxTokens: number } {
+  if (priorMessages.length && (conversation || exactNativeMessages)) {
+    throw Error('AMBIGUOUS_CONVERSATION_HISTORY');
+  }
   const REASONING_DEFAULT_TOKENS = 32768;
   const NORMAL_DEFAULT_TOKENS = 8192;
   const isReasoningModel = config.reasoningModel === true;
@@ -854,7 +861,14 @@ export function buildMessages(
   }
   if (!exactNativeMessages&&conversation) messages.push(...conversation);
   else if(!exactNativeMessages) {
-    messages.push(...priorMessages);
+    // Cross-question context is a public transcript, even when a caller
+    // supplies richer objects. Preserve the exam's chosen answer verbatim.
+    for (const { role, content } of priorMessages) {
+      if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') {
+        throw Error('INVALID_PROGRESSIVE_HISTORY');
+      }
+      messages.push({ role, content });
+    }
     messages.push({ role: 'user', content: userPrompt });
   }
 
@@ -880,11 +894,14 @@ function fillExtraParams(body: Record<string, unknown>, params: ModelParams): vo
   if (params.topP != null) body.top_p = params.topP;
   if (params.stop) body.stop = params.stop;
   if (params.extra) {
-    Object.assign(body, params.extra);
+    // Model extras must never substitute history, including on exam part 1.
+    const { messages: _messages, toolHistoryPolicy: _internal, ...extras } = params.extra;
+    Object.assign(body, extras);
   }
 }
 
 function fillTools(body: Record<string, unknown>, options: CallModelOptions, messages: ModelChatMessage[], maxTokens: number): void {
+  if (options.priorMessages !== undefined && !options.messages) delete body.previous_response_id;
   if (options.tools === undefined && options.messages === undefined) return;
   // Provider extras cannot replace the frozen conversation, model or budget.
   body.model = options.config.name;
@@ -937,13 +954,18 @@ function extractTokenUsage(chunk: Record<string, unknown>): TokenUsage {
     source: [u.prompt_tokens, u.completion_tokens, t.prompt_n, t.cache_n, t.predicted_n].some(value => typeof value === 'number') ? 'provider' : undefined };
 }
 
+function readReasoningText(message: Record<string, unknown> | undefined): string | undefined {
+  for (const value of [message?.reasoning_content, message?.reasoning]) {
+    if (typeof value === 'string' && value.length) return value;
+  }
+  return undefined;
+}
+
 function parseNonStreamingResponse(data: Record<string, unknown>, latencyMs: number): ModelResponse {
   const choice = (data.choices as Array<Record<string, unknown>>)?.[0];
   const message = choice?.message as Record<string, unknown> | undefined;
 
-  const reasoningContent = (message?.reasoning_content as string)
-    || (message?.reasoning as string)
-    || undefined;
+  const reasoningContent = readReasoningText(message);
 
   const content = (message?.content as string) || '';
   // Preserve a missing final answer rather than grading internal reasoning as the answer.
@@ -1040,7 +1062,8 @@ export async function callModelWithRetry(
       const generationError = err as GenerationError;
       const partial = generationError.partialResponse;
       if (partial) { generationError.partialResponse = includeAttempts(partial); failed.push(partial); }
-      if (options.signal?.aborted || partial?.generationDiagnostics?.at(-1)?.httpStatus === 429) throw err;
+      if (options.signal?.aborted || partial?.generationDiagnostics?.at(-1)?.httpStatus === 429 ||
+          /^(INVALID_PROGRESSIVE_HISTORY|AMBIGUOUS_CONVERSATION_HISTORY|CHAT_HISTORY_)/.test(lastError.message)) throw err;
       // A timeout establishes a limit, not its cause. Preserve evidence and avoid multiplying the cost.
       const isTimeout =
         (err as Error)?.name === 'AbortError'

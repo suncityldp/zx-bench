@@ -22,6 +22,7 @@ import {
   goFrontierEvaluator,
   goIter17Evaluator,
   goSix60Evaluator,
+  goSixDiagnosticEvaluator,
   goSixEvaluator,
   hallucinationResistanceEvaluator,
   citationAwareHallucinationEvaluator,
@@ -103,7 +104,8 @@ export function registerEvaluators() {
   registerEvaluator(goDecisionProfileEvaluator);
   registerEvaluator(goFrontierEvaluator);
   registerEvaluator(goSixEvaluator);
-  registerEvaluator(goSix60Evaluator);
+  registerEvaluator(goSixDiagnosticEvaluator);
+  registerEvaluator(goSix60Evaluator); // Keep unversioned lookups on the historical default.
   registerEvaluator(freeboardEvaluator);
   registerEvaluator(reviewedEvidenceEvaluator);
   registerEvaluator(agentLoopTraceEvaluator);

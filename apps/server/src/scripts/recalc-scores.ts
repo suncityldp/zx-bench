@@ -134,7 +134,7 @@ async function main() {
 
     const newSummary = {
       ...oldSummary,
-      scoringVersion: SCORING_VERSION,
+      scoringVersion: assessment?.scoringVersion ?? SCORING_VERSION,
       measuredScore: assessment?.measuredScore, penalizedScore: assessment?.penalizedScore,
       totalScenarios: frozen?.length ?? results.length,
       completedScenarios: results.length,

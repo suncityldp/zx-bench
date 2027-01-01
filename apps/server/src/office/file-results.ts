@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
-import {computeDifficultyWeightedDimAvgs,scoreOfficeDelivery,scoreOfficeRubric,scoreOfficeChecks} from '@zxbench/core';
+import {D1_VERSION,officeDifficultyOverrides,computeDifficultyWeightedDimAvgs,scoreOfficeDelivery,scoreOfficeRubric,scoreOfficeChecks} from '@zxbench/core';
 import type {OfficeDecision,OfficeWorkflowRun} from '@zxbench/types';
 import {officeProfile} from '../officeComposite.js';
 
@@ -29,6 +29,14 @@ async function checkedJSON(file:string|URL, expected:string) {
   const bytes=await fs.readFile(file);
   if(createHash('sha256').update(bytes).digest('hex')!==expected) throw Error('Office evidence hash mismatch');
   return JSON.parse(bytes.toString('utf8'));
+}
+
+// Pin the scorer independently of the submitted files and the immutable assignment release.
+const officeScoringVersion='scoring14.20261231.1';
+const officeScoringProfile='2e12e1d8c929683af3ca56b22a29e6af51fa6362bb1f1b77a5523a29d7380e75';
+const revisionKeys=['scoringVersion','scoringProfileSha256','originalSourceResultSha256'] as const;
+function hasRevision(value:Record<string,unknown>){
+  return revisionKeys.some(key=>Object.hasOwn(value,key));
 }
 
 export type FileSuite = 'v1'|'v2'|'formal'|'formal-1.1'|'formal-1.1.1'|'formal-1.2'|'formal-2.0'|'formal-2.1'|'formal-2.1.1'|'formal-2.1.2'|'formal-2.1.3';
@@ -202,6 +210,9 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
     }
     let items:{requirementId:string;decision:OfficeDecision}[]=[];
     let rubric;
+    let scoringEvidence;
+    if(hasRevision(record)&&(!record.evaluationSha256||!record.receiptSha256||!current))
+      throw Error('Office scoring revision requires a complete 2.1 receipt');
     if(record.evaluationSha256){
       const first=await checkedJSON(path.join(base,'first-evaluation.json'),record.evaluationSha256);
       if(first.trustedReceiptSha256!==record.receiptSha256)throw Error('Office evaluation receipt mismatch');
@@ -224,9 +235,39 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
         const valid=items.find(item=>item.requirementId==='public-inputs')?.decision==='pass'
           && !(source.preflight_checks??[]).some((check:{passed:boolean})=>check.passed!==true);
         const spec=rubrics[record.caseId];
+        const revised=hasRevision(record)||hasRevision(first)||Object.hasOwn(source,'scoringRevision');
+        if(revised&&(!spec||!current||!record.receiptSha256))throw Error('Missing office scoring contract or receipt');
         if(spec){
           const contract=await checkedJSON(path.join(config.officeDataRoot,spec.file??path.join('formal-development-v2','rubrics',record.caseId+'.json')),spec.sha256);
           if(release&&contract.manifestSha256!==release.cases.find(c=>c.id===record.caseId)?.manifestSha256)throw Error('Office release rubric belongs to another packet');
+          if(revised){
+            const proof=source.scoringRevision;
+            if(!proof||proof.scoringVersion!==officeScoringVersion||proof.scoringProfileSha256!==officeScoringProfile
+              ||typeof proof.originalSourceResultSha256!=='string'||!/^[0-9a-f]{64}$/.test(proof.originalSourceResultSha256)
+              ||revisionKeys.some(key=>record[key]!==proof[key]||first[key]!==proof[key])
+              ||proof.caseId!==record.caseId||first.caseId!==record.caseId||contract.caseId!==record.caseId
+              ||proof.manifestSha256!==record.manifestSha256||proof.rubricSha256!==spec.sha256
+              ||!/^OFF-R-(001|014|015|018|020|021|022|025|027|028)$/.test(record.caseId))
+              throw Error('Office scoring revision does not match the release or receipt');
+            const original=await checkedJSON(path.join(base,'source-evaluation.original.json'),proof.originalSourceResultSha256);
+            const expected=Object.keys(contract.checks).sort();
+            for(const result of [original,source]){
+              if(!Array.isArray(result.checks)||result.checks.length!==expected.length
+                ||result.checks.some((item:{passed:unknown})=>typeof item.passed!=='boolean')
+                ||result.checks.map((item:{name:string})=>item.name).sort().some((name:string,i:number)=>name!==expected[i]))
+                throw Error('Office scoring criteria differ from the release');
+            }
+            if(items.length!==expected.length+1||!items.some(item=>item.requirementId==='public-inputs')
+              ||source.checks.some((check:{name:string;passed:boolean})=>
+                items.find(item=>item.requirementId===check.name)?.decision!==(check.passed?'pass':'fail'))
+              ||JSON.stringify(original.preflight_checks)!==JSON.stringify(source.preflight_checks))
+              throw Error('Office revised checks and evaluation differ');
+            scoringEvidence={
+              scoringVersion:proof.scoringVersion,scoringProfileSha256:proof.scoringProfileSha256,
+              originalSourceResultSha256:proof.originalSourceResultSha256,
+              originalScore:scoreOfficeChecks(contract,original.checks,Boolean(original.scoring?.output_gate_failures?.length),valid),
+            };
+          }
           rubric=scoreOfficeChecks(contract,source.checks,Boolean(source.scoring?.output_gate_failures?.length),valid,
             contract.citationRowIds==='submission-defined'?citationName:undefined);
         } else rubric=scoreOfficeRubric(0,1,false);
@@ -280,7 +321,7 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
         replayRequestId=replay.requestId;
       }
     }
-    let requestProfile:string|undefined;
+    let requestProfile:string|undefined, difficultyVersion:string|undefined;
     if(current && cohort==='formal'){
       const id=replayRequestId??record.modelRequestId;
       if(typeof record.batchId!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(record.batchId)
@@ -291,6 +332,10 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
         ||request.caseId!==record.caseId||request.product!==record.product
         ||typeof request.name!=='string'||typeof request.baseUrl!=='string')
         throw Error('Office request and execution identities differ');
+      if(request.difficultyVersion!==undefined){
+        if(suite!=='formal-2.1.3'||request.difficultyVersion!==D1_VERSION)throw Error('Invalid Office difficulty version');
+        difficultyVersion=D1_VERSION;
+      }
       requestProfile=officeProfile(request.name,request.baseUrl);
     }
     let profile=verifiedRequestProfile;
@@ -309,11 +354,11 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
         if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;
       }
     }
-    return {id:dir.name,caseId:record.caseId,product:record.product,cohort,batchId:record.batchId??null,measurementIssue,replayRequestId,requestProfile,profile,provenance:record.provenance??'unclassified',imageId:record.imageId,receiptSha256:record.receiptSha256,
+    return {id:dir.name,caseId:record.caseId,product:record.product,cohort,batchId:record.batchId??null,measurementIssue,replayRequestId,requestProfile,difficultyVersion,profile,provenance:record.provenance??'unclassified',imageId:record.imageId,receiptSha256:record.receiptSha256,
       evaluationSha256:record.evaluationSha256,reviewRunId:record.managedRunId,firstDecision:record.decision,reason:record.reason,
       delivered:Boolean(record.receiptSha256),timeLimited:Boolean(record.timeLimitSha256),invalidToolCall:Boolean(record.invalidToolCallSha256),
       truncatedAnswer:Boolean(record.truncatedAnswerSha256),
-      score:rubric??scoreOfficeDelivery(items)};
+      ...scoringEvidence,score:rubric??scoreOfficeDelivery(items)};
   });
   // Partition candidate cohorts by explicit batchId so separate runs never silently mix;
   // formal batched runs use chronological first valid attempt per case to prevent cherry-picking.
@@ -327,6 +372,9 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
   }
   const modelScores=[...groups.values()].map(group=>{
     const batchId:string|null=group[0].batchId??null;
+    const difficultyVersion=group[0].difficultyVersion;
+    if(group.some(row=>row.difficultyVersion!==difficultyVersion))throw Error('Mixed Office difficulty contracts in batch');
+    const overrides=officeDifficultyOverrides(difficultyVersion,release?.cases??[]);
     const strictFirstAttempt=Boolean(release)&&group[0].cohort==='formal'&&(batchId!==null||current||suite==='formal-2.0');
     let deliveredCases=0;
     let timeoutCases=0;
@@ -357,13 +405,13 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
       if(attempts.every(r=>r.timeLimited))timeoutCases+=1;
       return [{scenarioId:task.id,dimension:'office',totalScore:average}];
     });
-    const score=computeDifficultyWeightedDimAvgs(results,difficulty).get('office')??null;
-    const deliveredQualityScore=computeDifficultyWeightedDimAvgs(deliveredResults,difficulty).get('office')??null;
+    const score=computeDifficultyWeightedDimAvgs(results,difficulty,undefined,overrides).get('office')??null;
+    const deliveredQualityScore=computeDifficultyWeightedDimAvgs(deliveredResults,difficulty,undefined,overrides).get('office')??null;
     const deliveryRate=results.length?Number((deliveredCases/results.length).toFixed(4)):null;
     const measured=group.filter(run=>!run.measurementIssue);
     const profileSet=new Set(measured.map(run=>run.profile));
     const verifiedProfile=compositeEvidence&&profileSet.size===1?measured[0]?.profile:undefined;
-    return {product:group[0].product,imageId:group[0].imageId,cohort:group[0].cohort,batchId,requestProfile:group[0].requestProfile,repeatedCases,
+    return {product:group[0].product,imageId:group[0].imageId,cohort:group[0].cohort,batchId,difficultyVersion,requestProfile:group[0].requestProfile,repeatedCases,
       attempts:group.length,measuredCases:results.length,verifiedProfile,
       requiredCases:cases.length,deliveredCases,timeoutCases,deliveryRate,deliveredQualityScore,
       measuredSubsetScore:score,officeScore:results.length===cases.length?score:null};
@@ -407,11 +455,12 @@ export async function officeFileResults(getReview:(id:string)=>Promise<OfficeWor
   }
   const displayedCases=expanded?reportCases.map(task=>({...task,calibration:baselineScores.get(task.id)})):reportCases;
   return {dimension:'office',suite,heldCases,formalEligible:Boolean(release),includedInOverallScore:false,releaseHash,
+    difficultyBindings:release?.cases.map(({id,manifestSha256})=>({id,manifestSha256})),
     ...(releaseHashes?{releaseHashes:[...releaseHashes]}:{}),
     release:release&&{version:release.version,sha256:releaseHash,separateCases:release.separateCases,
       ...(expanded?{originalPoolCalibration:release.calibrationSummary,
         retainedCases:release.cases.filter(c=>c.split==='historical').length,
         newCases:release.cases.filter(c=>c.split!=='historical').length,
         heldOutCases:release.cases.filter(c=>c.split==='holdout').length}:{calibrationSummary:release.calibrationSummary})},
-    weighting:current||suite==='formal-2.0'?'60 cases stratified 12/24/18/6 (20%/40%/30%/10%); ZXBench easy=1, medium=1.5, hard=2, adversarial=2.5. Formal runs score chronological first valid attempt per case.':suite==='formal-1.2'?'24 original cases use author-assigned difficulty. Retained cases keep their previous bands.':expanded?'Historical bands for 1.0. Preregistered bands for 30 additions. ZXBench easy=1, medium=1.5, hard=2.':release?'Frozen paired difficulty bands; ZXBench easy=1, medium=1.5, hard=2.':suite==='v2'?'ZXBench difficulty weights; WorkBuddy source labels and provisional medium for SpreadsheetBench refresh tasks. Repeated valid measurements are averaged within case.':'Equal case weights for the development suite; repeated measurements averaged within case.',cases:displayedCases,modelScores,runs,modelRequests};
+    weighting:suite==='formal-2.1.3'?'New D1 batches use frozen source weights (1 + D for calibrated cases). Earlier batches retain their original weights. First valid attempt per case.':current||suite==='formal-2.0'?'60 cases stratified 12/24/18/6 (20%/40%/30%/10%); ZXBench easy=1, medium=1.5, hard=2, adversarial=2.5. Formal runs score chronological first valid attempt per case.':suite==='formal-1.2'?'24 original cases use author-assigned difficulty. Retained cases keep their previous bands.':expanded?'Historical bands for 1.0. Preregistered bands for 30 additions. ZXBench easy=1, medium=1.5, hard=2.':release?'Frozen paired difficulty bands; ZXBench easy=1, medium=1.5, hard=2.':suite==='v2'?'ZXBench difficulty weights; WorkBuddy source labels and provisional medium for SpreadsheetBench refresh tasks. Repeated valid measurements are averaged within case.':'Equal case weights for the development suite; repeated measurements averaged within case.',cases:displayedCases,modelScores,runs,modelRequests};
 }

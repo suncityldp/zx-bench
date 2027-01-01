@@ -1,3 +1,4 @@
+import { D1_VERSION } from '@zxbench/types';
 import { useLeaderboard } from '../utils/useLeaderboard';
 import PageIntro from '../components/PageIntro';
 import { useState } from 'react';
@@ -35,6 +36,7 @@ interface DimensionScore {
 }
 
 interface LeaderboardEntry {
+  scoringVersion?: string;
   comparison?:{cohort:string|null;rank:number|null;status:string;missing:string[];warnings?:string[]};
   measurement?:{byState:Record<string,number>;measured:number;expected:number};
   componentScores?:Record<string,DimensionScore>;
@@ -169,6 +171,9 @@ export default function Leaderboard({officeEnabled=true}:{officeEnabled?:boolean
         <div>
           <span style={{ fontWeight: 600 }}>{name}</span>
           <div style={{ fontSize: 11, color: 'var(--text-helper)' }}>{record.provider}</div>
+          {record.scoringVersion && <Tag>{record.scoringVersion === D1_VERSION
+            ? (lang === 'en' ? 'D1 · continuous' : 'D1 · 连续难度')
+            : (lang === 'en' ? 'Legacy weights' : '原权重')}</Tag>}
         </div>
       ),
     },

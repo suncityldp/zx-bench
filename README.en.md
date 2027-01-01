@@ -1,12 +1,14 @@
 <h1 align="center"><img src="docs/assets/zxbench-hero.webp" width="320" alt="ZXBench"></h1>
 
-[简体中文](README.md) · [Download v0.4.4](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.4) · [Deploy](#deploy) · [60 Office tasks](docs/office-webui.md#english) · [11 dimensions](#11-dimensions-on-the-composite-leaderboard) · [WebUI](#webui-screenshots) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
+[简体中文](README.md) · [Download v0.4.5](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.5) · [Deploy](#deploy) · [60 Office tasks](docs/office-webui.md#english) · [11 dimensions](#11-dimensions-on-the-composite-leaderboard) · [WebUI](#webui-screenshots) · [Confidence and self-assessment](#confidence-and-self-assessment) · [Changelog](CHANGELOG.md)
 
 **Compare models on the same tasks. See what they delivered, how long it took, and how accurately they judged their own answers.**
 
 ZXBench runs locally and connects to inference servers and model APIs. The composite leaderboard covers **1,100 tasks across 11 dimensions**. Ten general dimensions account for 1,040 task instances, and Office Deliverables adds another 60. Open an individual result to inspect the answer, tool calls, grading evidence and token usage.
 
-**New in v0.4.4.** Select a model in the WebUI and click **Start 60 tasks**. ZXBench downloads missing Office files and Docker images, installs them and checks the environment. If a run stops, resume the same batch. [Office setup guide](docs/office-webui.md#english)
+**v0.4.5 introduces continuous difficulty.** The 1,100 tasks represent **1,035 source questions**. Each calibrated question has a frozen difficulty value D. New evaluations use these weights, while existing results keep their original scoring rules. [Method and upgrade notes](docs/continuous-difficulty.md#english)
+
+**Run Office from the WebUI.** Select a model in the WebUI and click **Start 60 tasks**. ZXBench downloads missing Office files and Docker images, installs them and checks the environment. If a run stops, resume the same batch. [Office setup guide](docs/office-webui.md#english)
 
 ## Pick a starting point
 
@@ -48,7 +50,9 @@ ZXBench runs locally and connects to inference servers and model APIs. The compo
 
 **Agent Execution** pools 88 workflow and 30 multi-turn tasks across 89 source questions. All sources share one weighted denominator worth 11% of the general score. Multi-turn tasks have no separate weight. **Office Deliverables** reports the delivery rate and the quality of submitted files separately. [See the scoring code](apps/server/src/officeComposite.ts).
 
-The 1,040 general instances come from 975 source questions. ZXBench groups results by source before applying difficulty and other weights. The fixed-denominator score assigns zero to unmeasured sources. A pass requires a measured score of at least 60 and all critical checks to pass.
+The 975 general sources comprise 910 single-instance questions and 65 with two instances each. Average the variants of a source first. Adding 60 Office sources gives 1,035 independent scoring units. The fixed-denominator score assigns zero to unmeasured sources. A pass requires a measurement, a score of at least 60 and all critical checks.
+
+Across the two suites, **982 sources have matched calibration data**. A regular calibrated source receives weight **1 + D**, where D is estimated average fractional point loss. The 20 long tasks keep weight 3. The 53 sources without complete calibration data retain their original weights. Attack-level multipliers still apply once. The [frozen table](packages/core/src/continuousTable.ts) is shared across models. Only compatible General and Office scoring versions can enter the composite leaderboard.
 
 **Long tasks** include 10 refactors, 8 debugging tasks and 2 feature implementations. **Progressive tasks** carry the previous prompts and committed answers into the next stage. There are 34 sequences of four stages, or 136 linked questions, plus 12 independent parts. These tasks already count toward the general score.
 
@@ -82,7 +86,7 @@ For existing data, the [offline comparison tool](scripts/paired-confidence.mjs) 
 
 ## Deploy
 
-Use Node.js 22.15+, pnpm 11.21.0 and Python 3.12+. Extract the [v0.4.4 source archive](https://github.com/suncityldp/zx-bench/releases/download/v0.4.4/zxbench-0.4.4.zip). Run these commands in the directory containing the root `package.json`.
+Use Node.js 22.15+, pnpm 11.21.0 and Python 3.12+. Extract the [v0.4.5 source archive](https://github.com/suncityldp/zx-bench/releases/download/v0.4.5/zxbench-0.4.5.zip). Run these commands in the directory containing the root `package.json`.
 
 ```sh
 python -m pip install -r data/execution/requirements.txt
@@ -116,9 +120,9 @@ Open <http://127.0.0.1:3001>. In Settings, add the model name, endpoint and any 
 | --- | --- |
 | Docker and engineering | Use Linux AMD64 with the containerd image store. For a full setup, run `pnpm runtime:program` before `pnpm runtime:prepare`. The source archive includes the pinned Bash image for 24 CLI and 2 tool tasks in edition 040. [Import and verify](docs/docker-deployment-troubleshooting.md#cli-040) |
 | Full grading environment | Run `pnpm runtime:scoring`, install Chromium and OpenSSL, and put `openssl` on PATH |
-| Office 2.1.3 | v0.4.4 supports [automatic setup and resume in the WebUI](docs/office-webui.md#english). For v0.4.2 and v0.4.3, use the [CLI guide](docs/release-v0.4.2.md#english). Third-party terms apply. WorkBuddy Bench is not intended for use within the European Union. |
+| Office 2.1.3 | v0.4.5 supports [automatic setup and resume in the WebUI](docs/office-webui.md#english). For v0.4.2 and v0.4.3, use the [CLI guide](docs/release-v0.4.2.md#english). Third-party terms apply. WorkBuddy Bench is not intended for use within the European Union. |
 | Go | The complete suite requires KataGo and Python. Follow the [optional resource guide](docs/install-optional-resources-v0.3.md) |
 
 Before upgrading, back up the SQLite and calibration databases, `apps/server/.env` and encryption keys. If you use Office, also keep the [Office data and batch records](docs/office-webui.md#english). Migrate a copy and check historical answers before switching the service.
 
-[Release notes](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.4) · [Task origins and validation](docs/question-origins-v0.3.md) · [Optional resources](docs/install-optional-resources-v0.3.md) · [License](LICENSE)
+[Release notes](https://github.com/suncityldp/zx-bench/releases/tag/v0.4.5) · [Task origins and validation](docs/question-origins-v0.3.md) · [Optional resources](docs/install-optional-resources-v0.3.md) · [License](LICENSE)

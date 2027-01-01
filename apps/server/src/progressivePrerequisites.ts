@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
+import type { PrismaClient } from '@prisma/client';
 import { buildProgressiveHistory, progressiveMemberIds, snapshotHash, verifyBenchmarkPack } from '@zxbench/core';
 import type { RunManifest, Scenario } from '@zxbench/types';
+import { selectLatestScenarioResults } from './resultSelection.js';
 
 /** Explicit, immutable opt-in for context omitted from an independent subset. */
 export interface FrozenPrerequisiteBinding {
@@ -164,4 +166,48 @@ export function buildSubsetProgressiveHistory(
     });
   }
   return buildProgressiveHistory(current, scenarios, results);
+}
+
+/** One loader per run or retry. Cache only the immutable parent, never the selected answers. */
+export function createProgressiveHistoryLoader(
+  db: Pick<PrismaClient, 'evalRun' | 'scenarioResult'>, run: FrozenRun,
+  selected: readonly Scenario[] | undefined, readBinding = readFrozenPrerequisiteBinding,
+): (current: Scenario, mode: 'run' | 'retry') => Promise<ReturnType<typeof buildProgressiveHistory>> {
+  const selectedIds = new Set(selected?.map(s => s.id));
+  let frozen: Promise<FrozenPrerequisites | undefined> | undefined;
+  const loadParent = async () => {
+    const binding = await readBinding(run.id);
+    if (!binding) return undefined;
+    const parent = await db.evalRun.findUniqueOrThrow({ where: { id: binding.parentRunId } });
+    const rows = await db.scenarioResult.findMany({
+      where: { evalRunId: parent.id, scenarioId: { in: binding.prerequisites.map(item => item.scenarioId) } },
+    });
+    const context = validateFrozenPrerequisites(run, parent, binding, rows);
+    console.log(`[Eval ${run.id}] Frozen read-only prerequisites from ${parent.id}: ${context.scenarios.map(item => item.id).join(',')}`);
+    return context;
+  };
+  return async (current, mode) => {
+    if (current.category !== 'ultra_progressive_exam') return [];
+    const { prior, later } = progressiveMemberIds(current, selected ?? []);
+    const { partNumber } = current.requirements as { partNumber: number };
+    if (!selected && partNumber > 1) throw new Error(`Missing frozen progressive pack: ${current.id}`);
+    if (mode === 'retry' && later.length && await db.scenarioResult.count({
+      where: { evalRunId: run.id, scenarioId: { in: later } },
+    })) throw new Error('A later progressive part already exists; rerun the whole group in order to preserve context');
+    if (partNumber === 1) return [];
+
+    // Reviewed IDs may be absent from the subset. Legacy IDs can include omitted parts.
+    const omitted = await (frozen ??= loadParent());
+    const ids = prior.filter(id => selectedIds.has(id));
+    const rows = ids.length ? await db.scenarioResult.findMany({
+      where: { evalRunId: run.id, scenarioId: { in: ids } },
+      select: { id: true, scenarioId: true, startedAt: true, finishedAt: true, modelOutput: true, environmentError: true },
+    }) : [];
+    const results = new Map(selectLatestScenarioResults(rows).map(row => [row.scenarioId, {
+      modelOutput: row.modelOutput, environmentError: row.environmentError,
+    }]));
+    const messages = buildSubsetProgressiveHistory(current, selected!, results, omitted);
+    console.log(`[Eval ${run.id}] ${current.id} progressive history: ${messages.length} messages, sha256=${snapshotHash(messages)}`);
+    return messages;
+  };
 }

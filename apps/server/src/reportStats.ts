@@ -145,7 +145,7 @@ interface WeightedSourceUnit {
 function buildWeightedUnitsFromSnapshot(scenarios: Scenario[]): {
   units: Array<WeightedSourceUnit & { memberIds: string[] }>;
 } {
-  const weightInputs: Array<{ id: string; difficulty?: string; category?: string; requirements?: unknown }> = [];
+  const weightInputs: Parameters<typeof buildDimAvgWeightLookups>[0] = [];
   const groups = new Map<string, { scenario: Scenario; memberIds: string[] }>();
   const standalone: Scenario[] = [];
   for (const s of scenarios) {
@@ -164,6 +164,7 @@ function buildWeightedUnitsFromSnapshot(scenarios: Scenario[]): {
     const src = (scenario as Scenario & { benchmarkSource?: { dimension?: string; difficulty?: string; category?: string; requirements?: unknown } }).benchmarkSource!;
     weightInputs.push({
       id: key,
+      continuousDifficulty: scenario.benchmarkSource!.continuousDifficulty,
       difficulty: src.difficulty ?? scenario.difficulty,
       category: src.category ?? scenario.category,
       requirements: src.requirements ?? scenario.requirements,

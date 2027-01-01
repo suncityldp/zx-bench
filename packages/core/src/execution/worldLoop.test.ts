@@ -94,21 +94,21 @@ describe('world reply and termination contract', () => {
     const apiName = nativeToolName('read_file');
     mocks.call
       .mockResolvedValueOnce({
-        content: '',
+        content: '', reasoningContent: 'before-invalid-args',
         toolCalls: [{ id: 'c1', type: 'function', function: { name: apiName, arguments: '{}' } }],
         finishReason: 'tool_calls',
         usage: { inputTokens: 2, outputTokens: 3, totalTokens: 5 },
         latencyMs: 1,
       })
       .mockResolvedValueOnce({
-        content: '',
+        content: 'Reading.', reasoningContent: 'before-read',
         toolCalls: [{ id: 'c2', type: 'function', function: { name: apiName, arguments: '{"path":"a.txt"}' } }],
         finishReason: 'tool_calls',
         usage: { inputTokens: 2, outputTokens: 3, totalTokens: 5 },
         latencyMs: 1,
       })
       .mockResolvedValueOnce({
-        content: '',
+        content: '', reasoningContent: 'before-invalid-name',
         toolCalls: [{ id: 'c3', type: 'function', function: { name: 'read_file', arguments: '{"path":"a.txt"}' } }],
         finishReason: 'tool_calls',
         usage: { inputTokens: 2, outputTokens: 3, totalTokens: 5 },
@@ -124,7 +124,7 @@ describe('world reply and termination contract', () => {
         tools: [{ name: 'read_file', kind: 'read', path: '{path}', requiredArgs: { path: 'string' } }],
       },
       task: 'test',
-      modelConfig: config,
+      modelConfig: { ...config, name: 'Qwen4-35B-A3B', baseUrl: 'http://127.0.0.1:8282/v1' },
       maxTokens: 100,
       hardTimeoutMs: 10_000,
       toolProtocol: 'native',
@@ -135,6 +135,18 @@ describe('world reply and termination contract', () => {
     expect(trace.finalMessage).toBe('done');
     expect(trace.protocolRecovered).toBe(true);
     expect(trace.events).toHaveLength(1);
+    // Corrections keep the corresponding reasoning but never replay rejected calls.
+    const last = mocks.call.mock.calls[3][0].messages;
+    expect(last.slice(1)).toEqual([
+      {role:'assistant', content:'[无效工具调用]', reasoning_content:'before-invalid-args'},
+      {role:'user', content:expect.stringContaining('INVALID_ARG_path')},
+      {role:'assistant', content:'Reading.', reasoning_content:'before-read',
+        tool_calls:[{id:'c2', type:'function', function:{name:apiName, arguments:'{"path":"a.txt"}'}}]},
+      {role:'tool', tool_call_id:'c2', content:JSON.stringify(trace.events[0])},
+      {role:'user', content:'请给出最终结论'},
+      {role:'assistant', content:'[无效工具调用]', reasoning_content:'before-invalid-name'},
+      {role:'user', content:expect.stringContaining('TOOL_NOT_ALLOWED')},
+    ]);
     expect(trace.protocolAttempts).toEqual([
       { turn: 1, error: 'INVALID_ARG_path', correctionOffered: true },
       { turn: 3, error: 'TOOL_NOT_ALLOWED', correctionOffered: true },

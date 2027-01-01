@@ -1,3 +1,4 @@
+import { continuousWeight, D1_VERSION, type ContinuousDifficulty } from './continuousDifficulty.js';
 import {graderFailureReason} from './report/measurement.js';
 // ============================================================
 // 评分 / 聚合核心（纯函数，便于单元测试与回归）
@@ -10,6 +11,19 @@ import type { ScenarioResult, JudgeResult, Scenario } from '@zxbench/types';
 import { measurementFlag, readMeasurementEvidence, scoringBlocker } from './report/measurement.js';
 
 export const SCORING_VERSION = 'agent-workflow-pooled-v3';
+
+/** A run is bound to one aggregation contract. Never infer D1 from a historical ID. */
+export function scoringVersionFor(scenarios: ReadonlyArray<{benchmarkSource?: {continuousDifficulty?: ContinuousDifficulty}}> = []) {
+  let tagged = 0;
+  for (const s of scenarios) {
+    const d = s.benchmarkSource?.continuousDifficulty;
+    if (d === undefined) continue;
+    continuousWeight(d);
+    tagged++;
+  }
+  if (tagged && tagged !== scenarios.length) throw new Error('Mixed scoring contracts in benchmark pack');
+  return tagged ? D1_VERSION : SCORING_VERSION;
+}
 export const DIMENSION_WEIGHTS: Record<string, number> = {
   program: 0.17,
   reasoning_math: 0.12,    // 推理数学：通用智能底座
@@ -440,7 +454,7 @@ export interface DimAvgLookups {
  * 现统一由本函数提供查表语义，聚合交给 computeDifficultyWeightedDimAvgs。
  */
 export function buildDimAvgWeightLookups(
-  scenarios: Array<{ id: string; difficulty?: string | null; category?: string | null; requirements?: unknown }>,
+  scenarios: Array<{ id: string; difficulty?: string | null; category?: string | null; requirements?: unknown; continuousDifficulty?: ContinuousDifficulty }>,
 ): DimAvgLookups {
   const lookups: DimAvgLookups = {
     difficultyLookup: new Map(),
@@ -450,6 +464,10 @@ export function buildDimAvgWeightLookups(
   for (const s of scenarios) {
     if (s.difficulty) lookups.difficultyLookup.set(s.id, s.difficulty);
     if (s.category?.startsWith('long_task')) lookups.weightOverrideLookup.set(s.id, LONG_TASK_WEIGHT);
+    else if (s.continuousDifficulty !== undefined) {
+      const weight = continuousWeight(s.continuousDifficulty);
+      if (weight !== undefined) lookups.weightOverrideLookup.set(s.id, weight);
+    }
     const raw = s.requirements;
     const requirements = typeof raw === 'string'
       ? (() => { try { return JSON.parse(raw) as Record<string, unknown>; } catch { return null; } })()

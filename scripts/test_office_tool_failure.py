@@ -34,6 +34,28 @@ class OfficeToolFailure(unittest.TestCase):
                               json.dumps(dict(event="terminal", diagnostic=diag)))
         return self.runner.invalid_tool_call(self.root)
 
+    def test_transient_windows_lock_does_not_lose_a_receipt(self):
+        rename = Path.rename
+        attempts = []
+        def locked_once(staged, target):
+            attempts.append(target)
+            if len(attempts) == 1:
+                error = PermissionError("temporary lock")
+                error.winerror = 5
+                raise error
+            return rename(staged, target)
+        with patch.object(Path, "rename", locked_once):
+            result = self.replay("bad json")
+        self.assertGreaterEqual(len(attempts), 2)
+        self.assertEqual(result, self.replay("bad json"))
+
+    def test_permanent_receipt_lock_is_reported(self):
+        error = PermissionError("permanent lock")
+        error.winerror = 5
+        with patch.object(Path, "rename", side_effect=error), self.assertRaises(PermissionError):
+            self.replay("bad json")
+        self.assertFalse((self.root / "invalid-tool-call.json").exists())
+
     def test_only_verified_provider_wait_is_excluded_from_timeout(self):
         request = self.root / "request.json"
         data = json.loads(request.read_bytes())

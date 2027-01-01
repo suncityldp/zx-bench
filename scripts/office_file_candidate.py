@@ -186,6 +186,9 @@ def finalize(case,directory,summary):
             if not first.exists():
                 with first.open('x',encoding='utf-8') as output:
                     json.dump(result,output,ensure_ascii=False,indent=2)
+            if 'scoringVersion' in result:
+                summary.update({key: result[key] for key in (
+                    'scoringVersion','scoringProfileSha256','originalSourceResultSha256')})
             summary.update(decision=result['overallAcceptance'], evaluationSha256=sha(directory / 'first-evaluation.json'))
             if summary.get('provenance') == 'candidate' and (not summary.get('fileReleaseSha256') or (ROOT/'data/office/workflow-registry.json').is_file()):
                 summary['managedRunId'] = publish_for_review(directory, summary, main[0])

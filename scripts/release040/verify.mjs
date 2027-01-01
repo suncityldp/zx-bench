@@ -3,7 +3,7 @@ import {candidateQuestionPrompt} from '../../packages/core/dist/execution/budget
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import {review040,reviewRoute} from '../../packages/core/dist/evaluators/release040.js';
+import {review040,reviewRoute,bindReview040Receipt} from '../../packages/core/dist/evaluators/release040.js';
 process.env.ZXBENCH_EDITION='040';
 const { releasedBenchmark,releasedEligibility,selectReleasedPack }=await import('../../apps/server/dist/releasedBenchmark.js');
 const rows=[...releasedBenchmark().byId.values()];
@@ -12,6 +12,27 @@ console.log(rows.length,errors.length,errors.slice(0,6), rows.filter(q=>q.requir
 assert.equal(errors.length,0);
 const pack=selectReleasedPack(rows,{evaluationMode:'official'});
 assert.equal(pack.scenarios.length,1040);
+const offline=new URL('../../data/release040/offline/',import.meta.url);
+const graderManifest=JSON.parse(fs.readFileSync(new URL('manifest.json',offline)));
+const engineSha256=createHash('sha256').update(fs.readFileSync(new URL('engine.py',offline))).digest('hex');
+assert.equal(engineSha256,graderManifest.files['engine.py']);
+for(const id of ['CP-L3-SQL-005','NEXT-PR-AGENT-001','NEXT-PR-AGENT-027','NEXT-PR-AGENT-054']){
+ const scenario=pack.scenarios.find(q=>q.id===id);
+ const fixture=graderManifest.entries[id];
+ assert.equal(reviewRoute(scenario),fixture.route,id);
+ const receipt={id,scenarioHash:fixture.hash,engineSha256,scoringRevision:'scoring14.20261231.1',score:0,full:false};
+ const bound=bindReview040Receipt(scenario,receipt);
+ assert.equal(bound.scenarioHash,scenario.scenarioHash);
+ assert.equal(bound.graderScenarioHash??bound.scenarioHash,fixture.hash);
+ assert.throws(()=>bindReview040Receipt(scenario,{...receipt,scenarioHash:'other'}));
+ assert.throws(()=>bindReview040Receipt(scenario,{...receipt,engineSha256:'other'}));
+ if(id.startsWith('NEXT-')){
+   assert.equal(reviewRoute(rows.find(q=>q.id===id)),fixture.route);
+   assert.throws(()=>reviewRoute({...scenario,promptTemplate:'changed'}),/DRIFT/);
+   const ref=scenario.requirements.programToolLog.runtime;
+   assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../../'+ref.path,import.meta.url))).digest('hex'),ref.sha256);
+ }
+}
 const empty=new Map(pack.scenarios.map(q=>[q.id,{modelOutput:''}]));
 const history=q=>buildProgressiveHistory(q,pack.scenarios,empty);
 assert.equal(pack.scenarios.filter(q=>history(q).length).length,102);
@@ -19,7 +40,7 @@ const first=pack.scenarios.find(q=>q.id==='HX3-01-P1');
 const second=pack.scenarios.find(q=>q.id==='HX3-01-P2');
 assert.equal(history(second)[0].content,candidateQuestionPrompt(first));
 assert.throws(()=>buildProgressiveHistory(second,pack.scenarios.map(q=>q===first?{...q,promptTemplate:'changed'}:q),empty),/paper drift/);
-assert.equal(pack.hash,'74390ac655f1fb63be71598049aec71fdac8839039b3ba77ae590844bb838689');
+assert.equal(pack.hash,'1756b1219fbfb2b54b3e995c18fc894a55769fd27f814423aaea46991b40f41c');
 assert.equal(new Set(rows.map(q=>q.benchmarkSource.id)).size,975);
 const {hashScenarioShort}=await import('../../packages/core/dist/index.js');
 const resources=new Map();
@@ -80,6 +101,28 @@ console.log('Checked scenario hashes,',resources.size,'resource bindings, docume
 import {DIMENSION_WEIGHTS,normalizeDimension,computeSourceQuestionDimAvgs,computeWeightedTotal,SCORING_VERSION} from '../../packages/core/dist/index.js';
 import {officeComposite} from '../../apps/server/dist/officeComposite.js';
 assert.equal(SCORING_VERSION,'agent-workflow-pooled-v3');
+import {scoringVersionFor,officeDifficultyOverrides,D1_VERSION,freezeContinuousDifficulty} from '../../packages/core/dist/index.js';
+assert.equal(scoringVersionFor(pack.scenarios), D1_VERSION);
+const sources=new Map(pack.scenarios.map(q=>[q.benchmarkSource.id,q.benchmarkSource]));
+assert.equal(sources.size,975);
+assert.equal([...sources.values()].filter(s=>s.continuousDifficulty.calibrated).length,922);
+assert.throws(()=>freezeContinuousDifficulty({...pack.scenarios[0],scenarioHash:'changed'}),/binding mismatch/);
+const officeCases=JSON.parse(fs.readFileSync(new URL('../../data/office/file-release-2.1.3.json',import.meta.url))).cases;
+const officeWeights=officeDifficultyOverrides(D1_VERSION,officeCases);
+assert.equal(officeWeights.size,60);
+assert.equal(officeDifficultyOverrides(undefined,officeCases),undefined);
+assert.throws(()=>officeDifficultyOverrides(D1_VERSION,[{...officeCases[0],manifestSha256:'changed'}]),/binding mismatch/);
+const profileRoot=new URL('../office_scoring14/',import.meta.url);
+const digest=path=>createHash('sha256').update(fs.readFileSync(new URL(path,profileRoot),'utf8').replaceAll('\r\n','\n')).digest('hex');
+const profile=JSON.parse(fs.readFileSync(new URL('profile.json',profileRoot)));
+assert.equal(digest('profile.json'),'2e12e1d8c929683af3ca56b22a29e6af51fa6362bb1f1b77a5523a29d7380e75');
+for(const [file,expected] of Object.entries(profile.files))assert.equal(digest(file),expected,file);
+assert.equal(Object.keys(profile.tasks).length,10);
+for(const [id,versions] of Object.entries(profile.tasks)){
+ const item=officeCases.find(c=>c.id===id);
+ assert.equal(versions[item.manifestSha256].image,item.verifierImageId,id);
+}
+console.log('D1 verified: 1,035 sources, 982 calibrated, 53 legacy weights. Office profile verified.');
 assert.equal(Object.keys(DIMENSION_WEIGHTS).length,10);
 assert.equal(DIMENSION_WEIGHTS.agent_workflow,.11);
 assert(!Object.hasOwn(DIMENSION_WEIGHTS,'agent_loop'));

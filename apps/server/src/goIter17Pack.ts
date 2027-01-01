@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import type { BenchmarkPack, EvalRunConfig } from '@zxbench/types';
-import { verifyBenchmarkPack } from '@zxbench/core';
+import { createBenchmarkPack, hashScenarioShort, verifyBenchmarkPack } from '@zxbench/core';
 
 export const go60Pack = new URL('../../../data/pilots/dsr-go-v1/six60-pack.json', import.meta.url);
 const directory = new URL('../../../data/pilots/dsr-go-v1/iter17-v1/', import.meta.url);
@@ -10,11 +10,58 @@ export const go60Axes = [
   ['planning','多步规划'], ['repair','计划修复'], ['state','状态重建'],
 ] as const;
 
+export const go60Modes = ['classic60', 'diagnostic60', 'quick24'] as const;
+const sourceHash = '8ccf70da8422ce7b515dfd59c0cc464609a6748aec64c937d676fa4be2a57dce';
+// One frozen, structure-based panel. Never adapt the slots to a model's results.
+const quickSlots: Record<typeof go60Axes[number][0], number[]> = {
+  goal: [1,2,4,9],          // unique optima, ties under either objective, smaller arena
+  transfer: [1,2,5,9],    // all three source formats, both target conditions kept
+  opposition: [1,2,8,9],  // three/four-branch policies and a free response
+  planning: [2,3,5,7],    // 20–42 historical turns, both sides to play
+  repair: [1,4,7,10],     // two six-ply and two seven-ply problems
+  state: [1,3,6,7],       // high/low skip loads, superko, reoccupation
+};
+
+export function readGo60Pack(mode: NonNullable<EvalRunConfig['go60Mode']> = 'classic60'): BenchmarkPack {
+  if (!go60Modes.includes(mode)) throw Error('未知的围棋题集模式');
+  const pack = JSON.parse(fs.readFileSync(go60Pack, 'utf8')) as BenchmarkPack;
+  verifyBenchmarkPack(pack);
+  if (pack.hash !== sourceHash || pack.scenarios.some(s => s.scenarioHash !== hashScenarioShort(s))) {
+    throw Error('围棋六维源题包已改变，请复核题目、参考答案和抽样清单');
+  }
+  if (mode === 'classic60') return pack;
+  const rows = go60Axes.flatMap(([axis]) => {
+    const questions = pack.scenarios.filter(s => s.category === 'go60_' + axis);
+    return mode === 'quick24' ? quickSlots[axis].map(n => questions[n-1]) : questions;
+  });
+  return createBenchmarkPack(rows.map(source => {
+    if (source.grader === 'go_freeboard') return source;
+    const question = { ...source, graderVersion: '7.0.0', scenarioVersion: 'go-six-diagnostic-v1' };
+    return { ...question, scenarioHash: hashScenarioShort(question) };
+  }));
+}
+
+export function go60Catalog() {
+  const modes = go60Modes.map(mode => {
+    const pack = readGo60Pack(mode);
+    const axes = go60Axes.map(([id,label]) => ({ id,label,count:pack.scenarios.filter(s => s.category === 'go60_' + id).length }));
+    const firstCalls = pack.scenarios.reduce((sum,s) => sum + (s.grader === 'go_freeboard' ? 1
+      : (s.expectedAnswer as {arms: unknown[]}).arms.length), 0);
+    const followUps = pack.scenarios.filter(s => s.grader === 'go_freeboard').length;
+    return { mode, hash: pack.hash, axes, count: pack.scenarios.length, firstCalls, maxCalls: firstCalls + followUps };
+  });
+  return { ...modes[0], modes };
+}
+
 export function selectGoIter17Pack(config: EvalRunConfig, dimensionIds?: string[]): BenchmarkPack | undefined {
+  if (config.go60Mode !== undefined && config.benchmarkSuite !== 'go_six_60') throw Error('题集模式仅适用于围棋六维');
   if (config.benchmarkSuite === 'go_six_60') {
-    if (dimensionIds?.length || config.scenarioIds?.length) throw Error('围棋六维使用独立的 60 题题包');
-    const pack = JSON.parse(fs.readFileSync(go60Pack,'utf8')) as BenchmarkPack;
-    verifyBenchmarkPack(pack);
+    if (dimensionIds?.length || config.scenarioIds?.length || config.dimensionFilter?.length || config.difficultyFilter?.length
+      || config.holdoutMode === 'public_and_private' || (config.specialPack && config.specialPack !== 'default')) {
+      throw Error('围棋六维仅使用独立冻结题包，不能追加题目或自定义筛选');
+    }
+    const pack = readGo60Pack(config.go60Mode);
+    config.go60Mode ??= 'classic60';
     Object.assign(config,{evaluationMode:'development',runsPerQuestion:1,reasoningPolicy:'preserve',
       judgeEnabled:false,escalationEnabled:false,structuredOutputEnabled:false});
     config.constraints={...config.constraints,answerFirst:false,visibleRationale:'auto'};

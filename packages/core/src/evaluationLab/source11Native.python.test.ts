@@ -71,7 +71,7 @@ describe('qualified native artifact and Python availability', ()=>{
   const pack=await selectQualifiedNativePack({...config,scenarioIds:['NEXT-PR-AGENT-031']});
   const s=pack!.scenarios[0];
   expect((s.requirements as any).nativeSource.binding.path).toBe('data/execution/program-native-artifacts-v5.json');
-  expect(s.scenarioVersion).toBe('2.2.0-program-contract-v5');
+  expect(s.scenarioVersion).toBe('2.2.0-program-contract-v5+fold-tool-log-v1+program-deadline-only-v1');
   expect(s.goldSource).toBe('data/execution/program-engineering/qualification-v4/NEXT-PR-AGENT-031.json');
  });
  it.each(['neither alias','invalid explicit','python3 only'] as const)('preserves physical delivery and finalizes when %s',async mode=>{

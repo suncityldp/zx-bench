@@ -1,15 +1,58 @@
 import { createHash } from 'node:crypto';
-import type { ModelToolCall, ModelToolDefinition, ModelChatMessage, ModelResponse, ModelConfig } from '@zxbench/types';
+import type { ModelToolCall, ModelToolDefinition, ModelChatMessage, ModelResponse, ModelConfig, ModelParams, NativeToolHistory } from '@zxbench/types';
 import type { WorldTool } from './toolWorld.js';
 
-/** DeepSeek's tools API requires replaying provider-origin reasoning with its
- * assistant turn. Do not inject this provider-specific field into other APIs. */
+const KEEP = 'keep_prior_assistant_reasoning';
+const OMIT = 'omit_prior_assistant_reasoning';
+
+/**
+ * Replay only a provider-supplied reasoning field inside a native tool session.
+ * An OpenAI-compatible local server can use arbitrary model aliases. A remote
+ * deployment needs an explicit opt-in unless its API already requires replay.
+ */
+export function resolveNativeToolHistory(config: ModelConfig, params: ModelParams = config.defaultParams ?? {}): NativeToolHistory {
+  const policy = params.toolHistoryPolicy ?? config.defaultParams?.toolHistoryPolicy ?? 'auto';
+  if (params.extra?.toolHistoryPolicy !== undefined) throw Error('TOOL_HISTORY_POLICY_MUST_BE_TOP_LEVEL');
+  if (policy !== 'auto' && policy !== KEEP && policy !== OMIT) throw Error('INVALID_TOOL_HISTORY_POLICY');
+  if (params.extra?.apiProtocol === 'responses') {
+    if (policy === KEEP) throw Error('TOOL_REASONING_REPLAY_REQUIRES_CHAT_COMPLETIONS');
+    return OMIT;
+  }
+  if (policy !== 'auto') return policy;
+  if (!URL.canParse(config.baseUrl)) return OMIT;
+  const { protocol, hostname } = new URL(config.baseUrl);
+  if (protocol === 'https:' && hostname === 'api.deepseek.com') return KEEP;
+  const loopback = hostname === 'localhost' || hostname === '[::1]' || /^127\.\d+\.\d+\.\d+$/.test(hostname);
+  return (protocol === 'http:' || protocol === 'https:') && loopback ? KEEP : OMIT;
+}
+
+// Pass the effective per-run policy through the original ModelConfig contract.
+// The qualified executors remain unchanged and cannot mutate a shared model.
+export function nativeLoopModel(config: ModelConfig, params: ModelParams): ModelConfig {
+  const toolHistoryPolicy = resolveNativeToolHistory(config, params);
+  return { ...config, defaultParams: { ...config.defaultParams, toolHistoryPolicy } };
+}
+
+/** Historical unmarked runs used the official DeepSeek exception only. */
+export function legacyNativeToolHistory(config: ModelConfig): NativeToolHistory {
+  if (!URL.canParse(config.baseUrl)) return OMIT;
+  const url = new URL(config.baseUrl);
+  return url.protocol === 'https:' && url.hostname === 'api.deepseek.com' ? KEEP : OMIT;
+}
+
 export function nativeAssistantMessage(response: ModelResponse, config: ModelConfig): ModelChatMessage {
-  const message: ModelChatMessage = {role:'assistant',content:response.content || null,
-    ...(response.toolCalls?.length ? {tool_calls:structuredClone(response.toolCalls)} : {})};
-  let official = false;
-  try { const url = new URL(config.baseUrl); official = url.protocol === 'https:' && url.hostname === 'api.deepseek.com'; } catch { /* unsupported endpoint */ }
-  if (official && typeof response.reasoningContent === 'string') message.reasoning_content = response.reasoningContent;
+  const message: ModelChatMessage = {
+    role: 'assistant', content: response.content || null,
+    ...(response.toolCalls?.length ? {tool_calls: structuredClone(response.toolCalls)} : {}),
+  };
+  if (resolveNativeToolHistory(config) !== KEEP) return message;
+
+  const reasoning = response.reasoningContent;
+  if (typeof reasoning === 'string' && reasoning.trim().length > 0) {
+    message.reasoning_content = reasoning;
+  } else if (response.generationDiagnostics?.at(-1)?.observedNonWhitespaceChars?.reasoning) {
+    throw Error('NATIVE_ASSISTANT_REASONING_MISSING');
+  }
   return message;
 }
 

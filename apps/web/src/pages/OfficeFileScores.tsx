@@ -1,3 +1,4 @@
+import { D1_VERSION } from '@zxbench/types';
 import {useEffect, useState} from 'react';
 import {Alert, Button, Grid, Select, Skeleton, Table, Tabs, Typography} from 'antd';
 import { DownloadOutlined } from '@ant-design/icons';
@@ -10,7 +11,7 @@ type OfficeFileReport = {
     calibration?:Record<string,number>;frequency?:{taskId:number;occupation:string;statement:string;date:string;n:number;moreThanWeeklyOrHigherPct:number}}[];
     heldCases:{id:string;title:string}[];runs:{id:string;batchId?:string|null;caseId?:string;product?:string;provenance?:string;measurementIssue?:string;delivered?:boolean;timeLimited?:boolean;
     score:{totalScore:number|null;earned?:number;possible?:number}|null}[];modelScores:{
-    product:string;imageId:string;cohort?:string;batchId?:string|null;requestProfile?:string;repeatedCases?:number;attempts:number;measuredCases:number;requiredCases:number;
+    product:string;imageId:string;difficultyVersion?:string;cohort?:string;batchId?:string|null;requestProfile?:string;repeatedCases?:number;attempts:number;measuredCases:number;requiredCases:number;
     deliveredCases?:number;timeoutCases?:number;deliveryRate?:number|null;deliveredQualityScore?:number|null;
     measuredSubsetScore:number|null;officeScore:number|null;
   }[]};
@@ -60,6 +61,7 @@ export default function OfficeFileScores(){
   const downloadSuite = anchorOnly ? anchorSuite : (suite ?? fileReport?.suite);
   type ModelScore = OfficeFileReport['modelScores'][number];
   const scoreColumns: ColumnsType<ModelScore> = [
+    { key: 'difficultyVersion', title: '计分', width: 108, render: (_, row) => row.difficultyVersion === D1_VERSION ? 'D1 连续难度' : '原权重' },
     { key: 'model', title: '模型', dataIndex: 'product', width: 170, render: modelName },
     ...(fileReport?.release ? [{
       key: 'cohort', title: '作答批次', dataIndex: 'cohort',
@@ -146,7 +148,7 @@ export default function OfficeFileScores(){
           <summary>题库与岗位任务频率依据</summary>
           <Typography.Paragraph>数据为美国 O*NET 31.0 调查中，选择“多于每周一次”或更高频率的受访者占比。同一岗位活动可对应多道题。</Typography.Paragraph>
           <Table rowKey="id" size="small" scroll={{ x: 730 }} pagination={{pageSize:6}} dataSource={visibleCases} columns={[
-            {title:'业务任务',dataIndex:'title'},{title:'难度',dataIndex:'difficulty',render:(v:string)=>({easy:'基础',medium:'中等',hard:'困难',adversarial:'对抗'}[v]??v)},{title:'调查职业与活动',render:(_,c)=>c.frequency&&
+            {title:'业务任务',dataIndex:'title'},{title:'设计难度',dataIndex:'difficulty',render:(v:string)=>({easy:'基础',medium:'中等',hard:'困难',adversarial:'对抗'}[v]??v)},{title:'调查职业与活动',render:(_,c)=>c.frequency&&
               <span title={c.frequency.statement}>{c.frequency.occupation} · {c.frequency.taskId}</span>},
             {title:'调查时间',render:(_,c)=>c.frequency?.date},{title:'样本量',render:(_,c)=>c.frequency?.n},
             {title:'频率占比',render:(_,c)=>c.frequency?.moreThanWeeklyOrHigherPct.toFixed(2)+'%'},

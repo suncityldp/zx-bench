@@ -4,6 +4,7 @@ import json
 import re
 import sys
 import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -94,10 +95,18 @@ def persist(target,marker,filename,hash_key,proof,record):
         record[hash_key]=sha(evidence)
         (staged/'execution.json').write_text(json.dumps(record,indent=2),encoding='utf8')
         if not target.exists():
-            try:
-                staged.rename(target)
-            except FileExistsError:
-                pass
+            # A Windows scanner may briefly hold a newly written file open.
+            # Keep the rename atomic and verify any concurrent winner below.
+            for attempt in range(6):
+                try:
+                    staged.rename(target)
+                    break
+                except FileExistsError:
+                    break
+                except PermissionError as error:
+                    if getattr(error, 'winerror', None) not in (5, 32) or attempt == 5:
+                        raise
+                    time.sleep(0.02 * 2 ** attempt)
         if json.loads((target/'execution.json').read_bytes())!=record or sha(target/filename)!=record[hash_key]:
             raise ValueError('Conflicting office failure receipt: '+target.name)
     pointer={'fileRun':target.name,hash_key:record[hash_key]}

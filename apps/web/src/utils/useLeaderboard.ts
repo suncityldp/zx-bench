@@ -1,3 +1,4 @@
+import { OFFICE_COMPOSITE_URL, OFFICE_COMPOSITE_VERSION } from '@zxbench/types';
 import { useEffect, useState } from 'react';
 
 type Scope = 'latest' | 'best' | 'office-composite-v1';
@@ -16,10 +17,10 @@ const pending = new Map<Scope, Promise<Snapshot>>();
 function readScores(scope: Scope) {
   const current = pending.get(scope);
   if (current) return current;
-  const url = scope === 'office-composite-v1' ? '/api/leaderboard?scoring=office-composite-v1' : '/api/leaderboard?scope=' + scope;
+  const url = scope === 'office-composite-v1' ? OFFICE_COMPOSITE_URL : '/api/leaderboard?scope=' + scope;
   const request = fetch(url).then(async response => {
     const result = await response.json();
-    if (!response.ok || !result.success || !Array.isArray(result.data)) throw new Error('Leaderboard unavailable');
+    if (!response.ok || !result.success || !Array.isArray(result.data) || (scope === 'office-composite-v1' && result.scoring !== OFFICE_COMPOSITE_VERSION)) throw new Error('Leaderboard unavailable');
     const snapshot = { rows: result.data, excludedRunCount: result.excludedRuns?.length ?? 0, received: Date.now() };
     snapshots.set(scope, snapshot);
     return snapshot;

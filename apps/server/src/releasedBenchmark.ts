@@ -1,4 +1,6 @@
+import { freezeContinuousDifficulty } from '@zxbench/core';
 import fs from 'node:fs';
+import { withProgramAgentDeadline } from '@zxbench/core';
 import { repairExamples } from './releasedRepairExamples.js';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
@@ -360,5 +362,6 @@ export function selectReleasedPack(
       requirements: { ...s.requirements, releasedScoringRevision: version },
       graderVersion: patchCitation ? 'hallucination_v8_citation_context' : s.graderVersion };
     return { ...revised, scenarioHash: hashScenarioShort(revised) };
-  }).map(s => edition040 ? bindCorrectedGraders(s, hashScenarioShort) : s), 'development');
+  }).map(s => edition040 ? bindCorrectedGraders(s, hashScenarioShort) : s)
+    .map(s => edition040 ? freezeContinuousDifficulty(withProgramAgentDeadline(s)) : s), 'development');
 }

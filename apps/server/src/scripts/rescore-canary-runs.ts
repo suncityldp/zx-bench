@@ -88,7 +88,7 @@ async function refreshRunSummary(runId: string, dryRun: boolean): Promise<void> 
   const oldSummary = parseJson<Record<string, unknown>>(run.summary, {});
   const summary = {
     ...oldSummary,
-    scoringVersion: SCORING_VERSION,
+    scoringVersion: assessment?.scoringVersion ?? SCORING_VERSION,
     completedScenarios: results.length,
     averageScore,
     passCount,

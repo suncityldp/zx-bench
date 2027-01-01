@@ -1,6 +1,6 @@
 import { SCORING_VERSION } from './scoring.js';
 import { qualifyExecutionEnvironment, type EnvironmentContract } from './execution/environmentQualification.js';
-import {reviewRoute,review040,reviewed040} from './evaluators/release040.js';
+import {reviewRoute,review040,reviewed040,scoring14GradeVersion} from './evaluators/release040.js';
 import {runSource11Native} from './evaluationLab/source11Native.js';
 import {runQualifiedJson} from './evaluationLab/selectedJson.js';
 import { resolveReasoningPrompt } from './model/reasoningPolicy.js';
@@ -43,7 +43,9 @@ import { runDecisionProfile, type DecisionReference } from './evaluators/goDecis
 import { runFrontierReview, type FrontierReference } from './evaluators/goFrontier.js';
 import { runGoRepair } from './evaluators/goSix.js';
 import { runGoSix60 } from './evaluators/goSix60.js';
+import { goSixDiagnosticEvaluator } from './evaluators/goSixDiagnostic.js';
 import { combineGenerationResponses, isHardGenerationTimeout, type GenerationError, type GenerationTraceOptions } from './model/generationDiagnostics.js';
+import { nativeLoopModel } from './execution/toolProtocol.js';
 import { runAgentLoop, type AgentLoopConfig } from './agentLoop/loop.js';
 import { runWorldLoop, extractWorldFinalMessage, normalizeWorldFinalTrace, type WorldConfig, type WorldTrace } from './execution/worldLoop.js';
 import { runShellLoop, type ShellConfig } from './execution/shellLoop.js';
@@ -496,6 +498,9 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
   let directDeadline = 0;
   let partialDeadline = false;
   const agentLoopConfig = scenarioRequirements.agentLoop as AgentLoopConfig | undefined;
+  const loopModel = !options.savedCandidate && evalConfig.toolProtocol === 'native' &&
+    (agentLoopConfig || scenarioRequirements.executionWorld || scenarioRequirements.executionShell)
+    ? nativeLoopModel(modelConfig, modelParams) : modelConfig;
   if (agentLoopConfig && !options.savedCandidate) {
     onProgress?.('agent_loop');
     const loopResult = await runAgentLoop({
@@ -503,7 +508,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       toolProtocol:evalConfig.toolProtocol,protocolCorrectionRetries:evalConfig.protocolCorrectionRetries,
       config: agentLoopConfig,
       task: scenario.promptTemplate,
-      modelConfig,
+      modelConfig: loopModel,
       modelParams,
       constraints: effectiveConstraints,
       maxTokens: effectiveMaxTokens,
@@ -525,7 +530,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
         protocolCorrectionRetries:evalConfig.protocolCorrectionRetries??1} : {}),
       config: scenarioRequirements.executionWorld as WorldConfig,
       task: scenario.promptTemplate,
-      modelConfig,
+      modelConfig: loopModel,
       modelParams,
       constraints: effectiveConstraints,
       maxTokens: effectiveMaxTokens,
@@ -537,7 +542,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     onProgress?.('execution_shell');
     modelResponse = await runShellLoop({ ...generationTrace, toolProtocol:evalConfig.toolProtocol,
       protocolCorrectionRetries:evalConfig.protocolCorrectionRetries,config: scenarioRequirements.executionShell as ShellConfig,
-      task: scenario.promptTemplate, modelConfig, modelParams, constraints: effectiveConstraints,
+      task: scenario.promptTemplate, modelConfig: loopModel, modelParams, constraints: effectiveConstraints,
       maxTokens: effectiveMaxTokens,
       hardTimeoutMs: loopHardTimeoutMs, signal: options.signal });
   } else {
@@ -545,7 +550,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
       const repair = scenario.grader === 'go_six' && scenario.category === 'go_six_repair';
       const generate = scenario.grader==='go_freeboard'
         ? (request: Parameters<typeof callModelWithRetry>[0]) => runFreeboard(request,scenario,loopHardTimeoutMs)
-        : scenario.grader === 'go_six' && scenario.graderVersion === '4.0.0'
+        : scenario.grader === 'go_six' && (scenario.graderVersion === '4.0.0' || scenario.graderVersion === goSixDiagnosticEvaluator.version)
         ? (request: Parameters<typeof callModelWithRetry>[0]) => runGoSix60(request,scenario.expectedAnswer as Parameters<typeof runGoSix60>[1],loopHardTimeoutMs)
         : scenario.grader === 'go_six' && scenario.graderVersion === '3.0.0'
         ? (request: Parameters<typeof callModelWithRetry>[0]) => runDecisionProfile(request, scenario.expectedAnswer as DecisionReference, loopHardTimeoutMs)
@@ -1239,7 +1244,7 @@ async function evaluateCandidate(options: OrchestrateOptions): Promise<ScenarioR
     scoreHistory: [result.totalScore ?? 0],
     judgeScoreHistory: judgeScoreHistoryArr ?? (finalJudge ? [result.judgeScore ?? computeJudgeScore(finalJudge)] : undefined),
     verdictHistory: [(structuredAnswer as Record<string, unknown>)?.verdict as string || 'unknown'],
-    graderVersion: evaluator ? `${evaluator.name}@${evaluator.version}` : `${scenario.grader}@${scenario.graderVersion}`,
+    graderVersion: scoring14GradeVersion(scenario,evaluator ? `${evaluator.name}@${evaluator.version}` : `${scenario.grader}@${scenario.graderVersion}`),
     evidence: result.evidence || [],
     // A low score is not missing grading evidence. Evaluators and Judge gates
     // still flag actual uncertainty explicitly; never infer it from the number.

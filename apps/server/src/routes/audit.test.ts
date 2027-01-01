@@ -56,6 +56,36 @@ beforeEach(async () => {
 afterEach(async () => { await app.close(); });
 
 describe('audited run API without network or real database', () => {
+  it('previews the exact Go panel and counts only measured results from the frozen run', async () => {
+    const {selectGoIter17Pack: realSelect} = await vi.importActual<typeof import('../goIter17Pack.js')>('../goIter17Pack.js');
+    vi.mocked(selectGoIter17Pack).mockImplementationOnce(realSelect);
+    const config = {benchmarkSuite:'go_six_60', go60Mode:'quick24'} as const;
+    const pack = realSelect({...config} as any)!;
+    const response = await app.inject({ method:'POST', url:'/api/runs/preview', payload:{config} });
+    expect(response.json().data).toMatchObject({ count:24, benchmarkPackHash:pack.hash, config:{go60Mode:'quick24', judgeEnabled:false} });
+    const [a,b] = pack.scenarios;
+    const result = {scenarioId:a.id, id:'x', startedAt:new Date(), finishedAt:new Date(), totalScore:50,
+      formatParseSuccess:true, modelOutput:'{}', axisScores:'{"go60_arm_minimum":0,"go60_arm_mean":50,"go60_expected_arms":2,"go60_valid_arms":2}',
+      axisEvidence:'{}', outputMetadata:'{}', evidence:'[]', scoreHistory:'[50]', verdictHistory:'[]', environmentError:false};
+    const run = { id:'test-go', status:'running', modelConfig:model, config:JSON.stringify(config),
+      manifest:JSON.stringify({benchmarkPack:pack}), results:[result,
+        {...result,id:'y',scenarioId:b.id,totalScore:0,evidence:'["GRADING_UNAVAILABLE: missing trace"]'}] };
+    db.evalRun.findUnique.mockResolvedValueOnce(run).mockResolvedValueOnce(run);
+    const saved = await app.inject({ method:'GET', url:'/api/runs/test-go' });
+    expect(saved.statusCode,saved.body).toBe(200);
+    expect(saved.json().data.go60[0]).toMatchObject({count:4,completed:1,unmeasured:1,average:50,minimumAverage:0});
+    const live = await app.inject({method:'GET',url:'/api/go-six-60/runs/test-go'});
+    expect(live.json().data.go60).toEqual(saved.json().data.go60);
+    expect(live.json().data.config).toEqual(config);
+    expect(live.body).not.toMatch(/modelOutput|reasoningContent|expectedAnswer|apiKey|manifest/);
+    expect(db.evalRun.findUnique.mock.lastCall?.[0].select.results.select).not.toHaveProperty('reasoningContent');
+    db.evalRun.findUnique.mockResolvedValueOnce({...run,config:'{}'});
+    expect((await app.inject({method:'GET',url:'/api/go-six-60/runs/test-go'})).statusCode).toBe(404);
+    const catalog = (await app.inject({method:'GET',url:'/api/go-six-60'})).json().data;
+    expect(catalog.count).toBe(60);
+    expect(catalog.modes[2]).toMatchObject({mode:'quick24', hash:pack.hash, count:24, firstCalls:44, maxCalls:48});
+    expect(callModel).not.toHaveBeenCalled();
+  });
   it('reports Go preview with its own scope and frozen pack hash', async () => {
     const pack = createBenchmarkPack([{ ...releasedFixture, id: 'GO-fixture' }]);
     vi.mocked(selectGoIter17Pack).mockReturnValueOnce(pack);
@@ -109,6 +139,14 @@ describe('audited run API without network or real database', () => {
       expect(row.requirements?.requiresLocalMaterial).not.toBe(true);
     }
   });
+  it('routes both the WebUI office selector and its old alias to the composite leaderboard', async () => {
+    for (const scoring of ['office-composite-v1', 'office-composite-pooled-v2']) {
+      const result = (await app.inject({method:'GET', url:'/api/leaderboard?scoring=' + scoring})).json();
+      expect(result.scoring).toBe('office-composite-pooled-v2');
+      expect(result.data).toEqual([]);
+    }
+  });
+
   it('preview and single/batch creation freeze the same difficulty-selected IDs and hash', async () => {
     db.modelConfig.findMany.mockResolvedValue([model, { ...model, id: 'mock2' }]);
     const hard = JSON.parse(readFileSync('data/scenarios/benchmark.json','utf8')).find((s: any) => s.dimension === 'instruction_following' && s.difficulty === 'hard');

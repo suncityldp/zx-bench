@@ -56,3 +56,5 @@ data/execution/program-native-prompt040.json text eol=lf
 data/execution/selected-json-prompt040.json text eol=lf
 data/execution/**/candidate-budget.mjs text eol=lf
 data/execution/qualified-quota-v10.json text eol=lf
+data/execution/program-engineering/runtime-v4.mjs text eol=lf
+scripts/office_scoring14/** text eol=lf
